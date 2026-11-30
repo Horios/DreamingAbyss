@@ -194,7 +194,8 @@
   };
 
   useSupply=function(id){
-    const item=SHOP.find(x=>x.id===id);if(!item||(state.consumables[id]||0)<1)return;
+    const item=SHOP.find(x=>x.id===id);if(globalThis.isHealPotion?.(item))return toast('治療藥水僅由自動喝藥設定使用');
+    if(!item||(state.consumables[id]||0)<1)return;
     const previous=state[item.type],count=state.consumables[id],previousHp=state.hp;let buff;
     if(EmberwildTimedBoosts.isElementalItem(item)){
       const api=EmberwildTimedBoosts;

@@ -1792,3 +1792,7 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 商店說明改為「附魔藥水依角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水依現實時間計時」。控制效果註記改為依戰鬥秒數計時。
 - 連帶刪除被後續版本整段取代、從未執行的 `useSupply`（core-game、turn-duration、healing-potions、equipment-identity 版本）、`recruitHero`、`buildBoard`、`battleBuffRows` 舊版本。分析工具現在會以載入覆蓋率判斷 `if(typeof X==='function'){…}` 包裝是否實際執行。
 - 玩家可見文字經實際渲染檢查，已無「回合」；剩下的只出現在說明舊格式欄位的參考文字中。
+
+## v0.236 治療藥水限制補回生效的 useSupply
+
+- `numeric-compression-formula.js` 的 `useSupply` 整段取代先前所有版本，原本 `healing-potions.js` 的限制從未生效。現在在最前面判斷：治療藥水提示「治療藥水僅由自動喝藥設定使用」並返回，與原本的限制相同。治療藥水存在 `state.healingPotions` 而非 `consumables`，修正前會在數量檢查靜默返回，不會產生錯誤狀態。
