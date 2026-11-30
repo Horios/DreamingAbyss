@@ -176,12 +176,3 @@ test('a character made without the prologue gets no automatic guide, but can sti
  assert.equal(p.run('party.tutorials.auto'),true);
 });
 
-test('跳過全部教學 marks every unfinished guide skipped and stops automatic guides; replay still works',()=>{
- const r=game();r.run('render()');assert.equal(active(r).id,'explore_basics');
- assert.equal(r.run('tutorialSkipEverything()'),true);assert.equal(active(r),null);
- assert.equal(r.json('party.tutorials.auto'),false);
- const recs=records(r),live=r.json('__EMBERWILD_TUTORIAL.design.modules.filter(m=>m.enabled&&m.implemented&&m.steps.length).map(m=>m.id)');
- for(const id of live)assert.equal(recs[id].skipped||recs[id].completed,true,id);
- r.run('setTab("skills");setTab("battle");__EMBERWILD_TUTORIAL.evaluate()');assert.equal(active(r),null);assert.equal(r.json('__EMBERWILD_TUTORIAL.status().tip'),null);
- assert.equal(r.run('replayTutorial("explore_basics")'),true);assert.equal(active(r).mode,'replay');
-});

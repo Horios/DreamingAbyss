@@ -93,7 +93,7 @@ test('every system page plays its guide once on the first visit after the onboar
     assert.equal(await tip.getAttribute('role'),'status','not a dialog');assert.equal(await active(page),null,'no spotlight');
     assert.equal(await page.evaluate(()=>document.getElementById('tutorial-tip').contains(document.activeElement)),false,'focus stays on the page');
     for(const x of m.steps)assert((await tip.innerText()).includes(x.title),id+' lists '+x.title);
-    assert.deepEqual(await tip.locator('button').allInnerTexts(),['關閉','跳過全部教學']);
+    assert.deepEqual(await tip.locator('button').allInnerTexts(),['關閉']);
     await tip.locator('button:has-text("關閉")').click();await page.waitForFunction(()=>document.getElementById('tutorial-tip').hidden);
    }else for(const [i,x] of m.steps.entries()){
     await wait(page,id,x.id);

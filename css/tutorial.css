@@ -3,7 +3,6 @@
 #tutorial-spotlight{position:fixed;z-index:56;box-sizing:border-box;border:2px solid #f1d58b;border-radius:10px;box-shadow:0 0 0 9999px rgba(5,6,10,.5),0 0 16px 4px rgba(241,213,139,.5);pointer-events:none;transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease}
 .tutorial-ring{outline:3px solid #f1d58b!important;outline-offset:3px;box-shadow:0 0 14px 4px rgba(241,213,139,.55)!important;animation:tutorial-ring-pulse 1.4s ease-in-out infinite}
 @keyframes tutorial-ring-pulse{0%,100%{outline-color:#f1d58b;box-shadow:0 0 8px 2px rgba(241,213,139,.35)}50%{outline-color:#fff0c4;box-shadow:0 0 18px 6px rgba(241,213,139,.7)}}
-.tutorial-card-actions .tutorial-skip-everything{margin-left:auto;opacity:.8}
 #tutorial-card{position:fixed;z-index:58;box-sizing:border-box;width:min(360px,calc(100vw - 16px));max-height:min(70vh,520px);overflow:auto;padding:14px 16px;border:1px solid #a18457;border-radius:8px;background:linear-gradient(135deg,#26243c,#181e30);color:#eceaf4;box-shadow:0 12px 40px #000a;font-size:14px;line-height:1.7}
 #tutorial-card[data-type="tip"]{width:min(300px,calc(100vw - 16px))}
 #tutorial-card.tutorial-card-quiet{opacity:.25;pointer-events:none}
