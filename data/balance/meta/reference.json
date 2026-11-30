@@ -56,7 +56,7 @@
     "13": "對指定種族增傷 %",
     "14": "指定屬性抗性 %",
     "15": "總攻擊力 %；目前只在稀有／傳說池出現",
-    "16": "全主動技能冷卻減少（回合）",
+    "16": "全主動技能冷卻縮減",
     "17": "掉寶率增加：實際機率 = 基礎掉落率 × (1 + 全隊掉寶率加成)，最高 100%"
   },
   "equipmentExclusive": {
@@ -81,7 +81,6 @@
   "balancePaths": {
     "balance.combat.elementMultipliers": "neutral=無剋制、same=同屬性、strong=剋制、weak=被剋制",
     "balance.combat.statCaps": "暴擊、閃避、吸血、防禦無視使用 0~1 小數；防禦穿透為固定防禦點數",
-    "balance.combat.minimumActiveCooldown": "主動技能最低冷卻回合",
     "balance.affixes.qualityChance": "每一條詞條獨立抽品質，四項總和必須 = 1",
     "balance.affixes.qualityMultiplier": "普通四種基礎詞條（攻擊/生命/防禦/暴擊）的品質倍率",
     "balance.affixes.skillSpecialChance": "精良以上先改抽技能類詞條的機率",
@@ -92,7 +91,7 @@
     "balance.affixes.cooldownReduction": "各品質冷卻減少點數；proc 技能會把點數轉為觸發率",
     "balance.affixes.extendedValues.attackPercent": "新攻擊力 % 詞條；目前稀有 3%、傳說 5%",
     "balance.affixes.rerollCost": "洗鍊金幣 = 裝備階級 × goldPerTier；粉塵 = dustPerRoll（固定每次，不乘階級）；自動洗鍊逐次正常扣費",
-    "balance.affixes.extendedValues.allCooldownReduction": "新全技能冷卻詞條；只影響有冷卻的主動技能，單位為角色回合",
+    "balance.affixes.extendedValues.allCooldownReduction": "全技能冷卻縮減詞條；只影響有冷卻的主動技能，數值為冷卻縮減點數（換算見 balanceSettings.combat.seconds.cooldownReduction）",
     "balanceSettings.equipment.dropLevelGap": "一般與 BOSS 裝備使用 progression.xpLevelGap 相同的等級差倍率；enabled 控制啟用與否，舊 freeLevels／penaltyPerLevel／minimumMultiplier 僅保留相容，不再參與計算。",
     "balance.affixes.extendedValues.dropRateBonus": "各品質「掉寶率」詞條數值，單位為百分比",
     "balanceSettings.drops.entries": "所有可配置物品掉落的唯一機率來源；各規則依來源怪物、遭遇種類與難度獨立判定，並受 maxDrops 與掉寶率加成影響。",

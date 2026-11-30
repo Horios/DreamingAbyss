@@ -12,8 +12,7 @@
       "evasion": 0.35,
       "lifesteal": 0.2,
       "defenseIgnore": 0.75
-    },
-    "minimumActiveCooldown": 1
+    }
   },
   "affixes": {
     "qualityChance": {

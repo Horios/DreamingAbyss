@@ -124,10 +124,7 @@
     const baseSupplyDetail=supplyDetail;
     supplyDetail=function(item){if(isHealPotion(item))return `恢復 ${item.healAmount} HP · 自動使用冷卻 ${item.timing.cooldownSeconds} 秒 · 單價 ${Math.round(item.cost)} 金幣`;return baseSupplyDetail(item);};
   }
-  if(typeof useSupply==='function'){
-    const baseUseSupply=useSupply;
-    useSupply=function(id){const item=SHOP.find(x=>x.id===id);if(isHealPotion(item))return toast('治療藥水僅由自動喝藥設定使用');return baseUseSupply(id);};
-  }
+
 
   const settingIcon=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:16});
   // v0.068: heroes may cast equipped heal skills between encounters (脫戰恢復) to reach the recovery HP target sooner.

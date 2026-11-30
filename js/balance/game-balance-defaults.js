@@ -3,8 +3,7 @@
 const GAME_BALANCE_DEFAULTS={
   combat:{
     elementMultipliers:{neutral:1,same:.8,strong:1.3,weak:.85},
-    statCaps:{crit:.85,pierce:.65,evasion:.45,lifesteal:.25},
-    minimumActiveCooldown:1
+    statCaps:{crit:.85,pierce:.65,evasion:.45,lifesteal:.25}
   },
   affixes:{
     qualityChance:{normal:.60,fine:.27,rare:.10,legendary:.03},

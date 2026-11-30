@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 103,
+  "dataRevision": 105,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "8c1d326bb2f9d721df5581bc17bba82dbe95ae5456b11576b2fbd3f87564bd68",
-    "bytes": 565491
+    "sha256": "35e1f23a4e9b7877cd2e5aeee23f4b69ac2e4c888bb34b3c08b6507f15a6e04e",
+    "bytes": 565438
   },
   "layout": {
     "": [
@@ -104,9 +104,9 @@
       "file": "meta/reference.json",
       "source": "_reference",
       "present": true,
-      "version": 5,
-      "sha256": "8643275d4862c581217eaff334ee63573528dc669e356edbd1727f3840f0eef6",
-      "bytes": 16934,
+      "version": 7,
+      "sha256": "ff5c4bab46d0f1d3fe0791849fe3ba3d7a71c5080fe6e4fa80065096024caa35",
+      "bytes": 16917,
       "dependsOn": [],
       "validators": [
         "field-rules"
@@ -455,9 +455,9 @@
       "file": "equipment/affix-pools.json",
       "source": "balance",
       "present": true,
-      "version": 1,
-      "sha256": "3b1b2ae1c6fdc4d1c1fbc211426fd996f6e445dcfb514a99b3b3fe9fdf593eb6",
-      "bytes": 32410,
+      "version": 2,
+      "sha256": "1a393e58dd9355b650e4204176b8537a59ca03785b4141b0892a52632a149fed",
+      "bytes": 32378,
       "dependsOn": [],
       "validators": [
         "field-rules"

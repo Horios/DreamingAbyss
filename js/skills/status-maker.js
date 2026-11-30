@@ -53,7 +53,6 @@ const deepClone=v=>JSON.parse(JSON.stringify(v));
 const normalizeStatusList=list=>Array.isArray(list)?list.map((x,i)=>normalizeStatusDefinition(x,i)):[];
 function statusById(id){return statusDefinitions.find(x=>x.id===id)||null;}
 function statusTargetKey(target){return target&&Object.prototype.hasOwnProperty.call(target,'job')?heroKey(target):target?.id||null;}
-function statusTargetByKey(key){if(!key)return null;if(String(key).startsWith('hero-'))return party?.members?.find(h=>heroKey(h)===key)||null;return foes?.find(e=>e.id===key)||null;}
 function statusIsHero(target){return !!target&&Object.prototype.hasOwnProperty.call(target,'job');}
 function statusMaxHp(target){return statusIsHero(target)?Math.max(1,Number(stats(target).hp)||1):Math.max(1,Number(target?.maxhp??target?.maxHp??target?.hp)||1);}
 function statusAttack(target){return statusIsHero(target)?Math.max(0,Number(battleStats(target).atk)||0):Math.max(0,Number(target?.atk)||0);}
@@ -105,10 +104,6 @@ coreSkillDetail=function(job,i,h=state){const sk=CLASSES[job]?.skills?.[i];if(sk
 if(typeof effectBadges==='function'){
   const statusBadgesBase=effectBadges;
   effectBadges=function(key){let html=statusBadgesBase(key);for(const x of activeStatuses.filter(s=>s.targetKey===key&&partyClock<s.expiresClock)){html+=combatStatusBadge(x.name,customStatusRemainingTurns(x),customStatusTooltip(x.definition),x.definition.permanent?'永久':'');}return html;};
-}
-if(typeof battleBuffRows==='function'){
-  const statusRowsBase=battleBuffRows;
-  battleBuffRows=function(){const rows=activeStatuses.filter(x=>partyClock<x.expiresClock).map(x=>{const t=statusTargetByKey(x.targetKey),time=x.definition.permanent?'永久':customStatusRemainingTurns(x)+' / '+x.duration+' 回合';return '<tr><td>'+esc(t?(statusIsHero(t)?characterName(t):t.name):x.targetKey)+'</td><td>'+esc(x.name)+'</td><td>'+esc(customStatusSummary(x.definition))+'</td><td class="buff-time">'+time+'</td><td>自訂狀態</td></tr>';});const base=statusRowsBase();return rows.length?rows.join('')+(base.includes('no-buffs')?'':base):base;};
 }
 
 function attachStatusSkillExtras(raw){

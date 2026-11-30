@@ -193,22 +193,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // Recruiting a hero must not mint account-wide currency/items. The new hero's
   // starter weapon is intentional, while gold/ore/dust/gems/materials/potions
   // and consumables belong to the shared account and are restored after recruit.
-  if(typeof recruitHero==='function'){
-    const auditedRecruitHeroBase=recruitHero;
-    recruitHero=function(job){
-      if(!party)return auditedRecruitHeroBase(job);
-      ensureAccountResources();ensureSharedItems();ensureSharedGear();ensureAccountQuests();
-      const beforeCount=party.members.length,r=party.accountResources,i=party.sharedItems;
-      const snapshot={gold:r.gold,ore:r.ore,dust:r.dust,gems:[...r.gems],materials:{...r.materials},potions:i.potions,consumables:{...i.consumables}};
-      const out=auditedRecruitHeroBase(job);
-      if(party&&party.members.length>beforeCount){
-        r.gold=snapshot.gold;r.ore=snapshot.ore;r.dust=snapshot.dust;r.gems.splice(0,r.gems.length,...snapshot.gems);r.materials={...snapshot.materials};
-        i.potions=snapshot.potions;i.consumables={...snapshot.consumables};
-        save();render();
-      }
-      return out;
-    };
-  }
 
   // Tutorial/board rewards expose a quality in the balance JSON and UI. Make
   // that quality exact under the final affix-based equipment quality model.

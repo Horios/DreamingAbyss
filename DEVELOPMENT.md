@@ -1781,3 +1781,14 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `exploration-controls`：秒數戰鬥只在受到傷害時判定全滅，任務失敗改為讓敵人實際擊倒隊伍。
 - `timed-boosts-journal`：移除已刪除的 `round` 變數。
 - 刪除 `gameplay-lifecycle-audit` 中驗證回合游標存檔欄位的測試（欄位已不再讀取）。
+
+## v0.235 計時文字改為秒數制
+
+戰鬥只使用秒數制。這一版把仍寫成「回合」的文字改為秒數，並刪除已無作用的回合制設定；數值不變。
+
+- `turn-duration.js`：附魔藥水的狀態、說明與剩餘時間直接顯示戰鬥秒數（`timing.durationSeconds`）；戰鬥效果視窗、指南的計時說明直接寫秒數版本；`EFFECT_NAMES.regen` 改為「持續回復生命」；匯出註記與參考說明改為秒數，舊 `duration` 欄位標示為舊格式。原本把秒數改回「回合」的 `battleView`、`shopView` 包裝刪除，`seconds-runtime.js`／`seconds-battle.js` 中把回合文字再改成秒數的替換層同時刪除。
+- `action-turn-cooldown.js`：指南的冷卻說明直接寫秒數版本（原本由 `seconds-battle.js` 整段替換）；詞條 16 名稱改為「全主動技能冷卻縮減」，指定技能冷卻詞條顯示秒數縮減。
+- 刪除回合制的 `balance.combat.minimumActiveCooldown`（秒數戰鬥不使用）與其遷移（`activeCooldownFloorVersion`）、預設值、驗證及參考說明。
+- 商店說明改為「附魔藥水依角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水依現實時間計時」。控制效果註記改為依戰鬥秒數計時。
+- 連帶刪除被後續版本整段取代、從未執行的 `useSupply`（core-game、turn-duration、healing-potions、equipment-identity 版本）、`recruitHero`、`buildBoard`、`battleBuffRows` 舊版本。分析工具現在會以載入覆蓋率判斷 `if(typeof X==='function'){…}` 包裝是否實際執行。
+- 玩家可見文字經實際渲染檢查，已無「回合」；剩下的只出現在說明舊格式欄位的參考文字中。

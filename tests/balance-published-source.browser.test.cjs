@@ -8,7 +8,7 @@ function retainsPublished(exported,capabilities={}){
  const d=D.diff(published,exported);
  assert.equal(d.modified,0,JSON.stringify(d.rows.filter(r=>r.type==='修改').slice(0,3)));
  const unsupported=r=>r.path==='tutorials'&&!capabilities.tutorialsVersion;
- const allowed=r=>/^starterPacks\.\d+\.[1-4]$/.test(r.path)||r.path==='balanceSettings.meta.activeCooldownFloorVersion'||unsupported(r);
+ const allowed=r=>/^starterPacks\.\d+\.[1-4]$/.test(r.path)||unsupported(r);
  assert.deepEqual(d.rows.filter(r=>r.type==='刪除'&&!allowed(r)).map(r=>r.path),[]);
 }
 test('production ignores old browser balance and player-save design snapshots; preview overrides expire on a new published base',async()=>{

@@ -4,18 +4,6 @@
   // The commission board promises three commissions. Custom maps may have only
   // one or two normal monsters, so cycle the available pool instead of silently
   // producing fewer tasks.
-  if(typeof buildBoard==='function'){
-    buildBoard=function(s=state){
-      const currentMap=(typeof party!=='undefined'&&party&&Number.isInteger(party.map))?party.map:s.map;
-      const mi=currentMap===6?5:currentMap,m=MAPS[mi],b=GAMEPLAY_SETTINGS.quests.board,pool=m?.mobs||[];
-      if(!pool.length)throw Error('目前地圖沒有可用的普通怪物，無法建立委託');
-      s.board.serial++;s.board.next=Date.now()+BOARD_INTERVAL;
-      s.board.tasks=Array.from({length:3},(_,i)=>{
-        const mob=pool[i%pool.length];
-        return {id:uid(),map:mi,mat:mob[2],n:Math.max(1,Math.round(b.taskBase+rand(Math.max(1,Math.round(b.taskRandomRange)))+(regionTier(mi)-1)*b.taskPerTier)),kind:i===2?'gear':'gem',gem:rand(3),slot:rand(4),rar:Math.random()<b.legendaryGearChance?3:2,done:false};
-      });
-    };
-  }
 
   // Saves are first hydrated before this late dynamic-world module exists. A save
   // made while standing on a newly added map would therefore fail the early
