@@ -1772,3 +1772,12 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 沒有入口的批次分解確認（`requestMassSalvage`、`confirmMassSalvage`）與 `bulkSalvageControls`、`gearInfoDetailHTML` 包裝鏈。
 - `tools/override-map.cjs` 把 core-game.js 頂層的 `var a,b;` 視為宣告；`tools/override-baseline.json` 刪除 `pacedRound`。
 - 測試：原本用 `pacedRound()` 推進戰鬥的測試與模擬腳本改用 `EmberwildSecondsCombat.step()`；無頭執行環境的 `queueMicrotask` 改為在每次 `run` 結束後執行（序章練習戰的完成在微任務中判定）；刪除只驗證回合制勝敗掛勾的 `battle-summary` 測試。
+
+## v0.234 v0.233 後續測試修正
+
+只修改測試，遊戲程式不變。
+
+- 無頭執行環境的 `queueMicrotask` 改為排入佇列，只在測試呼叫 `r.flushMicrotasks()` 時執行；v0.233 讓每次 `run` 自動執行，會改變其他測試的時序。序章練習戰的輔助函式（`tests/opening-helpers.cjs`）每一步後呼叫它。
+- `exploration-controls`：秒數戰鬥只在受到傷害時判定全滅，任務失敗改為讓敵人實際擊倒隊伍。
+- `timed-boosts-journal`：移除已刪除的 `round` 變數。
+- 刪除 `gameplay-lifecycle-audit` 中驗證回合游標存檔欄位的測試（欄位已不再讀取）。

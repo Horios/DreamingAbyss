@@ -54,7 +54,7 @@ function loadRuntime(root,entry='index.html',saved={},clockStart=Date.parse('202
           state.bag.push(g);state.equipped[position]=g.id;}
         state.hp=stats(state).hp;save();}
       return out;};}`,ctx,{filename:'headless-starting-set'});
-  return {ctx,elements,errors,warnings,values,dispatch:(type,target='window',event={})=>{for(const fn of listeners[target].get(type)||[])fn({...event,type});},run:code=>{const out=vm.runInContext(code,ctx);while(microtasks.length)microtasks.shift()();return out;},advance:ms=>{now+=ms;},get now(){return now;}};
+  return {ctx,elements,errors,warnings,values,dispatch:(type,target='window',event={})=>{for(const fn of listeners[target].get(type)||[])fn({...event,type});},run:code=>vm.runInContext(code,ctx),flushMicrotasks:()=>{while(microtasks.length)microtasks.shift()();},advance:ms=>{now+=ms;},get now(){return now;}};
 }
 // 遊戲資料只保留第一張地圖；需要第二張地圖的測試以 map0 複製一張暫時地圖（不寫入存檔）。
 const ADD_TEST_MAP=`{const d=exportableBalance(),bs=d.balanceSettings;const m=structuredClone(bs.maps.catalog[0]);m.id="map1";m.name="測試第二地圖";m.min=6;m.max=10;m.recommendedGearLevel=10;bs.maps.catalog.push(m);bs.maps.levelRanges.push({min:6,max:10});
