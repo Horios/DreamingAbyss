@@ -172,7 +172,7 @@
     if(target.__controlSummon){
       target.hp=Math.max(0,target.hp-1);note(combatEnemyName(e)+' 攻擊 '+target.name+'，陷阱生命 -1（剩餘 '+target.hp+'）。','enemyDamage');onTrapHit(target,e);return;
     }
-    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,fb=c.finalBoss,multi=e.kind==='final'?(globalThis.EmberwildSecondsCombat?.active?EmberwildSecondsCombat.bossMultiplier(e):(e.turn>fb.enrageAfterTurn?fb.enrageMultiplier:e.turn%Math.max(1,Math.round(fb.specialEveryTurns))===0?fb.specialMultiplier:1)):1;
+    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=e.kind==='final'?(EmberwildSecondsCombat.bossMultiplier(e)):1;
     const formula=c.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:c.defenseEffectiveness,minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const effectiveDefense=Math.max(0,v.def*(1-Math.min(.95,ev.defenseIgnore))-ev.pierce);
     let hit=Math.max(minimumDamage,Math.round(ev.atk*(1-Math.min(c.caps.weaken,effectTotal(e.id,'weaken')))*multi*attackCoefficient-effectiveDefense*defenseCoefficient));
@@ -195,15 +195,6 @@
     if(beforeHp>0&&h.hp<=0&&typeof recordBattleDeath==='function')recordBattleDeath(h,e,battleDeathMoveName(e));
   };
 
-  function tickEnemyControlTurns(e){
-    if(globalThis.EmberwildSecondsCombat?.active)return;
-    const s=stateFor(e?.id,false);if(!s)return;
-    for(const key of ['polymorph','freeze','rage','fear'])if(s[key]){
-      s[key].turns=Math.max(0,int0(s[key].turns,0)-1);
-      if(s[key].turns<=0)delete s[key];
-    }
-    cleanState(e.id);
-  }
   const controlEnemyActionBase=performEnemyAction;
   performEnemyAction=function(e){
     if(!e||e.hp<=0)return controlEnemyActionBase(e);
@@ -220,7 +211,7 @@
       e.atk=Math.max(0,oldAtk*fearMul*rageMul);
     }
     let out;
-    try{out=controlEnemyActionBase(e);}finally{e.atk=oldAtk;delete e.__controlSkip;tickEnemyControlTurns(e);}
+    try{out=controlEnemyActionBase(e);}finally{e.atk=oldAtk;delete e.__controlSkip;}
     return skip?'controlled':out;
   };
 

@@ -151,7 +151,7 @@
   const ch=party?.questChallenge;if(!ch)return spawnBase();
   const row=questEncounterRows().find(x=>x.key===ch.key);if(!row?.unlocked){running=false;party.questChallenge=null;return false;}
   const mi=row.mapIndex,mode=party.difficulty||0;
-  foes=[];effects=[];actorCooldowns={};supportCooldowns={};round=0;for(const hero of heroes())hero.shield=0;
+  foes=[];effects=[];actorCooldowns={};supportCooldowns={};for(const hero of heroes())hero.shield=0;
   for(const spec of row.enemies){const m=monsterCatalog().find(x=>x.id===spec.monsterId),kind=m.kind;
    const max=Math.max(MAPS[mi].min,MAPS[mi].max);
    for(let i=0;i<spec.count;i++){const lv=row.training?MAPS[mi].min:kind==='boss'?MAPS[mi].max:MAPS[mi].min+Math.floor(Math.random()*(max-MAPS[mi].min+1)),v=EmberwildProgression.monsterStats(GAMEPLAY_SETTINGS,lv,kind,mode,m);
@@ -171,7 +171,6 @@
   }
  }
  globalThis.EmberwildQuestEncounter={complete:finishQuestEncounter};
- const questRoundBase=pacedRound;pacedRound=function*(){const ch=party?.questChallenge;yield* questRoundBase();finishQuestEncounter(ch);};
  const stopBase=stopTeamExploration;stopTeamExploration=function(...args){if(party)party.questChallenge=null;return stopBase(...args);};
  const changeMapBase=chooseMap;chooseMap=function(...args){if(party)party.questChallenge=null;globalThis.expeditionChallengeResult=null;return changeMapBase(...args);};
 

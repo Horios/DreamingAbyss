@@ -89,7 +89,7 @@ test('Battle journal preserves scrolling through redraws and sparse filters',asy
         await EmberwildOffline.settle(undefined,false);
         toggleBattle();
         foes=[{...makeEnemy(0,state,()=>.9),id:'scroll_target',hp:1e8,maxhp:1e8,atk:1,def:0}];enemy=foes[0];
-        round=0;roundIterator=null;roundStartedAt=0;nextActionAt=0;lastActionOrder=[];
+        nextActionAt=0;lastActionOrder=[];
         for(const h of heroes())h.shield=1e6;
       });
       try{

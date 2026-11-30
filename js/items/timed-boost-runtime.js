@@ -10,7 +10,7 @@
     const active=isActive();
     if(clockParty===party){
       if(wasActive&&!active)pacePausedAt=now;
-      else if(!wasActive&&active&&pacePausedAt!==null){const delay=Math.max(0,now-pacePausedAt);if(nextActionAt)nextActionAt+=delay;if(roundStartedAt)roundStartedAt+=delay;pacePausedAt=null;}
+      else if(!wasActive&&active&&pacePausedAt!==null){const delay=Math.max(0,now-pacePausedAt);if(nextActionAt)nextActionAt+=delay;pacePausedAt=null;}
     }else pacePausedAt=active?null:now;
     clockParty=party;lastClockAt=now;wasActive=active;
   }

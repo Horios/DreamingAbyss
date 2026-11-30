@@ -23,7 +23,7 @@
   const found=rows.find(r=>r.key===memberKey(h));rowCache.set(h,found);return found;
  };
  const learnedIds=r=>{let set=learnedCache.get(r);if(!set){set=new Set(r.learned);learnedCache.set(r,set);}return set;};
- const pending=()=>!!(owner===party&&rows&&foes.length&&(foes.some(e=>e.hp>0)||combatRoundProgress||roundIterator));
+ const pending=()=>!!(owner===party&&rows&&foes.length&&foes.some(e=>e.hp>0));
  function capture(){
   S.refreshAll();owner=party;notified=false;gemEffects.clear();frozenActive=[...party.active];
   rows=heroes().map(h=>({key:memberKey(h),config:copy(values(h)),gear:copy(equipment(h)),learned:S.system().definitions.filter(sk=>S.learned(h,sk)).map(sk=>sk.id)}));
@@ -69,12 +69,10 @@
  spawnGroup=function(...args){return editable(()=>{capture();for(const h of heroes())h.hp=Math.min(h.hp,stats(h).hp);return spawn(...args);});};
  resetEncounter=function(...args){clear();return reset(...args);};
  // These entry points also support manual casts, status ticks and battle details.
- for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','initiativeOrder','resolveHit','effectTotal','battleView','showBattleActorDetails']){
+ for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','resolveHit','effectTotal','battleView','showBattleActorDetails']){
   const fn=globalThis[name];if(typeof fn==='function')globalThis[name]=function(...args){return combat(()=>fn(...args));};
  }
  for(const name of ['inspect','showUnit']){const fn=EmberwildBattleSummary[name];EmberwildBattleSummary[name]=function(...args){return combat(()=>fn(...args));};}
- const roundBase=pacedRound;
- pacedRound=function(...args){const iterator=roundBase(...args);return {next:v=>combat(()=>iterator.next(v)),return:v=>combat(()=>iterator.return(v)),throw:e=>combat(()=>iterator.throw(e)),[Symbol.iterator](){return this;}};};
  // Saving and progression always see the latest permanent configuration, even
  // when a reward or a checkpoint is produced inside an encounter step.
  for(const name of ['save','packParty','render']){

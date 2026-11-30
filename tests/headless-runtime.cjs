@@ -11,7 +11,7 @@ function loadRuntime(root,entry='index.html',saved={},clockStart=Date.parse('202
   const listeners={window:new Map(),document:new Map()};
   const on=(target,type,fn)=>{if(!listeners[target].has(type))listeners[target].set(type,[]);listeners[target].get(type).push(fn);};
   const elements=new Map(),values=new Map(Object.entries(saved)),errors=[],warnings=[];
-  let now=clockStart,seq=0;
+  let now=clockStart,seq=0;const microtasks=[];
   const node=id=>{if(!elements.has(id))elements.set(id,new Element(id));return elements.get(id);};
   const document={getElementById:node,querySelector:selector=>selector.startsWith('#')&&!/[ >]/.test(selector)?node(selector.slice(1)):null,querySelectorAll:()=>[],createElement:()=>new Element(),addEventListener:(type,fn)=>on('document',type,fn),removeEventListener(){},body:new Element('body'),head:new Element('head'),documentElement:new Element('html'),activeElement:null,readyState:'complete'};
   class ClockDate extends Date {constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
@@ -20,7 +20,7 @@ function loadRuntime(root,entry='index.html',saved={},clockStart=Date.parse('202
     sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},location:{href:'http://emberwild.test/',origin:'http://emberwild.test',pathname:'/',hash:'',search:'',reload(){}},navigator:{userAgent:'runtime-verification'},
     HTMLElement:Element,HTMLDialogElement:Element,HTMLInputElement:Element,HTMLSelectElement:Element,HTMLTextAreaElement:Element,
     MutationObserver:class{observe(){}disconnect(){}takeRecords(){return [];}},ResizeObserver:class{observe(){}disconnect(){}},
-    setTimeout:()=>++seq,clearTimeout(){},setInterval:()=>++seq,clearInterval(){},requestAnimationFrame:()=>++seq,cancelAnimationFrame(){},queueMicrotask(){},
+    setTimeout:()=>++seq,clearTimeout(){},setInterval:()=>++seq,clearInterval(){},requestAnimationFrame:()=>++seq,cancelAnimationFrame(){},queueMicrotask:fn=>microtasks.push(fn),
     addEventListener:(type,fn)=>on('window',type,fn),removeEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),getComputedStyle:()=>({lineHeight:'20px',fontSize:'16px',getPropertyValue:()=>''}),
     performance:{now:()=>now},crypto:{randomUUID:()=>String(++seq)},innerWidth:1440,innerHeight:900,scrollX:0,scrollY:0,alert(){},confirm:()=>true,prompt:()=>null};
   context.window=context;context.self=context;context.globalThis=context;
@@ -54,7 +54,7 @@ function loadRuntime(root,entry='index.html',saved={},clockStart=Date.parse('202
           state.bag.push(g);state.equipped[position]=g.id;}
         state.hp=stats(state).hp;save();}
       return out;};}`,ctx,{filename:'headless-starting-set'});
-  return {ctx,elements,errors,warnings,values,dispatch:(type,target='window',event={})=>{for(const fn of listeners[target].get(type)||[])fn({...event,type});},run:code=>vm.runInContext(code,ctx),advance:ms=>{now+=ms;},get now(){return now;}};
+  return {ctx,elements,errors,warnings,values,dispatch:(type,target='window',event={})=>{for(const fn of listeners[target].get(type)||[])fn({...event,type});},run:code=>{const out=vm.runInContext(code,ctx);while(microtasks.length)microtasks.shift()();return out;},advance:ms=>{now+=ms;},get now(){return now;}};
 }
 // 遊戲資料只保留第一張地圖；需要第二張地圖的測試以 map0 複製一張暫時地圖（不寫入存檔）。
 const ADD_TEST_MAP=`{const d=exportableBalance(),bs=d.balanceSettings;const m=structuredClone(bs.maps.catalog[0]);m.id="map1";m.name="測試第二地圖";m.min=6;m.max=10;m.recommendedGearLevel=10;bs.maps.catalog.push(m);bs.maps.levelRanges.push({min:6,max:10});

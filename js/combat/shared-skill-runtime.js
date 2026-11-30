@@ -135,7 +135,6 @@
     return 'attack';
   };
   globalThis.performEnemyActionCore=globalThis.performSharedEnemyAction;
-  globalThis.sharedEnemyActionLabel=function(e){const control=enemyControlState(e);return e?.__controlSkip||control?.rage?.turns>0?'攻擊':activeReady(e)?'技能':'攻擊';};
   globalThis.enemySharedSkillStatus=function(e){
     const rows=assignments(e);if(!rows.length||e.hp<=0)return '';
     const box=cdBox(e);return rows.map(sk=>'<span class="tag">'+esc(sk.name)+(sk.activation==='active'?' · '+((box[sk.id]||0)>0?'冷卻 '+box[sk.id]:'就緒'):' · 普攻觸發')+'</span>').join('');

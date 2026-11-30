@@ -75,7 +75,6 @@
     return `<div class="gear-unidentified-detail" data-unidentified-gear="${esc(g.id)}"><p><b>${esc(unidentifiedName(g))}</b> · <span class="tag">未鑑定</span></p><p>部位：${esc(SLOT_NAMES[u.slot]||'—')} · 裝等 ${esc(u.level??'—')}</p><p class="small">鑑定後才會顯示名稱、品質、能力、詞條、孔位與技能。鑑定免費，必定成功，不會改變裝備內容。</p><div class="actions"><button type="button" class="primary" onclick="identifyGear('${esc(g.id)}')">鑑定</button></div></div>`;
   }
   globalThis.unidentifiedGearDetailHTML=unidentifiedDetail;
-  if(typeof globalThis.gearInfoDetailHTML==='function'){const base=globalThis.gearInfoDetailHTML;globalThis.gearInfoDetailHTML=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
   if(typeof inventoryGearDetail==='function'){const base=inventoryGearDetail;inventoryGearDetail=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
   if(typeof inlineInventoryView==='function'){
     const base=inlineInventoryView;

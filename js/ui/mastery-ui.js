@@ -222,15 +222,15 @@ globalThis.devMasteryWeapon=function(type){
   equipGear(g.id);save();render();toast('已切換為 '+weaponLabel(type));
 };
 globalThis.devMasterySimulate=function(){
-  stopForDev();const el=$('dev-mastery-rounds'),target=Math.max(1,Math.min(2000,Math.floor(Number(el?.value)||100)));let completed=0,actions=0;
+  stopForDev();const el=$('dev-mastery-rounds'),target=Math.max(1,Math.min(2000,Math.floor(Number(el?.value)||100)));let completed=0;
   running=true;if(!foes.some(e=>e.hp>0))spawnGroup();
   try{
-    if(globalThis.EmberwildSecondsCombat?.active){
+    {
       const end=partyClock+target;let guard=0;
       while(running&&partyClock<end&&!$('modal')?.open){const step=EmberwildSecondsCombat.step();completed=target-Math.max(0,end-partyClock);if(++guard>100000)throw Error('模擬事件超過安全上限');}
-    }else for(;completed<target;completed++){const gen=pacedRound();for(const step of gen)if(++actions>400000)throw Error('模擬事件超過安全上限');}
+    }
   }catch(e){console.warn('長時間戰鬥模擬中止',e);toast('模擬中止：'+e.message);}
-  running=false;save();render();if(completed)toast(`已模擬 ${Number(completed.toFixed(1))} ${globalThis.EmberwildSecondsCombat?.active?'秒':'個戰鬥回合'}`);
+  running=false;save();render();if(completed)toast(`已模擬 ${Number(completed.toFixed(1))} 秒`);
 };
 
 if(GAMEPLAY_SETTINGS.quests?.tutorial)GAMEPLAY_SETTINGS.quests.tutorial.skillLevelRequirement=1;

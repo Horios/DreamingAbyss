@@ -58,7 +58,7 @@ test('Timed consumables, independent reward sources, real clocks and classified 
     });
     await t.test('Pausing combat freezes its iterator, damage, rewards and clock; resuming continues',async()=>{
       await reset();await game.page.evaluate(()=>toggleBattle());await game.page.clock.runFor(200);
-      await game.page.evaluate(()=>toggleBattle());const before=await game.page.evaluate(()=>({round,hp:heroes().map(h=>h.hp),xp:heroes().map(h=>classMasteryXp(h)),gold:state.gold,ms:party.combatSession.idleTimeMs,log:logs}));await game.page.clock.runFor(10000);const after=await game.page.evaluate(()=>({round,hp:heroes().map(h=>h.hp),xp:heroes().map(h=>classMasteryXp(h)),gold:state.gold,ms:party.combatSession.idleTimeMs,log:logs}));assert.deepEqual(after,before);
+      await game.page.evaluate(()=>toggleBattle());const before=await game.page.evaluate(()=>({hp:heroes().map(h=>h.hp),xp:heroes().map(h=>classMasteryXp(h)),gold:state.gold,ms:party.combatSession.idleTimeMs,log:logs}));await game.page.clock.runFor(10000);const after=await game.page.evaluate(()=>({hp:heroes().map(h=>h.hp),xp:heroes().map(h=>classMasteryXp(h)),gold:state.gold,ms:party.combatSession.idleTimeMs,log:logs}));assert.deepEqual(after,before);
       await game.page.evaluate(()=>toggleBattle());await game.page.clock.runFor(1000);assert.equal(await game.page.evaluate(()=>party.combatSession.idleTimeMs),before.ms+1000);
     });
     await t.test('Opening a modal stops actual exploration time and closing it resumes the same encounter',async()=>{

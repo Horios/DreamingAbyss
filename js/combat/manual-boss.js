@@ -117,7 +117,7 @@
   }
   globalThis.configuredBossStageRows=configuredBossStageRows;
 
-  function clearEncounter(){foes=[];enemy=null;effects=[];actorCooldowns={};supportCooldowns={};round=0;for(const h of heroes())h.shield=0;}
+  function clearEncounter(){foes=[];enemy=null;effects=[];actorCooldowns={};supportCooldowns={};for(const h of heroes())h.shield=0;}
   function spawnBossStage(){
     const ch=party?.bossChallenge;if(!ch?.active)return false;const mi=ch.mapIndex,entry=bossProgressEntry(mi);
     if(!ch.stagePaid){if(entry.charges<1){party.bossChallenge=null;clearEncounter();return false;}entry.charges--;ch.stagePaid=true;note(`進入 ${MAPS[mi].name} BOSS 關卡，消耗 1 次挑戰（剩餘 ${entry.charges}）。`);}
@@ -143,7 +143,6 @@
     save();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();
   }
   globalThis.EmberwildBossEncounter={complete:completeAttempt};
-  if(typeof pacedRound==='function'){const base=pacedRound;pacedRound=function*(){const was=!!party?.bossChallenge?.active;yield* base();if(was&&party?.bossChallenge?.active&&party.bossChallenge.stagePaid&&foes.length&&foes.every(e=>e.hp<=0)&&foes.some(e=>e.bossChallenge))completeAttempt();};}
 
   function panel(mi){
     const mc=mapConfig(mi);if(!mc||mc.mapType==='final')return '';const bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=bossProgressEntry(mi),active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,entry.progress/bm.progressPerCharge*100)),enabled=mc.bossEnabled!==false;

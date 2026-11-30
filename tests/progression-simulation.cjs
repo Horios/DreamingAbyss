@@ -40,8 +40,8 @@ async function simulate(page,{samples=24,geared=true}={}) {
     if(encounter==='finalGate'){party.map=worldProgressionGateIndex();party.bossChallenge=null;syncParty();resetEncounter();running=true;spawnGroup();}
     else foes=Array.from({length:count},(_,i)=>{const e=baseEnemy(l,kind,mode);e.id='sim-'+i;return e;});enemy=foes[0];effects=[];actorCooldowns={};supportCooldowns={};round=0;
     const totalHp=heroes().reduce((n,h)=>n+stats(h).hp,0),atk=heroes().reduce((n,h)=>n+stats(h).atk,0);let minHp=totalHp,deaths=0,actions=0;
-    for(let r=0;r<70&&foes.some(e=>e.hp>0)&&running;r++){const it=pacedRound();while(!it.next().done){actions++;minHp=Math.min(minHp,heroes().reduce((n,h)=>n+Math.max(0,h.hp),0));deaths=Math.max(deaths,heroes().filter(h=>h.hp<=0).length);}}
-    trials.push({win:foes.length>0&&foes.every(e=>e.hp<=0),rounds:round,actions,totalHp,atk,loss:1-minHp/totalHp,deaths});running=false;
+    for(let r=0;r<5000&&foes.some(e=>e.hp>0)&&running;r++){EmberwildSecondsCombat.step();actions++;minHp=Math.min(minHp,heroes().reduce((n,h)=>n+Math.max(0,h.hp),0));deaths=Math.max(deaths,heroes().filter(h=>h.hp<=0).length);}
+    trials.push({win:foes.length>0&&foes.every(e=>e.hp<=0),rounds:partyClock,actions,totalHp,atk,loss:1-minHp/totalHp,deaths});running=false;
    }
    const avg=k=>trials.reduce((n,x)=>n+x[k],0)/trials.length;
    battles.push({level:l,team:t.name,mode,encounter,winRate:avg('win'),rounds:avg('rounds'),actions:avg('actions'),hp:avg('totalHp'),atk:avg('atk'),pressure:avg('loss'),deaths:avg('deaths')});
@@ -62,8 +62,8 @@ async function simulateStarters(page,{samples=256}={}) {
     for(const h of heroes()){h.autoPotion=false;h.hp=stats(h).hp;}
     closeModal();resetEncounter();running=true;spawnGroup();
     const count=foes.length,maxLevel=Math.max(...foes.map(e=>e.lv)),hp=heroes().reduce((n,h)=>n+stats(h).hp,0);let minHp=hp;
-    for(let tick=0;tick<70&&foes.some(e=>e.hp>0)&&running;tick++){const it=pacedRound();while(!it.next().done)minHp=Math.min(minHp,heroes().reduce((n,h)=>n+Math.max(0,h.hp),0));}
-    trials.push({win:foes.length>0&&foes.every(e=>e.hp<=0),rounds:round,pressure:1-minHp/hp,hp,maxLevel,count});running=false;
+    for(let tick=0;tick<5000&&foes.some(e=>e.hp>0)&&running;tick++){EmberwildSecondsCombat.step();minHp=Math.min(minHp,heroes().reduce((n,h)=>n+Math.max(0,h.hp),0));}
+    trials.push({win:foes.length>0&&foes.every(e=>e.hp<=0),rounds:partyClock,pressure:1-minHp/hp,hp,maxLevel,count});running=false;
    }
    const avg=k=>trials.reduce((n,x)=>n+x[k],0)/trials.length;
    out.push({team:t.name,samples,winRate:avg('win'),rounds:avg('rounds'),pressure:avg('pressure'),hp:avg('hp'),maxEnemyLevel:Math.max(...trials.map(t=>t.maxLevel)),minEnemies:Math.min(...trials.map(t=>t.count)),maxEnemies:Math.max(...trials.map(t=>t.count))});

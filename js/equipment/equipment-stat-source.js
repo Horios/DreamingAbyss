@@ -155,7 +155,7 @@ migrateCurrentEquipmentMana();
 function stripLegacyManaState(){
   if(!party)return;
   for(const h of party.members){
-    if(!globalThis.EmberwildSecondsCombat?.active)delete h.mp;
+    
     if(h.consumables&&Object.prototype.hasOwnProperty.call(h.consumables,'mana'))delete h.consumables.mana;
   }
   if(party.sharedItems?.consumables&&Object.prototype.hasOwnProperty.call(party.sharedItems.consumables,'mana'))delete party.sharedItems.consumables.mana;
@@ -167,7 +167,7 @@ refillParty=function(){for(const h of party.members){const v=stats(h);h.hp=v.hp;
 const noManaLoadParty=loadParty;
 loadParty=function(data){const out=noManaLoadParty(data);stripLegacyManaState();return out;};
 const noManaPackParty=packParty;
-packParty=function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(!globalThis.EmberwildSecondsCombat?.active)delete h.mp;if(h.consumables)delete h.consumables.mana;}return data;};
+packParty=function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(h.consumables)delete h.consumables.mana;}return data;};
 const noManaRecruitHero=recruitHero;
 recruitHero=function(job){const out=noManaRecruitHero(job);stripLegacyManaState();return out;};
 
@@ -233,7 +233,6 @@ addGear=function(g){
 
 combatSpeed=function(e){const s=GAMEPLAY_SETTINGS.combat.speed;return Math.round(s.enemyBase+e.lv*s.enemyPerLevel+(s.race[e.race]||0)+(s.kind[e.kind]||0)+(e.difficulty||0)*s.difficultyBonus);};
 
-function tick(){if(!party||!running||$('modal').open)return;const now=Date.now();if(now<nextActionAt)return;if(!roundIterator){roundIterator=pacedRound();roundStartedAt=now;}const step=roundIterator.next(),actionMs=Math.max(0,GS('combat.pacing.actionIntervalMs',900)),roundMs=Math.max(actionMs,GS('combat.pacing.roundMinimumMs',6000));if(step.done){roundIterator=null;nextActionAt=Math.max(now+actionMs/battleRate,roundStartedAt+roundMs/battleRate);}else{nextActionAt=now+actionMs/battleRate;if(tab==='battle')render();}if(tab!=='battle')refreshGlobalJournal();}
 
 potion=function(quiet=false){if(state.potions<1)return;let v=stats();if(state.hp>=v.hp)return;state.potions--;const f=GS('quests.potion.healFraction',.45);state.hp=Math.min(v.hp,state.hp+v.hp*f);note('使用治療藥水，恢復 '+Math.round(f*10000)/100+'% 生命。');if(!quiet){save();render();}};
 buyPotion=function(){const c=Math.max(0,Math.round(GS('quests.potion.buyCost',75))),q=Math.max(1,Math.round(GS('quests.potion.buyQuantity',5)));if(state.gold<c)return toast('金幣不足');state.gold-=c;state.potions+=q;save();render();};

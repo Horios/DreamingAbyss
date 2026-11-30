@@ -10,7 +10,6 @@
 .inventory-control-fold-body>.filters{margin:0}
 .inventory-control-fold-body>.small:first-child{margin-top:0}
 .inventory-control-fold-body>.ui-help:last-child{margin-bottom:0}
-.inventory-control-fold-body>.bulk-sell-actions:last-child{margin-bottom:0}
 
 /* Keep common controls visible; advanced controls share a compact disclosure row. */
 .compact-inventory-panel{container-type:inline-size;padding:10px;border:0;background:transparent}
@@ -32,8 +31,6 @@
 }
 .compact-inventory-panel .inventory-sort-row label{min-width:0;flex-wrap:wrap}
 .compact-inventory-panel .inventory-sortbar select,.compact-inventory-panel .filters select{min-width:0;max-width:100%}
-.compact-inventory-panel .bulk-salvage-actions{display:flex;flex-wrap:wrap;height:auto;gap:5px}
-.compact-inventory-panel .bulk-salvage-actions button{flex:0 1 auto;width:auto!important;max-width:100%;height:auto!important;white-space:normal}
 
 /* Backpack: keep one document scroll and the long gear list scroll;
    do not stack a scrolling character panel around a scrolling detail pane. */

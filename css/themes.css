@@ -69,7 +69,7 @@ dialog::backdrop{background:var(--backdrop)}
 .bar{background:var(--surface)}
 .delta-up,.quest-objectives .quest-met,.skill-state.learned,.skill-icon-status{color:var(--positive)}
 .delta-down,.skill-state.locked,.skill-requirements .tag.missing,.skill-icon-tooltip .missing{color:var(--negative)}
-.event-loot,.round-counter{color:var(--gold)}
+.event-loot{color:var(--gold)}
 
 /* Light-mode semantic colors keep rarity, element and skill categories distinct.
    Configured item text effects and artwork retain their own palettes. */

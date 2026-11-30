@@ -70,21 +70,6 @@ function statusApplyShieldAwareDamage(target,amount,bypassShield=false){
   }
   target.hp=Math.max(0,before-hpDamage);globalThis.EmberwildBattleEffects?.result('resolved',target,null,{critical:false});const dealt=Math.max(0,before-target.hp);if(statusIsHero(target)){globalThis.EmberwildTokenRuntime?.afterDamage(target,null,before,target.hp);if(typeof recordCombatContribution==='function')recordCombatContribution(target,'taken',amount-hpDamage+dealt);}return dealt;
 }
-function tickCustomStatuses(){
-  if(globalThis.EmberwildSecondsCombat?.active)return;
-  if(lastStatusTickClock===partyClock)return;lastStatusTickClock=partyClock;
-  const keep=[];
-  for(const inst of activeStatuses){
-    const target=statusTargetByKey(inst.targetKey),elapsed=partyClock-inst.appliedClock;
-    if(inst.definition.triggers){
-      if(!target||target.hp<=0&&target.__eventDeathHandled||partyClock>=inst.expiresClock)continue;
-      keep.push(inst);continue;
-    }
-    if(!target||target.hp<=0)continue;
-    if(elapsed<inst.duration)keep.push(inst);
-  }
-  activeStatuses=keep;
-}
 function statusTargetsForSkill(h,meta){
   const mode=STATUS_TARGETS.includes(meta?.statusTarget)?meta.statusTarget:'enemy';
   if(mode==='self')return [h];if(mode==='allies')return living();if(mode==='weakest'){const xs=[...living()].sort((a,b)=>a.hp/statusMaxHp(a)-b.hp/statusMaxHp(b));return xs.length?[xs[0]]:[];}if(mode==='enemies')return foes.filter(e=>e.hp>0);const e=foes.find(enemyAvailableForSingleTarget);return e?[e]:[];
@@ -100,8 +85,6 @@ function customStatusTooltip(def){
 }
 
 
-const statusInitiativeBase=initiativeOrder;
-initiativeOrder=function(){tickCustomStatuses();return statusInitiativeBase();};
 
 const statusCastBase=castPartySkill;
 castPartySkill=function(h,i,v){
@@ -283,14 +266,6 @@ function collectStatusTriggers(event,target,allowChain=true,chainScale=1,instanc
   }
   return rows;
 }
-function tickStatusActorTurns(actor){
-  if(globalThis.EmberwildSecondsCombat?.active)return;
-  for(const inst of [...activeStatuses]){
-    const d=inst.definition;if(!d.triggers||d.permanent||d.durationClock==='battle')continue;
-    const match=d.durationClock==='target'?inst.targetKey===statusTargetKey(actor):(inst.sourceKey=== (statusIsHero(actor)?memberKey(actor):actor?.id));
-    if(match){inst.remainingTurns=Math.max(0,(inst.remainingTurns??d.duration)-1);if(inst.remainingTurns===0)activeStatuses=activeStatuses.filter(x=>x.id!==inst.id);}
-  }
-}
-globalThis.__EMBERWILD_STATUS_TEST_API={addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},collectTriggers:collectStatusTriggers,tickActorTurns:tickStatusActorTurns,clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},tooltip:customStatusTooltip,remainingTurns:customStatusRemainingTurns,schema:STATUS_SCHEMA_VERSION,normalize:normalizeStatusDefinition,validate:validateStatusDefinition,selfTest:statusPureSelfTest,get definitions(){return deepClone(statusDefinitions);},get active(){return deepClone(activeStatuses);},apply:applyCustomStatus,tick:tickCustomStatuses,polarity:statusPolarity,damage:trackedStatusDamage,maxHp:statusMaxHp,consume:consumeCustomStatusUse,beginSkillCast:beginStatusSkillCast,endSkillCast:endStatusSkillCast};
+globalThis.__EMBERWILD_STATUS_TEST_API={addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},collectTriggers:collectStatusTriggers,clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},tooltip:customStatusTooltip,remainingTurns:customStatusRemainingTurns,schema:STATUS_SCHEMA_VERSION,normalize:normalizeStatusDefinition,validate:validateStatusDefinition,selfTest:statusPureSelfTest,get definitions(){return deepClone(statusDefinitions);},get active(){return deepClone(activeStatuses);},apply:applyCustomStatus,polarity:statusPolarity,damage:trackedStatusDamage,maxHp:statusMaxHp,consume:consumeCustomStatusUse,beginSkillCast:beginStatusSkillCast,endSkillCast:endStatusSkillCast};
 if(state)render();
 })();

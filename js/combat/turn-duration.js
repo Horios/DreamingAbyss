@@ -35,10 +35,6 @@
   }
   function migrateHeroSupplyTurns(h){if(!h)return;for(const key of SUPPLY_KEYS)h[key]=key==='imbue'?migrateSupplyBuff(h[key]):api.compactBuffs(api.buffRows(h[key]).map(b=>api.migrateElementalBuff(b,key,{item:SHOP.find(x=>x.id===b.itemId)||SHOP.find(x=>x.type===key&&x.element===b.element),settings:GAMEPLAY_SETTINGS})).filter(Boolean));}
   function migratePartySupplyTurns(){if(party?.members)for(const h of party.members)migrateHeroSupplyTurns(h);else if(state)migrateHeroSupplyTurns(state);}
-  function decrementSupplyTurns(){
-    if(!party)return;
-    for(const h of heroes()){const b=activeSupply(h,'imbue');if(!b)continue;b.remainingTurns=Math.max(0,Math.ceil(b.remainingTurns)-1);b.until=0;if(b.remainingTurns<=0)h.imbue=null;}
-  }
 
   EFFECT_NAMES.regen='每回合回復生命';
   globalThis.activeSupplies=function(h,key){const b=h?.[key];return api.ELEMENTAL_TYPES.includes(key)?api.elementalActive(b):b&&Number.isFinite(b.remainingTurns)&&b.remainingTurns>0?[b]:[];};
@@ -51,8 +47,6 @@
 
   showBattleEffects=function(){if(!party)return;const modal=$('modal');modal.innerHTML=`<h2>生效效果與持續時間</h2><p class="small">BUFF／DEBUFF 依戰鬥回合計時；附魔只扣出戰回合；抗性、屬性增幅依現實時間計時，可在探索控制區獨立停用；暫停、停止與關閉頁面仍會扣時。</p><div class="effects-modal-scroll"><table class="effects-modal-table"><thead><tr><th>對象</th><th>效果</th><th>能力變化</th><th>剩餘／總時間</th><th>計時方式</th></tr></thead><tbody id="battle-effect-modal-rows">${battleBuffRows()}</tbody></table></div><button onclick="closeModal()">關閉</button>`;modal.showModal();};
 
-  const pacedRoundTurnDurationBase=pacedRound;
-  pacedRound=function*(){const hadCombat=!!party&&(globalThis.__EMBERWILD_RESUMING_ROUND||foes.some(e=>e.hp>0)),priorRound=round-(globalThis.__EMBERWILD_RESUMING_ROUND?1:0);yield* pacedRoundTurnDurationBase();if(hadCombat&&party&&round>priorRound)decrementSupplyTurns();};
 
   if(typeof battleView==='function'){
     const turnDurationBattleViewBase=battleView;

@@ -81,7 +81,6 @@
   #app .worn-slot-choice,#app .worn-candidate{overflow:visible;white-space:normal}
   #app .skill-loadout-slot>strong{white-space:normal;overflow:visible;line-height:1.5;overflow-wrap:anywhere}
   .layout>main .filters label{min-width:0;max-width:100%}.layout>main .filters select{width:100%;max-width:100%}
-  .layout>main .bulk-salvage-actions{width:100%;flex-wrap:wrap;overflow:visible}
   /* Battle cards grow with the party rather than sharing a tiny viewport. */
   #app .text-battle-layout{display:flex;flex-direction:column;min-height:0!important;height:auto!important;overflow:visible!important;gap:14px!important}
   #app .text-battle-layout>.party-combat{order:0;height:auto!important;overflow:visible;padding:12px;gap:10px}

@@ -33,69 +33,10 @@ affixLabel=function(a,g){
   return actionTurnAffixLabelBase(a,g);
 };
 /* Keep the unified equipment filter model; affix type 16 needs no separate filter override. */
-function allSkillCooldownReduction(h=state){return equipment(h).filter(g=>g.job===h.job||g.slot===1).flatMap(g=>g.affix||[]).filter(a=>a.type===16).reduce((n,a)=>n+(Number(a.value)||0),0);}
 var supportSkillCooldown;
-function runCombatEventAction(actor,fn){return globalThis.EmberwildCombatEvents?globalThis.EmberwildCombatEvents.action(actor,fn):fn();}
-function tickHeroCooldowns(h){for(const key of Object.keys(actorCooldowns))if(key.startsWith(memberKey(h)+'-'))actorCooldowns[key]=Math.max(0,Math.floor(actorCooldowns[key])-1);for(const key of Object.keys(supportCooldowns))if(key.startsWith(memberKey(h)+'-'))supportCooldowns[key]=Math.max(0,Math.floor(supportCooldowns[key])-1);}
 function cooldownLeft(cds,key){return Math.max(0,Math.floor(cds[key]||0));}
 globalThis.performEnemyActionCore ??= (e=>performEnemyBasic(e));
 function performEnemyAction(e){return globalThis.performEnemyActionCore(e);}
-// The same generator drives visible and offline actions. Its cursor contains
-// only IDs and indices, so a save can resume between any two yielded actions.
-let combatRoundProgress=null;
-function* pacedRound(){
- if(!party||!running||$('modal').open)return;
- if(!combatRoundProgress){
-  currentEvents=[];lastActionOrder=[];actionVisualTime=Date.now();partyClock++;round++;
-  effects=effects.filter(e=>e.until>partyClock);
-  if(!foes.some(e=>e.hp>0)){spawnGroup();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();return;}
-  for(const h of living()){
-   const v=battleStats(h),regen=effectTotal(heroKey(h),'regen'),beforeRegen=h.hp;
-   h.hp=Math.min(v.hp,h.hp+v.hp*regen);
-   const regenHealed=Math.max(0,h.hp-beforeRegen);if(regenHealed>0)recordRegenContribution(h,regenHealed);
-   if(h.autoPotion&&h.hp<v.hp*GS('combat.autoPotionThreshold',.35)&&h.potions>0)withHero(h,()=>potion(true));
-  }
-  combatRoundProgress={order:initiativeOrder().map(u=>({side:u.side,id:u.id})),index:0,unit:null};
- }
- const p=combatRoundProgress;
- while(p.index<p.order.length){
-  if(!living().length||!foes.some(e=>e.hp>0))break;
-  const ref=p.order[p.index],actor=ref.side==='hero'?heroes().find(h=>heroKey(h)===ref.id):foes.find(e=>e.id===ref.id);
-  if(!actor||actor.hp<=0){p.index++;p.unit=null;continue;}
-  if(ref.side==='hero'){
-   const h=actor;
-   if(!p.unit){
-    p.unit={support:h.supportSlots.filter(i=>i!==null&&cooldownLeft(supportCooldowns,memberKey(h)+'-'+i)<=0),active:h.active.filter(i=>i!==null&&cooldownLeft(actorCooldowns,memberKey(h)+'-'+i)<=0),index:0};
-    tickHeroCooldowns(h);
-   }
-   const u=p.unit;
-   while(u.index<u.support.length){
-    const i=u.support[u.index++],key=memberKey(h)+'-'+i;
-    if(runCombatEventAction(h,()=>{const ok=castSupport(h,i);if(ok!==false)supportCooldowns[key]=supportSkillCooldown(h,i);return ok;})!==false){recordAction(heroKey(h),characterName(h),'輔助');yield;if(!living().length||!foes.some(e=>e.hp>0))break;}
-   }
-   if(!living().length||!foes.some(e=>e.hp>0))break;
-   let actionTaken=false;
-   for(const i of u.active){
-    if(!foes.some(e=>e.hp>0))break;
-    if(runCombatEventAction(h,()=>{const ok=castPartySkill(h,i,battleStats(h));if(ok!==false)actorCooldowns[memberKey(h)+'-'+i]=Math.max(0,Math.round(skillCooldown(i,h)));return ok;})!==false){recordAction(heroKey(h),characterName(h),'技能');actionTaken=true;break;}
-   }
-   p.index++;p.unit=null;
-   if(actionTaken){globalThis.EmberwildCombatEvents?.endTurn(h);yield;continue;}
-   if(singleTargetEnemyPool().length){recordAction(ref.id,characterName(h),'普攻');performHeroBasic(h);globalThis.EmberwildCombatEvents?.endTurn(h);yield;}else globalThis.EmberwildCombatEvents?.endTurn(h,false);
-  }else{
-   const label=typeof sharedEnemyActionLabel==='function'?sharedEnemyActionLabel(actor):'攻擊';
-   recordAction(ref.id,actor.name,label);performEnemyAction(actor);p.index++;p.unit=null;yield;
-  }
- }
- combatRoundProgress=null;
- if(!living().length||!foes.some(e=>e.hp>0))globalThis.EmberwildCombatEvents?.clear();
- // Capture presentation references before the existing result cleanup removes foes.
- if(!living().length)globalThis.EmberwildBattleSummary?.finish('wipe');
- else if(foes.length&&!foes.some(e=>e.hp>0))globalThis.EmberwildBattleSummary?.finish('victory');
- for(const e of foes)if(e.hp<=0)rewardGroupKill(e);if(!living().length){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));for(const h of heroes())h.shield=0;note('全隊戰敗，帳號失去 '+Math.round(GS('combat.defeatGoldLoss',.05)*10000)/100+'% 金幣。生命已全滿。');refillParty();foes=[];enemy=null;}else if(!foes.some(e=>e.hp>0)){refillParty();note('本次遭遇勝利，全隊生命已回滿。');if(foes.some(e=>e.kind==='final')){running=false;note('噬日者已倒下！LV30 成員解鎖 LV60，其他成員達 LV30 時解鎖。');}}save();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();if(activeBattleStat){if(activeBattleStat.pendingOutcome==='wipe')finalizeBattleStatistics('wipe');else if(foes.length&&foes.every(e=>e.hp<=0))finalizeBattleStatistics('victory');}
-}
-const resumableRoundReset=resetEncounter;
-resetEncounter=function(){combatRoundProgress=null;return resumableRoundReset();};
 function actionTurnElementLabel(element){return element==='physical'?'無屬性':`${ELEMENTS[element]}屬性`;}
 coreSkillDetail=function(job,i,h=state){const sk=CLASSES[job]?.skills?.[i];if(!sk)return '';const old=state;if(h&&h!==state)state=h;let power=0,cdText='',proc=0;try{power=Math.round(skillPower(i,h)*100);if(sk[1]==='active')cdText=`冷卻 ${skillCooldown(i,h)} 回合`;else{proc=Math.round(procChance(i,h)*100);cdText=`普攻觸發率 ${proc}% · 冷卻 無`;}}finally{state=old;}const effectLabel={damage:'傷害倍率',heal:'治療倍率',shield:'護盾倍率',drain:'傷害／吸血倍率'}[sk[5]]||'效果倍率';return `${actionTurnElementLabel(coreSkillElement(job,i))} · ${effectLabel} ${power}% · 目標 ${coreSkillTargetText(sk)} · ${cdText} · 需求精通 Lv${sk[2]}`;};
 const actionTurnApplyGameplaySettingsBase=applyGameplaySettingsSideEffects;

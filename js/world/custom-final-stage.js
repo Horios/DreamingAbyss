@@ -60,7 +60,7 @@
       const e=spec.kind==='final'?finalBossFromRow(spec.row,party.map,weak):stageEnemyFromRow(spec.row,party.map,weak,spec.kind);
       e.id='foe-'+uid();e.rewarded=false;foes.push(e);
     }
-    enemy=foes.find(e=>e.hp>0)||null;round=0;globalThis.__EMBERWILD_FINAL_STAGE_CLEARED=false;
+    enemy=foes.find(e=>e.hp>0)||null;globalThis.__EMBERWILD_FINAL_STAGE_CLEARED=false;
     if(typeof beginBattleStatistics==='function')beginBattleStatistics();
     
     const adds=foes.length-1;note(adds?`遭遇終局關卡：1 名首領與 ${adds} 隻隨從。`:'遭遇終局首領。');
@@ -92,15 +92,6 @@
   }
 
   globalThis.EmberwildFinalEncounter={complete:completeFinalStage,fail(mi){globalThis.expeditionChallengeResult={name:MAPS[mi]?.name||'終局關卡',success:false};}};
-  if(typeof pacedRound==='function'){
-    const customStagePacedBase=pacedRound;
-    pacedRound=function*(){
-      const finalAttempt=party&&isFinal(party.map)&&running;
-      yield* customStagePacedBase();
-      if(finalAttempt&&party&&!running&&!foes.length){globalThis.expeditionChallengeResult={name:MAPS[party.map]?.name||'終局關卡',success:false};save();render();}
-      if(party&&isFinal(party.map)&&foes.length&&foes.some(e=>e.kind==='final')&&foes.every(e=>e.hp<=0))completeFinalStage(party.map);
-    };
-  }
   if(typeof resetEncounter==='function'){
     const customStageResetBase=resetEncounter;
     resetEncounter=function(){globalThis.__EMBERWILD_FINAL_STAGE_CLEARED=false;return customStageResetBase();};

@@ -15,7 +15,7 @@ for(const [width,height] of [[1280,800],[390,780]])test('direct creation and inl
   await p.waitForSelector('.prologue-task[data-stage="gem"]');
   await p.evaluate(()=>{const h=playerHero(),g=h.bag.find(x=>x.storyRewardKey==='initiation_charm');withHero(h,()=>socketEquipmentGem(g.id,0,0));render();});
   await p.waitForSelector('.prologue-task[data-stage="practice"]');
-  await p.evaluate(()=>{clearInterval(timer);running=true;spawnGroup();for(let i=0;i<500&&__EMBERWILD_PROLOGUE.stage()==='practice';i++){const it=pacedRound();for(let n=0;n<5000&&!it.next().done;n++){}}stopTeamExploration();render();});
+  await p.evaluate(async()=>{clearInterval(timer);running=true;spawnGroup();for(let i=0;i<5000&&__EMBERWILD_PROLOGUE.stage()==='practice';i++){EmberwildSecondsCombat.step();await Promise.resolve();}stopTeamExploration();render();});
   // v0.178: the helper stage opens the bag; the priest's ticket is used from 道具.
   await p.waitForSelector('.prologue-task[data-stage="helper"]');assert.equal(await p.evaluate(()=>tab),'equipment');
   await p.evaluate(()=>setInventoryCategory('special'));await p.click('main .bag-cell[data-bag-ref^="t:13:"]');

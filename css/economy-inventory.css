@@ -1,5 +1,5 @@
 
 .account-sell-list{display:grid;gap:4px}.account-sell-row{display:grid;grid-template-columns:minmax(180px,1.5fr) 110px 90px minmax(190px,auto);align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .account-sell-row .sell-controls{display:flex;align-items:center;gap:5px;justify-content:flex-end}.account-sell-row input{width:72px;padding:5px 6px}
-.inventory-detail-actions .sell-gear-button{border-color:#796b45;color:#e3c77f}.bulk-sell-actions{margin-top:4px}
+.inventory-detail-actions .sell-gear-button{border-color:#796b45;color:#e3c77f}
 @media(max-width:900px){.account-sell-row{grid-template-columns:minmax(130px,1fr) 90px}.account-sell-row .sell-controls{grid-column:1/-1;justify-content:flex-start}}

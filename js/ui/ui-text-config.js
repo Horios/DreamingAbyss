@@ -148,17 +148,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     return false;
   }
   globalThis.EmberwildAutoRetry={afterWipe:autoRetryAfterWipe};
-  if(typeof pacedRound==='function'){
-    const finalAutoRetryPacedRoundBase=pacedRound;
-    pacedRound=function*(){
-      const startedRunning=!!running;
-      yield* finalAutoRetryPacedRoundBase();
-      // A wipe is the only normal round outcome that clears foes/enemy after
-      // starting in the running state. Final-boss victory keeps the defeated
-      // foe list, while a manual pause does not clear the encounter.
-      if(startedRunning)autoRetryAfterWipe();
-    };
-  }
 
   if(typeof resetSession==='function'){
     const finalInventoryResetSessionBase=resetSession;

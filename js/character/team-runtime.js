@@ -83,7 +83,7 @@
     CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach((_,i)=>{const k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,i).length)perm.unlocks[k]=true;});});
     if(cache){cache.unlockOwner=perm;cache.unlockKey=key;}
   }
-  function busy(){return !!(running||partyBusy||roundIterator||foes.some(e=>e.hp>0));}
+  function busy(){return !!(running||partyBusy||foes.some(e=>e.hp>0));}
   function safe(){if(busy()){toast('請先停止探索並結束目前遭遇，再修改隊伍配置');return false;}return !!party;}
   function valid(){return !!plan()&&plan().job!==null&&party.active.length>0&&heroes().every(h=>solo.canVisit(party.map,h));}
   function transaction(fn,{configuration=false}={}){
@@ -288,10 +288,10 @@
     globalThis[name]=function(...args){if(!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return fn(...args);};
   }
   function resetBattleState(){
-    running=false;if(roundIterator?.return)roundIterator.return();roundIterator=null;party.bossChallenge=null;resetEncounter();refillParty();mastery.resetBattleGain?.();
+    running=false;party.bossChallenge=null;resetEncounter();refillParty();mastery.resetBattleGain?.();
   }
   globalThis.stopTeamExploration=function(){
-    if(!party)return false;running=false;if(roundIterator?.return)roundIterator.return();roundIterator=null;if(typeof activeBattleStat!=='undefined'&&activeBattleStat)finalizeBattleStatistics('abandoned');resetBattleState();save();render();return true;
+    if(!party)return false;running=false;if(typeof activeBattleStat!=='undefined'&&activeBattleStat)finalizeBattleStatistics('abandoned');resetBattleState();save();render();return true;
   };
   function unlockSummary(j,kind,i){const r=kind==='core'?coreRule(j,i):supportRule(j,i),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.classMasteryLevel)parts.push('職業精通 Lv'+u.classMasteryLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(x.mapIndex)+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(x.mapIndex)+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(x.mapIndex)+'裝備 ×'+x.quantity));return parts;}
   globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockMissing,unlockSummary,coreRule,supportRule,settings:()=>copy(cfg),validateBuild,resetBattleState};

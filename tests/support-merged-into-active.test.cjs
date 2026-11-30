@@ -43,6 +43,6 @@ test('an old save with a support-slot loadout keeps the skill learned but unequi
 test('combat casts a support skill from an active slot through its own engine',()=>{
  const r=ready();
  r.run(`configureSkill('active',0,sup.id);globalThis.casts=0;const base=castSupport;castSupport=function(...a){const out=base.apply(this,a);if(out!==false)casts++;return out;};
-  setTab('battle');running=true;spawnGroup();for(let i=0;i<400&&!casts;i++){const it=pacedRound();for(let n=0;n<5000&&!it.next().done;n++){}if(!foes.some(e=>e.hp>0))spawnGroup();}running=false;`);
+  setTab('battle');running=true;spawnGroup();for(let i=0;i<400&&!casts;i++){for(let n=0;n<20;n++)EmberwildSecondsCombat.step();if(!foes.some(e=>e.hp>0))spawnGroup();}running=false;`);
  assert(r.run('casts')>0,'the support skill was cast');assert.deepEqual(r.errors,[]);
 });

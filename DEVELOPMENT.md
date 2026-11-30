@@ -1761,3 +1761,14 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 測試：`battle-effects`、`battle-effects.browser`、`companion-passives`、`seconds-runtime`、`timed-boosts-journal`、`skill-effects-editor`、`skill-effects.browser` 刪除或改寫對應被刪機制的檢查。
 - 平衡器同步刪除狀態編輯頁的持續效果、控制、立即結算與其他增減益選項，以及單獨的 `rage` 控制選項。
 - 尚未處理：秒數戰鬥固定啟用（`EmberwildSecondsCombat.active` 恆為 true），舊回合制流程（`pacedRound`、`initiativeOrder` 等覆寫鏈）在正式遊戲不會執行，但它受覆寫鏈守門測試保護，且多個測試直接呼叫，需要另外整理。
+
+## v0.233 刪除舊回合制戰鬥流程
+
+秒數戰鬥固定啟用（`EmberwildSecondsCombat.active` 恆為 true），舊回合制流程在正式遊戲不會執行，這一版刪除它。沒有修改數值。
+
+- 以語法樹把 `EmberwildSecondsCombat.active` 當成常數 true，摺疊所有條件，刪除回合制分支（藥水回合冷卻、回合計時文字、存檔時刪除 MP 等）。
+- 刪除 `pacedRound` 與它的 8 層包裝、`initiativeOrder` 與包裝、`roundIterator`、`combatRoundProgress`、`roundStartedAt`、`round` 計數器，以及只被回合流程呼叫的 `tickCustomStatuses`、`tickStatusActorTurns`、`tickEnemyControlTurns`、`tickHeroCooldowns`、`allSkillCooldownReduction`、`runCombatEventAction`、`heroInitiativeSpeed` 等。`equipment-stat-source.js` 的舊 `tick` 本體刪除，`tick` 改由 core-game.js 的 `var` 宣告，實際定義在 `offline-exploration.js`。
+- 離線推進的「快速推進」（`tryFast`、每小時抽樣分析）：`simpleCombat()` 固定回傳原因，從未啟用，整段刪除；`metrics` 只保留實際計時欄位。存檔不再寫入 `roundAt` 與回合游標；舊存檔的這兩個欄位會被忽略。
+- 沒有入口的批次分解確認（`requestMassSalvage`、`confirmMassSalvage`）與 `bulkSalvageControls`、`gearInfoDetailHTML` 包裝鏈。
+- `tools/override-map.cjs` 把 core-game.js 頂層的 `var a,b;` 視為宣告；`tools/override-baseline.json` 刪除 `pacedRound`。
+- 測試：原本用 `pacedRound()` 推進戰鬥的測試與模擬腳本改用 `EmberwildSecondsCombat.step()`；無頭執行環境的 `queueMicrotask` 改為在每次 `run` 結束後執行（序章練習戰的完成在微任務中判定）；刪除只驗證回合制勝敗掛勾的 `battle-summary` 測試。

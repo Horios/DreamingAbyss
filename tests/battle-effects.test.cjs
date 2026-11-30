@@ -72,7 +72,7 @@ test('effects settings produce identical seeded combat, cooldowns, rewards, save
  const outputs=[];
  for(const setting of ['full','simple','off']){const r=game(setting);r.run(`foes.forEach(e=>{e.hp=e.maxhp=27;});globalThis.fxSeed=8723;Math.random=()=>{fxSeed=(Math.imul(fxSeed,1664525)+1013904223)>>>0;return fxSeed/4294967296;};uidSerial=0;globalThis.fxTimeline=[];const fxRecord=recordAction;recordAction=function(...args){fxTimeline.push([Date.now(),...args]);return fxRecord(...args);};`);
   for(let i=0;i<2400;i++){r.advance(50);r.run('tick()');}
-  outputs.push(JSON.parse(r.run(`JSON.stringify({foes,heroes:heroes().map(h=>({hp:h.hp,shield:h.shield,xp:h.xp,gold:h.gold})),actorCooldowns,supportCooldowns,round,partyClock,nextActionAt,fxSeed,fxTimeline,save:packParty()})`)));assert.deepEqual(r.errors,[]);
+  outputs.push(JSON.parse(r.run(`JSON.stringify({foes,heroes:heroes().map(h=>({hp:h.hp,shield:h.shield,xp:h.xp,gold:h.gold})),actorCooldowns,supportCooldowns,partyClock,nextActionAt,fxSeed,fxTimeline,save:packParty()})`)));assert.deepEqual(r.errors,[]);
  }
  assert.deepEqual(outputs[0],outputs[1]);assert.deepEqual(outputs[0],outputs[2]);
 });

@@ -50,7 +50,7 @@ test('arrow rain requires equipment and damages every living enemy independently
 });
 function prison(){const r=game(3);r.run(`foes=[];configureSkill('active',0,'priest-holy-prison');targets();`);assert.equal(cast(r,ids[3]),true);return r;}
 test('prison marks at most three unique IDs, persists beyond 99 rounds and stacks independent casts',()=>{
- const r=prison();assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),3);r.run('partyClock+=150;__EMBERWILD_STATUS_TEST_API.tick()');assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),3);cast(r,ids[3]);assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),6);assert.equal(r.run('new Set(__EMBERWILD_STATUS_TEST_API.active.map(s=>s.id)).size'),6);
+ const r=prison();assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),3);r.run('partyClock+=150');assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),3);cast(r,ids[3]);assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),6);assert.equal(r.run('new Set(__EMBERWILD_STATUS_TEST_API.active.map(s=>s.id)).size'),6);
 });
 test('prison turn end fires under control, consumes once, death fires 30 percent with no turn-end duplicate',()=>{
  const r=prison();r.run('const originalStats=battleStats;battleStats=(h)=>({...originalStats(h),atk:100});__EMBERWILD_CONTROL_TEST_API.applyFreeze(foes[0],{duration:2,bossDuration:1});globalThis.hp0=foes[3].hp;EmberwildCombatEvents.emit("targetTurnEnd",foes[0])');assert(r.run('foes[3].hp')<1000);assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),2);const hit50=r.run('1000-foes[3].hp');r.run('globalThis.beforeDeath=foes[3].hp;EmberwildCombatEvents.action(null,()=>{foes[1].hp=0;});EmberwildCombatEvents.endTurn(foes[1]);');assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),1);const hit30=r.run('beforeDeath-foes[3].hp');assert(hit50>hit30);assert.equal(r.run('foes[1].__eventDeathHandled'),true);
@@ -68,7 +68,7 @@ test('finite expiry removes without explosion; caster/target clocks and disablin
 
 test('mage lethal active gets its newly assigned cooldown reduced in the real round generator',()=>{
  // v0.074: skills wait for their initial cooldown each encounter; this test is about the kill reduction, so open at 0 s.
- const r=game(1);r.run(`__EMBERWILD_SKILLS.byId('class1-initial0').timing.initialCooldownSeconds=0;targets(1000,2);foes[0].hp=1;state.supportSlots=[];state.active=[__EMBERWILD_SKILLS.byId('class1-initial0').adapter.index];running=true;initiativeOrder=()=>[{side:'hero',id:heroKey(state),actor:state}];globalThis.skillIndex=state.active[0];EmberwildSecondsCombat.step();`);
+ const r=game(1);r.run(`__EMBERWILD_SKILLS.byId('class1-initial0').timing.initialCooldownSeconds=0;targets(1000,2);foes[0].hp=1;state.supportSlots=[];state.active=[__EMBERWILD_SKILLS.byId('class1-initial0').adapter.index];running=true;globalThis.skillIndex=state.active[0];EmberwildSecondsCombat.step();`);
  assert.equal(r.run('actorCooldowns[memberKey(state)+"-"+skillIndex]'),r.run('Math.max(.3,skillCooldown(skillIndex,state)-3)'));
  assert.equal(r.run('state.eventPassiveCooldowns["mage-mana-cycle"]'),6);assert.deepEqual(r.errors,[]);
 });
@@ -80,12 +80,12 @@ test('all four clearing builds produce identical foreground and offline combat w
  for(let job=0;job<4;job++){
   function build(){const r=loadRuntime(path.resolve(__dirname,'..'));r.ctx.setTimeout=fn=>setImmediate(fn);r.run(`globalThis.rng=314159;Math.random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};selectSaveSlot(1);start(${job});closeModal();setClassMasteryLevel(2);save();`);if(job>=2)r.run(`configureSkill('active',0,'${ids[job]}')`);r.run('startSelectedExploration();nextActionAt=Date.now()+50;save()');return r;}
   const a=build(),b=build();for(let n=0;n<1200;n++){a.advance(50);a.run('tick()');}b.advance(60000);await b.run('EmberwildOffline.settle()');
-  const read=r=>JSON.parse(r.run(`JSON.stringify({rng,mastery:classMasteryXp(state),gold:state.gold,hp:state.hp,kills:state.totalKills,materials:state.materials,consumables:state.consumables,foes:foes.map(e=>({id:e.id,hp:e.hp,shield:e.shield,death:e.__eventDeathHandled})),partyClock,round,actorCooldowns,supportCooldowns,passives:state.eventPassiveCooldowns,statuses:EmberwildStatusCombatState.pack()})`));
+  const read=r=>JSON.parse(r.run(`JSON.stringify({rng,mastery:classMasteryXp(state),gold:state.gold,hp:state.hp,kills:state.totalKills,materials:state.materials,consumables:state.consumables,foes:foes.map(e=>({id:e.id,hp:e.hp,shield:e.shield,death:e.__eventDeathHandled})),partyClock,actorCooldowns,supportCooldowns,passives:state.eventPassiveCooldowns,statuses:EmberwildStatusCombatState.pack()})`));
   assert.deepEqual(read(b),read(a),'job '+job);assert.equal(b.run('EmberwildOffline.failed'),false);assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
  }
 });
 test('lethal support effects finish death events and reduce the new support cooldown before their yield',()=>{
- const r=game(1);r.run(`__EMBERWILD_SKILLS.byId('job1-support0').timing.initialCooldownSeconds=0;targets(1000,1);state.acquiredSkillIds??=[];state.acquiredSkillIds.push('job1-support0');__EMBERWILD_SKILLS.refreshAll();configureSkill('active',0,'job1-support0');/* v0.212: support skills use active slots */state.active=[];castSupport=(h,i)=>{foes[0].hp=0;return true;};running=true;initiativeOrder=()=>[{side:'hero',id:heroKey(state),actor:state}];EmberwildSecondsCombat.step();`);
+ const r=game(1);r.run(`__EMBERWILD_SKILLS.byId('job1-support0').timing.initialCooldownSeconds=0;targets(1000,1);state.acquiredSkillIds??=[];state.acquiredSkillIds.push('job1-support0');__EMBERWILD_SKILLS.refreshAll();configureSkill('active',0,'job1-support0');/* v0.212: support skills use active slots */state.active=[];castSupport=(h,i)=>{foes[0].hp=0;return true;};running=true;EmberwildSecondsCombat.step();`);
  assert.equal(r.run('foes[0].__eventDeathHandled'),true);assert.equal(r.run('state.eventPassiveCooldowns["mage-mana-cycle"]'),6);
  assert.equal(r.run('supportCooldowns[memberKey(state)+"-0"]'),r.run('Math.max(.3,supportSkillCooldown(state,0)-3)'));
 });

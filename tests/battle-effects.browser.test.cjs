@@ -250,7 +250,7 @@ test('ongoing shield, buff, debuff and polymorph layers persist together until t
   assert.equal(await icon.locator('[data-fx-persistent="polymorph"]').evaluate(n=>getComputedStyle(n).animationName),'none');await p.clock.runFor(3000);await check(['shield','buff','debuff','polymorph']);
   await p.evaluate(()=>{__EMBERWILD_CONTROL_TEST_API.clear(foes[1],'polymorph');EmberwildBattleSummary.sync();});await check(['shield','buff','debuff']);
   await p.evaluate(()=>{foes[1].shield=0;EmberwildBattleSummary.sync();});await check(['buff','debuff']);
-  await p.evaluate(()=>{partyClock+=4;__EMBERWILD_STATUS_TEST_API.tick();EmberwildBattleSummary.sync();});await check([]);
+  await p.evaluate(()=>{partyClock+=4;EmberwildBattleSummary.sync();});await check([]);
   await p.evaluate(()=>{applyPureShield(foes[1],100);EmberwildBattleSummary.sync();});await check(['shield']);
   await p.evaluate(()=>{foes[1].hp=0;EmberwildBattleSummary.sync();});await check([]);
   await p.evaluate(()=>{running=false;foes[1].hp=100;EmberwildBattleSummary.sync();setTab('options');});assert.equal(await p.locator('.battle-fx-status').count(),0);

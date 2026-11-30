@@ -24,7 +24,7 @@ const result=JSON.parse(r.run(`JSON.stringify((()=>{
   for(let sample=0;sample<4;sample++){
    closeModal();resetEncounter();running=true;
    if(kind==='boss'){party.bossChallenge={active:true,mapIndex:map,mapId:worldMapConfig(map).id,stagePaid:true};spawnGroup();party.bossChallenge=null;}else spawnGroup();
-   for(let n=0;n<100&&running&&foes.some(e=>e.hp>0);n++){let actions=0,it=pacedRound();while(!it.next().done)actions++;seconds+=Math.max(6000,actions*900)/1000;}
+   for(let n=0;n<5000&&running&&foes.some(e=>e.hp>0);n++){const t=partyClock;EmberwildSecondsCombat.step();seconds+=partyClock-t;}
    if(foes.length&&foes.every(e=>e.hp<=0))wins++;for(const hero of heroes())hero.hp=stats(hero).hp;
   }
   const rate=seconds?3600/seconds:0;rows.push({level,job,kind,shopLevel:stage.level,enhance:3,wins,samples:4,kph:Math.round(killStats.kills*rate),gearPerTwoHours:+(killStats.gear*rate*2).toFixed(2),goldPerHour:Math.round(killStats.gold*rate),dustPerHour:+(killStats.dust*rate).toFixed(1)});
