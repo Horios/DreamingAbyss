@@ -1724,3 +1724,10 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 瀏覽器測試（`*.browser.test.cjs`）配合目前資料：新遊戲不再有裝備（需要時測試先加入）、v0.225 技能頁分頁（職業技能在「職業成長」）、v0.226 戰士開局技能為重擊（`class0-initial2`）、序章 8 階段與可編輯提示、格子背包不列出穿戴中裝備、穿到空欄位不跳換裝比較、每日／支線任務目標預設素材、只剩一張地圖與兩位夥伴、`gearLegendary` 掉落類型已移除。
   - `balance-publisher` 從本專案的 `main` 分支讀正式版資料（或 `EMBERWILD_MAIN_BALANCE`）；`balance-published-source` 的正式版程式改由 `EMBERWILD_MAIN_ROOT`、`../Emberwild-main` 或 `../DreamingAbyss-main` 提供，都沒有時跳過。
 - 平衡器修正（`Horios/DreamingAbyss-BalanceEditor`）：夥伴技能頁的修改（威力、共用效果、命中附加狀態等）在切換頁面或匯出後遺失。`skill-row-sync` 呼叫的 `__EMBERWILD_SKILL_ROW_SYNC.writeRow` 從未實作，且重建職業技能清單時換掉了頁面正在編輯的物件。
+
+## v0.230 教學改為高亮提醒
+- 教學不再用聚光燈遮暗畫面，目標按鈕本身亮起閃爍的金框（減少動畫設定下不閃）。
+- 每一步都有「下一步」，等待操作的步驟不必先完成也能前進；照原方式操作仍會自動前進。
+- 每一步（含暫停、重播、測試）都有「跳過教學」結束目前教學；首次教學記為已跳過，重播與測試不留紀錄。原本的「結束」併入這顆按鈕，不可跳過的模組也能跳過。
+- `tools/override-baseline.json`：v0.229 的 `js/items/inventory-overflow.js` 在讀檔後清除過期郵件，多一層 `loadParty` 包裝，基準由 20 改為 21。
+- 測試：`tutorial-system`、`tutorial.browser`、`onboarding-spotlight.browser` 改為新行為。
