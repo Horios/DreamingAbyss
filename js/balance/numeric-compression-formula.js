@@ -166,7 +166,7 @@
     let d=Math.max(minimumDamage,Math.round(rawAmount*attackCoefficient-effectiveDefense*defenseCoefficient));
     if(crit)d=Math.round(d*Math.max(1,Number.isFinite(options.critDamage)?options.critDamage:v.critDamage));
     const bonus=(v.elementDamage[element]||0)+(element==='physical'?0:v.elementBonus)+supplyEffect(h,'elementTonic',element);
-    const amp=effectTotal(e.id,'damageAmp')+effectTotal(e.id);
+    const amp=effectTotal(e.id,'damageAmp');
     d=Math.max(minimumDamage,Math.round(d*elementFactor(element,e.element)*(1+bonus)*(1+(v.raceDamage[e.race]||0))*(1+amp)));
     const guard=Math.min(GAMEPLAY_SETTINGS.combat.caps.guard,effectTotal(e.id,'guard'));
     if(guard)d=Math.max(minimumDamage,Math.round(d*(1-guard)));
@@ -256,9 +256,6 @@
   // Make the first-level promise explicit even if future catalog multipliers are edited.
   globalThis.__EMBERWILD_NUMERIC_COMPRESSION_TEST={
     version:COMPRESSION_VERSION,
-    damageFormula:()=>clone(GAMEPLAY_SETTINGS.combat.damageFormula),
-    level1ClassHp:()=>CLASSES.map(x=>x.hp),
-    level1MonsterHp:()=>Math.round(GAMEPLAY_SETTINGS.monsters.normal.hpBase+GAMEPLAY_SETTINGS.monsters.normal.hpPerLevel+GAMEPLAY_SETTINGS.monsters.normal.hpQuadratic),
-    skillProfile:(job,i)=>clone(runtimeSkillMeta(job,i))
+    damageFormula:()=>clone(GAMEPLAY_SETTINGS.combat.damageFormula)
   };
 })();

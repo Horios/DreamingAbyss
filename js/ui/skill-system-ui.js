@@ -161,5 +161,5 @@
   const notice=`<section class="panel skill-new-guide" role="status"><h2>學會新技能 <span class="quest-new" aria-hidden="true">N</span></h2><p class="small">新技能不會自動裝上。按「裝配」選擇要放入的技能槽；槽位已滿時，可替換現有技能。</p><ul>${rows}</ul><button type="button" onclick="dismissNewSkills()">知道了</button></section>`;
   const at=html.indexOf('<section');return at<0?html+notice:html.slice(0,at)+notice+html.slice(at);
  };
- globalThis.__EMBERWILD_SKILL_SYSTEM_UI={detail,sockets,catalog,routes,conditions,missing,newSkillIds,markSkillsSeen,detailSections,icon,acquired,labels,sortedSkills,passivesHTML:passives,card,stage};
+ globalThis.__EMBERWILD_SKILL_SYSTEM_UI={detail,sockets,catalog,routes,conditions,missing,newSkillIds,markSkillsSeen,detailSections,icon,acquired,labels,sortedSkills,card,stage};
 })();

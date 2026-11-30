@@ -87,7 +87,6 @@
   scanDeaths();drain();
   // Death consumes all marks first, even when death occurs during this turn.
   if(actor.hp>0){
-   if(acted)enqueueStatus('targetActionEnd',actor);
    if(!globalThis.EmberwildSecondsCombat?.active)enqueueStatus('targetTurnEnd',actor);drain();
   }
   status().tickActorTurns(actor);

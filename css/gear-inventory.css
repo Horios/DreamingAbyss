@@ -14,14 +14,9 @@
 @media(max-width:700px){#app .gear-management-panel .inventory-master-detail{display:flex;flex-direction:column;height:auto;min-height:0;max-height:none}#app .gear-management-panel .inventory-master-pane,#app .gear-management-panel .inventory-detail-wrap{width:100%;box-sizing:border-box;overflow:visible}#app .gear-management-panel .inventory-master-pane{height:clamp(280px,40dvh,420px);flex:none;overflow:hidden}#app .gear-management-panel .inventory-detail-wrap{max-height:none}.gear-basic-filters,.gear-numeric-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.gear-management-row{gap:5px;padding:8px 5px}.gear-batch-controls button{min-height:44px;flex:1 1 42%}.gear-sort-controls button{min-height:44px}.gear-management-panel{overflow:visible}#app .gear-management-panel .inventory-list-scroll{overflow-y:auto;overflow-x:hidden}}
 
 /* Compact, persistent filter/sort disclosures; inventory details use page scrolling. */
-.gear-management-panel .gear-control-fold{border:1px solid var(--line);border-radius:5px;min-width:0}
-.gear-management-panel .gear-control-fold>summary{cursor:pointer;padding:7px 10px;font-size:12px;font-weight:600}
-.gear-management-panel .gear-control-fold[open]>summary{border-bottom:1px solid var(--line)}
-.gear-management-panel .gear-control-fold-body{padding:8px 10px}
 .gear-management-panel .gear-numeric-fold{margin-top:8px;border-top:1px solid var(--line);padding-top:5px}
 .gear-management-panel .gear-numeric-fold>summary{cursor:pointer;font-size:12px;padding:5px 0}
 .gear-management-panel .gear-numeric-fold>.small{font-size:11px;margin:6px 0}
-.gear-management-panel .gear-management-actions{display:flex;justify-content:flex-start}
 .gear-management-panel .gear-basic-filters,.gear-management-panel .gear-numeric-filters{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .gear-management-panel .gear-management-controls input,.gear-management-panel .gear-management-controls select{min-height:32px;font-size:12px}
 .gear-management-panel .gear-management-controls label{font-size:11px}

@@ -14,7 +14,7 @@ test('editor embeds the exact common effect and status contracts used by the gam
 test('editor export and reload preserve selected effect fields and status classification',()=>{
  const e=loadRuntime(editorRoot,'balance-editor.html');
  // Seconds data: statuses carry timing; skills are edited on the canonical definition that classes[0].skills[0] is projected from.
- e.run(`const sec=data.balanceSettings.combat.seconds;data.statusDefinitions.push({id:'burn',name:'灼燒',tags:['periodic'],polarity:'debuff',duration:3,timing:{durationSeconds:3*sec.durationReferenceSeconds,periodicIntervalSeconds:sec.periodicIntervalSeconds,triggerIntervalSeconds:sec.triggerIntervalSeconds},periodic:[{kind:'damage',basis:'fixed',coefficient:2}]});Object.assign(data.skillSystem.definitions.find(s=>s.id==='job0-core0'),{target:'enemies',hitCount:3});`);
+ e.run(`const sec=data.balanceSettings.combat.seconds;data.statusDefinitions.push({id:'burn',name:'灼燒',tags:[],polarity:'debuff',duration:3,timing:{durationSeconds:3*sec.durationReferenceSeconds,periodicIntervalSeconds:sec.periodicIntervalSeconds,triggerIntervalSeconds:sec.triggerIntervalSeconds}});Object.assign(data.skillSystem.definitions.find(s=>s.id==='job0-core0'),{target:'enemies',hitCount:3});`);
  assert.deepEqual(json(e,'validateData()'),[]);
  const doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');
  const g=loadRuntime(root);g.ctx.doc=doc;g.run('applyBalanceConfig(doc,{persist:true});');const out=json(g,'exportableBalance()');

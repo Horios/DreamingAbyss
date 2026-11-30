@@ -7,10 +7,6 @@
 .mastery-dev-tools{margin-top:14px}.mastery-dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}.mastery-dev-box{border:1px solid var(--line);border-radius:6px;padding:9px;background:#111819}.mastery-dev-box input,.mastery-dev-box select{max-width:150px}
 .mastery-gain-list{display:flex;gap:6px;flex-wrap:wrap}.mastery-gain-list .tag{white-space:normal}
 @media(max-width:700px){.mastery-summary{grid-template-columns:1fr 1fr}.mastery-dev-grid{grid-template-columns:1fr}}
-
-
-.skill-turn-tabs{margin-bottom:12px}
-.skill-turn-tabs button{min-width:76px}
 .skill-board-help{margin:0 0 10px}
 .skill-level-board{display:grid;gap:8px;margin:10px 0 14px}
 .skill-level-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:7px;background:#111819;padding:8px 10px}
@@ -98,7 +94,6 @@
 .skill-loadout-slot>span{color:var(--muted);white-space:nowrap}
 .skill-loadout-slot>strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skill-loadout-slot>button{padding:2px 5px;font-size:10px}
-.skill-turn-tabs{margin-top:6px}
 @media(max-width:900px){.skill-loadout-panel{grid-template-columns:1fr}.skill-loadout-slots{grid-template-columns:1fr 1fr}}
 /* v0.083 mastery bars: icon + fill bar in the mastery color */
 .mastery-bar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}

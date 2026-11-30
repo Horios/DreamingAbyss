@@ -20,8 +20,6 @@
         "targets": 2
       }
     ],
-    "control": null,
-    "periodic": [],
     "uses": 1,
     "stackable": false
   },
@@ -37,8 +35,6 @@
     "tags": [],
     "duration": 99,
     "modifiers": [],
-    "control": null,
-    "periodic": [],
     "uses": 1,
     "stackable": true,
     "triggers": [

@@ -1748,4 +1748,16 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `tools/override-baseline.json`：`tick` 由 5 改為 3、`pacedRound` 由 10 改為 8（刪除的是被覆寫的舊版本）。`tick` 與 `pacedRound` 的第一個定義改為 `equipment-stat-source.js`、`action-turn-cooldown.js` 的函式宣告。
 - 測試：刪除誘發技能測試；`skill-effects`、`skill-effects-editor`、`skill-effects.browser`、`story-window`、`attack-speed`、`battle-effects`、`companion-tokens`、`companion-skill-ownership`、`initial-clearing-skills`、`inventory-icons`、`item-descriptions`、`text-rarity-runtime`、`starter-mail-items`、`responsive-shell.browser`、`core-ui-split` 配合刪除調整。
 - 平衡器同步刪除對應的編輯介面（誘發、已刪除的共用效果欄位、觸發專屬效果、允許解除、行動提前秒數）。
-- 尚未刪除：狀態定義的持續傷害／恢復（`periodic`）、`instant` 標籤、狀態內嵌控制、`targetActionEnd` 事件，以及自訂狀態除 `damageSpread` 以外的增減益種類。正式資料都沒有使用，但它們和秒數時間軸、戰鬥特效與平衡器的狀態編輯頁連在一起，需要另外整理。
+
+## v0.232 狀態系統與其他未上線內容清理
+
+延續 v0.231，只刪除正式遊戲不會使用的程式與資料欄位，沒有修改數值。
+
+- 自訂狀態只保留正式資料使用的部分：`damageSpread`（苦痛蔓延）與事件觸發 `targetTurnEnd`／`targetDeath`（神聖光牢）。刪除持續傷害／恢復（`periodic`）、`instant`、狀態內嵌控制（`control`），`targetActionEnd` 事件，以及其他增減益種類（攻擊、暴擊、減傷、破甲、技能效果、攻擊降低、承傷增加、再生、追打）。相關的計算基準、傷害結算方式、自訂狀態追打、狀態減速與秒數時間軸的狀態持續傷害計時一併刪除。輔助技能本身的同名效果（例如輔助技能的追打、再生）不受影響。
+- 修正 v0.231 的遺漏：`effectTotal(id)` 少了種類參數的兩處（`status-maker.js`、`numeric-compression-formula.js`）。
+- 全域物件上沒有任何程式或測試讀取的屬性（例如 `__EMBERWILD_MASTERY.iconTypes`、`EmberwildBattleEffects.resolveTemplate`）。
+- CSS：刪除 375 個沒有任何程式或 HTML 產生的選擇器（309 條規則）；同一規則中仍在使用的選擇器保留，以字串組合產生的 class 前綴視為使用中。
+- 資料：技能的 `tags`（誘發移除後無用途）與 `requiredWeaponType`（遊戲不讀取，武器限制使用 `weaponTypes`）；狀態定義的 `control`、`periodic` 欄位。
+- 測試：`battle-effects`、`battle-effects.browser`、`companion-passives`、`seconds-runtime`、`timed-boosts-journal`、`skill-effects-editor`、`skill-effects.browser` 刪除或改寫對應被刪機制的檢查。
+- 平衡器同步刪除狀態編輯頁的持續效果、控制、立即結算與其他增減益選項，以及單獨的 `rage` 控制選項。
+- 尚未處理：秒數戰鬥固定啟用（`EmberwildSecondsCombat.active` 恆為 true），舊回合制流程（`pacedRound`、`initiativeOrder` 等覆寫鏈）在正式遊戲不會執行，但它受覆寫鏈守門測試保護，且多個測試直接呼叫，需要另外整理。

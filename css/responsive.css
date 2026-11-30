@@ -167,7 +167,6 @@
   /* Lists use the page scroll; no small scrolling pane inside the page. */
   #app>.layout>main .inventory-master-pane{height:auto;max-height:none}
   #app>.layout>main .inventory-list-scroll,#app>.layout>main .forge-gear-list{height:auto;max-height:none;overflow:visible}
-  #app>.layout>main .forge-gear-pane{height:auto;max-height:none}
   /* The lock moves into the detail sheet; a locked row says so in its text. */
   #app .gear-management-row>.gear-lock{display:none}
   #app .gear-management-row:has(>.gear-lock[aria-pressed="true"]) .gear-management-meta::after{content:" · 已鎖定";color:var(--gold)}
@@ -264,8 +263,6 @@
 @media(min-width:701px) and (max-width:900px){
   #app>.layout>main .inventory-master-detail{display:grid;grid-template-columns:minmax(310px,46%) minmax(0,1fr);grid-template-rows:none;align-items:start;gap:12px}
   #app>.layout>main .inventory-master-pane{height:auto;max-height:calc(100dvh - 240px);overflow:hidden}
-  #app>.layout>main .forge-workbench{grid-template-columns:minmax(250px,38%) minmax(0,1fr);grid-template-rows:auto;align-items:start}
-  #app>.layout>main .forge-gear-pane{height:auto;max-height:calc(100dvh - 260px)}
   #app>.layout>main .forge-layout{display:block}
   #app>.layout>main .forge-preview,#app>.layout>main .forge-controls{max-height:none}
   #app .shop-product-grid,#app>.layout>main .cards,#app>.layout>main .shared-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -451,8 +448,6 @@
 }
 
 /* Alchemy on desktop: recipes sit two to a row (the page was one recipe per row, about 2900px tall at 1366). */
-@media(min-width:901px){
-}
 
 /* ── v0.134 Desktop: statistics charts, character creation ───────────────── */
 @media(min-width:901px){

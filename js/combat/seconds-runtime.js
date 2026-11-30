@@ -128,16 +128,11 @@
   if(!t)return;
   inst.duration=t.durationSeconds??0;inst.remainingTurns=inst.duration;inst.expiresClock=t.durationSeconds===null?Number.MAX_SAFE_INTEGER:partyClock+t.durationSeconds;inst.seconds=true;
   const duration=remaining??t.durationSeconds;inst.expiresClock=duration===null?Number.MAX_SAFE_INTEGER:partyClock+duration;
-  if(d.control){const kind=d.control.kind==='tauntRage'?'rage':d.control.kind,c=EmberwildControlState.states[inst.targetKey]?.[kind],target=unit(inst.targetKey),boss=['boss','final'].includes(target?.kind),controlDuration=boss&&kind!=='fear'?(t.bossControlDurationSeconds??d.control.bossDuration*config().actionReferenceSeconds):duration;
-   if(c&&(controlDuration===null||controlDuration>0)){c.secondsStatus=true;c.secondsUntil=controlDuration===null?Number.MAX_SAFE_INTEGER:partyClock+controlDuration;c.turns=controlDuration??Number.MAX_SAFE_INTEGER;c.total=c.turns;addTimer('control:'+inst.targetKey+':'+kind,inst.targetKey,controlDuration,null,{kind:'control',control:kind},kind==='freeze'||kind==='polymorph');}
-  }
-  if(d.periodic.length||d.modifiers.some(m=>m.kind==='regen'))addTimer('dot:'+inst.id,inst.targetKey,duration,t.periodicIntervalSeconds,{kind:'statusDot',id:inst.id});
   if(d.triggers?.some(t=>t.event==='targetTurnEnd'))addTimer('event:'+inst.id,inst.targetKey,duration,t.triggerIntervalSeconds,{kind:'statusEvent',id:inst.id},false,1);
   addTimer('status:'+inst.id,inst.targetKey,duration,null,{kind:'statusExpiry',id:inst.id},false);
  }
  function cleanTimers(){
   if(!engine)return;
-  for(const [id,states] of Object.entries(EmberwildControlState.states))for(const [kind,c] of Object.entries(states))if(c.secondsStatus&&!statusList().some(s=>s.targetKey===id&&s.expiresClock>partyClock&&(s.definition.control?.kind===kind||s.definition.control?.kind==='tauntRage'&&kind==='rage')))EmberwildControlState.clear(unit(id),kind);
   const ids=new Set(statusList().map(s=>s.id)),fx=new Set(effects.map(s=>s.secondsId));
   engine.statuses=engine.statuses.filter(s=>{
    const p=s.payload;if(p?.kind==='control')return !!EmberwildControlState.states[s.actorId]?.[p.control];
@@ -166,11 +161,7 @@
   }
   if(!x||x.hp<=0)return;
   if(p.kind==='statusEvent')EmberwildCombatEvents.emit('targetTurnEnd',x,p.id);
-  else if(p.kind==='statusDot'){
-   const inst=statusList().find(s=>s.id===p.id);if(!inst)return;
-   for(const fx of inst.definition.periodic)EmberwildStatusCombatState.seconds.periodic(inst,fx);
-   for(const fx of inst.definition.modifiers.filter(f=>f.kind==='regen')){const before=x.hp;x.hp=Math.min(__EMBERWILD_STATUS_TEST_API.maxHp(x),x.hp+healingAmount(partyMember(inst.sourceKey),__EMBERWILD_STATUS_TEST_API.maxHp(x)*fx.value));if(x.hp>before)recordCombatContribution(partyMember(inst.sourceKey),'healing',x.hp-before);}
-  }else if(p.kind==='effect'){
+  else if(p.kind==='effect'){
    const fx=effects.find(f=>f.secondsId===p.id);if(!fx)return;const caster=partyMember(fx.sourceKey??fx.source);
    if(fx.kind==='regen'){const before=x.hp;x.hp=Math.min(__EMBERWILD_STATUS_TEST_API.maxHp(x),x.hp+__EMBERWILD_STATUS_TEST_API.maxHp(x)*fx.value);if(caster&&x.hp>before)recordCombatContribution(caster,'healing',x.hp-before);}
   }else if(p.kind==='token'){

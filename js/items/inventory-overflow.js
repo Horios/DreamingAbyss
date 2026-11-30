@@ -21,7 +21,7 @@
     if(!before||!after)return [];
     return Object.keys(after).filter(t=>after[t].used>after[t].capacity&&after[t].used>(before[t]?.used||0));
   }
-  globalThis.__EMBERWILD_BAG_CAPACITY={usage,grownOver,expiryMs:EXPIRY_MS};
+  globalThis.__EMBERWILD_BAG_CAPACITY={usage,grownOver};
 
   /* ---------- loot overflow ---------- */
   function capture(){

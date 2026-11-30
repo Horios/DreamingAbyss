@@ -558,7 +558,7 @@ for(const h of party?.members||[])ensureHeroMastery(h);if(state)ensureHeroMaster
 if(state){save();render();}
 
 globalThis.__EMBERWILD_MASTERY={
-  weaponTypes:clone(WEAPON_TYPE_LABELS),masteryTypes:clone(MASTERIES_BY_JOB),masteryLabels:clone(MASTERY_LABELS),iconTypes:[...SKILL_ICON_TYPES],iconDefinitions:()=>clone(customSkillIcons),
+  weaponTypes:clone(WEAPON_TYPE_LABELS),masteryTypes:clone(MASTERIES_BY_JOB),masteryLabels:clone(MASTERY_LABELS),iconDefinitions:()=>clone(customSkillIcons),
   validMasteries,masterySettings,masteryStepCost,masteryLevelFromXp,masteryProgress,masteryMaxXp,classMasteryXp,classMasteryLevel,currentWeaponType,
   coreMeta:runtimeCoreMeta,coreMissingRequirements,supportMissingRequirements,gainMastery,ensureHero:ensureHeroMastery,
   currentBattleGain:()=>clone(currentBattleMastery),lastBattleGain:()=>clone(lastBattleMastery),normalizeDocument:normalizeOverhaulDocument

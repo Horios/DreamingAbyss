@@ -9,7 +9,7 @@ test('Chromium: effect controls, status classification, companion pages and real
  const change=async(k,v)=>{const el=p.locator('[data-common-effect="'+k+'"]');if(await el.evaluate(el=>el.tagName==='SELECT'))await el.selectOption(String(v));else{await el.fill(String(v));await el.blur();}};
  try{
   await navigate('statuses');await p.locator('#addStatus').click();await p.locator('#statusName').fill('火焰持續傷害');await p.locator('#statusName').blur();
-  await p.locator('[data-status-tag="periodic"]').check();await p.locator('#statusPolarity').selectOption('debuff');
+  await p.locator('#statusPolarity').selectOption('debuff');
   const id=await p.evaluate(()=>data.statusDefinitions.find(d=>d.name==='火焰持續傷害').id);
   await p.evaluate(()=>{currentSection='skills';selected.skillTab='active';render();});assert.equal(await p.locator('#app [data-common-effect]').count(),0);
   await openSkill();const {job,idx}=await p.evaluate(()=>({job:selected.skillClass,idx:selected.skill}));

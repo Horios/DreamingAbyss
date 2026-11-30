@@ -33,7 +33,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -81,7 +80,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -130,7 +128,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -179,7 +176,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -227,7 +223,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -276,7 +271,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -331,7 +325,6 @@
         "trapHp": 1,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -379,7 +372,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 10,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -428,7 +420,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 10,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -476,7 +467,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 10,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -680,7 +670,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -694,7 +683,6 @@
         "hitCount": 1,
         "target": "enemy",
         "commonEffectKeys": [],
-        "requiredWeaponType": null,
         "timing": {
           "cooldownSeconds": 0,
           "mpCost": 0,
@@ -1057,7 +1045,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1106,7 +1093,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1156,7 +1142,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1206,7 +1191,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1255,7 +1239,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1305,7 +1288,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1360,7 +1342,6 @@
         "trapHp": 1,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1415,7 +1396,6 @@
         "trapHp": 1,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1470,7 +1450,6 @@
         "trapHp": 1,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1671,7 +1650,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1685,7 +1663,6 @@
         "hitCount": 1,
         "target": "enemy",
         "commonEffectKeys": [],
-        "requiredWeaponType": null,
         "timing": {
           "cooldownSeconds": 0,
           "mpCost": 0,
@@ -1901,7 +1878,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1949,7 +1925,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -1998,7 +1973,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2047,7 +2021,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2095,7 +2068,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2144,7 +2116,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2199,7 +2170,6 @@
         "trapHp": 2,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2254,7 +2224,6 @@
         "trapHp": 1,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2457,7 +2426,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2471,7 +2439,6 @@
         "hitCount": 1,
         "target": "enemy",
         "commonEffectKeys": [],
-        "requiredWeaponType": null,
         "timing": {
           "cooldownSeconds": 0,
           "mpCost": 0,
@@ -2739,7 +2706,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2788,7 +2754,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2838,7 +2803,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2888,7 +2852,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2937,7 +2900,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -2987,7 +2949,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3042,7 +3003,6 @@
         "trapHp": 1,
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3091,7 +3051,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3140,7 +3099,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3190,7 +3148,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3240,7 +3197,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3442,7 +3398,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],
@@ -3456,7 +3411,6 @@
         "hitCount": 1,
         "target": "enemy",
         "commonEffectKeys": [],
-        "requiredWeaponType": null,
         "timing": {
           "cooldownSeconds": 0,
           "mpCost": 0,
@@ -3705,7 +3659,6 @@
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
-        "tags": [],
         "unlockConditions": {
           "classMasteryLevel": 0,
           "quests": [],

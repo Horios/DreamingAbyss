@@ -43,11 +43,10 @@ test('healing, regeneration, potions and lifesteal are emitted once per actual r
  events=capture(r,`resolveHit(foes[1],50,state,'physical',false)`);assert.equal(events.filter(e=>e.type==='drain').length,1);
  r.run('state.hp=stats(state).hp');events=capture(r,`resolveHit(foes[1],50,state,'physical',false)`);assert(!events.some(e=>['heal','drain','regen'].includes(e.type)));
 });
-test('real status additions distinguish buff/debuff, expiry and resistance never invent a successful application',()=>{
+test('real status additions distinguish buff/debuff and expiry',()=>{
  const r=game();let events=capture(r,`__EMBERWILD_STATUS_TEST_API.apply({id:'fx-buff',name:'增益',polarity:'buff',duration:2,modifiers:[{kind:'guard',value:.1}]},state,state);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-debuff',name:'減益',polarity:'debuff',duration:2,modifiers:[{kind:'weaken',value:.1}]},state,foes[1])`);
  assert(events.some(e=>e.type==='buff'&&e.target===r.run('heroKey(state)')));assert(events.some(e=>e.type==='debuff'&&e.target==='fx-1'));
  events=capture(r,'partyClock+=3');assert(!events.some(e=>e.type==='buff'||e.type==='debuff'));
- r.run(`foes[0].kind='boss'`);events=capture(r,`__EMBERWILD_STATUS_TEST_API.apply({id:'fx-immune',name:'變形',tags:['control'],duration:3,polarity:'debuff',control:{kind:'polymorph'}},state,foes[0])`);assert(events.some(e=>e.type==='resist'));assert(!events.some(e=>e.type==='debuff'));
 });
 test('actual evasion branch emits dodge without hit or shield effects',()=>{
  const r=game();r.run(`const fxEnemyStats=enemyBattleStats;enemyBattleStats=function(e){return {...fxEnemyStats(e),evasion:1};}`);
