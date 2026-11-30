@@ -72,10 +72,8 @@ test('mage lethal active gets its newly assigned cooldown reduced in the real ro
  assert.equal(r.run('actorCooldowns[memberKey(state)+"-"+skillIndex]'),r.run('Math.max(.3,skillCooldown(skillIndex,state)-3)'));
  assert.equal(r.run('state.eventPassiveCooldowns["mage-mana-cycle"]'),6);assert.deepEqual(r.errors,[]);
 });
-test('event status battle expiry and dispel do not explode or retain stale marks',()=>{
+test('event status battle expiry does not explode or retain stale marks',()=>{
  const r=game(3);r.run(`const def=EmberwildSkillSystem.clearingStatus();def.id='finite-battle';def.permanent=false;def.duration=1;def.timing={durationSeconds:6,periodicIntervalSeconds:6,triggerIntervalSeconds:3};def.triggers=def.triggers.filter(t=>t.event==='targetDeath');def.durationClock='battle';__EMBERWILD_STATUS_TEST_API.apply(def,state,foes[0]);EmberwildSecondsCombat.timeline.handlers.canAct=()=>false;while(partyClock<6)EmberwildSecondsCombat.step();`);
- assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),0);assert.equal(r.run('foes[3].hp'),1000);
- r.run(`__EMBERWILD_STATUS_TEST_API.apply(EmberwildSkillSystem.clearingStatus(),state,foes[0]);__EMBERWILD_STATUS_TEST_API.remove(foes[0],'debuff',99);EmberwildCombatEvents.endTurn(foes[0]);`);
  assert.equal(r.run('__EMBERWILD_STATUS_TEST_API.active.length'),0);assert.equal(r.run('foes[3].hp'),1000);
 });
 test('all four clearing builds produce identical foreground and offline combat with the same random sequence',async()=>{

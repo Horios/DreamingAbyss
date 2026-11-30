@@ -4,7 +4,7 @@
   let enemySharedCooldowns=Object.create(null);
   globalThis.EmberwildEnemyCombatState={pack:()=>enemySharedCooldowns,restore:v=>{enemySharedCooldowns=v||Object.create(null);}};
 
-  const BASIC_EFFECTS=new Set(['cleanse','dispel','revive','damage','heal','shield','drain','nextActiveDamage','advanceNextRound','shieldLowest','applyStatus','induceSkill','summonAllies','resetBasic']);
+  const BASIC_EFFECTS=new Set(['revive','damage','heal','shield','drain','applyStatus','summonAllies','resetBasic']);
   const idFor=(job,index)=>CLASSES[job]?.skills?.[index]?.[6]?.sharedId||`job${job}-core${index}`;
   function sharedCoreSkillPool(){
     const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;if(cache?.sharedSkillPool)return cache.sharedSkillPool;
@@ -30,7 +30,7 @@
   function activeReady(e,previewTick=false){const box=cdBox(e);return assignments(e).find(sk=>sk.activation==='active'&&BASIC_EFFECTS.has(sk.effect)&&Math.max(0,(box[sk.id]||0)-(previewTick?1:0))<=0)||null;}
   function heroTargets(sk){
     const alive=[...living()];if(!alive.length)return [];
-    if(sk.meta?.target==='weakest'||sk.effect==='heal'||sk.effect==='shieldLowest')return [alive.sort((a,b)=>a.hp/battleStats(a).hp-b.hp/battleStats(b).hp)[0]];
+    if(sk.meta?.target==='weakest'||sk.effect==='heal')return [alive.sort((a,b)=>a.hp/battleStats(a).hp-b.hp/battleStats(b).hp)[0]];
     const n=sk.meta?.target==='enemies'||sk.maxTargets>=99?alive.length:Math.max(1,sk.maxTargets||1);
     for(let i=alive.length-1;i>0;i--){const j=rand(i+1);[alive[i],alive[j]]=[alive[j],alive[i]];}
     return alive.slice(0,Math.min(n,alive.length));
@@ -110,23 +110,17 @@
     if(sk.effect==='heal'){
       const target=weakestFoe()||e,before=target.hp;target.hp=Math.min(target.maxhp,target.hp+Math.round(basePower));note(combatEnemyName(e)+'・'+sk.name+' → '+combatEnemyName(target)+' 恢復 '+Math.max(0,target.hp-before)+' 生命');return true;
     }
-    if(sk.effect==='shield'||sk.effect==='shieldLowest'){
-      const target=sk.effect==='shieldLowest'?(weakestFoe()||e):e,amount=Math.max(0,Math.round(basePower)),before=Math.max(0,Number(target.shield)||0);target.shield=Math.max(before,amount);note(combatEnemyName(e)+'・'+sk.name+' → '+combatEnemyName(target)+' 護盾 '+Math.round(target.shield));return true;
+    if(sk.effect==='shield'){
+      const target=e,amount=Math.max(0,Math.round(basePower)),before=Math.max(0,Number(target.shield)||0);target.shield=Math.max(before,amount);note(combatEnemyName(e)+'・'+sk.name+' → '+combatEnemyName(target)+' 護盾 '+Math.round(target.shield));return true;
     }
-    if(sk.effect==='nextActiveDamage'){e.nextActiveDamageBonus=Math.max(0,Number(e.nextActiveDamageBonus)||0)+sk.power;note(combatEnemyName(e)+'・'+sk.name+' → 下次主動技能傷害 +'+Math.round(sk.power*100)+'%');return true;}
-    if(sk.effect==='advanceNextRound'){e.sharedAdvanceRound=round+1;e.sharedAdvanceSteps=Math.min(5,Math.max(0,Number(e.sharedAdvanceSteps)||0)+1);note(combatEnemyName(e)+'・'+sk.name+' → 下回合行動提前 1 格');return true;}
     if(sk.effect==='applyStatus')return applyEnemyStatusSkill(e,sk);
     const targets=heroTargets(sk);if(!targets.length)return false;
-    const stored=sk.activation==='active'?Math.max(0,Number(e.nextActiveDamageBonus)||0):0,power=basePower*((stored>0)?1+stored:1);let total=0,parts=[];
+    const power=basePower;let total=0,parts=[];
     for(const h of targets){const dealt=damageHero(e,h,power,element,sk);total+=dealt;parts.push(characterName(h)+' '+dealt);}
     if(sk.effect==='drain'||v.lifesteal>0){const rate=(sk.effect==='drain'?1:0)+Math.max(0,v.lifesteal||0),heal=Math.round(total*rate);e.hp=Math.min(e.maxhp,e.hp+heal);}
-    if(sk.activation==='active'&&stored>0)delete e.nextActiveDamageBonus;
     note(combatEnemyName(e)+'・'+sk.name+' → '+parts.join('、')+' 傷害','enemyDamage');return true;
   }
-  function castEnemySharedSkill(e,sk){
-    if(globalThis.EmberwildInductionRuntime)return EmberwildInductionRuntime.castEnemy(e,sk,castEnemySharedSkillEffect);
-    return castEnemySharedSkillEffect(e,sk);
-  }
+  const castEnemySharedSkill=castEnemySharedSkillEffect;
   globalThis.castEnemySharedSkill=castEnemySharedSkill;
   function procChance(sk){const m=sk.meta||{},base=Number(m.procBaseChance);return Math.max(0,Math.min(1,Number.isFinite(base)?base:Number(GS('skills.proc.baseChance',.22))||.22));}
   function enemyControlState(e){return globalThis.EmberwildControlState?.states?.[e?.id]||null;}
@@ -145,12 +139,6 @@
   globalThis.enemySharedSkillStatus=function(e){
     const rows=assignments(e);if(!rows.length||e.hp<=0)return '';
     const box=cdBox(e);return rows.map(sk=>'<span class="tag">'+esc(sk.name)+(sk.activation==='active'?' · '+((box[sk.id]||0)>0?'冷卻 '+box[sk.id]:'就緒'):' · 普攻觸發')+'</span>').join('');
-  };
-  const initiativeBase=initiativeOrder;
-  initiativeOrder=function(){
-    const order=initiativeBase();
-    for(let i=1;i<order.length;i++){const u=order[i];if(u.side!=='enemy')continue;const e=u.actor,steps=e.sharedAdvanceRound===round?Math.min(5,Math.max(0,Number(e.sharedAdvanceSteps)||0)):0;if(steps){const to=Math.max(0,i-steps);order.splice(i,1);order.splice(to,0,u);delete e.sharedAdvanceRound;delete e.sharedAdvanceSteps;}}
-    return order;
   };
   const resetBase=resetEncounter;
   resetEncounter=function(){enemySharedCooldowns=Object.create(null);return resetBase();};

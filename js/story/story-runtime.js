@@ -26,7 +26,6 @@
  function resetTracking(){trackingOwner=party;inventoryBefore=inventory();committedInventory=copy(inventoryBefore);pendingGains={};if(party)for(const [k,n] of Object.entries(inventoryBefore))stats().acquired[k]=Math.max(stats().acquired[k]||0,n);}
  function ensureTracking(){ensure();if(trackingOwner!==party){resetTracking();for(const [k,n] of Object.entries(inventoryBefore))stats().acquired[k]=Math.max(stats().acquired[k]||0,n);}}
  function observeInventory(explicitKey='',quantity=0){const current=inventory();for(const key of new Set([...Object.keys(current),explicitKey])){if(!key)continue;const gain=Math.max(0,(current[key]||0)-(inventoryBefore[key]||0),key===explicitKey?quantity:0);if(gain)pendingGains[key]=(pendingGains[key]||0)+gain;}inventoryBefore=current;}
- globalThis.recordStoryAcquisition=(type,key,n)=>{ensureTracking();observeInventory(type+':'+key,n);};
  const countStock=c=>c.itemType==='item'?(globalThis.__EMBERWILD_INVENTORY_STOCK?.count(c.key)||0):materialCount(c.key);
  const ownedGear=key=>party.members.flatMap(h=>h.bag||[]).filter(g=>g.storyRewardKey===key);
  const wornReward=(h,key)=>__EMBERWILD_SKILLS.worn(h).find(g=>g.storyRewardKey===key);
@@ -81,24 +80,13 @@
   if(!dialogue||!party)return null;const q=design.quests.find(q=>q.id===dialogue.id),r=record(dialogue.id),s=q?.stages.find(s=>s.id===r?.current);
   if(!q||!r||r.done||!s||dialogue.stage!==s.id)return null;
   const line=s.dialogue[dialogue.index],ready=met(s.conditions,r),close=`<button type="button" onclick="endStoryDialogue()">結束對話</button>`;
-  const view={sceneKey:'story:'+q.id,summary:s.description||s.name,head:{eyebrow:q.name,title:s.name},attrs:`data-quest="${esc(q.id)}" data-stage="${esc(s.id)}"`,actions:close,line:null,body:'',advance:null,skip:null,lineKey:String(dialogue.index)};
-  if(line){view.line={speaker:line.kind==='player'?characterName(playerHero()):line.kind==='narrator'?'':line.speaker||s.speaker||q.npc,kind:line.kind,text:line.text};view.advance='nextStoryDialogue';if(M.skippable(q))view.skip='skipStoryDialogue';}
+  const view={sceneKey:'story:'+q.id,summary:s.description||s.name,head:{eyebrow:q.name,title:s.name},attrs:`data-quest="${esc(q.id)}" data-stage="${esc(s.id)}"`,actions:close,line:null,body:'',advance:null,lineKey:String(dialogue.index)};
+  if(line){view.line={speaker:line.kind==='player'?characterName(playerHero()):line.kind==='narrator'?'':line.speaker||s.speaker||q.npc,kind:line.kind,text:line.text};view.advance='nextStoryDialogue';}
   else if(ready)view.body=`<div class="prologue-box"><p class="prologue-hint">${esc(s.description||s.name)}</p><div class="story-window-choices">${s.choices.length?s.choices.filter(c=>met(c.conditions,r)).map(c=>`<button type="button" onclick="completeStoryStage('${q.id}','${c.id}','${s.id}')">${esc(c.text)}</button>`).join(''):`<button type="button" class="primary" onclick="completeStoryStage('${q.id}','','${s.id}')">結束劇情</button>`}</div></div>`;
   else view.body='<div class="prologue-box"><p class="prologue-hint">完成任務目標後，可回來繼續。</p>'+ (s.encounter?.enabled?`<button type="button" class="primary" onclick="endStoryDialogue();startQuestEncounter('${q.id}/${s.id}');setTab('battle')">開始戰鬥</button>`:'')+'</div>';
   if(!line&&ready&&!s.choices.length&&(s.next||s.branches.some(b=>met(b.conditions,r)))){view.autoAdvance=!dialogue.retry;view.advance='completeStoryDialogue';view.continueLabel='重試繼續劇情';view.body='';}
   view.signature=['story',q.id,s.id,dialogue.index,ready,!!dialogue.retry,view.line?.text||'',view.body.length].join('|');return view;
  }
- // Skip the rest of the lines. The outcome is the same as reading them: a stage that only needed reading is completed
- // through the normal completion (rewards once, inside its transaction); a choice is left to the player; unmet objectives
- // simply close the dialogue. A quest that cannot be skipped (the prologue, or skippable:false) is refused here too.
- globalThis.skipStoryDialogue=function(){
-  if(!dialogue)return false;const q=design.quests.find(q=>q.id===dialogue.id),r=record(dialogue.id),s=q?.stages.find(s=>s.id===r?.current);
-  if(!q||!s||!M.skippable(q))return false;
-  dialogue.index=s.dialogue.length;
-  if(!met(s.conditions,r)){dialogue=null;render();return true;}
-  if(!s.choices.length){const previous=dialogue;dialogue=null;const ok=completeStoryStage(q.id,'',s.id);if(!ok){dialogue=previous;render();}return ok;}
-  render();return true;
- };
  function conditionLabel(c){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(x=>x.id===c.key);let key=c.key;if(['region','visit','explore','boss'].includes(c.type))key=MAPS[Number(c.key)]?.name||c.key;if(c.type==='kill')key=m?.name||c.key;if(c.type==='quest')key=design.quests.find(q=>q.id===c.key)?.name||c.key;if(c.itemType==='item'&&['stock','acquired'].includes(c.type))key=SHOP.find(x=>x.id===c.key)?.name||c.key;if(['gearWorn','gearBaseGem'].includes(c.type))key=design.gearRewards.find(g=>g.id===c.key)?.name||c.key;if(c.type==='skillSlotted')key=__EMBERWILD_SKILLS.byId(c.key)?.name||c.key;if(c.type==='encounter')key=questEncounterRows().find(x=>x.key===c.key)?.name||c.key;return M.TYPES[c.type]+(key?' · '+key:'');}
  function lessonEffects(s){return s.conditions.conditions.filter(c=>c.type==='gearBaseGem').map(c=>{const id=wornReward(playerHero(),c.key)?.skillSockets?.gems[c.slot];if(id==null)return '<p>鑲嵌前：此孔加成 0。</p>';const {stat,unit,values}=__EMBERWILD_SKILLS.system().gems.find(x=>x.kind===id%5).base,v=values[Math.floor(id/5)];return '<p>目前：'+({atk:'攻擊',hp:'生命',def:'防禦',attackSpeedPct:'攻擊速度',crit:'暴擊率'}[stat])+' +'+v*(unit==='ratio'?100:1)+(unit==='ratio'||unit==='percent'?'%':'')+'</p>';}).join('');}
  const objectives=(g,r)=>`<p class="small">${g.mode==='any'?'任一達成':'全部達成'}</p><ul class="story-objectives">${g.conditions.map(c=>`<li class="${progress(c,r)>=c.count?'story-met':''}"><span>${esc(conditionLabel(c))}${c.mode==='stage'?'（本階段起算）':''}</span><b>${progress(c,r)} / ${c.count}</b></li>`).join('')||'<li>閱讀劇情即可繼續</li>'}</ul>`;
@@ -126,7 +114,6 @@
  try{const d=JSON.parse(balanceSourceText()||'null');if(d?.story)design=M.validate(d.story,context(d));}catch(e){console.warn(e);}
  newcomerPartyGuide=function(){return '';};
  // v0.119 (UI): the hint is one compact row on the exploration page only; other pages rely on the N mark of the 任務 button. Closing it lasts for the session.
- let hintDismissed=false;globalThis.dismissStoryHint=function(){hintDismissed=true;render();};
  tutorial=function(){return '';};
  claimTutorial=function(){openStory('','main');return false;};
  globalThis.storyCategoryReminder=type=>{if(!party||!state)return {ready:0,new:0};sync();const rows=design.quests.filter(q=>q.type===type&&q.enabled&&record(q.id)&&!record(q.id).done);const out={ready:0,new:0};for(const q of rows){const r=record(q.id),s=q.stages.find(s=>s.id===r.current);if(s&&met(s.conditions,r)&&(!s.choices.length||s.choices.some(c=>met(c.conditions,r))))out.ready++;if(!r.started)out.new++;}if(type==='side'){const extra=sideQuestReminder();out.ready+=extra.ready;out.new+=extra.new;}return out;};

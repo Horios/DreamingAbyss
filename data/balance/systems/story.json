@@ -556,7 +556,6 @@
       "description": "無名密林中的商隊遭到魔物襲擊。可自行開始，延後不影響探索。",
       "enabled": true,
       "hidden": true,
-      "skippable": false,
       "unlock": {
         "mode": "all",
         "conditions": [

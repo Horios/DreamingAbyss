@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 98,
+  "dataRevision": 101,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "0ba8e8682e8a13d494c0af24d5e794193b5f8032a8508cf549730701de9cff6c",
-    "bytes": 567632
+    "sha256": "221dce70f9aa4ff1a35ad1ef1e9b85a37f783705db69cbb1138a6e63c35609f0",
+    "bytes": 567515
   },
   "layout": {
     "": [
@@ -250,9 +250,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 6,
-      "sha256": "6fa85b45caf256e3a916e6a69f5ad18b2b303d436b4fc7daaf377967623b1c3b",
-      "bytes": 3298,
+      "version": 7,
+      "sha256": "1ee52fb89dadf02488df7f5a7fc0bd4cd410669b01e501887a18fb1f054d02c1",
+      "bytes": 3267,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
@@ -326,9 +326,9 @@
       "file": "combat/statuses.json",
       "source": "statusDefinitions",
       "present": true,
-      "version": 2,
-      "sha256": "56aeb3fd0f93330a3069f445bb69712e73d848563b634d867526dfb39d3a22d2",
-      "bytes": 1444,
+      "version": 3,
+      "sha256": "52d4d188bfb2f1ce96bfebd6c4d427378efd5d6492d9549c8fe453de299a1b77",
+      "bytes": 1394,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -621,9 +621,9 @@
       "file": "systems/story.json",
       "source": "story",
       "present": true,
-      "version": 29,
-      "sha256": "f9329661fe8760b29ef9be15b5acb299ea616aca14a08052e6e9c0c263330fe3",
-      "bytes": 24319,
+      "version": 30,
+      "sha256": "f49030cd9f10daadffe18cb568bc493e7dbf53e25445a425b14264e1576f452b",
+      "bytes": 24293,
       "dependsOn": [
         "combat/skills",
         "equipment/forms",

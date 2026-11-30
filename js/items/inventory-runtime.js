@@ -40,7 +40,6 @@
     defCache.set(id,d);return d;
   }
   const capOf=id=>definition(id).maxStack;
-  const occupies=id=>definition(id).occupiesSlot;
   function gearDefinition(g){const token=!!globalThis.EmberwildTokens?.isToken(g);return M.instanceDefinition(g,{isToken:token,details,name:typeof equipmentDisplayName==='function'?equipmentDisplayName(g):g.name});}
   function invalidate(){defCache=new Map();ctxCache=null;}
 

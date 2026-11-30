@@ -75,94 +75,8 @@ try{
 // equipment actions, but show a dense selectable list at left and one detailed
 // equipment pane at right.
 let inventorySelectedGearId=null;
-let inventorySortKey='job';
-let inventorySortDirection='asc';
-const inventoryVisibleSlots=new Set([0,1,2,3]);
-const inventoryVisibleJobs=new Set([0,1,2,3]);
 function selectInventoryGear(id){inventorySelectedGearId=id;render();}
-function inventorySortValue(g,key){
-  if(key==='quality')return gearQualityRank(g);
-  if(key==='plus')return Number(g.plus)||0;
-  if(key==='job')return g.slot===1?-1:(Number(g.job)||0);
-  return 0;
-}
 // v0.180: the bag never lists worn equipment; worn items are managed on 裝備與信物 and in the forge.
-function sortedFilteredGear(){
-  const items=filteredGear().filter(g=>!gearWearer(g.id)&&inventoryVisibleSlots.has(Number(g.slot))&&gearWearableJobs(g).some(job=>inventoryVisibleJobs.has(Number(job))));
-  items.sort((a,b)=>{
-    let diff=0;
-    if(inventorySortKey==='job'){
-      diff=inventorySortValue(a,'job')-inventorySortValue(b,'job');
-      if(diff!==0)return inventorySortDirection==='asc'?diff:-diff;
-      const slotDiff=(Number(a.slot)||0)-(Number(b.slot)||0);
-      if(slotDiff!==0)return inventorySortDirection==='asc'?slotDiff:-slotDiff;
-    }else{
-      diff=inventorySortValue(a,inventorySortKey)-inventorySortValue(b,inventorySortKey);
-      if(diff!==0)return inventorySortDirection==='asc'?diff:-diff;
-    }
-    const qualityDiff=gearQualityRank(b)-gearQualityRank(a);if(qualityDiff)return qualityDiff;
-    const plusDiff=(Number(b.plus)||0)-(Number(a.plus)||0);if(plusDiff)return plusDiff;
-    const tierDiff=(Number(b.tier)||0)-(Number(a.tier)||0);if(tierDiff)return tierDiff;
-    return equipmentDisplayName(a).localeCompare(equipmentDisplayName(b),'zh-Hant');
-  });
-  return items;
-}
-function inventorySortControls(){
-  const options=[['quality','稀有度'],['plus','強化度'],['job','職業']];
-  const slotOptions=[[0,'武器'],[1,'護甲'],[2,'副手'],[3,'飾品']];
-  const jobOptions=CLASSES.map((c,i)=>[i,c.name]);
-  const checks=(kind,options,selected)=>'<div class="inventory-visibility-group"><span class="small">'+(kind==='slot'?'裝備種類':'職業裝備')+'</span>'+options.map(([value,label])=>'<label><input type="checkbox" '+(selected.has(value)?'checked':'')+' onchange="setInventoryVisibility(\''+kind+'\','+value+',this.checked)"> '+esc(label)+'</label>').join('')+'</div>';
-  return '<div class="inventory-sortbar"><div class="inventory-sort-row"><label>排序 <select onchange="setInventorySort(this.value)">'+
-    options.map(([value,label])=>'<option value="'+value+'" '+(inventorySortKey===value?'selected':'')+'>'+label+'</option>').join('')+
-    '</select></label><button type="button" onclick="toggleInventorySortDirection()">'+(inventorySortDirection==='desc'?'高 → 低':'低 → 高')+'</button></div>'+
-    '<div class="inventory-visibility-filters">'+checks('slot',slotOptions,inventoryVisibleSlots)+checks('job',jobOptions,inventoryVisibleJobs)+'</div></div>';
-}
-globalThis.setInventorySort=function(key){
-  if(!['quality','plus','job'].includes(key))return;
-  inventorySortKey=key;render();
-};
-globalThis.toggleInventorySortDirection=function(){
-  inventorySortDirection=inventorySortDirection==='desc'?'asc':'desc';render();
-};
-globalThis.setInventoryVisibility=function(kind,value,checked){
-  const target=kind==='slot'?inventoryVisibleSlots:kind==='job'?inventoryVisibleJobs:null;
-  if(!target)return;
-  value=Number(value);
-  if(checked)target.add(value);else target.delete(value);
-  render();
-};
-function inventoryGearListItem(g,selected){
-  return gearSlotHTML(g,{selected,className:'inventory-list-item',onclick:`selectInventoryGear('${g.id}')`});
-}
-function inventoryGearDetail(g){
-  if(!g)return `<div class="inventory-detail-empty"><b>沒有可顯示的裝備</b><p class="small">調整左側篩選條件後選擇裝備。</p></div>`;
-  const wearer=gearWearer(g.id),worn=!!wearer,draft=inlineAffixDrafts.has(affixDraftKey(g)),locked=!!g.locked;
-  return `<div class="inventory-detail-pane">
-    <div class="inventory-detail-heading">
-      <div><h2>${equipmentNameHTML(g)}</h2></div>
-      <span class="tag">${qualityTag(g)}${locked?' · 已鎖定':''}</span>
-    </div>
-    <div class="inventory-detail-meta">${gearWearableJobsText(g)} · ${CLASS_GEAR[g.job][g.slot]} · 裝等 ${gearRequiredLevel(g)}${worn?' · 目前由 '+esc(characterName(wearer))+' 穿戴':''}</div>
-    <section class="inventory-detail-section"><h3>裝備能力</h3><p class="inventory-detail-stats equipment-total-summary">${globalThis.equipmentTotalSummaryHTML(g)}</p>${globalThis.equipmentAttributeDetailsHTML(g)}</section>
-    <section class="inventory-detail-section"><div class="actions inventory-detail-actions"><button onclick="enhance('${g.id}')" ${g.plus>=RULES.enhanceMax||!canEnhance(g)?'disabled':''}>${g.plus>=RULES.enhanceMax?'已達 +'+RULES.enhanceMax:'強化 +'+(g.plus+1)+'／'+upgradeCostText(g)}</button><button onclick="reroll('${g.id}')" ${(()=>{const c=rerollCostFor(g);return draft||state.gold<c.gold||state.dust<c.dust;})()?'disabled':''}>洗鍊／${rerollCostFor(g).gold} 金幣＋${rerollCostFor(g).dust} 粉塵</button><button onclick="toggleGearLock('${g.id}')">${locked?'解除鎖定':'鎖定'}</button><button class="danger" onclick="salvage('${g.id}')" ${worn||draft||locked?'disabled':''}>分解</button></div></section>
-    ${inlineAffixComparison(g)}
-  </div>`;
-}
-inlineInventoryView=function(){
-  const items=sortedFilteredGear();
-  if(items.length && !items.some(g=>g.id===inventorySelectedGearId))inventorySelectedGearId=items[0].id;
-  if(!items.length)inventorySelectedGearId=null;
-  const selected=items.find(g=>g.id===inventorySelectedGearId)||null;
-  return `<section class="panel compact-inventory-panel">${resourceLine()}${inventorySortControls()}<div class="inventory-advanced-controls">${gearFilters()}${bulkSalvageControls()}${uiHelp('裝備規則','背包與資源共用。主角可穿戴武器、護甲、副手各一件與兩件飾品；裝備須符合職業限制，武器固定屬性決定普攻屬性。')}</div>
-    <div class="inventory-master-detail">
-      <section class="inventory-master-pane">
-        <div class="inventory-master-heading"><b>裝備列表</b><span class="small">顯示 ${items.length} 件</span></div>
-        <div class="inline-equipment-list inventory-list-scroll">${items.map(g=>inventoryGearListItem(g,g===selected)).join('')||'<p class="inventory-list-empty">沒有符合篩選的裝備。</p>'}</div>
-      </section>
-      <section class="inventory-detail-wrap">${inventoryGearDetail(selected)}</section>
-    </div>
-  </section>`;
-};
 
 (function installCompactInventoryStyles(){
   const style=document.createElement('style');
@@ -264,7 +178,6 @@ inlineInventoryView=function(){
 // These patches keep persisted state, configurable rules and player-facing text
 // aligned with the final functions installed by all earlier update layers.
 (function installFullFunctionalAuditFixes(){
-  function clonePlain(value){return JSON.parse(JSON.stringify(value));}
   function clampQualityRank(value){return Math.max(0,Math.min(3,Math.round(Number(value)||0)));}
 
   // The unified equipment system defines quality by the highest affix rank.
@@ -325,16 +238,6 @@ inlineInventoryView=function(){
     toast(armor?`獲得 ${AFFIX_RANK[gearQualityRank(armor)]} ${equipmentDisplayName(armor)}、${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`:`獲得 ${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`);
   };
 
-  claimBoard=function(id){
-    ensureBoard();const q=state.board.tasks.find(q=>q.id===id),b=GAMEPLAY_SETTINGS.quests.board;
-    if(!q||q.done||(state.materials[q.mat]||0)<q.n)return;
-    if(q.kind==='gear'&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取裝備獎勵');
-    state.materials[q.mat]-=q.n;q.done=true;state.gold+=Math.round(regionTier(q.map)*b.goldPerTier);state.ore+=Math.round(regionTier(q.map)*b.orePerTier);
-    if(q.kind==='gear'){
-      const reward=forceGearQuality(gear(regionTier(q.map),q.slot,0,q.job??rand(4)),q.rar);addGear(reward);
-    }else state.gems[q.gem]+=Math.round(b.gemReward);
-    state.repeat++;save();render();toast(q.kind==='gear'?'委託完成，裝備已放入背包':'委託完成，獎勵已領取');
-  };
 
   // Configured ordinary equipment drops also describe "fine/rare" quality.
   // Preserve all non-equipment reward behavior and only repair this mapping.

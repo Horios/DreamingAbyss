@@ -21,7 +21,6 @@
   const pending=()=>!!globalThis.EmberwildBattleConfiguration?.pending?.();
 
   globalThis.setSkillPage=function(id){if(!PAGES.some(p=>p.id===id))return false;page=id;render();return true;};
-  globalThis.currentSkillPage=()=>page;
   function tabs(){
     // The catalog tab keeps the old 技能圖鑑 button's handler, which tutorials point at.
     return `<div class="skill-page-tabs" role="tablist" aria-label="技能頁">${PAGES.map(p=>`<button type="button" role="tab" class="skill-page-tab${p.id===page?' is-active':''}" aria-selected="${p.id===page}" data-skill-page="${p.id}" onclick="${p.id==='catalog'?'openSkillCatalog()':`setSkillPage('${p.id}')`}">${p.label}</button>`).join('')}</div>`;

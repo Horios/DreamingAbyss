@@ -13,8 +13,6 @@
  const PROLOGUE_ACTIONS={nameHero:'角色命名',chooseClass:'選擇初始職業',equipLesson:'發放並穿戴新手裝備',skillLesson:'技能安裝教學',recruitHelper:'臨時隊友加入與上陣',enterWorld:'降臨並結束序章'};
  const PROLOGUE_ORDER=Object.keys(PROLOGUE_ACTIONS),PROLOGUE_SOURCES={original:'開發者原文',draft:'暫定續寫'},PROLOGUE_SCENES=8;
  const prologueQuest=d=>d?.quests?.find(q=>q&&q.prologue)||null;
- // Whether a quest's dialogue may be skipped as a whole. The prologue never is; any quest can opt out with skippable:false.
- const skippable=q=>!!q&&!q.prologue&&q.skippable!==false;
  function prologueIssues(q,ctx={}){
   const out=[],add=m=>out.push('序章：'+m),p=q.prologue,text=(v,max=400)=>typeof v==='string'&&v.length<=max,line=x=>x&&['npc','player','narrator'].includes(x.kind)&&text(x.speaker,40)&&text(x.text,2000)&&(x.source===undefined||Object.hasOwn(PROLOGUE_SOURCES,x.source));
   if(p?.version===2){
@@ -149,5 +147,5 @@
  // v0.161: the character-level condition became the protagonist's class mastery (LV L -> mastery L-1).
 function migrateLevelConditions(d){const walk=x=>{if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object'){if(x.type==='level'&&'count' in x){x.type='classMastery';x.count=Math.max(0,(Number(x.count)||1)-1);}Object.values(x).forEach(walk);}};walk(d);return d;}
 function validate(d,ctx){d=migrateLevelConditions(copy(d));const e=issues(d,ctx);if(e.length)throw Error(e.join('\n'));return d;}
- const api={copy,TYPES,GUIDES,condition,group,encounter,stage,quest,defaults,issues,validate,PROLOGUE_ACTIONS,PROLOGUE_ORDER,PROLOGUE_SOURCES,PROLOGUE_SCENES,prologueQuest,prologueIssues,chapterIssues,CHAPTER_ACTIONS,CHAPTER_ALLY_IDS,skippable};root.EmberwildStory=api;if(typeof module==='object'&&module.exports)module.exports=api;
+ const api={copy,TYPES,GUIDES,condition,group,encounter,stage,quest,defaults,issues,validate,PROLOGUE_ACTIONS,PROLOGUE_ORDER,PROLOGUE_SOURCES,PROLOGUE_SCENES,prologueQuest,prologueIssues,chapterIssues,CHAPTER_ACTIONS,CHAPTER_ALLY_IDS};root.EmberwildStory=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

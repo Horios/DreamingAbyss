@@ -127,7 +127,7 @@ jobs:
               tests/chapter1.test.cjs tests/story-transaction-roster.test.cjs
           - group: progression-and-teams
             tests: >-
-              tests/skill-board.test.cjs tests/skill-induction.test.cjs tests/skill-system-combat.test.cjs tests/team-plan-management.test.cjs tests/companion-token-management.test.cjs tests/boss-class-crafting.test.cjs tests/equipment-socket-scroll.test.cjs tests/forge-quality-performance.test.cjs tests/starter-mail-items.test.cjs tests/wishing-lake.test.cjs tests/override-guard.test.cjs tests/character-page-layout.test.cjs tests/statistics-expedition.test.cjs
+              tests/skill-board.test.cjs tests/skill-system-combat.test.cjs tests/team-plan-management.test.cjs tests/companion-token-management.test.cjs tests/boss-class-crafting.test.cjs tests/equipment-socket-scroll.test.cjs tests/forge-quality-performance.test.cjs tests/starter-mail-items.test.cjs tests/wishing-lake.test.cjs tests/override-guard.test.cjs tests/character-page-layout.test.cjs tests/statistics-expedition.test.cjs
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

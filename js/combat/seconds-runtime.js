@@ -88,7 +88,7 @@
   if(!engine)return;
   for(const a of engine.actors){const x=unit(a.definition.id);if(!x)continue;
    if(x.hp<=0&&a.alive)engine.setAlive(a.definition.id,false);else if(x.hp>0&&!a.alive)engine.setAlive(a.definition.id,true);
-   {const m=mana(x);if(a.definition.maxMp!==m.maxMp)engine.setMaxMp(key(x),m.maxMp);engine.setMpRegen(key(x),m.regen*(phase==='recovery'&&Object.hasOwn(x,'job')?config().recovery.mpRegenMultiplier:1)*Math.max(0,1+effectTotal(key(x),'mpRegen')));engine.setMpCostMultiplier(key(x),Math.max(0,m.cost-effectTotal(key(x),'mpCostReduction')));}
+   {const m=mana(x);if(a.definition.maxMp!==m.maxMp)engine.setMaxMp(key(x),m.maxMp);engine.setMpRegen(key(x),m.regen*(phase==='recovery'&&Object.hasOwn(x,'job')?config().recovery.mpRegenMultiplier:1));engine.setMpCostMultiplier(key(x),Math.max(0,m.cost));}
    if(Object.hasOwn(x,'job')){if(engine.player(a)){const pct=heroAttackSpeedPct(x);if(pct!==a.attackSpeedPct)engine.setAttackSpeed(key(x),pct);}else needsRoster=true;}
    else{const speed=combatSpeed(x);if(speed!==a.speed)engine.setSpeed(key(x),speed);}
    x.mp=engine.mana(a,engine.now); // same value as engine.actor(id).mp without copying the actor view
@@ -108,7 +108,7 @@
   for(const fx of effects)if(!before.has(fx)){
    if(t){fx.until=partyClock+t.durationSeconds;fx.secondsSkillId=sk.id;}
    fx.secondsId??='support:'+ ++serial;
-   const periodic=['regen','dotAttack','dotMaxHp'].includes(fx.kind);
+   const periodic=fx.kind==='regen';
    addTimer(fx.secondsId,fx.target,Math.max(.000001,fx.until-partyClock),periodic?(t?.tickIntervalSeconds||config().periodicIntervalSeconds):null,{kind:'effect',id:fx.secondsId});
   }
  }
@@ -173,7 +173,6 @@
   }else if(p.kind==='effect'){
    const fx=effects.find(f=>f.secondsId===p.id);if(!fx)return;const caster=partyMember(fx.sourceKey??fx.source);
    if(fx.kind==='regen'){const before=x.hp;x.hp=Math.min(__EMBERWILD_STATUS_TEST_API.maxHp(x),x.hp+__EMBERWILD_STATUS_TEST_API.maxHp(x)*fx.value);if(caster&&x.hp>before)recordCombatContribution(caster,'healing',x.hp-before);}
-   else{const amount=(fx.kind==='dotAttack'?(caster?battleStats(caster).atk:0):__EMBERWILD_STATUS_TEST_API.maxHp(x))*fx.value,dealt=Math.min(x.hp,Math.max(1,Math.round(amount)));x.hp-=dealt;if(caster)recordCombatContribution(caster,'damage',dealt);if(Object.hasOwn(x,'job'))recordCombatContribution(x,'taken',dealt);note(fx.name+' → '+(Object.hasOwn(x,'job')?characterName(x):combatEnemyName(x))+' '+dealt+' 持續傷害','playerDamage');}
   }else if(p.kind==='token'){
    const api=__EMBERWILD_TOKEN_TEST,g=api.item(x);if(g&&g.snapshot.ability.event==='round')api.trigger(x,'round');
   }
@@ -216,9 +215,6 @@
    const s=engine.find(event.actorId).definition.skills.find(s=>s.id===event.skillId);if(s){if(castResolved(x,s))recordAction(event.actorId,Object.hasOwn(x,'job')?characterName(x):combatEnemyName(x),skill(s.id).name);}
   }
   scheduleEffects(new Set(effects.filter(f=>f.secondsId)),null,null);scheduleControls();
-  // Advance effects (enemy shared skill 'advanceNextRound', the legacy hero proc option) move the basic deadline through the
-  // timeline, which keeps a player actor's basic attacks at least the minimum interval apart.
-  for(const a of engine.actors){const u=unit(a.definition.id);if(!u)continue;const steps=(u.procAdvanceSteps||0)+(u.basicAdvanceRound?1:0)+(u.sharedAdvanceSteps||0);if(steps){engine.advanceBasic(a.definition.id,steps*config().advanceStepSeconds,config().minimumActionIntervalSeconds);for(const k of ['procAdvanceSteps','basicAdvanceRound','procAdvanceRound','sharedAdvanceSteps','sharedAdvanceRound'])delete u[k];}}
  }
  // During recovery a hero acts only when a heal/regen skill is ready, affordable and allowed right now (v0.093). Otherwise the
  // timeline offered its basic attack, beforeAction refused it and the hero was "blocked" every attack interval: the card

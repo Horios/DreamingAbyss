@@ -12,10 +12,10 @@ test('game keeps configured equipment/item appearances through JSON and reload w
     doc.items[0].textStyleId=style.id;applyBalanceConfig(doc);
     const g={id:'styled',job:0,formJob:0,slot:0,form:0,tier:1,powerTier:1,plus:0,rar:0,difficulty:0,affix:[]};
     const boss={...g,boss:0,region:0};
-    return {styles:exportableBalance().textStyles,gear:equipmentNameHTML(g),boss:equipmentNameHTML(boss),item:textRarityItemHTML(SHOP[0]),row:textRarityEquipmentBlockPresentation(g),designer:[typeof textRarityView,typeof newTextRarity,typeof selectTextRarity]};
+    return {styles:exportableBalance().textStyles,gear:equipmentNameHTML(g),boss:equipmentNameHTML(boss),row:textRarityEquipmentBlockPresentation(g),designer:[typeof textRarityView,typeof newTextRarity,typeof selectTextRarity]};
   })())`));
   assert.deepEqual(result.styles,[style]);
-  for(const html of [result.gear,result.boss,result.item]){
+  for(const html of [result.gear,result.boss]){
     assert.match(html,/tr-special-galleryGlitch/);assert.match(html,/tr-border-pulse/);assert.match(html,/--tr-color:#aaffcc/);
   }
   assert.equal(result.row.bg,style.blockColor);assert.equal(result.row.block,'aurora');assert.match(result.row.animation,/tr-block-flow/);

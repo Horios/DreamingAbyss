@@ -6,7 +6,7 @@
 (()=>{
   'use strict';
   const S=()=>globalThis.__EMBERWILD_SKILLS,M=globalThis.__EMBERWILD_MASTERY;
-  const TYPE={active:'主動',proc:'觸發',support:'主動',passive:'被動'},STAT={hp:'生命',atk:'攻擊',def:'防禦',crit:'暴擊'};
+  const TYPE={active:'主動',proc:'觸發',support:'主動',passive:'被動'};
   function treeRows(job){
     const rule=S()?.system?.()?.classRules?.find(r=>r.job===job);if(!rule)return [];
     return [...rule.initial,...rule.advanced].filter(row=>S().byId(row.skillId)&&!S().byId(row.skillId).disabled).map(row=>({row})).sort((x,y)=>x.row.masteryLevel-y.row.masteryLevel);
@@ -49,7 +49,6 @@
     const modal=$('modal');modal.innerHTML=detailHTML(h,n,nodeState(h,n,equippedIds(h)));modal.classList.add('skill-detail-dialog');if(!modal.open)modal.showModal();return true;
   };
   const closeBase=closeModal;closeModal=function(...args){$('modal')?.classList.remove('skill-detail-dialog');return closeBase(...args);};
-  globalThis.selectSkillTreeNode=id=>openSkillTreeDetail(id);
   globalThis.classMasteryTreeHTML=h=>{try{return panelHTML(h||party.members[0]);}catch(e){console.warn('技能列表顯示失敗',e);return '';}};
   const viewBase=skillsView;
   skillsView=function(){

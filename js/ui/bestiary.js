@@ -4,7 +4,6 @@
 (()=>{
   'use strict';
   let region=null;
-  const KIND={normal:'普通',elite:'菁英',boss:'BOSS',final:'終局'};
   const unique=list=>[...new Set(list.filter(Boolean))];
   function regions(){return (globalThis.explorationMapChoices?.('boss')||MAPS.map((m,i)=>({index:i,name:m.name,unlocked:true}))).filter(x=>x.unlocked);}
   function selected(){const rows=regions();if(!rows.some(x=>x.index===region))region=rows.some(x=>x.index===party.map)?party.map:rows[0]?.index??0;return region;}

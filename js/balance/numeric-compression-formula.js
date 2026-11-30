@@ -97,19 +97,6 @@
   ensureCompressionBalance(GAME_BALANCE_DEFAULTS);
 
   // Random affix type 7 is now flat penetration; type 18 is percentage defense ignore.
-  const compressionRollAffixesBase=rollAffixes;
-  rollAffixes=function(g){
-    return compressionRollAffixesBase(g).map(a=>{
-      if(a?.type===7)a.value=Math.max(1,Math.round(Number(a.value)||0));
-      return a;
-    }).map(a=>{
-      const cfg=GAME_BALANCE.affixes,key=balanceQualityKey(a.rank),ignore=Number(cfg.extendedValues?.defenseIgnore?.[key])||0;
-      if(ignore>0&&Math.random()<Math.max(0,Math.min(1,Number(cfg.extendedPoolChance)||0))*.16){
-        return {type:18,rank:a.rank,value:ignore};
-      }
-      return a;
-    });
-  };
   const compressionAffixLabelBase=affixLabel;
   affixLabel=function(a,g){
     if(a?.type===7)return '防禦穿透 +'+Number(a.value||0);
@@ -179,7 +166,7 @@
     let d=Math.max(minimumDamage,Math.round(rawAmount*attackCoefficient-effectiveDefense*defenseCoefficient));
     if(crit)d=Math.round(d*Math.max(1,Number.isFinite(options.critDamage)?options.critDamage:v.critDamage));
     const bonus=(v.elementDamage[element]||0)+(element==='physical'?0:v.elementBonus)+supplyEffect(h,'elementTonic',element);
-    const amp=effectTotal(e.id,'damageAmp')+effectTotal(e.id,'vulnerable');
+    const amp=effectTotal(e.id,'damageAmp')+effectTotal(e.id);
     d=Math.max(minimumDamage,Math.round(d*elementFactor(element,e.element)*(1+bonus)*(1+(v.raceDamage[e.race]||0))*(1+amp)));
     const guard=Math.min(GAMEPLAY_SETTINGS.combat.caps.guard,effectTotal(e.id,'guard'));
     if(guard)d=Math.max(minimumDamage,Math.round(d*(1-guard)));
@@ -198,16 +185,10 @@
   // Skills use character crit/crit-damage plus their own editable baseline.
   castPartySkill=function(h,i,v){
     const sk=CLASSES[h.job].skills[i];if(!sk)return false;
-    if(sk[1]==='proc'&&PROC_ONLY_EFFECTS.has(sk[5])){
-      if(sk[5]==='nextActiveDamage'){const bonus=Math.max(0,skillPower(i,h));h.nextActiveDamageBonus=Math.max(0,Number(h.nextActiveDamageBonus)||0)+bonus;note(characterName(h)+'・'+sk[0]+' → 下次主動技能傷害 +'+Number((bonus*100).toFixed(1))+'%');return true;}
-      if(sk[5]==='advanceNextRound'){h.procAdvanceRound=round+1;h.procAdvanceSteps=Math.min(5,Math.max(0,Number(h.procAdvanceSteps)||0)+1);note(characterName(h)+'・'+sk[0]+' → 下回合行動提前 1 格');return true;}
-      if(sk[5]==='shieldLowest'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const amount=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),r=applyPureShield(ally,amount);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 護盾 '+r.generated+(r.upgraded?'':'（現有護盾較高，維持不變）'));return true;}
-    }
-    const storedBonus=sk[1]==='active'?Math.max(0,Number(h.nextActiveDamageBonus)||0):0,basePower=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),power=basePower*((storedBonus>0&&['damage','drain'].includes(sk[5]))?1+storedBonus:1),element=coreSkillElement(h.job,i),profile=skillCombatProfile(h,i,v);let success=false;
+    const basePower=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),power=basePower,element=coreSkillElement(h.job,i),profile=skillCombatProfile(h,i,v);let success=false;
     if(sk[5]==='heal'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const maxHp=stats(ally).hp,beforeHp=ally.hp;ally.hp=Math.min(maxHp,beforeHp+Math.round(healingAmount(h,basePower)));const recovered=Math.max(0,ally.hp-beforeHp);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 恢復 '+Math.round(recovered)+' 生命');success=true;}
     else if(sk[5]==='shield'){const shieldResult=applyPureShield(h,basePower);note(pureShieldCastLog(h,sk[0],shieldResult));success=true;}
     else{const targets=coreSkillTargets(sk);if(!targets.length)return false;let total=0;const results=[];for(const e of targets){const crit=Math.random()<profile.critChance,d=resolveHit(e,power,h,element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore});total+=d;results.push(combatEnemyName(e)+' '+d+(crit?'（暴擊）':''));}if(sk[5]==='drain'){const beforeDrain=h.hp;h.hp=Math.min(v.hp,h.hp+healingAmount(h,total));const recovered=Math.max(0,h.hp-beforeDrain);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}note(characterName(h)+'・'+sk[0]+' ['+ELEMENTS[element]+'] → '+results.join('、')+' 傷害','playerDamage');success=true;}
-    if(success&&sk[1]==='active'&&storedBonus>0)delete h.nextActiveDamageBonus;
     if(success&&h.sockets[i]===2&&sk[1]==='active'){const beforeGem=h.hp;h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.atk*GS('skills.gems.hybridActiveHealAttack',.10))));const recovered=Math.max(0,h.hp-beforeGem);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}
     return success;
   };

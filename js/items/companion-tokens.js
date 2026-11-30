@@ -46,7 +46,7 @@
   castPartySkill=function(h,i,v){
     ensureBattle(h);const sk=CLASSES[h?.job]?.skills[i],previous=context;context={h,kind:sk?.[1]==='active'?'active':'proc'};
     try{
-      const a=item(h)?.snapshot.ability,healing=['heal','shield','shieldLowest'].includes(sk?.[5]);let reserved=null;
+      const a=item(h)?.snapshot.ability,healing=['heal','shield'].includes(sk?.[5]);let reserved=null;
       if(healing&&a?.action==='healingBonus'&&a.event===(context.kind==='active'?'activeSkill':'procSkill')){const r=runtime(h),before={used:r.used,next:r.next};if(ready(h,a.event)){reserved={r,before};v={...(v||battleStats(h)),atk:(v||battleStats(h)).atk*(1+a.value)};}}
       const out=baseCast(h,i,v);if(out!==false)trigger(h,'skillCast');else if(reserved)Object.assign(reserved.r,reserved.before);return out;
     }finally{context=previous;}
@@ -261,8 +261,6 @@
   globalThis.__EMBERWILD_TOKEN_INVENTORY={rows:tokenRows,selection:()=>[...tokenSelected],review:()=>tokenReview,detail:tokenInventoryDetail,actionable:g=>tokenActionable(g),multi:()=>tokenMulti};
   const baseTabs=inventoryTabs;
   inventoryTabs=function(){return baseTabs().replace('</div>',`<button onclick="setInventoryCategory('tokens')" class="${inventoryCategory==='tokens'?'primary':''}">信物</button></div>`);};
-  const baseCategory=setInventoryCategory;
-  setInventoryCategory=function(value){if(value==='tokens'){inventoryCategory=value;render();return;}return baseCategory(value);};
   const baseInventory=equipmentView;
   equipmentView=function(){return inventoryCategory==='tokens'?inventoryTabs()+`<div class="companion-management-page">${tokenInventory()}</div>`:baseInventory();};
   const baseWorn=wornEquipmentView;

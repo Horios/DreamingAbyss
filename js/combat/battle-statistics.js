@@ -95,18 +95,12 @@ const battleStatsNewGameBase=newGame;
 newGame=function(){try{localStorage.removeItem(BATTLE_STATS_STORAGE_KEY);}catch{}activeBattleStat=null;return battleStatsNewGameBase();};
 const battleStatsResetEncounterBase=resetEncounter;
 resetEncounter=function(){activeBattleStat=null;return battleStatsResetEncounterBase();};
-const battleStatsSpawnGroupBase=spawnGroup;
-spawnGroup=function(){const r=battleStatsSpawnGroupBase();beginBattleStatistics();return r;};
 // v0.161: the battle's XP column counts class mastery XP earned by the party during the encounter.
 (globalThis.__EMBERWILD_MASTERY_LISTENERS??=[]).push((h,amount)=>{if(activeBattleStat&&party?.members?.includes(h))activeBattleStat.xp+=Math.max(0,Math.floor(Number(amount)||0));});
 const battleStatsAddGearBase=addGear;
 addGear=function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(globalThis.EmberwildTokens?.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);};
 const battleStatsRewardGroupKillBase=rewardGroupKill;
 rewardGroupKill=function(e){if(e?.rewarded)return;const before=battleStatLootSnapshot();statsRewardingKill=true;try{return battleStatsRewardGroupKillBase(e);}finally{statsRewardingKill=false;collectBattleStatLootDiff(before,battleStatLootSnapshot());}};
-const battleStatsEnemyBasicBase=performEnemyBasic;
-performEnemyBasic=function(e){const before=new Map(heroes().map(h=>[memberKey(h),h.hp]));const r=battleStatsEnemyBasicBase(e);for(const h of heroes())if((before.get(memberKey(h))||0)>0&&h.hp<=0)recordBattleDeath(h,e,battleDeathMoveName(e));return r;};
-const battleStatsPacedRoundBase=pacedRound;
-pacedRound=function*(){yield* battleStatsPacedRoundBase();if(!activeBattleStat)return;if(activeBattleStat.pendingOutcome==='wipe')finalizeBattleStatistics('wipe');else if(foes.length&&foes.every(e=>e.hp<=0))finalizeBattleStatistics('victory');};
 
 function aggregateCurrentMapStatistics(){
   const records=currentMapBattleRecords(),drops=new Map(),memberData=new Map();let xp=0,wipes=0,deaths=0;

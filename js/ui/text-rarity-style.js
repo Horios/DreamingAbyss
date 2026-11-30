@@ -64,10 +64,4 @@
     const {classes,attrs,motionClasses}=textRarityPresentation(style);
     return `<span class="${classes}"${attrs}>${motionClasses.map(x=>`<span class="tr-motion ${x}">`).join('')}${content}${'</span>'.repeat(motionClasses.length)}</span>`;
   };
-  globalThis.textRarityItemHTML=item=>{
-    const style=textRarityStyleById(item?.textStyleId);
-    if(!style)return esc(item?.name||'');
-    const {textClasses}=textRarityPresentation(style);
-    return textRarityFrameHTML(`<span class="${textClasses}">${esc(item.name||'')}</span>`,style);
-  };
 })();

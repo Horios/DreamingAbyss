@@ -29,7 +29,6 @@
  const regionKey=(map,difficulty)=>map+':'+difficulty;
  const num=(v,min=0,max=1e15)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):0;
  const modeName=d=>MODES?.[d]?.name||['普通','困難','地獄'][d]||'';
- function mapRow(map){return typeof worldMapConfig==='function'?worldMapConfig(map):null;}
  function eligibleMap(map){return Number.isInteger(map)&&map>=0&&map<MAPS.length&&!(typeof isFinalMap==='function'&&isFinalMap(map));}
  // Price of one consumed unit, using the shop definitions (legacy potions are the standard heal potion).
  function unitPrice(key){

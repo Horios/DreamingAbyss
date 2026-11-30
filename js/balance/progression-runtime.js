@@ -1,6 +1,5 @@
 /* Progression settings validation and source documentation (character levels removed in v0.161). */
 (()=>{
-  const copy=v=>JSON.parse(JSON.stringify(v));
   // v0.161: character levels and XP were removed. Saves drop the old XP-curve snapshot fields.
   const packBase=packParty;
   packParty=function(){const out=packBase();if(out){delete out.progressionCurveVersion;delete out.progressionXpRequirements;}return out;};

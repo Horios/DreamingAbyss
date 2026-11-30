@@ -82,7 +82,7 @@
   function completeFinalStage(mi){
     if(globalThis.__EMBERWILD_FINAL_STAGE_CLEARED)return;
     globalThis.__EMBERWILD_FINAL_STAGE_CLEARED=true;
-    const boss=foes.find(e=>e.kind==='final'),mode=boss?.difficulty??state.difficulty??0,d=MODES[mode],gate=isGate(mi),firstClear=gate&&!party.cleared;
+    const boss=foes.find(e=>e.kind==='final'),mode=boss?.difficulty??state.difficulty??0,gate=isGate(mi),firstClear=gate&&!party.cleared;
     globalThis.expeditionChallengeResult={name:MAPS[mi]?.name||'終局關卡',success:true};running=false;refillParty();
     globalThis.recordMapClear?.(mi);
     if(gate){party.cleared=true;for(const h of heroes()){h.modeClears[mode]=(h.modeClears[mode]||0)+1;h.won=true;}}

@@ -26,7 +26,6 @@ applyBalanceConfig=function(input,options){return actionTurnApplyBalanceConfigBa
 const actionTurnBalanceReferenceBase=balanceReference;
 balanceReference=function(){const r=actionTurnBalanceReferenceBase();r.affixTypes['16']='全主動技能冷卻減少（回合）';r.balancePaths['balance.affixes.extendedValues.allCooldownReduction']='新全技能冷卻詞條；只影響有冷卻的主動技能，單位為角色回合';r.units.cooldown='回合；冷卻 N 表示施放後需經過 N 次該角色自身行動，之後才能再次施放';return r;};
 EXTRA_AFFIX_NAMES[16]='全技能冷卻';
-rollAffixes=function(g){return oldAffixRoll(g).map(a=>{const cfg=GAME_BALANCE.affixes,key=balanceQualityKey(a.rank);if(Math.random()>cfg.extendedPoolChance)return a;const attackPct=Number(cfg.extendedValues.attackPercent[key])||0,allCd=Number(cfg.extendedValues.allCooldownReduction?.[key])||0;const specialTypes=[6,7,8,9,12,13,14,...(a.rank>=2&&attackPct>0?[15]:[]),...(allCd>0?[16]:[])],type=specialTypes[rand(specialTypes.length)];const value=type===16?allCd:type===15?attackPct:type===6?cfg.extendedValues.critDamage[key]:type===7?cfg.extendedValues.pierce[key]:type===8?cfg.extendedValues.lifesteal[key]:type===9?cfg.extendedValues.evasion[key]:type===12?cfg.extendedValues.elementDamage[key]:type===13?cfg.extendedValues.raceDamage[key]:cfg.extendedValues.resist[key];const result={type,rank:a.rank,value};if(type===12||type===14)result.element=['fire','ice','wind','light','shadow'][rand(5)];if(type===13)result.race=Object.keys(RACES)[rand(6)];return result;});};
 const actionTurnAffixLabelBase=affixLabel;
 affixLabel=function(a,g){
   if(a?.type===16)return `全主動技能冷卻 ${globalThis.EmberwildSecondsCombat?.cooldownReductionText?.('affixAll',a.value)??'−'+a.value+' 回合'}`;
@@ -35,8 +34,7 @@ affixLabel=function(a,g){
 };
 /* Keep the unified equipment filter model; affix type 16 needs no separate filter override. */
 function allSkillCooldownReduction(h=state){return equipment(h).filter(g=>g.job===h.job||g.slot===1).flatMap(g=>g.affix||[]).filter(a=>a.type===16).reduce((n,a)=>n+(Number(a.value)||0),0);}
-skillCooldown=function(i,h=state){return Math.max(GAME_BALANCE.combat.minimumActiveCooldown,CLASSES[h.job].skills[i][3]-bonusFor(i,5,h)-allSkillCooldownReduction(h));};
-function supportSkillCooldown(h,index){return Math.max(1,Math.round(SUPPORT[h.job][index].cooldown-allSkillCooldownReduction(h)));}
+var supportSkillCooldown;
 function runCombatEventAction(actor,fn){return globalThis.EmberwildCombatEvents?globalThis.EmberwildCombatEvents.action(actor,fn):fn();}
 function tickHeroCooldowns(h){for(const key of Object.keys(actorCooldowns))if(key.startsWith(memberKey(h)+'-'))actorCooldowns[key]=Math.max(0,Math.floor(actorCooldowns[key])-1);for(const key of Object.keys(supportCooldowns))if(key.startsWith(memberKey(h)+'-'))supportCooldowns[key]=Math.max(0,Math.floor(supportCooldowns[key])-1);}
 function cooldownLeft(cds,key){return Math.max(0,Math.floor(cds[key]||0));}
@@ -45,7 +43,7 @@ function performEnemyAction(e){return globalThis.performEnemyActionCore(e);}
 // The same generator drives visible and offline actions. Its cursor contains
 // only IDs and indices, so a save can resume between any two yielded actions.
 let combatRoundProgress=null;
-pacedRound=function*(){
+function* pacedRound(){
  if(!party||!running||$('modal').open)return;
  if(!combatRoundProgress){
   currentEvents=[];lastActionOrder=[];actionVisualTime=Date.now();partyClock++;round++;
@@ -95,12 +93,11 @@ pacedRound=function*(){
  if(!living().length)globalThis.EmberwildBattleSummary?.finish('wipe');
  else if(foes.length&&!foes.some(e=>e.hp>0))globalThis.EmberwildBattleSummary?.finish('victory');
  for(const e of foes)if(e.hp<=0)rewardGroupKill(e);if(!living().length){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));for(const h of heroes())h.shield=0;note('全隊戰敗，帳號失去 '+Math.round(GS('combat.defeatGoldLoss',.05)*10000)/100+'% 金幣。生命已全滿。');refillParty();foes=[];enemy=null;}else if(!foes.some(e=>e.hp>0)){refillParty();note('本次遭遇勝利，全隊生命已回滿。');if(foes.some(e=>e.kind==='final')){running=false;note('噬日者已倒下！LV30 成員解鎖 LV60，其他成員達 LV30 時解鎖。');}}save();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();if(activeBattleStat){if(activeBattleStat.pendingOutcome==='wipe')finalizeBattleStatistics('wipe');else if(foes.length&&foes.every(e=>e.hp<=0))finalizeBattleStatistics('victory');}
-};
+}
 const resumableRoundReset=resetEncounter;
 resetEncounter=function(){combatRoundProgress=null;return resumableRoundReset();};
 function actionTurnElementLabel(element){return element==='physical'?'無屬性':`${ELEMENTS[element]}屬性`;}
 coreSkillDetail=function(job,i,h=state){const sk=CLASSES[job]?.skills?.[i];if(!sk)return '';const old=state;if(h&&h!==state)state=h;let power=0,cdText='',proc=0;try{power=Math.round(skillPower(i,h)*100);if(sk[1]==='active')cdText=`冷卻 ${skillCooldown(i,h)} 回合`;else{proc=Math.round(procChance(i,h)*100);cdText=`普攻觸發率 ${proc}% · 冷卻 無`;}}finally{state=old;}const effectLabel={damage:'傷害倍率',heal:'治療倍率',shield:'護盾倍率',drain:'傷害／吸血倍率'}[sk[5]]||'效果倍率';return `${actionTurnElementLabel(coreSkillElement(job,i))} · ${effectLabel} ${power}% · 目標 ${coreSkillTargetText(sk)} · ${cdText} · 需求精通 Lv${sk[2]}`;};
-supportSkillDetail=function(job,i,h=state){const sk=SUPPORT[job]?.[i];if(!sk)return '';const level=Math.max(1,h?.supportLevels?.[i]||1),value=+((sk.value+Math.max(0,level-1)*(Number.isFinite(sk.effectPerLevel)?sk.effectPerLevel:GS('skills.support.effectPerExtraLevel',.2)))*100).toFixed(1),cd=supportSkillCooldown(h,i);return `${actionTurnElementLabel(sk.element)} · 目標 ${TARGET_NAMES[sk.target]} · ${EFFECT_NAMES[sk.kind]} ${value}% · 持續 ${sk.duration} 戰鬥回合 · 冷卻 ${cd} 回合 · 需求精通 Lv${sk.level}`;};
 const actionTurnApplyGameplaySettingsBase=applyGameplaySettingsSideEffects;
 applyGameplaySettingsSideEffects=function(){actionTurnApplyGameplaySettingsBase();};
 applyGameplaySettingsSideEffects();

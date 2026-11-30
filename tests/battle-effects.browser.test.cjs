@@ -243,7 +243,6 @@ test('ongoing shield, buff, debuff and polymorph layers persist together until t
   // Redraw retention is checked while exploring; nobody acts and the test clock does not advance here.
   await p.evaluate(()=>{EmberwildSecondsCombat.timeline.handlers.canAct=()=>false;running=true;});
   for(const width of [1440,390,320]){await p.setViewportSize({width,height:844});await p.evaluate(()=>render());await check(['shield','buff','debuff','polymorph']);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(width===1440)await card.screenshot({path:'/tmp/ember-persistent-layers.png'});}
-  await p.evaluate(()=>{globalThis.shieldLayer=document.querySelector('.unit[data-combat-id="fx-1"]>.battle-fx-status>[data-fx-persistent="shield"]');__EMBERWILD_STATUS_TEST_API.remove(foes[1],'buff');EmberwildBattleSummary.sync();});await check(['shield','debuff','polymorph']);assert(await p.evaluate(()=>shieldLayer.isConnected),'dispelling one layer preserves the others');
   await p.evaluate(()=>{__EMBERWILD_STATUS_TEST_API.apply({id:'lasting-buff',name:'持續強化',polarity:'buff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'attack',value:.1}]},state,foes[1]);EmberwildBattleSummary.sync();});await check(['shield','buff','debuff','polymorph']);
   await p.evaluate(()=>render());assert(await p.evaluate(()=>lastingNode.isConnected));await check(['shield','buff','debuff','polymorph']);
   await p.evaluate(()=>{running=false;});

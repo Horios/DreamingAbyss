@@ -7,7 +7,6 @@ function isEditingControl(){return !!document.activeElement?.matches?.('input,se
 function refreshGlobalJournal(){
  const panel=$('globalBattleJournal');if(!party||!panel)return;
  const live=$('liveLog'),list=$('journalLootList'),detail=live?.querySelector?.('details'),history=live?.querySelector?.('.history-events'),current=live?.querySelector?.('.current-events');
- const saved={open:detail?.open,loot:list?.scrollTop||0,history:history?.scrollTop||0,current:current?.scrollTop||0};
  const fresh=document.createElement('template');fresh.innerHTML=sharedBattleJournal();
  // Keep the log, scroll containers, disclosures and controls mounted. Update only
  // information that actually changed; the log appends through appendBattleLogLine.

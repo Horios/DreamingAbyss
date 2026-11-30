@@ -134,14 +134,6 @@
     const bag=state.bag,snap=economyResourceSnapshot();grantSalvageRewards(g,true);state.bag=state.bag.filter(x=>x.id!==id);pruneGearSelections();
     if(!save()){state.bag=bag;restoreEconomyResources(snap);return;}render();toast('已分解 '+equipmentDisplayName(g));
   };
-  confirmMassSalvage=function(){
-    if(!massSalvageIds)return;const items=massSalvageTargets(massSalvageIds),ids=new Set(items.map(g=>g.id)),bag=state.bag,snap=economyResourceSnapshot();
-    for(const g of items)grantSalvageRewards(g,true);state.bag=state.bag.filter(g=>!ids.has(g.id));
-    if(!save()){state.bag=bag;restoreEconomyResources(snap);return;}massSalvageIds=null;pruneGearSelections();closeModal();render();toast('已分解 '+items.length+' 件裝備');
-  };
-  salvageAll=function(){
-    const targets=state.bag.filter(g=>!EmberwildTokens.isToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined&&!state.equipped.includes(g.id)&&!g.locked),ids=new Set(targets.map(g=>g.id));for(const g of targets)grantSalvageRewards(g,false);state.bag=state.bag.filter(g=>!ids.has(g.id));pruneGearSelections();save();render();toast(`已分解 ${ids.size} 件未養成普通裝備`);
-  };
   function canDisposeBagGear(g){return !!g&&globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false&&!g.locked&&!gearWearer(g.id)&&!inlineAffixDrafts.has(affixDraftKey(g));}
   function sellGear(id){
     const g=findGear(id);if(g&&globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)===false)return toast('此裝備不可販售');if(!canDisposeBagGear(g))return toast('已穿戴、鎖定或待確認洗鍊的裝備不能販售');
@@ -155,11 +147,6 @@
   }
   globalThis.sellGear=sellGear;globalThis.sellAllGearByQuality=sellAllGearByQuality;
 
-  const economyInventoryGearDetailBase=inventoryGearDetail;
-  inventoryGearDetail=function(g){
-    let html=economyInventoryGearDetailBase(g);if(!g)return html;const disabled=!canDisposeBagGear(g)?' disabled':'';
-    return html.replace('</div></section>\n    '+(inlineAffixComparison(g)||''),`<button class="sell-gear-button" onclick="sellGear('${g.id}')"${disabled}>販售 ${equipmentSellPrice(g)} 金幣</button></div></section>\n    ${inlineAffixComparison(g)}`);
-  };
   const economyBulkSalvageBase=bulkSalvageControls;
   bulkSalvageControls=function(){return economyBulkSalvageBase()+`<div class="actions bulk-sell-actions">${QUALITY_NAMES.map((name,q)=>`<button onclick="sellAllGearByQuality(${q})">販售所有${name}</button>`).join('')}</div>`;};
 

@@ -9,7 +9,6 @@
  const hero=x=>!!x&&Object.hasOwn(x,'job');
  const title=x=>hero(x)?characterName(x):combatEnemyName(x);
  function view(x){try{return C.timeline?.actor(id(x));}catch{return null;}}
- function icon(s,x){const a=s&&EmberwildSkillSystem.adapterFor(s,x.job);return a?__EMBERWILD_MASTERY_UI.skillIcon(a.job,a.kind,a.index):__EMBERWILD_SKILL_ICONS.svgFor('lucide:swords',[],{size:22});}
  // Full redraws between scheduler events must use the same presentation time as sync(), or bars jump back for a frame.
  function viewElapsed(){const e=C.timeline;if(!e||!party)return 0;try{return Math.max(0,viewTime()-e.now/1e6);}catch{return 0;}}
  function charge(x,s=null){
@@ -68,7 +67,7 @@
  const base=battleView;battleView=function(){
   let html=replaceField(base());
   html=html.replace(/<p class="small combat-rule">[\s\S]*?<\/p>/,'<p class="small combat-rule">各單位依秒數獨立行動；角色自動依條件與優先級施放技能。普攻與技能獨立計時；技能依裝備順序施放並消耗 MP。</p>');
-  const special=!!(party.questChallenge||party.bossChallenge?.active),category=globalThis.selectedExplorationCategory?.()||'explore',locked=special||category!=='explore',lockNote=special?'目前在'+(party.questChallenge?'任務':'BOSS')+'關卡，依關卡規則生成敵人':'BOSS／任務關卡依關卡規則生成敵人';
+  const category=globalThis.selectedExplorationCategory?.()||'explore';
   const r=C.thresholds(),control=`<details class="seconds-recovery-settings" open><summary>遭遇前恢復</summary><div><label>隊伍最低 HP <input aria-label="下一場最低 HP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumHpRatio*100)}" onchange="setRecoveryThresholds(Number(this.value)/100,EmberwildSecondsCombat.thresholds().minimumMpRatio)">%</label><label>隊伍最低 MP <input aria-label="下一場最低 MP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumMpRatio*100)}" onchange="setRecoveryThresholds(EmberwildSecondsCombat.thresholds().minimumHpRatio,Number(this.value)/100)">%</label><small>一般探索勝利後持續恢復，全部上陣成員達到門檻再出發。冷卻與狀態持續計時；特殊關卡依入場規則。</small><button type="button" onclick="openHealingSettings()">${svg('flask-conical')} 自動藥水</button></div></details><p class="small seconds-mode-note">每場遭遇 3～5 隻敵人（3 隻最常見）· BOSS／任務關卡依關卡規則生成敵人</p>`;
   html=html.includes('<div class="exploration-categories"')?html.replace('<div class="exploration-categories"',control+'<div class="exploration-categories"'):html.replace('<div class="control-grid">','<div class="control-grid">'+control);
   const h=playerHero(),mp=h?__EMBERWILD_MASTERY.masteryProgress(classMasteryXp(h)):null,xp=mp?(mp.next?Math.min(100,mp.current/mp.next*100):100):0;
@@ -169,7 +168,7 @@
   .replace(/<section class="panel"><h2>BUFF／DEBUFF 與消耗品計時<\/h2>[\s\S]*?<\/section>/,'<section class="panel"><h2>BUFF／DEBUFF 與消耗品計時</h2><p>增益、減益與控制依戰鬥秒數倒數。持續回復與持續傷害依各自的觸發間隔結算。附魔藥水依該角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水使用現實分鐘，暫停、停止或關閉頁面仍會扣時。同名且同效果的藥水累加剩餘時間；不同倍率、屬性或能力加成各自保留狀態並獨立計時。每個狀態最多累積 24 小時，超過時提醒且不消耗道具。</p><p>一般探索勝利後保留護盾與技能冷卻。護盾在耗盡、全隊戰敗或特殊關卡結束時消失。</p></section>')
   .replace(/<section class="panel"><h2>行動回合冷卻<\/h2>[\s\S]*?<\/section>/,'<section class="panel"><h2>技能冷卻與行動</h2><p>主動技能各有初始冷卻與再使用冷卻：每場戰鬥開始時套用初始冷卻，施放後改以再使用冷卻依戰鬥時間倒數，其他單位的行動不影響冷卻。每場戰鬥開始時普攻重新充能、冷卻重新初始化，不繼承上一場的剩餘冷卻。MP 不足時不會施放該技能，普攻與其他可用技能照常進行。</p><p>冷卻完成且符合條件的瞬發技能依裝備順序施放，不重置普攻進度。有詠唱或動作時間的技能，只在設定的秒數內限制該角色的下一個行動。裝備的全技能冷卻詞條與指定技能冷卻詞條可同時生效。</p></section>');};
  const baseShowEffects=showBattleEffects;showBattleEffects=function(...args){const out=baseShowEffects.apply(this,args);for(const p of $('modal')?.querySelectorAll('p.small')||[])if(/依戰鬥回合計時/.test(p.textContent))p.textContent='增益、減益與附魔依戰鬥秒數計時；抗性、屬性增幅依現實時間計時，可在探索控制區獨立停用；暫停、停止與關閉頁面仍會扣時。';return out;};
- const oldBuffRows=battleBuffRows;battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
+ battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  const baseTick=tick;tick=function(...args){const out=baseTick(...args);sync();return out;};
  // v0.074: active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}

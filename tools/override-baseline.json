@@ -5,9 +5,9 @@
   "packParty": 24,
   "loadParty": 21,
   "validateParty": 24,
-  "tick": 5,
+  "tick": 3,
   "render": 31,
-  "pacedRound": 10,
+  "pacedRound": 8,
   "stats": 9
  }
 }

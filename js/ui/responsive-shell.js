@@ -48,8 +48,6 @@
     const target=active.offsetLeft-(row.clientWidth-active.offsetWidth)/2;
     row.scrollLeft=Math.max(0,Math.min(target,row.scrollWidth-row.clientWidth));
   }
-  globalThis.toggleUtilityMore=value=>{sync();setOpen(value===undefined?!open:value);return open;};
-  globalThis.isUtilityMoreOpen=()=>open;
   document.addEventListener('click',event=>{if(open&&!event.target.closest?.('#utilityMoreMenu,#utilityMoreButton'))setOpen(false);});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){setOpen(false);more?.focus();}});
   /* v0.121 Detail sheets: on phones a list's detail pane is hidden until an item is tapped, then slides up from the
@@ -187,7 +185,6 @@
   function syncPages(){syncJournalToggle();syncSheet(true);syncIntros();syncWideCompare();syncTokenFilters();syncBossRegions();syncCreationTabs();}
   globalThis.toggleTokenFilters=function(){const open=document.body.classList.toggle('token-filters-open');const b=document.querySelector('.token-filter-toggle');if(b){b.setAttribute('aria-expanded',String(open));b.textContent=open?'收起篩選':'信物篩選';}return open;};
   globalThis.closeDetailSheet=function(){const was=sheet;setSheet('');return !!was;};
-  globalThis.openDetailSheet=key=>{setSheet(key);return sheet===key;};
   globalThis.currentDetailSheet=()=>sheet;
   // Capture phase: the sheet is marked before the page's own handler redraws the pane.
   document.addEventListener('click',event=>{

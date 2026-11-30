@@ -42,9 +42,9 @@ test('Passive stat, healing and both aura directions do nothing before their unl
  const r=game();r.run(`const d=exportableBalance(),p=d.companions.find(p=>p.id===10);p.passives=['stat','ally','enemy'];d.passiveDefinitions.push({id:'stat',partnerId:10,name:'強化',requiredLevel:5,target:'self',effects:[{key:'flatAttack',value:11},{key:'healingPct',value:50}]},{id:'ally',partnerId:10,name:'光環',requiredLevel:5,target:'allies',effects:[{key:'guard',value:20}]},{id:'enemy',partnerId:10,name:'弱化',requiredLevel:5,target:'enemies',effects:[{key:'weaken',value:30}]});applyBalanceConfig(d);globalThis.inspect=()=>{const h=partyMember(10);party.active=[0,10];foes=[{id:'foe',hp:100}];return {heal:scaleHeroHealing(h,10),guard:effectTotal(heroKey(playerHero()),'guard'),weaken:effectTotal('foe','weaken')};};`);
  r.run('setPartyClassMasteryLevel(4)');assert.deepEqual(json(r,'inspect()'),{heal:10,guard:0,weaken:0});r.run('setPartyClassMasteryLevel(5)');assert.deepEqual(json(r,'inspect()'),{heal:15,guard:.2,weaken:.3});
 });
-test('Invalid ownership, cross-owner induction and passive levels reject atomically',()=>{
+test('Invalid ownership and passive levels reject atomically',()=>{
  const r=game(),before=r.run('JSON.stringify(exportableBalance())');
- for(const edit of [`d.companions.find(p=>p.id===11).core.push(d.companions[0].core[0]);`,`canonicalSkill(d,0,'core',d.companions[0].core[0]).partnerId=999;`,`d.skillSystem.definitions.find(d=>d.type==='passive'&&d.partnerId===10).requiredLevel=-1;`,`d.companions[1].passives.push(d.companions[0].passives[0]);`,`{const sk=canonicalSkill(d,0,'core',d.companions[0].active[0]);sk.tags=['induce'];sk.induction={targets:[{kind:'skill',skillId:d.classes[0].skills[0].id,chance:1}]};}`]){
+ for(const edit of [`d.companions.find(p=>p.id===11).core.push(d.companions[0].core[0]);`,`canonicalSkill(d,0,'core',d.companions[0].core[0]).partnerId=999;`,`d.skillSystem.definitions.find(d=>d.type==='passive'&&d.partnerId===10).requiredLevel=-1;`,`d.companions[1].passives.push(d.companions[0].passives[0]);`]){
   assert.throws(()=>r.run('{const d=exportableBalance();'+edit+'applyBalanceConfig(d);}'));assert.equal(r.run('JSON.stringify(exportableBalance())'),before);
  }
 });

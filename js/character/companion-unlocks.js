@@ -40,13 +40,6 @@
   globalThis.companionPendingMail=function(id){syncUnlocks();return party?.mailbox?.messages.some(m=>!m.claimed&&m.attachments.some(x=>x.companionId===id))||false;};
   globalThis.companionUnlocked=function(id){syncUnlocks();return !!party?.companionUnlocks?.unlocked.includes(id);};
   globalThis.companionTicketCount=function(id){syncUnlocks();return party?.achievements?.tickets[id]||0;};
-  globalThis.__EMBERWILD_EXTRA_TICKET_SOURCES=()=>EXTRA_TICKET_SOURCES;
-  globalThis.companionUnlockText=function(p){
-    syncUnlocks();if(companionUnlocked(p.id))return '已解鎖，可招募';if(companionTicketCount(p.id))return '已持有夥伴招募券，請到背包 → 特殊使用';if(companionPendingMail(p.id))return '招募券已寄到信箱，請領取附件';
-    const c=p.unlockCondition;
-    if(c.type==='achievement'){const names=new Map(catalog().map(x=>[x.id,x.name]));return '達成任一成就會寄送招募券：'+c.achievementIds.map(id=>names.get(id)||id).join('、');}
-    return c.type==='ticket'?`購買商店隨機刷出的「${p.name}招募券」，到背包使用後解鎖`:'初始開放';
-  };
   const baseValidate=validateParty;
   validateParty=function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
     for(const m of out.mailbox.messages)for(const item of m.attachments)if(item.type==='gear'){
@@ -111,7 +104,6 @@
   globalThis.accountItemsView=accountItemsView;
   let selectedMail=null;
   const unclaimedMail=()=>party?.mailbox?.messages.filter(m=>!m.claimed)||[];
-  globalThis.mailboxLabel=function(){const count=unclaimedMail().length;return count?'信箱 · '+count:'信箱';};
   globalThis.openMailboxMail=function(id){syncUnlocks();const m=party.mailbox.messages.find(m=>m.id===id);if(!m)return false;const before=m.read;m.read=true;if(!save()){m.read=before;return false;}selectedMail=id;render();return true;};
   function catalogueAttachment(row,job,doc){
     if(row.kind==='equipment'){

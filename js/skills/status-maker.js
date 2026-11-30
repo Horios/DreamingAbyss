@@ -3,7 +3,7 @@
 /* STATUS_PURE_START */
 const STATUS_SCHEMA_VERSION=1;
 const STATUS_TAGS=['periodic','control','modifier','instant'];
-const STATUS_MODIFIER_KINDS=['attack','critical','guard','fracture','power','weaken','vulnerable','damageAmp','regen','followup','mpRegen','mpCostReduction'];
+const STATUS_MODIFIER_KINDS=['attack','critical','guard','fracture','power','weaken','damageAmp','regen','followup'];
 const STATUS_CONTROL_KINDS=['polymorph','freeze','frost','rage','fear','tauntRage'];
 const STATUS_PERIODIC_KINDS=['damage','heal'];
 const STATUS_BASIS=['fixed','casterAttack','casterMaxHp','casterCurrentHp','casterMissingHp','casterDefense','casterShield','casterLevel','targetAttack','targetMaxHp','targetCurrentHp','targetMissingHp','targetDefense','targetShield','targetLevel'];
@@ -16,7 +16,7 @@ function statusClamp01(v,fallback=0){return Math.max(0,Math.min(1,statusNum(v,fa
 function statusPolarity(def){
   if(['buff','debuff','neutral'].includes(def?.polarity))return def.polarity;
   let good=false,bad=!!def?.control;
-  for(const m of def?.modifiers||[]){if(!m.value)continue;const negative=['fracture','weaken','vulnerable','damageAmp','followup'].includes(m.kind);if(negative===(m.value>0))bad=true;else good=true;}
+  for(const m of def?.modifiers||[]){if(!m.value)continue;const negative=['fracture','weaken','damageAmp','followup'].includes(m.kind);if(negative===(m.value>0))bad=true;else good=true;}
   for(const fx of def?.periodic||[]){if(!(fx.coefficient>0))continue;if(fx.kind==='heal')good=true;else bad=true;}
   return good===bad?'neutral':good?'buff':'debuff';
 }
@@ -41,7 +41,7 @@ function normalizeStatusDefinition(raw,index=0){
     const allowed=kind==='heal'?STATUS_HEAL_RESOLUTIONS:STATUS_DAMAGE_RESOLUTIONS;
     return {kind,basis:STATUS_BASIS.includes(x?.basis)?x.basis:'casterAttack',coefficient:Math.max(0,statusNum(x?.coefficient,0)),resolution:allowed.includes(x?.resolution)?x.resolution:allowed[0],element:STATUS_ELEMENTS.includes(x?.element)?x.element:'physical'};
   }):[];
-  return {...(raw.timing?{timing:deepClone(raw.timing)}:{}),polarity:['auto','buff','debuff','neutral'].includes(raw.polarity)?raw.polarity:'auto',dispellable:raw.dispellable!==false,id:String(raw.id||('status-'+(index+1))).trim()||('status-'+(index+1)),name:String(raw.name||'未命名狀態').trim()||'未命名狀態',tags,duration:statusInt(raw.duration,1,1,99),modifiers,control,periodic};
+  return {...(raw.timing?{timing:deepClone(raw.timing)}:{}),polarity:['auto','buff','debuff','neutral'].includes(raw.polarity)?raw.polarity:'auto',id:String(raw.id||('status-'+(index+1))).trim()||('status-'+(index+1)),name:String(raw.name||'未命名狀態').trim()||'未命名狀態',tags,duration:statusInt(raw.duration,1,1,99),modifiers,control,periodic};
 }
 function validateStatusDefinition(raw){
   const s=normalizeStatusDefinition(raw),issues=[];
@@ -69,7 +69,7 @@ function statusPureSelfTest(){
 const STATUS_TARGETS=['enemy','enemies','self','weakest','allies'];
 const STATUS_TARGET_LABELS={enemy:'目前敵人',enemies:'敵方全體',self:'自己',weakest:'生命比例最低隊友',allies:'我方全體'};
 const STATUS_HERO_ONLY_MODIFIERS=new Set(['attack','critical','guard','power','regen']);
-const STATUS_ENEMY_ONLY_MODIFIERS=new Set(['fracture','weaken','vulnerable','damageAmp','followup']);
+const STATUS_ENEMY_ONLY_MODIFIERS=new Set(['fracture','weaken','damageAmp','followup']);
 function statusAllowedTargetsForDefinition(def){
   if(!def)return STATUS_TARGETS.slice();
   const heroOnly=def.modifiers.some(m=>STATUS_HERO_ONLY_MODIFIERS.has(m.kind))||def.periodic.some(fx=>fx.kind==='heal'&&fx.resolution==='overflowShield'),enemyOnly=!!def.control||def.modifiers.some(m=>STATUS_ENEMY_ONLY_MODIFIERS.has(m.kind));
@@ -124,7 +124,7 @@ function statusDamageAmount(raw,source,target,fx){
   }
   let out=Math.max(minimumDamage,Math.round(raw*attackCoefficient-defense*defenseCoefficient));
   if(statusIsHero(target))out=Math.max(minimumDamage,Math.round(out*(1-Math.min(GAMEPLAY_SETTINGS?.combat?.caps?.guard??.75,effectTotal(heroKey(target),'guard')))));
-  else out=Math.max(minimumDamage,Math.round(out*(1+effectTotal(target.id,'damageAmp')+effectTotal(target.id,'vulnerable'))));
+  else out=Math.max(minimumDamage,Math.round(out*(1+effectTotal(target.id,'damageAmp')+effectTotal(target.id))));
   if(fx.resolution==='elemental'){
     if(statusIsHero(target)){
       const v=battleStats(target),resist=Math.min(GAMEPLAY_SETTINGS?.combat?.caps?.resistance??.75,Math.max(0,Number(v.resist?.[fx.element])||0));out=Math.max(minimumDamage,Math.round(out*(1-resist)));
@@ -176,27 +176,6 @@ function applyCustomStatus(defOrId,source,target){
   note((source?(statusIsHero(source)?characterName(source):combatEnemyName(source))+' → ':'')+(statusIsHero(target)?characterName(target):combatEnemyName(target))+' 獲得狀態「'+def.name+'」· '+(def.permanent?'永久':def.duration+' 回合'));
   return true;
 }
-function removeStatusEffects(target,polarity,limit=99){
-  const key=statusTargetKey(target);if(!key)return 0;
-  let left=Math.max(1,Math.min(99,Math.floor(Number(limit)||99))),removed=0;const controls=new Set();
-  activeStatuses=activeStatuses.filter(inst=>{
-    if(left>0&&inst.targetKey===key&&partyClock<inst.expiresClock&&inst.definition.dispellable!==false&&statusPolarity(inst.definition)===polarity){left--;removed++;if(inst.definition.control)controls.add(inst.definition.control.kind);return false;}return true;
-  });
-  const api=globalThis.EmberwildControlState;
-  for(const kind of controls)if(!activeStatuses.some(inst=>inst.targetKey===key&&partyClock<inst.expiresClock&&inst.definition.control?.kind===kind))api?.clear?.(target,kind);
-  effects=effects.filter(fx=>{
-    const def={modifiers:[{kind:fx.kind,value:fx.value}],periodic:['dotAttack','dotMaxHp'].includes(fx.kind)?[{kind:'damage',coefficient:fx.value}]:[]};
-    if(left>0&&fx.target===key&&fx.until>partyClock&&statusPolarity(def)===polarity){left--;removed++;return false;}return true;
-  });
-  if(polarity==='debuff'&&!statusIsHero(target)&&left>0){
-    for(const kind of ['polymorph','freeze','frost','rage','fear']){
-      if(left<=0)break;
-      if(activeStatuses.some(inst=>inst.targetKey===key&&partyClock<inst.expiresClock&&inst.definition.control&&(inst.definition.control.kind===kind||kind==='rage'&&inst.definition.control.kind==='tauntRage')))continue;
-      if(api?.clear?.(target,kind)){left--;removed++;}
-    }
-  }
-  return removed;
-}
 function tickCustomStatuses(){
   if(globalThis.EmberwildSecondsCombat?.active)return;
   if(lastStatusTickClock===partyClock)return;lastStatusTickClock=partyClock;
@@ -221,7 +200,7 @@ function statusTargetsForSkill(h,meta){
 function customStatusSummary(def){
   if(!def)return '未指定狀態';const bits=[];
   // v0.225: player-facing text uses Chinese labels instead of internal keys.
-  const ML={attack:'攻擊增加',critical:'暴擊率增加',guard:'受到傷害減少',fracture:'防禦降低',power:'技能效果增加',weaken:'攻擊降低',vulnerable:'承受傷害增加',damageAmp:'承受傷害增加',regen:'每回合恢復最大生命',followup:'受擊追打'};
+  const ML={attack:'攻擊增加',critical:'暴擊率增加',guard:'受到傷害減少',fracture:'防禦降低',power:'技能效果增加',weaken:'攻擊降低',damageAmp:'承受傷害增加',regen:'每回合恢復最大生命',followup:'受擊追打'};
   const CL={stun:'暈眩',freeze:'冰凍',sleep:'睡眠',silence:'沉默',taunt:'嘲諷',polymorph:'變形',root:'定身',fear:'恐懼',charm:'魅惑',slow:'緩速',frost:'凍傷',rage:'狂怒',tauntRage:'嘲諷狂怒'};
   const BL={fixed:'固定值',casterAttack:'施術者攻擊',casterMaxHp:'施術者最大生命',casterCurrentHp:'施術者目前生命',casterMissingHp:'施術者已損生命',casterDefense:'施術者防禦',targetMaxHp:'目標最大生命',targetCurrentHp:'目標目前生命',targetMissingHp:'目標已損生命',targetAttack:'目標攻擊',targetDefense:'目標防禦',casterShield:'施術者護盾',casterLevel:'施術者等級',targetShield:'目標護盾',targetLevel:'目標等級'};
   const RL={fixed:'固定傷害',defended:'受防禦減免',elemental:'屬性傷害',true:'真實傷害',heal:'治療',overflowShield:'溢出轉護盾'};
@@ -234,7 +213,7 @@ function customStatusSummary(def){
 function customStatusTooltip(def){
  if(!def)return '狀態效果';
  const pct=v=>Number((Math.max(0,Number(v)||0)*100).toFixed(1))+'%';
- const modifierLabels={attack:'攻擊增加',critical:'暴擊率增加',guard:'受到傷害減少',fracture:'防禦降低',power:'技能效果增加',weaken:'攻擊降低',vulnerable:'承受傷害增加',damageAmp:'承受傷害增加',regen:'每回合恢復最大生命'};
+ const modifierLabels={attack:'攻擊增加',critical:'暴擊率增加',guard:'受到傷害減少',fracture:'防禦降低',power:'技能效果增加',weaken:'攻擊降低',damageAmp:'承受傷害增加',regen:'每回合恢復最大生命'};
  const basisLabels={fixed:'固定值',casterAttack:'施術者攻擊',casterMaxHp:'施術者最大生命',casterCurrentHp:'施術者目前生命',casterMissingHp:'施術者已損生命',casterDefense:'施術者防禦',casterShield:'施術者護盾',casterLevel:'施術者等級',targetAttack:'目標攻擊',targetMaxHp:'目標最大生命',targetCurrentHp:'目標目前生命',targetMissingHp:'目標已損生命',targetDefense:'目標防禦',targetShield:'目標護盾',targetLevel:'目標等級'};
  const resolutionLabels={fixed:'固定傷害',defended:'受防禦減免',elemental:'屬性傷害',true:'真實傷害',heal:'治療',overflowShield:'溢出轉護盾'};
  const bits=[];
@@ -358,7 +337,7 @@ Object.assign(STATUS_TARGET_LABELS,{rankedAllies:'依能力排序的我方單位
 const ADVANCED_STATUS_TARGET_STATS=['attack','defense','maxHp','currentHp','missingHp','shield','level','crit'];
 const ADVANCED_STATUS_TARGET_ORDERS=['highest','lowest'];
 const PAIN_SPREAD_STATUS_ID='pain-spread';
-const PAIN_SPREAD_DEFAULT={id:PAIN_SPREAD_STATUS_ID,name:'苦痛蔓延',polarity:'buff',dispellable:true,tags:['modifier'],duration:99,uses:1,stackable:false,modifiers:[{kind:'damageSpread',value:.30,targets:2}]};
+const PAIN_SPREAD_DEFAULT={id:PAIN_SPREAD_STATUS_ID,name:'苦痛蔓延',polarity:'buff',tags:['modifier'],duration:99,uses:1,stackable:false,modifiers:[{kind:'damageSpread',value:.30,targets:2}]};
 
 const advancedNormalizeStatusBase=normalizeStatusDefinition;
 normalizeStatusDefinition=function(raw,index=0){
@@ -491,6 +470,6 @@ function tickStatusActorTurns(actor){
     if(match){inst.remainingTurns=Math.max(0,(inst.remainingTurns??d.duration)-1);if(inst.remainingTurns===0)activeStatuses=activeStatuses.filter(x=>x.id!==inst.id);}
   }
 }
-globalThis.__EMBERWILD_STATUS_TEST_API={addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},collectTriggers:collectStatusTriggers,tickActorTurns:tickStatusActorTurns,clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},tooltip:customStatusTooltip,remainingTurns:customStatusRemainingTurns,schema:STATUS_SCHEMA_VERSION,normalize:normalizeStatusDefinition,validate:validateStatusDefinition,selfTest:statusPureSelfTest,get definitions(){return deepClone(statusDefinitions);},get active(){return deepClone(activeStatuses);},apply:applyCustomStatus,tick:tickCustomStatuses,remove:removeStatusEffects,polarity:statusPolarity,basis:statusBasisValue,damage:trackedStatusDamage,maxHp:statusMaxHp,consume:consumeCustomStatusUse,beginSkillCast:beginStatusSkillCast,endSkillCast:endStatusSkillCast,targetStats:ADVANCED_STATUS_TARGET_STATS,targetOrders:ADVANCED_STATUS_TARGET_ORDERS};
+globalThis.__EMBERWILD_STATUS_TEST_API={addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},collectTriggers:collectStatusTriggers,tickActorTurns:tickStatusActorTurns,clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},tooltip:customStatusTooltip,remainingTurns:customStatusRemainingTurns,schema:STATUS_SCHEMA_VERSION,normalize:normalizeStatusDefinition,validate:validateStatusDefinition,selfTest:statusPureSelfTest,get definitions(){return deepClone(statusDefinitions);},get active(){return deepClone(activeStatuses);},apply:applyCustomStatus,tick:tickCustomStatuses,polarity:statusPolarity,basis:statusBasisValue,damage:trackedStatusDamage,maxHp:statusMaxHp,consume:consumeCustomStatusUse,beginSkillCast:beginStatusSkillCast,endSkillCast:endStatusSkillCast,targetStats:ADVANCED_STATUS_TARGET_STATS,targetOrders:ADVANCED_STATUS_TARGET_ORDERS};
 if(state)render();
 })();

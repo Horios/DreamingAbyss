@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const S=__EMBERWILD_SKILLS;
- const labels={active:'主動',proc:'觸發',support:'主動',passive:'被動'},sources={class:'職業',advanced:'職業',quest:'任務',equipment:'裝備',companion:'夥伴'};
+ const labels={active:'主動',proc:'觸發',support:'主動',passive:'被動'};
  function detail(sk,h=state){
   if(globalThis.EmberwildSecondsUI)return EmberwildSecondsUI.detail(sk,h);
   const a=EmberwildSkillSystem.adapterFor(sk,h.job);

@@ -29,7 +29,7 @@
  function shields(u){const proxy=frame?.context?.shieldProxy;return Math.max(0,Number(u.shield)||0)+Math.max(0,Number(proxy?.target===u?proxy.unit.hp:control(u).polymorph?.shield)||0);}
  function statuses(){
   const rows=new Map(),add=(key,target,polarity,ref,kind)=>rows.set(key,{target,polarity,ref,kind});
-  for(const e of effects)if(e.until>partyClock)add(e,e.target,['weaken','fracture','vulnerable','damageAmp','followup','dotAttack','dotMaxHp','skillTaunt','slow','skillSlow'].includes(e.kind)?'debuff':'buff',e);
+  for(const e of effects)if(e.until>partyClock)add(e,e.target,['weaken','fracture','damageAmp','followup','skillTaunt','slow','skillSlow'].includes(e.kind)?'debuff':'buff',e);
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.expiresClock>partyClock&&(e.remainingUses===null||e.remainingUses>0)){
    // Pure controls are represented by their actual control state below. A
    // persisted status record alone does not mean an immune boss was frozen.
@@ -129,29 +129,10 @@
   const effect=sk?.[5]||sk?.effect||sk?.kind,meta=sk?.[6]||sk?.meta||sk;
   if(['damage','drain'].includes(effect))return 'damage';
   if(['heal','regen','revive'].includes(effect))return 'recovery';
-  if(['shield','shieldLowest'].includes(effect))return 'shield';
+  if(effect==='shield')return 'shield';
   if(effect==='applyStatus'){const api=globalThis.__EMBERWILD_STATUS_TEST_API,def=api?.definitions?.find(d=>d.id===meta?.statusId);return api?.polarity(def)==='debuff'?'debuff':'buff';}
-  return ['polymorph','freeze','frost','fear','tauntRage','slow','skillSlow','weaken','fracture','vulnerable','damageAmp','followup','dotAttack','dotMaxHp','dispel'].includes(effect)?'debuff':'buff';
+  return ['polymorph','freeze','frost','fear','tauntRage','slow','skillSlow','weaken','fracture','damageAmp','followup'].includes(effect)?'debuff':'buff';
  }
- const graphics={
-  slash:'<path d="M9 49Q20 9 55 12Q30 20 9 49Z" fill="currentColor"/><path d="M10 53L53 10"/>',
-  ranged:'<path d="M7 49L53 14M38 14H53V29M9 36L19 46M15 30L25 40"/>',
-  fire:'<path d="M32 5C42 24 53 25 48 43C44 58 18 60 14 43C9 29 26 28 25 15L32 27Z" fill="currentColor" stroke="none"/><path d="M32 32Q46 49 30 54Q18 48 32 32" stroke="currentColor"/><path d="M9 14L5 6M52 13L58 5M56 42L62 46"/>',
-  ice:'<path d="M32 4L43 24L32 58L21 24ZM5 28L20 38L10 55ZM52 26L61 42L46 55Z"/><path d="M4 14L15 20M50 8L45 18"/>',
-  lightning:'<path d="M40 3L15 33L32 30L22 61L51 23L34 26Z" fill="currentColor"/><path d="M8 9L14 19M51 47L59 55"/>',
-  heal:'<path d="M28 17H36V26H45V34H36V43H28V34H19V26H28Z" fill="currentColor" stroke="none"/><path d="M10 49V42M52 47V37M21 58V52M43 57V51"/><circle cx="32" cy="32" r="27" opacity=".45"/>',
-  shield:'<path d="M32 5L54 13V31Q53 49 32 59Q11 49 10 31V13Z" fill="currentColor" fill-opacity=".15"/><path d="M32 12L46 18V31Q45 43 32 51"/>',
-  absorb:'<ellipse cx="32" cy="32" rx="27" ry="23"/><circle cx="32" cy="32" r="15"/><path d="M23 32H41M32 23V41"/>',
-  break:'<path d="M22 8L28 23L12 21ZM39 7L53 19L36 24ZM8 34L24 30L18 51ZM39 31L57 39L45 55ZM28 43L36 47L30 61Z" fill="currentColor" fill-opacity=".6"/>',
-  buff:'<path d="M13 48V23M7 29L13 22L19 29M32 54V9M25 17L32 9L39 17M51 48V23M45 29L51 22L57 29"/><circle cx="23" cy="38" r="2"/><circle cx="42" cy="35" r="2"/>',
-  debuff:'<path d="M6 16Q32 4 58 16M12 30Q32 18 52 30M20 44Q32 36 44 44M32 31V55M25 47L32 55L39 47"/>',
-  evade:'<path d="M7 18H30M3 32H23M7 46H30M35 14L51 32L35 50"/>',
-  resist:'<path d="M32 5L53 13V32Q50 48 32 58Q14 48 11 32V13Z"/><path d="M21 31L29 39L44 23"/>',
-  magic:'<circle cx="32" cy="32" r="23"/><path d="M32 4L37 26L59 32L37 38L32 60L26 38L4 32L26 26Z"/>',
-  polymorph:'<path d="M12 42Q4 23 23 14Q44 4 53 26Q61 48 39 53Q21 57 20 38Q19 22 35 24Q47 26 40 37Q36 43 31 37"/><path d="M8 10V20M3 15H13M50 48V60M44 54H56"/>',
-  cast:'<circle cx="32" cy="32" r="25"/><path d="M13 13L20 20M51 13L44 20M13 51L20 44M51 51L44 44"/>'
- };
- function art(type){return graphics[type]||graphics[{critical:'magic',dot:'magic',skip:'debuff',hit:'magic',impact:'slash',wind:'magic',light:'magic',shadow:'magic',regen:'heal',potion:'heal',drain:'heal',dissolve:'shield','shield-impact':'absorb'}[type]]||graphics.magic;}
  function persistentArt(tag){
   if(T)return T.resolveVisual({type:tag,category:tag==='shield'?'shield':tag==='buff'||tag==='rage'?'buff':'debuff'}).svg;
   return '<circle cx="32" cy="32" r="23"/>';
@@ -243,7 +224,7 @@
   const currentStatuses=statuses();
   // Persistent layers reflect authoritative state, not animation timeouts. The
   // portrait and HP card share the exact same labels and disappear on expiry,
-  // dispel, shield exhaustion, control removal, death or encounter cleanup.
+  // shield exhaustion, control removal, death or encounter cleanup.
   const statusNames={shield:'護盾',buff:'增益',debuff:'減益',polymorph:'變形',freeze:'冰凍',frost:'結霜',rage:'狂暴',fear:'恐懼',tauntRage:'嘲諷'};
   for(const [key,portrait] of nodes){
    const row=byId.get(key),active=[...currentStatuses.values()].filter(x=>String(x.target)===key),tags=new Set(active.map(x=>x.polarity));

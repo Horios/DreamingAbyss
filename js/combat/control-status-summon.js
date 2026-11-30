@@ -1,7 +1,7 @@
 
 
 (function installControlStatusAndSummons(){
-  const CONTROL_EFFECTS=new Set(['polymorph','freeze','frost','rage','summonMorphTrap','summonFreezeTrap','fear','tauntRage']);
+  const CONTROL_EFFECTS=new Set(['polymorph','freeze','frost','summonMorphTrap','summonFreezeTrap','fear','tauntRage']);
   const CONTROL_META_KEYS=['controlId','duration','bossDuration','slowPct','basicAttackBonus','skipChance','bossSkipChance','damageReduction','trapHp'];
   const CONTROL_SKILLS=[
     {job:0,controlId:'warrior-taunt',name:'嘲諷',level:9,cooldown:6,power:0,effect:'tauntRage',element:'physical',maxTargets:1,description:'挑釁敵方攻擊力最高者，使其陷入狂暴並優先攻擊戰士。',duration:3,bossDuration:1,basicAttackBonus:.20},
@@ -232,7 +232,6 @@
     if(effect==='polymorph'){const e=targets[0];if(e)success=applyPolymorph(e,profileV.atk*skillPower(i,h),meta);}
     else if(effect==='freeze'){for(const e of targets)applyFreeze(e,meta);success=targets.length>0;}
     else if(effect==='frost'){for(const e of targets)applyFrost(e,meta);success=targets.length>0;}
-    else if(effect==='rage'){for(const e of targets)applyRage(e,meta,null);success=targets.length>0;}
     else if(effect==='fear'){for(const e of targets)applyFear(e,meta);success=targets.length>0;}
     else if(effect==='tauntRage'){
       const e=singleTargetEnemyPool().sort((a,b)=>b.atk-a.atk)[0];
@@ -253,7 +252,6 @@
     if(effect==='polymorph')return head+' · 變形護盾＝攻擊×'+Number(skillPower(i,h).toFixed(2))+' · 無法行動 '+m.duration+' 回合 · 不會成為單體目標 · 護盾破裂立即解除 · BOSS 無效';
     if(effect==='freeze')return head+' · 冰凍：無法行動 '+m.duration+' 回合；BOSS '+m.bossDuration+' 回合';
     if(effect==='frost')return head+' · 敵方全體結霜：速度 -'+Math.round(m.slowPct*100)+'% · 持續至遭遇結束或被陷阱轉為冰凍';
-    if(effect==='rage')return head+' · 狂暴 '+m.duration+' 回合（BOSS '+m.bossDuration+'）· 禁用技能 · 普攻 +'+Math.round(m.basicAttackBonus*100)+'%';
     if(effect==='summonMorphTrap')return head+' · 召喚生命 1 的變形陷阱 · 被擊破時使攻擊者變形 '+m.duration+' 回合 · BOSS 無效';
     if(effect==='summonFreezeTrap')return head+' · 召喚生命 '+m.trapHp+' 的冰凍陷阱 · 每次受擊固定 -1 · 敵方全體結霜；已結霜者轉為冰凍 1 回合';
     if(effect==='fear')return head+' · 畏懼 '+m.duration+' 回合 · 傷害 -'+Math.round(m.damageReduction*100)+'% · '+Math.round(m.skipChance*100)+'% 不行動；BOSS '+Math.round(m.bossSkipChance*100)+'%';

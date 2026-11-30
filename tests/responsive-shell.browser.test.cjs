@@ -32,7 +32,7 @@ test('Phone pages keep text at 12px or more and tappable controls at 44px or mor
 test('Exploration: a phone shows both sides without scrolling and keeps the controls above the navigation; a 1366×768 desktop shows both sides too',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:390,height:844});await setup(p);
- await p.evaluate(()=>{dismissStoryHint();setTab('battle');toggleBattle();clearInterval(timer);render();});
+ await p.evaluate(()=>{setTab('battle');toggleBattle();clearInterval(timer);render();});
  const phone=await p.evaluate(()=>{
   const box=s=>document.querySelector(s).getBoundingClientRect(),main=document.querySelector('.layout>main'),nav=box('.layout>aside'),bar=box('.seconds-toolbar-actions');
   const allies=[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect());
@@ -286,7 +286,7 @@ test('Desktop remaining items: the report log starts at the top, quests are one 
 test('Desktop fourth pass: five enemies share one row at 1366px; shop products are one compact row with 購買 on the right',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
- await p.evaluate(()=>{dismissStoryHint();setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
+ await p.evaluate(()=>{setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
  const field=await p.evaluate(()=>{const cards=[...document.querySelectorAll('#battleEnemyIcons>.seconds-unit')];return {n:cards.length,rows:new Set(cards.map(e=>Math.round(e.getBoundingClientRect().top))).size,w:Math.min(...cards.map(e=>e.getBoundingClientRect().width)),ally:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),main:document.querySelector('.layout>main').getBoundingClientRect().bottom};});
  assert.equal(field.n,5);assert.equal(field.rows,1,'one enemy row '+JSON.stringify(field));assert(field.w>=140,'enemy cards stay readable');assert(field.ally<=field.main,'the party stays on screen');
  await p.evaluate(()=>setTab('shop'));
@@ -303,7 +303,7 @@ test('Narrow desktop (1024px): three allies share one row and five narrow enemy 
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1024,height:768});await setup(p);
  // v0.133 folds the report column at 1024px by default; open it so the enemy cards are at their narrowest.
- await p.evaluate(()=>{toggleJournalCollapsed(false);dismissStoryHint();setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
+ await p.evaluate(()=>{toggleJournalCollapsed(false);setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
  const b=await p.evaluate(()=>{const rows=s=>new Set([...document.querySelectorAll(s)].map(e=>Math.round(e.getBoundingClientRect().top))).size;
   const nums=[...document.querySelectorAll('#battleEnemyIcons .unit-numbers')].map(e=>({over:e.scrollHeight-e.clientHeight,lines:[...e.children].map(c=>Math.round(c.getBoundingClientRect().top))}));
   return {allyRows:rows('#battleAllyIcons>.seconds-unit'),enemyRows:rows('#battleEnemyIcons>.seconds-unit'),nums,ally:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),main:document.querySelector('.layout>main').getBoundingClientRect().bottom};});
@@ -376,7 +376,7 @@ test('Desktop: story NEW! follows the title; long action labels keep one line; w
  await p.evaluate(()=>setTab('worn'));
  const fill=await p.locator('.worn-slot-choice').first().evaluate(e=>{const c=e.getBoundingClientRect(),s=e.querySelector('.item-slot').getBoundingClientRect();return c.right-s.right;});
  assert(fill<=24,'the item fills its slot box '+fill);
- await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{dismissStoryHint();setTab('battle');render();});
+ await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{setTab('battle');render();});
  const w=await p.locator('#battleAllyIcons>.seconds-unit').first().evaluate(e=>e.getBoundingClientRect().width);
  assert(w>210,'wide battle cards grow '+w);
  assert.deepEqual(r.errors,[]);

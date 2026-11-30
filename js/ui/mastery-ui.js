@@ -81,7 +81,7 @@ function inferredCoreIcon(sk,i,job=state.job){
   if(explicit&&explicit!=='auto')return explicit;
   if(Object.hasOwn(DEFAULT_CORE_ICONS,sk[0]))return DEFAULT_CORE_ICONS[sk[0]];
   if(sk[5]==='heal')return 'heal';
-  if(['shield','shieldLowest'].includes(sk[5]))return 'shield';
+  if(sk[5]==='shield')return 'shield';
   if(job===0){
     const weapon=['sword','axe','hammer'].includes(meta?.mastery)?meta.mastery:'sword';
     if(sk[5]==='drain')return weapon==='axe'?'axeBlood':'swordBlood';
@@ -96,7 +96,7 @@ function inferredCoreIcon(sk,i,job=state.job){
 function inferredSupportIcon(sk,job=state.job){
   const explicit=sk?.iconType;if(explicit&&explicit!=='auto')return explicit;
   if(Object.hasOwn(DEFAULT_SUPPORT_ICONS,sk?.name))return DEFAULT_SUPPORT_ICONS[sk.name];
-  if(job===2)return ['fracture','vulnerable','weaken'].includes(sk?.kind)?'trap':'eagleEye';
+  if(job===2)return ['fracture','weaken'].includes(sk?.kind)?'trap':'eagleEye';
   if(job===0)return sk?.kind==='guard'?'shield':'sword';
   if(['fire','ice','wind','light','shadow'].includes(sk?.element))return sk.element;
   if(sk?.kind==='regen')return 'heal';
@@ -163,7 +163,6 @@ function selectedSkillDetailHTML(entries){
   if(!skillSelection||!visible.some(x=>x.type===skillSelection.type&&x.i===skillSelection.i))skillSelection={type:visible[0].type,i:visible[0].i};
   return skillSelection.type==='core'?coreSelectedDetail(skillSelection.i):supportSelectedDetail(skillSelection.i);
 }
-globalThis.setSkillTurn=function(turn){turn=Number(turn);if(![1,2].includes(turn)||turn===skillTurn)return;skillTurn=turn;skillSelection=null;render();};
 globalThis.selectSkillTile=function(type,i){i=Number(i);if(!['core','support'].includes(type)||!Number.isInteger(i))return;skillSelection={type,i};skillSelectionJob=memberKey(state);render();};
 
 function skillLoadoutSummaryHTML(){

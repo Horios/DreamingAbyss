@@ -102,7 +102,6 @@
       if(key==='光輝碎塊')return ['素材','裝備成長素材','詞條保留材料'];
       const plain=key.replace(/^【(?:困難|地獄)】/,'');
       if((doc.balanceSettings?.monsters?.catalog||[]).some(m=>m.kind==='boss'&&m.material===plain))return ['素材','製作材料','BOSS 裝備製作材料',key.startsWith('【困難】')?'困難材料':key.startsWith('【地獄】')?'地獄材料':'普通材料'];
-      const shape=undefined;
 
       if(row.sources.includes('craft'))return ['素材','製作材料','製作材料','強化材料'];
       return ['素材','通用素材','區域通用素材'];

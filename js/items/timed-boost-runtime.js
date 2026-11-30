@@ -1,7 +1,7 @@
 /* Timed effects and the persisted expedition clock share the offline event timeline. */
 (function installTimedBoostRuntime(){
   const api=EmberwildTimedBoosts,copy=v=>JSON.parse(JSON.stringify(v));
-  let lastBoostState='',clockParty=null,lastClockAt=Date.now(),wasActive=false,pacePausedAt=null,lastStatusKey='';
+  let clockParty=null,lastClockAt=Date.now(),wasActive=false,pacePausedAt=null,lastStatusKey='';
   const isActive=()=>!!party&&running&&!$('modal')?.open;
   function session(){if(!party)return null;return party.combatSession??={idleTimeMs:0,reportPaused:false,filter:'all'};}
   function syncCombatClock(now=Date.now()){
@@ -59,8 +59,6 @@
   loadParty=function(data){const out=loadBase(data);restoreSession();return out;};
   const packBase=packParty;
   packParty=function(){syncCombatClock();expireBoosts();const out=packBase();if(out){const s=session();s.reportPaused=battleReportPaused;s.filter=battleLogFilter;out.timedBoosts=copy(party.timedBoosts);out.combatSession=copy(s);}return out;};
-  const tickBase=tick;
-  tick=function(){syncCombatClock();const changed=expireBoosts(),key=JSON.stringify(party?.timedBoosts?.map(b=>b.enabled));if((changed||key!==lastBoostState)&&state){lastBoostState=key;render();}try{return tickBase();}finally{syncCombatClock();refreshJournalRealtime();}};
   new MutationObserver(()=>{syncCombatClock();refreshJournalRealtime(true);}).observe($('modal'),{attributes:true,attributeFilter:['open']});
 
   const timeText=api.timeText;

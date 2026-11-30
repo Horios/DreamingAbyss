@@ -64,11 +64,8 @@ test('timeline: a speed change rescales the remaining charge; it never grants an
  assert.throws(()=>t.setAttackSpeed('h',NaN));assert.throws(()=>t.setSpeed('h',100));assert.throws(()=>t.setAttackSpeed('m',10));
 });
 
-test('timeline: advance effects cannot bypass the cap; encounters and snapshots keep the guard',()=>{
+test('timeline: encounters and snapshots keep the guard',()=>{
  const {t,basics}=engine(150);t.advanceTo(.8);t.advanceTo(10);
- const last=basics().at(-1);t.advanceBasic('h',100,0);assert.ok(t.actor('h').basicReadyInSeconds*1e6>=last+666667-t.now-1);
- t.advanceTo(40);for(let i=0;i<30;i++){t.advanceBasic('h',5,0);t.advanceTo(t.now/1e6+.2);}
- assert.ok(gaps(basics()).every(x=>x>=666667));
  const snap=t.snapshot();assert.equal(snap.version,3);const back=Engine.restore(snap,{});assert.deepEqual(back.actor('h'),t.actor('h'));
  t.resetEncounter(['h','m']);close(t.actor('h').basicReadyInSeconds,2/2.5,1e-6,'a new encounter starts a full charge at the current bonus');
  // A v2 snapshot (before attack speed) still restores; its hero carries the old speed mode until the runtime rebuilds it.

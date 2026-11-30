@@ -22,7 +22,7 @@ function skillMechanics(job,index,group='core'){
  if(!sk)return {activation:'active',castTimeSeconds:0,target:'enemy',maxTargets:1,effects:[]};
  if(group==='support'){
   const meta=sk.mechanics&&typeof sk.mechanics==='object'&&!Array.isArray(sk.mechanics)?sk.mechanics:{};
-  const fallbackEffects=[{kind:['fracture','weaken','vulnerable'].includes(sk.kind)?'debuff':'buff',durationSeconds:sk.duration},...(sk.kind==='regen'?[{kind:'regen',periodic:true,durationSeconds:sk.duration}]:[])];
+  const fallbackEffects=[{kind:['fracture','weaken'].includes(sk.kind)?'debuff':'buff',durationSeconds:sk.duration},...(sk.kind==='regen'?[{kind:'regen',periodic:true,durationSeconds:sk.duration}]:[])];
   return {...meta,activation:meta.activation??'active',castTimeSeconds:Number(meta.castTimeSeconds)||0,target:meta.target??sk.target,maxTargets:Math.max(1,Number(meta.maxTargets)||1),effects:Array.isArray(meta.effects)?meta.effects:fallbackEffects};
  }
  const meta=sk[6]&&typeof sk[6]==='object'&&!Array.isArray(sk[6])?sk[6]:{};

@@ -126,7 +126,6 @@
       "resourceBudget": 100,
       "recoveryReferencePeriods": 10
     },
-    "advanceStepSeconds": 1.5,
     "finalBoss": {
       "enrageAfterSeconds": 135,
       "specialIntervalSeconds": 15

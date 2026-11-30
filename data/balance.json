@@ -8182,7 +8182,6 @@
           "resourceBudget": 100,
           "recoveryReferencePeriods": 10
         },
-        "advanceStepSeconds": 1.5,
         "finalBoss": {
           "enrageAfterSeconds": 135,
           "specialIntervalSeconds": 15
@@ -9718,7 +9717,6 @@
         "triggerIntervalSeconds": 3
       },
       "polarity": "buff",
-      "dispellable": true,
       "id": "pain-spread",
       "name": "苦痛蔓延",
       "tags": [
@@ -9745,7 +9743,6 @@
         "triggerIntervalSeconds": 3
       },
       "polarity": "debuff",
-      "dispellable": true,
       "id": "holy-prison-mark",
       "name": "神聖光牢",
       "tags": [],
@@ -12620,7 +12617,6 @@
         "description": "無名密林中的商隊遭到魔物襲擊。可自行開始，延後不影響探索。",
         "enabled": true,
         "hidden": true,
-        "skippable": false,
         "unlock": {
           "mode": "all",
           "conditions": [

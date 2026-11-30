@@ -76,7 +76,6 @@
     }else id=g.starterPack?.textStyleId||itemForm(g)?.textStyleId||'';
     return textRarityStyleById(id);
   }
-  globalThis.textRarityEquipmentRowColor=g=>textRarityBlockPresentation(styleForGear(g)).bg;
   globalThis.textRarityEquipmentBlockPresentation=g=>textRarityBlockPresentation(styleForGear(g));
   const baseNameHTML=equipmentNameHTML;
   equipmentNameHTML=function(g){

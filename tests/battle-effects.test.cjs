@@ -19,7 +19,7 @@ test('existing statuses never turn a plain hit into a new buff/debuff applicatio
 });
 test('successful enemy casts use the actual damage, healing, shield, enhancement or status category',()=>{
  const r=game();r.run(`const doc=exportableBalance();doc.statusDefinitions.push({id:'audit-status',name:'測試弱化',tags:['modifier'],polarity:'debuff',duration:3,modifiers:[{kind:'weaken',value:.1}]});const oldFoes=foes;running=false;foes=[];if(applyBalanceConfig(doc,{persist:false})===false)throw Error('fixture config rejected');foes=oldFoes;running=true;foes.forEach((e,i)=>{e.id='fx-'+i;e.hp=e.maxhp=10000;e.shield=0;});enemy=foes[0];`);
- for(const [effect,category,meta] of [['damage','damage',{}],['drain','damage',{}],['heal','recovery',{}],['shield','shield',{}],['nextActiveDamage','buff',{}],['advanceNextRound','buff',{}],['applyStatus','debuff',{statusId:'audit-status',statusTarget:'enemy'}]]){
+ for(const [effect,category,meta] of [['damage','damage',{}],['drain','damage',{}],['heal','recovery',{}],['shield','shield',{}],['applyStatus','debuff',{statusId:'audit-status',statusTarget:'enemy'}]]){
   const events=capture(r,`for(const h of heroes()){h.hp=stats(h).hp;h.shield=0;}foes[0].hp=100;castEnemySharedSkill(foes[0],{id:'audit-${effect}',name:'測試',effect:'${effect}',activation:'active',element:'physical',power:1,maxTargets:1,meta:${JSON.stringify(meta)}})`);
   assert.equal(events.find(e=>e.type==='cast')?.category,category,effect);
  }

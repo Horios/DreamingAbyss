@@ -6,7 +6,6 @@
       "triggerIntervalSeconds": 3
     },
     "polarity": "buff",
-    "dispellable": true,
     "id": "pain-spread",
     "name": "苦痛蔓延",
     "tags": [
@@ -33,7 +32,6 @@
       "triggerIntervalSeconds": 3
     },
     "polarity": "debuff",
-    "dispellable": true,
     "id": "holy-prison-mark",
     "name": "神聖光牢",
     "tags": [],

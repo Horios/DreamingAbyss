@@ -373,7 +373,7 @@
   }
 
   // Effect-first resolution for non-damage utility skills.
-  if(effect==='shield'||effect==='shieldLowest')return {template:'shield',variant:ctx.actionKind==='skill'?'barrier':'basic',element:el,job};
+  if(effect==='shield')return {template:'shield',variant:ctx.actionKind==='skill'?'barrier':'basic',element:el,job};
   if(effect==='heal'||effect==='regen'||effect==='revive')return {template:'heal',variant:effect==='regen'?'regen':isAoE?'aoe':'basic',element:el,job};
   if(effect==='polymorph'||effect==='summonMorphTrap')return {template:'trap',variant:'polymorph',element:el,job};
   if(effect==='summonFreezeTrap'||effect==='freeze'||effect==='frost')return {template:'trap',variant:'freeze',element:el||'ice',job};
@@ -404,8 +404,8 @@
   if(job===1||(el&&el!=='physical')){
    return {template:'elemental',variant:isAoE?'blast':'basic',element:el&&el!=='physical'?el:'arcane',job};
   }
-  if(['attack','power','guard','critical','nextActiveDamage','advanceNextRound'].includes(effect))return {template:'buff',variant:'basic',element:el,job};
-  if(['weaken','fracture','vulnerable','damageAmp','followup','dotAttack','dotMaxHp','slow','skillSlow','dispel'].includes(effect))return {template:'debuff',variant:'basic',element:el,job};
+  if(['attack','power','guard','critical'].includes(effect))return {template:'buff',variant:'basic',element:el,job};
+  if(['weaken','fracture','damageAmp','followup','slow','skillSlow'].includes(effect))return {template:'debuff',variant:'basic',element:el,job};
   return {template:el==='physical'?'slash':'impact',variant:'basic',element:el,job};
  }
 

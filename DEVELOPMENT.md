@@ -1731,3 +1731,21 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 每一步（含暫停、重播、測試）都有「跳過教學」結束目前教學；首次教學記為已跳過，重播與測試不留紀錄。原本的「結束」併入這顆按鈕，不可跳過的模組也能跳過。
 - `tools/override-baseline.json`：v0.229 的 `js/items/inventory-overflow.js` 在讀檔後清除過期郵件，多一層 `loadParty` 包裝，基準由 20 改為 21。
 - 測試：`tutorial-system`、`tutorial.browser`、`onboarding-spotlight.browser` 改為新行為。
+
+## v0.231 清除遊戲內用不到的程式與技能機制
+
+這一版只刪除程式，沒有修改數值。被刪除的機制在正式資料中沒有任何技能使用；畫面上只有自訂共用效果的技能說明不再顯示「基準 施放者攻擊力」。
+
+- 未使用的技能機制（之後需要時再重新實作）：
+  - 誘發技能：`js/skills/induction-schema.js`、`js/skills/induction-runtime.js`，技能的 `tags`／`induction` 欄位與主要效果 `induceSkill` 不再被讀取。`SKILL_INDUCTION.md` 一併刪除。
+  - 共用技能效果只保留 `target`、`hitCount`、`reviveHpRatio`；刪除主要效果 `cleanse`／`dispel`，以及 `powerBasis`、`damageResolution`、`healResolution`、`drainRate`、`onHitStatusId`、`onHitStatusChance`、`dispelCount`。吸血固定為實際傷害的 100%。
+  - 觸發專屬效果 `nextActiveDamage`、`advanceNextRound`、`shieldLowest`（角色與怪物）及其行動提前、下次主動增傷的暫存欄位；秒數時間軸的 `advanceBasic` 與設定 `combat.seconds.advanceStepSeconds`。
+  - 輔助技能的 `dotAttack`、`dotMaxHp`，舊 `vulnerable` 別名與承傷增加效果，狀態增減益種類 `mpRegen`、`mpCostReduction`，以及單獨施放的 `rage` 控制效果（嘲諷狂暴 `tauntRage` 保留）。
+  - 狀態的「允許解除」（`dispellable`）與解除狀態的處理（`__EMBERWILD_STATUS_TEST_API.remove`）。`polarity` 仍用於戰鬥畫面的狀態圖示，保留。
+  - 劇情：沒有入口的「跳過劇情」（`skipStoryDialogue`、`storyWindowSkip`、任務的 `skippable`）與劇情提示的關閉（`dismissStoryHint`）。「跳過整段劇情」（摘要）不變。
+- 被後面模組整段覆寫、且覆寫前沒有被任何模組保存或呼叫的舊定義（core-game.js 為主，共約 180 處），以及刪除後失去呼叫者的輔助函式、變數。判定方式：依實際載入順序（一般 script 先、`data-balance-src` 後）以語法樹分析，並以實際載入時的程式覆蓋率確認覆寫敘述在載入時執行、且之間沒有任何讀取。之後仍被重新指派的名稱在 core-game.js 開頭以 `var` 保留宣告（平衡器把全部遊戲程式編成同一個嚴格模式模組，沒有宣告會出錯）。
+- 沒有任何遊戲程式呼叫的全域函式，例如 `companionUnlockText`、`mailboxLabel`、`hitFoe`、`equipFromDetail`、`equipmentWearableJobsDetailsHTML`、`sellInventoryItemFromButton`、`inventoryShopOfferIcon`、`inventoryGearListItem`、`textRarityItemHTML`、`inventoryMaterialDescription`、`toggleJournalLoot`、`startJournalResize`、`setSkillTurn`、`toggleUtilityMore`、`openDetailSheet`、`selectSkillTreeNode`、`worldMapType`，及舊背包排序（`setInventorySort` 等）。只供測試檢查狀態用的函式（如 `sortedFilteredGear`、`currentDetailSheet`、`setPartyClassMasteryLevel`）保留。
+- `tools/override-baseline.json`：`tick` 由 5 改為 3、`pacedRound` 由 10 改為 8（刪除的是被覆寫的舊版本）。`tick` 與 `pacedRound` 的第一個定義改為 `equipment-stat-source.js`、`action-turn-cooldown.js` 的函式宣告。
+- 測試：刪除誘發技能測試；`skill-effects`、`skill-effects-editor`、`skill-effects.browser`、`story-window`、`attack-speed`、`battle-effects`、`companion-tokens`、`companion-skill-ownership`、`initial-clearing-skills`、`inventory-icons`、`item-descriptions`、`text-rarity-runtime`、`starter-mail-items`、`responsive-shell.browser`、`core-ui-split` 配合刪除調整。
+- 平衡器同步刪除對應的編輯介面（誘發、已刪除的共用效果欄位、觸發專屬效果、允許解除、行動提前秒數）。
+- 尚未刪除：狀態定義的持續傷害／恢復（`periodic`）、`instant` 標籤、狀態內嵌控制、`targetActionEnd` 事件，以及自訂狀態除 `damageSpread` 以外的增減益種類。正式資料都沒有使用，但它們和秒數時間軸、戰鬥特效與平衡器的狀態編輯頁連在一起，需要另外整理。

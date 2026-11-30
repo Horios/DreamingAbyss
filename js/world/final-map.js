@@ -18,16 +18,6 @@
   canVisit=function(mi,s=state){return party?singleCanVisit(mi,party.members[0]):singleCanVisit(mi,s);};
 
   questRegion=function(s=state){const mi=(party&&Number.isInteger(party.map))?party.map:s.map;return isFinalMap(mi)?normalFallback(mi):mi;};
-  buildBoard=function(s=state){
-    const mi=questRegion(s),m=MAPS[mi],b=GAMEPLAY_SETTINGS.quests.board,pool=m?.mobs||[];
-    if(!pool.length)throw Error('目前沒有可用的普通怪物，無法建立委託');
-    s.board.serial++;s.board.next=Date.now()+BOARD_INTERVAL;
-    s.board.tasks=Array.from({length:3},(_,i)=>{const mob=pool[i%pool.length];return {id:uid(),map:mi,mat:mob[2],n:Math.max(1,Math.round(b.taskBase+rand(Math.max(1,Math.round(b.taskRandomRange)))+(regionTier(mi)-1)*b.taskPerTier)),kind:i===2?'gear':'gem',gem:rand(3),slot:rand(4),rar:Math.random()<b.legendaryGearChance?3:2,done:false};});
-  };
-  generateMarket=function(){
-    const q=GAMEPLAY_SETTINGS.quests.market,source=questRegion(),serial=(party.market?.serial||0)+1,tier=regionTier(source),pool=MAPS[source]?.mobs||[],count=Math.max(1,Math.round(q.offerCount));
-    return {serial,offers:Array.from({length:count},(_,i)=>{const kind=i===0?'ore':i===1?'dust':i===2?'gem':['ore','dust','gem','material'][rand(4)],key=kind==='gem'?String(rand(3)):kind==='material'?(pool[rand(Math.max(1,pool.length))]?.[2]||''):'',qty=kind==='ore'?(Math.round(q.oreMin)+rand(Math.max(1,Math.round(q.oreRandomRange))))*tier:kind==='dust'?Math.round(q.dustMin)+rand(Math.max(1,Math.round(q.dustRandomRange))):kind==='gem'?Math.round(q.gemMin)+rand(Math.max(1,Math.round(q.gemRandomRange))):Math.round(q.materialMin)+rand(Math.max(1,Math.round(q.materialRandomRange))),unit=kind==='ore'?q.oreUnit:kind==='dust'?q.dustUnit:kind==='gem'?q.gemUnit:q.materialUnitPerTier*tier;return {id:serial+'-'+i,kind,key,qty,price:Math.round(qty*unit),sold:false};})};
-  };
 
   spawnGroup=function(){
     const weak=heroes()[0],final=isFinalMap(party.map),g=GAMEPLAY_SETTINGS.combat.groupSize,min=Math.max(1,Math.round(g.min)),max=Math.max(min,Math.round(g.max)),n=final?1:globalThis.EmberwildSecondsCombat?.active?EmberwildSecondsCombat.encounterSize():min+rand(max-min+1);
@@ -40,7 +30,7 @@
 
   // Final-map clears are distinct from the one progression-gate clear.
   victory=function(){
-    let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,r=GAMEPLAY_SETTINGS.rewards,mult=[r.kindMultiplier.normal,r.kindMultiplier.elite,r.kindMultiplier.boss][kindIndex],gateFinal=e.kind==='final'&&isGateMap(mi),firstClear=gateFinal&&!state.won;
+    let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),r=GAMEPLAY_SETTINGS.rewards,gateFinal=e.kind==='final'&&isGateMap(mi),firstClear=gateFinal&&!state.won;
     state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);
     const gold=EmberwildProgression.enemyGold(GAMEPLAY_SETTINGS,e.lv,e.kind,mode);
     state.gold+=gold;

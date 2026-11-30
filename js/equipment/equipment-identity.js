@@ -238,7 +238,6 @@
     const hint=g.starterPack?'此裝備不適用基底評級。':'僅代表裝備基底的能力層級；強化與詞綴效果另行計算。';
     return '<span class="equipment-base-rating" title="'+esc(hint)+'">基底評級：'+globalThis.equipmentBaseRating(g)+'</span>';
   };
-  globalThis.equipmentPlayerItemDescription=item=>globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('item',item?.id)??'';
 
   function ensureGearIdentityMeta(g,{freshNames=false,freshPower=false,mode=null}={}){
     if(EmberwildTokens.isToken(g))return g;
@@ -329,7 +328,6 @@
   const tokenQualityBase=gearQualityRank;
   gearQualityRank=function(g){return EmberwildTokens.isToken(g)?g.rar:tokenQualityBase(g);};
 
-  bossPower=function(){return 1;};
   /* BOSS bases (baseRuleVersion 1) used to read the base percents of the class's first standard form of the slot. v0.215
      slimmed and changed those forms, so the percents they had then are kept here and BOSS equipment keeps its base. */
   const BOSS_BASE_FORM_PCT=[[{"atk":5},{"hp":15,"def":25},{"atk":20},{"hp":30}],[{"atk":15},{},{"atk":15},{"hp":10}],[{"atk":15},{"def":10},{},{"atk":10}],[{"atk":10},{"hp":15},{"atk":10},{"hp":25}]];
@@ -449,17 +447,6 @@
   function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.EmberwildSecondsCombat?.config?.().attackSpeed?.basicStack||{})};}
   function basicStackPct(h){return Math.max(0,...identityEffectsForHero(h).filter(e=>e.key==='basicAttackSpeedStack').map(e=>Number(e.value)||0));}
   const BASIC_STACK_SKILL='traveler-basic-stack',BASIC_STACK_NAME='疾行';
-  // Legacy round order only: a hero proc 'advanceNextRound' moves the hero forward in the next round's order.
-  const identityInitiativeOrderBase=initiativeOrder;
-  initiativeOrder=function(){
-    const order=identityInitiativeOrderBase();
-    for(let i=1;i<order.length;i++){
-      const u=order[i];if(u.side!=='hero')continue;
-      const h=u.actor,proc=h.procAdvanceRound===round?Math.max(0,Math.min(5,Number(h.procAdvanceSteps)||0)):0;
-      if(proc){const to=Math.max(0,i-proc);if(to!==i){order.splice(i,1);order.splice(to,0,u);}delete h.procAdvanceRound;delete h.procAdvanceSteps;}
-    }
-    return order;
-  };
   const identityPerformHeroBasicBase=performHeroBasic;
   performHeroBasic=function(h){
     const out=identityPerformHeroBasicBase(h),pct=basicStackPct(h);
@@ -470,14 +457,10 @@
     }
     return out;
   };
-  const identityResetEncounterBase=resetEncounter;
-  resetEncounter=function(){for(const h of party?.members||[]){delete h.procAdvanceRound;delete h.procAdvanceSteps;delete h.nextActiveDamageBonus;}return identityResetEncounterBase();};
 
   function fixedSkillEffectNumber(h,key,i){return identityEffectsForHero(h).filter(e=>e.key===key&&Number(e.skill)===Number(i)).reduce((n,e)=>n+(Number(e.value)||0),0);}
   const identitySkillPowerBase=skillPower;
   skillPower=function(i,h=state){return identitySkillPowerBase(i,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',i)/100);};
-  const identitySkillCooldownBase=skillCooldown;
-  skillCooldown=function(i,h=state){const base=identitySkillCooldownBase(i,h),sk=CLASSES[h.job]?.skills?.[i],n=Math.max(0,Math.round(fixedSkillEffectNumber(h,'skillCooldownReduction',i)));return sk?.[1]==='active'?Math.max(GAME_BALANCE.combat.minimumActiveCooldown,base-n):base;};
   const identityProcChanceBase=procChance;
   procChance=function(i,h=state){const base=identityProcChanceBase(i,h),sk=CLASSES[h.job]?.skills?.[i],n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',i));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
 
@@ -486,11 +469,6 @@
   heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
   partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
 
-  const identityResolveHitBase=resolveHit;
-  resolveHit=function(e,amount,h,element,crit){
-    const bonus=(e?.kind==='boss'||e?.kind==='final')?(battleStats(h).bossDamage||0):0;
-    return identityResolveHitBase(e,amount*(1+bonus),h,element,crit);
-  };
 
   function sourceDifficulty(g){return MODES[Math.max(0,Math.min(2,Number(g?.difficulty)||0))]?.name||'普通';}
   const PANEL_KEYS=['atk','hp','def'];
@@ -694,12 +672,6 @@
     });
     const note='※ 可加總的裝備能力已列於上方，詳細數值無須再次相加；詞綴加成的「—」表示不直接增加裝備自身能力，效果仍正常生效。';
     return '<details class="equipment-attribute-details"><summary>'+esc(options.summary||'詳細數值來源')+'</summary><div class="equipment-attribute-list">'+lines.join('')+'<p class="equipment-source-note">'+esc(note)+'</p></div></details>';
-  };
-  exclusiveEquipmentText=function(g){
-    const out=[];if(!g)return out;
-    if(g.boss!==undefined){for(const e of bossProfileForGear(g)?.effects||[])out.push(effectText(e));return out;}
-    for(const e of baseEffectEntries(g))out.push(effectText(e));
-    return out;
   };
   gearDesc=function(g){return globalThis.equipmentTotalSummaryText(g);};
 
