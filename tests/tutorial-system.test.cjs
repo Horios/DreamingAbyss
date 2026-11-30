@@ -54,7 +54,8 @@ test('entering the battle page starts the exploration guide once; its steps wait
  assert.equal(step(r),'intro');assert.equal(active(r).mode,'normal');assert.equal(records(r).explore_basics.triggered,true);
  assert.equal(r.run('tutorialControl("next")'),true);assert.equal(step(r),'map');
  r.run('tutorialControl("next")');assert.equal(step(r),'start');
- assert.equal(r.run('tutorialControl("next")'),false,'a step that waits for exploration cannot be passed with 下一步');
+ assert.equal(r.run('tutorialControl("next")'),true,'the highlight is only a reminder: 下一步 passes a step that waits for exploration');assert.equal(step(r),'auto');
+ assert.equal(r.run('tutorialControl("back")'),true);assert.equal(step(r),'start');
  r.run('startSelectedExploration();__EMBERWILD_TUTORIAL.evaluate()');assert.equal(step(r),'auto','starting exploration moves the guide on');
  assert.equal(r.json('party.tutorials.events.explorationStarted'),1);
  r.run('tutorialControl("next")');assert.equal(active(r),null);
@@ -101,7 +102,7 @@ test('gear: the notice comes first, the guide starts on the bag page, and replay
  const before=r.json('{records:party.tutorials.records,bag:playerHero().bag.length,gold:playerHero().gold,worn:playerHero().equipped}');
  assert.equal(r.run('replayTutorial("equipment_basics")'),true);assert.equal(active(r).mode,'replay');
  r.run('tutorialControl("next")');assert.equal(step(r),'info');
- assert.equal(r.run('tutorialControl("next")'),false,'looking at a gear is harmless, so the replay still waits for it');
+ assert.equal(r.run('tutorialControl("next")'),true,'下一步 is never blocked');r.run('tutorialControl("back")');assert.equal(step(r),'info');
  r.run(`selectInventoryGear('${id}');openInventoryWear('${id}')`);assert.equal(step(r),'equip');
  assert.equal(active(r).advance.explainOnly,true,'the wear step only explains during a replay');
  r.run('tutorialControl("next");tutorialControl("next")');assert.equal(active(r),null);
@@ -173,4 +174,14 @@ test('a character made without the prologue gets no automatic guide, but can sti
  // The prologue creates its character through the starter pack's asPrologue(): that one gets automatic guides.
  const p=loadRuntime(root);p.run('selectSaveSlot(1);__EMBERWILD_STARTER_PACK.asPrologue(()=>start(0));closeModal();clearInterval(timer)');
  assert.equal(p.run('party.tutorials.auto'),true);
+});
+
+test('跳過全部教學 marks every unfinished guide skipped and stops automatic guides; replay still works',()=>{
+ const r=game();r.run('render()');assert.equal(active(r).id,'explore_basics');
+ assert.equal(r.run('tutorialSkipEverything()'),true);assert.equal(active(r),null);
+ assert.equal(r.json('party.tutorials.auto'),false);
+ const recs=records(r),live=r.json('__EMBERWILD_TUTORIAL.design.modules.filter(m=>m.enabled&&m.implemented&&m.steps.length).map(m=>m.id)');
+ for(const id of live)assert.equal(recs[id].skipped||recs[id].completed,true,id);
+ r.run('setTab("skills");setTab("battle");__EMBERWILD_TUTORIAL.evaluate()');assert.equal(active(r),null);assert.equal(r.json('__EMBERWILD_TUTORIAL.status().tip'),null);
+ assert.equal(r.run('replayTutorial("explore_basics")'),true);assert.equal(active(r).mode,'replay');
 });

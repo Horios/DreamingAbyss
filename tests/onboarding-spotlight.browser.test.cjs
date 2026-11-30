@@ -5,8 +5,8 @@ const {openRuntime}=require('./runtime.cjs'),root=path.resolve(__dirname,'..');
 const active=page=>page.evaluate(()=>{const a=__EMBERWILD_TUTORIAL.status().active;return a&&{id:a.id,step:a.stepId,target:a.target.state,paused:a.paused};});
 const wait=async(page,id,step)=>{try{await page.waitForFunction(([id,step])=>{const a=__EMBERWILD_TUTORIAL.status().active;return a?.id===id&&a.stepId===step&&a.target.state==='found';},[id,step],{timeout:20000});}catch(e){throw Error(`waiting for ${id}:${step}, active ${JSON.stringify(await active(page))}, page ${await page.evaluate(()=>tab)}`);}};
 const next=page=>page.click('#tutorial-card button:has-text("下一步")');
-// The spotlight never takes the click: the control under its centre is the game's own.
-const underSpot=page=>page.evaluate(()=>{const s=document.getElementById('tutorial-spotlight');if(s.hidden)return null;const r=s.getBoundingClientRect(),el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return el?.closest('[onclick]')?.getAttribute('onclick')||'';});
+// The page is not dimmed: the control under the highlight centre is the game's own.
+const underSpot=page=>page.evaluate(()=>{const el=document.querySelector('.tutorial-ring');if(!el)return null;const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit?.closest('[onclick]')?.getAttribute('onclick')||'';});
 
 test('the goddess introduces the world; the three onboarding tasks each play a spotlight guide that ends with its task',async()=>{
  const game=await openRuntime(root),page=game.page;
@@ -93,8 +93,8 @@ test('every system page plays its guide once on the first visit after the onboar
     assert.equal(await tip.getAttribute('role'),'status','not a dialog');assert.equal(await active(page),null,'no spotlight');
     assert.equal(await page.evaluate(()=>document.getElementById('tutorial-tip').contains(document.activeElement)),false,'focus stays on the page');
     for(const x of m.steps)assert((await tip.innerText()).includes(x.title),id+' lists '+x.title);
-    assert.deepEqual(await tip.locator('button').allInnerTexts(),['關閉']);
-    await tip.locator('button').click();await page.waitForFunction(()=>document.getElementById('tutorial-tip').hidden);
+    assert.deepEqual(await tip.locator('button').allInnerTexts(),['關閉','跳過全部教學']);
+    await tip.locator('button:has-text("關閉")').click();await page.waitForFunction(()=>document.getElementById('tutorial-tip').hidden);
    }else for(const [i,x] of m.steps.entries()){
     await wait(page,id,x.id);
     await page.click(`#tutorial-card button:has-text("${i===m.steps.length-1?'完成':'下一步'}")`);

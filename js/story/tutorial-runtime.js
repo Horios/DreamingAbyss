@@ -285,7 +285,7 @@
  }
  function advance(source='next'){
   const c=current();if(!c||session.paused)return false;
-  if(source==='next'&&c.step.advance.type!=='next'&&!replayExplain(c.step)&&!testing()&&!stepUnavailable(c))return false;
+  // the highlight is a reminder only; 「下一步」 always moves on without doing the step's action.
   if(session.index>=c.m.steps.length-1)return finish(true),true;
   return enter(session.index+1);
  }
@@ -296,12 +296,21 @@
   next(){return advance('next');},
   back(){const c=current();if(!c)return false;let j=session.index-1;while(j>=0&&skippedByPrologue(c.m.steps[j]))j--;if(j<0)return false;return enter(j);},
   skipStep(){const c=current();if(!c)return false;if(!c.step.optional&&!stepUnavailable(c)&&!testing())return false;if(session.index>=c.m.steps.length-1)return finish(!stepUnavailable(c)||c.step.optional),true;return enter(session.index+1);},
+  skipEverything(){return skipEverything();},
   skipAll(){const c=current();if(!c)return false;if(session.mode==='normal'){if(!c.m.skippable)return false;const r=rec(c.m.id);r.skipped=true;r.step=-1;persist();}session=null;draw();return true;},
   close(){const c=current();if(!c)return false;if(session.mode==='normal'){snoozed.add(c.m.id);writeStep();}session=null;draw();return true;},
   resume(){const c=current();if(!c)return false;session.paused=false;return enter(session.index,{record:false});},
   pause(){if(!session)return false;session.paused=true;session.reason='已暫停';draw();return true;},
   restartStep(){const c=current();if(!c)return false;return enter(session.index,{record:false});}
  };
+ // 「跳過全部教學」: every guide not yet completed is marked skipped and automatic guides stop for this character.
+ // Settings → 教學回顧 can still replay any of them.
+ function skipEverything(){
+  const t=party&&ensure();if(!t)return false;
+  if(session?.mode==='normal'||!session){for(const m of design.modules){if(!live(m))continue;const r=rec(m.id);if(!r.completed){r.skipped=true;r.step=-1;}}t.auto=false;persist();}
+  session=null;tip=null;notices.clear();draw();toast('已跳過全部教學，可在設定的「教學回顧」重新查看');return true;
+ }
+ globalThis.tutorialSkipEverything=skipEverything;
  // Closing the popup completes the guide (a replay completes it only when it never was).
  globalThis.tutorialCloseTip=function(){
   if(!tip)return false;const m=byId(tip.id),mode=tip.mode;tip=null;
@@ -389,7 +398,7 @@
  function layer(id,tag='div'){let n=document.getElementById(id);if(!n){n=document.createElement(tag);n.id=id;n.hidden=true;document.body.appendChild(n);}return n;}
  function cardHTML(c){
   const {m,step}=c,i=session.index,n=m.steps.length,unavail=stepUnavailable(c),target=resolve(step.target),explainOnly=replayExplain(step);
-  const wait=explainOnly||step.advance.type==='next'?'':step.advance.type==='event'?'完成「'+(M.EVENTS[step.advance.key]||step.advance.key)+'」後自動繼續':step.advance.type==='click'?'點擊高亮的位置後自動繼續':step.advance.type==='page'?'前往「'+(M.PAGES[step.advance.key]||'')+'」後自動繼續':'達成「'+label(step.advance.condition)+'」後自動繼續';
+  const wait=explainOnly||step.advance.type==='next'?'':step.advance.type==='event'?'完成「'+(M.EVENTS[step.advance.key]||step.advance.key)+'」後自動繼續':step.advance.type==='click'?'點擊高亮的位置後自動繼續，也可以直接按「下一步」':step.advance.type==='page'?'前往「'+(M.PAGES[step.advance.key]||'')+'」後自動繼續':'達成「'+label(step.advance.condition)+'」後自動繼續';
   const missing=step.target&&target.state!=='found'?`<p class="tutorial-warn">${target.state==='missing'?'畫面上找不到要說明的位置。':'要說明的位置目前看不到或無法操作。'}可以按「下一步」或結束教學。</p>`:'';
   const mode=session.mode==='test'?'<span class="tutorial-mode">測試</span>':session.mode==='replay'?'<span class="tutorial-mode">重播</span>':'';
   const buttons=[];
@@ -397,11 +406,12 @@
   else{
    if(i>0)buttons.push('<button type="button" onclick="tutorialControl(\'back\')">上一步</button>');
    if(unavail||step.optional)buttons.push('<button type="button" onclick="tutorialControl(\'skipStep\')">略過此步</button>');
-   if(step.advance.type==='next'||explainOnly||missing||testing())buttons.push(`<button type="button" class="primary" onclick="tutorialControl('next')">${i===n-1?'完成':'下一步'}</button>`);
+   buttons.push(`<button type="button" class="primary" onclick="tutorialControl('next')">${i===n-1?'完成':'下一步'}</button>`);
   }
   if(session.mode==='normal'&&m.skippable)buttons.push('<button type="button" onclick="tutorialControl(\'skipAll\')">跳過教學</button>');
   // v0.175: a first-time guide has no 「稍後再看」; it ends by finishing or 「跳過教學」. Replays and tests keep 「結束」.
   if(session.mode!=='normal')buttons.push(`<button type="button" onclick="tutorialControl('close')">結束</button>`);
+  if(session.mode==='normal')buttons.push('<button type="button" class="tutorial-skip-everything" onclick="tutorialSkipEverything()">跳過全部教學</button>');
   return `<div class="tutorial-card-head"><span>${M.CATEGORIES[m.category]&&M.CATEGORIES[m.category]!==m.title?esc2(M.CATEGORIES[m.category])+' · ':''}${esc2(m.title)}</span>${mode}<span class="tutorial-count">${i+1} / ${n}</span></div><h3>${esc2(step.title)}</h3><p>${esc2(step.text)}</p>${explainOnly?'<p class="tutorial-note">重播時只說明，不需要實際操作。</p>':''}${session.paused?`<p class="tutorial-warn">教學已暫停：${esc2(session.reason)}</p>`:unavail?`<p class="tutorial-warn">目前無法進行這一步：${esc2(unavail)}</p>`:wait?`<p class="tutorial-wait">${esc2(wait)}</p>`:''}${missing}<div class="tutorial-card-actions">${buttons.join('')}</div>`;
  }
  // The card keeps clear of the page header and of a menu bar fixed to the bottom edge (phones), so their buttons stay usable.
@@ -428,7 +438,7 @@
   card.setAttribute('aria-live','polite');card.setAttribute('role','dialog');card.setAttribute('aria-label','教學');spot.setAttribute('aria-hidden','true');
   // Notices: non-blocking cards; at most three shown.
   const shown=playing()?[...notices.entries()].filter(([id])=>byId(id)).slice(0,3):[];
-  const html=shown.map(([id,n])=>{const m=byId(id);return `<div class="tutorial-notice" data-tutorial-notice="${esc2(id)}"><b>${n.kind==='revision'?'教學已更新：':'新功能：'}${esc2(m.title)}</b><p>${esc2(n.kind==='revision'?'內容有新的步驟，可以重新看一次。':m.trigger.notifyText||m.description)}</p><div class="tutorial-card-actions"><button type="button" class="primary" onclick="tutorialNotice('${esc2(id)}','go')">${m.trigger.type==='pageEnter'&&n.kind!=='revision'?'前往':'查看'}</button>${n.kind!=='revision'&&m.skippable?`<button type="button" onclick="tutorialNotice('${esc2(id)}','skip')">不需要</button>`:''}<button type="button" onclick="tutorialNotice('${esc2(id)}','later')">關閉</button></div></div>`;}).join('');
+  const html=shown.map(([id,n])=>{const m=byId(id);return `<div class="tutorial-notice" data-tutorial-notice="${esc2(id)}"><b>${n.kind==='revision'?'教學已更新：':'新功能：'}${esc2(m.title)}</b><p>${esc2(n.kind==='revision'?'內容有新的步驟，可以重新看一次。':m.trigger.notifyText||m.description)}</p><div class="tutorial-card-actions"><button type="button" class="primary" onclick="tutorialNotice('${esc2(id)}','go')">${m.trigger.type==='pageEnter'&&n.kind!=='revision'?'前往':'查看'}</button>${n.kind!=='revision'&&m.skippable?`<button type="button" onclick="tutorialNotice('${esc2(id)}','skip')">不需要</button>`:''}<button type="button" onclick="tutorialNotice('${esc2(id)}','later')">關閉</button><button type="button" class="tutorial-skip-everything" onclick="tutorialSkipEverything()">跳過全部教學</button></div></div>`;}).join('');
   if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html;}box.hidden=!html||!!session;
   drawTip();
   const c=current();
@@ -440,7 +450,7 @@
   const box=layer('tutorial-tip'),m=tip&&byId(tip.id);
   box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.setAttribute('aria-label','說明');
   if(!m||!playing()){box.hidden=true;return;}
-  const html=`<div class="tutorial-card-head"><span>${M.CATEGORIES[m.category]&&M.CATEGORIES[m.category]!==m.title?esc2(M.CATEGORIES[m.category])+' · ':''}${esc2(m.title)}</span></div><ul class="tutorial-tip-steps">${m.steps.map(s=>`<li><b>${esc2(s.title)}</b><p>${esc2(s.text)}</p></li>`).join('')}</ul><div class="tutorial-card-actions"><button type="button" onclick="tutorialCloseTip()">關閉</button></div>`;
+  const html=`<div class="tutorial-card-head"><span>${M.CATEGORIES[m.category]&&M.CATEGORIES[m.category]!==m.title?esc2(M.CATEGORIES[m.category])+' · ':''}${esc2(m.title)}</span></div><ul class="tutorial-tip-steps">${m.steps.map(s=>`<li><b>${esc2(s.title)}</b><p>${esc2(s.text)}</p></li>`).join('')}</ul><div class="tutorial-card-actions"><button type="button" onclick="tutorialCloseTip()">關閉</button>${tip.mode==='normal'?'<button type="button" class="tutorial-skip-everything" onclick="tutorialSkipEverything()">跳過全部教學</button>':''}</div>`;
   if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html;box.dataset.tutorialTip=m.id;}
   // Inside an open dialog (the wishing lake) the popup joins it, so it is not under the dialog.
   const dlg=modal(),host=dlg||document.body;if(box.parentElement!==host)host.appendChild(box);
@@ -456,10 +466,9 @@
   // Something unrelated is open in the dialog: step back and let the player finish it.
   card.classList.toggle('tutorial-card-quiet',!!dlg&&host!==dlg);
   const el=target.state==='found'?target.el:null;
-  if(el&&(dlg?.contains(el)||c.m.type!=='guide')){spot.hidden=true;if(ringEl!==el){ringOff();ringEl=el;el.classList.add('tutorial-ring');}}
-  else ringOff();
-  if(el&&!dlg&&c.m.type==='guide'){const r=el.getBoundingClientRect();spot.hidden=false;spot.style.top=r.top-6+'px';spot.style.left=r.left-6+'px';spot.style.width=r.width+12+'px';spot.style.height=r.height+12+'px';}
-  else spot.hidden=true;
+  // The target button glows as a reminder; the page is not dimmed and every control stays usable.
+  spot.hidden=true;
+  if(el){if(ringEl!==el){ringOff();ringEl=el;el.classList.add('tutorial-ring');}}else ringOff();
   place(card,el?el.getBoundingClientRect():null,c.step.placement);
  }
  let scrolledFor='';
