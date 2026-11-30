@@ -1796,3 +1796,7 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 ## v0.236 治療藥水限制補回生效的 useSupply
 
 - `numeric-compression-formula.js` 的 `useSupply` 整段取代先前所有版本，原本 `healing-potions.js` 的限制從未生效。現在在最前面判斷：治療藥水提示「治療藥水僅由自動喝藥設定使用」並返回，與原本的限制相同。治療藥水存在 `state.healingPotions` 而非 `consumables`，修正前會在數量檢查靜默返回，不會產生錯誤狀態。
+
+## v0.237 強度重鑄石限制補回生效的 useSupply
+
+- v0.235 刪除的 `equipment-identity.js` 包裝原本會擋下強度重鑄石（`equipmentPowerSystem.rerollItem`），但它被 `numeric-compression-formula.js` 的 `useSupply` 整段取代，從未生效。現在在生效的 `useSupply` 最前面判斷，提示「請在「裝備工坊」放入裝備後使用＋道具名稱」並返回，不消耗道具。道具名稱讀 `__EMBERWILD_EQUIPMENT_POWER`，套用平衡資料後仍是最新名稱。
