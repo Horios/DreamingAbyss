@@ -1800,3 +1800,7 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 ## v0.237 強度重鑄石限制補回生效的 useSupply
 
 - v0.235 刪除的 `equipment-identity.js` 包裝原本會擋下強度重鑄石（`equipmentPowerSystem.rerollItem`），但它被 `numeric-compression-formula.js` 的 `useSupply` 整段取代，從未生效。現在在生效的 `useSupply` 最前面判斷，提示「請在「裝備工坊」放入裝備後使用＋道具名稱」並返回，不消耗道具。道具名稱讀 `__EMBERWILD_EQUIPMENT_POWER`，套用平衡資料後仍是最新名稱。
+
+## v0.238 修正過時的 BOSS 裝備強化測試
+
+只修改測試。`forge-equipped-runtime` 的「BOSS gear remains enhanceable…」只準備鍛鐵、粉塵與以太鍛鐵；v0.206 起 BOSS 裝備強化另需綁定的專屬素材（`equipment.exclusiveEnhance.bindings`，例如 map0 BOSS 的「古木年輪」），所以 `canEnhance` 為 false。測試改為依 `upgradeMaterials(g).exclusive` 補足專屬素材。

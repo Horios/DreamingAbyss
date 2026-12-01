@@ -86,7 +86,7 @@ test('Equipped tokens remain visible on non-enlisted roster companions with thei
 test('BOSS gear remains enhanceable while its exclusive affixes stay fixed',()=>{
   const r=game(),out=json(r,`(()=>{
     const g=bossGear(0,0,0);state.bag.push(g);equipSharedGear(g.id,memberKey(playerHero()),gearEquipPositions(g)[0]);
-    state.ore=10000;state.dust=10000;state.materials['以太鍛鐵']=1000;openForge(g.id);
+    state.ore=10000;state.dust=10000;state.materials['以太鍛鐵']=1000;/* v0.206: BOSS gear also spends its bound exclusive material. */const ex=upgradeMaterials(g).exclusive;if(ex)state.materials[ex.material]=ex.quantity;openForge(g.id);
     return {id:g.id,boss:g.boss,html:forgeView(),canEnhance:canEnhance(g)};
   })()`);
   assert.notEqual(out.boss,undefined);assert(out.canEnhance);
