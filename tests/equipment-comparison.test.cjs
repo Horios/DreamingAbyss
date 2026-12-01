@@ -13,7 +13,7 @@ test('Equipment previews match actual swaps for every class and position, includ
       start(job);closeModal();const h=playerHero();h.lv=30;save();
       for(let position=0;position<5;position++){
         const g=gear(1,Math.min(position,3),0,job);
-        g.prefixId='';g.suffixId='';g.affix=[{type:0,rank:1,value:7},{type:2,rank:1,value:8},{type:9,rank:1,value:5}];
+        g.affix=[{type:0,rank:1,value:7},{type:2,rank:1,value:8},{type:9,rank:1,value:5}];
         h.bag.push(g);
         const idle=equipmentComparison(h,g,position),equipped=JSON.stringify(h.equipped),plan=JSON.stringify(__EMBERWILD_TEAMS.plan());
         spawnGroup();
@@ -25,7 +25,7 @@ test('Equipment previews match actual swaps for every class and position, includ
         stopTeamExploration();
         equipSharedGear(g.id,memberKey(h),position);
         const actual=stats(h),keys={'生命上限':'hp','攻擊力':'atk','防禦力':'def','暴擊率':'crit','暴擊傷害':'critDamage','防禦穿透':'pierce','防禦無視':'defenseIgnore','生命竊取':'lifesteal','閃避率':'evasion','全屬性增傷':'elementBonus','BOSS 增傷':'bossDamage','速度':'speed'};
-        results.push({job,position,idle,combat,unchanged,restored,worn:h.equipped[position]===g.id,expected:idle.map(row=>Number((actual[keys[row.label]]*(row.percent?100:1)).toFixed(2)))});
+        results.push({job,position,idle,combat,unchanged,restored,worn:h.equipped[position]===g.id,stats:idle.filter(row=>keys[row.label]).map(row=>row.after),expected:idle.filter(row=>keys[row.label]).map(row=>Number((actual[keys[row.label]]*(row.percent?100:1)).toFixed(2))),/* skill cooldown rows (e.g. 「魔爆 冷卻」) come from weapon skill effects, not stats() */other:idle.filter(row=>!keys[row.label]).map(row=>row.after)});
       }
     }
     return results;
@@ -36,7 +36,8 @@ test('Equipment previews match actual swaps for every class and position, includ
     assert.ok(result.idle.length,context);
     assert.deepEqual(result.combat,result.idle,context);
     assert.ok(result.unchanged&&result.restored&&result.worn,context);
-    assert.deepEqual(result.idle.map(row=>row.after),result.expected,context);
+    assert.deepEqual(result.stats,result.expected,context);
+    assert.ok(result.other.every(n=>Number.isFinite(n)),context);
   }
   assert.deepEqual(r.errors,[]);
 });

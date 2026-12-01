@@ -1804,3 +1804,21 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 ## v0.238 修正過時的 BOSS 裝備強化測試
 
 只修改測試。`forge-equipped-runtime` 的「BOSS gear remains enhanceable…」只準備鍛鐵、粉塵與以太鍛鐵；v0.206 起 BOSS 裝備強化另需綁定的專屬素材（`equipment.exclusiveEnhance.bindings`，例如 map0 BOSS 的「古木年輪」），所以 `canEnhance` 為 false。測試改為依 `upgradeMaterials(g).exclusive` 補足專屬素材。
+
+## v0.239 測試整理
+
+逐一檢查原本就失敗的測試，全部屬於過時的測試或測試工具，遊戲行為不變。
+
+- `equipment-comparison`：比較結果多了技能冷卻等列，改為比對實際能力值並檢查其他列都是有限數值。
+- `equipment-enhancement`：攻擊力文字格式改變、只剩一張地圖、前後綴已移除，測試配合修正，不再設定 `prefixId`／`suffixId`。
+- `level-removal`：v0.212 起輔助技能併入主動欄位，預期值改為 `support` 與 `active` 相同。
+- `skill-page`：v0.214 起技能欄預設顯示未習得技能。測試改為確認預設顯示，關閉切換後只剩已習得技能。
+- `token-enhancement`：鍛造改為分頁，測試改讀主畫面而非彈窗。
+- `boss-map0-skills`：纏藤在 10 秒時施放，原本從第 10 秒才開始監聽會漏掉第一次。改為從開戰監聽 29 秒，預期兩次施放。
+- 多個測試與模擬腳本刪除對已移除的 `prefixId`／`suffixId` 的設定。
+- `skill-system-ui.js` 刪除被 `skill-page.js` 整段取代的技能欄、技能目錄與新技能標記實作，以及無作用的 `inventoryGearDetail` 包裝。
+- `core-game.js` 的 `var` 宣告補上 `salvage`，平衡器把遊戲腳本編成嚴格模式模組時不會報錯。
+- `equipment-identity.js` 的 BOSS 詞綴預設從 24 組（6 系列 × 低／高階 × 舊／平行地圖）縮成地圖 0 BOSS 裝備實際讀取的 `legacy_low_0`。資料早已只保留這一組，但程式會補回其餘 23 組，平衡器匯出因此多出含文字值的詞綴，被發布檢查擋下。
+- 資料：`combat/statuses.json` 刪除遊戲不再讀取的 `damageSpread.element`。技能定義與對應的職業／輔助技能列補齊相同的控制參數與 `effectPerLevel`（數值與遊戲正規化後相同），平衡器匯入匯出不再產生差異。
+- 刪除依賴已移除等級與屬性點分配的模擬腳本：`collect-progression`、`progression-simulation`、`equipment-acquisition-simulation`，以及 `package.json`、`full-test.cjs`、`tests/README.md` 的引用。
+- `offline-performance` 的掉落情境改為開啟隊員自動喝藥並把門檻設為 99%，確保補給消耗有資料可比對。

@@ -38,7 +38,7 @@ const effective=f=>(f.fixedEffects||[]).filter(e=>!(e.key==='flatAttack'&&e.valu
 function game(job=0){
  const r=loadRuntime(root,'index.html',{},undefined,{bareStart:true});r.ctx.seed=structuredClone(seed);
  r.run(`applyBalanceConfig(seed,{persist:false});selectSaveSlot(1);start(${job});closeModal();
-  globalThis.make=(group,slot,index,tier=3)=>{const g=gear(tier,slot,0,group);g.formJob=group;g.form=index;g.powerTier=5;g.affix=[];g.prefixId='';g.suffixId='';delete g.baseSnapshot;if(slot===0)g.weaponType=itemForm(g).weaponType;g.name=gearName(g);return g;};
+  globalThis.make=(group,slot,index,tier=3)=>{const g=gear(tier,slot,0,group);g.formJob=group;g.form=index;g.powerTier=5;g.affix=[];delete g.baseSnapshot;if(slot===0)g.weaponType=itemForm(g).weaponType;g.name=gearName(g);return g;};
   globalThis.wear=(group,index,slot=0)=>{const g=make(group,slot,index);addGear(g);equipGear(g.id);return g;};`);
  return r;
 }

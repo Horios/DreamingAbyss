@@ -13,8 +13,6 @@ npx playwright install --with-deps chromium
 
 ```sh
 EMBERWILD_BALANCE_ROOT=/absolute/path/DreamingAbyss-BalanceEditor npm test
-npm run test:simulation
-node tests/collect-progression.cjs /tmp/progression-rows.json
 ```
 
 只有純公式測試時可執行 `npm run test:unit`。已有 Chromium／Chrome 的環境，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定瀏覽器執行檔。

@@ -27,7 +27,7 @@ test('shared enhancement formula takes the greater gain over +0..+12 and item le
 const sure="Math.random=()=>0;";
 test('actual enhancement, preview, combat stats and an existing +10 save use the same growth without changing base/T',()=>{
   const r=game(),out=json(r,`(()=>{${sure}
-    const g=gear(3,0,0,0);Object.assign(g,{formJob:0,form:0,prefixId:'',suffixId:'',affix:[],powerTier:7,plus:0});
+    const g=gear(3,0,0,0);Object.assign(g,{formJob:0,form:0,affix:[],powerTier:7,plus:0});
     state.bag.push(g);const zero0=gearBaseStats(g);equipSharedGear(g.id,memberKey(playerHero()),0);state.ore=100000;state.dust=100000;state.materials['以太鍛鐵']=100;
     const before=stats(playerHero()).atk,ledgerBefore=equipmentStatContributions(g).total.atk,base=JSON.stringify(g.baseSnapshot),id=g.id,cost=upgradeMaterials(g),dust=state.dust;
     const preview=equipmentTotalSummaryText({...g,plus:1});enhance(id);const first={plus:g.plus,spent:dust-state.dust,attack:gearBaseStats(g).atk};
@@ -36,7 +36,7 @@ test('actual enhancement, preview, combat stats and an existing +10 save use the
     const saved=packParty();loadParty(saved);const restored=findGear(id);
     return {before,after,zero0,ledgerBefore,base,preview,cost,first,total:gearBaseStats(restored),zero:gearBaseStats({...restored,plus:0}),plus:restored.plus,t:restored.powerTier,reloadedBase:JSON.stringify(restored.baseSnapshot),ledger,html:(openForge(id),forgeView())};
   })()`);
-  assert.equal(out.first.plus,1);assert.equal(out.first.spent,out.cost.dust);assert(out.zero0.atk>=10,'a weapon whose +1 already adds attack: '+out.zero0.atk);assert.equal(out.first.attack,Math.round(out.zero0.atk*1.05));assert.match(out.preview,new RegExp('攻擊 \\+'+out.first.attack));
+  assert.equal(out.first.plus,1);assert.equal(out.first.spent,out.cost.dust);assert(out.zero0.atk>=10,'a weapon whose +1 already adds attack: '+out.zero0.atk);assert.equal(out.first.attack,Math.round(out.zero0.atk*1.05));assert.match(out.preview,new RegExp('攻擊力：'+out.first.attack+'(?!\\d)'));
   assert.equal(out.plus,10);assert.equal(out.t,7);assert.equal(out.total.atk,Math.round(out.zero.atk*2.3),'base × 2.3 at +10');
   assert.equal(out.ledger.total.atk-out.ledgerBefore,out.total.atk-out.zero.atk);assert.deepEqual(out.zero,out.zero0);assert.ok(out.after-out.before>=out.total.atk-out.zero.atk);assert.equal(out.base,out.reloadedBase);
   assert.equal(out.ledger.rows.find(x=>x.label==='強化加成（+10）').stats.atk,out.total.atk-out.zero.atk);assert.match(out.html,/成功率/);assert.match(out.html,/強化表/);
@@ -86,9 +86,10 @@ test('every published equipment form, starter weapon and BOSS slot has matching 
       // v0.206: characters start without gear; the starter weapon is the one the prologue hands over.
       fixtures.push(structuredClone(__EMBERWILD_STARTER_PACK.rows(job)[0].gear));
       for(let slot=0;slot<3;slot++)for(let form=0;form<ITEM_FORMS[job][slot].length;form++){
-        const g=gear(2,slot,0,job);Object.assign(g,{formJob:job,form,prefixId:'',suffixId:'',affix:[]});delete g.baseSnapshot;fixtures.push(g);
+        const g=gear(2,slot,0,job);Object.assign(g,{formJob:job,form,affix:[]});delete g.baseSnapshot;fixtures.push(g);
       }
-      for(let region=0;region<6;region++)fixtures.push(bossGear(region,job,region%3));
+      // v0.222: the published data has fewer regions; every existing region's BOSS gear is checked.
+      for(let region=0;region<MAPS.length;region++)fixtures.push(bossGear(region,job,region%3));
     }
     const enhanceable=fixtures.filter(g=>g.slot!==3&&!EmberwildTokens.isToken(g)),originalBag=state.bag.slice();setForgeWearFilter('unequipped');
     globalThis.confirm=()=>true;
@@ -96,17 +97,18 @@ test('every published equipment form, starter weapon and BOSS slot has matching 
       const g=structuredClone(fixture);g.id='refinement-fixture';g.plus=0;
       state.bag.splice(0,state.bag.length,...originalBag,g);forgeSelection=g.id;
       state.ore=100000;state.dust=100000;state.materials['以太鍛鐵']=10000;for(const b of GAMEPLAY_SETTINGS.equipment.exclusiveEnhance.bindings)state.materials[b.material]=10000;
-      const fixed=JSON.stringify({affix:g.affix,prefix:g.prefixId,suffix:g.suffixId}),base=gearStatBreakdown(g).total;
+      const fixed=JSON.stringify(g.affix),base=gearStatBreakdown(g).total;
       for(let plus=0;plus<RULES.enhanceMax;plus++){
         const before=equipmentStatContributions(g).total;
         const html=forgeView().split('<section class="forge-action"><h3>強化基礎能力</h3>')[1].split('</section>')[0];
         enhance(g.id);
-        rows.push({name:gearName(g),slot:g.slot,plus,html,before,after:equipmentStatContributions(g).total,actualPlus:g.plus,base:gearBaseStats(g),zero:base,fixed:fixed===JSON.stringify({affix:g.affix,prefix:g.prefixId,suffix:g.suffixId})});
+        rows.push({name:gearName(g),slot:g.slot,plus,html,before,after:equipmentStatContributions(g).total,actualPlus:g.plus,base:gearBaseStats(g),zero:base,fixed:fixed===JSON.stringify(g.affix)});
       }
     }
     return {rows,fixtures:enhanceable.length};
   })()`);
-  assert(out.fixtures>=40);assert.equal(out.rows.length,out.fixtures*12);
+  // v0.211/v0.222: the published data has 18 base forms and one region, so fewer fixtures than before.
+  assert(out.fixtures>=12,"fixtures "+out.fixtures);assert.equal(out.rows.length,out.fixtures*12);
   for(const row of out.rows){
     const label=row.name+' +'+row.plus,shown={atk:0,hp:0,def:0};
     const line=row.html.match(/<p class="green">([^<]+)<\/p>/)[1];
@@ -123,7 +125,7 @@ test('all slots and T grades stay monotonic and additive; BOSS percentages apply
     const issues=[];let checked=0;
     for(let job=0;job<4;job++)for(let slot=0;slot<4;slot++)for(const tier of [1,2,6,12]){
       let previousT;for(let t=1;t<=10;t++){
-        const g=gear(tier,slot,0,job);Object.assign(g,{powerTier:t,formJob:job,form:0,prefixId:'',suffixId:'',affix:[]});delete g.baseSnapshot;
+        const g=gear(tier,slot,0,job);Object.assign(g,{powerTier:t,formJob:job,form:0,affix:[]});delete g.baseSnapshot;
         let previous;for(let plus=0;plus<=12;plus++){
           g.plus=plus;const b=gearStatBreakdown(g),ledger=equipmentStatContributions(g);checked++;
           for(const k of ['atk','hp','def']){
@@ -164,7 +166,7 @@ test('runtime floors follow item levels, survive old enhanced saves, and ignore 
  const r=game(),out=json(r,`(()=>{
   const rows=[];
   for(const L of [1,5,10,30,60])for(const slot of [0,1,2]){
-   const g=gear(1,slot,0,0);Object.assign(g,{equipmentLevel:L,plus:0,powerTier:1,formJob:0,form:0,affix:[],prefixId:'',suffixId:''});delete g.baseSnapshot;state.bag.push(g);
+   const g=gear(1,slot,0,0);Object.assign(g,{equipmentLevel:L,plus:0,powerTier:1,formJob:0,form:0,affix:[]});delete g.baseSnapshot;state.bag.push(g);
    const B=gearBaseStats(g),snapshot=JSON.stringify(g.baseSnapshot);
    for(let n=0;n<=12;n++){
     g.plus=n;const total=gearBaseStats(g);globalThis.__EMBERWILD_OFFLINE_RULE_CACHE={};const cached=gearBaseStats(g);delete globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;

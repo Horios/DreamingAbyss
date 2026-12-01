@@ -540,7 +540,14 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 2
-        }
+        },
+        "bossDuration": 1,
+        "slowPct": 0.3,
+        "basicAttackBonus": 0.2,
+        "skipChance": 0.3,
+        "bossSkipChance": 0.15,
+        "damageReduction": 0.2,
+        "trapHp": 1
       },
       {
         "id": "class0-initial1",
@@ -906,7 +913,14 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 2
-        }
+        },
+        "bossDuration": 1,
+        "slowPct": 0.3,
+        "basicAttackBonus": 0.2,
+        "skipChance": 0.3,
+        "bossSkipChance": 0.15,
+        "damageReduction": 0.2,
+        "trapHp": 1
       },
       {
         "id": "boss-summon-treants",
@@ -1573,7 +1587,14 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 6
-        }
+        },
+        "bossDuration": 0,
+        "slowPct": 0.3,
+        "basicAttackBonus": 0.2,
+        "skipChance": 0.3,
+        "bossSkipChance": 0.15,
+        "damageReduction": 0.2,
+        "trapHp": 1
       },
       {
         "id": "class1-initial2",
@@ -3471,7 +3492,10 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 2.5
-        }
+        },
+        "statusTargetStat": "attack",
+        "statusTargetOrder": "highest",
+        "statusTargetIncludeSelf": false
       },
       {
         "id": "gel-guard-job3",

@@ -25,11 +25,11 @@ test('a token costs, rolls and fails by the enhancement table; its attributes gr
  r.answer=true;r.run(`roll=.99;enhance('${id}')`);assert.equal(r.run(`!!findGear('${id}')`),false,'destroyed');
  assert.deepEqual(r.errors,[]);
 });
-test('the token forge modal shows the table rules and refreshes after an attempt',()=>{
+test('the token forge tab shows the table rules and refreshes after an attempt',()=>{
  const r=game();const id='tok';
- r.run(`openForge('${id}')`);const html=r.elements.get('modal').innerHTML;
+ r.run(`openForge('${id}');render()`);const html=r.elements.get('app').innerHTML;
  assert.match(html,/信物強化/);assert.match(html,/強化至 \+1/);assert.match(html,/成功率 100%/);assert.match(html,/信物屬性 \+0% → \+5%/);assert.match(html,/強化表/);
  assert.doesNotMatch(html,/每級屬性 \+5%/);
- r.run(`roll=0;enhance('${id}');openForge('${id}')`);assert.match(r.elements.get('modal').innerHTML,/強化至 \+2/);
+ r.run(`roll=0;enhance('${id}');openForge('${id}');render()`);assert.match(r.elements.get('app').innerHTML,/強化至 \+2/);
  assert.deepEqual(r.errors,[]);
 });

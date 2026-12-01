@@ -40,7 +40,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job0-support1",
@@ -82,7 +83,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 0
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job0-support2",
@@ -129,7 +131,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job0-support3",
@@ -171,7 +174,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job0-support4",
@@ -218,7 +222,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     }
   ],
   [
@@ -262,7 +267,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job1-support1",
@@ -304,7 +310,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job1-support2",
@@ -351,7 +358,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     }
   ],
   [
@@ -395,7 +403,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job2-support1",
@@ -437,7 +446,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job2-support2",
@@ -484,7 +494,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 0
-      }
+      },
+      "effectPerLevel": 0
     }
   ],
   [
@@ -528,7 +539,8 @@
         "tickIntervalSeconds": 6,
         "condition": "injured",
         "initialCooldownSeconds": 2
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job3-support1",
@@ -570,7 +582,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 0
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job3-support2",
@@ -617,7 +630,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job3-support3",
@@ -664,7 +678,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 4
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job3-support4",
@@ -706,7 +721,8 @@
         "tickIntervalSeconds": 6,
         "condition": "injured",
         "initialCooldownSeconds": 2
-      }
+      },
+      "effectPerLevel": 0
     },
     {
       "id": "job3-support5",
@@ -748,7 +764,8 @@
         "tickIntervalSeconds": 6,
         "condition": "missingEffect",
         "initialCooldownSeconds": 0
-      }
+      },
+      "effectPerLevel": 0
     }
   ]
 ]

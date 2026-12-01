@@ -20,10 +20,9 @@ test('the boss carries both skills; 召喚樹精 at 5 s, not while its treants l
 });
 test('纏藤 every 10 s restarts one hero basic attack charge',()=>{
  const r=fight();const charges=[];
- for(let i=0;i<40;i++){r.ctx.step();}
  r.run(`{const T=EmberwildSecondsCombat.timeline,base=T.handlers.onEvent;globalThis.after=[];T.handlers.onEvent=function(e){const out=base.call(this,e);if(e.type==='skill'&&e.skillId==='boss-entangle')after.push(T.actor(heroKey(playerHero())).basicReadyInSeconds);return out;};}`);
- for(let i=0;i<80;i++)r.ctx.step();
+ for(let i=0;i<116;i++)r.ctx.step();
  const after=JSON.parse(r.run('JSON.stringify(after)')),interval=r.run('EmberwildSecondsCombat.timeline.interval(EmberwildSecondsCombat.timeline.find(heroKey(playerHero())))/1e6');
- assert.equal(after.length,2,'two casts in 20 s');for(const s of after)assert(Math.abs(s-interval)<1e-6,'basic charge restarted: '+s+' / '+interval);
+ assert.equal(after.length,2,'casts at 10 s and 20 s within the first 29 s');for(const s of after)assert(Math.abs(s-interval)<1e-6,'basic charge restarted: '+s+' / '+interval);
  assert.deepEqual(r.errors,[]);
 });

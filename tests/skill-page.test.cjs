@@ -20,7 +20,8 @@ test('a slot opens candidates with source, one line and status; one tap equips t
  const r=ready();const id=r.run(`(()=>{const h=playerHero();return __EMBERWILD_SKILL_SYSTEM_UI.catalog(h).find(sk=>sk.type==='active'&&__EMBERWILD_SKILLS.learned(h,sk)&&!h.skillLoadout.active.includes(sk.id))?.id||''})()`);
  assert(id,'the fixture has a learned unequipped active skill');
  r.run(`openSkillSlot('active',1)`);const modal=r.elements.get('modal').innerHTML;
- assert.match(modal,/skill-slot-detail/);assert.match(modal,new RegExp(`chooseSkillSlot\\('active',1,'${id}'\\)`));assert.doesNotMatch(modal,/skill-locked/,'only learned skills by default');
+ assert.match(modal,/skill-slot-detail/);assert.match(modal,new RegExp(`chooseSkillSlot\\('active',1,'${id}'\\)`));assert.match(modal,/skill-locked/,'locked skills are shown by default');
+ r.run(`toggleSkillSlotLocked('active',1,false)`);assert.doesNotMatch(r.elements.get('modal').innerHTML,/skill-locked/,'the toggle hides locked skills');
  assert.equal(r.run(`chooseSkillSlot('active',1,'${id}')`),true);assert.equal(r.run('playerHero().skillLoadout.active[1]'),id);
  assert.equal(r.run(`openSkillSlot('support',0)`),false);assert.deepEqual(r.errors,[]);
 });

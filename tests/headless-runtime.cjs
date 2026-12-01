@@ -50,7 +50,7 @@ function loadRuntime(root,entry='index.html',saved={},clockStart=Date.parse('202
     start=function(...args){const out=__start.apply(this,args);
       if(!__prologue&&state&&party&&party.members?.length===1&&!(state.equipped||[]).some(Boolean)){
         for(const [position,slot] of [0,1,2,3,3].entries()){const g=gear(1,slot,0,state.job);g.formJob=state.job;g.form=0;const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;
-          Object.assign(g,{rar:0,plus:0,affix:[],powerTier:1,prefixId:'',suffixId:''});globalThis.__EMBERWILD_EQUIPMENT_SKILLS?.generate?.(g,{source:'starter',force:true});g.name=gearName(g);
+          Object.assign(g,{rar:0,plus:0,affix:[],powerTier:1});globalThis.__EMBERWILD_EQUIPMENT_SKILLS?.generate?.(g,{source:'starter',force:true});g.name=gearName(g);
           state.bag.push(g);state.equipped[position]=g.id;}
         state.hp=stats(state).hp;save();}
       return out;};}`,ctx,{filename:'headless-starting-set'});

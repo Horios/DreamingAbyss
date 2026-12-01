@@ -16,38 +16,9 @@
     attackPct:'角色總攻擊力',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',attackSpeedPct:'攻擊速度',
     allCooldownReduction:'全主動技能冷卻',dropRateBonus:'掉寶率',elementDamagePct:'屬性傷害',elementResistPct:'屬性抗性',raceDamagePct:'種族增傷',skillEffectPct:'核心技能效果',skillCooldownReduction:'核心技能冷卻／觸發',skillDamagePct:'技能傷害',cooldownPct:'技能冷卻'
   };
-  const LEGACY_BOSS_SERIES=['古木誓約','礦脈共鳴','暮沼咒印','永凍之誓','熔核意志','隕星遺產'];
-  const PARALLEL_BOSS_SERIES=['赤楓炎靈','潮汐巨像','白骨巫后','雷鳴獸王','聖所守護者','幽冥觀測者'];
-
-  function fx(key,value){return {key,value};}
-  const FAMILY_BOSS_EFFECTS=[
-    [fx('gearAtkPct',10),fx('lifesteal',4),fx('bossDamagePct',8)],
-    [fx('gearDefPct',12),fx('pierce',8),fx('allCooldownReduction',1)],
-    [fx('gearHpPct',12),fx('basicElement','shadow'),fx('evasion',6)],
-    [fx('gearAtkPct',10),fx('basicElement','ice'),fx('critDamage',18)],
-    [fx('gearHpPct',12),fx('basicElement','fire'),fx('elementBonus',10)],
-    [fx('gearAtkPct',15),fx('crit',7),fx('bossDamagePct',12)]
-  ];
-  function boostedEffect(effect,high,parallel){
-    const out=clone(effect);
-    if(typeof out.value==='number'){
-      if(out.key==='allCooldownReduction')out.value=Math.min(2,out.value+(high?1:0));
-      else out.value=Number((out.value*(high?1.35:1)*(parallel?1.08:1)).toFixed(2));
-    }
-    return out;
-  }
-  function makeBossProfiles(group,names,high=false){
-    return names.map((baseName,family)=>({
-      id:group+'_'+(high?'high':'low')+'_'+family,group,family,high,
-      name:(high?(group==='legacy'?'覺醒・':'上古・'):'')+baseName,
-      effects:FAMILY_BOSS_EFFECTS[family].map(e=>boostedEffect(e,high,group==='parallel'))
-    }));
-  }
+  // v0.239: only the first map ships, and its BOSS gear (region 0, family 0, low tier) reads legacy_low_0.
   const DEFAULT_BOSS_AFFIXES=[
-    ...makeBossProfiles('legacy',LEGACY_BOSS_SERIES,false),
-    ...makeBossProfiles('legacy',LEGACY_BOSS_SERIES,true),
-    ...makeBossProfiles('parallel',PARALLEL_BOSS_SERIES,false),
-    ...makeBossProfiles('parallel',PARALLEL_BOSS_SERIES,true)
+    {id:'legacy_low_0',group:'legacy',family:0,high:false,name:'古木誓約',effects:[{key:'gearAtkPct',value:10},{key:'lifesteal',value:4},{key:'bossDamagePct',value:8}]}
   ];
   const DEFAULT_POWER={
     schemaVersion:4,

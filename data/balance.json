@@ -2557,7 +2557,14 @@
             "tickIntervalSeconds": 6,
             "condition": "missingEffect",
             "initialCooldownSeconds": 2
-          }
+          },
+          "bossDuration": 1,
+          "slowPct": 0.3,
+          "basicAttackBonus": 0.2,
+          "skipChance": 0.3,
+          "bossSkipChance": 0.15,
+          "damageReduction": 0.2,
+          "trapHp": 1
         },
         {
           "id": "class0-initial1",
@@ -2923,7 +2930,14 @@
             "tickIntervalSeconds": 6,
             "condition": "missingEffect",
             "initialCooldownSeconds": 2
-          }
+          },
+          "bossDuration": 1,
+          "slowPct": 0.3,
+          "basicAttackBonus": 0.2,
+          "skipChance": 0.3,
+          "bossSkipChance": 0.15,
+          "damageReduction": 0.2,
+          "trapHp": 1
         },
         {
           "id": "boss-summon-treants",
@@ -3590,7 +3604,14 @@
             "tickIntervalSeconds": 6,
             "condition": "always",
             "initialCooldownSeconds": 6
-          }
+          },
+          "bossDuration": 0,
+          "slowPct": 0.3,
+          "basicAttackBonus": 0.2,
+          "skipChance": 0.3,
+          "bossSkipChance": 0.15,
+          "damageReduction": 0.2,
+          "trapHp": 1
         },
         {
           "id": "class1-initial2",
@@ -5488,7 +5509,10 @@
             "tickIntervalSeconds": 6,
             "condition": "always",
             "initialCooldownSeconds": 2.5
-          }
+          },
+          "statusTargetStat": "attack",
+          "statusTargetOrder": "highest",
+          "statusTargetIncludeSelf": false
         },
         {
           "id": "gel-guard-job3",
@@ -5755,7 +5779,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support1",
@@ -5797,7 +5822,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support2",
@@ -5844,7 +5870,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support3",
@@ -5886,7 +5913,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support4",
@@ -5933,7 +5961,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       }
     ],
     [
@@ -5977,7 +6006,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job1-support1",
@@ -6019,7 +6049,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job1-support2",
@@ -6066,7 +6097,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       }
     ],
     [
@@ -6110,7 +6142,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job2-support1",
@@ -6152,7 +6185,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job2-support2",
@@ -6199,7 +6233,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       }
     ],
     [
@@ -6243,7 +6278,8 @@
           "tickIntervalSeconds": 6,
           "condition": "injured",
           "initialCooldownSeconds": 2
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support1",
@@ -6285,7 +6321,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support2",
@@ -6332,7 +6369,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support3",
@@ -6379,7 +6417,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support4",
@@ -6421,7 +6460,8 @@
           "tickIntervalSeconds": 6,
           "condition": "injured",
           "initialCooldownSeconds": 2
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support5",
@@ -6463,7 +6503,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       }
     ]
   ],
@@ -9678,7 +9719,6 @@
         {
           "kind": "damageSpread",
           "value": 0.3,
-          "element": "physical",
           "targets": 2
         }
       ],
@@ -13549,7 +13589,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support1",
@@ -13601,7 +13642,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support2",
@@ -13662,7 +13704,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support3",
@@ -13719,7 +13762,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job0-support4",
@@ -13781,7 +13825,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job1-core0",
@@ -14384,7 +14429,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job1-support1",
@@ -14436,7 +14482,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job1-support2",
@@ -14497,7 +14544,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job2-core0",
@@ -15031,7 +15079,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job2-support1",
@@ -15083,7 +15132,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job2-support2",
@@ -15144,7 +15194,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-core0",
@@ -15869,7 +15920,8 @@
           "tickIntervalSeconds": 6,
           "condition": "injured",
           "initialCooldownSeconds": 2
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support1",
@@ -15921,7 +15973,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support2",
@@ -15982,7 +16035,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support3",
@@ -16043,7 +16097,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 4
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support4",
@@ -16100,7 +16155,8 @@
           "tickIntervalSeconds": 6,
           "condition": "injured",
           "initialCooldownSeconds": 2
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "job3-support5",
@@ -16157,7 +16213,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "effectPerLevel": 0
       },
       {
         "id": "partner10-passive1",
@@ -16307,7 +16364,14 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 2
-        }
+        },
+        "bossDuration": 1,
+        "slowPct": 0.3,
+        "basicAttackBonus": 0.2,
+        "skipChance": 0.3,
+        "bossSkipChance": 0.15,
+        "damageReduction": 0.2,
+        "trapHp": 1
       },
       {
         "id": "class0-initial1",
@@ -16574,7 +16638,14 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 6
-        }
+        },
+        "bossDuration": 0,
+        "slowPct": 0.3,
+        "basicAttackBonus": 0.2,
+        "skipChance": 0.3,
+        "bossSkipChance": 0.15,
+        "damageReduction": 0.2,
+        "trapHp": 1
       },
       {
         "id": "class1-initial2",
@@ -17394,7 +17465,10 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 2.5
-        }
+        },
+        "statusTargetStat": "attack",
+        "statusTargetOrder": "highest",
+        "statusTargetIncludeSelf": false
       },
       {
         "id": "gel-guard",
@@ -17826,7 +17900,14 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 2
-        }
+        },
+        "bossDuration": 1,
+        "slowPct": 0.3,
+        "basicAttackBonus": 0.2,
+        "skipChance": 0.3,
+        "bossSkipChance": 0.15,
+        "damageReduction": 0.2,
+        "trapHp": 1
       },
       {
         "id": "partner13-core19",
