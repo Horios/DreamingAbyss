@@ -61,7 +61,7 @@
       const status=current?(equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已解鎖 · 本隊未學':'尚未永久解鎖'):(unlocked?'已永久解鎖':'尚未永久解鎖');
       const controls=current?`<div class="actions">${!unlocked?`<button onclick="unlockTeamSkill('${kind}',${i})" ${missing.length||T.busy()?'disabled':''}>永久解鎖</button>`:''}<button onclick="${learnFn}(${i})" ${learned||!unlocked||T.busy()?'disabled':''}>${learned?'本隊已學':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}(${i},${slot})" ${!learned||T.busy()?'disabled':''}>${slots[slot]===i?'已裝配':'設為'}${isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助'}槽 ${slot+1}</button>`).join('')}</div>`:'';
       const flavor=isCore?coreSkillFlavor(job,i):sk.description;
-      return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_MASTERY_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(detail)}</p><p class="small">需求精通 Lv${entry.level} · ${T.unlockSummary(job,kind,i).length?'解鎖條件：'+esc(T.unlockSummary(job,kind,i).join('、')):'無額外成就條件'} · ${unlocked?'永久條件已完成':missing.length?'尚缺：'+esc(missing.join('、')):'永久條件已達成'}${r.unlockConditions.materials.length?' · 一次性材料：'+esc(r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity).join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
+      return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_MASTERY_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(String(detail).split(/\s*·\s*/).filter(x=>!/^需求精通/.test(x)).join(' · '))}</p><p class="small">取得方式：${esc(['精通 Lv'+entry.level,...T.unlockSummary(job,kind,i),...r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity)].join('、'))}${unlocked?'':missing.length?' · 尚缺：'+esc(missing.join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
   }
   function teamSkillRows(job,h,current){
     const entries=teamSkillEntries(job),groups=new Map();
@@ -79,7 +79,7 @@
   globalThis.individualSkillsView=function(){
     if(state!==T.player()||!T.build())return skillBase();
     T.capture();const p=T.plan(),job=viewedSkillClass(),current=p.job===job,h=current?T.player():previewHero(job),tot=T.budgets();
-    const summary=current?`<p>技能沒有技能點成本；達成永久解鎖條件後即可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>免費重置本隊技能</button></div>${globalThis.__EMBERWILD_MASTERY_UI.loadout()}`:`<p>檢視此職業的主角技能與永久解鎖條件。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
+    const summary=current?`<p>技能沒有技能點成本；符合取得方式後即可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>免費重置本隊技能</button></div>${globalThis.__EMBERWILD_MASTERY_UI.loadout()}`:`<p>檢視此職業的主角技能與取得方式。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
     return classTabs(job)+`<section class="panel player-class-skills" data-player-skill-class="${job}"><h2>${esc(CLASSES[job].name)} · 主角技能</h2>${summary}</section>`+withHero(h,()=>teamSkillRows(job,h,current))+(current?globalThis.__EMBERWILD_MASTERY_UI.devTools():'');
   };
   const skillsBase=skillsView;
