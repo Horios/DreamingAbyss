@@ -511,4 +511,80 @@
   #app>.layout>main{width:100%;max-width:var(--game-main-width);margin-inline:0}
   #app>.layout>#globalBattleJournal{border-right:1px solid var(--line)}
   #app .workshop-shell{width:100%;max-width:none}
+
+  /* Configurable game menu position: top / bottom horizontal bar on desktop. */
+  :root[data-menu-position="top"] #app>.layout,
+  :root[data-menu-position="bottom"] #app>.layout{grid-template-columns:minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important;justify-content:center}
+  :root[data-menu-position="top"] #app>.layout{grid-template-rows:auto minmax(0,1fr)!important}
+  :root[data-menu-position="bottom"] #app>.layout{grid-template-rows:minmax(0,1fr) auto!important}
+  :root[data-menu-position="top"] #app>.layout>aside,
+  :root[data-menu-position="bottom"] #app>.layout>aside{grid-column:1 / -1!important;width:100%!important;height:auto!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:8px 10px!important;border-left:1px solid var(--line)!important;border-right:1px solid var(--line)!important;scrollbar-width:thin}
+  :root[data-menu-position="top"] #app>.layout>aside{grid-row:1!important;border-top:0!important;border-bottom:1px solid var(--line)!important}
+  :root[data-menu-position="bottom"] #app>.layout>aside{grid-row:2!important;border-top:1px solid var(--line)!important;border-bottom:0!important}
+  :root[data-menu-position="top"] #app>.layout>main,
+  :root[data-menu-position="bottom"] #app>.layout>main{grid-column:1!important;border-left:1px solid var(--line)}
+  :root[data-menu-position="top"] #app>.layout>main{grid-row:2!important}
+  :root[data-menu-position="bottom"] #app>.layout>main{grid-row:1!important}
+  :root[data-menu-position="top"] #app>.layout>#globalBattleJournal,
+  :root[data-menu-position="bottom"] #app>.layout>#globalBattleJournal{grid-column:2!important}
+  :root[data-menu-position="top"] #app>.layout>#globalBattleJournal{grid-row:2!important}
+  :root[data-menu-position="bottom"] #app>.layout>#globalBattleJournal{grid-row:1!important}
+  :root[data-menu-position="top"] #app>.layout>aside nav,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center;gap:6px;width:max-content;min-width:100%;height:auto!important;margin:0 auto!important;padding:0}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item{flex:0 0 auto;flex-direction:row!important;justify-content:center;gap:6px;width:auto!important;height:auto!important;min-height:36px!important;padding:6px 12px!important;font-size:13px;white-space:nowrap!important}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item .game-nav-label,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item .game-nav-label{flex-direction:row!important;gap:6px;line-height:1.2}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item .number-badge,
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item .quest-new,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item .number-badge,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item .quest-new{position:static!important;margin-left:2px}
+}
+
+/* Tablet and landscape phone: allow moving the rail to top or bottom as well. */
+@media(min-width:701px) and (max-width:900px),(max-width:900px) and (orientation:landscape) and (max-height:480px){
+  :root[data-menu-position="top"] #app>.layout{padding-left:0;padding-bottom:0;padding-top:52px}
+  :root[data-menu-position="bottom"] #app>.layout{padding-left:0;padding-top:0;padding-bottom:calc(52px + var(--mobile-safe-bottom))}
+  :root[data-menu-position="top"] #app>.layout>aside,
+  :root[data-menu-position="bottom"] #app>.layout>aside{width:100%;border-right:0;overflow-x:auto;overflow-y:hidden}
+  :root[data-menu-position="top"] #app>.layout>aside{inset:calc(var(--shell-header-height) + env(safe-area-inset-top,0px)) 0 auto 0;height:52px;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));border-top:0;border-bottom:1px solid var(--line)}
+  :root[data-menu-position="bottom"] #app>.layout>aside{inset:auto 0 0 0;height:calc(52px + var(--mobile-safe-bottom));padding:6px max(8px,env(safe-area-inset-right)) calc(6px + var(--mobile-safe-bottom)) max(8px,env(safe-area-inset-left));border-bottom:0;border-top:1px solid var(--line)}
+  :root[data-menu-position="top"] #app>.layout>aside nav,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav{flex-direction:row;align-items:center;gap:4px;width:max-content;min-width:100%;justify-content:center;height:100%}
+  :root[data-menu-position="top"] #app>.layout>aside nav button.game-menu-item,
+  :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages button.game-menu-item,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav button.game-menu-item,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .mobile-more-pages button.game-menu-item{flex:0 0 auto;flex-direction:row!important;width:auto!important;min-height:40px;padding:4px 10px!important}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-nav-label,
+  :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages .game-nav-label,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-nav-label,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .mobile-more-pages .game-nav-label{flex-direction:row;gap:5px}
+  :root[data-menu-position="top"] #app>.layout>aside nav button .number-badge,
+  :root[data-menu-position="top"] #app>.layout>aside nav button .quest-new,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav button .number-badge,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav button .quest-new{position:static;margin-left:2px}
+  :root[data-menu-position="top"] #app .seconds-battle-header .seconds-toolbar-actions,
+  :root[data-menu-position="top"] body[data-sheet] #app .inventory-detail-wrap,
+  :root[data-menu-position="top"] body[data-sheet] #app .token-inventory-detail,
+  :root[data-menu-position="top"] body[data-sheet] #app .forge-detail-pane,
+  :root[data-menu-position="top"] body[data-sheet] #app .worn-candidate-pane,
+  :root[data-menu-position="bottom"] #app .seconds-battle-header .seconds-toolbar-actions,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .inventory-detail-wrap,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .token-inventory-detail,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .forge-detail-pane,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .worn-candidate-pane{left:0}
+}
+
+/* Phone portrait: support placing the navigation bar at the top under the header when selected. */
+@media(max-width:700px) and (min-height:481px){
+  :root[data-menu-position="top"] #app>.layout{padding-bottom:var(--mobile-safe-bottom);padding-top:var(--mobile-nav-height)}
+  :root[data-menu-position="top"] #app>.layout>aside{inset:calc(var(--shell-header-height) + env(safe-area-inset-top,0px)) 0 auto 0;height:var(--mobile-nav-height);padding:0 max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));border-top:0;border-bottom:1px solid var(--line)}
+  :root[data-menu-position="top"] #app>.layout>aside nav>button.active{border-top:0;border-bottom:3px solid var(--gold)}
+  :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages{bottom:auto;top:100%;box-shadow:0 12px 32px #0007}
+  :root[data-menu-position="top"] #app .seconds-battle-header .seconds-toolbar-actions,
+  :root[data-menu-position="top"] body[data-sheet="gear"] #app .inventory-detail-wrap,
+  :root[data-menu-position="top"] body[data-sheet="token"] #app .token-inventory-detail,
+  :root[data-menu-position="top"] body[data-sheet="forge"] #app .forge-detail-pane,
+  :root[data-menu-position="top"] body[data-sheet="worn"] #app .worn-candidate-pane{bottom:var(--mobile-safe-bottom)}
+  :root[data-menu-position="top"] #toast{bottom:calc(var(--mobile-safe-bottom) + 20px)}
 }
