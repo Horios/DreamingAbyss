@@ -24,16 +24,12 @@ test('the goddess introduces the world; the three onboarding tasks each play a s
   const starter=await page.evaluate(()=>{const h=playerHero();return h.bag.find(g=>g.starterPack&&!h.equipped.includes(g.id)).id;});
   await page.click(`main .bag-cell[data-bag-ref="g:${starter}"]`);
   await wait(page,'onboarding_gift','wear');await page.click('main [onclick*="openInventoryWear("]');
-  await wait(page,'onboarding_gift','equip');await page.click('main [onclick^="previewEquip("]');
-  if(await page.locator('#modal [onclick^="confirmEquipComparison("]').count())await page.click('#modal [onclick^="confirmEquipComparison("]');
   // v0.226 護符與裝備技能: wear the charm, then slot 追擊 in the first proc slot.
   await wait(page,'onboarding_charm','pick');
   assert.equal(await page.evaluate(()=>party.tutorials.records.onboarding_gift.completed),true);
   const charm=await page.evaluate(()=>playerHero().bag.find(g=>g.storyRewardKey==='initiation_charm').id);
   await page.click(`main .bag-cell[data-bag-ref="g:${charm}"]`);
   await wait(page,'onboarding_charm','wear');await page.click('main [onclick*="openInventoryWear("]');
-  await wait(page,'onboarding_charm','equip');await page.click('main [onclick^="previewEquip("]');
-  if(await page.locator('#modal [onclick^="confirmEquipComparison("]').count())await page.click('#modal [onclick^="confirmEquipComparison("]');
   await wait(page,'onboarding_charm','slot');assert.equal(await page.evaluate(()=>tab),'skills');
   await page.click('main [onclick="openSkillSlot(\'proc\',0)"]');
   await wait(page,'onboarding_charm','echo');await page.click('#modal [onclick^="chooseSkillSlot(\'proc\',"][onclick*="\'tutorial_echo\'"]');
