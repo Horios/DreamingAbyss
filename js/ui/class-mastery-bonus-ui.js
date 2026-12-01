@@ -30,6 +30,15 @@
       <ul class="mastery-bonus-lines">${dmg||'<li><span>尚未修練武器或元素精通。</span></li>'}</ul></section>`;
   }
   const base=characterView;
-  characterView=function(){const html=base();const h=playerHero(),plan=globalThis.__EMBERWILD_TEAMS?.plan?.();if(!h||plan?.job===null)return html;return html+panelHTML();};
+  characterView=function(){
+    const html=base();
+    const h=playerHero(),plan=globalThis.__EMBERWILD_TEAMS?.plan?.();
+    if(!h||plan?.job===null)return html;
+    const panel=panelHTML();
+    if(!panel)return html;
+    return html.startsWith('<div class="readability-page character-reading-page">')&&html.endsWith('</div>')
+      ?html.slice(0,-6)+panel+'</div>'
+      :html+panel;
+  };
   globalThis.__EMBERWILD_CLASS_MASTERY_BONUS_UI={panelHTML,emphasis};
 })();

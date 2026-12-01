@@ -93,6 +93,7 @@
 .equipment-socket-badge.worn-socket-badge{align-self:center;margin-left:auto;gap:3px}
 .equipment-socket-badge.worn-socket-badge svg{width:13px;height:13px}
 /* v0.179: 精通加成 panel on the character page */
+.class-mastery-bonus-panel{flex:0 0 auto;height:auto;max-height:none;overflow:visible}
 .class-mastery-bonus-panel .mastery-bonus-lines{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .class-mastery-bonus-panel .mastery-bonus-lines li{display:flex;flex-wrap:wrap;gap:4px 12px}
 .class-mastery-bonus-panel .mastery-bonus-lines span{color:var(--muted)}
