@@ -1822,3 +1822,12 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 資料：`combat/statuses.json` 刪除遊戲不再讀取的 `damageSpread.element`。技能定義與對應的職業／輔助技能列補齊相同的控制參數與 `effectPerLevel`（數值與遊戲正規化後相同），平衡器匯入匯出不再產生差異。
 - 刪除依賴已移除等級與屬性點分配的模擬腳本：`collect-progression`、`progression-simulation`、`equipment-acquisition-simulation`，以及 `package.json`、`full-test.cjs`、`tests/README.md` 的引用。
 - `offline-performance` 的掉落情境改為開啟隊員自動喝藥並把門檻設為 99%，確保補給消耗有資料可比對。
+
+## v0.240 合併 ai-studio 桌面版寬度調整
+
+合併 `ai-studio` 的 `2dfa8db`（feat(ui): standardize desktop layout width）。
+
+- `css/responsive.css`：螢幕寬度 901px 以上時，主要資訊區固定最大寬度 1040px，導覽列、資訊區與戰報欄置中排列，寬螢幕不再留下大片空白。
+- `index.html`：加入頁面說明與 og 標籤，`responsive.css` 快取參數更新。
+- `metadata.json`：說明文字改為「即時戰鬥的掛機角色扮演網頁遊戲。」
+- `tests/responsive-shell.browser.test.cjs`：戰報欄測試改用 1024px 寬並先展開戰報欄，寬螢幕測試確認資訊區寬度為 1040px。
