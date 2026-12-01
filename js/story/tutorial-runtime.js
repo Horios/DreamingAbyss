@@ -157,7 +157,7 @@
   'bag.newGear':newestGearRow,
   'bag.wearButton':()=>$q('main [onclick*="openInventoryWear("]'),
   'worn.slots':()=>$q('main [onclick^="selectWornSlot("]')?.parentElement?.parentElement||null,
-  'worn.candidate':()=>{const m=modal();if(m)return $q('[onclick^="confirmEquipComparison("]',m);return $q('main [onclick^="previewEquip("]');},
+  'worn.candidate':()=>{const m=modal();if(m)return $q('[onclick^="confirmEquipComparison("]',m)||$q('[onclick^="previewEquip("]',m);return $q('main [onclick^="previewEquip("]');},
   'worn.confirm':()=>{const m=modal();return m?$q('[onclick^="confirmEquipComparison("]',m):null;},
   'skills.catalog':()=>$q('main [onclick="openSkillCatalog()"]'),
   'skills.activeSlots':()=>$q('main [onclick^="openSkillSlot(\'active\'"]')?.parentElement||null,
@@ -228,8 +228,10 @@
  function installHooks(){
   wrap('startSelectedExploration',{kind:'explorationStarted',after:()=>value({type:'exploring'})>0});
   wrap('selectInventoryGear',{kind:'gearSelected',after:out=>out!==false});
-  wrap('openInventoryWear',{kind:'wearOpened',after:out=>out===true});
-  wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>wornSignature()!==before});
+  let wearDepth=0;
+  const wearBase=globalThis.openInventoryWear;
+  if(typeof wearBase==='function')globalThis.openInventoryWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch{}return out;};
+  wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>!wearDepth&&wornSignature()!==before});
   wrap('openSkillSlot',{kind:'skillSlotOpened',after:out=>out!==false});
   wrap('chooseSkillSlot',{kind:'skillSlotted',after:out=>out===true});
   wrap('openSkillCatalog',{kind:'catalogOpened',after:out=>out!==false});

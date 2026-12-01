@@ -23,11 +23,15 @@ test('backpack sort, modal filters and guided wear work on desktop and mobile; b
    if(width===1440)await p.screenshot({path:'/tmp/emberwild-inventory-desktop.png'});
   }
   await p.locator('.inventory-detail-actions').getByRole('button',{name:'穿戴',exact:true}).click();
-  assert.equal(await p.evaluate(()=>tab),'worn');await p.getByRole('button',{name:'穿戴流程說明'}).click();await p.locator('#modal').getByRole('heading',{name:'穿戴流程說明'}).waitFor({state:'visible'});assert.match(await p.locator('#modal').innerText(),/「移到工坊」可前往裝備工坊進行強化、洗鍊與鑲嵌/);await p.locator('#modal').getByRole('button',{name:'關閉說明'}).click();
+  assert.equal(await p.evaluate(()=>tab),'worn');
   assert.equal(await p.evaluate(()=>state.equipped.includes(charm.id)),false);
-  await p.getByRole('button',{name:/穿戴至飾品/}).first().click();
-  if(await p.locator('#modal').isVisible())await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).click();
+  if(await p.locator('#modal').isVisible()){
+   const replaceBtn=p.locator('#modal button',{hasText:/替換 飾品/}).first();
+   if(await replaceBtn.count())await replaceBtn.click();
+   if(await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).count())await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).click();
+  }
   assert.equal(await p.evaluate(()=>state.equipped.includes(charm.id)),true);
+  await p.getByRole('button',{name:'穿戴流程說明'}).click();await p.locator('#modal').getByRole('heading',{name:'穿戴流程說明'}).waitFor({state:'visible'});assert.match(await p.locator('#modal').innerText(),/「移到工坊」可前往裝備工坊進行強化、洗鍊與鑲嵌/);await p.locator('#modal').getByRole('button',{name:'關閉說明'}).click();
   await p.getByRole('button',{name:'啟用與配置「追擊」',exact:true}).click();
   await p.locator('[data-skill-slot="proc:0"]').click();await p.locator('[data-skill-id="tutorial_echo"]').getByRole('button',{name:'裝入',exact:true}).click();
   assert.equal(await p.evaluate(()=>state.skillLoadout.proc.includes('tutorial_echo')),true);
