@@ -125,7 +125,10 @@ test('v0.213: 種類 sorts gear by part; batch pick selects listed, actionable i
  const r=await openRuntime(root,'index.html',{}, {clockTime:Date.parse('2026-10-27T02:00:00Z')}),p=r.page;
  try{
   await p.evaluate(async()=>{selectSaveSlot(1);start(0);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);running=false;
-   for(let i=0;i<16;i++){const g=gear(1+(i%3),(i*3)%4,i%4,0);g.id='pick-'+i;if(i===5)g.locked=true;if(i===6)g.unidentified={slot:g.slot,level:3};addGear(g);}
+   // Rarity comes from affix ranks, which gear() rolls at random. Fix the ranks so every run has the same answer:
+   // rank floor(i/4) gives each rank one item of every part (slot (i*3)%4). Rank 1 is pick-4 (part 0), pick-5 (locked),
+   // pick-6 (unidentified) and pick-7, so part 0 + rank 1 selects only pick-4 and rank 1 alone selects pick-4 and pick-7.
+   for(let i=0;i<16;i++){const g=gear(1+(i%3),(i*3)%4,2,0);g.affix.forEach(a=>{a.rank=Math.floor(i/4);});g.id='pick-'+i;if(i===5)g.locked=true;if(i===6)g.unidentified={slot:g.slot,level:3};addGear(g);}
    setTab('equipment');setInventoryCategory('equipment');});
   await p.clock.resume();
   await p.getByLabel('排序',{exact:true}).selectOption('kind');
@@ -135,12 +138,14 @@ test('v0.213: 種類 sorts gear by part; batch pick selects listed, actionable i
   await p.getByRole('button',{name:'選取符合條件'}).click();
   const want=await p.evaluate(()=>state.bag.filter(g=>g.id.startsWith('pick-')&&!g.unidentified&&!g.locked&&!gearWearer(g.id)&&g.slot===0&&gearQualityRank(g)===1).map(g=>g.id).sort());
   await p.waitForFunction(n=>__EMBERWILD_GEAR_INVENTORY.selection().length===n,want.length);
+  assert.deepEqual(want,['pick-4']);
   assert.deepEqual(await p.evaluate(()=>__EMBERWILD_GEAR_INVENTORY.selection().sort()),want);
   // Only rarity: every listed actionable gear of that rarity; locked and unidentified gear never join.
   await p.getByLabel('依部位',{exact:true}).selectOption('all');await p.getByRole('button',{name:'選取符合條件'}).click();
   await p.waitForFunction(()=>__EMBERWILD_GEAR_INVENTORY.selection().every(id=>gearQualityRank(findGear(id))===1));
   const sel=await p.evaluate(()=>__EMBERWILD_GEAR_INVENTORY.selection());
   assert(!sel.includes('pick-5')&&!sel.includes('pick-6'));
+  assert.deepEqual([...sel].sort(),['pick-4','pick-7']);
   assert.equal(sel.length,await p.evaluate(()=>state.bag.filter(g=>!g.unidentified&&!g.locked&&!gearWearer(g.id)&&!EmberwildTokens.isToken(g)&&gearQualityRank(g)===1).length));
   // The existing review flow sells exactly the picked set.
   await p.locator('.bag-batch').getByRole('button',{name:'批次出售'}).click();
