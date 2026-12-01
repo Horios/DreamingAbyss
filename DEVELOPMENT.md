@@ -1838,3 +1838,12 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 
 - `tests/inventory-grid.browser.test.cjs` 的「v0.213: 種類 sorts gear…」：裝備稀有度取詞綴等級最高值，詞綴由 `rollAffixes` 隨機產生，原本可能沒有任何可選的稀有度 1 裝備，選取結果為空，「批次出售」停用而逾時失敗（v0.240 的 CI 連續兩次）。另外原本部位 0 的裝備都沒有詞綴，「部位 0 + 稀有度 1」每次都選到 0 件，沒有驗證到內容。
 - 改為 16 件都帶詞綴，詞綴等級固定為 `floor(i/4)`，每個稀有度各有四個部位各一件。測試明確要求「部位 0 + 稀有度 1」只選到 `pick-4`，「稀有度 1」只選到 `pick-4` 與 `pick-7`（`pick-5` 鎖定、`pick-6` 未鑑定）。
+
+## v0.242 合併 ai-studio 精通加成面板溢出修正
+
+合併 `ai-studio` 的 `9018818`（fix: resolve layout overflow for mastery bonus panel）。
+
+- `js/ui/class-mastery-bonus-ui.js`：角色頁是 `character-reading-page` 容器時，精通加成面板插入容器內部，不再接在容器外造成捲動與溢出；沒有面板內容時直接回傳原頁面。
+- `css/skill-system.css`：調整面板樣式配合容器內排版。
+- `index.html`：`class-mastery-bonus-ui.js` 與 `skill-system.css` 快取參數更新。
+- `tests/character-page-layout.test.cjs`：新增面板位於容器內的檢查。
