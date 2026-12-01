@@ -1857,3 +1857,12 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `index.html`：相關腳本快取參數更新。
 - `tests/inventory-wear-inspector*.cjs`、`tests/onboarding-spotlight.browser.test.cjs`、`tests/tutorial.browser.test.cjs`：配合新的穿戴流程調整。
 - `tests/inventory-wear-inspector.browser.test.cjs`：移除「按穿戴後尚未穿上」的過時斷言；空欄位時新流程會直接穿上，原斷言使 ai-studio 的提交本身測試失敗。
+
+## v0.244 合併 ai-studio 選單位置設定
+
+合併 `ai-studio` 的 `4203d72`（feat: add configurable game menu position）。
+
+- `js/ui/options.js`、`css/options.css`：設定新增選單列位置（上、下、左），以 localStorage 保存。
+- `css/responsive.css`：水平選單列的版面樣式。
+- `index.html`：相關樣式與腳本快取參數更新。
+- `tests/menu-position-options.test.cjs`：新增選單位置設定測試。
