@@ -1847,3 +1847,13 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `css/skill-system.css`：調整面板樣式配合容器內排版。
 - `index.html`：`class-mastery-bonus-ui.js` 與 `skill-system.css` 快取參數更新。
 - `tests/character-page-layout.test.cjs`：新增面板位於容器內的檢查。
+
+## v0.243 合併 ai-studio 裝備穿戴流程調整
+
+合併 `ai-studio` 的 `873fbfe`（feat: streamline equipment wearing process）。
+
+- `js/equipment/gear-inventory.js`：開啟背包穿戴介面時直接預覽裝備。
+- `js/story/tutorial-runtime.js`：教學選擇器改用彈窗內的候選裝備判定。
+- `index.html`：相關腳本快取參數更新。
+- `tests/inventory-wear-inspector*.cjs`、`tests/onboarding-spotlight.browser.test.cjs`、`tests/tutorial.browser.test.cjs`：配合新的穿戴流程調整。
+- `tests/inventory-wear-inspector.browser.test.cjs`：移除「按穿戴後尚未穿上」的過時斷言；空欄位時新流程會直接穿上，原斷言使 ai-studio 的提交本身測試失敗。

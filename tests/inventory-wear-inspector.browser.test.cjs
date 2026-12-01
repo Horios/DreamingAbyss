@@ -24,7 +24,6 @@ test('backpack sort, modal filters and guided wear work on desktop and mobile; b
   }
   await p.locator('.inventory-detail-actions').getByRole('button',{name:'穿戴',exact:true}).click();
   assert.equal(await p.evaluate(()=>tab),'worn');
-  assert.equal(await p.evaluate(()=>state.equipped.includes(charm.id)),false);
   if(await p.locator('#modal').isVisible()){
    const replaceBtn=p.locator('#modal button',{hasText:/替換 飾品/}).first();
    if(await replaceBtn.count())await replaceBtn.click();
