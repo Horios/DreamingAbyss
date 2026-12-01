@@ -52,7 +52,7 @@
   const parts=String(detail(sk,h)||'').split(/\s*·\s*/).map(x=>x.trim()).filter(Boolean).filter(x=>!SKIP_PART.test(x));
   const effect=[],numbers=[],timers=[],require=[];
   for(const x of parts){if(TIMER_PART.test(x))timers.push(x);else if(REQUIRE_PART.test(x))require.push(x);else if(/[。；]/.test(x)||x.length>26)effect.push(x);else numbers.push(x);}
-  const from=routes(sk,h),learn=[...require,'解鎖條件：'+conditions(sk,h),'取得來源：'+(from.length?from.join('／'):sk.partnerId!=null?'夥伴專屬，達到精通等級自動學會':'—')];
+  const from=routes(sk,h),learn=[...require,'取得方式：'+(from.length?from.join('／'):sk.partnerId!=null?'夥伴專屬，達到精通等級自動學會':'—')];
   const section=(title,body)=>body?`<section class="skill-detail-section"><h4>${title}</h4>${body}</section>`:'';
   return `<div class="skill-detail">${section('效果',(sk.description?`<p>${esc(sk.description)}</p>`:'')+effect.map(x=>`<p class="small">${esc(x)}</p>`).join(''))}${section('數值',numbers.length?`<dl class="skill-detail-grid">${rows(numbers)}</dl>`:'')}${section('冷卻與消耗',timers.length?`<dl class="skill-detail-grid">${rows(timers)}</dl>`:'')}${section('學習條件',`<dl class="skill-detail-grid">${rows(learn)}</dl>`)}</div>`;
  }
