@@ -502,3 +502,13 @@
 
 /* v0.160: a battle card's title row (name and LV · 等級) no longer becomes a tiny scrolling area beside the level tag. */
 #app .seconds-battlefield .seconds-unit .unit-title{height:auto!important;max-height:none!important;overflow:visible!important}
+
+/* Desktop game info area: fixed bounded width across every page so wide viewports and compact pages avoid excessive blank space. */
+@media(min-width:901px){
+  :root{--game-main-width:1040px}
+  #app>.layout{grid-template-columns:var(--rail-width,72px) minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important;justify-content:center}
+  #app>.layout>aside{border-left:1px solid var(--line)}
+  #app>.layout>main{width:100%;max-width:var(--game-main-width);margin-inline:0}
+  #app>.layout>#globalBattleJournal{border-right:1px solid var(--line)}
+  #app .workshop-shell{width:100%;max-width:none}
+}
