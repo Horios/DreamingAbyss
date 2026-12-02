@@ -55,8 +55,10 @@
       try{return base.call(this,e,...args);}finally{lootContext=previous;}
     };
   }
+  const isUniqueSkillGear=g=>!isToken(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
   const baseAddGear=addGear;
   addGear=function(g,...args){
+    if(g&&isUniqueSkillGear(g)&&!g.locked)g.locked=true;
     if(!lootContext||!g||hidden(g)||isToken(g))return baseAddGear.call(this,g,...args);
     g.unidentified={version:1,slot:g.slot,level:typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g.equipmentLevel??null,source:{...lootContext},at:Date.now()};
     // Journal lines written while the item is added name only the slot, never the quality or the item.
@@ -103,11 +105,11 @@
   function identify(ids){
     const list=[...new Set(ids)].map(byId).filter(hidden);
     if(!list.length)return {count:0,byQuality:[0,0,0,0],exclusive:0};
-    const saved=list.map(g=>[g,g.unidentified]);
-    for(const g of list){delete g.unidentified;g.identifiedAt=Date.now();}
-    if(save()===false){for(const [g,u] of saved){g.unidentified=u;delete g.identifiedAt;}toast(typeof saveFailureText==='function'?saveFailureText():'無法儲存，未鑑定');return null;}
+    const saved=list.map(g=>[g,g.unidentified,!!g.locked]);
+    for(const g of list){delete g.unidentified;g.identifiedAt=Date.now();if(isUniqueSkillGear(g))g.locked=true;}
+    if(save()===false){for(const [g,u,wasLocked] of saved){g.unidentified=u;delete g.identifiedAt;g.locked=wasLocked;}toast(typeof saveFailureText==='function'?saveFailureText():'無法儲存，未鑑定');return null;}
     const byQuality=[0,0,0,0];let exclusive=0;
-    for(const g of list){byQuality[Math.max(0,Math.min(3,gearQualityRank(g)))]++;if(g.boss!==undefined||g.formJob===4)exclusive++;}
+    for(const g of list){byQuality[Math.max(0,Math.min(3,gearQualityRank(g)))]++;if(g.boss!==undefined||g.formJob===4||g.skillId)exclusive++;}
     return {count:list.length,byQuality,exclusive};
   }
   function summary(r){

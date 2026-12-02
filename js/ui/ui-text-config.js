@@ -138,8 +138,21 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // (non-quest, non-final) wipe keeps exploring after the existing refill.
   function autoRetryAfterWipe(){
     if(party&&!party.questChallenge&&!globalThis.isFinalMap?.(party.map)&&!running&&!foes.length&&!enemy&&living().length){
-      running=true;
-      note('全隊恢復後，自動重新挑戰目前區域。');
+      if(party.bossChallenge?.active){
+        const action=party.bossDefeatAction==='retry'?'retry':'explore';
+        if(action==='retry'){
+          party.bossChallenge.stagePaid=false;
+          running=true;
+          note('BOSS 挑戰戰敗（保留挑戰次數），全隊恢復後自動重試 BOSS 關卡。');
+        }else{
+          party.bossChallenge=null;
+          running=true;
+          note('BOSS 挑戰戰敗（保留挑戰次數），全隊恢復後自動退回一般探索。');
+        }
+      }else{
+        running=true;
+        note('全隊恢復後，自動重新挑戰目前區域。');
+      }
       save();
       if(tab==='battle'||!isEditingControl())render();
       else refreshGlobalJournal();

@@ -19,9 +19,10 @@
     if(!confirm(`萃取後「${equipmentDisplayName(g)}」會消失，技能「${sk.name}」會轉移到信物「${equipmentDisplayName(t)}」。\n確定萃取？`))return false;
     const old=t.extractedSkillId&&S().byId(t.extractedSkillId);
     if(t.extractedSkillId&&!confirm(`信物「${equipmentDisplayName(t)}」已有技能「${old?.name||t.extractedSkillId}」，萃取後會被「${sk.name}」覆蓋。\n確定繼續？`))return false;
-    const before={id:t.extractedSkillId,prefix:t.extractedPrefix},prefix=prefixFor(g);
+    const before={id:t.extractedSkillId,prefix:t.extractedPrefix},prefix=prefixFor(g),wasLocked=!!g.locked;
+    g.locked=false;
     const ok=globalThis.__EMBERWILD_DISPOSE_GEAR([gearId],'extract',false,{reviewed:true,message:`已萃取：「${sk.name}」轉移到 ${prefix} ${t.snapshot.name}`,apply:()=>{t.extractedSkillId=sk.id;t.extractedPrefix=prefix;}});
-    if(!ok){if(before.id===undefined){delete t.extractedSkillId;delete t.extractedPrefix;}else{t.extractedSkillId=before.id;t.extractedPrefix=before.prefix;}return false;}
+    if(!ok){g.locked=wasLocked;if(before.id===undefined){delete t.extractedSkillId;delete t.extractedPrefix;}else{t.extractedSkillId=before.id;t.extractedPrefix=before.prefix;}return false;}
     globalThis.__EMBERWILD_SKILL_REFRESH?.();closeModal();render();return true;
   }
   globalThis.extractSkillToToken=extract;
@@ -52,5 +53,10 @@
    const list=tokens.map(t=>{const own=t.extractedSkillId&&S().byId(t.extractedSkillId),wearer=gearWearer(t.id);return `<article class="skill-extraction-row" data-extract-token="${esc(t.id)}"><div><b>${equipmentNameHTML(t)}</b><p class="small">${wearer?esc(characterName(wearer))+' 穿戴中 · ':''}${own?'目前技能：'+esc(own.name)+'（'+kindLabel(own)+'）':'尚未萃取技能'}</p></div><button type="button" onclick="extractSkillToToken('${esc(item.id)}','${esc(t.id)}')">萃取到此信物</button></article>`;}).join('');
    return `<section class="forge-extraction" aria-label="信物萃取"><h3>信物萃取</h3>${intro}<p class="small">這件裝備的技能：${esc(sk.name)}（${kindLabel(sk)}）</p><div class="skill-extraction-list">${list||'<p class="empty">尚未持有夥伴信物。</p>'}</div></section>`;
   }
-  globalThis.__EMBERWILD_SKILL_EXTRACTION={gearSkill,prefixFor,candidates,extract,panelHTML,workshopHTML};
+  function isSkillExtracted(skillId){
+    if(!skillId)return false;
+    const bag=party?.sharedGear?.items||state?.bag||[];
+    return bag.some(item=>isToken(item)&&item.extractedSkillId===skillId);
+  }
+  globalThis.__EMBERWILD_SKILL_EXTRACTION={gearSkill,prefixFor,candidates,extract,panelHTML,workshopHTML,isSkillExtracted};
 })();

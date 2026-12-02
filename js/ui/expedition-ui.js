@@ -86,8 +86,11 @@
   };
 
   function compactSupply(){
-    const pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5)),th=Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100;
-    return `<details><summary>隊伍補給</summary><div class="supply-list">${(typeof enlistedHeroes==='function'?enlistedHeroes():party.members).map(h=>`<div class="supply-row"><div class="supply-row-head"><b>${safeEsc(characterName(h))}</b><span class="small">藥水 ${h.potions}</span></div><div class="supply-actions"><button onclick="heroMenuAction(${memberKey(h)},()=>potion())" ${h.potions<1?'disabled':''}>喝藥</button><button onclick="heroMenuAction(${memberKey(h)},()=>buyPotion())" ${h.gold<pc?'disabled':''}>+${pq}／${pc}金</button><label title="生命低於 ${th}% 時自動使用治療藥水"><input type="checkbox" ${h.autoPotion?'checked':''} onchange="heroMenuAction(${memberKey(h)},()=>{state.autoPotion=this.checked;save()})">自動</label></div></div>`).join('')}</div></details>`;
+    const items=typeof healPotionItems==='function'?healPotionItems():[];
+    const rows=items.length
+      ? items.map(it=>`<div class="supply-row"><div class="supply-row-head"><b>${safeEsc(it.name)}</b><span class="small">庫存 ${typeof healPotionCount==='function'?healPotionCount(it.id):0}</span></div></div>`).join('')
+      : `<div class="supply-row"><div class="supply-row-head"><b>治療藥水</b><span class="small">庫存 ${state?.potions||0}</span></div></div>`;
+    return `<details><summary>藥水庫存摘要</summary><div class="supply-list">${rows}<p class="small">補充藥水請至「城鎮 → 城鎮商店」購買；自動喝水規則請點上方「自動藥水」設定。</p></div></details>`;
   }
 
   function bossBlock(mi){
@@ -96,7 +99,9 @@
       return `<div class="boss-compact"><div class="boss-head"><b>終局關卡</b><span class="tag">${total} 隻</span></div><div class="boss-meta"><span>固定編成</span><span>${party?.bossChallenge?.active?'挑戰中':'直接由探索進入'}</span></div></div>`;
     }
     const cfg=mapCfg(mi),bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=progressEntry(mi),enabled=cfg?.bossEnabled!==false,active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,total=enabled?bossRows(mi).reduce((n,x)=>n+(x.count||0),0):0,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,(Number(entry.progress)||0)/bm.progressPerCharge*100));
-    return `<div class="boss-compact"><div class="boss-head"><b>${active?'BOSS 關卡':'BOSS 進度'}</b><span class="tag">${entry.charges}/${bm.maxCharges} 次</span></div><div class="boss-meter"><span style="width:${pct}%"></span></div><div class="boss-meta"><span>${fmt(entry.progress)}/${bm.progressPerCharge}%</span><span>普通 +${bm.normalProgress}%</span><span>菁英 ×${bm.eliteMultiplier}</span><span>${total} 隻／場</span></div><div class="boss-actions">${active?`<button class="danger" onclick="leaveBossChallenge()" title="離開會放棄目前已消耗的一次，剩餘次數保留。">離開關卡</button>`:`<button class="primary" onclick="startBossChallenge()" ${!enabled||entry.charges<1?'disabled':''} title="${enabled?'使用 1 次累積挑戰進入本地圖 BOSS 關卡。':'此地圖 BOSS 挑戰已停用。'}">挑戰 BOSS</button>`}${tooltip('BOSS 規則','普通與菁英怪擊殺會累積進度；進度滿後增加一次挑戰，次數用完會自動返回一般探索。')}</div></div>`;
+    const defeatAction=party?.bossDefeatAction==='retry'?'retry':'explore';
+    const defeatToggle=`<div class="boss-defeat-toggle"><span>戰敗時（不消耗次數）：</span><div class="boss-defeat-toggle-group" role="group" aria-label="BOSS 戰敗後行為"><button type="button" class="${defeatAction==='explore'?'primary':''}" aria-pressed="${defeatAction==='explore'}" onclick="setBossDefeatAction('explore')">自動退回一般探索</button><button type="button" class="${defeatAction==='retry'?'primary':''}" aria-pressed="${defeatAction==='retry'}" onclick="setBossDefeatAction('retry')">自動重試 BOSS</button></div></div>`;
+    return `<div class="boss-compact"><div class="boss-head"><b>${active?'BOSS 關卡':'BOSS 進度'}</b><span class="tag">${entry.charges}/${bm.maxCharges} 次</span></div><div class="boss-meter"><span style="width:${pct}%"></span></div><div class="boss-meta"><span>${fmt(entry.progress)}/${bm.progressPerCharge}%</span><span>普通 +${bm.normalProgress}%</span><span>菁英 ×${bm.eliteMultiplier}</span><span>${total} 隻／場</span><span>零懲罰：僅勝利扣次數</span></div><div class="boss-actions">${active?`<button class="danger" onclick="leaveBossChallenge()" title="零懲罰離開：保留全部挑戰次數。">離開關卡（保留次數）</button>`:`<button class="primary" onclick="startBossChallenge()" ${!enabled||entry.charges<1?'disabled':''} title="${enabled?'進入本地圖 BOSS 關卡，僅在通關勝利時消耗 1 次挑戰，戰敗或撤退不扣次數。':'此地圖 BOSS 挑戰已停用。'}">挑戰 BOSS</button>`}${tooltip('BOSS 規則','普通與菁英怪擊殺累積挑戰次數。僅在成功擊敗 BOSS 時消耗 1 次，戰敗或撤退完全不扣次數。')}</div>${defeatToggle}</div>`;
   }
 
   let destinationOwner=null,destination={category:'explore',map:0,quest:''};

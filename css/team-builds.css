@@ -14,3 +14,7 @@
 .team-plan-fold>summary h2{font-size:15px}.team-plan-fold>summary .team-plan-busy{font-size:11px}
 .team-plan-fold[open]>summary .team-plan-hint{display:none}
 .team-plan-fold[open]>.team-build-note{margin:4px 0 8px}.team-plan-fold[open] .team-plan-card{padding:8px}.team-plan-fold[open] .team-plan-card>summary{margin-bottom:4px}
+.team-plan-card.current{border:1.5px solid var(--gold,#d4ab64);border-left:4px solid var(--gold,#d4ab64);background:color-mix(in srgb,var(--gold,#d4ab64) 11%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold,#d4ab64) 28%,transparent)}
+.team-plan-star{color:var(--gold,#d4ab64);font-weight:700}
+.team-plan-card.current .team-plan-name{color:var(--gold,#e6c47e)}
+.team-plan-active-badge{font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gold,#d4ab64) 22%,transparent);border:1px solid color-mix(in srgb,var(--gold,#d4ab64) 55%,transparent);color:var(--gold,#f2d38a);font-weight:700}

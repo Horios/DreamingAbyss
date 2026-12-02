@@ -60,8 +60,11 @@
     const sockets=gems.length?`<span class="bag-cell-br bag-sockets equipment-socket-badge" role="img" aria-label="${attr(socketLabel)}">${gems.map(x=>`<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="${attr(GEMS[x]?.color||'none')}" stroke="currentColor"/></svg>`).join('')}</span>`:'';
     const plus=g.plus>0?`<span class="bag-cell-tl">+${g.plus}</span>`:'';
     const lock=g.locked?`<span class="bag-cell-tr bag-lock">${lockSvg}</span>`:'';
-    const label=equipmentDisplayName(g)+(g.plus>0?' +'+g.plus:'')+(gems.length?'，'+socketLabel:'')+(g.locked?'，已鎖定':'');
-    return cell(ref,`<span class="bag-cell-art">${P().icon(id.kind,id.key,g)}</span>${plus}${lock}${sockets}`,'item-quality-'+q,label,sel,picked,disabled,` data-item-kind="${attr(id.kind)}" data-item-key="${attr(id.key)}" data-item-gear="${attr(g.id)}" data-item-context="reference"`);
+    const isUnique=!!globalThis.EmberwildStages?.isUniqueSkillGear?.(g);
+    const extracted=!token&&g.skillId&&!!globalThis.EmberwildStages?.isSkillExtractedToToken?.(g.skillId);
+    const extractDot=extracted?'<span class="inventory-cell-extracted-dot" title="已萃取至夥伴信物">萃</span>':'';
+    const label=equipmentDisplayName(g)+(g.plus>0?' +'+g.plus:'')+(extracted?'，已萃取至夥伴信物':'')+(gems.length?'，'+socketLabel:'')+(g.locked?'，已鎖定':'');
+    return cell(ref,`<span class="bag-cell-art">${P().icon(id.kind,id.key,g)}</span>${plus}${extractDot}${lock}${sockets}`,'item-quality-'+q+(isUnique?' inventory-cell-unique-ring':''),label,sel,picked,disabled,` data-item-kind="${attr(id.kind)}" data-item-key="${attr(id.key)}" data-item-gear="${attr(g.id)}" data-item-context="reference"`);
   }
   function stackCell(ref,kind,key,qty,label,{tier,picked=false}={}){
     const sel=!picked&&selected()===ref&&!(kind==='gem'&&gemMulti);
@@ -141,7 +144,19 @@
       if(t.id==='equipment'&&G().multi()){const on=G().selection().includes(id);return toggleGearInventorySelected(id,!on);}
       if(t.id==='tokens'&&T().multi()){const on=T().selection().includes(id);return toggleTokenSelected(id,!on);}
     }
-    if(t.id==='equipment'&&ref.startsWith('g:')){selectInventoryGear(ref.slice(2));return true;}
+    if(t.id==='equipment'&&ref.startsWith('g:')){
+      const id=ref.slice(2);
+      selectInventoryGear(id);
+      if(typeof openUnifiedGearModal==='function')openUnifiedGearModal(id);
+      return true;
+    }
+    if(t.id==='tokens'&&ref.startsWith('g:')){
+      const id=ref.slice(2);
+      setSelected(t,ref);
+      render();
+      if(typeof openUnifiedGearModal==='function')openUnifiedGearModal(id);
+      return true;
+    }
     if(t.id==='gems'&&gemMulti){if(!entries(t).some(x=>x.ref===ref))return false;if(gemPicked.has(ref))gemPicked.delete(ref);else gemPicked.add(ref);render();return true;}
     setSelected(t,ref);
     const e=entries(t).find(x=>x.ref===ref);if(e?.id)selection.set(t.id+':item',e.id);

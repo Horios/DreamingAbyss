@@ -149,7 +149,7 @@
     return a;
   }
   globalThis.rollAffixFromPool=rollAffixFromPool;
-  rollAffixes=function(g){return [rollAffixFromPool(g),rollAffixFromPool(g)];};
+  rollAffixes=function(g){return [rollAffixFromPool(g)];};
   const affixPoolReferenceBase=balanceReference;
   balanceReference=function(){
     const r=affixPoolReferenceBase();

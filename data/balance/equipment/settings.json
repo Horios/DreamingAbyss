@@ -14,68 +14,68 @@
     "offhandHpPerTier": 3
   },
   "enhance": {
-    "maxLevel": 12,
+    "maxLevel": 5,
     "costLevelStep": 5,
     "levels": [
       {
         "level": 1,
         "cost": {
-          "dust": 2,
+          "dust": 10,
           "ore": 0,
           "ether": 0
         },
         "successRate": 1,
         "failure": "none",
         "failureLevel": 0,
-        "baseBonus": 0.05
+        "baseBonus": 0.06
       },
       {
         "level": 2,
         "cost": {
-          "dust": 4,
+          "dust": 20,
           "ore": 0,
           "ether": 0
         },
         "successRate": 1,
         "failure": "none",
         "failureLevel": 0,
-        "baseBonus": 0.1
+        "baseBonus": 0.12
       },
       {
         "level": 3,
         "cost": {
-          "dust": 6,
+          "dust": 35,
           "ore": 0,
           "ether": 0
         },
         "successRate": 1,
         "failure": "none",
         "failureLevel": 0,
-        "baseBonus": 0.15
+        "baseBonus": 0.2
       },
       {
         "level": 4,
         "cost": {
-          "dust": 8,
-          "ore": 0,
+          "dust": 0,
+          "ore": 8,
           "ether": 0
         },
-        "successRate": 0.9,
-        "failure": "drop",
-        "failureLevel": 2,
-        "baseBonus": 0.22
+        "successRate": 1,
+        "failure": "none",
+        "failureLevel": 0,
+        "baseBonus": 0.3
       },
       {
         "level": 5,
         "cost": {
           "dust": 0,
-          "ore": 2,
+          "ore": 15,
           "ether": 0
         },
-        "successRate": 0.8,
-        "failure": "drop",
-        "failureLevel": 3,
-        "baseBonus": 0.3
+        "successRate": 1,
+        "failure": "none",
+        "failureLevel": 0,
+        "baseBonus": 0.42
       },
       {
         "level": 6,

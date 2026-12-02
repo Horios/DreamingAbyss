@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 109,
+  "dataRevision": 111,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "5211a9d510b8dcc3f5b9b4a128d958b83a3a42be0945c46a11043e88402aec25",
-    "bytes": 569154
+    "sha256": "56b0a7ee30d4a64ba10100e89f3da8193cbe9d90ad19c5fe91db1e1466d47ef9",
+    "bytes": 566018
   },
   "layout": {
     "": [
@@ -162,9 +162,9 @@
       "file": "interface/navigation.json",
       "source": "navigation",
       "present": true,
-      "version": 4,
-      "sha256": "d2a132e92b2e58c576b3f79d31af49a744a83fba12a6f7eb5aa4c3186e0ee497",
-      "bytes": 2507,
+      "version": 6,
+      "sha256": "d5dbf7a11fa7ee4cfa179cfdfd816e5692214b7e4c988b57e633d2408600431c",
+      "bytes": 1500,
       "dependsOn": [],
       "validators": [
         "field-rules"
@@ -275,9 +275,9 @@
       "file": "combat/skill-settings.json",
       "source": "balanceSettings.skills",
       "present": true,
-      "version": 7,
-      "sha256": "fc7bd10e017d4fb74c790d182c73fab9c45c71ce6745a07a460f937e0d6effbd",
-      "bytes": 1033,
+      "version": 8,
+      "sha256": "a5e0465addb8bd3d71447a6839cd8abb9d898f4205ac907b1668e27c7caafbc4",
+      "bytes": 1034,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -311,9 +311,9 @@
       "file": "combat/skill-system.json",
       "source": "skillSystem.*",
       "present": true,
-      "version": 10,
-      "sha256": "2988890f264f925b61e72c5b58a6781c31712727112f1537200736e265ec7209",
-      "bytes": 6601,
+      "version": 11,
+      "sha256": "1749cfb34275458ec04cb38335ae69eff0a2cf3de217f9b2ab4572c46f6862ed",
+      "bytes": 4763,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -455,9 +455,9 @@
       "file": "equipment/affix-pools.json",
       "source": "balance",
       "present": true,
-      "version": 2,
-      "sha256": "1a393e58dd9355b650e4204176b8537a59ca03785b4141b0892a52632a149fed",
-      "bytes": 32378,
+      "version": 3,
+      "sha256": "608249172db13b110a045432e015ac71b09d5c4f59a226041cea0aaf3aaf4641",
+      "bytes": 32379,
       "dependsOn": [],
       "validators": [
         "field-rules"
@@ -485,9 +485,9 @@
       "file": "equipment/settings.json",
       "source": "balanceSettings.equipment",
       "present": true,
-      "version": 9,
-      "sha256": "841d60623fca5d110a56b1c0c990f126f012c24d60156a93bc13d6112939236f",
-      "bytes": 5490,
+      "version": 10,
+      "sha256": "cbf52e7c4197b46f4c82704adc860b7c31972560b656d0955a9d5f7f941c29ea",
+      "bytes": 5489,
       "dependsOn": [],
       "validators": [
         "field-rules",

@@ -1,0 +1,412 @@
+/* Streamlined UI styles: 4-tab navigation polish, Town/Workshop hub cards,
+   4-stage locked indicators, muted zero-resource controls, unified gear modal,
+   character level milestones, battlefield stats modal, and bestiary extraction tags. */
+
+/* === Stage lock indicators & muted secondary actions === */
+.stage-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--muted, #9aa4b2);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.stage-lock-badge.is-compact {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.stage-lock-badge svg {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.is-stage-locked {
+  opacity: 0.72;
+  filter: grayscale(0.45);
+}
+
+/* Muted / collapsed secondary operations when required materials are 0 */
+.gear-op-drawer {
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  margin-top: 8px;
+  transition: border-color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+.gear-op-drawer > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gear-op-drawer > summary::-webkit-details-marker { display: none; }
+.gear-op-drawer > summary::marker { content: ''; }
+.gear-op-drawer.is-muted {
+  opacity: 0.56;
+  border-style: dashed;
+}
+.gear-op-drawer.is-ready {
+  border-color: rgba(217, 179, 108, 0.55);
+  background: rgba(217, 179, 108, 0.06);
+}
+.gear-op-drawer.is-locked {
+  opacity: 0.65;
+  background: rgba(148, 163, 184, 0.06);
+}
+.gear-op-drawer .gear-op-status {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted, #9aa4b2);
+}
+.gear-op-drawer.is-ready .gear-op-status {
+  color: var(--gold, #e5c07b);
+}
+.gear-op-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* === Unified Single-Window Gear Modal === */
+dialog#modal.gear-unified-dialog {
+  width: min(580px, calc(100vw - 24px));
+  max-height: min(88vh, 820px);
+  overflow-y: auto;
+  padding: 16px 18px;
+  border-radius: 12px;
+}
+.gear-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+}
+.gear-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.gear-modal-title-group h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.gear-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted, #9aa4b2);
+}
+.gear-modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.gear-extract-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.gear-extract-badge.is-extracted {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+.gear-extract-badge.is-unextracted {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: var(--muted, #9aa4b2);
+}
+.gear-unique-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+.gear-modal-section {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.gear-modal-section h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted, #9aa4b2);
+}
+.gear-modal-primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gear-modal-primary-actions button {
+  flex: 1 1 110px;
+}
+.gear-modal-skill-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.06);
+}
+.gear-modal-skill-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gear-modal-reforge-compare {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(217, 179, 108, 0.09);
+  border: 1px solid rgba(217, 179, 108, 0.35);
+}
+.gear-modal-socket-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* === Town / Workshop Unified Hub === */
+.town-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.town-hub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--panel, rgba(255, 255, 255, 0.03));
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.town-hub-card:not(.is-stage-locked):hover {
+  border-color: var(--gold, #e5c07b);
+  transform: translateY(-1px);
+}
+.town-hub-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.town-hub-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+.town-hub-card-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted, #9aa4b2);
+  line-height: 1.5;
+}
+.town-hub-card-meta {
+  font-size: 12px;
+  color: var(--gold, #e5c07b);
+}
+.town-subview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+}
+
+/* === Character Level & Equipment Skill Slot Milestones === */
+.char-level-panel {
+  display: grid;
+  gap: 12px;
+}
+.char-level-milestones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .char-level-milestones {
+    grid-template-columns: 1fr;
+  }
+}
+.char-milestone-card {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.02);
+  display: grid;
+  gap: 4px;
+}
+.char-milestone-card.is-reached {
+  border-color: rgba(217, 179, 108, 0.6);
+  background: rgba(217, 179, 108, 0.08);
+}
+.char-milestone-card b {
+  font-size: 13px;
+}
+.char-milestone-card small {
+  font-size: 11px;
+  color: var(--muted, #9aa4b2);
+}
+
+/* === Equipment Skill Slots Panel (Skill Page) === */
+.gear-skill-slot-panel {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.04);
+  display: grid;
+  gap: 10px;
+}
+.gear-skill-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.gear-skill-slot-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.gear-skill-slot-card {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  background: rgba(0, 0, 0, 0.14);
+  display: grid;
+  gap: 6px;
+}
+.gear-skill-slot-card.is-active {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.07);
+}
+
+/* === BOSS Defeat Toggle === */
+.boss-defeat-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: var(--muted, #9aa4b2);
+  flex-wrap: wrap;
+}
+.boss-defeat-toggle-group {
+  display: inline-flex;
+  gap: 4px;
+}
+.boss-defeat-toggle-group button {
+  height: 24px !important;
+  padding: 1px 8px !important;
+  font-size: 11px !important;
+  flex: 0 0 auto !important;
+}
+
+/* === Bestiary Unique Gear Build Guide === */
+.bestiary-unique-gear-row {
+  display: grid;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(245, 158, 11, 0.05);
+  margin-top: 6px;
+}
+.bestiary-unique-gear-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bestiary-unique-gear-skill {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text, #e6eaf2);
+}
+
+/* === Backpack cell extracted indicator === */
+.inventory-cell-extracted-dot {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 3;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: rgba(16, 185, 129, 0.9);
+  color: #06281e;
+  pointer-events: none;
+}
+.inventory-cell-unique-ring {
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.55);
+}
+
+/* === Battlefield Statistics Modal === */
+dialog#modal.battle-stats-modal {
+  width: min(760px, calc(100vw - 24px));
+  max-height: min(88vh, 840px);
+  overflow-y: auto;
+}
+.battle-stats-modal-stack {
+  display: grid;
+  gap: 14px;
+}
+
+/* === Stage Progress Strip in Sidebar === */
+.stage-progress-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted, #9aa4b2);
+}
