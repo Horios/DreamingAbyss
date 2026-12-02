@@ -7,6 +7,8 @@ description: 把 ai-studio 分支的新提交合併進測試版 chatgpt-dev、�
 
 測試版分支是 `chatgpt-dev`。推送到 `chatgpt-dev` 會觸發 `.github/workflows/deploy-preview.yml`：先跑 `test-skill-gems.yml`，通過後才部署 Pages。版號沒更新會讓 `scripts/check-preview-version.cjs` 失敗，部署就會中止。
 
+**每一個推到 `chatgpt-dev` 的提交都必須比前一個提交升一版**，包括只改文件、skill 或測試的提交。CI 逐一檢查推送範圍內的提交。推送前若遠端多了別人的提交，合併後要確認最終版號仍比遠端最新提交大，必要時再升一版。
+
 ## 步驟
 
 1. **同步**
@@ -35,10 +37,8 @@ description: 把 ai-studio 分支的新提交合併進測試版 chatgpt-dev、�
    用 `git diff ORIG_HEAD..HEAD --stat` 和各提交的 diff 寫，只寫事實。
 
 5. **驗證**
-   ```bash
-   node scripts/check-preview-version.cjs
-   ```
-   再挑和這次改動有關的測試跑：新增或修改的 `tests/*.cjs`，加上改到的模組對應的測試（用 `grep -l <模組檔名> tests/*.cjs` 找）。改到 CSS 版面時加跑 `tests/responsive-shell.browser.test.cjs tests/mobile-layout.browser.test.cjs tests/ui-layout.browser.test.cjs`。
+   版號檢查腳本比對的是工作目錄與 `HEAD^`，所以要在**提交之後**執行（見步驟 6），提交前跑會得到錯誤的結果。
+   這一步先挑和這次改動有關的測試跑：新增或修改的 `tests/*.cjs`，加上改到的模組對應的測試（用 `grep -l <模組檔名> tests/*.cjs` 找）。改到 CSS 版面時加跑 `tests/responsive-shell.browser.test.cjs tests/mobile-layout.browser.test.cjs tests/ui-layout.browser.test.cjs`。
    ```bash
    timeout 500 node --test --test-concurrency=2 <測試檔...> 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"
    ```
@@ -50,9 +50,11 @@ description: 把 ai-studio 分支的新提交合併進測試版 chatgpt-dev、�
    ```bash
    git add -A
    git commit -m "v0.NNN: 合併 ai-studio <功能簡述>"
+   node scripts/check-preview-version.cjs
    git push origin chatgpt-dev
    ```
    commit 訊息依照工作階段要求加上 attribution 行。不要強制推送。
+   推送被拒時：`git fetch origin chatgpt-dev && git merge --no-edit FETCH_HEAD`，再看 `data/preview-version.json` 是否仍比遠端版號大，不夠就升版、補紀錄後再推。
 
 7. **回報**：合併了哪些提交、新版號、測試結果（含忽略的環境失敗）、推送後的 SHA。可以用下面的指令查 CI：
    ```bash

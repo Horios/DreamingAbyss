@@ -1872,3 +1872,7 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 `cceda79`、`51597f1`（技能說明改以取得方式呈現、套用平衡資料匯出）與 `merge-ai-studio` skill 推送時未更新 Preview 版號，CI 版號檢查失敗。本版只更新版號，讓這些提交可以部署。
 
 - `.claude/skills/merge-ai-studio/SKILL.md`：合併 ai-studio 到測試版的固定流程。
+
+## v0.246 merge-ai-studio skill 補上版號規則
+
+- `.claude/skills/merge-ai-studio/SKILL.md`：註明每個推到 `chatgpt-dev` 的提交都要升版（含只改文件或 skill 的提交），以及推送被拒、合併遠端提交後重新確認版號的步驟。
