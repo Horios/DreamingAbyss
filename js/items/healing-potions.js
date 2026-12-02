@@ -128,8 +128,24 @@
 
   const settingIcon=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:16});
   // v0.068: heroes may cast equipped heal skills between encounters (脫戰恢復) to reach the recovery HP target sooner.
-  function recoveryHealingSetting(h){const skills=(h.skillLoadout?.active||[]).map(id=>globalThis.__EMBERWILD_SKILLS?.byId(id)).filter(sk=>sk&&['heal','regen'].includes(sk.effect||sk.kind));return `<label class="heal-recovery-skill"><input type="checkbox" ${h.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${memberKey(h)},this.checked)">戰鬥外使用治療技能回血<span class="small">${skills.length?'已配置：'+esc(skills.map(sk=>sk.name).join('、')):'目前沒有配置治療技能'}</span></label>`;}
-  globalThis.setHeroRecoveryHealing=function(key,on){const h=partyMember(key);if(!h)return false;h.recoveryHealing=!!on;save();refreshHealingSettingsModal();return true;};
+  function equippedRecoveryHealSkills(h){
+    const S=globalThis.__EMBERWILD_SKILLS;if(!h||!S)return [];
+    const list=[],seen=new Set();
+    const push=sk=>{
+      if(!sk||seen.has(sk.id)||!['active','support'].includes(sk.type)||sk.disabled)return;
+      if(!['heal','regen'].includes(sk.effect||sk.kind))return;
+      if(!S.learned?.(h,sk))return;
+      seen.add(sk.id);list.push(sk);
+    };
+    for(const id of (h.skillLoadout?.active||[]))push(S.byId?.(id));
+    for(const i of (h.active||[]))if(i!==null&&i!==undefined)push(S.byPosition?.(h.job,'core',i));
+    for(const i of (h.supportSlots||[]))if(i!==null&&i!==undefined)push(S.byPosition?.(h.job,'support',i));
+    const tokenSkillId=globalThis.__EMBERWILD_TOKEN_SKILL?.(h);
+    if(tokenSkillId)push(S.byId?.(tokenSkillId));
+    return list;
+  }
+  function recoveryHealingSetting(h){const skills=equippedRecoveryHealSkills(h);return `<label class="heal-recovery-skill"><input type="checkbox" ${h.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${memberKey(h)},this.checked)">戰鬥外使用治療技能回血<span class="small">${skills.length?'已配置：'+esc(skills.map(sk=>sk.name).join('、')):'目前沒有配置治療技能'}</span></label>`;}
+  globalThis.setHeroRecoveryHealing=function(key,on){const h=partyMember(key);if(!h)return false;h.recoveryHealing=!!on;save();refreshHealingSettingsModal();if(globalThis.isAdventureConfigOpen?.())render();return true;};
   function prioritySettings(h){const ids=h.autoPotionPriority||[],items=healPotionItems(),ordered=[...ids.map(id=>items.find(x=>x.id===id)),...items.filter(x=>!ids.includes(x.id))].filter(x=>x&&x.id!==h.autoPotionId);return `<details><summary>備用藥水順序（主藥水缺貨時使用）</summary><div class="heal-priority-list">${ordered.map(x=>{const at=ids.indexOf(x.id);return `<div><label><input type="checkbox" ${at>=0?'checked':''} onchange="setHeroHealingFallback(${memberKey(h)},'${esc(x.id)}',this.checked)">${esc(x.name)}</label>${at<0?'':`<button aria-label="${esc(x.name)}往前" onclick="moveHeroHealingFallback(${memberKey(h)},'${esc(x.id)}',-1)" ${at===0?'disabled':''}>${settingIcon('arrow-up')}</button><button aria-label="${esc(x.name)}往後" onclick="moveHeroHealingFallback(${memberKey(h)},'${esc(x.id)}',1)" ${at===ids.length-1?'disabled':''}>${settingIcon('arrow-down')}</button>`}</div>`;}).join('')}</div></details>`;}
   globalThis.setHeroHealingFallback=function(key,id,on){const h=partyMember(key);if(!h)return;const ids=(h.autoPotionPriority||[]).filter(x=>x!==id);if(on)ids.push(id);if(EmberwildAutoPotions.configureHealingPriority(key,ids))refreshHealingSettingsModal();};
   globalThis.moveHeroHealingFallback=function(key,id,delta){const h=partyMember(key);if(!h)return;const ids=[...(h.autoPotionPriority||[])],at=ids.indexOf(id),next=at+delta;if(at<0||next<0||next>=ids.length)return;[ids[at],ids[next]]=[ids[next],ids[at]];if(EmberwildAutoPotions.configureHealingPriority(key,ids))refreshHealingSettingsModal();};
@@ -222,5 +238,6 @@
   globalThis.healPotionCount=healPotionCount;
   globalThis.setHealPotionCount=setHealPotionCount;
   globalThis.healingInventory=healingInventory;
+  globalThis.equippedRecoveryHealSkills=equippedRecoveryHealSkills;
   if(state)render();
 })();

@@ -1936,3 +1936,11 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 - `tests/companion-battle-mastery.test.cjs`：夥伴經驗改為每次擊殺取得（一般 1、菁英 3、BOSS 10），結束遭遇不給經驗，後備成員不給經驗；技能使用經驗為 0。
 - `tests/mastery-damage.test.cjs`：職業加成改用現行數值（戰士每級 生命 6／攻擊 1.2／防禦 1.2、法師 4／1.8、牧師 7）；精通上限 Lv9，武器與屬性加成改用 Lv5、Lv8 驗證；角色頁改檢查「人物等級與裝備構築上限」面板。
 - `tests/balance-roundtrip.test.cjs` 需要平衡器倉庫，這個環境沒有，未處理。
+
+## v0.252 合併 ai-studio 戰鬥外恢復治療
+
+合併 `ai-studio` 的 `5e90873`（feat: expand out-of-combat recovery healing logic）。
+
+- `js/items/healing-potions.js`：恢復治療會偵測主動、輔助與代幣來源的技能。
+- `js/ui/seconds-battle.js`、`css/seconds-battle.css`：冒險工具列可逐一切換每位英雄的恢復技能。
+- `tests/recovery-healing.test.cjs`：新增測試；衝突處保留 `chatgpt-dev` 的 `restoreClassSkills` 初始化寫法。
