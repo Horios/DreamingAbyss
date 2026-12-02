@@ -1915,3 +1915,14 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 - BOSS 鍛造測試（`material-economy.browser`、`page-readability.browser`、`responsive-shell.browser`）：先通關第一張地圖解鎖第三階段。
 - 數值相關測試：專精經驗曲線（`companion-battle-mastery` 1 / 120）、強化上限 +5（`material-economy`）、閒置統計測試從精通 2 開始以免中途學會被動造成配置變更（`idle-statistics`）。
 - 介面測試：頁首改顯示人物等級（`skill-slot-dialog`）、角色頁人物等級面板（`character-page-layout`）、補給摘要改名「藥水庫存摘要」、戰場移除自動治療面板。
+
+## v0.250 合併 ai-studio 精通系統重整與介面更新
+
+合併 `ai-studio` 的 `288a871`（feat: rework mastery system and update UI）。
+
+- `js/skills/mastery-core.js`、`js/ui/mastery-ui.js`、`js/ui/class-mastery-tree.js`、`js/ui/class-mastery-bonus-ui.js`：精通系統重整。
+- `js/ui/bestiary.js`、`css/bestiary.css`：圖鑑介面更新。
+- `data/balance.json`、`data/balance/**`：被動、技能設定、教學與清單資料調整。
+- 其餘 `js/` 模組：配合精通改動的小幅修改。
+- `public/assets/aistudio/`：新增 4 張圖片。
+- `tests/streamlined-design.test.cjs`：新增 122 行測試；`tests/companion-tokens.test.cjs` 調整斷言。
