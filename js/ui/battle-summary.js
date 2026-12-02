@@ -11,7 +11,7 @@
  const key=e=>{if(e.id!=null)return String(e.id);if(!fallbackIds.has(e))fallbackIds.set(e,'visual-'+(++serial));return fallbackIds.get(e);};
  const finite=n=>Number.isFinite(Number(n))?Number(n):0;
  const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1});
- function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;}
+ function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;globalThis.EmberwildBattleEffects?.clear({keepFrame:true});}
  function finish(result){
   // Keep the actual array, including its final HP, even if result cleanup clears
   // the global foes binding. This is O(1), including during offline simulation.
