@@ -1926,3 +1926,13 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 - 其餘 `js/` 模組：配合精通改動的小幅修改。
 - `public/assets/aistudio/`：新增 4 張圖片。
 - `tests/streamlined-design.test.cjs`：新增 122 行測試；`tests/companion-tokens.test.cjs` 調整斷言。
+
+## v0.251 修正精通與圖鑑的過時測試
+
+`ai-studio` 的 `288a871` 和更早的 v0.248 改了精通與導覽的設計，以下測試的斷言還停在舊版，這一版改成符合現行設計。
+
+- `tests/battle-log-mastery.test.cjs`：篩選名稱改為「獲得經驗」，每位成員一行「名稱・獲得經驗 +N」。
+- `tests/bestiary.test.cjs`：怪物圖鑑改在「圖鑑」分類的分頁中檢查。
+- `tests/companion-battle-mastery.test.cjs`：夥伴經驗改為每次擊殺取得（一般 1、菁英 3、BOSS 10），結束遭遇不給經驗，後備成員不給經驗；技能使用經驗為 0。
+- `tests/mastery-damage.test.cjs`：職業加成改用現行數值（戰士每級 生命 6／攻擊 1.2／防禦 1.2、法師 4／1.8、牧師 7）；精通上限 Lv9，武器與屬性加成改用 Lv5、Lv8 驗證；角色頁改檢查「人物等級與裝備構築上限」面板。
+- `tests/balance-roundtrip.test.cjs` 需要平衡器倉庫，這個環境沒有，未處理。
