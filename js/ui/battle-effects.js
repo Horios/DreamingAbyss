@@ -5,18 +5,28 @@
  'use strict';
  const T=globalThis.EmberwildBattleEffectTemplates;
  const storageKey='emberwild-battle-effects',choices=['full','simple','off'];
- let preference='full',frame=null,pending=null,owner=null,encounter=null,sequence=0,staged=null,held=null;
+ const BURST_WINDOW_MS=50,STAGGER_STEP_MS=140,STAGGER_MAX_MS=450;
+ let preference='full',frame=null,pending=null,owner=null,encounter=null,encounterMap=null,encounterBoss=false,sequence=0,staged=null,held=null,generation=0;
+ let burstStart=-Infinity,burstAt=-Infinity,burstIndex=0,burstLastSource=null;
  const timers=new Set(),numberNodes=new Map();
  const numberLimit=128,smallScreen=matchMedia('(max-width: 600px)');
  const priority=e=>e.lethal?5:e.critical?4:e.kind==='heal'?3:['damage','absorb','shield','text'].includes(e.kind)?2:1;
+ const rateScale=()=>battleRate>1?1/Math.max(1,Number(battleRate)||1):1;
+ const staggerOffset=index=>index<=0?0:Math.min(Math.round(STAGGER_MAX_MS*rateScale()),Math.round(index*STAGGER_STEP_MS*rateScale()));
+ function effectWeight(ctx,type){if(ctx?.periodic||type==='dot'||type==='regen')return 'passive';if(ctx?.actionKind==='basic')return 'basic';return 'skill';}
+ function actorGroup(actor,passive){if(!frame||passive||!actor)return 0;const k=String(actor);if(!frame.actors.has(k))frame.actors.set(k,frame.actors.size);return frame.actors.get(k);}
  // Bounded, ordered resolved values; particles may coalesce, numbers never merge.
  function number(kind,target,amount,extra={}){
   if(!frame||!target||frame.context.mode==='settlement')return;
-  const event={kind,target:String(target),amount,critical:!!frame.context.critical,periodic:!!frame.context.periodic,...extra};
+  const periodic=!!(extra.periodic??frame.context.periodic)||kind==='dot';
+  const weight=extra.weight||(periodic||(kind==='heal'&&frame.context.mode==='regen')?'passive':frame.context.actionKind==='basic'?'basic':'skill');
+  const actor=extra.source||(frame.context.source?String(id(frame.context.source)):null);
+  const group=extra.group??actorGroup(actor,weight==='passive');
+  const event={kind,target:String(target),amount,critical:!!frame.context.critical,periodic,weight,group,...extra};
   if(frame.numbers.length>=numberLimit){let i=0;for(let n=1;n<frame.numbers.length;n++)if(priority(frame.numbers[n])<priority(frame.numbers[i]))i=n;if(priority(event)<priority(frame.numbers[i]))return;frame.numbers.splice(i,1);}
   frame.numbers.push(event);
  }
- function later(fn,ms){const timer=setTimeout(()=>{timers.delete(timer);fn();},ms);timers.add(timer);return timer;}
+ function later(fn,ms){const gen=generation;const timer=setTimeout(()=>{timers.delete(timer);if(gen!==generation)return;fn();},ms);timers.add(timer);return timer;}
  const activeNodes=new Map(),markedNodes=new Set(),motion=matchMedia('(prefers-reduced-motion: reduce)');
  try{const saved=localStorage.getItem(storageKey);if(choices.includes(saved))preference=saved;}catch{}
  // v0.160: damage number size, kept for this browser like the effects mode. [ordinary, critical] maximum font size in px.
@@ -40,12 +50,17 @@
  function sample(){return new Map(units().map(u=>[u,{hp:u.hp,shield:shields(u)}]));}
  function enqueue(type,target,extra={}){
   if(!frame||!target)return;
-  const key=String(target)+'|'+type;
-  // Coalesce repeated multi-hit particles per unit/type, keeping the latest
-  // occurrence in resolution order. Later AoE targets and shield breaks survive.
+  const periodic=!!(extra.periodic??frame.context.periodic)||type==='dot'||type==='regen';
+  const weight=extra.weight||effectWeight(frame.context,type);
+  const source=extra.source!==undefined?extra.source:(frame.context.source?String(id(frame.context.source)):null);
+  const actor=source||(type==='cast'?String(target):null);
+  const group=extra.group??actorGroup(actor,weight==='passive');
+  const key=String(target)+'|'+type+'|'+group;
+  // Coalesce repeated multi-hit particles per unit/type/actor group, keeping the latest
+  // occurrence in resolution order. Later AoE targets, distinct same-tick actors and shield breaks survive.
   frame.events.delete(key);
   if(frame.events.size>=256)frame.events.delete(frame.events.keys().next().value);
-  frame.events.set(key,{type,target:String(target),critical:!!frame.context.critical,periodic:!!frame.context.periodic,source:frame.context.source?String(id(frame.context.source)):null,category:eventCategory(type),...extra});
+  frame.events.set(key,{type,target:String(target),critical:!!frame.context.critical,periodic,weight,group,source,category:eventCategory(type),...extra});
  }
  function attackMeta(ctx){
   if(T)return T.resolveAttack(ctx);
@@ -61,13 +76,22 @@
   for(const u of units()){
    const before=frame.vitals.get(u),after={hp:u.hp,shield:shields(u)};frame.vitals.set(u,after);if(!before||ctx.mode==='settlement')continue;
    const target=id(u);if(!target)continue;
-   if(after.shield>before.shield){enqueue('shield',target,{template:'shield',variant:ctx.actionKind==='skill'?'barrier':'basic',element:ctx.element||null,job:sourceJob});number('shield',target,after.shield-before.shield);}
+   if(after.shield>before.shield){const w=effectWeight(ctx,'shield');enqueue('shield',target,{template:'shield',variant:ctx.actionKind==='skill'?'barrier':'basic',element:ctx.element||null,job:sourceJob,weight:w});number('shield',target,after.shield-before.shield,{weight:w});}
    if(after.shield<before.shield){
-    const hit=ctx.mode==='damage';enqueue(hit?'absorb':'dissolve',target,hit?{attackTemplate:atk.template,attackElement:atk.element,attackJob:sourceJob}:{});if(hit)number('absorb',target,before.shield-after.shield);
-    if(hit&&after.shield<=0)enqueue('break',target);
+    const hit=ctx.mode==='damage',w=effectWeight(ctx,hit?'absorb':'dissolve');enqueue(hit?'absorb':'dissolve',target,hit?{attackTemplate:atk.template,attackElement:atk.element,attackJob:sourceJob,weight:w}:{weight:w});if(hit)number('absorb',target,before.shield-after.shield,{weight:w});
+    if(hit&&after.shield<=0)enqueue('break',target,{weight:w});
    }
-   if(after.hp<before.hp){number(ctx.periodic?'dot':'damage',target,before.hp-after.hp,{lethal:after.hp<=0});enqueue(ctx.periodic?'dot':atk.type,target,ctx.periodic?{element:ctx.element||null}:{template:atk.template,variant:atk.variant,element:atk.element,job:atk.job});enqueue('hit',target);}
-   else if(after.hp>before.hp){number('heal',target,after.hp-before.hp,{critical:false});const kind=ctx.mode==='potion'?'potion':ctx.mode==='damage'||ctx.effect==='drain'?'drain':ctx.mode==='regen'?'regen':'heal';enqueue(kind,target,{template:'heal',variant:kind==='regen'?'regen':kind==='drain'?'drain':ctx.targetMode==='allies'?'aoe':'basic',element:ctx.element||null,job:sourceJob,...(kind==='regen'?{label:'+'+Math.max(1,Math.round(after.hp-before.hp))+' HP'}:{})});}
+   if(after.hp<before.hp){
+    const w=effectWeight(ctx,ctx.periodic?'dot':atk.type);
+    number(ctx.periodic?'dot':'damage',target,before.hp-after.hp,{lethal:after.hp<=0,weight:w});
+    enqueue(ctx.periodic?'dot':atk.type,target,ctx.periodic?{element:ctx.element||null,weight:'passive'}:{template:atk.template,variant:atk.variant,element:atk.element,job:atk.job,weight:w});
+    if(!ctx.periodic)enqueue('hit',target,{weight:w});
+   }else if(after.hp>before.hp){
+    const kind=ctx.mode==='potion'?'potion':ctx.mode==='damage'||ctx.effect==='drain'?'drain':ctx.mode==='regen'?'regen':'heal';
+    const passive=kind==='regen'||!!ctx.periodic,w=passive?'passive':ctx.actionKind==='basic'?'basic':'skill';
+    number('heal',target,after.hp-before.hp,{critical:false,periodic:passive,weight:w});
+    enqueue(kind,target,{template:'heal',variant:kind==='regen'?'regen':kind==='drain'?'drain':ctx.targetMode==='allies'?'aoe':'basic',element:ctx.element||null,job:sourceJob,weight:w,...(kind==='regen'?{label:'+'+Math.max(1,Math.round(after.hp-before.hp))+' HP'}:{})});
+   }
    // A shield-only attack has an impact on the shield, never a red HP hit.
 
   }
@@ -92,9 +116,9 @@
  }
  function begin(){
   pending=null;
-  if(preference==='off'||!visible()){frame=null;return;}
-  owner=party;encounter=foes;
-  frame={events:new Map(),numbers:[],initial:sample(),vitals:sample(),statuses:statuses(),context:{mode:'regen'},at:performance.now(),owner:party,encounter:foes};
+  if(preference==='off'||!visible()){if(timers.size||staged||held||activeNodes.size||numberNodes.size)clear();frame=null;return;}
+  owner=party;encounter=foes;encounterMap=party?.map??null;encounterBoss=!!party?.bossChallenge?.active;
+  frame={events:new Map(),numbers:[],actors:new Map(),initial:sample(),vitals:sample(),statuses:statuses(),context:{mode:'regen'},at:performance.now(),owner:party,encounter:foes};
  }
  function end(){if(!frame)return;checkpoint();if(frame.events.size||frame.numbers.length)pending=frame;frame=null;}
  function result(type,target,source,details={}){
@@ -112,9 +136,21 @@
   if(type==='evade'){const atk=attackMeta({...frame.context,source:source||frame.context.source,job:Number.isInteger(source?.job)?source.job:frame.context.job});extra.attackTemplate=atk.template;extra.attackElement=atk.element;extra.attackJob=atk.job;}
   enqueue(type,id(target),extra);
  }
- function cleanNode(node){const entries=activeNodes.get(node);if(entries)for(const row of entries.values()){clearTimeout(row.timer);row.element.remove();}activeNodes.delete(node);}
+ function cleanNode(node){const entries=activeNodes.get(node);if(entries)for(const row of entries.values()){clearTimeout(row.timer);timers.delete(row.timer);row.element.remove();}activeNodes.delete(node);}
  function clearNumbers(node){const entries=numberNodes.get(node);if(entries)for(const row of entries.values())row.remove();numberNodes.delete(node);node.querySelector(':scope > .battle-number-layer')?.remove();}
- function clear(){for(const node of numberNodes.keys())clearNumbers(node);frame=null;pending=null;staged=null;held=null;for(const t of timers)clearTimeout(t);timers.clear();for(const node of activeNodes.keys())cleanNode(node);for(const node of markedNodes){node.querySelector(':scope > .battle-fx-status')?.remove();delete node.dataset.fxShield;}markedNodes.clear();owner=null;encounter=null;}
+ function clear(options={}){
+  const keepFrame=!!options?.keepFrame&&!!frame&&!frame.events.size&&!frame.numbers.length;
+  generation++;
+  for(const node of numberNodes.keys())clearNumbers(node);
+  if(!keepFrame)frame=null;
+  pending=null;staged=null;held=null;
+  burstStart=-Infinity;burstAt=-Infinity;burstIndex=0;burstLastSource=null;
+  for(const t of timers)clearTimeout(t);timers.clear();
+  for(const node of activeNodes.keys())cleanNode(node);
+  for(const node of markedNodes){node.querySelector(':scope > .battle-fx-status')?.remove();delete node.dataset.fxShield;}
+  markedNodes.clear();
+  if(!keepFrame){owner=null;encounter=null;encounterMap=null;encounterBoss=false;}
+ }
  const palette=T?.CATEGORY_PALETTES||{damage:{color:'#ff796f',rgb:'255,121,111'},buff:{color:'#f4d58b',rgb:'244,213,139'},shield:{color:'#f2f5ff',rgb:'242,245,255'},recovery:{color:'#87efad',rgb:'135,239,173'},debuff:{color:'#c495f0',rgb:'196,149,240'}};
  function eventCategory(type){
   if(['shield','absorb','break','dissolve','shield-impact','evade','resist'].includes(type))return 'shield';
@@ -136,16 +172,17 @@
  }
  function play(node,event,sourceNode){
   let entries=activeNodes.get(node);if(!entries){entries=new Map();activeNodes.set(node,entries);}
-  const type=event.type,channel=type==='skip'?'control':type==='critical'?'critical':type==='dot'?'dot':type==='break'?'break':['heal','regen','potion','drain'].includes(type)?'recovery':['shield','absorb','break','dissolve','shield-impact'].includes(type)?'shield':type==='hit'?'hit':['buff','debuff'].includes(type)?type:type==='cast'?'cast':'action';
+  const type=event.type,weight=event.weight||(event.periodic||type==='dot'||type==='regen'?'passive':'skill');
+  const channel=type==='skip'?'control':type==='critical'?'critical':type==='dot'?'dot':type==='break'?'break':['heal','regen','potion','drain'].includes(type)?'recovery':['shield','absorb','break','dissolve','shield-impact'].includes(type)?'shield':type==='hit'?'hit':['buff','debuff'].includes(type)?type:type==='cast'?'cast':'action';
   // Two overlapping occurrences per channel survive; a third replaces only the oldest.
   const peers=[...entries].filter(([,row])=>row.channel===channel);
-  if(peers.length>=2){const [key,old]=peers[0];clearTimeout(old.timer);old.element.remove();entries.delete(key);}
+  if(peers.length>=2){const [key,old]=peers[0];clearTimeout(old.timer);timers.delete(old.timer);old.element.remove();entries.delete(key);}
   const eventKey=++sequence;
   const category=event.category||eventCategory(type);
   const visual=T?T.resolveVisual({...event,type,category}):{template:type,variant:'basic',element:event.element||null,job:event.job??null,...palette[category],svg:persistentArt(type),glyph:'fx-impact',motion:'fx-ring',projectile:'none'};
   const element=document.createElement('span');
   element.className='battle-fx battle-fx-'+type+' battle-fx-tpl-'+visual.template+(visual.variant&&visual.variant!=='basic'?' battle-fx-var-'+visual.variant:'')+(node.dataset.combatId?' battle-fx-health':'');
-  element.dataset.fx=type;element.dataset.fxCategory=category;element.dataset.fxTemplate=visual.template;element.dataset.fxVariant=visual.variant||'basic';
+  element.dataset.fx=type;element.dataset.fxCategory=category;element.dataset.fxTemplate=visual.template;element.dataset.fxVariant=visual.variant||'basic';element.dataset.fxWeight=weight;
   if(visual.element)element.dataset.fxElement=visual.element;
   if(Number.isInteger(visual.job))element.dataset.fxJob=String(visual.job);
   element.dataset.event=event.eventId||'';element.dataset.critical=String(!!event.critical);if(event.label)element.dataset.skill=event.label;element.dataset.detail=mode();element.setAttribute('aria-hidden','true');
@@ -156,11 +193,11 @@
   element.style.setProperty('--fx-color',visual.color);element.style.setProperty('--fx-rgb',visual.rgb);
   element.style.setProperty('--fx-accent',visual.accent||visual.color);element.style.setProperty('--fx-accent-rgb',visual.accentRgb||visual.rgb);
   element.style.setProperty('--fx-direction',String(++sequence%2?-1:1));
-  if(visual.glyph&&mode()==='full')element.style.setProperty('--fx-glyph',visual.glyph);
+  if(visual.glyph&&mode()==='full'&&weight!=='passive')element.style.setProperty('--fx-glyph',visual.glyph);
   element.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+visual.svg+'</svg>';
-  const label=event.label||({critical:'暴擊',evade:'閃避',resist:'抵抗',skip:'無法行動',absorb:'格擋',heal:'治療',shield:'護盾',buff:'增益',debuff:'減益',dot:'持續傷害'}[type])||(event.critical?'暴擊':'');
+  const label=weight==='passive'?'':(event.label||({critical:'暴擊',evade:'閃避',resist:'抵抗',skip:'無法行動',absorb:'格擋',heal:'治療',shield:'護盾',buff:'增益',debuff:'減益',dot:'持續傷害'}[type])||(event.critical?'暴擊':''));
   if(label){const text=document.createElement('b');text.textContent=label;element.append(text);}
-  const hasProjectile=visual.projectile&&visual.projectile!=='none'||['fire','ice','lightning','wind','light','shadow','magic','ranged'].includes(type);
+  const hasProjectile=weight!=='passive'&&(visual.projectile&&visual.projectile!=='none'||['fire','ice','lightning','wind','light','shadow','magic','ranged'].includes(type));
   if(mode()==='full'&&sourceNode&&sourceNode!==node&&hasProjectile&&type!=='cast'&&type!=='attack'){
    const a=sourceNode.getBoundingClientRect(),b=node.getBoundingClientRect(),dx=a.x-b.x,dy=a.y-b.y,length=Math.hypot(dx,dy)||1;
    element.style.setProperty('--fx-from-x',Math.round(dx/length*24)+'px');element.style.setProperty('--fx-from-y',Math.round(dy/length*24)+'px');
@@ -168,12 +205,13 @@
    const trail=document.createElement('i');trail.className='battle-fx-projectile';trail.dataset.projectile=visual.projectile&&visual.projectile!=='none'?visual.projectile:'orb';element.append(trail);
   }
   node.append(element);
-  const row={element,timer:null,channel},remove=()=>{if(entries.get(eventKey)!==row)return;clearTimeout(row.timer);element.remove();entries.delete(eventKey);if(!entries.size)activeNodes.delete(node);};
-  row.timer=setTimeout(remove,duration+80);entries.set(eventKey,row);element.addEventListener('animationend',e=>{if(e.target===element)remove();});
+  const row={element,timer:null,channel},remove=()=>{if(entries.get(eventKey)!==row)return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(eventKey);if(!entries.size)activeNodes.delete(node);};
+  row.timer=later(remove,duration+80);entries.set(eventKey,row);element.addEventListener('animationend',e=>{if(e.target===element)remove();});
  }
  // One centered number surface per combat individual, sized against the whole card.
  function playNumber(node,event){
   const simple=mode()==='simple',limit=smallScreen.matches||simple?32:64,perTarget=simple?2:3;
+  const weight=event.weight||(event.periodic||event.kind==='dot'?'passive':'skill');
   const all=[...numberNodes.values()].flatMap(rows=>[...rows.values()]),peers=[...(numberNodes.get(node)?.values()||[])];
   for(const candidates of [peers.length>=perTarget?peers:[],all.length>=limit?all:[]])if(candidates.length){
    const victim=candidates.reduce((a,b)=>priority(a.event)<=priority(b.event)?a:b);
@@ -184,40 +222,47 @@
   if(!layer){layer=document.createElement('span');layer.className='battle-number-layer';layer.setAttribute('aria-hidden','true');node.append(layer);}
   const used=new Set([...entries.values()].map(row=>row.slot)),slot=Array.from({length:perTarget},(_,i)=>i).find(i=>!used.has(i))??0;
   const key=++sequence,element=document.createElement('b'),lane=slot===0?0:slot===1?-1:1;
-  element.className='battle-number';element.dataset.kind=event.kind;element.dataset.critical=String(event.critical);element.dataset.detail=simple?'simple':'full';element.dataset.target=event.target;
+  element.className='battle-number';element.dataset.kind=event.kind;element.dataset.critical=String(event.critical);element.dataset.detail=simple?'simple':'full';element.dataset.target=event.target;element.dataset.weight=weight;
   if(event.amount!==null)element.dataset.amount=String(event.amount);
   const value=event.amount===null?'':event.amount.toLocaleString('en-US',{maximumFractionDigits:8});
   element.textContent=event.label||(['heal','shield'].includes(event.kind)?'+'+value:value);
   element.dataset.caption=event.kind==='absorb'?'吸收':event.kind==='shield'?'護盾':'';
-  const duration=simple?600:900;
+  const duration=simple?620:weight==='passive'?760:event.critical?900:840;
   element.style.setProperty('--number-time',duration+'ms');element.style.setProperty('--number-lane',lane);
   // The number leaves the card upwards: it travels most of the card's height from the centre before it is gone.
-  element.style.setProperty('--number-rise',Math.max(24,Math.round((node.offsetHeight||64)*.8))+'px');
+  element.style.setProperty('--number-rise',Math.max(24,Math.round((node.offsetHeight||64)*(weight==='passive'?.65:.8)))+'px');
   layer.append(element);
   // Measure the rendered text and size it against the card. Ordinary numbers are about 30% smaller than a critical hit, which keeps the large size.
   element.style.fontSize='100px';
   const width=element.offsetWidth||100;
-  const ratio=event.critical?.64:event.kind==='dot'?.36:.39;
+  const ratio=event.critical?.64:weight==='passive'?.31:event.kind==='dot'?.31:.39;
   // Include the card's reserved scrollbar gutter in its visible width.
   // v0.160: capped by the player's number size (Settings → 傷害數字大小), so wide desktop cards do not draw numbers several times the card text.
-  const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,size=Math.min(event.critical?cap[1]:cap[0],100*node.offsetWidth*ratio/width);
+  const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,baseCap=event.critical?cap[1]:weight==='passive'?Math.round(cap[0]*.78):cap[0],size=Math.min(baseCap,100*node.offsetWidth*ratio/width);
   element.style.fontSize=size+'px';
+  const renderedWidth=width*size/100,maxShift=Math.max(0,Math.floor((node.offsetWidth-renderedWidth)/2)-4),rawShift=slot===0?0:slot===1?-14:14;
+  element.style.setProperty('--number-offset-x',Math.max(-maxShift,Math.min(maxShift,rawShift))+'px');
   // Keep large single digits inside short cards without narrowing their width.
   const height=size*.9,compression=Math.min(1,Math.max(1,layer.clientHeight-36)/height);
   element.style.setProperty('--number-compression',compression);
-  element.style.setProperty('--number-lane-step',Math.max(0,Math.min(30,(layer.clientHeight-height*compression)/2-18))+'px');
-  const row={event,slot,timer:null,remove:()=>{if(!entries.has(key))return;clearTimeout(row.timer);element.remove();entries.delete(key);if(!entries.size){numberNodes.delete(node);layer.remove();}}};
-  entries.set(key,row);row.timer=setTimeout(row.remove,duration+80);element.addEventListener('animationend',e=>{if(e.target===element)row.remove();});
+  element.style.setProperty('--number-lane-step',Math.max(0,Math.min(28,Math.floor((layer.clientHeight-height*compression)/2-8)))+'px');
+  const row={event,slot,timer:null,remove:()=>{if(!entries.has(key))return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(key);if(!entries.size){numberNodes.delete(node);layer.remove();}}};
+  entries.set(key,row);row.timer=later(row.remove,duration+80);element.addEventListener('animationend',e=>{if(e.target===element)row.remove();});
+ }
+ function collectSurfaces(){
+  const nodes=new Map();document.querySelectorAll('#battleAllyIcons .unit [data-hero-id],#battleEnemyIcons .unit [data-enemy-id]').forEach(node=>nodes.set(node.dataset.heroId||node.dataset.enemyId,node));
+  const healthNodes=new Map();document.querySelectorAll('.squad-field .unit[data-combat-id]').forEach(node=>healthNodes.set(node.dataset.combatId,node));
+  return {nodes,healthNodes};
  }
  function sync(s){
-  if(preference==='off'||!visible()||owner&&owner!==party||staged&&staged.encounter!==foes&&!held){clear();return;}
+  const mapChanged=encounterMap!==null&&(party?.map??null)!==encounterMap;
+  const bossChanged=encounter!==null&&!!party?.bossChallenge?.active!==encounterBoss;
+  if(preference==='off'||!visible()||owner&&owner!==party||mapChanged||bossChanged||(staged&&staged.encounter!==foes&&!held)){clear();return;}
   for(const node of activeNodes.keys())if(!node.isConnected)cleanNode(node);
   for(const node of numberNodes.keys())if(!node.isConnected)clearNumbers(node);
   for(const node of markedNodes)if(!node.isConnected){node.querySelector(':scope > .battle-fx-status')?.remove();delete node.dataset.fxShield;markedNodes.delete(node);}
   const rows=[...s.allies,...s.units],byId=new Map(rows.map(row=>[String(row.id),row]));
-  const nodes=new Map();document.querySelectorAll('#battleAllyIcons .unit [data-hero-id],#battleEnemyIcons .unit [data-enemy-id]').forEach(node=>nodes.set(node.dataset.heroId||node.dataset.enemyId,node));
-  const healthNodes=new Map();document.querySelectorAll('.squad-field .unit[data-combat-id]').forEach(node=>healthNodes.set(node.dataset.combatId,node));
-  const playUnit=(key,event,sourceKey)=>{for(const surfaces of [nodes,healthNodes]){const node=surfaces.get(key);if(node)play(node,event,surfaces.get(sourceKey));}};
+  const {nodes,healthNodes}=collectSurfaces();
   const currentStatuses=statuses();
   // Persistent layers reflect authoritative state, not animation timeouts. The
   // portrait and HP card share the exact same labels and disappear on expiry,
@@ -245,31 +290,77 @@
   paintVitals(s);
   if(!staged||staged.played)return;
   const batch=staged;batch.played=true;
-  const playEvent=event=>playUnit(event.target,event,event.source);
-  const events=[...batch.events.values()],sources=new Set(events.filter(e=>e.type==='cast').map(e=>e.target));
-  for(const event of events)if(!sources.has(event.source)&&nodes.has(event.source)&&event.source!==event.target&&(event.category==='damage'&&!['critical','dot'].includes(event.type)||['evade','absorb','shield-impact'].includes(event.type))){
-   sources.add(event.source);playEvent({target:event.source,type:'attack',category:'damage',template:event.attackTemplate||event.template,variant:event.variant||'basic',element:event.attackElement||event.element,job:event.attackJob??event.job,eventId:batch.eventId});
-  }
-  for(const event of events){event.eventId=batch.eventId;if(event.type==='cast')playEvent(event);}
-  const impact=()=>{if(staged!==batch||!visible())return;batch.impacted=true;
-   EmberwildBattleSummary.sync({animate:false});
-   for(const event of events)if(!['cast','zero'].includes(event.type)&&byId.has(event.target))playEvent(event);
-   for(const event of batch.numbers){const node=healthNodes.get(event.target);if(node&&byId.has(event.target))playNumber(node,event);}
+  const events=[...batch.events.values()];
+  const groups=new Map();
+  const ensureGroup=g=>{let row=groups.get(g);if(!row){row={group:g,events:[],numbers:[]};groups.set(g,row);}return row;};
+  for(const ev of events)ensureGroup(ev.group||0).events.push(ev);
+  for(const num of batch.numbers)ensureGroup(num.group||0).numbers.push(num);
+  const ordered=[...groups.values()].sort((a,b)=>a.group-b.group);
+  const batchGen=generation;
+  const canRun=()=>batchGen===generation&&visible()&&(batch.encounter===foes||held?.encounter===batch.encounter);
+  const runGroup=(gRow,groupEventId,isPrimary)=>{
+   if(!canRun())return;
+   const live=collectSurfaces();
+   const playUnit=(key,event,sourceKey)=>{for(const surfaces of [live.nodes,live.healthNodes]){const node=surfaces.get(key);if(node)play(node,event,surfaces.get(sourceKey));}};
+   const playEvent=event=>playUnit(event.target,event,event.source);
+   const sources=new Set(gRow.events.filter(e=>e.type==='cast').map(e=>e.target));
+   for(const event of gRow.events)if(event.weight!=='passive'&&!sources.has(event.source)&&live.nodes.has(event.source)&&event.source!==event.target&&(event.category==='damage'&&!['critical','dot'].includes(event.type)||['evade','absorb','shield-impact'].includes(event.type))){
+    sources.add(event.source);playEvent({target:event.source,type:'attack',category:'damage',weight:event.weight||'skill',template:event.attackTemplate||event.template,variant:event.variant||'basic',element:event.attackElement||event.element,job:event.attackJob??event.job,eventId:groupEventId});
+   }
+   for(const event of gRow.events){event.eventId=groupEventId;if(event.type==='cast')playEvent(event);}
+   let groupImpacted=false;
+   const groupImpact=()=>{
+    if(groupImpacted||!canRun())return;
+    groupImpacted=true;
+    const targetSurfaces=collectSurfaces();
+    const fireUnit=(key,event,sourceKey)=>{for(const surfaces of [targetSurfaces.nodes,targetSurfaces.healthNodes]){const node=surfaces.get(key);if(node)play(node,event,surfaces.get(sourceKey));}};
+    if(isPrimary&&!batch.impacted){batch.impacted=true;if(staged===batch)EmberwildBattleSummary.sync({animate:false});}
+    for(const event of gRow.events)if(!['cast','zero'].includes(event.type)&&byId.has(event.target))fireUnit(event.target,event,event.source);
+    for(const event of gRow.numbers){const node=targetSurfaces.healthNodes.get(event.target);if(node&&byId.has(event.target))playNumber(node,event);}
+   };
+   const hasCast=gRow.events.some(e=>e.type==='cast');
+   const castDelay=hasCast?(battleRate===2?130:190):0;
+   if(isPrimary)batch.commitImpact=groupImpact;
+   if(castDelay)later(groupImpact,castDelay);else groupImpact();
   };
-  batch.commitImpact=impact;
-  if(batch.delay)later(impact,batch.delay);else impact();
+  ordered.forEach((gRow,idx)=>{
+   const passiveOnly=gRow.events.every(e=>e.weight==='passive')&&gRow.numbers.every(n=>n.weight==='passive');
+   const offset=passiveOnly&&idx===0?0:staggerOffset((batch.baseStagger||0)+idx);
+   const groupEventId=batch.eventId+(gRow.group?'-'+gRow.group:'');
+   const isPrimary=idx===0;
+   if(offset>0)later(()=>runGroup(gRow,groupEventId,isPrimary),offset);
+   else runGroup(gRow,groupEventId,isPrimary);
+  });
  }
  // Presentation timestamps never feed the shared simulation clock or saves.
  function present(s){
   if(pending&&pending.owner===party){
    const next=pending;pending=null;
-   // A later independent action must not cancel an already resolved impact.
-   // Flush its presentation before replacing the display batch; combat stays immediate.
-   if(staged&&!staged.impacted)staged.commitImpact?.();
-   staged=next;staged.delay=[...staged.events.values()].some(e=>e.type==='cast')?(battleRate===2?130:190):0;
-   staged.eventId=String(++sequence);staged.started=performance.now();
+   const now=performance.now();
+   const nextEvents=[...next.events.values()];
+   const passiveOnly=nextEvents.every(e=>e.weight==='passive')&&next.numbers.every(n=>n.weight==='passive');
+   const actorKeys=next.actors?[...next.actors.keys()]:[];
+   const firstActor=actorKeys[0]||null,lastActor=actorKeys.at(-1)||firstActor;
+   const elapsed=now-burstAt,windowElapsed=now-burstStart;
+   const capMs=Math.round(STAGGER_MAX_MS*rateScale());
+   let baseStagger=0;
+   if(!passiveOnly){
+    const inBurst=elapsed>=0&&elapsed<=BURST_WINDOW_MS&&windowElapsed<=capMs&&(elapsed>0||(firstActor&&burstLastSource&&firstActor!==burstLastSource));
+    if(inBurst){burstIndex+=1;baseStagger=burstIndex;}else{burstStart=now;burstIndex=0;baseStagger=0;}
+    burstAt=now;
+    burstIndex+=Math.max(0,actorKeys.length-1);
+    burstLastSource=lastActor||burstLastSource;
+   }
+   staged=next;
+   staged.baseStagger=baseStagger;
+   const primaryGroup=Math.min(0,...nextEvents.map(e=>e.group||0));
+   const primaryHasCast=nextEvents.some(e=>(e.group||0)===primaryGroup&&e.type==='cast');
+   staged.delay=baseStagger===0&&primaryHasCast?(battleRate===2?130:190):0;
+   const groupCount=Math.max(1,new Set([...nextEvents.map(e=>e.group||0),...next.numbers.map(n=>n.group||0)]).size);
+   staged.maxStagger=passiveOnly?0:staggerOffset(baseStagger+groupCount-1);
+   staged.eventId=String(++sequence);staged.started=now;
    if(s.result&&staged.terminalVitals){const final=row=>{const v=staged.terminalVitals.get(row.unit);return v?{...row,hp:v.hp,shield:v.shield,alive:v.hp>0}:row;};s={...s,allies:s.allies.map(final),units:s.units.map(final)};}
-   if(s.result){held={snapshot:s,until:staged.started+staged.delay+(battleRate===2?700:850),encounter:staged.encounter};
+   if(s.result){held={snapshot:s,until:staged.started+staged.delay+staged.maxStagger+(battleRate===2?700:850),encounter:staged.encounter};
     const hold=held;later(()=>{if(held!==hold)return;held=null;if(visible())render();},held.until-staged.started);
    }
   }
@@ -287,7 +378,22 @@
    const before=staged&&!staged.impacted&&staged.delay?staged.initial.get(row.unit):null;
    const hp=before?.hp??row.hp??row.unit.hp,max=row.max??stats(row.unit).hp,shield=before?.shield??row.shield??shields(row.unit);
    const hpText=card.querySelector('.unit-numbers > span:first-child b');if(hpText)hpText.textContent=Math.ceil(hp)+' / '+Math.ceil(max);
-   const bar=card.querySelector('.battle-health-bar');if(bar){const box=document.createElement('div');box.innerHTML=battleHealthMeter(hp,max,shield);if(bar.outerHTML!==box.firstChild.outerHTML)bar.replaceWith(box.firstChild);}
+   const bar=card.querySelector('.battle-health-bar');
+   if(bar){
+    const safeMax=Math.max(1,Number(max)||1),safeHp=Math.max(0,Math.min(safeMax,Number(hp)||0)),safeShield=Math.max(0,Number(shield)||0);
+    const hpPct=Math.max(0,Math.min(100,safeHp/safeMax*100)),shieldPct=Math.max(0,Math.min(100,safeShield/safeMax*100));
+    const hpFill=bar.querySelector('.battle-health-fill');
+    if(hpFill){
+     const label='生命 '+Math.ceil(safeHp)+' / '+Math.ceil(safeMax)+(safeShield>0?'，護盾 '+Math.ceil(safeShield):'');
+     if(bar.getAttribute('aria-label')!==label)bar.setAttribute('aria-label',label);
+     const hpWidth=hpPct+'%';if(hpFill.style.width!==hpWidth)hpFill.style.width=hpWidth;
+     let shieldFill=bar.querySelector('.battle-shield-fill');
+     if(shieldPct>0){
+      if(!shieldFill){shieldFill=document.createElement('i');shieldFill.className='battle-shield-fill';bar.append(shieldFill);}
+      const shieldWidth=shieldPct+'%';if(shieldFill.style.width!==shieldWidth)shieldFill.style.width=shieldWidth;
+     }else if(shieldFill)shieldFill.remove();
+    }else{const box=document.createElement('div');box.innerHTML=battleHealthMeter(hp,max,shield);if(bar.outerHTML!==box.firstChild.outerHTML)bar.replaceWith(box.firstChild);}
+   }
    card.classList.toggle('fallen',hp<=0);
    const icon=card.querySelector('.battle-enemy-icon');icon?.classList.toggle('is-dead',hp<=0);
    const second=card.querySelector('.unit-numbers > span:nth-child(2) b');if(second)second.textContent=Math.round(shield);
@@ -322,17 +428,17 @@
  wrap('refillParty',()=>({mode:'settlement'}));
  wrap('applyPureShield',()=>({mode:'shield'}));
  // Cast glows are derived only from successful casts, never attempted cooldowns.
- for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category:castCategory(sk),label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}return out;};}
- for(const name of ['resetEncounter','resetSession','loadParty','stopTeamExploration']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
+ for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category:castCategory(sk),weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}return out;};}
+ for(const name of ['resetEncounter','resetSession','loadParty','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
  // The seconds timeline spawns the next group and may cast an instant skill in the same step.
  // A frame that has not recorded anything yet belongs to the new encounter: rebind it and take
  // fresh pre-impact samples, or sync() treats its whole batch as a stale encounter and clears it.
  const spawnBase=spawnGroup;spawnGroup=function(...args){
   const out=spawnBase.apply(this,args);
-  if(frame&&!frame.events.size&&!frame.numbers.length&&frame.encounter!==foes&&frame.owner===party){frame.encounter=foes;encounter=foes;frame.initial=sample();frame.vitals=sample();frame.statuses=statuses();}
+  if(frame&&!frame.events.size&&!frame.numbers.length&&frame.encounter!==foes&&frame.owner===party){clear({keepFrame:true});frame.encounter=foes;encounter=foes;encounterMap=party?.map??null;encounterBoss=!!party?.bossChallenge?.active;frame.initial=sample();frame.vitals=sample();frame.statuses=statuses();}
   return out;
  };
- globalThis.EmberwildBattleEffects={begin,end,scope,quiet,result,sync,clear,present,templates:T,registerTemplate:(key,spec)=>T?.registerTemplate(key,spec)||null,listTemplates:()=>T?.listTemplates()||[],get holdingEncounter(){return !!held&&held.encounter!==foes&&performance.now()<held.until;},get capturing(){return !!frame;},get preference(){return preference;},get pendingEvents(){return pending?[...pending.events.values()].map(e=>({...e})):[];},get pendingNumbers(){return pending?pending.numbers.map(e=>({...e})):[];},get numberCount(){return [...numberNodes.values()].reduce((n,m)=>n+m.size,0);},get activeCount(){return [...activeNodes.values()].reduce((n,m)=>n+m.size,0);}};
+ globalThis.EmberwildBattleEffects={begin,end,scope,quiet,result,sync,clear,present,templates:T,registerTemplate:(key,spec)=>T?.registerTemplate(key,spec)||null,listTemplates:()=>T?.listTemplates()||[],get holdingEncounter(){return !!held&&held.encounter!==foes&&performance.now()<held.until;},get capturing(){return !!frame;},get preference(){return preference;},get pendingEvents(){return pending?[...pending.events.values()].map(e=>({...e})):[];},get pendingNumbers(){return pending?pending.numbers.map(e=>({...e})):[];},get numberCount(){return [...numberNodes.values()].reduce((n,m)=>n+m.size,0);},get activeCount(){return [...activeNodes.values()].reduce((n,m)=>n+m.size,0);},get pendingTimerCount(){return timers.size;}};
  globalThis.setBattleEffects=function(value){if(!choices.includes(value))return false;preference=value;clear();try{localStorage.setItem(storageKey,value);}catch{toast('特效已套用，但瀏覽器無法保存設定。');}document.querySelectorAll('[data-battle-effects]').forEach(select=>select.value=value);EmberwildBattleSummary.sync({animate:false});return true;};
  globalThis.setBattleNumberSize=function(value){if(!Object.hasOwn(NUMBER_SIZES,value))return false;numberSize=value;try{localStorage.setItem(numberSizeKey,value);}catch{toast('數字大小已套用，但瀏覽器無法保存設定。');}document.querySelectorAll('[data-battle-number-size]').forEach(select=>select.value=value);return true;};
  globalThis.battleNumberSize=()=>numberSize;
