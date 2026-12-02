@@ -1885,3 +1885,18 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `css/battle-effects.css`：新增 `data-fx-weight` 與 `data-weight` 樣式、輕量受擊晃動動畫、被動數字動畫，調整數字浮起節奏並加入水平偏移變數。
 - `css/battle-summary.css`：血條與護盾條寬度變化改為 0.25 秒過渡。
 - `js/ui/battle-summary.js`：清除戰鬥摘要時一併清除戰鬥特效（保留畫面）。
+
+## v0.248 合併 ai-studio 減負重構（進度、技能系統、介面）
+
+合併 `ai-studio` 的 `b551f6a`（refactor: rebalance progression, skill systems, and UI）。
+
+- `js/core/progression-stages.js`（新增）：進度階段設定與判定。
+- `js/ui/gear-modal.js`（新增）：單件裝備的統一詳情視窗。
+- `js/ui/town-hub.js`（新增）：城鎮／工坊分頁入口。
+- `css/streamlined-ui.css`（新增）：上述新介面的樣式。
+- `data/balance.json`、`data/balance/combat/skill-system.json`、`data/balance/combat/skill-settings.json`、`data/balance/interface/navigation.json`、`data/balance/equipment/settings.json`、`data/balance/manifest.json`：精簡技能系統與導覽設定、調整裝備設定。
+- `js/skills/skill-system-runtime.js`、`js/ui/class-mastery-bonus-ui.js`、`js/ui/skill-page.js`、`js/ui/mastery-bars.js`、`js/ui/navigation-tree.js` 等：配合新設定調整技能、專精與導覽介面。
+- `js/items/inventory-overflow.js`、`js/ui/bestiary.js`、`js/ui/inventory-grid.js` 等：背包、圖鑑與物品顯示調整。
+- `index.html`：載入新增的三個腳本與一個樣式表。
+- `public/assets/aistudio/code_artifact_2cac60c4.md`（新增）：減負設計規則文件。
+- `tests/streamlined-design.test.cjs`（新增）：減負設計的測試。
