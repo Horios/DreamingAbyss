@@ -65,7 +65,7 @@
     battleView=function(){
       let html=finalMapBattleViewBase();
       if(isFinalMap(party.map))html=html.replace(/群怪 · [^<]+/, '終局首領 · 1 隻').replace('尚無遭遇<br>開始探索，遭遇3～6隻敵人。','尚無遭遇<br>開始探索即挑戰此地圖的終局首領。');
-      for(let i=0;i<MAPS.length;i++)if(isFinalMap(i)){const area=MAPS[i],from=`<span class=\"map-level\">推薦裝等 ${mapRecommendedGearLevel(i)}</span><b>${area.name}</b>`,to=`<span class=\"map-level\">推薦裝等 ${mapRecommendedGearLevel(i)} · 終局</span><b>${area.name}</b>`;html=html.replace(from,to);}
+      for(let i=0;i<MAPS.length;i++)if(isFinalMap(i)){const area=MAPS[i],from=`<span class=\"map-level\">推薦等級 ${mapRecommendedGearLevel(i)}</span><b>${area.name}</b>`,to=`<span class=\"map-level\">推薦等級 ${mapRecommendedGearLevel(i)} · 終局</span><b>${area.name}</b>`;html=html.replace(from,to);}
       return html;
     };
   }

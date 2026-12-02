@@ -102,7 +102,7 @@
     const targets={self:'自己',weakest:'最低生命隊友',allies:'我方全體',enemy:'敵人',enemies:'敵方全體',fallen:'陣亡隊友',fallenAllies:'全體陣亡隊友'};
     const damage=['damage','drain'].includes(sk[5]),mode=m.commonEffectKeys?.includes('target')?m.target:schema.defaults(sk[5]).target;
     text=text.replace(/ · 目標 [^·]*/g,'');
-    if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(i,h)+' 回合':'普攻觸發率 '+Math.round(procChance(i,h)*100)+'% · 冷卻 無')+' · 需求精通 Lv'+sk[2];
+    if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(i,h)+' 回合':'普攻觸發率 '+Math.round(procChance(i,h)*100)+'% · 冷卻 無')+' · 需求人物等級 Lv.'+(Number(sk[2])+1);
     text+=' · 目標 '+(mode==='enemy'?(m.maxTargets>=99?'敵方全體':'敵人（最多 '+(m.maxTargets||1)+' 個）'):targets[mode]);
     if(damage&&(m.hitCount??1)>1)text+=' · 每目標 '+m.hitCount+' 段（每段完整倍率）';
     if(sk[5]==='revive')text+=' · 恢復最大生命 '+Math.round((m.reviveHpRatio??.25)*100)+'%';

@@ -90,7 +90,7 @@ const SUPPORT_PLAN=[
   [{level:1},{level:4},{level:15}],
   [{level:1,mastery:'light'},{level:4,mastery:'light'},{level:15,mastery:'light'}]
 ];
-const MASTERY_DEFAULTS={xpBase:8,xpLinear:5,xpQuadratic:1,skillUseXp:2,basicAttackXp:1,maxLevel:30};
+const MASTERY_DEFAULTS={xpBase:8,xpLinear:5,xpQuadratic:1,skillUseXp:0,basicAttackXp:0,monsterKillXp:1,eliteKillXp:3,bossKillXp:10,maxLevel:9};
 // v0.161: stats each class mastery level adds to a character of that class (capped by maxLevel; only the current class counts).
 // Class mastery per level (v0.179): warrior leans on defense, mage on attack, archer is balanced, priest leans on HP. No crit.
 // Only the main class (the class played) and one chosen sub-class count (js/character/level-removal.js).
@@ -108,6 +108,9 @@ function ensureMasterySettings(settings){
   settings.skills.mastery.xpQuadratic=Math.max(0,Number(settings.skills.mastery.xpQuadratic));
   settings.skills.mastery.skillUseXp=Math.max(0,Number(settings.skills.mastery.skillUseXp));
   settings.skills.mastery.basicAttackXp=Math.max(0,Number(settings.skills.mastery.basicAttackXp));
+  settings.skills.mastery.monsterKillXp=Math.max(0,Math.floor(Number(settings.skills.mastery.monsterKillXp)));
+  settings.skills.mastery.eliteKillXp=Math.max(0,Math.floor(Number(settings.skills.mastery.eliteKillXp)));
+  settings.skills.mastery.bossKillXp=Math.max(0,Math.floor(Number(settings.skills.mastery.bossKillXp)));
   settings.skills.mastery.maxLevel=Math.max(1,Math.floor(Number(settings.skills.mastery.maxLevel)));
   // v0.168: the second class was removed together with its mastery requirement and its settings.
   delete settings.skills.mastery.characterXpMultiplier;delete settings.skills.mastery.advanceRequiredLevel;
@@ -285,18 +288,18 @@ function coreMissingRequirements(h,i,forUse=false){
   const tokenSkill=isCompanionHero(h)&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h),viaToken=!!tokenSkill&&globalThis.__EMBERWILD_SKILLS?.byPosition?.(h.job,'core',i)?.id===tokenSkill;
   if(!viaToken&&typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(h,meta))reasons.push(meta?.partnerId==null?'主角專屬':'指定夥伴專屬');
   if(forUse&&globalThis.companionSkillDisabled?.(h,'core',i))reasons.push('技能已禁用');
-  if((isCompanionHero(h)||!forUse)&&!masteryRequirementMet(h,sk[2]))reasons.push(`職業精通 Lv${sk[2]}`);
+  if((isCompanionHero(h)||!forUse)&&!masteryRequirementMet(h,sk[2]))reasons.push(`人物等級 Lv.${Number(sk[2])+1}`);
   const req=meta.requiredMastery,reqLv=Math.max(0,Math.floor(Number(meta.requiredMasteryLevel)||0));
-  if(!isCompanionHero(h)&&!forUse&&req&&masteryLevelFromXp(h.mastery?.[req]||0)<reqLv)reasons.push(`${MASTERY_LABELS[req]||req}精通 Lv${reqLv}`);
+  if(!isCompanionHero(h)&&!forUse&&req&&masteryLevelFromXp(h.mastery?.[req]||0)<reqLv)reasons.push(`人物等級 Lv.${reqLv+1}`);
   if(!skillWeaponAllowed(h,meta))reasons.push(`武器 ${meta.weaponTypes.map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
 function supportMissingRequirements(h,i,forUse=false){
   const sk=SUPPORT[h.job]?.[i];if(!sk)return ['技能不存在'];const reasons=[];if(typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(h,sk))reasons.push(sk.partnerId==null?'主角專屬':'指定夥伴專屬');
   if(forUse&&globalThis.companionSkillDisabled?.(h,'support',i))reasons.push('技能已禁用');
-  if((isCompanionHero(h)||!forUse)&&!masteryRequirementMet(h,sk.level))reasons.push(`職業精通 Lv${sk.level}`);
+  if((isCompanionHero(h)||!forUse)&&!masteryRequirementMet(h,sk.level))reasons.push(`人物等級 Lv.${Number(sk.level)+1}`);
   const req=sk.requiredMastery,reqLv=Math.max(0,Math.floor(Number(sk.requiredMasteryLevel)||0));
-  if(!isCompanionHero(h)&&!forUse&&req&&masteryLevelFromXp(h.mastery?.[req]||0)<reqLv)reasons.push(`${MASTERY_LABELS[req]||req}精通 Lv${reqLv}`);
+  if(!isCompanionHero(h)&&!forUse&&req&&masteryLevelFromXp(h.mastery?.[req]||0)<reqLv)reasons.push(`人物等級 Lv.${reqLv+1}`);
   if(!skillWeaponAllowed(h,sk))reasons.push(`武器 ${(sk.weaponTypes||[]).map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
@@ -342,24 +345,40 @@ function logMasteryGain(h,classAmount,key,keyAmount){
 }
 globalThis.__EMBERWILD_MASTERY_BATTLE_NOTE=function(){
   const rows=[...battleMasteryLog.values()];battleMasteryLog=new Map();
-  for(const r of rows){const h=r.hero,parts=Object.entries(r.keys).map(([key,n])=>(MASTERY_LABELS[key]||key)+' +'+n);
-   note(`${characterName(h)}・獲得精通經驗 ${CLASSES[h.job]?.name||'職業'} +${r.cls}${parts.length?'（'+parts.join('、')+'）':''}`,'exp');}
+  for(const r of rows){const h=r.hero;
+   if(r.cls>0)note(`${characterName(h)}・獲得經驗 +${r.cls}`,'exp');}
   return rows.length;
 };
 function gainMastery(h,key,amount){
-  if(isCompanionHero(h)){delete h.mastery;const got=globalThis.__EMBERWILD_COMPANION_MASTERY_GAIN?.(h,boostedMastery(h,Math.max(0,Math.floor(Number(amount)||0))))||0;logMasteryGain(h,got);return got;}
-  if(!h||!key||!validMasteries(h.job).includes(key))return 0;
-  ensureHeroMastery(h);const requested=boostedMastery(h,Math.max(0,Math.floor(Number(amount)||0))),cap=masteryMaxXp(),add=Math.min(requested,Math.max(0,cap-h.mastery[key]));
-  const classBefore=classMasteryLevel(h);
-  if(add){const before=masteryLevelFromXp(h.mastery[key]);h.mastery[key]+=add;const after=masteryLevelFromXp(h.mastery[key]);if(after>before)note(`${characterName(h)}・${MASTERY_LABELS[key]||key}精通提升至 Lv${after}`);}
-  // Class mastery follows every weapon/element gain, even once that weapon mastery is full.
-  globalThis.__EMBERWILD_TEAM_GAIN?.(h,requested);logMasteryGain(h,requested,key,add);
+  const raw=Math.max(0,Math.floor(Number(amount)||0));
+  if(!h||!raw)return 0;
+  if(isCompanionHero(h)){delete h.mastery;const got=globalThis.__EMBERWILD_COMPANION_MASTERY_GAIN?.(h,boostedMastery(h,raw))||0;logMasteryGain(h,got);return got;}
+  ensureHeroMastery(h);const requested=boostedMastery(h,raw);if(!requested)return 0;
+  const cap=masteryMaxXp(),valid=validMasteries(h.job),targetKey=key&&valid.includes(key)?key:valid[0];
+  const classBeforeXp=classMasteryXp(h),classBefore=classMasteryLevel(h),classGain=Math.min(requested,Math.max(0,cap-classBeforeXp));
+  let add=0;
+  if(targetKey){add=Math.min(requested,Math.max(0,cap-(h.mastery[targetKey]||0)));if(add)h.mastery[targetKey]+=add;}
+  globalThis.__EMBERWILD_TEAM_GAIN?.(h,classGain);
+  if(classGain>0)logMasteryGain(h,classGain,targetKey,add);
   const classAfter=classMasteryLevel(h);
-  for(const fn of globalThis.__EMBERWILD_MASTERY_LISTENERS||[])fn(h,requested,classBefore,classAfter);
-  if(classAfter>classBefore){note(`${characterName(h)}・${CLASSES[h.job]?.name||''}職業精通提升至 Lv${classAfter}`);globalThis.__EMBERWILD_SKILL_REFRESH?.();}
-  if(!add)return 0;
-  const k=masteryGainKey(h,key);currentBattleMastery[k]=(currentBattleMastery[k]||0)+add;
-  return add;
+  if(classGain>0)for(const fn of globalThis.__EMBERWILD_MASTERY_LISTENERS||[])fn(h,classGain,classBefore,classAfter);
+  if(classAfter>classBefore){note(`${characterName(h)}・人物等級提升至 Lv.${classAfter+1}`);globalThis.__EMBERWILD_SKILL_REFRESH?.();}
+  if(targetKey&&add){const k=masteryGainKey(h,targetKey);currentBattleMastery[k]=(currentBattleMastery[k]||0)+add;}
+  return classGain;
+}
+if(typeof rewardGroupKill==='function'){
+  const masteryRewardGroupKillBase=rewardGroupKill;
+  rewardGroupKill=function(e){
+    const eligible=!!e&&!e.rewarded;
+    const out=masteryRewardGroupKillBase(e);
+    if(eligible&&e.rewarded&&party){
+      const cfg=masterySettings();
+      const rawKillXp=e.kind==='boss'||e.kind==='final'?cfg.bossKillXp:e.kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp;
+      const killXp=Math.max(0,Math.floor(Number(rawKillXp)||0));
+      if(killXp>0)for(const h of heroes())gainMastery(h,null,killXp);
+    }
+    return out;
+  };
 }
 const masterySpawnBase=spawnGroup;
 spawnGroup=function(...args){lastBattleMastery=currentBattleMastery;currentBattleMastery={};return masterySpawnBase(...args);};

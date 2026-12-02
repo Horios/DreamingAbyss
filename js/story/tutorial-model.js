@@ -15,7 +15,7 @@
   pageVisited:{label:'曾進入頁面',key:'page'},
   featureUnlocked:{label:'劇情解鎖鍵已開啟',key:'text'},
   questDone:{label:'任務已完成',key:'quest'},
-  classMastery:{label:'主角職業精通等級達到',count:true},
+  classMastery:{label:'主角人物等級達到',count:true},
   companions:{label:'擁有的夥伴數',count:true},
   gearOwned:{label:'持有的一般裝備數（不含新手與任務裝備）',count:true},
   gearAcquired:{label:'取得一般裝備的件數（教學系統記錄，不含新手與任務裝備）',count:true},
@@ -86,7 +86,7 @@
   'bag.companionTicket':{label:'特殊分類中的夥伴招募券',page:'equipment'},
   'items.useTicket':{label:'招募券詳細資料的「使用招募券」',page:'equipment'},
   'character.stats':{label:'人物能力',page:'character'},
-  'character.mastery':{label:'職業精通',page:'character'},
+  'character.mastery':{label:'人物等級',page:'character'},
   'worn.tokens':{label:'夥伴信物',page:'worn'},
   'worn.socketButton':{label:'有鑲嵌孔裝備的「移到工坊」',page:'worn'},
   'worn.socketSlot':{label:'第一個鑲嵌孔',page:'worn'},
@@ -129,7 +129,7 @@
   makeModule({id:'explore_basics',title:'探索',category:'battle',description:'選擇探索地圖、開始自動探索，以及看懂自動戰鬥的狀態。基礎引導已透過首次實戰介紹，可在此回顧。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueDone')]),steps:[
    step('intro','探索介面','這裡是荒野探索。上方選擇要前往的地圖，下方是隊伍與敵人的戰鬥卡片。',{page:'battle',target:'battle.destination'}),
-   step('map','選擇探索地圖','從清單選擇要探索的地圖。擊敗地圖首領後會開放下一張地圖；地圖旁的推薦裝等可以參考自己的裝備強度。',{page:'battle',target:'battle.mapSelect'}),
+   step('map','選擇探索地圖','從清單選擇要探索的地圖。擊敗地圖首領後會開放下一張地圖；地圖旁的推薦等級可以參考隊伍目前強度。',{page:'battle',target:'battle.mapSelect'}),
    step('start','開始探索','按下「開始探索」，隊伍就會自動尋找怪物並開始戰鬥。',{page:'battle',target:'battle.start',advance:{type:'condition',condition:condition('exploring')}}),
    step('auto','自動戰鬥','戰鬥會自動進行。普攻與已裝入的技能依冷卻與 MP 自動施放，卡片上的讀秒條是下一次行動的時間。打完一場後隊伍會先恢復，再自動尋找下一場戰鬥。',{page:'battle',target:'battle.allies'})
   ]}),
@@ -215,7 +215,7 @@
   // v0.173: every other system page plays one spotlight guide the first time it is opened after the onboarding.
   makeModule({id:'statistics_basics',title:'戰鬥統計',category:'battle',description:'目前地圖的戰鬥場次、隊員表現與掉落紀錄。第一次進入戰鬥統計時開始。',
    trigger:{type:'pageEnter',page:'statistics'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('summary','統計總覽','這裡統計目前地圖完成的戰鬥場數、獲得的精通經驗與全滅次數。',{page:'statistics',target:'stats.summary'}),
+   step('summary','統計總覽','這裡統計目前地圖完成的戰鬥場數、獲得的人物經驗與全滅次數。',{page:'statistics',target:'stats.summary'}),
    step('combat','戰鬥數據','比較出戰隊員的傷害、承傷與治療，方便調整隊伍與技能。',{page:'statistics',target:'stats.combat'}),
    step('drops','掉落與死亡','最近戰鬥的掉落道具與隊員死亡次數記錄在下方。',{page:'statistics',target:'stats.drops'})
   ]}),
@@ -226,13 +226,13 @@
   ]}),
   makeModule({id:'partner_basics',title:'夥伴名冊',category:'companions',description:'查看每位夥伴的能力、技能與信物。新手引導結束後第一次進入夥伴名冊時開始。',
    trigger:{type:'pageEnter',page:'partnerRoster'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('list','夥伴資料','點選夥伴可以查看能力、技能與信物。夥伴依固定走向自動成長，職業精通等級會解鎖夥伴技能。',{page:'partnerRoster',target:'partners.list'}),
+   step('list','夥伴資料','點選夥伴可以查看能力、技能與信物。夥伴依固定走向自動成長，人物等級會解鎖夥伴技能。',{page:'partnerRoster',target:'partners.list'}),
    step('recruit','更多夥伴','新夥伴要使用夥伴招募券加入：到背包 → 特殊，點選招募券後按「使用招募券」。',{page:'partnerRoster'})
   ]}),
-  makeModule({id:'character_basics',title:'角色能力',category:'character',description:'人物能力與職業、武器、元素精通。第一次進入角色能力時開始。',
+  makeModule({id:'character_basics',title:'角色能力',category:'character',description:'人物能力、等級與裝備構築上限。第一次進入角色能力時開始。',
    trigger:{type:'pageEnter',page:'character'},prerequisites:group([condition('prologueDone')]),steps:[
    step('stats','人物能力','生命、攻擊、防禦等能力會隨裝備、技能與信物變化。',{page:'character',target:'character.stats'}),
-   step('mastery','精通等級','戰鬥會累積職業、武器與元素精通。職業精通等級決定能學會哪些技能，切換職業後也會保留。',{page:'character',target:'character.mastery'})
+   step('mastery','人物等級','戰鬥擊敗怪物會穩定累積人物經驗，提升人物等級會提供基礎屬性並解鎖技能與裝備技能格。',{page:'character',target:'character.mastery'})
   ]}),
   makeModule({id:'worn_basics',title:'裝備與信物',category:'equipment',description:'已穿戴的裝備、夥伴信物與技能配置的入口。第一次進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone')]),steps:[

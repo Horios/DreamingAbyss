@@ -300,3 +300,125 @@ test('UI button allocation: every feature has a single entry point with zero dup
   assert.deepEqual(r.errors, [], 'no runtime errors during full UI button audit');
 });
 
+test('character level cap Lv.10, fixed per-monster XP for party, and zero mastery/gear-score UI text', () => {
+  const { ADD_TEST_COMPANIONS } = require('./headless-runtime.cjs');
+  const r = loadRuntime(root);
+  r.run(ADD_TEST_COMPANIONS);
+  r.run(`
+    selectSaveSlot(1); start(0); closeModal();
+    recruitCompanion(10); recruitCompanion(13); closeModal();
+    party.active = [0, 10, 13];
+    render();
+  `);
+
+  // 1. Fixed per-monster XP settings (normal=1, elite=3, boss=10) & Lv.10 cap
+  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.maxLevel'), 9, 'internal maxLevel=9 yields character Lv.10 cap');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.monsterKillXp'), 1, 'normal monster XP should be 1');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.eliteKillXp'), 3, 'elite monster XP should be 3');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.bossKillXp'), 10, 'boss monster XP should be 10');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.skillUseXp'), 0, 'skill casts should not grant extra XP');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.basicAttackXp'), 0, 'basic attacks should not grant extra XP');
+
+  // 2. Basic attacks & encounter hook grant 0 XP; normal=1, elite=3, boss=10 equally to protagonist + deployed companions
+  const xpFlow = json(r, `(()=>{
+    const p = playerHero(), c1 = partyMember(10), c2 = partyMember(13);
+    const snap = () => [p, c1, c2].map(h => classMasteryXp(h) || 0);
+    const before = snap();
+    resetEncounter();
+    foes = [{ id: 'xp-mob', name: '史萊姆', hp: 9999, maxhp: 9999, def: 0, atk: 1, lv: 1, element: 'physical', race: 'slime', kind: 'normal', region: 0, difficulty: 0, turn: 0 }];
+    performHeroBasic(p);
+    performHeroBasic(c1);
+    __EMBERWILD_COMPANION_BATTLE_MASTERY();
+    const afterActions = snap();
+    rewardGroupKill(foes[0]);
+    const afterNormal = snap();
+    rewardGroupKill({ ...foes[0], id: 'xp-mob-lv8', lv: 8, kind: 'normal', rewarded: false });
+    const afterHighNormal = snap();
+    rewardGroupKill({ ...foes[0], id: 'xp-elite', lv: 3, kind: 'elite', rewarded: false });
+    const afterElite = snap();
+    rewardGroupKill({ ...foes[0], id: 'xp-boss', lv: 5, kind: 'boss', rewarded: false });
+    const afterBoss = snap();
+    return { before, afterActions, afterNormal, afterHighNormal, afterElite, afterBoss };
+  })()`);
+  assert.deepEqual(xpFlow.afterActions, xpFlow.before, 'basic attacks and encounter end hook must grant 0 XP');
+  assert.deepEqual(
+    xpFlow.afterNormal.map((v, i) => v - xpFlow.before[i]),
+    [1, 1, 1],
+    'defeating 1 normal monster grants exact 1 XP equally to protagonist and deployed companions'
+  );
+  assert.deepEqual(
+    xpFlow.afterHighNormal.map((v, i) => v - xpFlow.afterNormal[i]),
+    [1, 1, 1],
+    'normal monster grants fixed 1 XP regardless of monster level'
+  );
+  assert.deepEqual(
+    xpFlow.afterElite.map((v, i) => v - xpFlow.afterHighNormal[i]),
+    [3, 3, 3],
+    'defeating 1 elite monster grants exact 3 XP equally to protagonist and deployed companions'
+  );
+  assert.deepEqual(
+    xpFlow.afterBoss.map((v, i) => v - xpFlow.afterElite[i]),
+    [10, 10, 10],
+    'defeating 1 BOSS grants exact 10 XP equally to protagonist and deployed companions'
+  );
+
+  // 3. Rendered views contain ZERO legacy mastery or recommended gear-score labels
+  const views = json(r, `({
+    battle: (setTab('battle'), battleView()),
+    roster: (setTab('roster'), rosterView()),
+    partnerRoster: (setTab('partnerRoster'), partnerRosterView()),
+    character: (setTab('character'), characterView()),
+    skills: (setTab('skills'), setSkillPage('loadout'), skillsView()),
+    worn: (setTab('worn'), wornEquipmentView()),
+    equipment: (setTab('equipment'), equipmentView()),
+    town: (setTab('town'), openTownHub(''), townView()),
+    bestiary: (setTab('bestiary'), bestiaryView()),
+    statistics: (setTab('statistics'), statisticsView()),
+    guide: (setTab('guide'), guideView())
+  })`);
+
+  for (const [name, html] of Object.entries(views)) {
+    assert.doesNotMatch(html, /精通/, `${name} view must not display legacy 精通 text`);
+    assert.doesNotMatch(html, /推薦裝等/, `${name} view must not display 推薦裝等`);
+  }
+
+  // 4. Positive UI checks: 推薦等級 in battleView, 人物等級 on protagonist & companions in rosterView, bestiary map accordion + normal/boss split
+  assert.match(views.battle, /推薦等級/, 'battleView should show 推薦等級');
+  assert.match(views.roster, /roster-player-row[\s\S]*?人物等級 Lv\.1 \/ 10/, 'rosterView must show protagonist 人物等級 Lv.1 / 10');
+  assert.match(views.roster, /洛恩[\s\S]*?人物等級 Lv\.1 \/ 10/, 'rosterView must show companion 人物等級 Lv.1 / 10');
+  assert.match(views.partnerRoster, /人物等級 Lv\.1 \/ 10/, 'partnerRosterView must show companion 人物等級 Lv.1 / 10');
+  assert.match(views.character, /人物等級 Lv\.1 \/ 10/, 'characterView must show Lv.1 / 10 cap');
+  assert.match(views.character, /一般怪物 1、菁英 3、BOSS 10/, 'characterView must explain 1/3/10 XP rates');
+  assert.doesNotMatch(views.character, /目前精通等級|武器與元素精通|class-mastery-grid/, 'characterView must not render legacy mastery grid');
+  assert.match(views.bestiary, /<details class="bestiary-map-accordion is-current-map" data-bestiary-map="0" open/, 'bestiaryView should render collapsible map accordions with current map open');
+  assert.match(views.bestiary, /data-bestiary-group="normal"[\s\S]*?<h3>普通怪物<\/h3>/, 'bestiaryView should have a dedicated 普通怪物 section');
+  assert.match(views.bestiary, /data-bestiary-group="boss"[\s\S]*?<h3>BOSS<\/h3>/, 'bestiaryView should have a dedicated BOSS section');
+  const collapsedBestiary = r.run('(setAllBestiaryMaps(false), bestiaryView())');
+  assert.doesNotMatch(collapsedBestiary, /data-bestiary-map="0" open/, 'setAllBestiaryMaps(false) should collapse all maps');
+  const expandedBestiary = r.run('(setAllBestiaryMaps(true), bestiaryView())');
+  assert.match(expandedBestiary, /data-bestiary-map="0" open/, 'setAllBestiaryMaps(true) should expand maps');
+
+  // 5. Strict Lv.10 cap for both protagonist and companions
+  const capCheck = json(r, `(()=>{
+    for (const h of [playerHero(), partyMember(10), partyMember(13)]) {
+      __EMBERWILD_MASTERY.gainMastery(h, null, 999999);
+    }
+    const beforeExtraKill = [playerHero(), partyMember(10), partyMember(13)].map(h => classMasteryXp(h));
+    rewardGroupKill({ id: 'cap-mob', name: '史萊姆', hp: 1, maxhp: 1, def: 0, atk: 1, lv: 1, element: 'physical', race: 'slime', kind: 'normal', region: 0, difficulty: 0, turn: 0 });
+    const afterExtraKill = [playerHero(), partyMember(10), partyMember(13)].map(h => classMasteryXp(h));
+    const levels = [playerHero(), partyMember(10), partyMember(13)].map(h => EmberwildStages.characterLevelProgress(h));
+    return { beforeExtraKill, afterExtraKill, levels, charHtml: characterView() };
+  })()`);
+
+  for (const lp of capCheck.levels) {
+    assert.equal(lp.level, 10, 'character level must cap strictly at Lv.10');
+    assert.equal(lp.maxLevel, 10, 'maxLevel must report 10');
+    assert.equal(lp.capped, true, 'capped flag must be true at Lv.10');
+  }
+  assert.deepEqual(capCheck.afterExtraKill, capCheck.beforeExtraKill, 'kills at Lv.10 cap must not add further XP');
+  assert.match(capCheck.charHtml, /人物等級已達上限（Lv\.10）/);
+  assert.match(capCheck.charHtml, /待上限開放/);
+  assert.deepEqual(r.errors, [], 'no runtime errors during character level & XP verification');
+});
+
+

@@ -18,8 +18,8 @@
  const questItems=q=>[...(q.rewards?.items||[]),...q.stages.flatMap(s=>s.rewards.items)];
  function routes(sk,h){
   const out=[],system=S.system(),rule=system.classRules.find(r=>r.job===h.job),story=globalThis.__EMBERWILD_STORY?.design;
-  for(const row of rule?.initial||[])if(row.skillId===sk.id)out.push('職業技能 · 精通 Lv'+row.masteryLevel);
-  for(const row of rule?.advanced||[])if(row.skillId===sk.id)out.push('職業技能 · 精通 Lv'+row.masteryLevel);
+  for(const row of rule?.initial||[])if(row.skillId===sk.id)out.push('職業技能 · 人物 Lv.'+(Number(row.masteryLevel||0)+1));
+  for(const row of rule?.advanced||[])if(row.skillId===sk.id)out.push('職業技能 · 人物 Lv.'+(Number(row.masteryLevel||0)+1));
   for(const src of sk.sources){
    if(src.type==='quest'){
     if(src.rewardOnly){for(const q of story?.quests||[])if(q.enabled!==false&&questItems(q).some(x=>x.type==='skill'&&x.key===sk.id&&(x.job===undefined||x.job===h.job)))out.push('任務獎勵：'+q.name);}
@@ -35,8 +35,7 @@
  function catalog(h){return sortedSkills(S.system().definitions.filter(sk=>!sk.disabled&&sk.partnerId==null&&sk.jobs.includes(h.job)&&routes(sk,h).length),h);}
  function conditions(sk,h){
   if(sk.sources.some(s=>s.type==='equipment'))return '裝備附帶';
-  const a=EmberwildSkillSystem.adapterFor(sk,h.job),parts=[];const need=sk.requiredLevel??sk.level??0;if(need)parts.push('職業精通 Lv'+need);
-  if(sk.requiredMastery)parts.push((__EMBERWILD_MASTERY.masteryLabels[sk.requiredMastery]||sk.requiredMastery)+'精通 LV'+(sk.requiredMasteryLevel||0));
+  const a=EmberwildSkillSystem.adapterFor(sk,h.job),parts=[];const need=sk.requiredLevel??sk.level??0;if(need)parts.push('人物等級 Lv.'+(Number(need)+1));
   if(sk.weaponTypes?.length)parts.push('武器：'+sk.weaponTypes.map(k=>__EMBERWILD_MASTERY?.weaponTypes?.[k]||k).join('／'));
   if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,a.index));
   if(sk.sources.some(s=>s.type==='quest'||s.type==='equipment'))parts.push(...routes(sk,h));
@@ -52,7 +51,7 @@
   const parts=String(detail(sk,h)||'').split(/\s*·\s*/).map(x=>x.trim()).filter(Boolean).filter(x=>!SKIP_PART.test(x));
   const effect=[],numbers=[],timers=[],require=[];
   for(const x of parts){if(TIMER_PART.test(x))timers.push(x);else if(REQUIRE_PART.test(x))require.push(x);else if(/[。；]/.test(x)||x.length>26)effect.push(x);else numbers.push(x);}
-  const from=routes(sk,h),learn=['取得方式：'+(from.length?from.join('／'):sk.partnerId!=null?'夥伴專屬，達到精通等級自動學會':'—')];
+  const from=routes(sk,h),learn=['取得方式：'+(from.length?from.join('／'):sk.partnerId!=null?'夥伴專屬，達到人物等級自動學會':'—')];
   const section=(title,body)=>body?`<section class="skill-detail-section"><h4>${title}</h4>${body}</section>`:'';
   return `<div class="skill-detail">${section('效果',(sk.description?`<p>${esc(sk.description)}</p>`:'')+effect.map(x=>`<p class="small">${esc(x)}</p>`).join(''))}${section('數值',numbers.length?`<dl class="skill-detail-grid">${rows(numbers)}</dl>`:'')}${section('冷卻與消耗',timers.length?`<dl class="skill-detail-grid">${rows(timers)}</dl>`:'')}${section('學習條件',`<dl class="skill-detail-grid">${rows(learn)}</dl>`)}</div>`;
  }
