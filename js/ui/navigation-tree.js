@@ -4,23 +4,18 @@
 (()=>{
   const VERSION=1,copy=value=>structuredClone(value);
   const PAGES={
-    battle:'荒野探索',statistics:'戰鬥統計',bestiary:'怪物圖鑑',shop:'商店',
+    battle:'荒野探索',bestiary:'怪物圖鑑',
     roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',
-    equipment:'背包',worn:'裝備與信物',forge:'裝備工坊',crafting:'製作',
-    'story-main':'主線','story-side':'支線','story-npc':'NPC 任務',quests:'委託',wishingLake:'許願湖'
+    equipment:'背包',worn:'裝備',town:'城鎮',
+    'story-main':'主線','story-side':'支線','story-npc':'NPC 任務',quests:'委託'
   };
-  const RETIRED=new Set(['guide']);
+  const RETIRED=new Set(['guide','statistics','forge','crafting','shop','wishingLake']);
+  const TOWN_SUBVIEWS=new Set(['town','crafting','shop','wishingLake']);
   const DEFAULTS={version:VERSION,groups:[
-    {id:'map',label:'探索',expanded:false,pages:[['battle','荒野探索'],['statistics','戰鬥統計'],['bestiary','怪物圖鑑']]},
-    {id:'adventure-config',label:'隊伍',expanded:false,pages:[['roster','隊伍編成']]},
-    {id:'skills',label:'技能',expanded:false,pages:[['skills','技能']]},
-    {id:'gear',label:'裝備',expanded:false,pages:[['worn','裝備與信物'],['forge','裝備工坊']]},
-    {id:'bag',label:'背包',expanded:false,pages:[['equipment','背包']]},
-    {id:'partners',label:'夥伴',expanded:false,pages:[['partnerRoster','夥伴名冊']]},
-    {id:'character',label:'角色',expanded:false,pages:[['character','角色能力']]},
-    {id:'missions',label:'任務',expanded:false,pages:[['story-main','主線'],['story-side','支線'],['story-npc','NPC 任務'],['quests','委託'],['wishingLake','許願湖']]},
-    {id:'shop',label:'商店',expanded:false,pages:[['shop','商品列表']]},
-    {id:'crafting',label:'製作',expanded:false,pages:[['crafting','製作']]}
+    {id:'explore',label:'探索',expanded:false,pages:[['battle','荒野探索']]},
+    {id:'team',label:'整備',expanded:false,pages:[['roster','隊伍編成'],['worn','裝備'],['equipment','背包'],['skills','技能'],['character','角色能力'],['partnerRoster','夥伴名冊']]},
+    {id:'town',label:'城鎮',expanded:false,pages:[['town','城鎮']]},
+    {id:'codex',label:'圖鑑',expanded:false,pages:[['bestiary','怪物圖鑑'],['story-main','主線'],['story-side','支線'],['story-npc','NPC 任務'],['quests','委託']]}
   ].map(group=>({...group,pages:group.pages.map(([id,label])=>({id,label}))}))};
   const validText=(value,max)=>typeof value==='string'&&value.trim()===value&&value.length>0&&value.length<=max;
   function normalize(raw){
@@ -29,16 +24,14 @@
     const groupIds=new Set(),pageIds=new Set(),groups=raw.groups.map((group,index)=>{
       if(!group||typeof group!=='object'||Array.isArray(group)||!validText(group.id,48)||groupIds.has(group.id)||!validText(group.label,24)||typeof group.expanded!=='boolean'||!Array.isArray(group.pages)||group.pages.length>24)throw Error('導覽群組無效：'+index);
       groupIds.add(group.id);
-      // The adventure guide moved to the header (utility dialog); older documents may still list it.
+      // Retired pages moved into Town Hub, gear modal, or header/battlefield buttons.
       return {id:group.id,label:group.label,expanded:group.expanded,pages:group.pages.filter(page=>!RETIRED.has(page?.id)).map((page,pageIndex)=>{
         if(!page||typeof page!=='object'||Array.isArray(page)||!Object.hasOwn(PAGES,page.id)||pageIds.has(page.id)||!validText(page.label,24))throw Error('導覽頁籤無效：'+index+'-'+pageIndex);
         pageIds.add(page.id);return {id:page.id,label:page.label};
       })};
-    });
-    // The wishing lake joined the 任務 category (v0.062); older documents get it right after 委託.
-    if(!pageIds.has('wishingLake')){const g=groups.find(x=>x.pages.some(p=>p.id==='quests'))||groups.find(x=>x.id==='missions')||groups.at(-1);const i=g.pages.findIndex(p=>p.id==='quests');g.pages.splice(i<0?g.pages.length:i+1,0,{id:'wishingLake',label:'許願湖'});pageIds.add('wishingLake');}
-    // v0.185: 怪物圖鑑 joined the 探索 category; older documents get it right after 戰鬥統計.
-    if(!pageIds.has('bestiary')){const g=groups.find(x=>x.pages.some(p=>p.id==='statistics'))||groups.find(x=>x.pages.some(p=>p.id==='battle'))||groups[0];const i=g.pages.findIndex(p=>p.id==='statistics');g.pages.splice(i<0?g.pages.length:i+1,0,{id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
+    }).filter(group=>group.pages.length>0);
+    if(!pageIds.has('bestiary')){const g=groups.find(x=>x.id==='codex')||groups.find(x=>x.pages.some(p=>p.id==='quests'))||groups[0];g.pages.unshift({id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
+    if(!pageIds.has('town')){groups.splice(Math.min(2,groups.length),0,{id:'town',label:'城鎮',expanded:false,pages:[{id:'town',label:'城鎮'}]});pageIds.add('town');}
     const missing=Object.keys(PAGES).filter(id=>!pageIds.has(id));
     if(missing.length)throw Error('導覽列表缺少頁籤：'+missing.join('、'));
     return {version:VERSION,groups};
@@ -48,6 +41,7 @@
   function storyType(){return globalThis.currentStoryCategory?.()||'main';}
   function active(page,current){
     if(page.id.startsWith('story-'))return current==='story'&&storyType()===page.id.slice(6);
+    if(page.id==='town')return TOWN_SUBVIEWS.has(current);
     return current===page.id;
   }
   function action(page){
@@ -58,10 +52,10 @@
     document.querySelectorAll?.('#app>.layout>aside nav details[data-nav-group]').forEach(group=>openState.set(group.dataset.navGroup,group.open));
   }
 
-  const icons={bestiary:'book-open-text',wishingLake:'waves',battle:'swords',statistics:'chart-no-axes-combined',shop:'store',guide:'book-open',roster:'users',partnerRoster:'contact',character:'user-round',skills:'sparkles',equipment:'backpack',worn:'shield',forge:'hammer',crafting:'anvil','story-main':'scroll-text','story-side':'scroll','story-npc':'message-circle',quests:'clipboard-list'};
+  const icons={bestiary:'book-open-text',wishingLake:'waves',battle:'swords',statistics:'chart-no-axes-combined',shop:'store',guide:'book-open',roster:'users',partnerRoster:'contact',character:'user-round',skills:'sparkles',equipment:'backpack',worn:'shield',forge:'hammer',crafting:'anvil',town:'anvil','story-main':'scroll-text','story-side':'scroll','story-npc':'message-circle',quests:'clipboard-list'};
   const navIcon=id=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(icons[id]||'folder'),[],{size:18});
   // Top menu categories use the same Lucide line icons as the rest of the interface.
-  const groupIcons={'adventure-config':'users',skills:'scroll-text',gear:'swords',bag:'backpack',partners:'handshake',character:'user-round',missions:'clipboard-list',map:'compass',shop:'store',crafting:'anvil',adventure:'compass',equipment:'backpack'};
+  const groupIcons={explore:'swords',team:'users',town:'anvil',codex:'book-open-text','adventure-config':'users',skills:'scroll-text',gear:'swords',bag:'backpack',partners:'handshake',character:'user-round',missions:'clipboard-list',map:'compass',shop:'store',crafting:'anvil',adventure:'compass',equipment:'backpack'};
   const groupIcon=group=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(groupIcons[group.id]||icons[group.pages[0]?.id]||'folder'),[],{size:18});
   const lastPage=new Map();
   const taskPages=new Set(['story-main','story-side','story-npc','quests','wishingLake']);
@@ -74,6 +68,12 @@
   }
   globalThis.taskReminderHTML=id=>taskBadge(taskStatus(id));
   function pageReminder(page){
+    if(page.id==='town'){
+      const lake=globalThis.wishingLakeReminder?.()?.ready||0;
+      const mail=globalThis.numberReminderCount?.('mailbox')||0;
+      const count=lake+mail;
+      return {isNew:false,count,html:count?`<span class="number-badge" aria-label="城鎮提醒 ${count}">${count}</span>`:''};
+    }
     if(taskPages.has(page.id)){
       const status=taskStatus(page.id);
       return {isNew:!!status?.new,count:status?.new?0:Math.max(0,Number(status?.ready)||0),html:taskBadge(status)};

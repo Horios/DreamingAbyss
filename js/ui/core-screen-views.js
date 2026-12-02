@@ -22,7 +22,7 @@ var enemyArt;
 
 function creationSkillPreview(job){
   const api=globalThis.__EMBERWILD_SKILLS;
-  if(api){const rows=api.system().classRules.find(r=>r.job===job).initial;return `<section class="creation-skill-preview" aria-label="${esc(CLASSES[job].name)}技能預覽"><h3>技能預覽</h3><ul>${rows.map(row=>{const sk=api.byId(row.skillId);return `<li><b>${esc(sk.name)}</b><span class="creation-skill-meta">主動 · 精通 Lv${row.masteryLevel??0}</span><p>${esc(sk.description||'')}</p></li>`;}).join('')}</ul></section>`;}
+  if(api){const rows=api.system().classRules.find(r=>r.job===job).initial;return `<section class="creation-skill-preview" aria-label="${esc(CLASSES[job].name)}技能預覽"><h3>初始技能（精簡原生技）</h3><ul>${rows.map(row=>{const sk=api.byId(row.skillId);return `<li><b>${esc(sk.name)}</b><span class="creation-skill-meta">主動 · 人物 Lv.${(row.masteryLevel??0)+1}</span><p>${esc(sk.description||'')}</p></li>`;}).join('')}</ul></section>`;}
   const skills=CLASSES[job].skills.filter(sk=>sk[6]?.partnerId==null).slice(0,3);
   if(!skills.length)return '';
   return `<section class="creation-skill-preview" aria-label="${esc(CLASSES[job].name)}技能預覽"><h3>技能預覽</h3><ul>${skills.map(sk=>{
@@ -57,11 +57,13 @@ function battleView(){const m=MAPS[state.map],v=stats(),shown=enemy||lastDefeate
 function modePicker(){let mode=state.difficulty||0,d=MODES[mode];return `<section class="panel difficulty-panel"><div><span class="eyebrow">WORLD DIFFICULTY</span><label>探索難度 <select aria-label="探索難度" onchange="changeDifficulty(this.value)">${MODES.map((x,i)=>`<option value="${i}" ${mode===i?'selected':''}>${x.name}</option>`).join('')}</select></label></div><p>怪物生命 ×${d.hp} · 攻擊 ×${d.atk} · 防禦 ×${d.def}<br><span class="small">切換會結束目前遭遇；不會恢復生命。</span></p><p class="small">各怪物的裝備與寶石掉落率見怪物圖鑑 · 金幣／經驗 ×${d.xp}</p></section>`;}
 
 
-// v0.161: the header bar shows the current class mastery (character levels were removed).
+// Unified Character Level progress bar (replaces Class & Weapon Mastery).
 function playerProgressView(context){
  const h=playerHero();if(!h)return '';
- const p=globalThis.__EMBERWILD_MASTERY?.masteryProgress?.(classMasteryXp(h))||{level:0,max:1,current:0,next:1},capped=p.level>=p.max,maximum=capped?1:p.next,value=capped?1:Math.min(p.current,p.next),job=CLASSES[h.job]?.name||'',label=capped?'職業精通已達上限':`${p.current} / ${p.next} 精通經驗`;
- return `<div class="player-progress player-progress-${context}" data-class-mastery="${p.level}"><span class="player-progress-level" title="${esc(job)}職業精通">${esc(job)}精通 Lv.${p.level}</span><div class="player-exp-bar" role="progressbar" aria-label="${esc(job)}職業精通經驗" aria-valuemin="0" aria-valuemax="${maximum}" aria-valuenow="${value}" aria-valuetext="${label}"><div class="player-exp-fill" style="width:${value/maximum*100}%"></div><span class="player-exp-text">${label}</span></div></div>`;
+ const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=globalThis.__EMBERWILD_MASTERY?.masteryProgress?.(classMasteryXp(h))||{level:0,max:30,current:0,next:120};return {level:p.level+1,maxLevel:p.max+1,current:p.current,next:p.next,capped:p.level>=p.max,pct:p.level>=p.max?100:Math.min(100,(p.current/Math.max(1,p.next))*100)};})();
+ const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)||1;
+ const label=lp.capped?'人物等級已達上限':`${lp.current.toLocaleString()} / ${lp.next.toLocaleString()} EXP`;
+ return `<div class="player-progress player-progress-${context}" data-character-level="${lp.level}"><span class="player-progress-level" title="人物等級與裝備技能格上限">人物等級 Lv.${lp.level} · 技能格 ${cap}</span><div class="player-exp-bar" role="progressbar" aria-label="人物等級經驗" aria-valuemin="0" aria-valuemax="${lp.capped?1:Math.max(1,lp.next)}" aria-valuenow="${lp.capped?1:Math.min(lp.current,lp.next)}" aria-valuetext="${label}"><div class="player-exp-fill" style="width:${lp.pct}%"></div><span class="player-exp-text">${label}</span></div></div>`;
 }
 
 function shopView(){return heading('SUPPLIES / 商店','元素補給',`<span class="tag">${state.gold} 金幣</span>`)+`<section class="panel"><p>購買與使用均針對本區塊的隊員。附魔、抗性、增幅各保留一種，同類藥水覆蓋屬性並重設持續回合；不同類可同時生效。只有角色出戰的實際戰鬥回合會扣減，暫停或關閉遊戲不會消耗回合。</p><p id="supply-status">${supplyStatus(state)||'目前沒有道具增益'}</p></section><div class="cards">${SHOP.map(item=>`<article class="card supply-card"><h3>${item.name}</h3><p>${item.desc}</p><p>${item.duration?'持續 '+item.duration+' 回合':'立即生效'}</p><p>持有 ${state.consumables[item.id]||0} 瓶 · 單價 ${item.cost} 金幣</p><button onclick="buySupply('${item.id}')" ${state.gold<item.cost?'disabled':''}>購買</button><button onclick="useSupply('${item.id}')" ${(state.consumables[item.id]||0)<1?'disabled':''}>使用</button></article>`).join('')}</div>`;}

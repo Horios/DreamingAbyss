@@ -9,32 +9,11 @@
           "masteryLevel": 0
         },
         {
-          "skillId": "class0-initial1",
-          "masteryLevel": 2
-        },
-        {
-          "skillId": "class0-initial0",
-          "masteryLevel": 4
-        },
-        {
           "skillId": "warrior-cleave-chain",
           "masteryLevel": 2
         }
       ],
-      "advanced": [
-        {
-          "skillId": "job0-core4",
-          "masteryLevel": 14
-        },
-        {
-          "skillId": "job0-core5",
-          "masteryLevel": 19
-        },
-        {
-          "skillId": "job0-support2",
-          "masteryLevel": 14
-        }
-      ],
+      "advanced": [],
       "slots": {
         "first": {
           "active": 3,
@@ -47,7 +26,7 @@
           "support": 2
         }
       },
-      "description": "堅守前線，以嘲諷與減傷保護隊伍。"
+      "description": "堅守前線，以嘲諷與橫掃穩定輸出並保護隊伍。"
     },
     {
       "job": 1,
@@ -57,32 +36,11 @@
           "masteryLevel": 0
         },
         {
-          "skillId": "class1-initial1",
-          "masteryLevel": 2
-        },
-        {
-          "skillId": "class1-initial2",
-          "masteryLevel": 4
-        },
-        {
           "skillId": "mage-mana-cycle",
           "masteryLevel": 2
         }
       ],
-      "advanced": [
-        {
-          "skillId": "job1-core4",
-          "masteryLevel": 14
-        },
-        {
-          "skillId": "job1-core5",
-          "masteryLevel": 19
-        },
-        {
-          "skillId": "job1-support2",
-          "masteryLevel": 14
-        }
-      ],
+      "advanced": [],
       "slots": {
         "first": {
           "active": 3,
@@ -95,7 +53,7 @@
           "support": 2
         }
       },
-      "description": "以群體魔法清理敵群，兼具控制能力。"
+      "description": "以群體魔法清理敵群，並透過法力循環穩定施法。"
     },
     {
       "job": 2,
@@ -105,32 +63,11 @@
           "masteryLevel": 0
         },
         {
-          "skillId": "class2-initial1",
-          "masteryLevel": 2
-        },
-        {
-          "skillId": "class2-initial2",
-          "masteryLevel": 4
-        },
-        {
           "skillId": "archer-arrow-rain",
           "masteryLevel": 2
         }
       ],
-      "advanced": [
-        {
-          "skillId": "job2-core4",
-          "masteryLevel": 14
-        },
-        {
-          "skillId": "job2-core5",
-          "masteryLevel": 19
-        },
-        {
-          "skillId": "job2-support2",
-          "masteryLevel": 14
-        }
-      ],
+      "advanced": [],
       "slots": {
         "first": {
           "active": 3,
@@ -143,7 +80,7 @@
           "support": 2
         }
       },
-      "description": "專注單體射擊，以連射與狙擊擊倒目標。"
+      "description": "兼具精準點射與箭雨覆蓋，節奏俐落。"
     },
     {
       "job": 3,
@@ -153,36 +90,11 @@
           "masteryLevel": 0
         },
         {
-          "skillId": "class3-initial1",
-          "masteryLevel": 2
-        },
-        {
-          "skillId": "class3-initial2",
-          "masteryLevel": 4
-        },
-        {
           "skillId": "priest-holy-prison",
           "masteryLevel": 2
         }
       ],
-      "advanced": [
-        {
-          "skillId": "job3-core4",
-          "masteryLevel": 14
-        },
-        {
-          "skillId": "job3-core5",
-          "masteryLevel": 19
-        },
-        {
-          "skillId": "job3-support2",
-          "masteryLevel": 14
-        },
-        {
-          "skillId": "job3-support3",
-          "masteryLevel": 14
-        }
-      ],
+      "advanced": [],
       "slots": {
         "first": {
           "active": 3,
@@ -195,7 +107,7 @@
           "support": 2
         }
       },
-      "description": "以聖光攻擊，透過治療與持續恢復支援隊伍。"
+      "description": "以聖光打擊與治療支援維持隊伍續航。"
     }
   ],
   "equipment": {

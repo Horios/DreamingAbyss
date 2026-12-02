@@ -29,20 +29,68 @@
     // Each item is listed once, in its most likely group.
     const seen=new Set();return Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,unique(v).filter(x=>!seen.has(x)&&seen.add(x))]));
   }
+  function formFromKey(key){
+    const k=String(key||'').split(':');
+    if(k[0]!=='form'||k.length<4)return null;
+    const job=Number(k[1]),slot=Number(k[2]),idx=Number(k[3]);
+    const f=ITEM_FORMS?.[job]?.[slot]?.[idx];
+    return f?{form:f,job,slot,idx,formId:f.id||`job${job}-slot${slot}-form${idx}`}:null;
+  }
+  function skillIdForForm(info){
+    if(!info)return null;
+    if(info.form?.skillId)return info.form.skillId;
+    const rules=globalThis.__EMBERWILD_SKILLS?.system?.()?.equipment?.formRules||[];
+    const match=rules.find(r=>r.formId===info.formId);
+    return match?.skillId||null;
+  }
+  function uniqueGearGuideEntries(m,kinds){
+    const out=[],seen=new Set();
+    for(const kind of kinds){
+      const foe={monsterId:m.id,kind,lv:Number(MAPS[m.mapIndex]?.max)||1,region:m.mapIndex,difficulty:party.difficulty||0,mat:m.material||m.mat};
+      for(const r of configuredDropRules(foe)){
+        if(chance(r,kind)<=0)continue;
+        const keys=r.type==='equipment'?[r.key]:r.type==='monsterGear'?(r.pool||[]).map(p=>p.key):[];
+        for(const key of keys){
+          const info=formFromKey(key);if(!info)continue;
+          const sid=skillIdForForm(info);if(!sid)continue;
+          const dedup=info.formId+':'+sid;if(seen.has(dedup))continue;seen.add(dedup);
+          const sk=globalThis.__EMBERWILD_SKILLS?.byId?.(sid);
+          const extracted=!!(globalThis.EmberwildStages?.isSkillExtractedToToken?.(sid)||globalThis.__EMBERWILD_SKILL_EXTRACTION?.isSkillExtracted?.(sid));
+          const skillDesc=sk?(typeof globalThis.skillDisplayDesc==='function'?globalThis.skillDisplayDesc(sk):(sk.summary||sk.description||sk.desc||'')):'';
+          out.push({
+            gearName:info.form.name||r.name||info.formId,
+            skillId:sid,
+            skillName:sk?.name||sid,
+            skillDesc:String(skillDesc||'').trim()||'穿戴或萃取至夥伴信物後可於戰鬥中啟用。',
+            extracted
+          });
+        }
+      }
+    }
+    return out;
+  }
+  function uniqueGearGuideHTML(entries){
+    if(!entries.length)return '';
+    return `<div class="bestiary-unique-guide">${entries.map(e=>`<div class="bestiary-unique-gear-row" data-bestiary-unique-skill="${esc(e.skillId)}"><div class="bestiary-unique-gear-head"><strong>${esc(e.gearName)}</strong><span class="gear-extract-badge ${e.extracted?'is-extracted':'is-unextracted'}">${e.extracted?'已萃取至夥伴信物':'未萃取'}</span></div><div class="bestiary-unique-gear-skill"><b>${esc(e.skillName)}</b>：${esc(e.skillDesc)}</div></div>`).join('')}</div>`;
+  }
   const dropHTML=g=>Object.entries(g).filter(([,v])=>v.length).map(([k,v])=>`<p class="bestiary-drop"><b>${k}</b>${v.map(x=>esc(x)).join('、')}</p>`).join('')||'<p class="bestiary-drop">沒有額外掉落。</p>';
   function card(m){
     const e={name:m.name,monsterId:m.id,mat:m.material||m.mat,element:m.element,race:m.race,kind:m.kind};
     const art=globalThis.EmberwildBattleSummary?.artwork?.(e)||'';
-    if(m.kind==='boss')return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${dropHTML(drops(m,'boss'))}</div></article>`;
+    if(m.kind==='boss'){
+      const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,['boss']));
+      return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${guide}${dropHTML(drops(m,'boss'))}</div></article>`;
+    }
     const normal=drops(m,'normal'),elite=drops(m,'elite'),known=new Set(Object.values(normal).flat()),extra={};
     for(const [k,v] of Object.entries(elite)){const more=v.filter(x=>!known.has(x));if(more.length)extra[k]=more;}
-    return `<article class="bestiary-card"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}</h3>${dropHTML(normal)}<p class="bestiary-elite-note">${Object.keys(extra).length?'菁英另外可能掉落':'菁英：掉落相同，機率較高。'}</p>${Object.keys(extra).length?dropHTML(extra):''}</div></article>`;
+    const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,['normal','elite']));
+    return `<article class="bestiary-card"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}</h3>${guide}${dropHTML(normal)}<p class="bestiary-elite-note">${Object.keys(extra).length?'菁英另外可能掉落':'菁英：掉落相同，機率較高。'}</p>${Object.keys(extra).length?dropHTML(extra):''}</div></article>`;
   }
   function view(){
     const mi=selected(),rows=regions(),mode=MODES[party.difficulty||0]?.name||'普通';
     const tabs=rows.map(x=>`<button type="button" class="${x.index===mi?'primary':''}" aria-pressed="${x.index===mi}" onclick="setBestiaryRegion(${x.index})">${esc(x.name)}</button>`).join('');
     return heading('BESTIARY / 怪物圖鑑','怪物圖鑑')+`<section class="panel bestiary-page"><div class="bestiary-regions" role="group" aria-label="地區">${tabs}</div>`+
-      `<p class="small bestiary-hint">掉落依目前難度（${esc(mode)}）分為常見、少見、稀有。</p><div class="bestiary-list">${monsters(mi).map(card).join('')||'<p>這個地區沒有怪物資料。</p>'}</div></section>`;
+      `<p class="small bestiary-hint">圖鑑直接列出怪物獨特裝備技能與信物萃取狀態；掉落依目前難度（${esc(mode)}）分為常見、少見、稀有。</p><div class="bestiary-list">${monsters(mi).map(card).join('')||'<p>這個地區沒有怪物資料。</p>'}</div></section>`;
   }
   globalThis.setBestiaryRegion=function(i){i=Number(i);if(!regions().some(x=>x.index===i))return false;region=i;render();return true;};
   globalThis.bestiaryView=view;

@@ -131,8 +131,8 @@
       }
     },
     "rerollCost": {
-      "goldPerTier": 80,
-      "dustPerRoll": 10
+      "goldPerTier": 120,
+      "dustPerRoll": 20
     },
     "poolBySlotRank": [
       [

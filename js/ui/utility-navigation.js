@@ -22,9 +22,11 @@
   const svg=name=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${(__EMBERWILD_LUCIDE.nodes[name]||[]).map(([tag,attrs])=>`<${tag} ${Object.entries(attrs).map(([key,value])=>`${key}="${esc(value)}"`).join(' ')}></${tag}>`).join('')}</svg>`;
   for(const [selector,name] of [['header>label.button','upload']])document.querySelector(selector)?.insertAdjacentHTML('afterbegin',svg(name));
   const container=$('utilityNavigation');
-  container.innerHTML=utilityIds.filter(id=>id!=='guide').map(id=>`<button id="utilityButton-${id}" type="button" class="utility-icon-button" data-utility="${id}" title="${labels[id]||'選項'}" aria-label="${labels[id]||'選項'}" onclick="openUtilityPanel('${id}')">${svg({mailbox:'mail',achievements:'medal',options:'settings'}[id])}<span class="utility-label">${labels[id]||'設定'}</span><span id="utilityReminder-${id}" class="number-badge" hidden></span></button>`).join('');
-  // Save sits right beside Settings and the adventure guide beside Save; import/export live under Settings → 存檔.
-  $('utilityButton-options')?.insertAdjacentHTML('afterend',`<button id="utilityButton-save" type="button" class="utility-icon-button" title="儲存" aria-label="儲存" onclick="save(true)">${svg('save')}<span class="utility-label">儲存</span></button><button id="utilityButton-guide" type="button" class="utility-icon-button" data-utility="guide" title="冒險指南" aria-label="冒險指南" onclick="openUtilityPanel('guide')">${svg('book-open')}<span class="utility-label">冒險指南</span></button>`);
+  const headerUtilityIds=['achievements','options'];
+  // Header keeps strictly 4 global tools (成就／設定／儲存／冒險指南); 信箱 lives exclusively in 【城鎮／工坊】.
+  container.innerHTML=headerUtilityIds.map(id=>`<button id="utilityButton-${id}" type="button" class="utility-icon-button" data-utility="${id}" title="${labels[id]||'設定'}" aria-label="${labels[id]||'設定'}" onclick="openUtilityPanel('${id}')">${svg({achievements:'medal',options:'settings'}[id])}<span class="utility-label">${labels[id]||'設定'}</span><span id="utilityReminder-${id}" class="number-badge" hidden></span></button>`).join('')
+    +`<button id="utilityButton-save" type="button" class="utility-icon-button" title="儲存" aria-label="儲存" onclick="save(true)">${svg('save')}<span class="utility-label">儲存</span></button>`
+    +`<button id="utilityButton-guide" type="button" class="utility-icon-button" data-utility="guide" title="冒險指南" aria-label="冒險指南" onclick="openUtilityPanel('guide')">${svg('book-open')}<span class="utility-label">冒險指南</span></button>`;
   globalThis.isUtilityDialogOpen=id=>$('modal').open&&$('modal').dataset.view==='utility-'+id;
   let lastDialogHTML='';
   function clearUtilityMarker(){const modal=$('modal');if(String(modal.dataset.view||'').startsWith('utility-'))delete modal.dataset.view;modal.classList.remove('utility-dialog');lastDialogHTML='';}

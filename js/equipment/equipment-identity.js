@@ -474,9 +474,10 @@
       });
     }
     const affixes=Array.isArray(g.affix)?g.affix:[];
-    for(let i=0;i<Math.max(2,affixes.length);i++){
+    const affixCount=Math.max(1,affixes.length);
+    for(let i=0;i<affixCount;i++){
       const a=affixes[i]?convertLegacyManaAffix(affixes[i],g):null;
-      add('詞綴 '+(i+1)+' 加成',a?'['+(AFFIX_RANK[a.rank??0]||'普通')+'] '+affixLabel(a,g):'',null,a);
+      add(affixCount===1?'附加能力':'詞綴 '+(i+1)+' 加成',a?'['+(AFFIX_RANK[a.rank??0]||'普通')+'] '+affixLabel(a,g):'',null,a);
     }
     Object.assign(add(g.starterPack?'基底倍率加成':'基底評級加成',sourceDifficulty(g)+'來源 · 基底倍率 ×'+Number(b.mult.toFixed(3))).stats,b.grade);
     Object.assign(add('強化加成（+'+(g.plus||0)+'）').stats,b.enhance);

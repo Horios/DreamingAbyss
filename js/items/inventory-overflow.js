@@ -33,10 +33,46 @@
     const name=p.kind==='gem'?(GEMS[Number(p.key)]?.name||'寶石'):p.kind==='item'?(SHOP.find(x=>x.id===p.key)?.name||p.key):p.key;
     return {type:'catalogue',kind:p.kind,key:p.key,name,quantity};
   }
-  // Keeps as much of this enemy's new loot as the open slots allow and returns the rest as mail attachments.
+  const isUniqueGear=g=>!globalThis.EmberwildTokens?.isToken?.(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
+  function autoDismantleOrdinaryGear(g){
+    if(!g||worn(g)||g.locked||globalThis.EmberwildTokens?.isToken?.(g)||isUniqueGear(g))return null;
+    let dust=0,ore=0,gold=0;
+    if(typeof grantSalvageRewards==='function'){
+      const res=grantSalvageRewards(g,true)||{};
+      dust=Math.max(0,Number(res.dust)||0);
+      ore=Math.max(0,Number(res.ore)||0);
+    }else if(state){
+      dust=Math.max(1,gearQualityRank(g)+1);
+      state.dust=(Number(state.dust)||0)+dust;
+    }
+    const price=typeof equipmentSellPrice==='function'?equipmentSellPrice(g):Math.max(2,(gearQualityRank(g)+1)*4);
+    if(state&&price>0&&(Number(state.gold)||0)+price<=1e12){state.gold=(Number(state.gold)||0)+price;gold=price;}
+    return {dust,ore,gold};
+  }
+  function sweepLowTierOrdinary({maxQuality=0}={}){
+    const bag=gearBag();if(!Array.isArray(bag)||!bag.length)return {count:0,dust:0,ore:0,gold:0};
+    let count=0,dust=0,ore=0,gold=0;
+    const kept=[];
+    for(const g of bag){
+      if(isUniqueGear(g)){if(!g.locked)g.locked=true;kept.push(g);continue;}
+      const isOrdinary=!worn(g)&&!g.locked&&!g.unidentified&&!globalThis.EmberwildTokens?.isToken?.(g)&&gearQualityRank(g)<=maxQuality;
+      if(isOrdinary){
+        const r=autoDismantleOrdinaryGear(g);
+        if(r){count++;dust+=r.dust;ore+=r.ore;gold+=r.gold;continue;}
+      }
+      kept.push(g);
+    }
+    if(count){bag.splice(0,bag.length,...kept);if(typeof pruneGearSelections==='function')pruneGearSelections();}
+    return {count,dust,ore,gold};
+  }
+  globalThis.__EMBERWILD_AUTO_DISMANTLE={isUniqueGear,autoDismantleOrdinaryGear,sweepLowTierOrdinary};
+
+  // Keeps as much of this enemy's new loot as the open slots allow; overflowing ordinary unlocked gear is
+  // automatically dismantled in background into dust + gold while unique skill gear is locked and protected.
   function settle(before){
     const over=grownOver(before.usage);if(!over.length)return [];
     const out=[];
+    let autoCount=0,autoDust=0,autoOre=0,autoGold=0;
     for(const tab of over){
       const limit=Math.max(before.usage[tab].capacity,before.usage[tab].used),used=()=>items().slots().tabs[tab].used;
       const now=new Map();for(const st of items().stacks())now.set(st.item,(now.get(st.item)||0)+st.qty);
@@ -51,7 +87,22 @@
         if(lo)items().add(id,lo);
         if(n-lo){const a=attachmentFor(id,n-lo);if(a)out.push(a);}
       }
-      for(const g of fresh){if(used()+1<=limit)bag.push(g);else out.push({type:'gear',name:typeof equipmentDisplayName==='function'?equipmentDisplayName(g):g.name,quantity:1,gear:copy(g)});}
+      for(const g of fresh){
+        if(isUniqueGear(g)&&!g.locked)g.locked=true;
+        if(used()+1<=limit){bag.push(g);continue;}
+        if(tab==='equipment'&&!isUniqueGear(g)&&!g.locked&&!globalThis.EmberwildTokens?.isToken?.(g)){
+          const r=autoDismantleOrdinaryGear(g);
+          if(r){autoCount++;autoDust+=r.dust;autoOre+=r.ore;autoGold+=r.gold;continue;}
+        }
+        out.push({type:'gear',name:typeof equipmentDisplayName==='function'?equipmentDisplayName(g):g.name,quantity:1,gear:copy(g)});
+      }
+    }
+    if(autoCount&&typeof note==='function'){
+      const parts=[];
+      if(autoDust)parts.push(`${autoDust} 粉塵`);
+      if(autoOre)parts.push(`${autoOre} 鍛鐵`);
+      if(autoGold)parts.push(`${autoGold} 金幣`);
+      note(`背景自動分解 ${autoCount} 件溢出普通裝備${parts.length?'（獲得 '+parts.join('、')+'）':''}。`,'item');
     }
     return out;
   }
