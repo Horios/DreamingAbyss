@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const json=(r,x)=>JSON.parse(r.run('JSON.stringify('+x+')'));
 function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();');return r;}
@@ -11,7 +12,7 @@ test('reward-only forms never roll randomly or through explicit drops; mission s
 test('backpack wear entry switches to worn and equips empty slots directly or opens comparison/slot-choice modal when occupied',()=>{
  const r=game();r.run("globalThis.g=gear(1,3,0,0);addGear(g);globalThis.before=JSON.stringify(state.equipped);openInventoryWear(g.id)");
  assert.equal(r.run('tab'),'worn');assert.equal(r.run('JSON.stringify(state.equipped)===before'),true);assert.equal(r.run('$("modal").open'),true);assert.match(r.run('$("modal").innerHTML'),/選擇飾品欄位/);
- r.run('closeModal()');assert.match(r.run('wornEquipmentView()'),/aria-label="穿戴流程說明"/);assert.equal(r.run('openWornWearHelp()'),true);assert.match(r.run('$("modal").innerHTML'),/已穿戴裝備下方的「詳情」/);r.run('closeModal()');assert.match(r.run('wornEquipmentView()'),/穿戴至飾品/);assert.match(r.run('inventoryGearDetail(g)'),/openInventoryWear/);
+ r.run('closeModal()');assert.match(r.run('wornEquipmentView()'),/aria-label="穿戴流程說明"/);assert.equal(r.run('openWornWearHelp()'),true);assert.match(r.run('$("modal").innerHTML'),/點已穿戴裝備的「詳情」即可在統一裝備視窗完成強化、單條洗鍊、鑲嵌與夥伴信物萃取/);r.run('closeModal()');assert.match(r.run('wornEquipmentView()'),/穿戴至飾品/);assert.match(r.run('inventoryGearDetail(g)'),/openInventoryWear/);
  r.run('previewEquip(g.id,memberKey(state),3)');assert.equal(r.run('JSON.stringify(state.equipped)===before'),true);assert.equal(r.run('$("modal").open'),true);assert.match(r.run('$("modal").innerHTML'),/換裝比較/);r.run('confirmEquipComparison(g.id,memberKey(state),3)');assert.equal(r.run('state.equipped[3]'),r.run('g.id'));
  // Occupied non-accessory slot opens stat comparison directly on the worn page without replacing until confirmed.
  r.run("setTab('equipment');globalThis.w=gear(1,0,1,0);addGear(w);globalThis.beforeWeapon=state.equipped[0];openInventoryWear(w.id)");
@@ -42,21 +43,17 @@ test('onboarding tutorials advance cleanly without getting stuck when openInvent
  assert.equal(r.run('tab'),'skills');
  assert.deepEqual(r.errors,[]);
 });
-test('worn equipment and backpack send gear to the workshop, which owns socket editing',()=>{
+test('v0.248: worn equipment and backpack open the unified gear modal, which owns enhancing, rerolling and sockets',()=>{
  const r=game();r.run("globalThis.g=gear(1,3,0,0);g.skillSockets={version:1,count:1,gems:[null],firstMode:'base'};addGear(g);equipSharedGear(g.id,memberKey(state),3);setTab('worn');");
  const worn=r.run('wornEquipmentView()');
- assert.match(worn,new RegExp(`moveToWorkshop\\('${r.run('g.id')}'\\)`));assert.match(worn,/移到工坊/);
- assert.doesNotMatch(worn,/強化／洗鍊|toggleWornEquipmentSockets|>鑲嵌</);
- assert.match(worn,/showWornEquipmentDetail/);
+ assert.doesNotMatch(worn,/moveToWorkshop|移到工坊|強化／洗鍊|toggleWornEquipmentSockets|>鑲嵌</);
+ assert.match(worn,new RegExp(`showWornEquipmentDetail\\('${r.run('g.id')}'\\)`));
  const bag=r.run('inventoryGearDetail(g)');
- assert.doesNotMatch(bag,/equipment-socket-editor|onclick="enhance|onclick="reroll/);
- assert.match(bag,/sellGear/);assert.match(bag,/moveToWorkshop\(/);
- assert.equal(r.run('moveToWorkshop(g.id)'),true);assert.equal(r.run('tab'),'forge');
- assert.deepEqual(JSON.parse(r.run('JSON.stringify(__EMBERWILD_WORKSHOP.actions(g))')).includes('socket'),true);
- r.run("setWorkshopAction('socket')");
- assert.match(r.run('forgeView()'),/data-socket-equipment/);
- assert.equal(r.run('showWornEquipmentDetail(g.id)'),true);
- assert.match(r.run('$("modal").innerHTML'),/裝備詳情|裝備能力/);
+ assert.doesNotMatch(bag,/equipment-socket-editor|onclick="enhance|onclick="reroll|moveToWorkshop/);
+ assert.match(bag,/sellGear/);assert.match(bag,new RegExp(`openUnifiedGearModal\\('${r.run('g.id')}'\\)`));
+ assert.equal(r.run('openUnifiedGearModal(g.id)'),true);assert.equal(r.run('$("modal").dataset.view'),'unified-gear');
+ const modal=r.run('$("modal").innerHTML');for(const drawer of ['reforge','socket'])assert.match(modal,new RegExp(`data-gear-drawer="${drawer}"`));
+ r.run('closeModal()');assert.equal(r.run('showWornEquipmentDetail(g.id)'),true);assert.equal(r.run('$("modal").dataset.view'),'unified-gear');
  assert.deepEqual(r.errors,[]);
 });
 test('affix filters inspect the same actual affix while numerical totals and individual skill targets remain independent',()=>{
@@ -64,7 +61,7 @@ test('affix filters inspect the same actual affix while numerical totals and ind
  assert.deepEqual(json(r,'sortedFilteredGear().map(g=>g.id)'),[r.run('b.id')]);r.run("setGearInventoryFilter('affixType','12')");assert.equal(r.run('__EMBERWILD_GEAR_INVENTORY.filters().affixSkill'),'');assert.deepEqual(json(r,'sortedFilteredGear()'),[]);r.run('clearGearInventoryFilters()');assert.equal(r.run('sortedFilteredGear().length'),2);assert.deepEqual(r.errors,[]);
 });
 test('combat inspector reads real cooldowns and statuses per unit without modifying battle state, also for defeated enemies',()=>{
- const r=game();r.run(`setClassMasteryLevel(29);save();spawnGroup();globalThis.e=foes[0];globalThis.sk=sharedCoreSkillPool().find(s=>s.name==='重擊'&&s.job===0);CLASSES[sk.job].skills[sk.index][6].usageScope='shared';GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===e.monsterId).skillAssignments=[{skillId:sk.id}];EmberwildEnemyCombatState.restore({[e.id]:{[sk.id]:3}});actorCooldowns[memberKey(state)+'-'+EmberwildSkillSystem.adapterFor(__EMBERWILD_SKILLS.byId('class0-initial0'),0).index]=2;effects.push({target:e.id,kind:'weaken',value:.25,until:partyClock+2,name:'衰弱'});globalThis.before=JSON.stringify([foes,actorCooldowns,supportCooldowns,effects,EmberwildEnemyCombatState.pack(),state.skillLoadout]);`);
+ const r=game();r.run(`${restoreClassSkills};setClassMasteryLevel(29);save();spawnGroup();globalThis.e=foes[0];globalThis.sk=sharedCoreSkillPool().find(s=>s.name==='重擊'&&s.job===0);CLASSES[sk.job].skills[sk.index][6].usageScope='shared';GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===e.monsterId).skillAssignments=[{skillId:sk.id}];EmberwildEnemyCombatState.restore({[e.id]:{[sk.id]:3}});actorCooldowns[memberKey(state)+'-'+EmberwildSkillSystem.adapterFor(__EMBERWILD_SKILLS.byId('class0-initial0'),0).index]=2;effects.push({target:e.id,kind:'weaken',value:.25,until:partyClock+2,name:'衰弱'});globalThis.before=JSON.stringify([foes,actorCooldowns,supportCooldowns,effects,EmberwildEnemyCombatState.pack(),state.skillLoadout]);`);
  const d=json(r,'EmberwildBattleSummary.inspect(e.id,"enemy")');assert.equal(d.skills[0].remaining,3);assert.equal(d.statuses[0].remaining,2);assert.match(d.statuses[0].detail,/25%/);assert.equal(r.run('EmberwildBattleSummary.showUnit(e.id,"enemy")'),true);assert.match(r.run('$("modal").innerHTML'),/剩餘冷卻 3/);assert.equal(r.run('JSON.stringify([foes,actorCooldowns,supportCooldowns,effects,EmberwildEnemyCombatState.pack(),state.skillLoadout])===before'),true);
  const h=json(r,'EmberwildBattleSummary.inspect(heroKey(state),"ally")');assert(h.skills.some(s=>s.remaining===2));r.run('e.hp=0');assert.equal(json(r,'EmberwildBattleSummary.inspect(e.id,"enemy")').hp,0);assert.equal(r.run('EmberwildBattleSummary.showUnit("missing","enemy")'),false);assert.deepEqual(r.errors,[]);
 });

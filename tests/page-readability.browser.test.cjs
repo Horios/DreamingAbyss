@@ -58,7 +58,7 @@ test('Chromium: equipment uses one compact protagonist header and keeps real equ
 test('Chromium: expanded BOSS help and guide flow naturally through one main scroll at desktop and narrow widths',async()=>{
   const r=await openRuntime(root),p=r.page;
   try{
-    await start(p);
+    await start(p);await p.evaluate(()=>{recordMapClear(0);closeModal();});// v0.248: BOSS crafting opens after the first map clear
     for(const width of [1440,768,390]){
       await p.setViewportSize({width,height:900});await p.evaluate(()=>closeModal());
       await p.evaluate(()=>setTab('crafting'));

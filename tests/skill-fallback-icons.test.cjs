@@ -1,5 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {openRuntime}=require('./runtime.cjs');
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const root=path.resolve(__dirname,'..');
 
 async function startParty(page){
@@ -30,6 +31,7 @@ test('Chromium: configured custom/Lucide icons and semantic fallback survive rel
   const game=await openRuntime(root,'index.html',{}, {pathname:'/preview/'}),page=game.page;
   try{
     await startParty(page);
+    await page.evaluate(restoreClassSkills);// v0.248: the former class skills come back through the imported balance
     await page.evaluate(async()=>{
       const doc=exportableBalance(),def=id=>doc.skillSystem.definitions.find(s=>s.id===id);
       doc.skillIcons=[{id:'fallback-test',name:'自訂火焰',layers:[{kind:'icon',icon:'lucide:flame',x:0,y:0,scale:1,rotation:0}],appearance:__EMBERWILD_SKILL_ICONS.normalizeAppearance({size:48,color:'#fa7312',opacity:.75,effect:'float'})},...doc.skillIcons.filter(x=>x)];

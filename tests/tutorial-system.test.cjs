@@ -60,21 +60,21 @@ test('entering the battle page starts the exploration guide once; its steps wait
  assert.equal(r.json('party.tutorials.events.explorationStarted'),1);
  r.run('tutorialControl("next")');assert.equal(active(r),null);
  assert.deepEqual(records(r).explore_basics,{triggered:true,completed:true,skipped:false,step:-1,revision:1});
- r.run('stopTeamExploration();setTab("statistics");setTab("battle")');assert.equal(active(r),null,'a completed guide does not start again');
+ r.run('stopTeamExploration();setTab("roster");setTab("battle")');assert.equal(active(r),null,'a completed guide does not start again');
  assert.deepEqual(r.errors,[]);
 });
 
 test('skipping, closing for later and resuming after a reload',()=>{
  const r=game();r.run('render();tutorialControl("next")');assert.equal(step(r),'map');
  r.run('tutorialControl("close")');assert.equal(active(r),null);assert.equal(records(r).explore_basics.step,1,'the step is kept');
- r.run('setTab("statistics");setTab("battle")');assert.equal(active(r),null,'closed for this visit');
+ r.run('setTab("roster");setTab("battle")');assert.equal(active(r),null,'closed for this visit');
  // A reload (fresh runtime with the same save) resumes at the saved step.
  const saved=r.run('save();JSON.stringify(Object.fromEntries([...Array(localStorage.length||0)].map(()=>[])))');void saved;
  const pack=r.json('packParty()');const r2=loadRuntime(root);r2.json=s=>JSON.parse(r2.run('JSON.stringify('+s+')'));
  r2.run('selectSaveSlot(1);loadParty('+JSON.stringify(pack)+');clearInterval(timer);setTab("battle");render()');
  assert.equal(step(r2),'map','the guide resumes where it was left');
  r2.run('tutorialControl("skipAll")');assert.equal(active(r2),null);assert.equal(r2.json('party.tutorials.records.explore_basics.skipped'),true);
- r2.run('setTab("statistics");setTab("battle")');assert.equal(active(r2),null,'a skipped guide does not start again');
+ r2.run('setTab("roster");setTab("battle")');assert.equal(active(r2),null,'a skipped guide does not start again');
  assert.deepEqual(r.errors,[]);assert.deepEqual(r2.errors,[]);
 });
 
@@ -126,7 +126,7 @@ test('a popup guide lists its steps without taking over the page; 「關閉」 c
 test('one guide at a time, in list order; others wait',()=>{
  const r=game();
  edit(r,t=>{const m=M.copy(t.modules[2]);m.type='guide';m.id='battle_second';m.title='第二個探索教學';m.trigger.page='battle';m.steps=[M.step('one','一','說明',{page:'battle'})];t.modules.push(m);});
- r.run('setTab("statistics");setTab("battle")');assert.equal(active(r).id,'explore_basics');
+ r.run('setTab("roster");setTab("battle")');assert.equal(active(r).id,'explore_basics');
  assert.equal(r.json('__EMBERWILD_TUTORIAL.start("battle_second").ok'),false,'a second guide is refused while one runs');
  r.run('tutorialControl("skipAll");__EMBERWILD_TUTORIAL.evaluate()');assert.equal(active(r).id,'battle_second','the next one starts after the first ends');
 });
@@ -154,7 +154,7 @@ test('old saves load without tutorial data; finished basics are recognised inste
 test('a revised module is offered again only when marked, and never forced',()=>{
  const r=game();r.run('render();tutorialControl("next");tutorialControl("next");startSelectedExploration();__EMBERWILD_TUTORIAL.evaluate();tutorialControl("next");stopTeamExploration()');
  assert.equal(records(r).explore_basics.completed,true);
- edit(r,t=>{t.modules[0].revision=2;});r.run('setTab("statistics");setTab("battle")');assert.equal(active(r),null,'a new revision alone changes nothing');
+ edit(r,t=>{t.modules[0].revision=2;});r.run('setTab("roster");setTab("battle")');assert.equal(active(r),null,'a new revision alone changes nothing');
  edit(r,t=>{t.modules[0].revision=3;t.modules[0].reprompt=true;});r.run('render()');
  assert.equal(active(r),null,'not started automatically');assert.match(r.run("$('tutorial-notices').innerHTML"),/教學已更新：探索/);
  assert.equal(records(r).explore_basics.completed,true,'the completed record stays');

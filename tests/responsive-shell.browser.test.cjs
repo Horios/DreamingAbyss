@@ -36,7 +36,7 @@ test('Exploration: a phone shows both sides without scrolling and keeps the cont
  const phone=await p.evaluate(()=>{
   const box=s=>document.querySelector(s).getBoundingClientRect(),main=document.querySelector('.layout>main'),nav=box('.layout>aside'),bar=box('.seconds-toolbar-actions');
   const allies=[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect());
-  return {scroll:main.scrollTop,rows:new Set(allies.map(a=>Math.round(a.top))).size,count:allies.length,healthBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons .battle-health-bar')].map(e=>e.getBoundingClientRect().bottom)),barTop:bar.top,barBottom:bar.bottom,navTop:nav.top,buttons:[...document.querySelectorAll('.seconds-toolbar-actions>button')].map(e=>Math.round(e.getBoundingClientRect().height)),heal:getComputedStyle(document.querySelector('.heal-auto-panel')).display,destination:box('.seconds-destination-bar').height,suffix:getComputedStyle(document.querySelector('.destination-suffix')).display};
+  return {scroll:main.scrollTop,rows:new Set(allies.map(a=>Math.round(a.top))).size,count:allies.length,healthBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons .battle-health-bar')].map(e=>e.getBoundingClientRect().bottom)),barTop:bar.top,barBottom:bar.bottom,navTop:nav.top,buttons:[...document.querySelectorAll('.seconds-toolbar-actions>button')].map(e=>Math.round(e.getBoundingClientRect().height)),heal:(e=>e?getComputedStyle(e).display:'none')(document.querySelector('.heal-auto-panel')),/* v0.248: the panel left the battlefield */destination:box('.seconds-destination-bar').height,suffix:getComputedStyle(document.querySelector('.destination-suffix')).display};
  });
  assert.equal(phone.scroll,0);assert.equal(phone.count,3);assert.equal(phone.rows,1,'three allies share one row');
  assert(phone.healthBottom<=phone.barTop,'ally health is above the control bar without scrolling '+JSON.stringify(phone));
@@ -47,14 +47,14 @@ test('Exploration: a phone shows both sides without scrolling and keeps the cont
  assert.equal(await p.locator('.seconds-field-help').evaluate(e=>e.open),false,'the rules text starts folded');
  await p.locator('[data-adventure-config]').click();assert.equal(await p.evaluate(()=>isAdventureConfigOpen()),true);await p.evaluate(()=>closeModal());
  await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>render());
- const desktop=await p.evaluate(()=>({mainBottom:document.querySelector('.layout>main').getBoundingClientRect().bottom,scroll:document.querySelector('.layout>main').scrollTop,allyBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),position:getComputedStyle(document.querySelector('.seconds-toolbar-actions')).position,heal:getComputedStyle(document.querySelector('.heal-auto-panel')).display}));
+ const desktop=await p.evaluate(()=>({mainBottom:document.querySelector('.layout>main').getBoundingClientRect().bottom,scroll:document.querySelector('.layout>main').scrollTop,allyBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),position:getComputedStyle(document.querySelector('.seconds-toolbar-actions')).position}));
  assert.equal(desktop.scroll,0);assert(desktop.allyBottom<=desktop.mainBottom,'ally cards are fully visible at 1366×768 '+JSON.stringify(desktop));
- assert.notEqual(desktop.position,'fixed');assert.notEqual(desktop.heal,'none');
+ assert.notEqual(desktop.position,'fixed');assert.equal(await p.locator('.heal-auto-panel').count(),0,'v0.248: auto-heal settings live in 冒險配置');
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
 
-test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap and close again; desktop keeps both panes',async()=>{
+test('Phone detail sheets: inventory, worn slots and mail open on a tap and close again; desktop keeps both panes',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:390,height:844});await setup(p);
  const idle=()=>p.waitForFunction(()=>!isEmberwildUIInteracting());
@@ -65,6 +65,8 @@ test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap a
  assert.equal(await p.locator('.bag-grid-pane').evaluate(e=>getComputedStyle(e).overflowY),'visible','the grid uses the page scroll');
  const cells=p.locator('.bag-cell[data-bag-ref]');assert(await cells.count()>=2,'the setup has bag gear');
  await cells.nth(1).click();await idle();
+ // v0.248: a tap also opens the unified gear modal above the sheet; close it to use the sheet.
+ await p.evaluate(()=>closeModal());
  assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
  const sheet=await p.evaluate(()=>{const b=document.querySelector('.inventory-detail-wrap').getBoundingClientRect(),nav=document.querySelector('.layout>aside').getBoundingClientRect();return {top:b.top,bottom:b.bottom,nav:nav.top,width:b.width};});
  assert(Math.abs(sheet.bottom-sheet.nav)<=1&&sheet.width===390&&sheet.top>100,'the sheet rises from the navigation '+JSON.stringify(sheet));
@@ -75,6 +77,7 @@ test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap a
  assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
  await p.locator('.sheet-close').click();assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),false);
  await cells.nth(0).click();await idle();
+ await p.evaluate(()=>closeModal());
  await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>currentDetailSheet()),'');
  // Other tabs use the same sheet.
  await p.evaluate(()=>setInventoryCategory('materials'));await idle();
@@ -90,16 +93,15 @@ test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap a
  assert.equal(await p.locator('.worn-candidate-pane').isVisible(),false);
  await p.locator('.worn-slot-choice').first().click();await idle();
  assert.equal(await p.evaluate(()=>currentDetailSheet()),'worn');
- assert.equal(await p.locator('.worn-candidate-pane>.sheet-actions>button').count(),3,'the slot actions are in the sheet');
- await p.locator('.worn-candidate-pane>.sheet-actions>button',{hasText:'移到工坊'}).click();await idle();
- assert.equal(await p.evaluate(()=>tab),'forge');assert.equal(await p.evaluate(()=>currentDetailSheet()),'','the workshop is one column and opens no sheet');
- assert.equal(await p.locator('.workshop-slot.filled').isVisible(),true,'移到工坊 puts the item on the bench');
- assert.equal(await p.locator('.workshop-operations').isVisible(),true);
+ assert.equal(await p.locator('.worn-candidate-pane>.sheet-actions>button').count(),2,'the slot actions are in the sheet');
+ // v0.248: 詳情 opens the unified gear modal (the workshop page was retired).
+ await p.locator('.worn-candidate-pane>.sheet-actions>button',{hasText:'詳情'}).click();await idle();
+ assert.equal(await p.evaluate(()=>$('modal').dataset.view),'unified-gear');await p.evaluate(()=>closeModal());
  await p.evaluate(()=>setTab('worn'));await p.locator('.worn-slot-choice').first().click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'worn');
  await p.evaluate(()=>setTab('character'));assert.equal(await p.evaluate(()=>currentDetailSheet()),'','changing page closes the sheet');
  // Mailbox: a new character starts with an empty mailbox, so seed one message solely for this sheet interaction test.
  await p.evaluate(()=>{const mailbox=party.mailbox;mailbox.messages.push({id:++mailbox.serial,subject:'手機信箱介面測試',body:'測試開啟與關閉信件',at:Date.now(),read:false,claimed:true,attachments:[]});save();});
- await p.locator('#utilityButton-mailbox').click();
+ await p.evaluate(()=>openUtilityPanel('mailbox'));// v0.248: the mailbox opens from the town hub
  const dialog=await p.locator('#modal').boundingBox();assert(dialog.width===390&&dialog.height===844,'utility dialogs fill the phone screen');
  assert.equal(await p.locator('#modal .mailbox-detail').isVisible(),false);
  const close=await p.locator('#modal .utility-dialog-controls button').boundingBox(),title=await p.locator('#modal>.heading h1').boundingBox();
@@ -113,7 +115,7 @@ test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap a
  await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
  assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),true);assert.equal(await p.locator('.bag-cell[data-bag-ref]').first().isVisible(),true);
  assert.equal(await p.locator('.sheet-head:visible').count(),0);
- await p.locator('.bag-cell[data-bag-ref]').nth(1).click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'');
+ await p.locator('.bag-cell[data-bag-ref]').nth(1).click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'');await p.evaluate(()=>closeModal());
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
@@ -127,7 +129,7 @@ test('Phone BOSS crafting shows one region at a time; shop rows are one line eac
  await p.evaluate(()=>selectSaveSlot(1));
  assert.equal(await p.locator('#app>.start').isVisible(),false,'the prologue replaces the old class screen');
  await setup(p);
- await p.evaluate(()=>{setTab('crafting');setCraftingSection('boss');});
+ await p.evaluate(()=>{recordMapClear(0);closeModal();setTab('crafting');setCraftingSection('boss');});// v0.248: BOSS crafting opens after the first map clear
  const regions=await p.locator('.boss-region-filter select option').count();
  // 只保留第一張地圖時沒有區域篩選，只檢查目前地區的配方。
  if(regions<2){const shown=await p.locator('.boss-recipe:visible .tag').allInnerTexts();assert(shown.length>0&&new Set(shown).size===1,'one region shown');assert.equal(shown[0],await p.evaluate(()=>MAPS[party.map].name));}
@@ -162,7 +164,7 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
   assert.deepEqual(s.items.sort((a,b)=>a.y-b.y).map(i=>i.id),order,label+' every category is listed in the configured order');
   assert.equal(s.more,false,label+' no More menu');assert(s.doc<=s.innerWidth,label+' no horizontal overflow');
   if(width<=900)assert(s.items.every(i=>i.h>=44),label+' rail targets');
-  await p.locator('.layout>aside nav [data-nav-group="shop"]').click();await p.waitForFunction(()=>tab==='shop');
+  await p.locator('.layout>aside nav [data-nav-group="town"]').click();await p.waitForFunction(()=>tab==='town');
  }
  await p.setViewportSize({width:390,height:844});await p.evaluate(()=>render());
  const phone=await shell();assert(phone.aside.w>phone.aside.h&&Math.abs(phone.aside.bottom-844)<=1,'upright phones keep the bottom bar');assert.equal(phone.more,true);
@@ -215,8 +217,8 @@ test('Desktop second pass: worn slots are one row each with the page buttons on 
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
  await p.evaluate(()=>setTab('worn'));
- const worn=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),tabs=b('.layout>main>.game-subtabs'),link=b('.inventory-wear-skill-link'),help=b('.inventory-wear-toolbar'),slots=[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>{const c=e.querySelector('.worn-slot-choice').getBoundingClientRect(),a=e.querySelector('.actions')?.getBoundingClientRect();return {h:e.getBoundingClientRect().height,beside:!a||a.left>=c.right-1&&a.top<c.bottom,choice:c.width};});return {row:Math.abs(tabs.top-link.top)<20&&Math.abs(tabs.top-help.top)<20,slots,last:Math.max(...[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>e.getBoundingClientRect().top)),main:b('.layout>main').bottom};});
- assert(worn.row,'help and skill link share the sub-page row');assert(worn.slots.every(s=>s.beside&&s.h<=130&&s.choice>=200),'slot rows '+JSON.stringify(worn.slots));
+ const worn=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),tabs=b('.layout>main>.game-subtabs'),help=b('.inventory-wear-toolbar'),slots=[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>{const c=e.querySelector('.worn-slot-choice').getBoundingClientRect(),a=e.querySelector('.actions')?.getBoundingClientRect();return {h:e.getBoundingClientRect().height,beside:!a||a.left>=c.right-1&&a.top<c.bottom,choice:c.width};});return {row:Math.abs(tabs.top-help.top)<20,slots,last:Math.max(...[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>e.getBoundingClientRect().top)),main:b('.layout>main').bottom};});
+ assert(worn.row,'help shares the sub-page row (v0.248: the skill link was removed)');assert(worn.slots.every(s=>s.beside&&s.h<=130&&s.choice>=200),'slot rows '+JSON.stringify(worn.slots));
  assert(worn.last<worn.main,'the fifth slot starts on the first screen');
  await p.locator('.worn-slot-choice').first().click();await p.waitForFunction(()=>!isEmberwildUIInteracting());assert.equal(await p.locator('.worn-candidate-pane').isVisible(),true);
  await p.evaluate(()=>setTab('skills'));
@@ -232,7 +234,7 @@ test('Desktop third pass: material lists fill the width, BOSS costs stay on one 
  // v0.211 grid bag: square slots fill the grid's width, several per row.
  const mat=await p.locator('.bag-grid').evaluate(e=>{const items=[...e.children].map(c=>c.getBoundingClientRect());const top=Math.round(items[0].top),row=items.filter(b=>Math.round(b.top)===top);return {perRow:row.length,square:Math.abs(items[0].width-items[0].height)<=1,fill:row.at(-1).right/e.getBoundingClientRect().right};});
  assert(mat.perRow>=6&&mat.square&&mat.fill>0.97,'material slots share rows and fill the grid '+JSON.stringify(mat));
- await p.evaluate(()=>{setTab('crafting');setCraftingSection('boss');});
+ await p.evaluate(()=>{recordMapClear(0);closeModal();setTab('crafting');setCraftingSection('boss');});
  const cost=await p.locator('.boss-recipe .recipe-cost').first().evaluate(e=>{const [a,b]=e.children;return {held:a.getBoundingClientRect().height,gold:b.getBoundingClientRect().height};});
  assert(cost.held<=60&&cost.gold<=30,'cost lines '+JSON.stringify(cost));
  await p.evaluate(()=>{setTab('equipment');setInventoryCategory('tokens');});
@@ -338,12 +340,15 @@ test('Narrow desktop folds the report column by default until the player chooses
  }finally{await r.browser.close();}
 });
 
-test('Desktop: statistics charts sit side by side',async()=>{
+// v0.248: statistics open as the battlefield dialog; its three charts fit the dialog width.
+test('Desktop: statistics charts fit the battlefield statistics dialog',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});
  await setup(p);await p.evaluate(()=>setTab('statistics'));
- const charts=await p.locator('.statistics-combat-data .combat-chart-metric').evaluateAll(es=>es.map(e=>Math.round(e.getBoundingClientRect().top)));
- assert(charts.length===3&&new Set(charts).size===1,'three charts share a row '+charts);
+ assert.equal(await p.evaluate(()=>$('modal').dataset.view),'battle-statistics');
+ const charts=await p.locator('#modal .statistics-combat-data .combat-chart-metric').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().width));
+ assert(charts.length===3&&charts.every(w=>w>0),'three charts are shown '+charts);
+ assert(await p.locator('#modal').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the dialog has no horizontal overflow');
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });

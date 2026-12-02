@@ -1,8 +1,9 @@
 // v0.076: newly learned skills are not equipped automatically; the skills tab shows NEW and the page guides equipping.
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const json=(r,x)=>JSON.parse(r.run('JSON.stringify('+x+')'));
-function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(3);closeModal();clearInterval(timer);');return r;}
+function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(3);closeModal();clearInterval(timer);');r.run(restoreClassSkills);return r;}
 test('a skill learned on level up is marked NEW on the skills tab until the player sees it, and is not equipped automatically',()=>{
  const r=game();assert.equal(r.run('newSkillCount()'),0,'starting skills count as seen');assert.equal(r.run("pageNewReminder('skills')"),false);
  r.run('setClassMasteryLevel(4);syncParty();__EMBERWILD_SKILLS.refreshAll?.();');

@@ -45,6 +45,8 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   assert.doesNotMatch(await hidden.getAttribute('aria-label'),new RegExp(await p.evaluate(()=>equipmentDisplayName({...hiddenGear,unidentified:undefined}).replace(/[+]/g,'\\+'))));
   await hidden.click();
   await p.waitForFunction(()=>document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+hiddenGear.id);
+  // v0.248: tapping gear also opens the unified gear modal; close it to use the page.
+  await p.evaluate(()=>closeModal());
   assert.match(await p.locator('.bag-detail').innerText(),/未鑑定/);
   assert.equal(await p.locator('.bag-detail').getByRole('button',{name:'穿戴'}).count(),0);
   // Identify all: the button count and the cell change, the slot count stays.
@@ -56,6 +58,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   // Selection is kept by gear id across a drop and a redraw.
   await p.locator(`.bag-cell[data-bag-ref="g:${await p.evaluate(()=>freeGear.id)}"]`).click();
   await p.waitForFunction(()=>document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+freeGear.id);
+  await p.evaluate(()=>closeModal());
   await p.evaluate(()=>{for(let i=0;i<5;i++)addGear(gear(1,i%4,3,0));render();});
   assert.equal(await p.evaluate(()=>document.querySelector('.bag-cell.is-selected')?.dataset.bagRef),'g:'+await p.evaluate(()=>freeGear.id));
   // Batch selection: protected items cannot be picked; leaving the mode clears it.
@@ -89,6 +92,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   await p.evaluate(()=>setInventoryCategory('equipment'));
   await locked.click();
   await p.waitForFunction(()=>document.body.dataset.sheet==='gear'&&document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+lockedGear.id);
+  await p.evaluate(()=>closeModal());
   await p.locator('.inventory-detail-wrap').getByRole('button',{name:'解除鎖定'}).click();
   await p.waitForFunction(()=>!lockedGear.locked);
   assert.equal(await p.evaluate(()=>lockedGear.locked),false);

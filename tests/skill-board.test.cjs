@@ -1,8 +1,9 @@
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 // The skills page is the canonical slot loadout (js/ui/skill-system-ui.js); the old level-group board and
 // per-skill gem sockets were replaced by it, and gems now live only in equipment sockets.
-function game(){const r=loadRuntime(root);r.run("selectSaveSlot(1);start(0);closeModal();setTab('skills')");return r;}
+function game(){const r=loadRuntime(root);r.run("selectSaveSlot(1);start(0);closeModal();");r.run(restoreClassSkills);r.run("setTab('skills')");return r;}
 const html=r=>r.elements.get('app').innerHTML,modal=r=>r.elements.get('modal').innerHTML;
 const slot=(r,key)=>html(r).match(new RegExp(`data-skill-slot="${key}"[\\s\\S]*?</button>`))[0];
 test('Player skills show canonical slots with SVG icons; the catalog sorts learned first then by level and details show one skill',()=>{

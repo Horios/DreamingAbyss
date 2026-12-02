@@ -49,6 +49,7 @@ test('Long reading content and expanded rosters use the page scroll; inventory s
   const pane=p.locator('.bag-grid-pane'),item=pane.locator('.bag-cell[data-bag-ref]').nth(60),main=p.locator('.layout>main');
   await item.scrollIntoViewIfNeeded();const before=[await pane.evaluate(e=>e.scrollTop),await main.evaluate(e=>e.scrollTop)];await item.click();
   await p.waitForFunction(()=>!isEmberwildUIInteracting());
+  await p.evaluate(()=>{if($('modal').dataset.view==='unified-gear')closeModal();});// v0.248: a tap also opens the unified gear modal
   const after=[await pane.evaluate(e=>e.scrollTop),await main.evaluate(e=>e.scrollTop)];
   assert(Math.abs(after[0]-before[0])<=1&&Math.abs(after[1]-before[1])<=1,'selecting gear keeps the scroll position at '+width+' '+JSON.stringify({before,after}));
   if(width<=700)await p.evaluate(()=>closeDetailSheet());

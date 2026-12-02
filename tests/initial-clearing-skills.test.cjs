@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const {loadRuntime}=require('./headless-runtime.cjs');
 const ids=['warrior-cleave-chain','mage-mana-cycle','archer-arrow-rain','priest-holy-prison'];
 test('new priests preview holy prison before class mastery 2, learn it on reaching it and retain the configured skill after cold reload',()=>{
@@ -32,7 +33,7 @@ test('legacy priest cold boot grants holy prison once, shows it in the picker an
  assert.deepEqual(JSON.parse(r.run('JSON.stringify(state.bag.map(g=>g.id))')),raw.members[0].bag.map(g=>g.id));
  assert.equal(JSON.stringify(raw),original);assert.deepEqual(r.errors,[]);
 });
-function game(job){const r=loadRuntime(path.resolve(__dirname,'..'));r.run(`selectSaveSlot(1);start(${job});closeModal();setClassMasteryLevel(2);save();Math.random=()=>.99;
+function game(job){const r=loadRuntime(path.resolve(__dirname,'..'));r.run(`selectSaveSlot(1);start(${job});closeModal();${restoreClassSkills};setClassMasteryLevel(2);save();Math.random=()=>.99;
 globalThis.targets=(hp=1000,n=4)=>{foes=Array.from({length:n},(_,i)=>({id:'test-'+i,name:'同名敵人',kind:'normal',monsterId:'map0_mob0',hp,maxhp:hp,atk:1,def:0,lv:1,shield:0,element:'physical',race:'beast',turn:0}));enemy=foes[0];};targets();`);return r;}
 function cast(r,id){return r.run(`castPartySkill(state,__EMBERWILD_SKILLS.byId('${id}').adapter.index,{...battleStats(state),atk:100})`);}
 test('all four skills unlock at level three, keep originals and slot counts; passives cannot be slotted',()=>{

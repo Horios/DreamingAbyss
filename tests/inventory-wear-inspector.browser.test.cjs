@@ -30,8 +30,8 @@ test('backpack sort, modal filters and guided wear work on desktop and mobile; b
    if(await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).count())await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).click();
   }
   assert.equal(await p.evaluate(()=>state.equipped.includes(charm.id)),true);
-  await p.getByRole('button',{name:'穿戴流程說明'}).click();await p.locator('#modal').getByRole('heading',{name:'穿戴流程說明'}).waitFor({state:'visible'});assert.match(await p.locator('#modal').innerText(),/「移到工坊」可前往裝備工坊進行強化、洗鍊與鑲嵌/);await p.locator('#modal').getByRole('button',{name:'關閉說明'}).click();
-  await p.getByRole('button',{name:'啟用與配置「追擊」',exact:true}).click();
+  await p.getByRole('button',{name:'穿戴流程說明'}).click();await p.locator('#modal').getByRole('heading',{name:'穿戴流程說明'}).waitFor({state:'visible'});assert.match(await p.locator('#modal').innerText(),/點已穿戴裝備的「詳情」即可在統一裝備視窗完成強化、單條洗鍊、鑲嵌與夥伴信物萃取/);await p.locator('#modal').getByRole('button',{name:'關閉說明'}).click();
+  await p.evaluate(()=>setTab('skills'));// v0.248: the worn page no longer links each skill; the skills page configures it
   await p.locator('[data-skill-slot="proc:0"]').click();await p.locator('[data-skill-id="tutorial_echo"]').getByRole('button',{name:'裝入',exact:true}).click();
   assert.equal(await p.evaluate(()=>state.skillLoadout.proc.includes('tutorial_echo')),true);
   await p.evaluate(()=>{setTab('battle');spawnGroup();const base=foes[0];foes=[{...base,id:'inspect-one',name:'同名測試',hp:13,maxhp:80},{...base,id:'inspect-two',name:'同名測試',hp:0,maxhp:120}];enemy=foes[0];effects.push({target:'inspect-one',kind:'weaken',value:.2,until:partyClock+2,name:'測試衰弱'});render();});

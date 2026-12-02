@@ -1900,3 +1900,18 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `index.html`：載入新增的三個腳本與一個樣式表。
 - `public/assets/aistudio/code_artifact_2cac60c4.md`（新增）：減負設計規則文件。
 - `tests/streamlined-design.test.cjs`（新增）：減負設計的測試。
+
+## v0.249 修正 v0.248 合併後的測試與手機捷徑
+
+v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式與過時的測試斷言。
+
+- `index.html`：`streamlined-ui.css` 移到 `visual-standard.css` 之前，維持 visual-standard 為最後一個樣式表；`mobile-layout.js` 更新快取參數。
+- `js/ui/mobile-layout.js`：手機底部捷徑改為四個頂層分類（探索、整備、城鎮、圖鑑）各一個；原本三個捷徑頁面都在「整備」，城鎮與圖鑑只能從「更多」進入。
+- `tools/override-baseline.json`：`render` 覆寫數改為 32（城鎮頁的 render 包裝）。
+- `tests/legacy-class-skills.cjs`（新增）：保留舊職業技能規則，讓測試槽位、配置與施放機制的測試先透過平衡文件還原舊技能。
+- 技能相關測試（`skill-system-*`、`skill-board`、`skill-new-badge`、`battle-configuration`、`initial-clearing-skills`、`status-advanced`、`seconds-runtime`、`recovery-healing`、`skill-fallback-icons`、`realtime-combat.browser` 等）：需要舊職業技能的測試改用上述輔助；檢查職業技能數量的斷言改為每職業 2 招原生技。
+- 導覽相關測試（`navigation-tree`、`utility-navigation`、`mobile-layout.browser`、`responsive-shell.browser`、`cleanup.browser`、`wishing-lake`、`tutorial-system`、`text-overrides.browser`）：改為四個分類；信箱從城鎮開啟；戰鬥統計改為戰場對話框；許願湖提醒在「城鎮」。
+- 裝備相關測試（`inventory-wear-inspector`、`inventory-grid.browser`、`ui-layout.browser`、`tutorial.browser`、`equipment-skill-system`）：工坊改為統一裝備視窗；點背包格會開裝備視窗；怪物專屬裝備取得時自動鎖定，出售前先解鎖；裝備技能需技能格（森林測試以人物 Lv.20 開三格）。
+- BOSS 鍛造測試（`material-economy.browser`、`page-readability.browser`、`responsive-shell.browser`）：先通關第一張地圖解鎖第三階段。
+- 數值相關測試：專精經驗曲線（`companion-battle-mastery` 1 / 120）、強化上限 +5（`material-economy`）、閒置統計測試從精通 2 開始以免中途學會被動造成配置變更（`idle-statistics`）。
+- 介面測試：頁首改顯示人物等級（`skill-slot-dialog`）、角色頁人物等級面板（`character-page-layout`）、補給摘要改名「藥水庫存摘要」、戰場移除自動治療面板。

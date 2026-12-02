@@ -11,20 +11,21 @@ async function game(width=1280){
 const apply=(p,entries)=>p.evaluate(entries=>{const d=exportableBalance();if(entries)d.textOverrides={version:1,entries};else delete d.textOverrides;applyBalanceConfig(d,{persist:false});},entries);
 const bodyText=p=>p.evaluate(()=>document.body.innerText);
 
+// v0.248: the 探索 category has a single page, so its sub-page label is hidden; the 整備 category label is used instead.
 test('fixed text, numbered templates, dialogs and attributes change everywhere and survive redraws',async()=>{
  const g=await game(),p=g.page;
  try{
   const before=await bodyText(p);
-  assert.match(before,/荒野探索/);assert.match(before,/金幣 \d/);
-  await apply(p,[{source:'荒野探索',text:'夢境探索'},{source:'金幣 {#}',text:'夢幣 ×{#}'},{source:'關閉',text:'收起'}]);
+  assert.match(before,/整備/);assert.match(before,/金幣 \d/);
+  await apply(p,[{source:'整備',text:'營地準備'},{source:'金幣 {#}',text:'夢幣 ×{#}'},{source:'關閉',text:'收起'}]);
   let text=await bodyText(p);
-  assert.doesNotMatch(text,/荒野探索/);assert.match(text,/夢境探索/);
+  assert.doesNotMatch(text,/整備/);assert.match(text,/營地準備/);
   const gold=await p.evaluate(()=>party.members[0].gold);
   assert.match(text,new RegExp('夢幣 ×'+gold),'numbers are kept through the template');
   // Live redraws, page switches and gold changes keep the override.
   await p.evaluate(()=>{party.members[0].gold+=7;setTab('character');setTab('battle');render();});
   text=await bodyText(p);
-  assert.match(text,new RegExp('夢幣 ×'+(gold+7)));assert.doesNotMatch(text,/荒野探索|金幣 \d/);
+  assert.match(text,new RegExp('夢幣 ×'+(gold+7)));assert.doesNotMatch(text,/整備|金幣 \d/);
   // Dialog text (utility dialog close button) uses the same table.
   await p.evaluate(()=>openUtilityPanel('options'));await p.waitForTimeout(50);
   assert.equal(await p.locator('#modal .utility-dialog-controls button').innerText(),'收起');
@@ -36,18 +37,18 @@ test('fixed text, numbered templates, dialogs and attributes change everywhere a
 test('removing an override restores the original wording; typed values and the export are exact',async()=>{
  const g=await game(),p=g.page;
  try{
-  await apply(p,[{source:'荒野探索',text:'夢境探索'},{source:'金幣 {#}',text:'夢幣 {#}'}]);
+  await apply(p,[{source:'整備',text:'營地準備'},{source:'金幣 {#}',text:'夢幣 {#}'}]);
   const exported=await p.evaluate(()=>exportableBalance().textOverrides);
-  assert.deepEqual(exported,{version:1,entries:[{source:'荒野探索',text:'夢境探索'},{source:'金幣 {#}',text:'夢幣 {#}'}]});
+  assert.deepEqual(exported,{version:1,entries:[{source:'整備',text:'營地準備'},{source:'金幣 {#}',text:'夢幣 {#}'}]});
   assert.deepEqual(await p.evaluate(()=>EmberwildBalanceDocument.inspect(exportableBalance())),[],'the published document stays valid');
   // An input holding matching text is never rewritten.
-  await p.evaluate(()=>{const i=document.createElement('input');i.id='typed';i.value='荒野探索';document.querySelector('main').append(i);});
+  await p.evaluate(()=>{const i=document.createElement('input');i.id='typed';i.value='整備';document.querySelector('main').append(i);});
   await p.waitForTimeout(30);
-  assert.equal(await p.locator('#typed').inputValue(),'荒野探索');
-  await apply(p,[{source:'荒野探索',text:'夢境探索'}]);
-  let text=await bodyText(p);assert.match(text,/金幣 \d/,'the removed template is reverted');assert.match(text,/夢境探索/);
+  assert.equal(await p.locator('#typed').inputValue(),'整備');
+  await apply(p,[{source:'整備',text:'營地準備'}]);
+  let text=await bodyText(p);assert.match(text,/金幣 \d/,'the removed template is reverted');assert.match(text,/營地準備/);
   await apply(p,null);
-  text=await bodyText(p);assert.match(text,/荒野探索/);assert.doesNotMatch(text,/夢境探索/);
+  text=await bodyText(p);assert.match(text,/整備/);assert.doesNotMatch(text,/營地準備/);
   assert.equal(await p.evaluate(()=>exportableBalance().textOverrides),undefined,'no overrides → no field');
   assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}

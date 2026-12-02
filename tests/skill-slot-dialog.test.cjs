@@ -16,7 +16,7 @@ test('slot tabs list every slot and switch the right pane; unlearned skills can 
  assert.equal(r.run("chooseSkillSlot('active',0,null)"),true);assert.deepEqual(r.errors,[]);
 });
 
-test('mastery bars use element colors, gray for warrior and cyan for archer, and the header shows the current class mastery',()=>{
+test('mastery bars use element colors, gray for warrior and cyan for archer, and the header shows the character level (v0.248)',()=>{
  const r=game();const B='EmberwildMasteryBars.bar';
  assert.match(r.run(`${B}('class:0',{label:'戰士',level:1,current:1,next:2,xp:3})`),/--mastery-color:#9aa3a8/);
  assert.match(r.run(`${B}('sword',{label:'劍',level:1,current:1,next:2,xp:3})`),/--mastery-color:#9aa3a8/);
@@ -25,10 +25,9 @@ test('mastery bars use element colors, gray for warrior and cyan for archer, and
  assert.match(r.run(`${B}('fire',{label:'火',level:1,current:1,next:4,xp:3})`),/--mastery-color:#e0603f[\s\S]*width:25%/);
  r.run("setTab('character')");assert.match(r.run("document.getElementById('app').innerHTML"),/mastery-bar-grid[\s\S]*data-mastery-key="class:3"/);
  r.run("setTab('battle');startSelectedExploration();");for(let i=0;i<8;i++){r.advance(250);r.run('tick()');}
- // v0.091: the header shows two bars, the class mastery and the class's highest weapon/element mastery.
- let head=r.run("document.getElementById('app').innerHTML");const row=h=>{const a=h.indexOf('class="mastery-bar-row"');return a<0?'':h.slice(a,h.indexOf('data-party-gold',a));};
- assert.deepEqual([...row(head).matchAll(/data-mastery-key="([^"]+)"/g)].map(m=>m[1]),['class:3','light'],'ties keep the listed order');
- r.run("__EMBERWILD_TEAMS.build().permanent.masteries.shadow=50;render();");head=r.run("document.getElementById('app').innerHTML");
- assert.deepEqual([...row(head).matchAll(/data-mastery-key="([^"]+)"/g)].map(m=>m[1]),['class:3','shadow'],'the highest weapon/element mastery is shown');
+ // v0.248: the header mastery bars are retired; the unified character level bar replaces them.
+ const head=r.run("document.getElementById('app').innerHTML");
+ assert(!head.includes('class="mastery-bar-row"'));assert.equal(r.run('EmberwildMasteryBars.current(state)'),'');
+ assert.match(head,/data-character-level="\d+"[\s\S]*?人物等級 Lv\.\d+/);
  assert.deepEqual(r.errors,[]);
 });

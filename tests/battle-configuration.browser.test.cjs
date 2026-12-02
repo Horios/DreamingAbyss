@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const {openRuntime}=require('./runtime.cjs');
 test('new and legacy priests can acquire, equip, reload and cast holy prison through the skill picker',async()=>{
  const root=path.resolve(__dirname,'..'),legacy=require('./fixtures/legacy-skills-job3.json');
@@ -36,6 +37,7 @@ test('skill previews, catalog and passive switches work on desktop/mobile and pe
  p.on('dialog',async d=>d.accept());
  try{
   await p.evaluate(async()=>{selectSaveSlot(1);start(2);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);setTab('skills');});
+  await p.evaluate(restoreClassSkills);await p.evaluate(()=>render());// v0.248: the former second-class skills come back for this listing check
   for(const width of [1440,390,320]){
    await p.setViewportSize({width,height:900});await p.locator('[data-skill-slot="active:0"]').click();
    const rain=p.locator('.skill-pick[data-skill-id="archer-arrow-rain"]');assert(await rain.isVisible());assert.equal(await rain.getByRole('button',{name:'裝入',exact:true}).count(),0);await rain.locator('.skill-pick-main').click();assert.match(await p.locator('#modal .skill-missing').innerText(),/職業精通 Lv2/);

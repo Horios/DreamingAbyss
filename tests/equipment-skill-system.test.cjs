@@ -40,7 +40,7 @@ test('first socket applies an attribute bonus even with a configured skill; repl
  assert.equal(r.run('state.gold'),gold);
 });
 test('sale/salvage refunds every socket exactly once and storage failure rolls the entire transaction back',()=>{
- const r=game();r.run('state.equipped[0]=null;save()');const n=r.run('state.gems[0]');assert.equal(r.run('sellGear("a")'),true);assert.equal(r.run('state.gems[0]'),n+3);assert.equal(r.run('sellGear("a")'),false);r.run('state.equipped[1]=null;save();globalThis.realSave=save;save=()=>false');assert.equal(r.run('sellGear("b")'),false);assert.equal(r.run('!!findGear("b")'),true);assert.equal(r.run('state.gems[0]'),n+3);r.run('save=realSave');assert.equal(r.run('salvage("b")'),true);assert(r.run('state.gems[0]')>=n+6);
+ const r=game();r.run('state.equipped[0]=null;for(const g of state.bag)g.locked=false;save()');/* v0.248: unique skill gear is locked on pickup */const n=r.run('state.gems[0]');assert.equal(r.run('sellGear("a")'),true);assert.equal(r.run('state.gems[0]'),n+3);assert.equal(r.run('sellGear("a")'),false);r.run('state.equipped[1]=null;save();globalThis.realSave=save;save=()=>false');assert.equal(r.run('sellGear("b")'),false);assert.equal(r.run('!!findGear("b")'),true);assert.equal(r.run('state.gems[0]'),n+3);r.run('save=realSave');assert.equal(r.run('salvage("b")'),true);assert(r.run('state.gems[0]')>=n+6);
 });
 test('ordinary drops stay attribute-only and explicit drops resolve fixed skills from the final form',()=>{
  const r=game();
@@ -69,6 +69,7 @@ test('v0.172: the three forest monsters drop 凝膠護符／狼牙綴飾／纏�
  const r=loadRuntime(path.resolve(__dirname,'..'));
  const result=json(r,`(()=>{
   selectSaveSlot(1);start(1);closeModal();
+  setClassMasteryLevel(19);// v0.248: character level 20 opens three equipment skill slots
   const ids=['gel-recovery','wolf-double-bite','living-core-renewal'],slots=[4,3,0],wanted=[],names=[];
   for(const [i,id] of ids.entries()){
    const foe={region:0,lv:1,difficulty:0,kind:'normal',monsterId:'map0_mob'+i,mat:['黏稠凝膠','完整狼牙','活性樹芯'][i]};

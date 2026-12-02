@@ -12,6 +12,6 @@ test('character page: 人物能力 without its old note; no second-class panel, 
  assert.doesNotMatch(html,/二轉|職業進階|advance\(\)/);
  assert.equal(r.run('typeof advance'),'undefined');
  assert(html.startsWith('<div class="readability-page character-reading-page">')&&html.endsWith('</div>'),'character page wraps all sections in character-reading-page');
- assert.match(html,/class="panel class-mastery-bonus-panel"[\s\S]*<\/section><\/div>$/,'mastery bonus panel stays inside character-reading-page');
+ assert.match(html,/class="panel class-mastery-bonus-panel char-level-panel"[\s\S]*人物等級與裝備構築上限[\s\S]*<\/section><\/div>$/,'mastery bonus panel stays inside character-reading-page');
  assert.deepEqual(r.errors,[]);
 });

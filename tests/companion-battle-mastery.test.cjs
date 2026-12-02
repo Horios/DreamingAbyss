@@ -7,8 +7,8 @@ test('non-casting companions earn participation mastery once per encounter, incl
  r.run(`grantCompanionTicket(10);useCompanionRecruitmentTicket(10);closeModal();party.active=[0,13];syncParty();startSelectedExploration();globalThis.h=partyMember(13);globalThis.before=classMasteryXp(h);EmberwildBattleSummary.finish('victory');`);
  assert.equal(r.run('classMasteryXp(h)-before'),1);assert.equal(r.run('classMasteryXp(partyMember(10))'),0);
  r.run(`EmberwildBattleSummary.finish('victory');EmberwildBattleSummary.finish('wipe');`);assert.equal(r.run('classMasteryXp(h)-before'),1);
- assert.match(r.run('partnerRosterView()'),/companion-mastery-progress[^]*?職業精通 Lv0 · 經驗 1 \/ 8/);
- assert.match(r.run('rosterView()'),/職業精通 Lv0 · 經驗 1 \/ 8/);
+ assert.match(r.run('partnerRosterView()'),/companion-mastery-progress[^]*?職業精通 Lv0 · 經驗 1 \/ 120/);
+ assert.match(r.run('rosterView()'),/職業精通 Lv0 · 經驗 1 \/ 120/);
  r.run(`spawnGroup();h.hp=0;EmberwildBattleSummary.finish('wipe')`);assert.equal(r.run('classMasteryXp(h)-before'),2);
  r.run(`save();loadParty(structuredClone(packParty()))`);assert.equal(r.run('classMasteryXp(partyMember(13))'),2);
  assert.deepEqual(r.errors,[]);
