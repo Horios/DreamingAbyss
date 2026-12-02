@@ -50,7 +50,7 @@
         {
           "id": "map",
           "title": "選擇探索地圖",
-          "text": "從清單選擇要探索的地圖。擊敗地圖首領後會開放下一張地圖；地圖旁的推薦裝等可以參考自己的裝備強度。",
+          "text": "從清單選擇要探索的地圖。擊敗地圖首領後會開放下一張地圖；地圖旁的推薦等級可以參考隊伍目前強度。",
           "page": "battle",
           "target": "battle.mapSelect",
           "placement": "auto",
@@ -1509,7 +1509,7 @@
         {
           "id": "summary",
           "title": "統計總覽",
-          "text": "這裡統計目前地圖完成的戰鬥場數、獲得的精通經驗與全滅次數。",
+          "text": "這裡統計目前地圖完成的戰鬥場數、獲得的人物經驗與全滅次數。",
           "page": "statistics",
           "target": "stats.summary",
           "placement": "auto",
@@ -1684,7 +1684,7 @@
         {
           "id": "list",
           "title": "夥伴資料",
-          "text": "點選夥伴可以查看能力、技能與信物。夥伴依固定走向自動成長，職業精通等級會解鎖夥伴技能。",
+          "text": "點選夥伴可以查看能力、技能與信物。夥伴依固定走向自動成長，人物等級會解鎖夥伴技能。",
           "page": "partnerRoster",
           "target": "partners.list",
           "placement": "auto",
@@ -1740,7 +1740,7 @@
       "type": "notice",
       "enabled": true,
       "implemented": true,
-      "description": "人物能力與職業、武器、元素精通。第一次進入角色能力時開始。",
+      "description": "人物能力、等級與裝備構築上限。第一次進入角色能力時開始。",
       "trigger": {
         "type": "pageEnter",
         "page": "character",
@@ -1781,8 +1781,8 @@
         },
         {
           "id": "mastery",
-          "title": "精通等級",
-          "text": "戰鬥會累積職業、武器與元素精通。職業精通等級決定能學會哪些技能，切換職業後也會保留。",
+          "title": "人物等級",
+          "text": "戰鬥擊敗怪物會穩定累積人物經驗，提升人物等級會提供基礎屬性並解鎖技能與裝備技能格。",
           "page": "character",
           "target": "character.mastery",
           "placement": "auto",

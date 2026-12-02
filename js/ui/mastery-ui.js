@@ -14,11 +14,11 @@ function masteryRequirementText(meta){
   return parts;
 }
 function coreRequirementParts(sk,i){
-  const meta=M.coreMeta(state.job,i),parts=[`職業精通 Lv${sk[2]}`];
+  const meta=M.coreMeta(state.job,i),parts=[`人物等級 Lv.${Number(sk[2])+1}`];
   if(meta?.partnerId!=null)parts.push('此夥伴專屬');return parts.concat(masteryRequirementText(meta));
 }
 function supportRequirementParts(sk,i){
-  const parts=[`職業精通 Lv${sk.level}`];
+  const parts=[`人物等級 Lv.${Number(sk.level)+1}`];
   if(sk?.partnerId!=null)parts.push('此夥伴專屬');return parts.concat(masteryRequirementText(sk));
 }
 function requirementHTML(parts,missing){
@@ -30,8 +30,8 @@ function masterySummaryHTML(){
   return `<section class="panel mastery-summary-panel"><div class="row"><div><h2>精通</h2><p class="small">精通 XP 由符合體系的實際戰鬥行為取得；移到圖示上可查看目前進度。</p></div><span class="tag">目前武器：${esc(weaponLabel(currentWeapon))}</span></div><div class="mastery-summary mastery-icon-summary">${masteryKeys().map(key=>{const p=M.masteryProgress(state.mastery[key]),name=`${masteryLabel(key)}精通`,xpText=p.next?`${p.current} / ${p.next} XP`:`${p.xp} XP · 已達上限`;return `<div class="mastery-icon-item" tabindex="0" aria-label="${esc(name)} LV.${p.level}，${esc(xpText)}"><span class="mastery-icon-level">${esc(name)} LV.${p.level}</span><span class="mastery-icon-box">${skillIconHTML(key)}</span><span class="mastery-icon-tooltip"><b>${esc(name)} LV.${p.level}</b><span>目前／最大經驗：${esc(xpText)}</span></span></div>`;}).join('')}</div></section>`;
 }
 function coreDetailText(i){
-  const sk=CLASSES[state.job].skills[i],meta=M.coreMeta(state.job,i),gain=meta.mastery?` · 使用時培養 ${masteryLabel(meta.mastery)}精通`:'';
-  try{return coreSkillDetail(state.job,i,state)+gain;}catch{return (sk[1]==='active'?`冷卻 ${skillCooldown(i,state)} 回合`:`觸發率 ${Number((procChance(i,state)*100).toFixed(1))}%`)+gain;}
+  const sk=CLASSES[state.job].skills[i];
+  try{return coreSkillDetail(state.job,i,state);}catch{return sk[1]==='active'?`冷卻 ${skillCooldown(i,state)} 回合`:`觸發率 ${Number((procChance(i,state)*100).toFixed(1))}%`;}
 }
 function renderCoreRows(kind){
   syncHeroSkillArrays(state);ensureProcSlots(state);
@@ -52,7 +52,6 @@ supportSkillRows=function(){
   return `<div class="actions">${state.supportSlots.map((id,slot)=>`<span>槽 ${slot+1}：${id===null?'未配置':esc(SUPPORT[state.job][id]?.name||'未知技能')} <button onclick="slotSupport(null,${slot})">清空</button></span>`).join('')}</div><div class="skill-list">${SUPPORT[state.job].map((sk,i)=>{
     const learned=learnedSupport(i),missing=learned?M.supportMissingRequirements(state,i,true):M.supportMissingRequirements(state,i,false),parts=supportRequirementParts(sk,i),usable=learned&&!M.supportMissingRequirements(state,i,true).length;
     let detail='';try{detail=supportSkillDetail(state.job,i,state);}catch{detail=`${TARGET_NAMES[sk.target]||sk.target} · ${EFFECT_NAMES[sk.kind]||sk.kind} ${Number((supportAmount(state.job,i)*100).toFixed(1))}% · 冷卻 ${sk.cooldown} 回合`;}
-    if(sk.mastery)detail+=` · 使用時培養 ${masteryLabel(sk.mastery)}精通`;
     return `<article class="skill-list-row"><div><div class="skill-list-title"><b>${skillIconFor(state.job,'support',i)}${esc(sk.name)}</b><span class="skill-state ${learned?'learned':'locked'}">${learned?'已學':'未學'}</span><span>${esc(ELEMENTS[sk.element]||sk.element)}</span></div>${skillTypeBadges(state.job,i,'support')}${skillMechanicsDetails(state.job,i,'support')}<p class="skill-flavor"><b>說明：</b>${esc(sk.description||'')}</p><p class="skill-detail"><b>詳細：</b>${esc(detail)}</p>${requirementHTML(parts,missing)}${learned&&!usable?`<p class="small">目前無法使用：${esc(M.supportMissingRequirements(state,i,true).join('、'))}</p>`:''}</div><div class="skill-list-controls"><button onclick="learnSupport(${i})" ${learned||missing.length?'disabled':''}>${learned?'已學會':missing.length?'尚未達成':'學習'}</button>${[0,1].map(slot=>`<button onclick="slotSupport(${i},${slot})" ${learned?'':'disabled'}>${state.supportSlots[slot]===i?'已配置槽':'設為槽'} ${slot+1}</button>`).join('')}</div></article>`;
   }).join('')}</div>`;
 };
@@ -237,7 +236,7 @@ if(GAMEPLAY_SETTINGS.quests?.tutorial)GAMEPLAY_SETTINGS.quests.tutorial.skillLev
 if(GAMEPLAY_SETTINGS_DEFAULTS.quests?.tutorial)GAMEPLAY_SETTINGS_DEFAULTS.quests.tutorial.skillLevelRequirement=1;
 tutorial=function(){
   if(state.tutorial>=3)return '';const t=GAMEPLAY_SETTINGS.quests.tutorial;
-  const texts=[['01 / 初次狩獵',`在無名密林開始自動探索，擊敗 ${Math.round(t.killRequirement)} 隻怪物。`,state.totalKills>=t.killRequirement],['02 / 整理行囊','前往「裝備工坊」，將任一裝備強化一次。',state.bag.some(g=>g.plus>0)],['03 / 技能配置','前往「技能」確認初始技能，並開始累積精通。',state.skills[0]>0]][state.tutorial];
+  const texts=[['01 / 初次狩獵',`在無名密林開始自動探索，擊敗 ${Math.round(t.killRequirement)} 隻怪物。`,state.totalKills>=t.killRequirement],['02 / 整理行囊','前往「裝備工坊」，將任一裝備強化一次。',state.bag.some(g=>g.plus>0)],['03 / 技能配置','前往「技能」確認初始技能，並開始累積人物經驗。',state.skills[0]>0]][state.tutorial];
   return `<div class="tutorial"><div><b>${texts[0]}</b><p>${texts[1]}</p></div><button ${texts[2]?'':'disabled'} onclick="claimTutorial()">領取獎勵</button></div>`;
 };
 
@@ -249,7 +248,7 @@ characterView=function(){
 };
 const masteryGuideBase=guideView;
 guideView=function(){
-  return `<section class="panel"><h2>角色成長與精通</h2><p>使用職業戰鬥會累積職業精通，精通等級依序解鎖職業技能。戰士與弓箭手使用對應武器的普攻與技能可累積武器精通；法師與牧師依實際施放技能的體系累積元素或光暗精通。技能學習可能需要指定的精通等級，習得技能即可使用完整效果。</p></section>`+masteryGuideBase();
+  return masteryGuideBase();
 };
 if(state){save();render();}
 })();

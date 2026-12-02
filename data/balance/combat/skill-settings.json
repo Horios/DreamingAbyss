@@ -31,9 +31,12 @@
     "xpBase": 120,
     "xpLinear": 160,
     "xpQuadratic": 45,
-    "skillUseXp": 2,
-    "basicAttackXp": 1,
-    "maxLevel": 30,
+    "skillUseXp": 0,
+    "basicAttackXp": 0,
+    "monsterKillXp": 1,
+    "eliteKillXp": 3,
+    "bossKillXp": 10,
+    "maxLevel": 9,
     "classBonus": [
       {
         "hp": 6,

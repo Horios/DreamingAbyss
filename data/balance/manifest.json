@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 111,
+  "dataRevision": 113,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "56b0a7ee30d4a64ba10100e89f3da8193cbe9d90ad19c5fe91db1e1466d47ef9",
-    "bytes": 566018
+    "sha256": "5b6ef6ae2d1b2272cb801574c9af68b45504fd15441eb241d49d8380d753e725",
+    "bytes": 566082
   },
   "layout": {
     "": [
@@ -275,9 +275,9 @@
       "file": "combat/skill-settings.json",
       "source": "balanceSettings.skills",
       "present": true,
-      "version": 8,
-      "sha256": "a5e0465addb8bd3d71447a6839cd8abb9d898f4205ac907b1668e27c7caafbc4",
-      "bytes": 1034,
+      "version": 10,
+      "sha256": "56791dabfd9a8900336a5161e85ed5677b7c3f75e12191ae6bb7fae1f64d4495",
+      "bytes": 1101,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -290,8 +290,8 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 19,
-      "sha256": "794938c493a42e408096a098b9b0d6aad64e786ea5bbed6da85ee8ffef92f3b5",
+      "version": 20,
+      "sha256": "a368f373fb8c791c48a9356aa239608ec55074e3fdc9d3dd7449a96745ee0aeb",
       "bytes": 114490,
       "dependsOn": [
         "characters/classes",
@@ -408,8 +408,8 @@
       "file": "characters/passives.json",
       "source": "passiveDefinitions",
       "present": true,
-      "version": 11,
-      "sha256": "000909564bed121b4645847534e0a4af916c968e17815c559235afdad8046d75",
+      "version": 12,
+      "sha256": "95eb60c8de3fef71b3c73a4eaac3446e075778ada843f83b206e8090f8537727",
       "bytes": 5140,
       "dependsOn": [],
       "validators": [
@@ -702,9 +702,9 @@
       "file": "systems/tutorials.json",
       "source": "tutorials",
       "present": true,
-      "version": 16,
-      "sha256": "98b028d9c78aeeeee1a89d125d9c00fe38fa24f8d226aca6970d8113eae48ea8",
-      "bytes": 66822,
+      "version": 17,
+      "sha256": "94275569828f22105331a6f67d82097999e9d6ae19d68cefdeac44af93f56017",
+      "bytes": 66807,
       "dependsOn": [
         "items/items",
         "systems/story"

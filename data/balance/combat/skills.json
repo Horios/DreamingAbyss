@@ -3282,7 +3282,7 @@
   {
     "id": "partner10-passive1",
     "name": "攻擊強化",
-    "description": "達到解鎖的精通等級且啟用時常駐生效，不占技能槽。",
+    "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
     "kind": "buff",
     "target": "self",
     "effects": [
@@ -3323,7 +3323,7 @@
   {
     "id": "partner13-passive1",
     "name": "治療強化",
-    "description": "達到解鎖的精通等級且啟用時常駐生效，不占技能槽。",
+    "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
     "kind": "buff",
     "target": "self",
     "effects": [

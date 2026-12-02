@@ -23,12 +23,12 @@
 
   function characterLevelProgress(h) {
     const hero = h || (typeof playerHero === 'function' ? playerHero() : getState());
-    if (!hero) return { level: 1, maxLevel: 31, current: 0, next: 120, capped: false, pct: 0 };
+    if (!hero) return { level: 1, maxLevel: 10, current: 0, next: 120, capped: false, pct: 0 };
     const xp = typeof classMasteryXp === 'function' ? classMasteryXp(hero) : 0;
-    const p = globalThis.__EMBERWILD_MASTERY?.masteryProgress?.(xp) || { level: 0, max: 30, current: 0, next: 120 };
-    const level = Math.max(1, Number(p.level) + 1);
-    const maxLevel = Math.max(level, Number(p.max || 30) + 1);
-    const capped = p.level >= p.max;
+    const p = globalThis.__EMBERWILD_MASTERY?.masteryProgress?.(xp) || { level: 0, max: 9, current: 0, next: 120 };
+    const maxLevel = Math.max(1, Number(p.max ?? 9) + 1);
+    const level = Math.min(maxLevel, Math.max(1, Number(p.level) + 1));
+    const capped = p.level >= p.max || level >= maxLevel;
     const next = capped ? 1 : Math.max(1, Number(p.next) || 1);
     const current = capped ? 1 : Math.min(next, Math.max(0, Number(p.current) || 0));
     return {

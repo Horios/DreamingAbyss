@@ -14,7 +14,7 @@
   const [color,glyph]=style(key),pct=next?Math.max(0,Math.min(100,current/next*100)):100,text=inactive?'尚未使用':next?`${current} / ${next}`:'MAX';
   return `<div class="mastery-bar${compact?' compact':''}${inactive?' inactive':''}" style="--mastery-color:${color}" data-mastery-key="${key}" title="${label} · Lv${level} · ${inactive?'尚未使用':(next?`${current} / ${next} EXP`:'已達上限')} · 累積 ${xp}">`+
    `<span class="mastery-bar-icon" aria-hidden="true">${icon(glyph)}</span><span class="mastery-bar-body"><span class="mastery-bar-head"><b>${label}</b><span>Lv${level}</span></span>`+
-   `<span class="mastery-bar-track" role="progressbar" aria-label="${label}精通進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><span class="mastery-bar-fill" style="width:${pct}%"></span></span>`+
+   `<span class="mastery-bar-track" role="progressbar" aria-label="${label}經驗進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><span class="mastery-bar-fill" style="width:${pct}%"></span></span>`+
    `${compact?'':`<small>${text}${inactive?'':' EXP · 累積 '+xp}${note?' · '+note:''}</small>`}</span>${compact?`<small class="mastery-bar-value">${text}</small>`:''}</div>`;
  }
   // Mastery bars are retired in favor of the unified Character Level bar.
