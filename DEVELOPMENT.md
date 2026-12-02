@@ -1866,3 +1866,9 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - `css/responsive.css`：水平選單列的版面樣式。
 - `index.html`：相關樣式與腳本快取參數更新。
 - `tests/menu-position-options.test.cjs`：新增選單位置設定測試。
+
+## v0.245 補上版號
+
+`cceda79`、`51597f1`（技能說明改以取得方式呈現、套用平衡資料匯出）與 `merge-ai-studio` skill 推送時未更新 Preview 版號，CI 版號檢查失敗。本版只更新版號，讓這些提交可以部署。
+
+- `.claude/skills/merge-ai-studio/SKILL.md`：合併 ai-studio 到測試版的固定流程。
