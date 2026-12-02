@@ -1876,3 +1876,12 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 ## v0.246 merge-ai-studio skill 補上版號規則
 
 - `.claude/skills/merge-ai-studio/SKILL.md`：註明每個推到 `chatgpt-dev` 的提交都要升版（含只改文件或 skill 的提交），以及推送被拒、合併遠端提交後重新確認版號的步驟。
+
+## v0.247 合併 ai-studio 普通攻擊視覺權重
+
+合併 `ai-studio` 的 `173eb5c`（feat(battle): introduce basic attack visual weight）。
+
+- `js/ui/battle-effects.js`：特效與傷害數字依來源標記權重（basic、skill、passive），普通攻擊與被動效果顯示較輕。
+- `css/battle-effects.css`：新增 `data-fx-weight` 與 `data-weight` 樣式、輕量受擊晃動動畫、被動數字動畫，調整數字浮起節奏並加入水平偏移變數。
+- `css/battle-summary.css`：血條與護盾條寬度變化改為 0.25 秒過渡。
+- `js/ui/battle-summary.js`：清除戰鬥摘要時一併清除戰鬥特效（保留畫面）。
