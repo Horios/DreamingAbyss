@@ -36,25 +36,78 @@
  function faceBar(){const units=[...foes,...heroes()].map(x=>currentFace(id(x)));return `<div class="seconds-face-switch" role="group" aria-label="切換全部卡片">${FACE_NAMES.map((name,f)=>`<button type="button" data-seconds-face-all="${f}" aria-pressed="${units.length>0&&units.every(v=>v===f)}" ${f===1&&!showCooldowns?'disabled':''} onclick="EmberwildSecondsUI.showAll(${f})">${['主要','冷卻','狀態'][f]}</button>`).join('')}</div>`;}
  function cycle(unitId){let f=currentFace(unitId);do{f=(f+1)%3;}while(f===1&&!showCooldowns);faces.set(unitId,f);for(const n of document.querySelectorAll('.seconds-stack[data-combat-id]'))if(n.dataset.combatId===unitId)showFace(n,f);faceButtons();return f;}
  function applyPreference(){document.body.classList.toggle('seconds-cooldowns-hidden',!showCooldowns);for(const n of document.querySelectorAll('[data-seconds-toggle]')){n.setAttribute('aria-pressed',String(showCooldowns));n.innerHTML=svg('timer')+(showCooldowns?'隱藏冷卻條':'顯示冷卻條');}}
- function statusBadges(x){
-  const rows=EmberwildBattleSummary.inspect(id(x),hero(x)?'ally':'enemy')?.statuses||[];
-  return rows.map(f=>{const permanent=f.remaining===null||f.time==='常駐被動'||f.time==='永久',remaining=permanent?null:f.remaining,wall=f.clockType==='wall',until=(wall?Date.now()/1000:partyClock)+(remaining||0);return `<span class="seconds-state ${esc(f.polarity||'buff')}" data-state-tip data-tip-name="${esc(f.name)}" data-tip-detail="${esc(f.detail||'')}" data-tip-source="${esc(f.source||'')}">${esc(f.name)}（<time ${permanent?'':`data-state-until="${until}" data-state-clock="${wall?'wall':'battle'}"`}>${duration(remaining)}</time>）${f.uses==null?'':' ×'+f.uses}</span>`;}).join('')||'<span class="seconds-state-empty">無持續狀態</span>';
+ function statusGlyph(name,size=14){
+  const icons=globalThis.__EMBERWILD_SKILL_ICONS;
+  return icons?.hasIcon?.('lucide:'+name)?icons.svgFor('lucide:'+name,[],{size}):'';
+ }
+ function statusSignature(groups){
+  return groups.map(g=>g.key+':'+g.items.length+(g.key==='shield'&&g.items[0]?':'+g.items[0].detail:'')).join('|');
+ }
+ function statusIconHTML(unitId,side,unitLabel,groups,{compact=true}={}){
+  if(!groups.length)return '<span class="seconds-state-empty">'+(compact?'無狀態':'無持續狀態')+'</span>';
+  return groups.map(g=>{
+   const count=g.items.length;
+   const countLabel=count>1?'（'+count+' 項）':'';
+   const aria=unitLabel+' · '+g.title+countLabel+'，點擊查看詳情';
+   const glyph=statusGlyph(g.icon,compact?14:15);
+   if(compact){
+    return `<button type="button" class="unit-status-icon tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" title="${esc(g.title+countLabel+' · 點擊查看詳情')}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span>${count>1?`<span class="unit-status-count" aria-hidden="true">${count}</span>`:''}</button>`;
+   }
+   return `<button type="button" class="unit-status-icon is-labeled tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span><span class="unit-status-name">${esc(g.title)}${count>1?' ×'+count:''}</span></button>`;
+  }).join('');
+ }
+ function statusBadges(x,compact=false){
+  const unitId=id(x),side=hero(x)?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(unitId,side)||[];
+  return statusIconHTML(unitId,side,title(x),groups,{compact});
+ }
+ function syncStatusStrips(){
+  for(const strip of document.querySelectorAll('[data-status-strip],[data-status-face]')){
+   const compact=strip.hasAttribute('data-status-strip'),unitId=compact?strip.dataset.statusStrip:strip.dataset.statusFace,side=strip.dataset.statusSide||'enemy';
+   const groups=EmberwildBattleSummary.statusGroups?.(unitId,side)||[],sig=statusSignature(groups);
+   if(strip.dataset.statusSig===sig)continue;
+   strip.dataset.statusSig=sig;
+   strip.innerHTML=statusIconHTML(unitId,side,strip.dataset.statusLabel||'',groups,{compact});
+  }
  }
  // Card and battlefield colors come from the balance editor (js/ui/visual-colors.js); values are validated #RRGGBB.
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
  const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
+ function displayHp(x,elapsed=viewElapsed()){
+  if(!x)return null;
+  const h=hero(x),max=Math.max(1,h?stats(x).hp:(Number(x.maxhp)||1));
+  let raw=Math.max(0,Number(x.hp)||0);
+  if(h&&elapsed>0){
+   if(C.phase==='recovery')raw+=max*C.config().recovery.hpFractionPerSecond*elapsed;
+   if(x.hp>0)raw+=(globalThis.__EMBERWILD_GEAR_REGEN_RATE?.(x)||0)*elapsed;
+  }
+  raw=Math.min(max,raw);
+  const maxInt=Math.ceil(max);
+  const shown=raw<=0?0:raw>=max-1e-6?maxInt:Math.min(Math.max(0,maxInt-1),Math.max(1,Math.ceil(raw)));
+  return {hp:raw,max,shown,pct:Math.max(0,Math.min(100,raw/max*100))};
+ }
+ function displayMpById(actorId,elapsed=viewElapsed(),fallbackMp=null){
+  const e=C.timeline;let v=null,a=null;
+  if(e){try{v=e.actor(actorId);a=e.find(actorId);}catch{}}
+  const maxMp=Math.max(1,v?.maxMp||C.config().mana.maxMp);
+  const base=v?.mp??fallbackMp??maxMp;
+  const raw=Math.max(0,Math.min(maxMp,a&&a.alive?base+elapsed*a.definition.mpRegenPerSecond:base));
+  const shown=raw<=0?0:raw>=maxMp-1e-6?maxMp:Math.min(Math.max(0,maxMp-0.1),Math.floor(raw*10)/10);
+  return {mp:raw,maxMp,shown,pct:Math.max(0,Math.min(100,raw/maxMp*100))};
+ }
+ function displayMp(x,elapsed=viewElapsed()){return displayMpById(id(x),elapsed,x?.mp);}
  function card(x,{main=false}={}){
-  const h=hero(x),v=h?battleStats(x):enemyBattleStats(x),max=h?v.hp:x.maxhp,mp=view(x),maxMp=mp?.maxMp||C.config().mana.maxMp,mpValue=(()=>{const base=mp?.mp??x.mp??maxMp;try{const a=C.timeline?.find(id(x));return a?Math.min(maxMp,base+viewElapsed()*a.definition.mpRegenPerSecond):base;}catch{return base;}})();
+  const h=hero(x),mp=view(x),hpInfo=displayHp(x),mpInfo=displayMp(x);
   const definitions=h?[...x.active.filter(i=>i!==null).map(i=>S.byPosition(x.job,'core',i)),...x.supportSlots.filter(i=>i!==null).map(i=>S.byPosition(x.job,'support',i))].filter(s=>s&&!s.disabled&&['active','support'].includes(s.type)&&S.learned(x,s)):(mp?.skills||[]).map(a=>S.byId(a.id)).filter(Boolean);
   const kind=h?((main?'主角':'夥伴')+(!heroes().includes(x)?' · 候補':'')):x.kind==='elite'?'菁英':x.kind==='boss'||x.kind==='final'?'BOSS':'普通',showMp=h||mp?.skills.length;
-  const face=currentFace(id(x)),label=esc(title(x));
-  return `<article class="unit seconds-unit seconds-stack ${h&&Number.isInteger(x.job)?'seconds-job-'+x.job:''} ${main?'seconds-protagonist':''} ${x.hp<=0?'fallen':''} ${h&&!heroes().includes(x)?'seconds-reserve':''}" style="--vs-card:${cardColor(x,h)}" data-combat-id="${esc(id(x))}" data-face="${face}" role="button" tabindex="0" aria-label="${label}，${FACE_NAMES[face]}，點擊切換卡片" onclick="EmberwildSecondsUI.cycle('${esc(id(x))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();EmberwildSecondsUI.cycle('${esc(id(x))}');}"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${esc(title(x))}</b><span>${h?'Lv.'+(globalThis.EmberwildStages?.characterLevel?.(x)??(classMasteryLevel(x)+1))+' · ':''}${kind}</span></div>${portrait(x)}<div class="unit-numbers"><span>HP <b>${Math.ceil(x.hp)} / ${max}</b></span><span>護盾 <b>${Math.round(x.shield||0)}</b></span></div>${battleHealthMeter(x.hp,max,battleShieldValue(x))}${showMp?`<div class="seconds-mp" data-mp-actor="${esc(id(x))}"><small>MP ${fmt(mpValue)} / ${fmt(maxMp)}</small><i class="seconds-mp-track" aria-hidden="true"><span style="width:${Math.max(0,Math.min(100,mpValue/maxMp*100))}%"></span></i></div>`:''}</div><div class="seconds-face seconds-face-charges" data-face-index="1"><div class="seconds-face-title"><b>${label}</b><span>冷卻</span></div><div class="seconds-charge-list">${charge(x)}${[...new Map(definitions.map(s=>[s.id,s])).values()].map(s=>charge(x,s)).join('')}</div></div><div class="seconds-face seconds-face-states" data-face-index="2"><div class="seconds-face-title"><b>${label}</b><span>生效中</span></div><div class="unit-effects seconds-states">${statusBadges(x)}</div></div><span class="seconds-cast-label" data-cast-actor="${esc(id(x))}"></span><span class="seconds-face-dots" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n===face?'on':''}${n===1&&!showCooldowns?' off':''}"></i>`).join('')}</span></article>`;
+  const face=currentFace(id(x)),label=esc(title(x)),side=h?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(id(x),side)||[],sig=esc(statusSignature(groups));
+  return `<article class="unit seconds-unit seconds-stack ${h&&Number.isInteger(x.job)?'seconds-job-'+x.job:''} ${main?'seconds-protagonist':''} ${x.hp<=0?'fallen':''} ${h&&!heroes().includes(x)?'seconds-reserve':''}" style="--vs-card:${cardColor(x,h)}" data-combat-id="${esc(id(x))}" data-face="${face}" role="button" tabindex="0" aria-label="${label}，${FACE_NAMES[face]}，點擊切換卡片" onclick="EmberwildSecondsUI.cycle('${esc(id(x))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();EmberwildSecondsUI.cycle('${esc(id(x))}');}"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${esc(title(x))}</b><span>${h?'Lv.'+(globalThis.EmberwildStages?.characterLevel?.(x)??(classMasteryLevel(x)+1))+' · ':''}${kind}</span></div>${portrait(x)}<div class="unit-numbers"><span>HP <b>${hpInfo.shown} / ${Math.ceil(hpInfo.max)}</b></span><span>護盾 <b>${Math.round(x.shield||0)}</b></span></div>${battleHealthMeter(hpInfo.hp,hpInfo.max,battleShieldValue(x))}${showMp?`<div class="seconds-mp" data-mp-actor="${esc(id(x))}"><small>MP ${fmt(mpInfo.shown)} / ${fmt(mpInfo.maxMp)}</small><i class="seconds-mp-track" aria-hidden="true"><span style="width:${mpInfo.pct}%"></span></i></div>`:''}<div class="unit-status-strip" data-status-strip="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}" role="group" aria-label="${label}目前狀態">${statusIconHTML(id(x),side,title(x),groups,{compact:true})}</div></div><div class="seconds-face seconds-face-charges" data-face-index="1"><div class="seconds-face-title"><b>${label}</b><span>冷卻</span></div><div class="seconds-charge-list">${charge(x)}${[...new Map(definitions.map(s=>[s.id,s])).values()].map(s=>charge(x,s)).join('')}</div></div><div class="seconds-face seconds-face-states" data-face-index="2"><div class="seconds-face-title"><b>${label}</b><span>生效中</span></div><div class="unit-effects seconds-states" data-status-face="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}">${statusIconHTML(id(x),side,title(x),groups,{compact:false})}</div></div><span class="seconds-cast-label" data-cast-actor="${esc(id(x))}"></span><span class="seconds-face-dots" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n===face?'on':''}${n===1&&!showCooldowns?' off':''}"></i>`).join('')}</span></article>`;
  }
  function fieldBody(){
   const all=heroes(),leader=playerHero(),members=party.members.filter(h=>all.includes(h)),others=members.filter(h=>h!==leader),left=Math.floor(others.length/2),ordered=members.includes(leader)?[...others.slice(0,left),leader,...others.slice(left)]:others,alive=foes.filter(e=>e.hp>0).length;
+  const partyHpShown=all.reduce((n,h)=>n+(displayHp(h)?.shown||0),0),partyHpMax=all.reduce((n,h)=>n+Math.ceil(stats(h).hp),0);
   // Display only: the protagonist sits in the middle of the row. Turn order, effects and
   // party.members keep the protagonist first.
-  return `<div class="squad-field seconds-battlefield" style="--vs-field:${fieldColor()}"><section class="seconds-side seconds-side-enemy" aria-label="敵方陣列"><header class="seconds-side-head"><span class="seconds-side-title">敵方陣列</span><span>${foes.length?'存活 '+alive+' / '+foes.length:'尚無遭遇'}</span></header><div id="battleEnemyIcons" class="squad-enemies seconds-enemies" aria-label="敵方戰場">${foes.length?foes.map(x=>card(x)).join(''):'<p class="empty">開始探索後將出現敵人。</p>'}</div></section><div class="seconds-divider" aria-hidden="true"></div><section class="seconds-side seconds-side-ally" aria-label="我方隊伍"><header class="seconds-side-head"><span class="seconds-side-title">我方隊伍</span></header><div id="battleAllyIcons" class="squad-allies seconds-allies" aria-label="主角與夥伴戰場">${ordered.map(h=>card(h,{main:h===leader})).join('')}</div></section><div class="seconds-field-foot"><p class="seconds-side-note" data-seconds-phase>${running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停'}</p>${faceBar()}</div><div class="seconds-party-hp">隊伍生命 ${Math.ceil(all.reduce((n,h)=>n+h.hp,0)).toLocaleString()} / ${all.reduce((n,h)=>n+battleStats(h).hp,0).toLocaleString()} · 戰鬥時間 <span id="seconds-clock">${fmt(partyClock)}s</span><details class="seconds-field-help"><summary>戰鬥說明</summary><small>每名單位的 HP、MP、普攻及技能冷卻各自運作；BUFF 以文字顯示剩餘時間，跨場持續倒數；同時倒下的敵人依畫面排列順序結算。點擊敵我資訊卡可切換查看冷卻與生效狀態，點擊頭像可查看詳細數據。</small></details></div></div>`;
+  return `<div class="squad-field seconds-battlefield" style="--vs-field:${fieldColor()}"><section class="seconds-side seconds-side-enemy" aria-label="敵方陣列"><header class="seconds-side-head"><span class="seconds-side-title">敵方陣列</span><span>${foes.length?'存活 '+alive+' / '+foes.length:'尚無遭遇'}</span></header><div id="battleEnemyIcons" class="squad-enemies seconds-enemies" aria-label="敵方戰場">${foes.length?foes.map(x=>card(x)).join(''):'<p class="empty">開始探索後將出現敵人。</p>'}</div></section><div class="seconds-divider" aria-hidden="true"></div><section class="seconds-side seconds-side-ally" aria-label="我方隊伍"><header class="seconds-side-head"><span class="seconds-side-title">我方隊伍</span></header><div id="battleAllyIcons" class="squad-allies seconds-allies" aria-label="主角與夥伴戰場">${ordered.map(h=>card(h,{main:h===leader})).join('')}</div></section><div class="seconds-field-foot"><p class="seconds-side-note" data-seconds-phase>${running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停'}</p>${faceBar()}</div><div class="seconds-party-hp">隊伍生命 <span data-party-hp>${partyHpShown.toLocaleString()} / ${partyHpMax.toLocaleString()}</span> · 戰鬥時間 <span id="seconds-clock">${fmt(partyClock)}s</span><details class="seconds-field-help"><summary>戰鬥說明</summary><small>每名單位的 HP、MP、普攻及技能冷卻各自運作；狀態欄位以小圖示即時顯示目前狀態（綠色向上箭頭為純數值增益、紅色向下箭頭為純數值減益，護盾與其他特殊狀態各有獨立圖示），點擊任一圖示可暫停並查看詳情。點擊敵我資訊卡可切換查看冷卻與狀態，點擊頭像可查看完整數據。</small></details></div></div>`;
  }
  function field(){return EmberwildBattleConfiguration.combat(fieldBody);}
  function replaceField(html){
@@ -165,10 +218,22 @@
    node.querySelector('.seconds-charge-time').textContent=remaining>0?fmt(remaining)+'s':resource?'MP不足':v.casting?'待命':'就緒';
    node.classList.toggle('is-ready',remaining<=0&&!resource);node.classList.toggle('needs-mp',!!resource);
   }
-  if(C.phase==='recovery')for(const node of document.querySelectorAll('#battleAllyIcons .seconds-unit')){const x=party.members.find(h=>heroKey(h)===node.dataset.combatId);if(!x)continue;const max=battleStats(x).hp,hp=Math.min(max,x.hp+elapsed*max*C.config().recovery.hpFractionPerSecond);node.querySelector('.unit-numbers>span:first-child b').textContent=Math.ceil(hp)+' / '+max;const fill=node.querySelector('.battle-health-fill');if(fill)fill.style.width=hp/max*100+'%';}
-  for(const node of document.querySelectorAll('[data-mp-actor]')){let v;try{v=e.actor(node.dataset.mpActor);}catch{continue;}const a=e.find(v.id),mp=Math.min(v.maxMp,v.mp+elapsed*a.definition.mpRegenPerSecond);node.querySelector('span').style.width=mp/v.maxMp*100+'%';node.querySelector('small').textContent='MP '+fmt(mp)+' / '+fmt(v.maxMp);}
+  if(C.phase==='recovery'||heroes().some(h=>h.hp>0&&(globalThis.__EMBERWILD_GEAR_REGEN_RATE?.(h)||0)>0)){
+   for(const node of document.querySelectorAll('#battleAllyIcons .seconds-unit')){
+    const x=party.members.find(h=>heroKey(h)===node.dataset.combatId);if(!x)continue;
+    if(C.phase!=='recovery'&&!(x.hp>0&&(globalThis.__EMBERWILD_GEAR_REGEN_RATE?.(x)||0)>0))continue;
+    const hpInfo=displayHp(x,elapsed);
+    const hpText=node.querySelector('.unit-numbers>span:first-child b');if(hpText)hpText.textContent=hpInfo.shown+' / '+Math.ceil(hpInfo.max);
+    const bar=node.querySelector('.battle-health-bar');
+    const fill=bar?.querySelector('.battle-health-fill');if(fill)fill.style.width=hpInfo.pct+'%';
+    if(bar){const shield=Math.max(0,Number(battleShieldValue(x))||0);const label='生命 '+hpInfo.shown+' / '+Math.ceil(hpInfo.max)+(shield>0?'，護盾 '+Math.ceil(shield):'');if(bar.getAttribute('aria-label')!==label)bar.setAttribute('aria-label',label);}
+   }
+  }
+  for(const node of document.querySelectorAll('[data-mp-actor]')){const mpInfo=displayMpById(node.dataset.mpActor,elapsed);if(!mpInfo)continue;const fill=node.querySelector('span');if(fill)fill.style.width=mpInfo.pct+'%';const label=node.querySelector('small');if(label)label.textContent='MP '+fmt(mpInfo.shown)+' / '+fmt(mpInfo.maxMp);}
+  const partyHpNode=document.querySelector('[data-party-hp]');
+  if(partyHpNode){const all=heroes();partyHpNode.textContent=all.reduce((n,h)=>n+(displayHp(h,elapsed)?.shown||0),0).toLocaleString()+' / '+all.reduce((n,h)=>n+Math.ceil(stats(h).hp),0).toLocaleString();}
   for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){let v;try{v=e.actor(node.dataset.enemyTimer||node.dataset.castActor);}catch{continue;}const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);node.textContent=cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds,v.basicReadyInSeconds)-elapsed)+'s':'';}
-  for(const n of document.querySelectorAll('[data-state-until]'))n.textContent=duration(Number(n.dataset.stateUntil)-(n.dataset.stateClock==='wall'?Date.now()/1000:now));
+  syncStatusStrips();
   for(const n of document.querySelectorAll('[data-seconds-phase]'))n.textContent=running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停';
   const clock=$('seconds-clock');if(clock)clock.textContent=fmt(now)+'s';
  }
@@ -201,23 +266,11 @@
  // The full-data dialog repeats the card's portrait; cooldown bars stay on the card only.
  function unitArt(unitId){const x=party?.members.find(h=>heroKey(h)===unitId||String(memberKey(h))===String(unitId))||foes.find(e=>e.id===unitId);if(!x)return '';return hero(x)?EmberwildAvatars.control(x).replace(/^<button[^>]*>/,'<span>').replace(/<\/button>$/,'</span>'):EmberwildBattleSummary.artwork(x);}
  const show=EmberwildBattleSummary.showUnit;EmberwildBattleSummary.showUnit=function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace('<div class="battle-unit-inspector"><h2>','<div class="battle-unit-inspector"><div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div><h2>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;};
- globalThis.EmberwildSecondsUI={sync,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
+ globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
  applyPreference();
- // v0.081: the 生效效果 panel is removed from the battle page; each BUFF／DEBUFF badge shows its details on hover.
+ // v0.081: the 生效效果 panel is removed from the battle page; status icons open click-to-inspect details.
  if(typeof battleBuffPanel==='function')battleBuffPanel=function(){return '';};
- function stateTip(){let tip=document.getElementById('seconds-state-tip');if(!tip){tip=document.createElement('div');tip.id='seconds-state-tip';tip.className='seconds-state-tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);}return tip;}
- function showStateTip(badge){
-  const d=badge.dataset,tip=stateTip(),time=badge.querySelector('time')?.textContent||'';
-  tip.innerHTML=`<b>${esc(d.tipName||'')}</b>${d.tipDetail?`<p>${esc(d.tipDetail)}</p>`:''}<small>${time?'剩餘 '+esc(time):''}${d.tipSource?(time?' · ':'')+'來源：'+esc(d.tipSource):''}</small>`;
-  tip.className='seconds-state-tip '+(badge.classList.contains('debuff')?'debuff':'buff');tip.hidden=false;
-  const r=badge.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2)),top=r.top-h-8<8?r.bottom+8:r.top-h-8;
-  tip.style.left=left+'px';tip.style.top=top+'px';
- }
- function hideStateTip(){const tip=document.getElementById('seconds-state-tip');if(tip)tip.hidden=true;}
- if(typeof document.addEventListener==='function'){
-  document.addEventListener('mouseover',e=>{const badge=e.target?.closest?.('[data-state-tip]');if(badge)showStateTip(badge);else hideStateTip();});
-  document.addEventListener('focusin',e=>{const badge=e.target?.closest?.('[data-state-tip]');if(badge)showStateTip(badge);});
-  document.addEventListener('scroll',hideStateTip,true);
- }
- globalThis.__EMBERWILD_STATE_TIP={show:showStateTip,hide:hideStateTip};
+ const summarySyncBase=EmberwildBattleSummary.sync;
+ EmberwildBattleSummary.sync=function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;};
+ globalThis.__EMBERWILD_STATE_TIP={show(){},hide(){}};
 })();

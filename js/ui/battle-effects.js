@@ -76,31 +76,27 @@
   for(const u of units()){
    const before=frame.vitals.get(u),after={hp:u.hp,shield:shields(u)};frame.vitals.set(u,after);if(!before||ctx.mode==='settlement')continue;
    const target=id(u);if(!target)continue;
-   if(after.shield>before.shield){const w=effectWeight(ctx,'shield');enqueue('shield',target,{template:'shield',variant:ctx.actionKind==='skill'?'barrier':'basic',element:ctx.element||null,job:sourceJob,weight:w});number('shield',target,after.shield-before.shield,{weight:w});}
+   if(after.shield>before.shield){const w=effectWeight(ctx,'shield');number('shield',target,after.shield-before.shield,{weight:w});}
    if(after.shield<before.shield){
-    const hit=ctx.mode==='damage',w=effectWeight(ctx,hit?'absorb':'dissolve');enqueue(hit?'absorb':'dissolve',target,hit?{attackTemplate:atk.template,attackElement:atk.element,attackJob:sourceJob,weight:w}:{weight:w});if(hit)number('absorb',target,before.shield-after.shield,{weight:w});
-    if(hit&&after.shield<=0)enqueue('break',target,{weight:w});
+    const hit=ctx.mode==='damage',w=effectWeight(ctx,hit?'absorb':'dissolve');if(hit)number('absorb',target,before.shield-after.shield,{weight:w});
    }
    if(after.hp<before.hp){
     const w=effectWeight(ctx,ctx.periodic?'dot':atk.type);
     number(ctx.periodic?'dot':'damage',target,before.hp-after.hp,{lethal:after.hp<=0,weight:w});
-    enqueue(ctx.periodic?'dot':atk.type,target,ctx.periodic?{element:ctx.element||null,weight:'passive'}:{template:atk.template,variant:atk.variant,element:atk.element,job:atk.job,weight:w});
-    if(!ctx.periodic)enqueue('hit',target,{weight:w});
+    if(!ctx.periodic){
+     enqueue(atk.type,target,{template:atk.template,variant:atk.variant,element:atk.element,job:atk.job,weight:w});
+     enqueue('hit',target,{weight:w});
+    }
    }else if(after.hp>before.hp){
     const kind=ctx.mode==='potion'?'potion':ctx.mode==='damage'||ctx.effect==='drain'?'drain':ctx.mode==='regen'?'regen':'heal';
     const passive=kind==='regen'||!!ctx.periodic,w=passive?'passive':ctx.actionKind==='basic'?'basic':'skill';
     number('heal',target,after.hp-before.hp,{critical:false,periodic:passive,weight:w});
-    enqueue(kind,target,{template:'heal',variant:kind==='regen'?'regen':kind==='drain'?'drain':ctx.targetMode==='allies'?'aoe':'basic',element:ctx.element||null,job:sourceJob,weight:w,...(kind==='regen'?{label:'+'+Math.max(1,Math.round(after.hp-before.hp))+' HP'}:{})});
+    if(kind!=='regen')enqueue(kind,target,{template:'heal',variant:kind==='drain'?'drain':ctx.targetMode==='allies'?'aoe':'basic',element:ctx.element||null,job:sourceJob,weight:w});
    }
    // A shield-only attack has an impact on the shield, never a red HP hit.
 
   }
-  const next=statuses();
-  for(const [key,row] of next)if(frame.statuses.get(key)?.ref!==row.ref&&row.polarity!=='neutral'){
-   const unit=units().find(u=>String(id(u))===String(row.target));
-   if(unit?.hp>0)enqueue(row.polarity,row.target,{element:ctx.element||null,job:sourceJob});
-  }
-  frame.statuses=next;
+  frame.statuses=statuses();
  }
  function scope(context,fn){
   if(!frame)return fn();
@@ -186,8 +182,8 @@
   if(visual.element)element.dataset.fxElement=visual.element;
   if(Number.isInteger(visual.job))element.dataset.fxJob=String(visual.job);
   element.dataset.event=event.eventId||'';element.dataset.critical=String(!!event.critical);if(event.label)element.dataset.skill=event.label;element.dataset.detail=mode();element.setAttribute('aria-hidden','true');
-  const base=type==='cast'?(event.important?850:650):['buff','debuff'].includes(type)?750:['heal','regen','potion','drain','shield'].includes(type)?650:['slash','ranged','impact','hit','evade','resist','absorb','dot','critical'].includes(type)?500:600;
-  const duration=Math.round(base*(battleRate===1?1.5:battleRate===2?.82:1));
+  const base=type==='cast'?(event.important?1200:950):['heal','regen','potion','drain'].includes(type)?1150:['slash','ranged','impact','hit','evade','resist','absorb','dot','critical'].includes(type)?950:1000;
+  const duration=Math.round(base*(battleRate===1?1.45:battleRate===2?.95:1.15));
   if(type==='hit'||type==='evade')node.style.setProperty('--fx-portrait-time',duration+'ms');
   element.style.setProperty('--fx-time',duration+'ms');
   element.style.setProperty('--fx-color',visual.color);element.style.setProperty('--fx-rgb',visual.rgb);
@@ -210,7 +206,7 @@
  }
  // One centered number surface per combat individual, sized against the whole card.
  function playNumber(node,event){
-  const simple=mode()==='simple',limit=smallScreen.matches||simple?32:64,perTarget=simple?2:3;
+  const simple=mode()==='simple',limit=smallScreen.matches||simple?32:64,perTarget=simple?3:4;
   const weight=event.weight||(event.periodic||event.kind==='dot'?'passive':'skill');
   const all=[...numberNodes.values()].flatMap(rows=>[...rows.values()]),peers=[...(numberNodes.get(node)?.values()||[])];
   for(const candidates of [peers.length>=perTarget?peers:[],all.length>=limit?all:[]])if(candidates.length){
@@ -227,10 +223,10 @@
   const value=event.amount===null?'':event.amount.toLocaleString('en-US',{maximumFractionDigits:8});
   element.textContent=event.label||(['heal','shield'].includes(event.kind)?'+'+value:value);
   element.dataset.caption=event.kind==='absorb'?'吸收':event.kind==='shield'?'護盾':'';
-  const duration=simple?620:weight==='passive'?760:event.critical?900:840;
+  const duration=simple?1250:weight==='passive'?1500:event.critical?1850:1650;
   element.style.setProperty('--number-time',duration+'ms');element.style.setProperty('--number-lane',lane);
-  // The number leaves the card upwards: it travels most of the card's height from the centre before it is gone.
-  element.style.setProperty('--number-rise',Math.max(24,Math.round((node.offsetHeight||64)*(weight==='passive'?.65:.8)))+'px');
+  // The number drifts slowly upwards so players can read each damage and heal value comfortably.
+  element.style.setProperty('--number-rise',Math.max(20,Math.round((node.offsetHeight||64)*(weight==='passive'?.46:.58)))+'px');
   layer.append(element);
   // Measure the rendered text and size it against the card. Ordinary numbers are about 30% smaller than a critical hit, which keeps the large size.
   element.style.fontSize='100px';
@@ -262,31 +258,10 @@
   for(const node of numberNodes.keys())if(!node.isConnected)clearNumbers(node);
   for(const node of markedNodes)if(!node.isConnected){node.querySelector(':scope > .battle-fx-status')?.remove();delete node.dataset.fxShield;markedNodes.delete(node);}
   const rows=[...s.allies,...s.units],byId=new Map(rows.map(row=>[String(row.id),row]));
-  const {nodes,healthNodes}=collectSurfaces();
-  const currentStatuses=statuses();
-  // Persistent layers reflect authoritative state, not animation timeouts. The
-  // portrait and HP card share the exact same labels and disappear on expiry,
-  // shield exhaustion, control removal, death or encounter cleanup.
-  const statusNames={shield:'護盾',buff:'增益',debuff:'減益',polymorph:'變形',freeze:'冰凍',frost:'結霜',rage:'狂暴',fear:'恐懼',tauntRage:'嘲諷'};
-  for(const [key,portrait] of nodes){
-   const row=byId.get(key),active=[...currentStatuses.values()].filter(x=>String(x.target)===key),tags=new Set(active.map(x=>x.polarity));
-   const labels=row?.alive?[(row.shield??shields(row.unit))>0?'shield':null,tags.has('buff')?'buff':null,tags.has('debuff')?'debuff':null,...new Set(active.map(x=>x.kind).filter(Boolean))].filter(Boolean):[];
-   for(const node of [portrait,healthNodes.get(key)].filter(Boolean)){
-    let badge=node.querySelector(':scope > .battle-fx-status');
-    if(labels.includes('shield'))node.dataset.fxShield='true';else delete node.dataset.fxShield;
-    if(!labels.length){badge?.remove();markedNodes.delete(node);continue;}
-    markedNodes.add(node);
-    if(!badge){badge=document.createElement('span');badge.className='battle-fx-status';badge.setAttribute('role','img');node.append(badge);}
-    badge.dataset.detail=mode();badge.setAttribute('aria-label',labels.map(tag=>statusNames[tag]||tag).join('、'));
-    const existing=new Map([...badge.children].map(n=>[n.dataset.fxPersistent,n]));
-    for(const tag of labels){
-     let layer=existing.get(tag);existing.delete(tag);
-     if(!layer){layer=document.createElement('i');layer.className='fx-status-'+tag;layer.dataset.fxPersistent=tag;layer.dataset.fxLayer=tag==='shield'?'protection':tag==='buff'?'enhancement':tag==='debuff'?'affliction':'control';layer.title=statusNames[tag]||tag;layer.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+persistentArt(tag)+'</svg>';badge.append(layer);}
-     const category=tag==='shield'?'shield':tag==='buff'||tag==='rage'?'buff':'debuff';layer.dataset.fxCategory=category;layer.style.setProperty('--fx-color',palette[category].color);layer.style.setProperty('--fx-rgb',palette[category].rgb);
-    }
-    for(const layer of existing.values())layer.remove();
-   }
-  }
+  // Persistent buff/debuff/shield/control overlays are replaced by the interactive
+  // unit status icon strip; clean up any legacy status overlay nodes if present.
+  for(const node of markedNodes){node.querySelector(':scope > .battle-fx-status')?.remove();delete node.dataset.fxShield;}
+  markedNodes.clear();
   paintVitals(s);
   if(!staged||staged.played)return;
   const batch=staged;batch.played=true;
@@ -360,7 +335,7 @@
    staged.maxStagger=passiveOnly?0:staggerOffset(baseStagger+groupCount-1);
    staged.eventId=String(++sequence);staged.started=now;
    if(s.result&&staged.terminalVitals){const final=row=>{const v=staged.terminalVitals.get(row.unit);return v?{...row,hp:v.hp,shield:v.shield,alive:v.hp>0}:row;};s={...s,allies:s.allies.map(final),units:s.units.map(final)};}
-   if(s.result){held={snapshot:s,until:staged.started+staged.delay+staged.maxStagger+(battleRate===2?700:850),encounter:staged.encounter};
+   if(s.result){held={snapshot:s,until:staged.started+staged.delay+staged.maxStagger+(battleRate===2?950:1150),encounter:staged.encounter};
     const hold=held;later(()=>{if(held!==hold)return;held=null;if(visible())render();},held.until-staged.started);
    }
   }
@@ -376,15 +351,17 @@
   for(const row of [...s.allies,...s.units]){
    const card=[...document.querySelectorAll('.squad-field .unit[data-combat-id]')].find(n=>n.dataset.combatId===String(row.id));if(!card)continue;
    const before=staged&&!staged.impacted&&staged.delay?staged.initial.get(row.unit):null;
-   const hp=before?.hp??row.hp??row.unit.hp,max=row.max??stats(row.unit).hp,shield=before?.shield??row.shield??shields(row.unit);
-   const hpText=card.querySelector('.unit-numbers > span:first-child b');if(hpText)hpText.textContent=Math.ceil(hp)+' / '+Math.ceil(max);
+   const liveAlly=!before&&row.unit?.job!==undefined?globalThis.EmberwildSecondsUI?.displayHp?.(row.unit):null;
+   const hp=liveAlly?liveAlly.hp:(before?.hp??row.hp??row.unit.hp),max=liveAlly?liveAlly.max:(row.max??stats(row.unit).hp),shield=before?.shield??row.shield??shields(row.unit);
+   const safeMax=Math.max(1,Number(max)||1),safeHp=Math.max(0,Math.min(safeMax,Number(hp)||0)),safeShield=Math.max(0,Number(shield)||0);
+   const maxInt=Math.ceil(safeMax),shownHp=liveAlly?liveAlly.shown:(safeHp<=0?0:safeHp>=safeMax-1e-6?maxInt:Math.min(Math.max(0,maxInt-1),Math.max(1,Math.ceil(safeHp))));
+   const hpText=card.querySelector('.unit-numbers > span:first-child b');if(hpText)hpText.textContent=shownHp+' / '+maxInt;
    const bar=card.querySelector('.battle-health-bar');
    if(bar){
-    const safeMax=Math.max(1,Number(max)||1),safeHp=Math.max(0,Math.min(safeMax,Number(hp)||0)),safeShield=Math.max(0,Number(shield)||0);
     const hpPct=Math.max(0,Math.min(100,safeHp/safeMax*100)),shieldPct=Math.max(0,Math.min(100,safeShield/safeMax*100));
     const hpFill=bar.querySelector('.battle-health-fill');
     if(hpFill){
-     const label='生命 '+Math.ceil(safeHp)+' / '+Math.ceil(safeMax)+(safeShield>0?'，護盾 '+Math.ceil(safeShield):'');
+     const label='生命 '+shownHp+' / '+maxInt+(safeShield>0?'，護盾 '+Math.ceil(safeShield):'');
      if(bar.getAttribute('aria-label')!==label)bar.setAttribute('aria-label',label);
      const hpWidth=hpPct+'%';if(hpFill.style.width!==hpWidth)hpFill.style.width=hpWidth;
      let shieldFill=bar.querySelector('.battle-shield-fill');
@@ -392,7 +369,7 @@
       if(!shieldFill){shieldFill=document.createElement('i');shieldFill.className='battle-shield-fill';bar.append(shieldFill);}
       const shieldWidth=shieldPct+'%';if(shieldFill.style.width!==shieldWidth)shieldFill.style.width=shieldWidth;
      }else if(shieldFill)shieldFill.remove();
-    }else{const box=document.createElement('div');box.innerHTML=battleHealthMeter(hp,max,shield);if(bar.outerHTML!==box.firstChild.outerHTML)bar.replaceWith(box.firstChild);}
+    }else{const box=document.createElement('div');box.innerHTML=battleHealthMeter(safeHp,safeMax,safeShield);if(bar.outerHTML!==box.firstChild.outerHTML)bar.replaceWith(box.firstChild);}
    }
    card.classList.toggle('fallen',hp<=0);
    const icon=card.querySelector('.battle-enemy-icon');icon?.classList.toggle('is-dead',hp<=0);
@@ -428,7 +405,7 @@
  wrap('refillParty',()=>({mode:'settlement'}));
  wrap('applyPureShield',()=>({mode:'shield'}));
  // Cast glows are derived only from successful casts, never attempted cooldowns.
- for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category:castCategory(sk),weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}return out;};}
+ for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);if(!['shield','buff','debuff'].includes(category)&&ctx.effect!=='regen'){const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}}return out;};}
  for(const name of ['resetEncounter','resetSession','loadParty','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
  // The seconds timeline spawns the next group and may cast an instant skill in the same step.
  // A frame that has not recorded anything yet belongs to the new encounter: rebind it and take
