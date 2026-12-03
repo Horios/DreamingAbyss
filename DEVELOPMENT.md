@@ -1960,3 +1960,7 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 - `tests/battle-effects.test.cjs`：護盾、增益、減益類技能不再有施放光效；吸收、破盾、消散、再生、狀態增減不再排入特效。
 - `tests/battle-summary.browser.test.cjs`：戰場說明文字改為「點擊敵我資訊卡可切換查看冷卻與狀態」「點擊頭像可查看完整數據」。
 - `tests/visual-standard.test.cjs`：狀態徽章的懸停提示改為檢查狀態圖示按鈕與詳情視窗。
+
+## v0.254 修正背包座標測試
+
+- `tests/loot-effects.browser.test.cjs`：背包頁已經併進「整備」分類，導覽沒有 `bag` 分類，測試一直找不到按鈕而逾時。改成用 `EmberwildNavigation` 找出包含背包頁的分類，再取畫面上可見的那個按鈕，和 `js/ui/loot-effects.js` 找飛行終點的方式相同。

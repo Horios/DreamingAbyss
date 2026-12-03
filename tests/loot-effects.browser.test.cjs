@@ -56,7 +56,9 @@ test('backpack coordinates are resolved from visible desktop/mobile navigation; 
  for(const width of [1440,390]){
  await p.setViewportSize({width,height:900});await p.evaluate(()=>{setLootEffects('stream');spawnGroup();render();lootWin();});await p.waitForTimeout(600);
  const routes=await p.locator('.loot-fx-flight').evaluateAll(ns=>ns.map(n=>({x:parseFloat(n.style.left)+parseFloat(n.style.getPropertyValue('--loot-dx')),y:parseFloat(n.style.top)+parseFloat(n.style.getPropertyValue('--loot-dy'))})));
- const bag=await p.locator('nav [data-nav-group="bag"]').boundingBox();assert(bag,'visible backpack entry');
+ // The backpack page lives in whichever navigation category holds it (整備 since the categories were merged).
+ const bagGroup=await p.evaluate(()=>EmberwildNavigation.design.groups.find(g=>g.pages.some(x=>x.id==='equipment')).id);
+ const bag=await p.locator('nav [data-nav-group="'+bagGroup+'"]:visible').first().boundingBox();assert(bag,'visible backpack entry');
  assert(routes.length>0);for(const r of routes){assert(Math.abs(r.x-(bag.x+bag.width/2))<1);assert(Math.abs(r.y-(bag.y+bag.height/2))<1);}for(const r of routes){assert(r.x>0&&r.x<width);assert(r.y>0&&r.y<900);}
  await p.waitForTimeout(1900);
  }
