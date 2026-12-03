@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs');
-function game(){const r=loadRuntime(path.resolve(__dirname,'..'));r.run(`selectSaveSlot(1);start(1);closeModal();setClassMasteryLevel(24);state.mastery.fire=100000;state.gems=Array(15).fill(5);const doc=exportableBalance();
+function game(){const r=loadRuntime(path.resolve(__dirname,'..'));r.run(`selectSaveSlot(1);start(1);closeModal();/* v0.257: the mastery cap is 9 (character level 10) for now; skills and slots past it are tested with a raised cap. */{const d=exportableBalance();d.balanceSettings.skills.mastery.maxLevel=30;applyBalanceConfig(d,{persist:false});}setClassMasteryLevel(24);state.mastery.fire=100000;state.gems=Array(15).fill(5);const doc=exportableBalance();
  for(const id of ['job1-core0','job1-core6','job1-core7']){
   const sk=doc.skillSystem.definitions.find(s=>s.id===id);sk.sources=[{type:'equipment'}];sk.requiredLevel=1;sk.weaponTypes=[];sk.requiredMastery=null;sk.unlockConditions=EmberwildSkillSystem.emptyConditions();
  }
@@ -69,7 +69,7 @@ test('v0.172: the three forest monsters drop 凝膠護符／狼牙綴飾／纏�
  const r=loadRuntime(path.resolve(__dirname,'..'));
  const result=json(r,`(()=>{
   selectSaveSlot(1);start(1);closeModal();
-  setClassMasteryLevel(19);// v0.248: character level 20 opens three equipment skill slots
+  /* v0.257: the mastery cap is 9 (character level 10) for now; skills and slots past it are tested with a raised cap. */{const d=exportableBalance();d.balanceSettings.skills.mastery.maxLevel=30;applyBalanceConfig(d,{persist:false});}setClassMasteryLevel(19);// v0.248: character level 20 opens three equipment skill slots
   const ids=['gel-recovery','wolf-double-bite','living-core-renewal'],slots=[4,3,0],wanted=[],names=[];
   for(const [i,id] of ids.entries()){
    const foe={region:0,lv:1,difficulty:0,kind:'normal',monsterId:'map0_mob'+i,mat:['黏稠凝膠','完整狼牙','活性樹芯'][i]};

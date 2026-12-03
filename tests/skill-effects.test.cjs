@@ -7,7 +7,7 @@ function game(){
 test('configured skill descriptions show only the effective target and preserve proc rules',()=>{
  const r=game();r.run(`globalThis.fx=addTestSkill({effect:'heal',target:'allies',hitCount:3});`);
  const text=r.run('coreSkillDetail(0,fx,playerHero())');assert.equal((text.match(/ · 目標 /g)||[]).length,1);assert(text.includes('我方全體'));assert(!text.includes('3 段'));
- r.run(`globalThis.procFx=addTestSkill({effect:'revive',activation:'proc',requiredLevel:3,procBaseChance:.5,procChancePerLevel:0});`);const procText=r.run('coreSkillDetail(0,procFx,playerHero())');assert(procText.includes('冷卻 無'));assert(procText.includes('需求精通 Lv3'));assert(procText.includes('普攻觸發率'));
+ r.run(`globalThis.procFx=addTestSkill({effect:'revive',activation:'proc',requiredLevel:3,procBaseChance:.5,procChancePerLevel:0});`);const procText=r.run('coreSkillDetail(0,procFx,playerHero())');assert(procText.includes('冷卻 無'));assert(procText.includes('需求人物等級 Lv.4'));assert(procText.includes('普攻觸發率'));
 });
 test('schema rejects invalid ranges and incompatible targets',()=>{
  for(const field of [{hitCount:0},{hitCount:1.5},{hitCount:21},{target:'allies'},{reviveHpRatio:0}])assert(Schema.validateSkill({effect:'damage',...field}).length);

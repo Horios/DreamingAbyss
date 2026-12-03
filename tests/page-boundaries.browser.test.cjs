@@ -93,6 +93,7 @@ test('Chromium: protagonist class catalog excludes companion-exclusive and monst
   await startParty(p);
   // Skill system v1: companion-exclusive definitions (partnerId) never appear in the protagonist's 技能圖鑑.
   await p.evaluate(()=>setTab('skills'));await p.getByRole('tab',{name:'技能圖鑑'}).click();
+  await p.locator('#app [data-skill-page-view="catalog"] [data-skill-pick]').first().waitFor({state:'attached'});
   const ids=await p.locator('#app [data-skill-page-view="catalog"] [data-skill-pick]').evaluateAll(n=>n.map(e=>e.dataset.skillPick));
   const rows=await p.evaluate(ids=>ids.map(id=>{const sk=__EMBERWILD_SKILLS.byId(id);return {id,partner:sk.partnerId??null,jobs:sk.jobs,disabled:!!sk.disabled,scope:sk.usageScope||null};}),ids);
   assert(rows.length>0);for(const r of rows){assert.equal(r.partner,null,r.id);assert(r.jobs.includes(0),r.id);assert.equal(r.disabled,false,r.id);assert.notEqual(r.scope,'monster',r.id);}

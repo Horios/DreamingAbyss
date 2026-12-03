@@ -85,7 +85,8 @@ test('adventure guide describes current systems without migration or development
   const runtime=loadRuntime(root);
   runtime.run('selectSaveSlot(1);start(0);closeModal()');
   const guide=String(runtime.run('guideView()')).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
-  for(const title of ['角色成長與精通','BOSS 挑戰進度','終局地圖','經驗與戰利品','存檔與離線探索'])
+  // v0.250: the growth and loot sections are named after the character level.
+  for(const title of ['角色成長與隊伍','BOSS 挑戰進度','終局地圖','人物經驗與戰利品','存檔與離線探索'])
     assert(guide.includes(title),'missing guide section: '+title);
   assert.doesNotMatch(guide,/改為|不再|新增|舊版|版本更新|平衡設定|索引\s*6|後續可新增|原本/);
   assert.deepEqual(runtime.errors,[]);

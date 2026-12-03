@@ -23,7 +23,8 @@ test('mastery bars use element colors, gray for warrior and cyan for archer, and
  assert.match(r.run(`${B}('class:2',{label:'弓箭手',level:1,current:1,next:2,xp:3})`),/--mastery-color:#3fc9d4/);
  assert.match(r.run(`${B}('bow',{label:'弓',level:1,current:1,next:2,xp:3})`),/--mastery-color:#3fc9d4/);
  assert.match(r.run(`${B}('fire',{label:'火',level:1,current:1,next:4,xp:3})`),/--mastery-color:#e0603f[\s\S]*width:25%/);
- r.run("setTab('character')");assert.match(r.run("document.getElementById('app').innerHTML"),/mastery-bar-grid[\s\S]*data-mastery-key="class:3"/);
+ // v0.248: the character page shows the character level panel instead of the mastery bar grid.
+ r.run("setTab('character')");assert.match(r.run("document.getElementById('app').innerHTML"),/人物等級與裝備構築上限/);
  r.run("setTab('battle');startSelectedExploration();");for(let i=0;i<8;i++){r.advance(250);r.run('tick()');}
  // v0.248: the header mastery bars are retired; the unified character level bar replaces them.
  const head=r.run("document.getElementById('app').innerHTML");

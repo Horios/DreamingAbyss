@@ -1975,3 +1975,19 @@ v0.253 合併後 CI 多出 3 項失敗，依 ai-studio 的新設計更新斷言�
 
 - `tests/realtime-combat.browser.test.cjs`：全隊經驗加成改從狀態群組讀名稱，並確認每張我方卡片都有「數值增益」圖示；剩餘時間改從點擊圖示後的詳情視窗讀取；狀態面改檢查圖示。
 - `tests/recovery-effects.browser.test.cjs`：再生不再排入 `regen` 特效，改檢查治療數字（+3、+4），靜默變化不產生數字。
+
+## v0.257 修正合併前就失敗的 CI 測試
+
+v0.250 的精通改制（經驗改由擊殺取得、精通上限 9＝人物等級 10、需求文字改為「人物等級 Lv.N+1」）之後，有一批測試沒跟上，這一版改成符合現行設計。遊戲程式與平衡資料都沒有改。
+
+- `tests/region-vouchers.test.cjs`、`tests/voucher-average.test.cjs`：精通 0 的單人戰士在現行數值下每 15～25 分鐘全滅一次，湊不到 30 分鐘不中斷的收益樣本。測試角色改從精通 5 開始。
+- `tests/status-advanced.test.cjs`、`tests/equipment-skill-system.test.cjs`：需要 11 級以上的技能與第三個裝備技能格，在測試資料裡把精通上限調回 30 再驗證。
+- `tests/balance-effects-systems.test.cjs`：精通經驗倍率改用擊殺經驗（一般、菁英、BOSS）驗證，技能與普攻經驗已經是 0。
+- `tests/live-battle-journal.test.cjs`：經驗紀錄改為「獲得經驗」。
+- `tests/navigation-tree.test.cjs`：冒險指南章節改為「角色成長與隊伍」「人物經驗與戰利品」。
+- `tests/skill-effects.test.cjs`：觸發技能說明改為「需求人物等級 Lv.4」。
+- `tests/battle-configuration.test.cjs`、`tests/battle-configuration.browser.test.cjs`：缺少條件改為「人物等級 Lv.3」。
+- `tests/skill-slot-dialog.test.cjs`：角色頁改檢查「人物等級與裝備構築上限」面板。
+- `tests/page-boundaries.browser.test.cjs`：切到技能圖鑑後先等技能出現再讀清單，修正 CI 上的偶發失敗。
+
+精通上限 9 之下，需求 11、14、19 級的技能與人物等級 20 的裝備技能格目前玩家解不開。
