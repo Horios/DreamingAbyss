@@ -1944,3 +1944,19 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 - `js/items/healing-potions.js`：恢復治療會偵測主動、輔助與代幣來源的技能。
 - `js/ui/seconds-battle.js`、`css/seconds-battle.css`：冒險工具列可逐一切換每位英雄的恢復技能。
 - `tests/recovery-healing.test.cjs`：新增測試；衝突處保留 `chatgpt-dev` 的 `restoreClassSkills` 初始化寫法。
+
+## v0.253 合併 ai-studio 關閉過場動畫與調整特效時間
+
+合併 `ai-studio` 的 `1704ad5`（refactor(css): disable transitions and adjust effect timing）。
+
+- `css/base.css`、`css/battle-summary.css`：血條、護盾條與摘要量表的寬度過場改為 `transition:none`；敵方圖示的受擊、治療、加入動畫延長為 0.85～1.15 秒，改為淡入再淡出。
+- `css/battle-effects.css`、`js/ui/battle-effects.js`：特效基礎時長拉長（施放 950～1200ms、治療 1150ms、攻擊類 950ms），不再依戰鬥速度縮放；狀態變化不再額外排入增減益特效，`regen` 不播治療特效。
+- `js/ui/battle-summary.js`：狀態分為純數值增減益與特殊狀態，各自對應色調。
+- `js/ui/seconds-battle.js`、`css/seconds-battle.css`：戰鬥卡片新增狀態圖示列，點擊開啟狀態詳情視窗；手機版圖示放大為 28px。
+
+測試依 ai-studio 的新設計更新：
+
+- `tests/battle-effects.browser.test.cjs`：特效時長改用新數值（攻擊 950×1.45、屬性傷害 1000×1.45 毫秒），等待時間拉長到 2400 毫秒；護盾、吸收、破盾、消散、DOT、再生、增減益不再檢查卡片特效，改檢查數字或確認沒有特效；持續狀態層的測試改為檢查狀態圖示列；同一目標的數字上限改為 4；數字飄動只檢查上移與淡出。
+- `tests/battle-effects.test.cjs`：護盾、增益、減益類技能不再有施放光效；吸收、破盾、消散、再生、狀態增減不再排入特效。
+- `tests/battle-summary.browser.test.cjs`：戰場說明文字改為「點擊敵我資訊卡可切換查看冷卻與狀態」「點擊頭像可查看完整數據」。
+- `tests/visual-standard.test.cjs`：狀態徽章的懸停提示改為檢查狀態圖示按鈕與詳情視窗。

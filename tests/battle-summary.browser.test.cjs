@@ -157,7 +157,7 @@ test('ally cards are tinted by class and the battle note explains card and portr
    return {jobs:cards.map(n=>(n.className.match(/seconds-job-(\d)/)||[])[1]),bgs:cards.map(n=>getComputedStyle(n).backgroundImage),note:document.querySelector('.seconds-battlefield')?.textContent||''};});
   assert(out.jobs.length===3&&out.jobs.every(Boolean),JSON.stringify(out.jobs));
   assert.equal(new Set(out.bgs).size,new Set(out.jobs).size,'each class has its own tint');
-  assert.match(out.note,/點擊敵我資訊卡可切換查看冷卻與生效狀態/);assert.match(out.note,/點擊頭像可查看詳細數據/);
+  assert.match(out.note,/點擊敵我資訊卡可切換查看冷卻與狀態/);assert.match(out.note,/點擊頭像可查看完整數據/);
   assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });

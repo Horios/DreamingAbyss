@@ -21,31 +21,32 @@ test('successful enemy casts use the actual damage, healing, shield, enhancement
  const r=game();r.run(`const doc=exportableBalance();doc.statusDefinitions.push({id:'audit-status',name:'測試弱化',tags:['modifier'],polarity:'debuff',duration:3,modifiers:[{kind:'weaken',value:.1}]});const oldFoes=foes;running=false;foes=[];if(applyBalanceConfig(doc,{persist:false})===false)throw Error('fixture config rejected');foes=oldFoes;running=true;foes.forEach((e,i)=>{e.id='fx-'+i;e.hp=e.maxhp=10000;e.shield=0;});enemy=foes[0];`);
  for(const [effect,category,meta] of [['damage','damage',{}],['drain','damage',{}],['heal','recovery',{}],['shield','shield',{}],['applyStatus','debuff',{statusId:'audit-status',statusTarget:'enemy'}]]){
   const events=capture(r,`for(const h of heroes()){h.hp=stats(h).hp;h.shield=0;}foes[0].hp=100;castEnemySharedSkill(foes[0],{id:'audit-${effect}',name:'測試',effect:'${effect}',activation:'active',element:'physical',power:1,maxTargets:1,meta:${JSON.stringify(meta)}})`);
-  assert.equal(events.find(e=>e.type==='cast')?.category,category,effect);
+  // v0.253: shield, enhancement and status casts no longer play a cast glow; the status icon strip shows their result.
+  if(['shield','buff','debuff'].includes(category))assert(!events.some(e=>e.type==='cast'),effect);else assert.equal(events.find(e=>e.type==='cast')?.category,category,effect);
  }
 });
-test('full/partial shield absorption and breaking are separated from HP damage',()=>{
+test('v0.253: shield absorption, breaking and dissolving show no card effect; HP damage keeps its hit',()=>{
  const r=game();r.run('foes[1].shield=10000');let events=capture(r,`resolveHit(foes[1],50,state,'fire',false)`);
- assert(events.some(e=>e.type==='absorb'));assert(!events.some(e=>e.type==='hit'||e.type==='fire'));assert(!events.some(e=>e.type==='break'));
+ assert(!events.some(e=>['absorb','break','hit','fire'].includes(e.type)));
  r.run('foes[1].shield=1');events=capture(r,`resolveHit(foes[1],50,state,'fire',false)`);
- for(const type of ['absorb','break','hit','fire'])assert(events.some(e=>e.type===type),type);
+ for(const type of ['hit','fire'])assert(events.some(e=>e.type===type),type);assert(!events.some(e=>e.type==='absorb'||e.type==='break'));
  r.run('state.shield=10000');events=capture(r,`castEnemySharedSkill(foes[0],{name:'測試法術',effect:'damage',element:'fire',activation:'active',power:1,maxTargets:1,meta:{}})`);
- assert(events.some(e=>e.type==='absorb'));assert(!events.some(e=>['dissolve','hit','fire'].includes(e.type)));r.run('state.shield=0');
- events=capture(r,`applyPureShield(state,500)`);assert.equal(events.filter(e=>e.type==='shield').length,1);
- events=capture(r,`EmberwildBattleEffects.scope({mode:'skill'},()=>state.shield=0)`);assert(events.some(e=>e.type==='dissolve'));assert(!events.some(e=>e.type==='break'));
+ assert(!events.some(e=>['absorb','dissolve','hit','fire'].includes(e.type)));r.run('state.shield=0');
+ events=capture(r,`applyPureShield(state,500)`);assert.equal(events.filter(e=>e.type==='shield').length,0);
+ events=capture(r,`EmberwildBattleEffects.scope({mode:'skill'},()=>state.shield=0)`);assert(!events.some(e=>e.type==='dissolve'||e.type==='break'));
 });
 test('healing, regeneration, potions and lifesteal are emitted once per actual recovery, never at full HP',()=>{
  const r=game();r.run('state.hp=1;state.healingPotions.heal_small=3');
  let events=capture(r,`useAutoHealingPotion(state)`);assert.equal(events.filter(e=>e.type==='potion').length,1);
  r.run('state.hp=1');events=capture(r,`EmberwildBattleEffects.scope({mode:'skill'},()=>state.hp+=5)`);assert.equal(events.filter(e=>e.type==='heal').length,1);
- events=capture(r,`state.hp+=5`);assert.equal(events.filter(e=>e.type==='regen').length,1);
+ events=capture(r,`state.hp+=5`);assert.equal(events.filter(e=>e.type==='regen').length,0,'v0.253: regeneration shows only its number');
  r.run(`state.hp=1;const fxStats=battleStats;battleStats=function(h){return {...fxStats(h),lifesteal:1};}`);
  events=capture(r,`resolveHit(foes[1],50,state,'physical',false)`);assert.equal(events.filter(e=>e.type==='drain').length,1);
  r.run('state.hp=stats(state).hp');events=capture(r,`resolveHit(foes[1],50,state,'physical',false)`);assert(!events.some(e=>['heal','drain','regen'].includes(e.type)));
 });
-test('real status additions distinguish buff/debuff and expiry',()=>{
+test('v0.253: status additions and expiry play no buff/debuff card effect',()=>{
  const r=game();let events=capture(r,`__EMBERWILD_STATUS_TEST_API.apply({id:'fx-buff',name:'增益',polarity:'buff',duration:2,modifiers:[{kind:'guard',value:.1}]},state,state);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-debuff',name:'減益',polarity:'debuff',duration:2,modifiers:[{kind:'weaken',value:.1}]},state,foes[1])`);
- assert(events.some(e=>e.type==='buff'&&e.target===r.run('heroKey(state)')));assert(events.some(e=>e.type==='debuff'&&e.target==='fx-1'));
+ assert(!events.some(e=>e.type==='buff'||e.type==='debuff'));
  events=capture(r,'partyClock+=3');assert(!events.some(e=>e.type==='buff'||e.type==='debuff'));
 });
 test('actual evasion branch emits dodge without hit or shield effects',()=>{

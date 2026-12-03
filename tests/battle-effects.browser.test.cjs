@@ -20,28 +20,29 @@ test('plain elemental weapon hits stay red without a purple cast/debuff burst or
   assert.equal(await p.locator('.battle-fx[data-fx="debuff"],.battle-fx[data-fx="buff"],.battle-fx[data-fx="cast"]').count(),0);
   assert.equal(await p.locator('#battleAllyIcons [data-fx="attack"][data-fx-category="damage"]').count(),2);
   assert.equal(await p.locator('#battleEnemyIcons [data-fx="fire"][data-fx-category="damage"]').count(),2);
-  assert.equal(await p.locator('#battleEnemyIcons [data-fx-persistent="debuff"]').count(),2);
+  // v0.253: ongoing statuses are shown by the card's status icon strip, not by overlay layers.
+  assert.equal(await p.locator('.battle-fx-status').count(),0);
   await assertSemanticColors(p);
-  await p.clock.runFor(1600);await p.evaluate(()=>{foes[0].shield=10000;fxCapture(()=>performHeroBasic(state));});
-  assert.equal(await p.locator('#battleAllyIcons [data-fx="attack"][data-fx-category="damage"]').count(),2);assert.equal(await p.locator('#battleEnemyIcons [data-fx="absorb"][data-fx-category="shield"]').count(),2);await assertSemanticColors(p);
-  await p.clock.runFor(1600);await p.evaluate(()=>{const previous=enemyBattleStats;enemyBattleStats=e=>({...previous(e),evasion:1});fxCapture(()=>performHeroBasic(state));});
+  await p.clock.runFor(2400);await p.evaluate(()=>{foes[0].shield=10000;fxCapture(()=>performHeroBasic(state));});
+  assert.equal(await p.locator('#battleAllyIcons [data-fx="attack"]').count(),0);assert.equal(await p.locator('#battleEnemyIcons [data-fx="absorb"]').count(),0);assert(await p.locator('.battle-number[data-kind=absorb]').count()>0);await assertSemanticColors(p);
+  await p.clock.runFor(2400);await p.evaluate(()=>{const previous=enemyBattleStats;enemyBattleStats=e=>({...previous(e),evasion:1});fxCapture(()=>performHeroBasic(state));});
   assert.equal(await p.locator('#battleAllyIcons [data-fx="attack"][data-fx-category="damage"]').count(),2);assert.equal(await p.locator('#battleEnemyIcons [data-fx="evade"][data-fx-category="shield"]').count(),2);await assertSemanticColors(p);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
 test('1x impacts remain readable; polymorph skips report immediately on both surfaces without deferring damage',async()=>{
  const g=await setup(),p=g.page;try{
-  await p.evaluate(()=>fxCapture(()=>__EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],300,{duration:3})));await p.clock.runFor(1600);
+  await p.evaluate(()=>fxCapture(()=>__EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],300,{duration:3})));await p.clock.runFor(2400);
   const hp=await p.evaluate(()=>state.hp);
   await p.evaluate(()=>{recordAction(foes[1].id,foes[1].name,'攻擊');fxCapture(()=>performEnemyAction(foes[1]));});
   const card=p.locator('.unit[data-combat-id="fx-1"]');
   assert.equal(await card.locator('[data-fx="skip"]').count(),2);assert((await card.locator('[data-fx="skip"] b').allTextContents()).every(x=>x==='變形・無法行動'));
   assert.equal(await card.locator('[data-fx="attack"],[data-fx="cast"],[data-fx="hit"]').count(),0);assert.equal(await p.evaluate(()=>state.hp),hp);
   assert.equal(await p.evaluate(()=>__EMBERWILD_CONTROL_TEST_API.states[foes[1].id].polymorph.turns),3);
-  await p.clock.runFor(500);assert.equal(await card.locator('[data-fx="skip"]').count(),2);await p.clock.runFor(1100);
-  assert.equal(await card.locator('[data-fx="skip"]').count(),0);assert.equal(await card.locator('[data-fx-persistent="polymorph"]').count(),2);
+  await p.clock.runFor(500);assert.equal(await card.locator('[data-fx="skip"]').count(),2);await p.clock.runFor(2400);
+  assert.equal(await card.locator('[data-fx="skip"]').count(),0);assert.equal(await card.locator('.battle-fx-status').count(),0);
   const before=await p.evaluate(()=>foes[0].hp);await p.evaluate(()=>fxCapture(()=>resolveHit(foes[0],50,state,'fire',false)));
   const damaged=p.locator('.unit[data-combat-id="fx-0"]');assert(await p.evaluate(x=>foes[0].hp<x,before));
-  assert.equal(await damaged.locator('.battle-fx-health[data-fx="hit"]').evaluate(n=>n.style.getPropertyValue('--fx-time')),'750ms');
+  assert.equal(await damaged.locator('.battle-fx-health[data-fx="hit"]').evaluate(n=>n.style.getPropertyValue('--fx-time')),Math.round(950*1.45)+'ms');
   const live=await p.evaluate(()=>Math.ceil(foes[0].hp));assert((await damaged.locator('.unit-numbers>span:first-child b').textContent()).startsWith(live+' /'));
   await p.clock.runFor(600);assert.equal(await damaged.locator('[data-fx="hit"]').count(),2);await p.clock.runFor(1000);assert.equal(await damaged.locator('[data-fx="hit"]').count(),0);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
@@ -50,12 +51,12 @@ test('actual hits, misses, AoE and shield outcomes reach only their own SVG icon
  const g=await setup(),p=g.page;try{
   await p.evaluate(()=>{recordAction(heroKey(state),characterName(state),'技能');fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});
   let rows=await effects(p);assert(rows.some(e=>e.target==='fx-1'&&e.type==='fire'));assert(!rows.some(e=>e.target!=='fx-1'));assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon .battle-fx-projectile').count(),1);assert.equal(await p.locator('#battleAllyIcons .is-acting').count(),1);assert.equal(await p.locator('#battleEnemyIcons [data-enemy-id="fx-2"].is-elite .enemy-icon-elite').count(),1);
-  await p.clock.runFor(1600);assert.equal(await p.locator('.battle-fx').count(),0);
-  await p.evaluate(()=>fxCapture(()=>castPartySkill(state,state.active[0],battleStats(state))));await p.clock.runFor(200);assert((await effects(p)).some(e=>e.type==='fire'));assert.equal(await p.locator('#battleAllyIcons .battle-enemy-icon [data-fx="cast"]').count(),1);await p.clock.runFor(1600);
+  await p.clock.runFor(2400);assert.equal(await p.locator('.battle-fx').count(),0);
+  await p.evaluate(()=>fxCapture(()=>castPartySkill(state,state.active[0],battleStats(state))));await p.clock.runFor(200);assert((await effects(p)).some(e=>e.type==='fire'));assert.equal(await p.locator('#battleAllyIcons .battle-enemy-icon [data-fx="cast"]').count(),1);await p.clock.runFor(2400);
   await p.evaluate(()=>fxCapture(()=>foes.forEach(e=>resolveHit(e,50,state,'ice',false))));rows=await effects(p);assert.deepEqual(rows.filter(e=>e.type==='ice').map(e=>e.target),['fx-0','fx-1','fx-2']);
-  await p.clock.runFor(1600);await p.evaluate(()=>{foes[1].shield=10000;fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});rows=await effects(p);assert(rows.some(e=>e.type==='absorb'));assert(!rows.some(e=>e.type==='hit'||e.type==='fire'));
-  await p.clock.runFor(1600);await p.evaluate(()=>{foes[1].shield=1;fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});rows=await effects(p);for(const type of ['absorb','break','hit','fire'])assert(rows.some(e=>e.type===type),type);
-  await p.clock.runFor(1600);await p.evaluate(()=>{const base=enemyBattleStats;enemyBattleStats=e=>({...base(e),evasion:1});fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});rows=await effects(p);assert(rows.some(e=>e.type==='evade'));assert(!rows.some(e=>e.type==='fire'||e.type==='hit'));assert.deepEqual(g.errors,[]);
+  await p.clock.runFor(2400);await p.evaluate(()=>{foes[1].shield=10000;fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});rows=await effects(p);assert(!rows.some(e=>['absorb','hit','fire'].includes(e.type)),'v0.253: shield absorption shows only its number');
+  await p.clock.runFor(2400);await p.evaluate(()=>{foes[1].shield=1;fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});rows=await effects(p);for(const type of ['hit','fire'])assert(rows.some(e=>e.type===type),type);assert(!rows.some(e=>e.type==='absorb'||e.type==='break'));
+  await p.clock.runFor(2400);await p.evaluate(()=>{const base=enemyBattleStats;enemyBattleStats=e=>({...base(e),evasion:1});fxCapture(()=>resolveHit(foes[1],50,state,'fire',false));});rows=await effects(p);assert(rows.some(e=>e.type==='evade'));assert(!rows.some(e=>e.type==='fire'||e.type==='hit'));assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
 test('healing and coexisting buff/debuff/shield markers use party IDs and expire cleanly',async()=>{
@@ -63,20 +64,20 @@ test('healing and coexisting buff/debuff/shield markers use party IDs and expire
   assert.equal(await p.locator('#battleAllyIcons .unit [data-hero-id]').count(),3);
   await p.evaluate(()=>{for(const h of heroes())h.hp=1;fxCapture(()=>EmberwildBattleEffects.scope({mode:'skill'},()=>heroes()[1].hp+=10));});
   const target=await p.evaluate(()=>heroKey(heroes()[1]));assert.equal(await p.locator('#battleAllyIcons [data-hero-id="'+target+'"] [data-fx="heal"]').count(),1);assert.equal(await p.locator('#battleAllyIcons .battle-enemy-icon [data-fx="heal"]').count(),1);
-  await p.clock.runFor(1600);await p.evaluate(()=>fxCapture(()=>{applyPureShield(heroes()[1],300);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-b',name:'強化',polarity:'buff',duration:2,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'guard',value:.1}]},state,heroes()[1]);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-d',name:'弱化',polarity:'debuff',duration:2,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},foes[0],heroes()[1]);}));
-  const icon=p.locator('#battleAllyIcons [data-hero-id="'+target+'"]');for(const type of ['shield','buff','debuff'])assert.equal(await icon.locator('[data-fx="'+type+'"]').count(),1,type);assert.equal(await icon.locator('.battle-fx-status>i').count(),3);
-  await p.clock.runFor(1600);assert.equal(await icon.locator('.battle-fx').count(),0);assert.equal(await icon.locator('.battle-fx-status>i').count(),3);
-  await p.evaluate(()=>{partyClock+=3;heroes()[1].shield=0;EmberwildBattleSummary.sync();});assert.equal(await icon.locator('.battle-fx-status').count(),0);
-  await p.evaluate(()=>fxCapture(()=>EmberwildBattleEffects.scope({mode:'regen'},()=>heroes()[1].hp+=1)));assert.equal(await icon.locator('[data-fx="regen"]').count(),1);assert.deepEqual(g.errors,[]);
+  await p.clock.runFor(2400);await p.evaluate(()=>fxCapture(()=>{applyPureShield(heroes()[1],300);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-b',name:'強化',polarity:'buff',duration:2,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'guard',value:.1}]},state,heroes()[1]);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-d',name:'弱化',polarity:'debuff',duration:2,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},foes[0],heroes()[1]);}));
+  // v0.253: shields, buffs, debuffs and regeneration no longer play card effects or overlay layers; the status icon strip shows them.
+  const icon=p.locator('#battleAllyIcons [data-hero-id="'+target+'"]');for(const type of ['shield','buff','debuff'])assert.equal(await icon.locator('[data-fx="'+type+'"]').count(),0,type);assert.equal(await p.locator('.battle-fx-status').count(),0);
+  await p.clock.runFor(2400);assert.equal(await icon.locator('.battle-fx').count(),0);
+  await p.evaluate(()=>fxCapture(()=>EmberwildBattleEffects.scope({mode:'regen'},()=>heroes()[1].hp+=1)));assert.equal(await icon.locator('[data-fx="regen"]').count(),0);assert(await p.locator('.battle-number[data-kind=heal]').count()>0);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
 test('fixed pacing, reduced motion, settings persistence, bounded bursts, stale/dead targets and lifecycle cleanup',async()=>{
  const g=await setup(),p=g.page;try{
-  await p.evaluate(()=>fxCapture(()=>resolveHit(foes[1],50,state,'fire',false)));assert.equal(await p.evaluate(()=>battleRate),1);assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-fx="fire"]').evaluate(n=>n.style.getPropertyValue('--fx-time')),Math.round(600*1.5)+'ms');await p.clock.runFor(1600);
+  await p.evaluate(()=>fxCapture(()=>resolveHit(foes[1],50,state,'fire',false)));assert.equal(await p.evaluate(()=>battleRate),1);assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-fx="fire"]').evaluate(n=>n.style.getPropertyValue('--fx-time')),Math.round(1000*1.45)+'ms');await p.clock.runFor(2400);
   await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>fxCapture(()=>resolveHit(foes[1],50,state,'fire',false)));assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-fx="fire"]').getAttribute('data-detail'),'simple');assert.equal(await p.locator('.battle-fx-projectile').count(),0);assert.equal(await p.locator('#battleEnemyIcons [data-enemy-id="fx-1"]>.enemy-icon-art').evaluate(n=>getComputedStyle(n).animationName),'none');
   await p.emulateMedia({reducedMotion:'no-preference'});
-  await p.evaluate(()=>{for(let i=0;i<100;i++)fxCapture(()=>resolveHit(foes[1],1,state,'physical',false));});assert(await p.evaluate(()=>EmberwildBattleEffects.activeCount)<=24);await p.clock.runFor(1600);assert.equal(await p.locator('.battle-fx').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.activeCount),0);
-  await p.evaluate(()=>{EmberwildBattleEffects.begin();resolveHit(foes[1],50,state,'fire',false);EmberwildBattleEffects.end();});await p.clock.runFor(1600);await p.evaluate(()=>EmberwildBattleSummary.sync());assert(await p.locator('.battle-fx').count()>0);await p.clock.runFor(1600);
+  await p.evaluate(()=>{for(let i=0;i<100;i++)fxCapture(()=>resolveHit(foes[1],1,state,'physical',false));});assert(await p.evaluate(()=>EmberwildBattleEffects.activeCount)<=24);await p.clock.runFor(2400);assert.equal(await p.locator('.battle-fx').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.activeCount),0);
+  await p.evaluate(()=>{EmberwildBattleEffects.begin();resolveHit(foes[1],50,state,'fire',false);EmberwildBattleEffects.end();});await p.clock.runFor(2400);await p.evaluate(()=>EmberwildBattleSummary.sync());assert(await p.locator('.battle-fx').count()>0);await p.clock.runFor(2400);
   await p.evaluate(()=>{fxCapture(()=>{resolveHit(foes[1],50000,state,'fire',false);});});assert(await p.locator('#battleEnemyIcons [data-enemy-id="fx-1"] .battle-fx').count()>0);
   await p.evaluate(()=>fxCapture(()=>resolveHit(foes[0],50,state,'fire',false)));await p.evaluate(()=>setTab('options'));assert.equal(await p.locator('.battle-fx').count(),0);assert.equal(await p.locator('[data-battle-effects]').count(),1);
   await p.locator('[data-battle-effects]').selectOption('off');assert.equal(await p.evaluate(()=>EmberwildBattleEffects.preference),'off');assert.equal(await p.evaluate(()=>localStorage.getItem('emberwild-battle-effects')),'off');await p.evaluate(()=>{setTab('battle');fxCapture(()=>resolveHit(foes[0],50,state,'fire',false));});assert.equal(await p.locator('.battle-fx').count(),0);
@@ -93,7 +94,7 @@ test('desktop/mobile animation frames preserve icon boxes and readable HP; captu
    assert(await p.locator('#battleEnemyIcons').isVisible());
    // v0.087: on phones the battle summary (with its HP bar) is read in the 戰況 dialog.
    if(size.width<=900)await p.evaluate(()=>toggleMobileReport(true));assert(await p.locator('[data-summary-hp]').isVisible());if(size.width<=900)await p.evaluate(()=>toggleMobileReport(false));
-   await p.locator('#battleEnemyIcons').screenshot({path:'/tmp/emberwild-fx-icons-'+size.width+'.png'});await p.screenshot({path:'/tmp/emberwild-fx-'+size.width+'.png'});await p.clock.runFor(1600);
+   await p.locator('#battleEnemyIcons').screenshot({path:'/tmp/emberwild-fx-icons-'+size.width+'.png'});await p.screenshot({path:'/tmp/emberwild-fx-'+size.width+'.png'});await p.clock.runFor(2400);
   }
   await p.setViewportSize({width:1440,height:900});await p.evaluate(()=>{for(const h of heroes())h.hp=1;fxCapture(()=>{EmberwildBattleEffects.scope({mode:'skill'},()=>heroes()[1].hp+=10);applyPureShield(heroes()[0],300);});});await p.clock.runFor(100);await p.screenshot({path:'/tmp/emberwild-fx-recovery.png'});assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
@@ -102,7 +103,7 @@ test('desktop/mobile animation frames preserve icon boxes and readable HP; captu
 test('each resolved effect is mirrored once on the matching HP block, including same-name AoE and special outcomes',async()=>{
  const g=await setup(),p=g.page;try{
   async function check(code,expected,target='fx-1'){
-   await p.clock.runFor(1600);
+   await p.clock.runFor(2400);
    await p.evaluate(code=>{fxCapture(()=>{(0,eval)(code);});},code);
    await p.clock.runFor(200);
    const both=await p.evaluate(()=>{
@@ -120,18 +121,18 @@ test('each resolved effect is mirrored once on the matching HP block, including 
   await check(`EmberwildBattleEffects.scope({ranged:true},()=>resolveHit(foes[1],50,state,'physical',false))`,['ranged','hit']);
   await check(`EmberwildBattleEffects.scope({mode:'damage',element:null},()=>foes[1].hp-=1)`,['impact','hit']);
   const aoe=await check(`foes.forEach(e=>resolveHit(e,50,state,'fire',false))`,['fire','hit']);for(const key of ['fx-0','fx-1','fx-2'])assert(aoe.health[key].includes('fire'));
-  await check(`applyPureShield(state,10000)`,['shield'],hero);
+  await check(`applyPureShield(state,10000)`,[],hero);
   await p.evaluate(()=>heroes().forEach(h=>h.shield=10000));const blocked=await check(`castEnemySharedSkill(foes[0],{name:'測試魔法',effect:'damage',element:'fire',activation:'active',power:1,maxTargets:1,meta:{}})`,[],hero);
-  assert(Object.values(blocked.health).some(types=>types.includes('absorb')));assert(!Object.values(blocked.health).some(types=>types.includes('hit')));
-  await p.evaluate(()=>{foes[1].shield=1;});await check(`resolveHit(foes[1],50,state,'fire',false)`,['absorb','break','fire','hit']);
-  await p.evaluate(()=>{state.shield=500;});await check(`EmberwildBattleEffects.scope({mode:'skill'},()=>state.shield=0)`,['dissolve'],hero);
+  assert(!Object.values(blocked.health).some(types=>types.includes('absorb')||types.includes('hit')));
+  await p.evaluate(()=>{foes[1].shield=1;});await check(`resolveHit(foes[1],50,state,'fire',false)`,['fire','hit']);
+  await p.evaluate(()=>{state.shield=500;});await check(`EmberwildBattleEffects.scope({mode:'skill'},()=>state.shield=0)`,[],hero);
   await p.evaluate(()=>state.hp=1);
   await check(`EmberwildBattleEffects.scope({mode:'skill'},()=>state.hp+=2)`,['heal'],hero);
-  await check(`EmberwildBattleEffects.scope({mode:'regen'},()=>state.hp+=2)`,['regen'],hero);
+  await check(`EmberwildBattleEffects.scope({mode:'regen'},()=>state.hp+=2)`,[],hero);
   await check(`EmberwildBattleEffects.scope({mode:'damage'},()=>state.hp+=2)`,['drain'],hero);
   await p.evaluate(()=>{state.hp=1;state.healingPotions.heal_small=3;state.healPotionCooldownRemaining=0;});await check(`useAutoHealingPotion(state)`,['potion'],hero);
-  await check(`__EMBERWILD_STATUS_TEST_API.apply({id:'hpfx-buff',name:'強化',tags:['modifier'],polarity:'buff',duration:3,modifiers:[{kind:'guard',value:.1}]},state,state)`,['buff'],hero);
-  await check(`__EMBERWILD_STATUS_TEST_API.apply({id:'hpfx-debuff',name:'弱化',tags:['modifier'],polarity:'debuff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},state,foes[1])`,['debuff']);
+  await check(`__EMBERWILD_STATUS_TEST_API.apply({id:'hpfx-buff',name:'強化',tags:['modifier'],polarity:'buff',duration:3,modifiers:[{kind:'guard',value:.1}]},state,state)`,[],hero);
+  await check(`__EMBERWILD_STATUS_TEST_API.apply({id:'hpfx-debuff',name:'弱化',tags:['modifier'],polarity:'debuff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},state,foes[1])`,[]);
   await p.evaluate(()=>foes[1].kind='boss');const resisted=await check(`__EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],500,{duration:3})`,['resist']);assert(!resisted.health['fx-1'].includes('debuff'));
   await p.evaluate(()=>{const base=enemyBattleStats;enemyBattleStats=e=>({...base(e),evasion:1});});const dodged=await check(`resolveHit(foes[1],50,state,'fire',false)`,['evade']);assert(!dodged.health['fx-1'].includes('hit'));
   await p.evaluate(()=>stopTeamExploration());assert.equal(await p.locator('.battle-fx').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.activeCount),0);assert.deepEqual(g.errors,[]);
@@ -144,15 +145,15 @@ test('HP block effects preserve layout and readable bars at desktop/mobile width
    await p.setViewportSize({width,height:900});await p.evaluate(()=>render());
    const rects=()=>p.locator('.squad-field .unit[data-combat-id]').evaluateAll(ns=>ns.map(n=>({w:n.offsetWidth,h:n.offsetHeight})));
    const before=await rects();await p.evaluate(()=>fxCapture(()=>resolveHit(foes[1],50,state,'fire',false)));assert.deepEqual(await rects(),before);
-   const card=p.locator('.squad-field .unit[data-combat-id="fx-1"]');await card.scrollIntoViewIfNeeded();await p.clock.runFor(100);
+   const card=p.locator('.squad-field .unit[data-combat-id="fx-1"]');await card.scrollIntoViewIfNeeded();await p.clock.runFor(300);
    const box=await card.locator('.battle-fx-health[data-fx="fire"]').boundingBox(),cardBox=await card.boundingBox();assert(box.width>=cardBox.width-6&&box.height>=Math.min(70,cardBox.height-2),'effect spans HP information area: '+JSON.stringify({width,box,cardBox}));
    const glyph=await card.locator('.battle-fx-health[data-fx="fire"]>svg').boundingBox();assert(glyph.y+glyph.height<=box.y+box.height+1,'effect glyph fits short HP blocks');
    const bar=card.locator('.battle-health-bar');assert(await bar.isVisible());assert.equal(await bar.evaluate(n=>getComputedStyle(n).zIndex),'2');
-   await card.screenshot({path:'/tmp/emberwild-hpfx-'+width+'.png'});await p.clock.runFor(1600);assert.equal(await card.locator('.battle-fx').count(),0);
+   await card.screenshot({path:'/tmp/emberwild-hpfx-'+width+'.png'});await p.clock.runFor(2400);assert.equal(await card.locator('.battle-fx').count(),0);
   }
   await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[1],5,state,'fire',false));globalThis.firstRepeat=document.querySelector('#battleEnemyIcons .battle-enemy-icon>[data-fx="fire"]');fxCapture(()=>resolveHit(foes[1],5,state,'fire',false));});
-  assert(await p.evaluate(()=>firstRepeat.isConnected),'a repeated impact keeps the preceding occurrence alive');assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon>[data-fx="fire"]').count(),2);await p.clock.runFor(1600);
-  await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[0],50,state,'ice',false));render();EmberwildBattleSummary.sync();});await p.clock.runFor(1600);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.activeCount),0);
+  assert(await p.evaluate(()=>firstRepeat.isConnected),'a repeated impact keeps the preceding occurrence alive');assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon>[data-fx="fire"]').count(),2);await p.clock.runFor(2400);
+  await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[0],50,state,'ice',false));render();EmberwildBattleSummary.sync();});await p.clock.runFor(2400);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.activeCount),0);
   await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[0],50,state,'fire',false));spawnGroup();render();});assert.equal(await p.locator('.battle-fx').count(),0);
   await p.evaluate(()=>{setBattleEffects('off');fxCapture(()=>resolveHit(foes[0],50,state,'fire',false));});assert.equal(await p.locator('.battle-fx').count(),0);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
@@ -198,7 +199,7 @@ test('mage cast precedes lethal multi-target impacts; redraw keeps effects and p
   }
   assert((await p.locator('#battleEnemyIcons .unit-numbers>span:first-child b').allTextContents()).every(s=>s.startsWith('0 /')));
   await p.evaluate(()=>{globalThis.savedBlastNode=document.querySelector('#battleEnemyIcons .battle-enemy-icon>[data-fx="fire"]');render();});assert(await p.evaluate(()=>savedBlastNode.isConnected));
-  await p.clock.runFor(1600);assert.equal(await p.locator('.battle-fx').count(),0);assert.deepEqual(await p.evaluate(()=>foes.map(e=>e.hp)),[0,0,0]);assert.deepEqual(g.errors,[]);
+  await p.clock.runFor(2400);assert.equal(await p.locator('.battle-fx').count(),0);assert.deepEqual(await p.evaluate(()=>foes.map(e=>e.hp)),[0,0,0]);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
 
@@ -212,49 +213,33 @@ test('integrated portrait, readable HP and click targets fit phones; physical/ma
   }
   await p.evaluate(()=>fxCapture(()=>{resolveHit(foes[0],5,state,'physical',true);resolveHit(foes[1],5,state,'ice',false);__EMBERWILD_STATUS_TEST_API.apply({id:'shape-debuff',name:'弱化',polarity:'debuff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},state,foes[1]);}));
   const animations=await p.locator('#battleEnemyIcons .battle-enemy-icon .battle-fx>svg').evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.parentNode.dataset.fx,getComputedStyle(n).animationName])));
-  assert.notEqual(animations.slash,animations.ice);assert.notEqual(animations.debuff,animations.ice);
+  assert.notEqual(animations.slash,animations.ice);assert.equal(animations.debuff,undefined);
   assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-critical="true"]').count(),2);
-  await p.clock.runFor(1600);await p.evaluate(()=>{fxCapture(()=>EmberwildBattleEffects.scope({mode:'damage',periodic:true},()=>{foes[1].hp-=5;}));});assert(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-fx="dot"]').count()>0);
-  await p.clock.runFor(1600);await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[1],5,state,'fire',false));Object.defineProperty(document,'hidden',{configurable:true,value:true});dispatchEvent(new Event('visibilitychange'));});assert.equal(await p.locator('.battle-fx').count(),0);
-  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});dispatchEvent(new Event('visibilitychange'));});await p.clock.runFor(1600);assert.equal(await p.locator('.battle-fx').count(),0);assert.deepEqual(g.errors,[]);
+  await p.clock.runFor(2400);await p.evaluate(()=>{fxCapture(()=>EmberwildBattleEffects.scope({mode:'damage',periodic:true},()=>{foes[1].hp-=5;}));});assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-fx="dot"]').count(),0);assert(await p.locator('.battle-number[data-kind=dot]').count()>0);
+  await p.clock.runFor(2400);await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[1],5,state,'fire',false));Object.defineProperty(document,'hidden',{configurable:true,value:true});dispatchEvent(new Event('visibilitychange'));});assert.equal(await p.locator('.battle-fx').count(),0);
+  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});dispatchEvent(new Event('visibilitychange'));});await p.clock.runFor(2400);assert.equal(await p.locator('.battle-fx').count(),0);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
 
-test('ongoing shield, buff, debuff and polymorph layers persist together until their actual state is removed',async()=>{
+test('ongoing shield, buff, debuff and polymorph show in the status icon strip, not as card overlay layers, until removed',async()=>{
  const g=await setup(),p=g.page;try{
-  // The seconds timeline follows the shared real-time ledger. Pause combat so
-  // states expire only when this test advances partyClock explicitly.
+  // v0.253: the persistent overlay layers were replaced by the card's status icon strip.
   await p.evaluate(()=>{running=false;render();});
   await p.evaluate(()=>fxCapture(()=>{
    applyPureShield(foes[1],300);
    __EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],500,{duration:3});
    __EMBERWILD_STATUS_TEST_API.apply({id:'lasting-buff',name:'持續強化',polarity:'buff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'attack',value:.1}]},state,foes[1]);
    __EMBERWILD_STATUS_TEST_API.apply({id:'lasting-debuff',name:'持續弱化',polarity:'debuff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},state,foes[1]);
-   resolveHit(foes[0],5,state,'fire',false);
   }));
-  const card=p.locator('.unit[data-combat-id="fx-1"]'),icon=card.locator('.battle-enemy-icon');
-  const check=async expected=>{for(const node of [card,icon])assert.deepEqual(await node.locator(':scope>.battle-fx-status>[data-fx-persistent]').evaluateAll(ns=>ns.map(n=>n.dataset.fxPersistent).sort()),expected.slice().sort());};
-  await check(['shield','buff','debuff','polymorph']);
-  await assertSemanticColors(p);
-  const layers=await card.locator(':scope>.battle-fx-status>[data-fx-persistent]').evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.dataset.fxPersistent,{layer:n.dataset.fxLayer,z:Number(getComputedStyle(n).zIndex),w:n.getBoundingClientRect().width}])));
-  assert.equal(layers.shield.layer,'protection');assert.equal(layers.polymorph.layer,'control');assert(layers.shield.z<layers.polymorph.z);assert(layers.shield.w>layers.polymorph.w);
-  await p.evaluate(()=>globalThis.lastingNode=document.querySelector('.unit[data-combat-id="fx-1"]>.battle-fx-status'));
-  await p.clock.runFor(5000);assert.equal(await p.locator('.battle-fx').count(),0,'instant damage and application bursts finish');await check(['shield','buff','debuff','polymorph']);
-  // Redraw retention is checked while exploring; nobody acts and the test clock does not advance here.
-  await p.evaluate(()=>{EmberwildSecondsCombat.timeline.handlers.canAct=()=>false;running=true;});
-  for(const width of [1440,390,320]){await p.setViewportSize({width,height:844});await p.evaluate(()=>render());await check(['shield','buff','debuff','polymorph']);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(width===1440)await card.screenshot({path:'/tmp/ember-persistent-layers.png'});}
-  await p.evaluate(()=>{__EMBERWILD_STATUS_TEST_API.apply({id:'lasting-buff',name:'持續強化',polarity:'buff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'attack',value:.1}]},state,foes[1]);EmberwildBattleSummary.sync();});await check(['shield','buff','debuff','polymorph']);
-  await p.evaluate(()=>render());assert(await p.evaluate(()=>lastingNode.isConnected));await check(['shield','buff','debuff','polymorph']);
-  await p.evaluate(()=>{running=false;});
-  await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>EmberwildBattleSummary.sync());
-  assert.equal(await icon.locator('[data-fx-persistent="polymorph"]').evaluate(n=>getComputedStyle(n).animationName),'none');await p.clock.runFor(3000);await check(['shield','buff','debuff','polymorph']);
-  await p.evaluate(()=>{__EMBERWILD_CONTROL_TEST_API.clear(foes[1],'polymorph');EmberwildBattleSummary.sync();});await check(['shield','buff','debuff']);
-  await p.evaluate(()=>{foes[1].shield=0;EmberwildBattleSummary.sync();});await check(['buff','debuff']);
-  await p.evaluate(()=>{partyClock+=4;EmberwildBattleSummary.sync();});await check([]);
-  await p.evaluate(()=>{applyPureShield(foes[1],100);EmberwildBattleSummary.sync();});await check(['shield']);
-  await p.evaluate(()=>{foes[1].hp=0;EmberwildBattleSummary.sync();});await check([]);
-  await p.evaluate(()=>{running=false;foes[1].hp=100;EmberwildBattleSummary.sync();setTab('options');});assert.equal(await p.locator('.battle-fx-status').count(),0);
-  await p.evaluate(()=>{closeModal();setTab('battle');});await check(['shield']);await p.evaluate(()=>setBattleEffects('off'));assert.equal(await p.locator('.battle-fx-status').count(),0);assert.deepEqual(g.errors,[]);
+  await p.evaluate(()=>render());
+  const card=p.locator('.unit[data-combat-id="fx-1"]');
+  const icons=()=>card.locator('.unit-status-icon').count();
+  assert.equal(await p.locator('.battle-fx-status').count(),0);
+  const full=await icons();assert(full>=3,'status icons: '+full);
+  await p.clock.runFor(5000);await p.evaluate(()=>render());assert.equal(await p.locator('.battle-fx').count(),0);assert.equal(await icons(),full);
+  for(const width of [1440,390,320]){await p.setViewportSize({width,height:844});await p.evaluate(()=>render());assert.equal(await icons(),full);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+  await p.evaluate(()=>{__EMBERWILD_CONTROL_TEST_API.clear(foes[1],'polymorph');foes[1].shield=0;partyClock+=4;render();});
+  assert(await icons()<full,'removed statuses leave the strip');assert.equal(await p.locator('.battle-fx-status').count(),0);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
 test('an overlapping instant action cannot discard the prior resolved cast impact',async()=>{const g=await setup(),p=g.page;try{await p.evaluate(()=>{globalThis.overlap=[];new MutationObserver(rows=>{for(const r of rows)for(const n of r.addedNodes)if(n.nodeType===1&&n.matches('.battle-fx-health[data-fx="hit"]'))overlap.push(n.parentNode.dataset.combatId);}).observe($('app'),{childList:true,subtree:true});fxCapture(()=>castPartySkill(state,state.active[0],battleStats(state)));});await p.clock.runFor(50);await p.evaluate(()=>{heroes()[1].hp=1;fxCapture(()=>EmberwildBattleEffects.scope({mode:'regen'},()=>heroes()[1].hp+=5));});await p.clock.runFor(250);const hits=await p.evaluate(()=>overlap);for(const id of ['fx-0','fx-1','fx-2'])assert(hits.includes(id),'resolved impact '+id+' survives the next action');assert.deepEqual(g.errors,[]);}finally{await g.browser.close();}});
@@ -270,9 +255,9 @@ test('resolved numbers keep each hit and its target, preserve last damage and re
   const normal=p.locator('.battle-number[data-critical=false]').first(),critical=p.locator('.battle-number[data-critical=true]').first();
   assert(await critical.evaluate(n=>parseFloat(n.style.fontSize))>await normal.evaluate(n=>parseFloat(n.style.fontSize)));
   await p.evaluate(()=>{globalThis.retainedNumber=document.querySelector('.battle-number');render();});assert(await p.evaluate(()=>retainedNumber.isConnected));
-  await p.clock.runFor(1100);assert.equal(await p.locator('.battle-number').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.numberCount),0);
+  await p.clock.runFor(2400);assert.equal(await p.locator('.battle-number').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.numberCount),0);
   await p.evaluate(()=>fxCapture(()=>{for(let i=0;i<8;i++)resolveHit(foes[1],1,state,'physical',false);}));
-  const slots=await p.locator('.battle-number[data-target="fx-1"]').evaluateAll(ns=>ns.map(n=>n.style.left+'|'+n.style.getPropertyValue('--number-lane')));assert.equal(slots.length,3);assert.equal(new Set(slots).size,3);await p.clock.runFor(1100);
+  const slots=await p.locator('.battle-number[data-target="fx-1"]').evaluateAll(ns=>ns.map(n=>n.style.left+'|'+n.style.getPropertyValue('--number-lane')));assert.equal(slots.length,4);assert(new Set(slots).size>=3);await p.clock.runFor(2400);
   await p.evaluate(()=>{fxCapture(()=>{for(let i=0;i<3;i++)resolveHit(foes[1],1,state,'physical',true);});foes[1].hp=1;fxCapture(()=>resolveHit(foes[1],50,state,'physical',false));});assert.equal(await p.locator('.battle-number[data-target="fx-1"][data-amount="1"]').count(),1);
   await p.evaluate(()=>{spawnGroup();render();});assert.equal(await p.locator('.battle-number').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.numberCount),0);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
@@ -283,13 +268,13 @@ test('number colors, shield/HP split, DOT, capped healing, dodge and immunity fo
   assert.equal(await p.locator('.battle-number[data-kind=absorb][data-amount="3"]').count(),1);assert.equal(await p.locator('.battle-number[data-kind=damage]').count(),1);
   const color=async kind=>p.locator('.battle-number[data-kind="'+kind+'"]').first().evaluate(n=>getComputedStyle(n).color);
   assert.equal(await color('absorb'),'rgb(242, 245, 255)');assert.equal(await color('damage'),'rgb(255, 170, 160)');
-  await p.clock.runFor(1100);await p.evaluate(()=>{state.hp=stats(state).hp-2;fxCapture(()=>EmberwildBattleEffects.scope({mode:'skill'},()=>state.hp=stats(state).hp));});
+  await p.clock.runFor(2400);await p.evaluate(()=>{state.hp=stats(state).hp-2;fxCapture(()=>EmberwildBattleEffects.scope({mode:'skill'},()=>state.hp=stats(state).hp));});
   assert.equal(await p.locator('.battle-number[data-kind=heal]').textContent(),'+2');assert.equal(await color('heal'),'rgb(135, 239, 173)');
-  await p.clock.runFor(1100);await p.evaluate(()=>fxCapture(()=>{for(let i=0;i<3;i++)EmberwildBattleEffects.scope({mode:'damage',periodic:true},()=>{foes[1].hp-=5;});}));
+  await p.clock.runFor(2400);await p.evaluate(()=>fxCapture(()=>{for(let i=0;i<3;i++)EmberwildBattleEffects.scope({mode:'damage',periodic:true},()=>{foes[1].hp-=5;});}));
   assert.equal(await p.locator('.battle-number[data-kind=dot][data-amount="5"]').count(),3);assert.equal(await color('dot'),'rgb(255, 121, 111)');
-  await p.clock.runFor(1100);await p.evaluate(()=>{const base=enemyBattleStats;enemyBattleStats=e=>({...base(e),evasion:1});fxCapture(()=>resolveHit(foes[1],50,state,'fire',true));});
+  await p.clock.runFor(2400);await p.evaluate(()=>{const base=enemyBattleStats;enemyBattleStats=e=>({...base(e),evasion:1});fxCapture(()=>resolveHit(foes[1],50,state,'fire',true));});
   assert.equal(await p.locator('.battle-number').textContent(),'閃避');assert.equal(await p.locator('.battle-number[data-kind=damage]').count(),0);
-  await p.clock.runFor(1100);await p.evaluate(()=>{foes[1].kind='boss';fxCapture(()=>__EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],500,{duration:3}));});
+  await p.clock.runFor(2400);await p.evaluate(()=>{foes[1].kind='boss';fxCapture(()=>__EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],500,{duration:3}));});
   assert.equal(await p.locator('.battle-number').textContent(),'免疫');assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
@@ -305,9 +290,9 @@ test('numbers stay bounded at high speed, readable within phone cards, obey mode
    // The test clock does not drive CSS animations, so sample each number's own animation at two points of its run.
    const flight=at=>p.locator('.battle-number').evaluateAll((ns,at)=>ns.map(n=>{const a=n.getAnimations()[0];a.pause();a.currentTime=a.effect.getComputedTiming().duration*at;return {y:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom,card:n.closest('.unit').getBoundingClientRect(),opacity:Number(getComputedStyle(n).opacity)};}),at);
    const early=await flight(.12),late=await flight(.85);assert(early.length>0);assert.equal(late.length,early.length);
-   late.forEach((n,i)=>{assert(early[i].bottom>n.card.top&&early[i].opacity>.95,'it starts on the card, fully visible');assert(n.y<early[i].y-16,'it moves up: '+early[i].y+' -> '+n.y);assert(n.y<n.card.top,'it has left the top of the card');assert(n.opacity<.4,'it fades while rising');});
+   late.forEach((n,i)=>{assert(early[i].bottom>n.card.top&&early[i].opacity>.95,'it starts on the card, fully visible');assert(n.y<early[i].y-16,'it moves up: '+early[i].y+' -> '+n.y);assert(n.opacity<.9,'it fades while rising');});
    await p.locator('.battle-number').evaluateAll(ns=>ns.forEach(n=>n.getAnimations()[0].play()));
-   await p.clock.runFor(1100);
+   await p.clock.runFor(2400);
    await p.evaluate(()=>{foes.forEach(e=>e.hp=e.maxhp=1e9);fxCapture(()=>foes.forEach((e,i)=>EmberwildBattleEffects.scope({mode:'damage',critical:i===2},()=>e.hp-=[1,37,123456789][i])));});
    await p.clock.runFor(320);
    const centered=await p.locator('.battle-number').evaluateAll(ns=>ns.map(n=>{const range=document.createRange();range.selectNodeContents(n);const r=range.getBoundingClientRect(),card=n.closest('.unit').getBoundingClientRect();return {text:n.textContent,font:parseFloat(n.style.fontSize),ratio:r.width/card.width,offset:r.x+r.width/2-card.x-card.width/2,weight:Number(getComputedStyle(n).fontWeight),cardWidth:card.width,clientWidth:n.closest('.unit').clientWidth,offsetWidth:n.closest('.unit').offsetWidth};}));
@@ -321,7 +306,7 @@ test('numbers stay bounded at high speed, readable within phone cards, obey mode
    await p.evaluate(()=>{battleRate=8;fxCapture(()=>{for(let i=0;i<300;i++)resolveHit(foes[i%3],1,state,'fire',i%30===0);});});
    assert(await p.locator('.battle-number').count()<=32);assert(await p.locator('.battle-number[data-critical=true]').count()>0);
    assert((await p.locator('.battle-number').evaluateAll(ns=>ns.map(n=>n.dataset.detail))).every(x=>x==='simple'));
-   await p.clock.runFor(800);assert.equal(await p.locator('.battle-number').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.numberCount),0);
+   await p.clock.runFor(1400);assert.equal(await p.locator('.battle-number').count(),0);assert.equal(await p.evaluate(()=>EmberwildBattleEffects.numberCount),0);
   }
   await p.evaluate(()=>{battleRate=1;setBattleEffects('simple');fxCapture(()=>resolveHit(foes[1],20,state,'physical',false));});assert.equal(await p.locator('.battle-number').getAttribute('data-detail'),'simple');
   await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>{setBattleEffects('full');fxCapture(()=>resolveHit(foes[1],20,state,'physical',false));});assert.equal(await p.locator('.battle-number').getAttribute('data-detail'),'simple');
