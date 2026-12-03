@@ -54,7 +54,7 @@ test('off mode builds no effects, settings persist, changing mode/navigation can
 test('backpack coordinates are resolved from visible desktop/mobile navigation; unavailable entry stays in viewport',async()=>{
  const g=await setup(),p=g.page;try{
  for(const width of [1440,390]){
- await p.setViewportSize({width,height:900});await p.evaluate(()=>{setLootEffects('stream');spawnGroup();render();lootWin();});await p.waitForTimeout(600);
+ await p.setViewportSize({width,height:900});await p.evaluate(()=>{setLootEffects('stream');spawnGroup();render();lootWin();});await p.locator('.loot-fx-flight').first().waitFor({state:'attached',timeout:5000});
  const routes=await p.locator('.loot-fx-flight').evaluateAll(ns=>ns.map(n=>({x:parseFloat(n.style.left)+parseFloat(n.style.getPropertyValue('--loot-dx')),y:parseFloat(n.style.top)+parseFloat(n.style.getPropertyValue('--loot-dy'))})));
  // The backpack page lives in whichever navigation category holds it (整備 since the categories were merged).
  const bagGroup=await p.evaluate(()=>EmberwildNavigation.design.groups.find(g=>g.pages.some(x=>x.id==='equipment')).id);

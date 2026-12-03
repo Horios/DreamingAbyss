@@ -1964,3 +1964,7 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 ## v0.254 修正背包座標測試
 
 - `tests/loot-effects.browser.test.cjs`：背包頁已經併進「整備」分類，導覽沒有 `bag` 分類，測試一直找不到按鈕而逾時。改成用 `EmberwildNavigation` 找出包含背包頁的分類，再取畫面上可見的那個按鈕，和 `js/ui/loot-effects.js` 找飛行終點的方式相同。
+
+## v0.255 背包座標測試改為等待飛行節點
+
+- `tests/loot-effects.browser.test.cjs`：原本固定等 600 毫秒再讀戰利品飛行節點，整檔執行時曾偶發失敗。改成等到 `.loot-fx-flight` 出現（最多 5 秒）再量座標。
