@@ -1968,3 +1968,10 @@ v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式
 ## v0.255 背包座標測試改為等待飛行節點
 
 - `tests/loot-effects.browser.test.cjs`：原本固定等 600 毫秒再讀戰利品飛行節點，整檔執行時曾偶發失敗。改成等到 `.loot-fx-flight` 出現（最多 5 秒）再量座標。
+
+## v0.256 補修合併 ai-studio 後的狀態與再生測試
+
+v0.253 合併後 CI 多出 3 項失敗，依 ai-studio 的新設計更新斷言。
+
+- `tests/realtime-combat.browser.test.cjs`：全隊經驗加成改從狀態群組讀名稱，並確認每張我方卡片都有「數值增益」圖示；剩餘時間改從點擊圖示後的詳情視窗讀取；狀態面改檢查圖示。
+- `tests/recovery-effects.browser.test.cjs`：再生不再排入 `regen` 特效，改檢查治療數字（+3、+4），靜默變化不產生數字。
