@@ -6,8 +6,8 @@
 .battle-summary-heading>span{flex:none;color:var(--gold)}
 .battle-summary-hp{flex-wrap:wrap}.battle-summary-hp>span{margin-left:auto}
 .battle-summary-meter{height:9px;margin:6px 0;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--line) 65%,transparent)}
-.battle-summary-meter>span{display:block;height:100%;width:0;background:#bd6862;transition:width .25s ease-out}
-.battle-health-bar>.battle-health-fill,.battle-health-bar>.battle-shield-fill{transition:width .25s ease-out}
+.battle-summary-meter>span{display:block;height:100%;width:0;background:#bd6862;transition:none}
+.battle-health-bar>.battle-health-fill,.battle-health-bar>.battle-shield-fill{transition:none}
 .battle-summary[data-result="victory"] [data-summary-state]{color:var(--green)}
 .battle-summary-foot{flex-wrap:wrap;font-size:11px;color:var(--muted)}
 #app .battle-summary .battle-details-toggle{width:auto;min-height:26px;height:auto;padding:2px 5px;font-size:11px;margin-left:auto}
@@ -37,12 +37,12 @@
 .journal-enemy-icons .battle-enemy-icon.is-acting:before{left:9px;top:-6px}
 .journal-enemy-icons .enemy-icon-event{display:none}
 .journal-enemy-icons .enemy-icon-elite{font-size:9px;line-height:10px;top:-3px;right:-2px}
-.battle-enemy-icon[data-effect="hit"]{animation:enemy-icon-hit .3s ease-out}
-.battle-enemy-icon[data-effect="healed"],.battle-enemy-icon[data-effect="revived"]{animation:enemy-icon-heal .65s ease-out}
-.battle-enemy-icon[data-effect="joined"]{animation:enemy-icon-join .65s ease-out}
-@keyframes enemy-icon-hit{0%{background:#813e35}100%{background:var(--panel)}}
-@keyframes enemy-icon-heal{0%{box-shadow:inset 0 0 12px #67c88a}100%{box-shadow:inset 0 0 0 transparent}}
-@keyframes enemy-icon-join{0%{box-shadow:inset 0 0 15px #e8c06d}100%{box-shadow:inset 0 0 0 transparent}}
+.battle-enemy-icon[data-effect="hit"]{animation:enemy-icon-hit .85s ease-in-out}
+.battle-enemy-icon[data-effect="healed"],.battle-enemy-icon[data-effect="revived"]{animation:enemy-icon-heal 1.15s ease-in-out}
+.battle-enemy-icon[data-effect="joined"]{animation:enemy-icon-join 1.15s ease-in-out}
+@keyframes enemy-icon-hit{0%{background:var(--panel)}28%{background:#6e3a33}100%{background:var(--panel)}}
+@keyframes enemy-icon-heal{0%{box-shadow:inset 0 0 0 transparent}28%{box-shadow:inset 0 0 10px #67c88a}100%{box-shadow:inset 0 0 0 transparent}}
+@keyframes enemy-icon-join{0%{box-shadow:inset 0 0 0 transparent}28%{box-shadow:inset 0 0 12px #e8c06d}100%{box-shadow:inset 0 0 0 transparent}}
 @media(min-width:901px){
  #app .global-battle-journal>.battle-summary{height:164px;flex:0 0 164px!important;box-sizing:border-box;overflow:hidden}
  .battle-summary-heading{height:17px;line-height:17px;margin-bottom:4px}
