@@ -55,11 +55,11 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   // --- Section 2: Character Level, Minimalist Native Skills, Equipment Skill Slot Cap, Zero-Penalty BOSS ---
   const classInitCounts = json(r, '__EMBERWILD_SKILLS.system().classRules.map(c=>({init:c.initial.length,adv:c.advanced.length}))');
   assert.deepEqual(classInitCounts, [
-    { init: 2, adv: 0 },
-    { init: 2, adv: 0 },
-    { init: 2, adv: 0 },
-    { init: 2, adv: 0 }
-  ], 'each protagonist class should keep exactly 2 iconic native skills and 0 advanced skills');
+    { init: 3, adv: 0 },
+    { init: 3, adv: 0 },
+    { init: 3, adv: 0 },
+    { init: 3, adv: 0 }
+  ], 'each protagonist class should keep exactly 3 native skills (v0.261) and 0 advanced skills');
 
   // Character Level UI
   const charGrowthHtml = r.run('characterView()');
