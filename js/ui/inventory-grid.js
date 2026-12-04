@@ -223,7 +223,7 @@
     toast(n?'已選取 '+n+' 件':'沒有符合條件且可操作的道具');return n;
   };
   globalThis.clearBagFilters=()=>{identifyFilter='all';tokenQuality='all';for(const [k,v] of [['slot','all'],['quality','all'],['levelMin',''],['levelMax','']])setGearInventoryFilter(k,v);render();};
-  function gearFiltersActive(){const f=G().filters();return identifyFilter!=='all'||f.slot!=='all'||f.quality!=='all'||f.levelMin!==''||f.levelMax!==''||f.job!=='all'||f.locked!=='all'||!!f.stat||!!f.affixType||f.tMin!==''||f.tMax!=='';}
+  function gearFiltersActive(){const f=G().filters();return identifyFilter!=='all'||f.slot!=='all'||f.quality!=='all'||f.levelMin!==''||f.levelMax!==''||f.job!=='all'||f.locked!=='all'||!!f.stat||!!f.affixType;}
   function equipmentTools(){
     const f=G().filters(),s=G().sort(),multi=G().multi(),sel=G().selection();
     const hidden=(state?.bag||[]).filter(g=>g.unidentified&&!worn(g)).length;

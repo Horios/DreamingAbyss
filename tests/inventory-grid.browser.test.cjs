@@ -9,7 +9,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   await p.evaluate(async()=>{selectSaveSlot(1);start(0);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);running=false;
    const a=gear(0,2,0);a.plus=5;a.skillSockets={version:1,count:3,gems:[0,null,null]};a.locked=true;addGear(a);globalThis.lockedGear=a;
    const b=gear(1,1,0);addGear(b);globalThis.freeGear=b;
-   const c=gear(0,3,0);c.plus=7;c.skillSockets={version:1,count:2,gems:[1,2]};c.unidentified={slot:0,level:9};addGear(c);globalThis.hiddenGear=c;
+   const c=gear(0,3,0);c.plus=4;c.skillSockets={version:1,count:2,gems:[1,2]};c.unidentified={slot:0,level:9};addGear(c);globalThis.hiddenGear=c;
    state.gems[0]=5;state.gems[6]=12;state.materials['遠古碎片']=30;party.achievements.tickets={10:2};
    setTab('equipment');setInventoryCategory('equipment');});
   await p.clock.resume();
@@ -53,7 +53,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   const before=await p.evaluate(()=>EmberwildItems.slots().tabs.equipment.used);
   await p.getByRole('button',{name:/^全部鑑定/}).click();
   await p.waitForFunction(()=>!hiddenGear.unidentified&&document.querySelector(`.bag-cell[data-bag-ref="g:${hiddenGear.id}"] .bag-cell-tl`));
-  assert.equal(await hidden.locator('.bag-cell-tl').textContent(),'+7');
+  assert.equal(await hidden.locator('.bag-cell-tl').textContent(),'+4');
   assert.equal(await p.evaluate(()=>EmberwildItems.slots().tabs.equipment.used),before);
   // Selection is kept by gear id across a drop and a redraw.
   await p.locator(`.bag-cell[data-bag-ref="g:${await p.evaluate(()=>freeGear.id)}"]`).click();
@@ -99,7 +99,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   await p.evaluate(()=>closeDetailSheet());
   // Large bag: 600 items render quickly.
   await p.setViewportSize({width:1440,height:900});
-  const ms=await p.evaluate(()=>{for(let i=0;i<600;i++)state.bag.push(gear(1+(i%5),i%4,i%4,0));const t=performance.now();for(let i=0;i<5;i++)render();return (performance.now()-t)/5;});
+  const ms=await p.evaluate(()=>{for(let i=0;i<600;i++)state.bag.push(gear(i%4,i%4,0));const t=performance.now();for(let i=0;i<5;i++)render();return (performance.now()-t)/5;});
   assert(ms<400,'render took '+ms+' ms');
   assert.equal(await p.locator('.bag-cell[data-bag-ref]').count(),await p.evaluate(()=>__EMBERWILD_GEAR_INVENTORY.rows().length));
   assert.deepEqual(r.errors,[]);
@@ -132,7 +132,7 @@ test('v0.213: 種類 sorts gear by part; batch pick selects listed, actionable i
    // Rarity comes from affix ranks, which gear() rolls at random. Fix the ranks so every run has the same answer:
    // rank floor(i/4) gives each rank one item of every part (slot (i*3)%4). Rank 1 is pick-4 (part 0), pick-5 (locked),
    // pick-6 (unidentified) and pick-7, so part 0 + rank 1 selects only pick-4 and rank 1 alone selects pick-4 and pick-7.
-   for(let i=0;i<16;i++){const g=gear(1+(i%3),(i*3)%4,2,0);g.affix.forEach(a=>{a.rank=Math.floor(i/4);});g.id='pick-'+i;if(i===5)g.locked=true;if(i===6)g.unidentified={slot:g.slot,level:3};addGear(g);}
+   for(let i=0;i<16;i++){const g=gear((i*3)%4,2,0);g.affix.forEach(a=>{a.rank=Math.floor(i/4);});g.id='pick-'+i;if(i===5)g.locked=true;if(i===6)g.unidentified={slot:g.slot,level:3};addGear(g);}
    setTab('equipment');setInventoryCategory('equipment');});
   await p.clock.resume();
   await p.getByLabel('排序',{exact:true}).selectOption('kind');
