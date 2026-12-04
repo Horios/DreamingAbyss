@@ -61,7 +61,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
     { init: 2, adv: 0 }
   ], 'each protagonist class should keep exactly 2 iconic native skills and 0 advanced skills');
 
-  // Character Level UI replaces Mastery
+  // Character Level UI
   const charGrowthHtml = r.run('characterView()');
   assert.match(charGrowthHtml, /人物等級與裝備構築上限/);
   assert.match(charGrowthHtml, /Lv\.1 → 裝備技能格 1 格/);
@@ -105,8 +105,8 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   r.run(`(()=>{
     const h = playerHero();
     let xp = 0;
-    for (let i = 0; i < 9; i++) xp += __EMBERWILD_MASTERY.masteryStepCost(i);
-    __EMBERWILD_MASTERY.gainMastery(h, 'sword', xp);
+    for (let i = 0; i < 9; i++) xp += __EMBERWILD_CHARACTER_LEVEL.levelStepCost(i+1);
+    __EMBERWILD_CHARACTER_LEVEL.gainCharacterXp(h, xp);
     __EMBERWILD_SKILLS.refreshAll();
   })()`);
   assert.equal(r.run('EmberwildStages.characterLevel(playerHero())'), 10);
@@ -300,7 +300,7 @@ test('UI button allocation: every feature has a single entry point with zero dup
   assert.deepEqual(r.errors, [], 'no runtime errors during full UI button audit');
 });
 
-test('character level cap Lv.10, fixed per-monster XP for party, and zero mastery/gear-score UI text', () => {
+test('character level cap Lv.10, fixed per-monster XP for party, and zero legacy mastery/gear-score UI text', () => {
   const { ADD_TEST_COMPANIONS } = require('./headless-runtime.cjs');
   const r = loadRuntime(root);
   r.run(ADD_TEST_COMPANIONS);
@@ -312,23 +312,23 @@ test('character level cap Lv.10, fixed per-monster XP for party, and zero master
   `);
 
   // 1. Fixed per-monster XP settings (normal=1, elite=3, boss=10) & Lv.10 cap
-  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.maxLevel'), 9, 'internal maxLevel=9 yields character Lv.10 cap');
-  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.monsterKillXp'), 1, 'normal monster XP should be 1');
-  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.eliteKillXp'), 3, 'elite monster XP should be 3');
-  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.bossKillXp'), 10, 'boss monster XP should be 10');
-  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.skillUseXp'), 0, 'skill casts should not grant extra XP');
-  assert.equal(r.run('GAMEPLAY_SETTINGS.skills.mastery.basicAttackXp'), 0, 'basic attacks should not grant extra XP');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.progression.characterLevel.maxLevel'), 10, 'maxLevel is the character Lv.10 cap');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.progression.characterLevel.monsterKillXp'), 1, 'normal monster XP should be 1');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.progression.characterLevel.eliteKillXp'), 3, 'elite monster XP should be 3');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.progression.characterLevel.bossKillXp'), 10, 'boss monster XP should be 10');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.progression.characterLevel.skillUseXp'), undefined, 'skill casts do not grant XP');
+  assert.equal(r.run('GAMEPLAY_SETTINGS.progression.characterLevel.basicAttackXp'), undefined, 'basic attacks do not grant XP');
 
   // 2. Basic attacks & encounter hook grant 0 XP; normal=1, elite=3, boss=10 equally to protagonist + deployed companions
   const xpFlow = json(r, `(()=>{
     const p = playerHero(), c1 = partyMember(10), c2 = partyMember(13);
-    const snap = () => [p, c1, c2].map(h => classMasteryXp(h) || 0);
+    const snap = () => [p, c1, c2].map(h => characterXp(h) || 0);
     const before = snap();
     resetEncounter();
     foes = [{ id: 'xp-mob', name: '史萊姆', hp: 9999, maxhp: 9999, def: 0, atk: 1, lv: 1, element: 'physical', race: 'slime', kind: 'normal', region: 0, difficulty: 0, turn: 0 }];
     performHeroBasic(p);
     performHeroBasic(c1);
-    __EMBERWILD_COMPANION_BATTLE_MASTERY();
+    __EMBERWILD_COMPANION_BATTLE_XP();
     const afterActions = snap();
     rewardGroupKill(foes[0]);
     const afterNormal = snap();
@@ -389,7 +389,7 @@ test('character level cap Lv.10, fixed per-monster XP for party, and zero master
   assert.match(views.partnerRoster, /人物等級 Lv\.1 \/ 10/, 'partnerRosterView must show companion 人物等級 Lv.1 / 10');
   assert.match(views.character, /人物等級 Lv\.1 \/ 10/, 'characterView must show Lv.1 / 10 cap');
   assert.match(views.character, /一般怪物 1、菁英 3、BOSS 10/, 'characterView must explain 1/3/10 XP rates');
-  assert.doesNotMatch(views.character, /目前精通等級|武器與元素精通|class-mastery-grid/, 'characterView must not render legacy mastery grid');
+  assert.doesNotMatch(views.character, /目前精通等級|武器與元素精通|class-level-grid/, 'characterView must not render legacy mastery grid');
   assert.match(views.bestiary, /<details class="bestiary-map-accordion is-current-map" data-bestiary-map="0" open/, 'bestiaryView should render collapsible map accordions with current map open');
   assert.match(views.bestiary, /data-bestiary-group="normal"[\s\S]*?<h3>普通怪物<\/h3>/, 'bestiaryView should have a dedicated 普通怪物 section');
   assert.match(views.bestiary, /data-bestiary-group="boss"[\s\S]*?<h3>BOSS<\/h3>/, 'bestiaryView should have a dedicated BOSS section');
@@ -401,11 +401,11 @@ test('character level cap Lv.10, fixed per-monster XP for party, and zero master
   // 5. Strict Lv.10 cap for both protagonist and companions
   const capCheck = json(r, `(()=>{
     for (const h of [playerHero(), partyMember(10), partyMember(13)]) {
-      __EMBERWILD_MASTERY.gainMastery(h, null, 999999);
+      __EMBERWILD_CHARACTER_LEVEL.gainCharacterXp(h, 999999);
     }
-    const beforeExtraKill = [playerHero(), partyMember(10), partyMember(13)].map(h => classMasteryXp(h));
+    const beforeExtraKill = [playerHero(), partyMember(10), partyMember(13)].map(h => characterXp(h));
     rewardGroupKill({ id: 'cap-mob', name: '史萊姆', hp: 1, maxhp: 1, def: 0, atk: 1, lv: 1, element: 'physical', race: 'slime', kind: 'normal', region: 0, difficulty: 0, turn: 0 });
-    const afterExtraKill = [playerHero(), partyMember(10), partyMember(13)].map(h => classMasteryXp(h));
+    const afterExtraKill = [playerHero(), partyMember(10), partyMember(13)].map(h => characterXp(h));
     const levels = [playerHero(), partyMember(10), partyMember(13)].map(h => EmberwildStages.characterLevelProgress(h));
     return { beforeExtraKill, afterExtraKill, levels, charHtml: characterView() };
   })()`);

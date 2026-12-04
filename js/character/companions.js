@@ -16,7 +16,7 @@
       if(p.core.some(i=>!skills[i])||p.active.some(i=>!p.core.includes(i)||type(skills[i])!=='active')||p.proc.some(i=>!p.core.includes(i)||type(skills[i])!=='proc')||p.support.some(i=>!supports[i]))throw Error('夥伴技能與職業技能池不相容：'+p.id);
     }
     const out=Model.validatePlanStats(p);out.name=name;out.availability=EmberwildCompanionSkills.availability(p);out.unlockCondition=EmberwildCompanionSkills.unlockCondition(p);out.duplicateTicketGold=EmberwildCompanionSkills.duplicateTicketGold(p);delete out.role;delete out.names;out.passives=Passive.assignments(p.passives,p.id);
-    for(const key of ['mastery','masteries','masteryLevel','requiredMastery','requiredMasteryLevel'])delete out[key];
+    for(const key of ['mastery','masteries','masteryLevel','requiredMastery','requiredMasteryLevel','masteryTypes','skillUseXp','basicAttackXp'])delete out[key];
     if(out.equipmentInternalized!==1){const def=Model.definition(out,classes,GAMEPLAY_SETTINGS);out.initialStats=def.initialStats;out.growthPerLevel=def.growthPerLevel;out.growthSteps=def.growthSteps;out.equipmentInternalized=1;}return out;
   }
   function parsePlans(input,doc,{checkSkills=true,preserveLegacyNames=false}={}){
@@ -69,7 +69,7 @@
     }return out;
   }
   globalThis.companionSkillDisabled=skillDisabled;
-  function passivesFor(h){return allPassivesFor(h).filter(d=>(h===party?.members[0]||d.partnerId===h.companionId)&&globalThis.__EMBERWILD_SKILLS?.passiveEnabled(h,d.id)!==false&&!globalThis.__EMBERWILD_SKILLS?.byId(d.id)?.disabled&&masteryRequirementMet(h,d.requiredLevel)&&!skillDisabled(h,'passive',d.id));}
+  function passivesFor(h){return allPassivesFor(h).filter(d=>(h===party?.members[0]||d.partnerId===h.companionId)&&globalThis.__EMBERWILD_SKILLS?.passiveEnabled(h,d.id)!==false&&!globalThis.__EMBERWILD_SKILLS?.byId(d.id)?.disabled&&levelRequirementMet(h,d.requiredLevel)&&!skillDisabled(h,'passive',d.id));}
   function passiveEffectsFor(h){
     const out=passivesFor(h).filter(d=>d.target==='self').flatMap(d=>d.effects);
     if(party?.active.includes(memberKey(h)))for(const owner of heroes().filter(x=>x.hp>0))out.push(...passivesFor(owner).filter(d=>d.target==='allies').flatMap(d=>d.effects));
@@ -123,8 +123,8 @@
     delete h.stats;delete h.ap;delete h.sp;
     delete h.mastery;
     syncHeroSkillArrays(h);
-    h.skills=h.skills.map((_,i)=>Number(plan.core.includes(i)&&!!CLASSES[h.job].skills[i]&&masteryRequirementMet(h,CLASSES[h.job].skills[i][2])&&skillAllowedForPartner(h,CLASSES[h.job].skills[i][6])));
-    h.supportLevels=SUPPORT[h.job].map((sk,i)=>Number(plan.support.includes(i)&&masteryRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk)));
+    h.skills=h.skills.map((_,i)=>Number(plan.core.includes(i)&&!!CLASSES[h.job].skills[i]&&levelRequirementMet(h,CLASSES[h.job].skills[i][2])&&skillAllowedForPartner(h,CLASSES[h.job].skills[i][6])));
+    h.supportLevels=SUPPORT[h.job].map((sk,i)=>Number(plan.support.includes(i)&&levelRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk)));
     h.active=plan.active.filter(i=>h.skills[i]&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='active').slice(0,2);
     while(h.active.length<2)h.active.push(null);
     h.procSlots=plan.proc.filter(i=>h.skills[i]&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='proc').slice(0,PROC_SLOT_COUNT);
@@ -135,21 +135,21 @@
     h.sockets.forEach((gem,i)=>{if(gem!==null&&!h.skills[i]){h.gems[gem]++;h.sockets[i]=null;}});
     if(fullHealth)h.hp=stats(h).hp;else h.hp=Math.min(h.hp,stats(h).hp);
   }
-  // v0.161: companions have no level. Each companion keeps its own class mastery (companionMastery.xp), earned by its own
-  // skill casts and weapon attacks like the protagonist's; it unlocks the companion's skills, passives and second class.
-  const appliedMastery=new WeakMap();
-  function companionMasteryGain(h,amount){
+  // Each companion keeps its own character XP (companionLevel.xp); its character level unlocks the companion's skills
+  // and passives.
+  const appliedLevel=new WeakMap();
+  function companionXpGain(h,amount){
     if(!h||h.companionId===undefined)return 0;
     const add=Math.max(0,Math.floor(Number(amount)||0));if(!add)return 0;
-    h.companionMastery??={xp:0};const before=classMasteryLevel(h),room=Math.max(0,__EMBERWILD_MASTERY.masteryMaxXp()-h.companionMastery.xp),gain=Math.min(add,room);
-    h.companionMastery.xp+=gain;const after=classMasteryLevel(h);
-    for(const fn of globalThis.__EMBERWILD_MASTERY_LISTENERS||[])fn(h,gain,before,after);
-    if(after>before){note(`${characterName(h)}・人物等級提升至 Lv.${after+1}`);syncCompanionLevels();}
+    h.companionLevel??={xp:0};const before=characterLevel(h),room=Math.max(0,__EMBERWILD_CHARACTER_LEVEL.maxCharacterXp()-h.companionLevel.xp),gain=Math.min(add,room);
+    h.companionLevel.xp+=gain;const after=characterLevel(h);
+    for(const fn of globalThis.__EMBERWILD_LEVEL_LISTENERS||[])fn(h,gain,before,after);
+    if(after>before){note(`${characterName(h)}・人物等級提升至 Lv.${after}`);syncCompanionLevels();}
     return gain;
   }
-  globalThis.__EMBERWILD_COMPANION_MASTERY_GAIN=companionMasteryGain;
+  globalThis.__EMBERWILD_COMPANION_XP_GAIN=companionXpGain;
   // Character XP is now granted equally per defeated monster via rewardGroupKill; encounter finish grants no extra XP.
-  globalThis.__EMBERWILD_COMPANION_BATTLE_MASTERY=function(){};
+  globalThis.__EMBERWILD_COMPANION_BATTLE_XP=function(){};
   function syncCompanionLevels({fullHealth=false}={}){
     const player=party?.members[0];if(!player)return;
     hideCompanions(party);
@@ -157,11 +157,11 @@
       if(h===player)continue;
       const fixedPlan=companionPlan(h);if(fixedPlan){h.name=fixedPlan.name;party.companionNames[h.companionId]=fixedPlan.name;}
       delete h.mastery;delete h.lv;delete h.xp;delete h.xpFraction;
-      if(h.companionId!==undefined)h.companionMastery??={xp:0};
+      if(h.companionId!==undefined)h.companionLevel??={xp:0};
       h.won=player.won;
-      const level=classMasteryLevel(h),wasDead=h.hp<=0;
-      if(appliedMastery.get(h)===level)continue;
-      appliedMastery.set(h,level);
+      const level=characterLevel(h),wasDead=h.hp<=0;
+      if(appliedLevel.get(h)===level)continue;
+      appliedLevel.set(h,level);
       if(companionPlan(h))applyPlan(h,{fullHealth});
       else{
         // Retain the builds of old saves that predate fixed companion plans.
@@ -188,7 +188,7 @@
     const full=party.active.length>=3;
     // During an encounter the new companion joins the lineup from the next encounter (battle configuration freezes the lineup).
     const deferRoster=!!globalThis.EmberwildBattleConfiguration?.pending();if(!deferRoster)resetEncounter();const h=initial(plan.job);h.companionId=id;
-    h.name=party.companionNames[id];h.companionMastery={xp:0};
+    h.name=party.companionNames[id];h.companionLevel={xp:0};
     h.won=!!party.cleared;
     h.bag=[];h.equipped=Array(5).fill(null);h.tokenId=null;
     h.gold=0;h.ore=0;h.dust=0;h.gems=[0,0,0];h.materials={};h.potions=0;h.consumables={};
@@ -214,7 +214,7 @@
     const base=plans.find(p=>p.id===templateId)||plans.find(p=>p.availability!=='hidden'&&p.job!==playerHero().job)||plans[0];if(!base||typeof name!=='string'||!name.trim()||party.members.length>=513)return null;
     ensureSharedGear();ensureAccountResources();ensureSharedItems();ensureAccountQuests();ensureRoster(party);resetEncounter();
     const plan={...copy(base),id:HELPER,name:name.trim(),availability:'visible',unlockCondition:{type:'initial'}},h=initial(plan.job);
-    h.companionId=HELPER;h.name=plan.name;h.companionMastery={xp:0};h.won=false;
+    h.companionId=HELPER;h.name=plan.name;h.companionLevel={xp:0};h.won=false;
     h.bag=[];h.equipped=Array(5).fill(null);h.tokenId=null;h.gold=0;h.ore=0;h.dust=0;h.gems=[0,0,0];h.materials={};h.potions=0;h.consumables={};
     party.members.push(h);party.companionProfiles[HELPER]=plan;party.companionNames[HELPER]=plan.name;applyPlan(h,{fullHealth:true});
     ensureAccountResources();ensureSharedGear();ensureSharedItems();ensureAccountQuests();
@@ -275,8 +275,8 @@
   globalThis.rememberCompanionRosterDetail=function(key,open){if(partyMember(key))rosterDetails.set(key,!!open);};
   function memberRow(h,manage=false){
     const key=memberKey(h),plan=companionPlan(h),player=h===party.members[0];
-    const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=__EMBERWILD_MASTERY.masteryProgress(classMasteryXp(h));const maxLevel=Math.max(1,Number(p.max||9)+1),level=Math.min(maxLevel,Math.max(1,Number(p.level)+1));return {level,maxLevel,current:p.current,next:p.next,capped:p.level>=p.max};})();
-    const levelText=`<p class="small companion-mastery-progress" data-character-level="${lp.level}">人物等級 Lv.${lp.level} / ${lp.maxLevel} · ${lp.capped?'已達上限':'經驗 '+lp.current.toLocaleString()+' / '+lp.next.toLocaleString()}</p>`;
+    const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h));const maxLevel=Math.max(1,Number(p.max||10)),level=Math.min(maxLevel,Math.max(1,Number(p.level)));return {level,maxLevel,current:p.current,next:p.next,capped:p.level>=p.max};})();
+    const levelText=`<p class="small companion-level-progress" data-character-level="${lp.level}">人物等級 Lv.${lp.level} / ${lp.maxLevel} · ${lp.capped?'已達上限':'經驗 '+lp.current.toLocaleString()+' / '+lp.next.toLocaleString()}</p>`;
     const actions=`<div class="roster-member-actions">${manage?`<button onclick="setPartnerEnlisted(${key},${!isEnlisted(h)})" ${party.active.includes(key)?'disabled':''}>${isEnlisted(h)?'移出現役':'編入現役'}</button>`:`<button onclick="toggleMember(${key})">${party.active.includes(key)?'移至後備':'加入上陣'}</button>`}${player?`<button onclick="requestRename(${key})">改名</button>`:''}</div>`;
     const header=`<div><div class="member-identity"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</div>${levelText}${plan?`<p class="small">${esc(plan.description)}</p>`:''}</div>${actions}`;
     if(!manage||player)return `<article class="roster-row ${player?'roster-player-row':''}" data-member-key="${key}">${header}</article>`;
@@ -336,7 +336,7 @@
     if(state)render();
   };
   const originalExportBalance=exportableBalance;
-  exportableBalance=function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans);doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(let i=0;i<doc.classes[j].skills.length;i++)doc.classes[j].skills[i].partnerId=CLASSES[j].skills[i][6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求精通後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;};
+  exportableBalance=function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans);doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(let i=0;i<doc.classes[j].skills.length;i++)doc.classes[j].skills[i].partnerId=CLASSES[j].skills[i][6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;};
   const originalResetBalance=resetBalanceJSON;
   resetBalanceJSON=function(){restoringDefaults=true;try{originalResetBalance();}finally{restoringDefaults=false;}config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS);if(party){ensureRoster(party);for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}save();}if(state)render();};
   for(const name of ['learn','learnSupport','equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport','socket','advance']){
@@ -355,7 +355,7 @@
     return `<article class="skill-candidate companion-skill-card ${on?'':'skill-locked'}" ${data}><div class="skill-slot-name skill-list-title">${U.icon(def)}<b>${esc(def.name)}</b><span class="tag">${esc(type)}</span><span class="skill-state ${on?'learned':'locked'}">${esc(status)}</span></div>${U.detailSections(def,h)}${foot}</article>`;
   }
   function companionSkillsView(){
-    const h=state,plan=companionPlan(h),mastery=globalThis.__EMBERWILD_MASTERY;
+    const h=state,plan=companionPlan(h),level=globalThis.__EMBERWILD_CHARACTER_LEVEL;
     const core=CLASSES[h.job].skills,support=SUPPORT[h.job]||[];
     const toggle=(kind,id,unlocked)=>!globalThis.__EMBERWILD_SKILLS&&plan?`<div class="actions"><button data-companion-toggle="${memberKey(h)}:${kind}:${esc(id)}" aria-pressed="${unlocked&&!skillDisabled(h,kind,id)}" onclick="setCompanionSkillEnabled(${memberKey(h)},'${kind}',${kind==='passive'?`'${esc(id)}'`:id},${skillDisabled(h,kind,id)})" ${unlocked?'':'disabled'}>${unlocked?(skillDisabled(h,kind,id)?'啟用':'禁用'):'未解鎖'}</button></div>`:'';
     const includes=(kind,i)=>!plan||(plan[kind]||[]).includes(i)||(kind==='core'?h.skills?.[i]||h.active?.includes(i)||h.procSlots?.includes(i):h.supportLevels?.[i]||h.supportSlots?.includes(i));
@@ -367,7 +367,7 @@
       const learned=Number((isCore?h.skills:h.supportLevels)?.[i])||0;
       const positions=(isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots)||[],slotLabel=isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助';
       const equipped=learned?positions.map((id,slot)=>id===i?`${slotLabel}槽 ${slot+1}`:'').filter(Boolean):[];
-      const missing=mastery?(isCore?mastery.coreMissingRequirements(h,i,!!learned):mastery.supportMissingRequirements(h,i,!!learned)):[];
+      const missing=level?(isCore?level.coreMissingRequirements(h,i,!!learned):level.supportMissingRequirements(h,i,!!learned)):[];
       const growthMissing=missing;
       const name=isCore?sk[0]:sk.name,flavor=isCore?coreSkillFlavor(h.job,i):sk.description;
       const detail=isCore?coreSkillDetail(h.job,i,h):supportSkillDetail(h.job,i,h),status=!learned?'未解鎖':skillDisabled(h,kind,i)?'已禁用':equipped.length?'已啟用':'已解鎖';
@@ -375,13 +375,13 @@
       // v0.225: same card layout and sectioned description as the player's skill page.
       const U=globalThis.__EMBERWILD_SKILL_SYSTEM_UI,def=U&&globalThis.__EMBERWILD_SKILLS?.system().definitions.find(d=>d.partnerId===h.companionId&&d.adapter?.job===h.job&&d.adapter?.kind===kind&&d.adapter?.index===i);
       if(def)return companionCard(def,h,status,learned,[equipped.length?'已配置：'+equipped.join('、'):'',growthMissing.length?'使用條件：'+growthMissing.join('、'):'',gem!=null&&GEMS[gem]?'鑲嵌寶石：'+GEMS[gem].name:''],`data-companion-skill="${kind}:${i}"`);
-      return `<article class="companion-skill-card" data-companion-skill="${kind}:${i}"><div class="skill-list-title">${globalThis.__EMBERWILD_MASTERY_UI?.skillIcon?.(h.job,kind,i)||''}<b>${esc(name)}</b><span class="skill-state ${learned?'learned':'locked'}">${status}</span><span>${isCore?(sk[1]==='proc'?'普攻觸發':'主動'):'輔助'}</span></div>${skillTypeBadges(h.job,i,isCore?'core':'support')}${skillMechanicsDetails(h.job,i,isCore?'core':'support')}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(detail)}</p><p class="small">需求人物等級 Lv.${Number(isCore?sk[2]:sk.level)+1}</p>${equipped.length?`<p class="small companion-skill-equipped">已配置：${esc(equipped.join('、'))}</p>`:''}${growthMissing.length?`<p class="small">使用條件：${esc(growthMissing.join('、'))}</p>`:''}${gem!=null&&GEMS[gem]?`<p class="small">鑲嵌寶石：${esc(GEMS[gem].name)}</p>`:''}${toggle(kind,i,!!learned)}</article>`;
+      return `<article class="companion-skill-card" data-companion-skill="${kind}:${i}"><div class="skill-list-title">${globalThis.__EMBERWILD_SKILL_UI?.skillIcon?.(h.job,kind,i)||''}<b>${esc(name)}</b><span class="skill-state ${learned?'learned':'locked'}">${status}</span><span>${isCore?(sk[1]==='proc'?'普攻觸發':'主動'):'輔助'}</span></div>${skillTypeBadges(h.job,i,isCore?'core':'support')}${skillMechanicsDetails(h.job,i,isCore?'core':'support')}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(detail)}</p><p class="small">需求人物等級 Lv.${Math.max(1,Number(isCore?sk[2]:sk.level)||1)}</p>${equipped.length?`<p class="small companion-skill-equipped">已配置：${esc(equipped.join('、'))}</p>`:''}${growthMissing.length?`<p class="small">使用條件：${esc(growthMissing.join('、'))}</p>`:''}${gem!=null&&GEMS[gem]?`<p class="small">鑲嵌寶石：${esc(GEMS[gem].name)}</p>`:''}${toggle(kind,i,!!learned)}</article>`;
     }).filter(Boolean).join('');
     // Heroes from saves older than the companion system cannot use class skills yet; list them as 等待解鎖.
     const legacy=!plan&&h.companionId===undefined&&h!==party?.members?.[0];
     const waiting=legacy?(globalThis.__EMBERWILD_SKILLS?.system()?.definitions||[]).filter(sk=>!sk.disabled&&sk.partnerId==null&&sk.type!=='passive'&&sk.jobs?.includes(h.job)).map(sk=>`<article class="companion-skill-card is-waiting" data-companion-skill-waiting="${esc(sk.id)}"><div class="skill-list-title"><b>${esc(sk.name)}</b><span class="skill-state locked">等待解鎖</span><span>${({active:'主動',proc:'普攻觸發',support:'輔助'})[sk.type]||''}</span></div>${sk.description?`<p class="small">${esc(sk.description)}</p>`:''}</article>`).join(''):'';
     const rows=legacy?waiting:skillRows('core',core)+skillRows('support',support);
-    const passiveRows=allPassivesFor(h).map(d=>{const def=globalThis.__EMBERWILD_SKILL_SYSTEM_UI&&globalThis.__EMBERWILD_SKILLS?.byId(d.id),met=masteryRequirementMet(h,d.requiredLevel);if(def)return companionCard(def,h,!met?'未解鎖':skillDisabled(h,'passive',d.id)?'已禁用':'已啟用',met,['需求人物等級 Lv.'+(Number(d.requiredLevel)+1)+' · '+(d.target==='self'?'解鎖後常時生效':'上陣且存活時提供光環')+' · 不占技能槽'],`data-companion-passive="${esc(d.id)}"`);return `<article class="companion-skill-card" data-companion-passive="${esc(d.id)}"><div class="skill-list-title"><span class="skill-icon-glyph" aria-hidden="true">${globalThis.__EMBERWILD_SKILL_ICONS?.svgFor(d.kind==='debuff'?'skull':'shield')||''}</span><b>${esc(d.name)}</b><span class="skill-state ${masteryRequirementMet(h,d.requiredLevel)?'learned':'locked'}">${!masteryRequirementMet(h,d.requiredLevel)?'未解鎖':skillDisabled(h,'passive',d.id)?'已禁用':'已啟用'}</span><span>被動 · ${d.kind==='debuff'?'DEBUFF':'BUFF'}</span></div><p>${esc(d.effects.map(Passive.effectText).join('、'))}</p><p class="small">需求人物等級 Lv.${Number(d.requiredLevel)+1} · ${esc(Passive.targets[d.target])} · ${d.target==='self'?'解鎖且啟用後常時生效':'啟用、上陣且存活時提供常駐光環'} · 不占技能槽</p>${d.description?`<p class="small">${esc(d.description)}</p>`:''}${toggle('passive',d.id,masteryRequirementMet(h,d.requiredLevel))}</article>`;}).join('');
+    const passiveRows=allPassivesFor(h).map(d=>{const def=globalThis.__EMBERWILD_SKILL_SYSTEM_UI&&globalThis.__EMBERWILD_SKILLS?.byId(d.id),met=levelRequirementMet(h,d.requiredLevel);if(def)return companionCard(def,h,!met?'未解鎖':skillDisabled(h,'passive',d.id)?'已禁用':'已啟用',met,['需求人物等級 Lv.'+Math.max(1,Number(d.requiredLevel)||1)+' · '+(d.target==='self'?'解鎖後常時生效':'上陣且存活時提供光環')+' · 不占技能槽'],`data-companion-passive="${esc(d.id)}"`);return `<article class="companion-skill-card" data-companion-passive="${esc(d.id)}"><div class="skill-list-title"><span class="skill-icon-glyph" aria-hidden="true">${globalThis.__EMBERWILD_SKILL_ICONS?.svgFor(d.kind==='debuff'?'skull':'shield')||''}</span><b>${esc(d.name)}</b><span class="skill-state ${levelRequirementMet(h,d.requiredLevel)?'learned':'locked'}">${!levelRequirementMet(h,d.requiredLevel)?'未解鎖':skillDisabled(h,'passive',d.id)?'已禁用':'已啟用'}</span><span>被動 · ${d.kind==='debuff'?'DEBUFF':'BUFF'}</span></div><p>${esc(d.effects.map(Passive.effectText).join('、'))}</p><p class="small">需求人物等級 Lv.${Math.max(1,Number(d.requiredLevel)||1)} · ${esc(Passive.targets[d.target])} · ${d.target==='self'?'解鎖且啟用後常時生效':'啟用、上陣且存活時提供常駐光環'} · 不占技能槽</p>${d.description?`<p class="small">${esc(d.description)}</p>`:''}${toggle('passive',d.id,levelRequirementMet(h,d.requiredLevel))}</article>`;}).join('');
     return `<p class="small companion-skill-note">${plan?'技能達到需求人物等級後自動解鎖，所有已解鎖技能都會自動使用。':legacy?'原有隊員目前不能使用職業技能，等待解鎖。':'保留原有隊員的技能與配置。'}</p>${legacy?'':slots}<div class="companion-skill-list">${rows||'<p class="small">此夥伴尚無技能。</p>'}</div><h3>常駐被動</h3><div class="companion-skill-list">${passiveRows||'<p class="small">此夥伴尚無被動。</p>'}</div>`;
   }
   globalThis.setCompanionSkillEnabled=function(key,kind,id,enabled){
@@ -390,7 +390,7 @@
     let unlocked=false;
     if(kind==='core')unlocked=plan.core.includes(id)&&!!h.skills[id]&&skillAllowedForPartner(h,CLASSES[h.job].skills[id]?.[6]);
     else if(kind==='support')unlocked=plan.support.includes(id)&&!!h.supportLevels[id]&&skillAllowedForPartner(h,SUPPORT[h.job][id]);
-    else if(kind==='passive')unlocked=allPassivesFor(h).some(d=>d.id===id&&d.partnerId===h.companionId&&!globalThis.__EMBERWILD_SKILLS?.byId(d.id)?.disabled&&masteryRequirementMet(h,d.requiredLevel));
+    else if(kind==='passive')unlocked=allPassivesFor(h).some(d=>d.id===id&&d.partnerId===h.companionId&&!globalThis.__EMBERWILD_SKILLS?.byId(d.id)?.disabled&&levelRequirementMet(h,d.requiredLevel));
     if(!unlocked)return false;
     const settings=validateDisabledSkills(h.disabledCompanionSkills);settings[kind]=settings[kind].filter(value=>value!==id);if(!enabled)settings[kind].push(id);h.disabledCompanionSkills=settings;
     applyPlan(h);for(const member of party.members)member.hp=Math.min(member.hp,stats(member).hp);

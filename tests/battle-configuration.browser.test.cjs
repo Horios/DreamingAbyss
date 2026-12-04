@@ -18,7 +18,7 @@ test('new and legacy priests can acquire, equip, reload and cast holy prison thr
     // v0.214 slot dialog: an unlearned skill shows 未解鎖 instead of a slot button.
     assert.equal(await prison.getByRole('button',{name:'裝入',exact:true}).count(),0);assert.match(await prison.innerText(),/未解鎖/);
     await p.getByRole('button',{name:'關閉',exact:true}).click();
-    await p.evaluate(()=>{setClassMasteryLevel(2);save();render();});
+    await p.evaluate(()=>{setCharacterLevel(3);save();render();});
     await p.locator('[data-skill-slot="active:0"]').click();
    }
    assert.equal(await prison.getByRole('button',{name:'裝入',exact:true}).count(),1);
@@ -46,11 +46,11 @@ test('skill previews, catalog and passive switches work on desktop/mobile and pe
    /* v0.092: the catalog lists skills on the left and details the clicked one on the right (v0.214: a page of the skill tab) */assert(await p.locator('[data-skill-pick="job2-core4"]').isVisible());assert.equal(await p.locator('[data-skill-pick^="partner"]').count(),0);await p.locator('[data-skill-pick="tutorial_echo"]').click();await p.clock.runFor(50);assert.match(await p.locator('.skill-catalog-detail [data-skill-id="tutorial_echo"]').innerText(),/取得方式\s*裝備附帶/);
    assert(await p.locator('[data-skill-page-view="catalog"]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));await p.getByRole('tab',{name:'技能配置',exact:true}).click();await p.clock.runFor(50);
   }
-  await p.evaluate(()=>{setClassMasteryLevel(2);save();render();});await p.locator('[data-skill-slot="active:0"]').click();
+  await p.evaluate(()=>{setCharacterLevel(3);save();render();});await p.locator('[data-skill-slot="active:0"]').click();
   await p.locator('.skill-pick[data-skill-id="archer-arrow-rain"]').getByRole('button',{name:'裝入',exact:true}).click();assert.equal(await p.evaluate(()=>state.skillLoadout.active[0]),'archer-arrow-rain');
   // Pointer release queues rendering on a timer; the test clock is paused.
   await p.clock.runFor(50);
-  const status=await p.evaluate(()=>{const switched=changePlayerClass(0);/* v0.161: each class has its own mastery; the new class needs mastery 2 for its clearing skill */if(switched)setClassMasteryLevel(2);const started=switched&&startSelectedExploration();running=false;setTab('skills');globalThis.battleBefore=EmberwildBattleConfiguration.pack();return {switched,started,job:state.job,level:classMasteryLevel(state),learned:__EMBERWILD_SKILLS.learned(state,__EMBERWILD_SKILLS.byId('warrior-cleave-chain')),tab};});
+  const status=await p.evaluate(()=>{const switched=changePlayerClass(0);/* v0.161: each class has its own character level; the new class needs Lv.3 for its clearing skill */if(switched)setCharacterLevel(3);const started=switched&&startSelectedExploration();running=false;setTab('skills');globalThis.battleBefore=EmberwildBattleConfiguration.pack();return {switched,started,job:state.job,level:characterLevel(state),learned:__EMBERWILD_SKILLS.learned(state,__EMBERWILD_SKILLS.byId('warrior-cleave-chain')),tab};});
   assert.equal(status.switched,true,JSON.stringify(status));assert.equal(status.job,0,JSON.stringify(status));assert.equal(status.learned,true,JSON.stringify(status));
   // v0.214: passives are toggled in the 管理被動技能 dialog of the skill page.
   await p.getByRole('button',{name:'管理被動技能'}).click();await p.clock.runFor(50);
@@ -68,7 +68,7 @@ test('equipment skill source and skill slot remain clickable during an active en
  try{
   await p.evaluate(async()=>{
    selectSaveSlot(1);start(1);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);
-   setClassMasteryLevel(24,playerHero());playerHero().mastery.fire=100000;recruitCompanion(10);closeModal();
+   setCharacterLevel(25,playerHero());recruitCompanion(10);closeModal();
    const g=gear(3,0,0,1);g.id='encounter-skill-test';__EMBERWILD_SKILLS.byId('job1-core2').sources=[{type:'equipment'}];g.skillId='job1-core2';g.skillSockets={version:1,count:1,gems:[null]};
    addGear(g);equipSharedGear(g.id,memberKey(playerHero()),0);startSelectedExploration();selectHero(10);setTab('skills');
   });

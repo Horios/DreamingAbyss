@@ -99,7 +99,7 @@
   else if(p.pending)p.run=keepAverage(p);
   p.pending=null;p.current=null;
   if(!m||!running||!foes.length||challenge()){p.run=keepAverage(p);return;}
-  p.current={region:key,mode:m,window,config:configuration(),start:at,end:0,levels:heroes().map(h=>classMasteryLevel(h)),boosts:boosts(),stock:stock(),goldAfter:null,...empty()};
+  p.current={region:key,mode:m,window,config:configuration(),start:at,end:0,levels:heroes().map(h=>characterLevel(h)),boosts:boosts(),stock:stock(),goldAfter:null,...empty()};
  }
  function finish(result){
   const p=P(),e=p.current;p.current=null;if(!e)return;

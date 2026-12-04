@@ -1,7 +1,7 @@
 /* v0.214 Skill page split: 技能配置 (default), 技能圖鑑 and 職業成長.
    Data, learning, slot rules and combat are untouched: slots change through configureSkill(), passives through
    setPassiveSkillEnabled(), details come from skill-system-ui.js (detailSections / card, read from the battle data),
-   and the class growth page is the existing class mastery list (class-mastery-tree.js). */
+   and the class growth page is the class skill list (class-skill-tree.js). */
 (()=>{
   'use strict';
   const S=()=>globalThis.__EMBERWILD_SKILLS,U=()=>globalThis.__EMBERWILD_SKILL_SYSTEM_UI;
@@ -26,7 +26,7 @@
     return `<div class="skill-page-tabs" role="tablist" aria-label="技能頁">${PAGES.map(p=>`<button type="button" role="tab" class="skill-page-tab${p.id===page?' is-active':''}" aria-selected="${p.id===page}" data-skill-page="${p.id}" onclick="${p.id==='catalog'?'openSkillCatalog()':`setSkillPage('${p.id}')`}">${p.label}</button>`).join('')}</div>`;
   }
   function header(h){
-    const lv=globalThis.EmberwildStages?.characterLevel?.(h)??((typeof classMasteryLevel==='function'?classMasteryLevel(h):0)+1);
+    const lv=globalThis.EmberwildStages?.characterLevel?.(h)??(typeof characterLevel==='function'?characterLevel(h):1);
     const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)??1;
     return `<div class="skill-page-head"><div><b>${attr(CLASSES[h.job]?.name||'')}</b><span class="small">${attr(characterName(h))}</span></div><span class="small">人物等級 Lv.${lv} · 裝備技能格上限 ${cap}</span></div>`;
   }
@@ -132,13 +132,13 @@
     return `${filters}<div class="skill-catalog-panes skill-catalog-page"><nav class="skill-catalog-list" aria-label="技能清單">${items||'<p class="small">沒有符合條件的技能。</p>'}</nav><section class="skill-catalog-detail" aria-label="技能資訊">${detail}</section></div>`;
   }
 
-  /* ---------- 人物成長（取代舊版職業精通樹） ---------- */
+  /* ---------- 人物成長 ---------- */
   function growthPage(h){
-    const panel=globalThis.__EMBERWILD_CLASS_MASTERY_BONUS_UI?.panelHTML?.()||'';
+    const panel=globalThis.__EMBERWILD_CHARACTER_LEVEL_UI?.panelHTML?.()||'';
     const rule=S().system().classRules.find(r=>r.job===h.job);
     const nativeRows=(rule?.initial||[]).map(row=>{
       const sk=S().byId(row.skillId);if(!sk)return '';
-      const reqLv=(row.masteryLevel??0)+1;
+      const reqLv=Math.max(1,Number(row.level)||1);
       const got=S().learned(h,sk);
       return `<article class="gear-skill-slot-card ${got?'is-active':''}"><b>${attr(sk.name)}</b><span class="small">人物 Lv.${reqLv} 解鎖 · ${got?'已學會':'尚未達標'}</span><p class="small" style="margin:0">${attr(sk.description||'')}</p></article>`;
     }).join('');

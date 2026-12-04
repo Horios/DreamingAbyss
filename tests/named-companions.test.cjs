@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),editorRoot=require('./runtime.cjs').bala
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();');return r;}
 test('Every legacy name becomes a uniquely named companion with independent complete skill pools',()=>{
- const e=loadRuntime(editorRoot,'balance-editor.html'),doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');
+ const e=loadRuntime(editorRoot,'balance-editor.html'),doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');
  const expected=Plans.defaultPlans.flatMap(p=>p.names);/* v0.228: 洛恩 and 艾琳 since v0.222 */assert.equal(doc.companions.length,expected.length);assert.deepEqual(new Set(doc.companions.map(p=>p.name)),new Set(expected));Skills.validate(doc);
  assert(doc.companions.every(p=>!('role' in p)&&!('names' in p)));
  for(const original of Plans.defaultPlans){const first=doc.companions.find(p=>p.id===original.id);assert.equal(first.name,original.names[0]);for(const name of original.names.slice(1)){const other=doc.companions.find(p=>p.name===name);assert.equal(other.job,first.job);assert.deepEqual(other.points,first.points);assert.equal(other.core.length,first.core.length);assert.equal(other.support.length,first.support.length);assert.equal(other.passives.length,first.passives.length);assert(!other.core.some(i=>first.core.includes(i)));assert(!other.support.some(i=>first.support.includes(i)));assert(!other.passives.some(id=>first.passives.includes(id)));}}
@@ -20,7 +20,7 @@ test('Splitting copies unconfigured skills too, remaps references and rejects ca
 });
 test('Designer names import, recruit deterministically and keep sibling stats, skill ownership and unlock levels independent',()=>{
  // v0.228: 雷昂 (15) was removed in v0.222; a sibling of 洛恩 is split off the designer export by name instead.
- const e=loadRuntime(editorRoot,'balance-editor.html'),r=game(),doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');delete doc.companionNameVersion;{const p=doc.companions.find(p=>p.id===10);p.names=[p.name,'雷昂'];delete p.name;}Skills.migrate(doc);const sibling=doc.companions.find(p=>p.name==='雷昂');sibling.availability='visible';r.ctx.doc=doc;r.ctx.sid=sibling.id;const sid=sibling.id;r.run('applyBalanceConfig(doc);setClassMasteryLevel(9,playerHero());syncParty();recruitCompanion(10);recruitCompanion(sid);closeModal();');
+ const e=loadRuntime(editorRoot,'balance-editor.html'),r=game(),doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');delete doc.companionNameVersion;{const p=doc.companions.find(p=>p.id===10);p.names=[p.name,'雷昂'];delete p.name;}Skills.migrate(doc);const sibling=doc.companions.find(p=>p.name==='雷昂');sibling.availability='visible';r.ctx.doc=doc;r.ctx.sid=sibling.id;const sid=sibling.id;r.run('applyBalanceConfig(doc);setCharacterLevel(10,playerHero());syncParty();recruitCompanion(10);recruitCompanion(sid);closeModal();');
  assert.deepEqual(json(r,'[partyMember(10).name,partyMember(sid).name]'),['洛恩','雷昂']);
  const definitions=json(r,'exportableBalance().companions'),first=definitions.find(p=>p.id===10),other=definitions.find(p=>p.id===sid);assert.deepEqual(first.initialStats,other.initialStats);assert.deepEqual(first.growthPerLevel,other.growthPerLevel);
  // Skill system v1: edit the canonical definition that classes[0].skills is projected from.

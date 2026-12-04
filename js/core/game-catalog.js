@@ -40,7 +40,7 @@ const SUPPORT_ELEMENTS=[['physical','light','physical'],['wind','ice','fire'],['
 
 // v0.215: one template per slot and class (warrior, mage and archer keep one weapon per weapon type; mage and priest share
 // 布袍; accessories are worn by every class). Weapons and the two lighter armors carry their base difference; 皮盾 has
-// defense instead of attack (baseStat). weaponType comes from mastery-core's name table.
+// defense instead of attack (baseStat). weaponType comes from character-level-core's name table.
 const ITEM_FORMS=[
  [[{id:'job0-slot0-form0',name:'長劍',fixedEffects:[{key:'flatAttack',value:0}]},{id:'job0-slot0-form2',name:'巨斧',fixedEffects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]}], [{id:'job0-slot1-form0',name:'鐵甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0]}], [{id:'job0-slot2-form0',name:'皮盾',fixedEffects:[{key:'flatAttack',value:0}],baseStat:'defense'}], [{id:'job0-slot3-form0',name:'木腕甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
  [[{id:'job1-slot0-form0',name:'木杖',fixedEffects:[{key:'skillDamagePct',value:5}]},{id:'job1-slot0-form2',name:'水晶球',fixedEffects:[{key:'cooldownPct',value:5}]}], [{id:'job1-slot1-form0',name:'布袍',fixedEffects:[{key:'gearDefPct',value:-20}],wearableJobs:[1,3]}], [{id:'job1-slot2-form0',name:'法書',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job1-slot3-form0',name:'硬木符印',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],

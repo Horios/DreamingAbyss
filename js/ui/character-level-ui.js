@@ -1,5 +1,5 @@
 /* Character Level & Equipment Build Cap Milestones panel on the Character page.
-   Replaces the legacy Class / Sub-class / Weapon / Element Mastery bonus panel. */
+   Shows the character level bonus and build slot milestones. */
 (() => {
   'use strict';
   const STATS = [['hp', '生命'], ['atk', '攻擊'], ['def', '防禦']];
@@ -21,11 +21,11 @@
     if (!h || h.companionId !== undefined) return '';
     const lp = globalThis.EmberwildStages?.characterLevelProgress?.(h) || { level: 1, maxLevel: 10, current: 0, next: 120, capped: false, pct: 0 };
     const cap = globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h) || 1;
-    const rows = GAMEPLAY_SETTINGS.skills?.mastery?.classBonus || [];
+    const rows = GAMEPLAY_SETTINGS.progression?.characterLevel?.classBonus || [];
     const perLevel = rows[h.job] || { hp: 5, atk: 1, def: 1 };
-    const totalBonus = typeof classMasteryBonus === 'function' ? classMasteryBonus(h) : { hp: 0, atk: 0, def: 0 };
+    const totalBonus = typeof characterLevelBonus === 'function' ? characterLevelBonus(h) : { hp: 0, atk: 0, def: 0 };
     const slotted = globalThis.__EMBERWILD_SKILLS?.gearSkillSlots?.(h) || [];
-    const mCfg = GAMEPLAY_SETTINGS.skills?.mastery || {};
+    const mCfg = GAMEPLAY_SETTINGS.progression?.characterLevel || {};
     const normalXp = Math.max(0, Math.floor(Number(mCfg.monsterKillXp ?? 1)));
     const eliteXp = Math.max(0, Math.floor(Number(mCfg.eliteKillXp ?? 3)));
     const bossXp = Math.max(0, Math.floor(Number(mCfg.bossKillXp ?? 10)));
@@ -35,7 +35,7 @@
       { lv: 20, slots: 3, desc: '人物達 Lv.20，解鎖完整 3 格構築上限' }
     ];
 
-    return `<section class="panel class-mastery-bonus-panel char-level-panel" aria-label="人物等級與構築上限">
+    return `<section class="panel char-level-panel" aria-label="人物等級與構築上限">
       <div class="row">
         <h2>人物等級與裝備構築上限</h2>
         <span class="tag">人物等級 Lv.${lp.level} / ${lp.maxLevel}</span>
@@ -45,7 +45,7 @@
         <div class="player-exp-fill" style="width:${lp.pct}%"></div>
         <span class="player-exp-text">${lp.capped ? `人物等級已達上限（Lv.${lp.maxLevel}）` : `${lp.current.toLocaleString()} / ${lp.next.toLocaleString()} EXP`}</span>
       </div>
-      <p class="mastery-bonus-total">目前等級白字基礎加成：<b>${esc(statText(totalBonus))}</b> · 裝備技能格已裝載 <b>${slotted.length} / ${cap}</b></p>
+      <p class="level-bonus-total">目前等級白字基礎加成：<b>${esc(statText(totalBonus))}</b> · 裝備技能格已裝載 <b>${slotted.length} / ${cap}</b></p>
       <div class="char-level-milestones">${milestones.map(m => `
         <article class="char-milestone-card ${lp.level >= m.lv ? 'is-reached' : ''}">
           <b>Lv.${m.lv} → 裝備技能格 ${m.slots} 格</b>
@@ -67,5 +67,5 @@
       ? html.slice(0, -6) + panel + '</div>'
       : html + panel;
   };
-  globalThis.__EMBERWILD_CLASS_MASTERY_BONUS_UI = { panelHTML, emphasis };
+  globalThis.__EMBERWILD_CHARACTER_LEVEL_UI = { panelHTML, emphasis };
 })();

@@ -16,7 +16,7 @@ test('editor export and reload preserve selected effect fields and status classi
  // Seconds data: statuses carry timing; skills are edited on the canonical definition that classes[0].skills[0] is projected from.
  e.run(`const sec=data.balanceSettings.combat.seconds;data.statusDefinitions.push({id:'burn',name:'灼燒',tags:[],polarity:'debuff',duration:3,timing:{durationSeconds:3*sec.durationReferenceSeconds,periodicIntervalSeconds:sec.periodicIntervalSeconds,triggerIntervalSeconds:sec.triggerIntervalSeconds}});Object.assign(data.skillSystem.definitions.find(s=>s.id==='job0-core0'),{target:'enemies',hitCount:3});`);
  assert.deepEqual(json(e,'validateData()'),[]);
- const doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');
+ const doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');
  const g=loadRuntime(root);g.ctx.doc=doc;g.run('applyBalanceConfig(doc,{persist:true});');const out=json(g,'exportableBalance()');
  for(const key of ['target','hitCount'])assert.equal(out.classes[0].skills[0][key],doc.classes[0].skills[0][key]);
  const burn=out.statusDefinitions.find(x=>x.id==='burn');assert.equal(burn.polarity,'debuff');
@@ -28,7 +28,7 @@ test('new effect types are editable for active/proc skills and accepted for mons
  for(const effect of ['revive']){
   e.ctx.effect=effect;e.run(`{const sk=data.skillSystem.definitions.find(s=>s.id==='job0-core0');Object.assign(sk,{effect,usageScope:'shared'});delete sk.target;}`);
   assert.deepEqual(json(e,'validateData()'),[],effect);
-  const g=loadRuntime(root);g.ctx.doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');g.run('applyBalanceConfig(doc,{persist:false});');assert.equal(g.run('CLASSES[0].skills[0][5]'),effect);
+  const g=loadRuntime(root);g.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');g.run('applyBalanceConfig(doc,{persist:false});');assert.equal(g.run('CLASSES[0].skills[0][5]'),effect);
  }
  e.run(`Object.assign(data.skillSystem.definitions.find(s=>s.id==='job0-core0'),{effect:'damage',hitCount:1.5});`);
  const issues=json(e,'validateData()');assert(issues.some(x=>x.includes('hitCount')));

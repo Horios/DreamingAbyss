@@ -38,7 +38,7 @@
       let index=list.findIndex(sk=>sk?.[6]?.controlId===row.controlId);
       if(index<0)index=list.findIndex(sk=>sk?.[0]===row.name);
       if(index<0){
-        const meta={target:row.maxTargets>=99?'enemies':'enemy',maxTargets:row.maxTargets,requiresAdvanced:false,powerPerLevel:0,mastery:null,requiredMastery:null,requiredMasteryLevel:0,weaponTypes:[],effects:[{kind:row.effect}],description:row.description,controlId:row.controlId};
+        const meta={target:row.maxTargets>=99?'enemies':'enemy',maxTargets:row.maxTargets,requiresAdvanced:false,powerPerLevel:0,weaponTypes:[],effects:[{kind:row.effect}],description:row.description,controlId:row.controlId};
         for(const k of CONTROL_META_KEYS)if(row[k]!==undefined)meta[k]=row[k];
         normalizeControlMeta(meta,row.effect);
         list.push([row.name,'active',row.level,row.cooldown,row.power,row.effect,meta]);
@@ -231,15 +231,13 @@
       const trapMeta={...meta,controlId:sk[6]?.controlId,powerMultiplier:Math.max(0,skillPower(i,h))};
       success=summonTrap(h,effect,trapMeta);
     }
-    const mastery=globalThis.__EMBERWILD_MASTERY;
-    if(success&&sk[6]?.mastery&&mastery?.gainMastery)mastery.gainMastery(h,sk[6].mastery,mastery.masterySettings().skillUseXp);
     return success;
   };
 
   const controlCoreDetailBase=coreSkillDetail;
   coreSkillDetail=function(job,i,h=state){
     const sk=CLASSES[job]?.skills?.[i],effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCoreDetailBase(job,i,h);
-    const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(i,h):0,head=actionTurnElementLabel(coreSkillElement(job,i))+' · 冷卻 '+cd+' 回合 · 需求人物等級 Lv.'+(Number(sk[2])+1);
+    const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(i,h):0,head=actionTurnElementLabel(coreSkillElement(job,i))+' · 冷卻 '+cd+' 回合 · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
     if(effect==='polymorph')return head+' · 變形護盾＝攻擊×'+Number(skillPower(i,h).toFixed(2))+' · 無法行動 '+m.duration+' 回合 · 不會成為單體目標 · 護盾破裂立即解除 · BOSS 無效';
     if(effect==='freeze')return head+' · 冰凍：無法行動 '+m.duration+' 回合；BOSS '+m.bossDuration+' 回合';
     if(effect==='frost')return head+' · 敵方全體結霜：速度 -'+Math.round(m.slowPct*100)+'% · 持續至遭遇結束或被陷阱轉為冰凍';

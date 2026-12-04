@@ -66,13 +66,13 @@
 .skill-catalog-detail.is-missing .skill-candidate{filter:grayscale(.6);opacity:.82}
 .skill-catalog-detail.is-acquired .skill-catalog-status{color:#14231a;background:var(--gold);border-color:var(--gold)}
 @media(max-width:700px){.skill-catalog-panes{grid-template-columns:1fr;grid-template-rows:minmax(0,38%) minmax(0,1fr)}}
-/* v0.161 class mastery / skill tree */
-.class-mastery-tree{display:grid;gap:12px;--tree-line:var(--line);--tree-bg:var(--inset);--tree-node:var(--surface);--tree-accent:var(--positive);--tree-equipped:var(--gold)}
-.class-mastery-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,320px);gap:12px;align-items:center}
-.class-mastery-head h2{margin:0}.class-mastery-head h2 small{color:var(--text-soft);font-weight:400}
-.class-mastery-bar{position:relative;height:22px;border-radius:999px;background:var(--progress-track);overflow:hidden}
-.class-mastery-bar span{position:absolute;inset:0 auto 0 0;background:var(--progress-fill)}
-.class-mastery-bar small{position:relative;display:block;text-align:center;line-height:22px;color:var(--progress-text);font-variant-numeric:tabular-nums}
+/* v0.161 class skill tree */
+.class-skill-tree{display:grid;gap:12px;--tree-line:var(--line);--tree-bg:var(--inset);--tree-node:var(--surface);--tree-accent:var(--positive);--tree-equipped:var(--gold)}
+.class-skill-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,320px);gap:12px;align-items:center}
+.class-skill-head h2{margin:0}.class-skill-head h2 small{color:var(--text-soft);font-weight:400}
+.class-level-bar{position:relative;height:22px;border-radius:999px;background:var(--progress-track);overflow:hidden}
+.class-level-bar span{position:absolute;inset:0 auto 0 0;background:var(--progress-fill)}
+.class-level-bar small{position:relative;display:block;text-align:center;line-height:22px;color:var(--progress-text);font-variant-numeric:tabular-nums}
 .class-skill-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .class-skill-list .skill-list-level{margin-top:6px;font-size:12px;color:var(--text-soft);border-bottom:1px dashed var(--tree-line);padding-bottom:2px}
 .class-skill-list .skill-list-level:first-child{margin-top:0}
@@ -82,24 +82,24 @@
 .skill-list-state{font-size:12px;color:var(--text-soft);white-space:nowrap}
 .skill-list-node.tree-state-unlocked{border-color:var(--tree-accent)}.skill-list-node.tree-state-unlocked .skill-list-state{color:var(--tree-accent)}
 .skill-list-node.tree-state-equipped{border-color:var(--tree-equipped)}.skill-list-node.tree-state-equipped .skill-list-state{color:var(--tree-equipped)}
-.skill-list-node.tree-state-mastery,.skill-list-node.tree-state-prereq{opacity:.62;border-style:dashed}
+.skill-list-node.tree-state-level,.skill-list-node.tree-state-prereq{opacity:.62;border-style:dashed}
 #modal.skill-detail-dialog{width:min(520px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:fit-content;min-height:0;max-height:calc(100dvh - 24px);overflow:auto}
 .skill-tree-detail h2{margin:0 0 4px}.skill-tree-tags{display:flex;gap:6px;margin:0 0 6px}
 .skill-tree-detail h3{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
 .skill-tree-detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0}
 .skill-tree-detail dt{color:var(--text-soft)}.skill-tree-detail dd{margin:0}
 .skill-tree-detail ul{margin:0;padding-left:18px}.skill-tree-detail li.met{color:var(--positive)}
-@media(max-width:700px){.class-mastery-head{grid-template-columns:1fr}}
+@media(max-width:700px){.class-skill-head{grid-template-columns:1fr}}
 .equipment-socket-badge.worn-socket-badge{align-self:center;margin-left:auto;gap:3px}
 .equipment-socket-badge.worn-socket-badge svg{width:13px;height:13px}
-/* v0.179: 精通加成 panel on the character page */
-.class-mastery-bonus-panel{flex:0 0 auto;height:auto;max-height:none;overflow:visible}
-.class-mastery-bonus-panel .mastery-bonus-lines{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
-.class-mastery-bonus-panel .mastery-bonus-lines li{display:flex;flex-wrap:wrap;gap:4px 12px}
-.class-mastery-bonus-panel .mastery-bonus-lines span{color:var(--muted)}
-.class-mastery-bonus-panel .mastery-sub-select{display:inline-flex;gap:8px;align-items:center;margin:4px 0 8px}
-.class-mastery-bonus-panel .mastery-bonus-total{font-weight:600}
-.mastery-class-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
-.mastery-class-table th,.mastery-class-table td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
-.mastery-class-table .mastery-main-row td,.mastery-class-table .mastery-sub-row td{color:var(--gold,#e0bd79)}
-@media(max-width:640px){.mastery-class-table{font-size:12px}.mastery-class-table th,.mastery-class-table td{padding:4px 3px}}
+/* v0.179: character level bonus panel on the character page */
+.char-level-panel{flex:0 0 auto;height:auto;max-height:none;overflow:visible}
+.char-level-panel .level-bonus-lines{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.char-level-panel .level-bonus-lines li{display:flex;flex-wrap:wrap;gap:4px 12px}
+.char-level-panel .level-bonus-lines span{color:var(--muted)}
+.char-level-panel .level-sub-select{display:inline-flex;gap:8px;align-items:center;margin:4px 0 8px}
+.char-level-panel .level-bonus-total{font-weight:600}
+.lv-class-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+.lv-class-table th,.lv-class-table td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.lv-class-table .lv-main-row td,.lv-class-table .level-sub-row td{color:var(--gold,#e0bd79)}
+@media(max-width:640px){.lv-class-table{font-size:12px}.lv-class-table th,.lv-class-table td{padding:4px 3px}}

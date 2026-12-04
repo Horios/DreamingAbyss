@@ -19,29 +19,30 @@ test('a new character has no level or XP and fixed class stats; no level helpers
  assert.deepEqual(r.errors,[]);
 });
 
-test('battles grant class mastery, not XP; class mastery stops at its cap and its stat bonus is bounded',()=>{
+test('battles grant character XP; the character level stops at its cap and its stat bonus is bounded',()=>{
  const r=game(0);r.run('if(!running)toggleBattle();nextActionAt=Date.now()+50;save()');
  for(let i=0;i<4000;i++){r.advance(50);r.run('tick()');}
- const a=json(r,'({kills:playerHero().totalKills,xp:classMasteryXp(playerHero()),lv:playerHero().lv})');
- assert(a.kills>0,'fights happened');assert(a.xp>0,'class mastery grew');assert.equal(a.lv,undefined,'no level appeared');
- const capped=json(r,`(()=>{const c=__EMBERWILD_TEAMS.build().permanent.classes[0],max=__EMBERWILD_MASTERY.masteryMaxXp();c.xp=max-1;__EMBERWILD_MASTERY.gainMastery(playerHero(),'sword',50);const after=c.xp;__EMBERWILD_MASTERY.gainMastery(playerHero(),'sword',50);return {after,again:c.xp,max,level:classMasteryLevel(playerHero()),cap:__EMBERWILD_MASTERY.masterySettings().maxLevel,bonus:classMasteryBonus(playerHero())};})()`);
+ const a=json(r,'({kills:playerHero().totalKills,xp:characterXp(playerHero()),lv:playerHero().lv})');
+ assert(a.kills>0,'fights happened');assert(a.xp>0,'character XP grew');assert.equal(a.lv,undefined,'no level appeared');
+ const capped=json(r,`(()=>{const c=__EMBERWILD_TEAMS.build().permanent.classes[0],max=__EMBERWILD_CHARACTER_LEVEL.maxCharacterXp();c.xp=max-1;__EMBERWILD_CHARACTER_LEVEL.gainCharacterXp(playerHero(),50);const after=c.xp;__EMBERWILD_CHARACTER_LEVEL.gainCharacterXp(playerHero(),50);return {after,again:c.xp,max,level:characterLevel(playerHero()),cap:__EMBERWILD_CHARACTER_LEVEL.levelSettings().maxLevel,bonus:characterLevelBonus(playerHero())};})()`);
  assert.equal(capped.after,capped.max);assert.equal(capped.again,capped.max,'no XP kept past the cap');assert.equal(capped.level,capped.cap);
- const per=json(r,'GAMEPLAY_SETTINGS.skills.mastery.classBonus[0]');assert.equal(capped.bonus.hp,per.hp*capped.cap,'bonus = per level × capped level');
+ const per=json(r,'GAMEPLAY_SETTINGS.progression.characterLevel.classBonus[0]');assert.equal(capped.bonus.hp,per.hp*(capped.cap-1),'bonus = per level above Lv.1 × capped level');
 });
 
-test('the class skill tree unlocks by mastery and prerequisites, never twice, and unlocking does not equip',()=>{
+test('the class skill tree unlocks by character level and prerequisites, never twice, and unlocking does not equip',()=>{
  const r=game(0);
+ r.run(require('./legacy-class-skills.cjs').restoreClassSkills);// v0.248 trimmed the published tree to two nodes; the former Lv.1/3/5 tree exercises prerequisites.
  const ids=()=>json(r,`__EMBERWILD_SKILLS.system().definitions.filter(sk=>__EMBERWILD_SKILLS.system().classRules[0].initial.some(x=>x.skillId===sk.id)&&__EMBERWILD_SKILLS.learned(playerHero(),sk)).map(sk=>sk.id).sort()`);
  const at=xp=>r.run(`__EMBERWILD_TEAMS.build().permanent.classes[0].xp=${xp};__EMBERWILD_TEAMS.refreshUnlocks();__EMBERWILD_SKILL_REFRESH();`);
  const rows=json(r,'__EMBERWILD_SKILLS.system().classRules[0].initial');
- assert.deepEqual(ids(),rows.filter(x=>x.masteryLevel===0).map(x=>x.skillId).sort(),'mastery 0 opens only the free nodes');
- const cost=l=>json(r,`(()=>{let n=0;for(let i=0;i<${l};i++)n+=__EMBERWILD_MASTERY.masteryStepCost(i);return n;})()`);
- at(cost(2));assert.deepEqual(ids(),rows.filter(x=>x.masteryLevel<=2).map(x=>x.skillId).sort());
+ assert.deepEqual(ids(),rows.filter(x=>x.level===1).map(x=>x.skillId).sort(),'Lv.1 opens only the free nodes');
+ const cost=l=>json(r,`(()=>{let n=0;for(let i=0;i<${l};i++)n+=__EMBERWILD_CHARACTER_LEVEL.levelStepCost(i+1);return n;})()`);
+ at(cost(2));assert.deepEqual(ids(),rows.filter(x=>x.level<=3).map(x=>x.skillId).sort());
  const before=json(r,'playerHero().skillLoadout');at(cost(4));
- assert.deepEqual(ids(),rows.map(x=>x.skillId).sort(),'full first-class tree at mastery 4');
+ assert.deepEqual(ids(),rows.map(x=>x.skillId).sort(),'full first-class tree at Lv.5');
  assert.deepEqual(json(r,'playerHero().skillLoadout'),before,'unlocking does not change the equipped slots');
- // Prerequisite: put the mastery-4 node behind the mastery-2 node, then drop below the requirement of the first.
- const doc=json(r,'exportableBalance()'),rule=doc.skillSystem.classRules[0],dep=rule.initial.find(x=>x.masteryLevel===4),pre=rule.initial.find(x=>x.masteryLevel===2&&x.skillId!==dep.skillId);
+ // Prerequisite: put the Lv.5 node behind the Lv.3 node, then drop below the requirement of the first.
+ const doc=json(r,'exportableBalance()'),rule=doc.skillSystem.classRules[0],dep=rule.initial.find(x=>x.level===5),pre=rule.initial.find(x=>x.level===3&&x.skillId!==dep.skillId);
  dep.prerequisites=[pre.skillId];r.ctx.doc=doc;r.run('applyBalanceConfig(doc,{persist:false})');
  assert(ids().includes(dep.skillId),'met prerequisite keeps the node unlocked');
  const cyc=JSON.parse(JSON.stringify(doc));cyc.skillSystem.classRules[0].initial.find(x=>x.skillId===pre.skillId).prerequisites=[dep.skillId];r.ctx.cyc=cyc;
@@ -51,20 +52,20 @@ test('the class skill tree unlocks by mastery and prerequisites, never twice, an
  assert.deepEqual(r.errors,[]);
 });
 
-test('there is no second class: former second-class skills unlock at their mastery level, slots are full, no stat multiplier; companions grow their own mastery',()=>{
+test('there is no second class: former second-class skills unlock at their character level, slots are full, no stat multiplier; companions grow their own level',()=>{
  const r=game(0);
  assert.equal(r.run('typeof advance'),'undefined');assert.equal(r.run('typeof classAdvanceReady'),'undefined');
- // Rows with an achievement gate (e.g. defeat elites) also need that achievement; the others need mastery only.
- const rows=json(r,`__EMBERWILD_SKILLS.system().classRules[0].advanced.filter(x=>{const g=__EMBERWILD_SKILLS.byId(x.skillId).unlockConditions||{};return !g.classMasteryLevel&&!['materials','bossKills','eliteKills','bossEquipment'].some(k=>g[k]?.length);})`),top=Math.max(...rows.map(x=>x.masteryLevel));
+ // Rows with an achievement gate (e.g. defeat elites) also need that achievement; the others need the character level only.
+ const rows=json(r,`__EMBERWILD_SKILLS.system().classRules[0].advanced.filter(x=>{const g=__EMBERWILD_SKILLS.byId(x.skillId).unlockConditions||{};return !g.characterLevel&&!['materials','bossKills','eliteKills','bossEquipment'].some(k=>g[k]?.length);})`),top=Math.max(...rows.map(x=>x.level));
  const ids=JSON.stringify(rows.map(x=>x.skillId)),learned=()=>json(r,`${ids}.filter(id=>__EMBERWILD_SKILLS.learned(playerHero(),__EMBERWILD_SKILLS.byId(id))).sort()`);
- assert.deepEqual(learned(),[],'not before their mastery level');
- r.run(`setClassMasteryLevel(${top},playerHero());for(const k of Object.keys(playerHero().mastery||{}))playerHero().mastery[k]=100000;__EMBERWILD_SKILL_REFRESH();`);
- assert.deepEqual(learned(),rows.map(x=>x.skillId).sort(),'unlocked by mastery alone');
+ assert.deepEqual(learned(),[],'not before their character level');
+ r.run(`setCharacterLevel(${top},playerHero());__EMBERWILD_SKILL_REFRESH();`);
+ assert.deepEqual(learned(),rows.map(x=>x.skillId).sort(),'unlocked by character level alone');
  {const adv=json(r,'__EMBERWILD_SKILLS.system().classRules[0].slots.advanced');/* v0.212: support skills live in the active slots */assert.deepEqual(json(r,'__EMBERWILD_SKILLS.slotCounts(playerHero())'),{active:adv.active,proc:adv.proc,support:adv.active},'every slot is available');}
  const s=json(r,'(()=>{const h=playerHero(),a=stats(h);h.advanced=true;const b=stats(h);h.advanced=false;return {a,b};})()');
  assert.deepEqual([s.b.hp,s.b.atk,s.b.def],[s.a.hp,s.a.atk,s.a.def],'an old advanced flag adds nothing');
- const c=json(r,`(()=>{const id=EmberwildCompanions.defaultPlans.find(p=>p.job!==playerHero().job).id;party.companionUnlocks??={};globalThis.companionUnlocked=()=>true;recruitCompanion(id);const h=partyMember(id);const before=classMasteryLevel(h);__EMBERWILD_COMPANION_MASTERY_GAIN(h,100000);return {before,after:classMasteryLevel(h),xp:h.companionMastery.xp,max:__EMBERWILD_MASTERY.masteryMaxXp(),lv:h.lv,player:classMasteryLevel(playerHero())};})()`);
- assert.equal(c.before,0);assert.equal(c.xp,c.max,'companion mastery is capped too');assert(c.after>c.before);assert.equal(c.lv,undefined);
+ const c=json(r,`(()=>{const id=EmberwildCompanions.defaultPlans.find(p=>p.job!==playerHero().job).id;party.companionUnlocks??={};globalThis.companionUnlocked=()=>true;recruitCompanion(id);const h=partyMember(id);const before=characterLevel(h);__EMBERWILD_COMPANION_XP_GAIN(h,100000);return {before,after:characterLevel(h),xp:h.companionLevel.xp,max:__EMBERWILD_CHARACTER_LEVEL.maxCharacterXp(),lv:h.lv,player:characterLevel(playerHero())};})()`);
+ assert.equal(c.before,1);assert.equal(c.xp,c.max,'companion character XP is capped too');assert(c.after>c.before);assert.equal(c.lv,undefined);
 });
 
 test('maps open by defeating the previous boss; recommended gear level is advice only',()=>{
@@ -85,22 +86,22 @@ test('an old save keeps its maps, skills and gear; level, XP and level scrolls a
  const a=json(r,'({lv:playerHero().lv,xp:playerHero().xp,legacy:party.legacySkillLevel,access:playerHero().mapAccess,scrolls:materialCount("升級卷軸"),gold:playerHero().gold,gear:playerHero().bag.length})');
  assert.equal(a.lv,undefined);assert.equal(a.xp,undefined);assert.equal(a.legacy,16);assert.equal(a.scrolls,0);
  assert(a.access.includes(0)&&a.access.includes(3)&&!a.access.includes(6),'maps the old level could enter stay open');
- // Skills the old level had unlocked stay usable (mastery 0 with legacy LV16 meets requirements up to mastery 15).
- assert.equal(r.run('masteryRequirementMet(playerHero(),15)'),true);assert.equal(r.run('masteryRequirementMet(playerHero(),16)'),false);
+ // Skills the old level had unlocked stay usable (Lv.1 with legacy LV16 meets requirements up to Lv.16).
+ assert.equal(r.run('levelRequirementMet(playerHero(),16)'),true);assert.equal(r.run('levelRequirementMet(playerHero(),17)'),false);
  r.run('save()');const again=loadRuntime(root,'index.html',{[KEY]:r.values.get(KEY)});
  assert.deepEqual(json(again,'({legacy:party.legacySkillLevel,gold:playerHero().gold,scrolls:materialCount("升級卷軸")})'),{legacy:16,gold:a.gold,scrolls:0},'reloading does not refund again');
 });
 
 for(const hours of [1,8,24]){
- test(`offline ${hours}h: class mastery and loot, no character XP or level`,async()=>{
+ test(`offline ${hours}h: character XP and loot, no old level`,async()=>{
   const r=game(0);r.run('startSelectedExploration();save();');
-  const before=json(r,'({kills:state.totalKills,mastery:classMasteryXp(playerHero()),gold:state.gold})');
+  const before=json(r,'({kills:state.totalKills,xpTotal:characterXp(playerHero()),gold:state.gold})');
   await settle(r,hours*3600000);
-  const after=json(r,'({kills:state.totalKills,mastery:classMasteryXp(playerHero()),gold:state.gold,lv:playerHero().lv,xp:playerHero().xp,receipt:party.offlineExploration.receipt})');
-  assert(after.kills>before.kills,'offline fights happened');assert(after.mastery>before.mastery,'class mastery grew offline');
+  const after=json(r,'({kills:state.totalKills,xpTotal:characterXp(playerHero()),gold:state.gold,lv:playerHero().lv,xp:playerHero().xp,receipt:party.offlineExploration.receipt})');
+  assert(after.kills>before.kills,'offline fights happened');assert(after.xpTotal>before.xpTotal,'character XP grew offline');
   assert.equal(after.lv,undefined);assert.equal(after.xp,undefined);
-  assert.equal(after.receipt.xp,after.mastery-before.mastery,'the receipt reports the class mastery gained');
-  assert(after.receipt.levels.every(l=>l.after>=l.before),'receipt levels are class mastery levels');
+  assert.equal(after.receipt.xp,after.xpTotal-before.xpTotal,'the receipt reports the character XP gained');
+  assert(after.receipt.levels.every(l=>l.after>=l.before),'receipt levels are character levels');
   assert.deepEqual(r.errors,[]);
  });
 }

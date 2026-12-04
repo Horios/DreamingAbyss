@@ -23,7 +23,7 @@ test('Real kills count their own region and category once; staged achievements s
  kill(r,'elite');assert.equal(r.run('party.achievements.completed.includes("region-0-elite-50")'),true);r.run('rewardGroupKill(last)');assert.equal(r.run('party.achievements.eliteKills[0]'),50);assert.equal(r.run('party.achievements.bossKills[0]'),49);
  kill(r,'boss');assert.equal(r.run('party.achievements.completed.includes("region-0-boss-50")'),true);
  r.run('party.achievements.eliteKills[0]=999');kill(r,'elite');assert.equal(r.run('party.achievements.completed.includes("region-0-elite-1000")'),true);assert.equal(r.run('party.achievements.completed.filter(id=>id.startsWith("region-0-elite-")).length'),20);
- r.run('party.achievements.bossKills[2]=49;setClassMasteryLevel(29,playerHero());syncParty()');kill(r,'final',2);assert.equal(r.run('party.achievements.completed.includes("region-2-boss-50")'),true);assert.deepEqual(r.errors,[]);
+ r.run('party.achievements.bossKills[2]=49;setCharacterLevel(30,playerHero());syncParty()');kill(r,'final',2);assert.equal(r.run('party.achievements.completed.includes("region-2-boss-50")'),true);assert.deepEqual(r.errors,[]);
 });
 test('Achievement awards a named ticket once, not immediate unlock; actual inventory use unlocks and later stages do not award again',()=>{
  const r=game();bind(r,11,['region-0-elite-50','region-0-elite-100']);r.run('party.achievements.eliteKills[0]=49');kill(r,'elite');
@@ -65,14 +65,14 @@ test('Legacy elite counters migrate into achievements without losing counts; exi
 test('Designer links multiple real achievements and exports rules that produce game tickets; filters show progress and rewards',t=>{
  if(!fs.existsSync(path.join(editor,'balance-editor.html')))return t.skip('Requires private balance editor fixture');
  const e=loadRuntime(editor,'balance-editor.html');e.run("selectCompanionUnlock(13);document.getElementById('companionUnlockType').onchange({target:{value:'achievement'}});setCompanionAchievementCondition('region-0-boss-50',true);document.getElementById('companionAvailability').value='visible';selectCompanionDesign(13);document.getElementById('companionAvailability').onchange({target:{value:'visible'}})");assert.deepEqual(json(e,'validateData()'),[]);
- const r=game(json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()'));r.run('setAchievementFilter("region","0");setAchievementFilter("kind","boss");setTab("achievements")');assert.match(r.elements.get('modal').innerHTML,/region-0-boss-50/);assert(!r.elements.get('modal').innerHTML.includes('成就與獎勵通知'));assert(!r.elements.get('modal').innerHTML.includes('data-achievement="region-0-elite-50"'));
+ const r=game(json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()'));r.run('setAchievementFilter("region","0");setAchievementFilter("kind","boss");setTab("achievements")');assert.match(r.elements.get('modal').innerHTML,/region-0-boss-50/);assert(!r.elements.get('modal').innerHTML.includes('成就與獎勵通知'));assert(!r.elements.get('modal').innerHTML.includes('data-achievement="region-0-elite-50"'));
  r.run('party.achievements.bossKills[0]=49');kill(r,'boss');assert.equal(r.run('companionTicketCount(13)'),1);assert.deepEqual(r.errors,[]);assert.deepEqual(e.errors,[]);
 });
 
 test('Duplicate tickets convert once with a popup and configurable gold; failed saves and gold cap preserve the voucher',t=>{
  if(!fs.existsSync(path.join(editor,'balance-editor.html')))return t.skip('Requires private balance editor fixture');
  const e=loadRuntime(editor,'balance-editor.html');e.run("selectCompanionUnlock(10);document.getElementById('companionDuplicateGold').onchange({target:{value:'123'}})");assert.deepEqual(json(e,'validateData()'),[]);
- const r=game();r.ctx.doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc);recruitCompanion(10);closeModal();party.achievements.tickets[10]=2;globalThis.gold=state.gold;');// v0.178: a ticket is a duplicate once its companion is in the party.
+ const r=game();r.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc);recruitCompanion(10);closeModal();party.achievements.tickets[10]=2;globalThis.gold=state.gold;');// v0.178: a ticket is a duplicate once its companion is in the party.
  // Compact item slots; the conversion amount is checked by actually using the duplicate ticket below.
  assert.match(r.run('accountItemsView()'),/data-item-key="companion-ticket-10"[^>]*data-item-quantity="2"/);
  assert.equal(r.run('useCompanionRecruitmentTicket(10)'),true);assert.equal(r.run('state.gold'),r.run('gold+123'));assert.equal(r.run('companionTicketCount(10)'),1);assert.match(r.elements.get('modal').innerHTML,/已在隊伍中/);assert.match(r.elements.get('modal').innerHTML,/123 金幣/);assert.equal(r.elements.get('modal').open,true);

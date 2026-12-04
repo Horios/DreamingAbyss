@@ -79,7 +79,7 @@
   #app>.layout>main .small,#app>.layout>main small,#app>.layout>main label,#app>.layout>main .tag,#app>.layout>main .member-tag,#app>.layout>main .skill-type-tag,
   #app>.layout>main .player-exp-text,#app>.layout>main .item-slot-count,#app>.layout>main .gear-management-meta,#app>.layout>main .gear-management-meta span,
   #app>.layout>main .equipment-attribute-line b,#app>.layout>main .slot-label,#app>.layout>main .shop-refresh-meta span,#app>.layout>main .shop-product-stock b,
-  #app>.layout>main .inventory-supply-status,#app>.layout>main .inventory-supply-status span,#app>.layout>main .gear-sort-controls button,#app>.layout>main .mastery-bar-head>*{font-size:var(--fs-xs)}
+  #app>.layout>main .inventory-supply-status,#app>.layout>main .inventory-supply-status span,#app>.layout>main .gear-sort-controls button,#app>.layout>main .lv-bar-head>*{font-size:var(--fs-xs)}
 }
 
 /* ── v0.120 Exploration page ─────────────────────────────────────────────── */
@@ -100,14 +100,14 @@
   /* Auto potion settings stay reachable from 冒險配置 → 自動藥水. */
   #app>.layout>main:has(.seconds-battle-header)>.heal-auto-panel{display:none!important}
 
-  /* Title, level and gold on one line; the mastery bars below. */
+  /* Title, level and gold on one line; the level bar below. */
   #app .seconds-battle-header{padding:8px 10px!important;gap:4px}
   #app .seconds-battle-header>.seconds-battle-title{flex:1 1 100%;flex-wrap:nowrap;gap:2px 10px;align-items:flex-start}
   #app .seconds-battle-title>h2{flex:0 0 auto;max-width:40%}
   #app .seconds-battle-title h2{font-size:var(--fs-lg)}
   #app .seconds-battle-xp{flex:1 1 0;min-width:0;flex-wrap:wrap;gap:4px 8px;padding-top:2px}
   #app .seconds-battle-xp>progress{flex:1 1 60px}
-  #app .seconds-battle-xp>.mastery-bar-row{order:5;flex:1 1 100%}
+  #app .seconds-battle-xp>.lv-bar-row{order:5;flex:1 1 100%}
 
   /* 暫停／重置／切換／冒險配置 stay above the bottom navigation. .layout is the containing block (container-type:size). */
   #app>.layout>main:has(.seconds-battle-header){padding-bottom:calc(24px + 58px)}

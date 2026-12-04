@@ -61,13 +61,12 @@
   castPartySkill=function(h,i,v){
     const runtime=CLASSES[h?.job]?.skills?.[i],meta=runtime?.[6]||{},sk=runtime?{name:runtime[0],activation:runtime[1],effect:runtime[5],element:coreSkillElement(h.job,i),maxTargets:meta.maxTargets}:null;
     if(!configured({...meta,effect:sk?.effect}))return baseCast(h,i,v);
-    if(!h||h.hp<=0||!h.skills?.[i]||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_MASTERY?.coreMissingRequirements(h,i,true).length)return false;
+    if(!h||h.hp<=0||!h.skills?.[i]||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;
     v=v||battleStats(h);
     const tracker=status();tracker?.beginSkillCast?.(h,i);let ok=false;
     try{
       const power=skillPower(i,h)*(1+effectTotal(heroKey(h),'power'));ok=cast(h,sk,options(meta),v,power,skillCombatProfile(h,i,v));
       
-      const mastery=globalThis.__EMBERWILD_MASTERY;if(ok&&meta.mastery&&mastery?.gainMastery)mastery.gainMastery(h,meta.mastery,mastery.masterySettings().skillUseXp);
       return ok;
     }finally{tracker?.endSkillCast?.(h,i,ok);}
   };
@@ -102,7 +101,7 @@
     const targets={self:'自己',weakest:'最低生命隊友',allies:'我方全體',enemy:'敵人',enemies:'敵方全體',fallen:'陣亡隊友',fallenAllies:'全體陣亡隊友'};
     const damage=['damage','drain'].includes(sk[5]),mode=m.commonEffectKeys?.includes('target')?m.target:schema.defaults(sk[5]).target;
     text=text.replace(/ · 目標 [^·]*/g,'');
-    if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(i,h)+' 回合':'普攻觸發率 '+Math.round(procChance(i,h)*100)+'% · 冷卻 無')+' · 需求人物等級 Lv.'+(Number(sk[2])+1);
+    if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(i,h)+' 回合':'普攻觸發率 '+Math.round(procChance(i,h)*100)+'% · 冷卻 無')+' · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
     text+=' · 目標 '+(mode==='enemy'?(m.maxTargets>=99?'敵方全體':'敵人（最多 '+(m.maxTargets||1)+' 個）'):targets[mode]);
     if(damage&&(m.hitCount??1)>1)text+=' · 每目標 '+m.hitCount+' 段（每段完整倍率）';
     if(sk[5]==='revive')text+=' · 恢復最大生命 '+Math.round((m.reviveHpRatio??.25)*100)+'%';

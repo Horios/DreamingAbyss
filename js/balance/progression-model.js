@@ -113,9 +113,6 @@
         "defense": 35
       }
     },
-    "skills": {
-      "mastery": {}
-    },
     "rewards": {
       "gold": {
         "base": 2,

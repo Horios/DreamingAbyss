@@ -15,19 +15,17 @@
   function characterLevel(h) {
     const hero = h || (typeof playerHero === 'function' ? playerHero() : getState());
     if (!hero) return 1;
-    if (typeof classMasteryLevel === 'function') {
-      return Math.max(1, Number(classMasteryLevel(hero)) + 1);
-    }
+    if (typeof globalThis.characterLevel === 'function') return Math.max(1, Number(globalThis.characterLevel(hero)) || 1);
     return Math.max(1, Number(hero.lv) || 1);
   }
 
   function characterLevelProgress(h) {
     const hero = h || (typeof playerHero === 'function' ? playerHero() : getState());
     if (!hero) return { level: 1, maxLevel: 10, current: 0, next: 120, capped: false, pct: 0 };
-    const xp = typeof classMasteryXp === 'function' ? classMasteryXp(hero) : 0;
-    const p = globalThis.__EMBERWILD_MASTERY?.masteryProgress?.(xp) || { level: 0, max: 9, current: 0, next: 120 };
-    const maxLevel = Math.max(1, Number(p.max ?? 9) + 1);
-    const level = Math.min(maxLevel, Math.max(1, Number(p.level) + 1));
+    const xp = typeof characterXp === 'function' ? characterXp(hero) : 0;
+    const p = globalThis.__EMBERWILD_CHARACTER_LEVEL?.levelProgress?.(xp) || { level: 1, max: 10, current: 0, next: 120 };
+    const maxLevel = Math.max(1, Number(p.max ?? 10));
+    const level = Math.min(maxLevel, Math.max(1, Number(p.level) || 1));
     const capped = p.level >= p.max || level >= maxLevel;
     const next = capped ? 1 : Math.max(1, Number(p.next) || 1);
     const current = capped ? 1 : Math.min(next, Math.max(0, Number(p.current) || 0));

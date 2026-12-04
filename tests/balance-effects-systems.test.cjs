@@ -29,12 +29,12 @@ test('drops: chance and quantity of a drop rule decide what a kill gives',()=>{
 });
 
 test('skills and growth: MP cost and the class mastery bonus follow the document',()=>{
- const g=game(),mp=g.read('skillManaCost(0)'),at5=()=>g.read('(()=>{setClassMasteryLevel(4);return stats(playerHero());})()'),before=at5();
+ const g=game(),mp=g.read('skillManaCost(0)'),at5=()=>g.read('(()=>{setCharacterLevel(5);return stats(playerHero());})()'),before=at5();
  g.edit(d=>{d.skillSystem.definitions.find(x=>x.id==='job0-core0').timing.mpCost=mp+3.25;});
  assert.equal(g.read('skillManaCost(0)'),mp+3.25);
  const power=g.read('skillPower(0)');g.edit(d=>{d.skillSystem.definitions.find(x=>x.id==='job0-core0').power*=2;});
  assert.equal(g.read('skillPower(0)'),power*2,'damage multiplier of the first skill');
- g.edit(d=>{d.balanceSettings.skills.mastery.classBonus[0].hp+=3;});
+ g.edit(d=>{d.balanceSettings.progression.characterLevel.classBonus[0].hp+=3;});
  const after=at5();assert.equal(after.hp,before.hp+3*4,'four mastery levels, three more HP each');assert.equal(after.atk,before.atk);
 });
 
@@ -76,7 +76,7 @@ test('offline settlement uses the same published values as online play',async()=
  assert(normal.kills>0,'the fixture fights');assert.equal(hard.enemy,normal.enemy*5,'online spawn');
  // Monsters with five times the HP: fewer kills in the same quarter hour, from an identical save and seed.
  assert(hard.kills<normal.kills,'offline kills '+hard.kills+' < '+normal.kills);
- const rich=await settle(d=>{/* v0.250: mastery XP comes from kills, not from skill use or basic attacks. */d.balanceSettings.skills.mastery.monsterKillXp*=3;d.balanceSettings.skills.mastery.eliteKillXp*=3;d.balanceSettings.skills.mastery.bossKillXp*=3;});
+ const rich=await settle(d=>{/* v0.250: mastery XP comes from kills, not from skill use or basic attacks. */d.balanceSettings.progression.characterLevel.monsterKillXp*=3;d.balanceSettings.progression.characterLevel.eliteKillXp*=3;d.balanceSettings.progression.characterLevel.bossKillXp*=3;});
  assert(rich.xp>normal.xp,'offline class mastery follows the mastery settings: '+rich.xp+' > '+normal.xp);
 });
 

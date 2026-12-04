@@ -30,9 +30,8 @@
   "傷害公式：先套防禦降低，再套百分比防禦無視，最後扣固定防禦穿透；係數位於 balanceSettings.combat.damageFormula。",
   "技能可設定 baseCritRate / baseCritDamage / defensePenetration / defenseIgnore；角色本身的暴擊與裝備效果仍會疊加。",
   "商店道具 statEffects 可在效果持續期間提供主屬性與衍生副屬性。",
-  "mastery 保存精通 XP，等級由 balanceSettings.skills.mastery 的共用曲線即時計算。",
-  "mastery / requiredMastery / requiredMasteryLevel / weaponTypes 分別描述培養精通、學習精通條件與可用武器；學習精通等級要求限制為 0～100。",
-  "weaponType 與 mastery 為獨立概念；戰士／弓箭手普通攻擊依目前武器類型累積精通，法師／牧師則依技能 mastery 累積。",
+  "人物等級由 balanceSettings.progression.characterLevel 的經驗曲線計算，從 Lv.1 起算；技能的 requiredLevel、輔助技能的 level 與 unlockConditions.characterLevel 都是人物等級。",
+  "weaponTypes 描述技能需要的武器類型。",
   "控制狀態依戰鬥秒數計時（技能 timing 設定；BOSS 使用 bossControlDurationSeconds）；結霜持續到遭遇結束或被冰凍陷阱轉為冰凍。",
   "BOSS 對變形免疫；變形期間不會成為單體攻擊、隨機單體或依能力排序的單體指定目標，但仍會被範圍技能擊中；冰凍與狂暴使用 bossDuration；畏懼保留傷害降低與持續時間，但 BOSS 使用較低 bossSkipChance。",
   "陷阱是可被敵方普通攻擊選中的召喚物；嘲諷中的敵人優先攻擊戰士。",
@@ -44,12 +43,12 @@
   "starterPacks 每件可設定固定 T 階、初始 plus、fixedEffects 與兩條固定 affixes（v0.215 起沒有前綴／後綴，舊文件的 prefixId、suffixId 會被忽略）。",
   "新手武器可強化，不可洗鍊或重鑄 T 階；growth 只允許依角色等級增加固定屬性。",
   "textStyles 以 id 定義顯示樣式；equipmentForms / equipmentPowerSystem.bossAffixes / items 的 textStyleId 選擇套用。省略或空字串時使用原有外觀，既有存檔不會儲存樣式副本。",
-  "companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求精通後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。",
+  "companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。",
   "shopSettings.schemaVersion=3；randomOffers.entries 與 fixedOffers.entries 是隨機／固定商店的有效商品池。空陣列表示不上架任何商品，移除池中商品不刪除玩家庫存。舊版抗性與屬性增幅商品會遷移為停用。",
   "randomOffers.entries 的 selection=weighted 依 weight 抽選；selection=extra 依 chance 每批額外判定一次。重鑄石也由這個商品池控制。",
   "商品 type=item 的 key 引用 items[].id；unitPrice=null 沿用 items[].cost。名稱與說明留空時沿用道具本身；實際效果由結構化能力自動產生。",
   "items[].shopEnabled 與 equipmentPowerSystem.rerollItem.shopChance/shopPrice 僅用於舊 JSON 遷移；新版商店由 shopSettings 控制。",
   "type=timedBoost 使用 boostType / bonusPercent / durationMinutes；各類來源加算，同名同效果累加剩餘時間，不同倍率狀態各自計時；單一狀態上限 24 小時，超過時不消耗道具。",
   "技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。",
-  "技能 unlockConditions 可指定職業精通、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。"
+  "技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。"
 ]

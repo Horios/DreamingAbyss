@@ -7,7 +7,7 @@ function buildSnapshot(){
 }
 
 async function startParty(page){
- await page.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();recruitCompanion(10);closeModal();recruitCompanion(12);closeModal();setClassMasteryLevel(4,playerHero());syncParty();save();});
+ await page.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();recruitCompanion(10);closeModal();recruitCompanion(12);closeModal();setCharacterLevel(5,playerHero());syncParty();save();});
  await page.waitForTimeout(50);await page.evaluate(()=>closeModal());
 }
 
@@ -64,7 +64,7 @@ test('Chromium: protagonist pages stay independent of companion selection and cl
  const g=await openRuntime(root),p=g.page;
  try{
   await startParty(p);
-  await p.evaluate(()=>{__EMBERWILD_TEAMS.build().permanent.masteries.sword=__EMBERWILD_MASTERY.masteryStepCost(0);playerHero().name='主角測試';partyMember(10).name='夥伴測試';party.selected=10;state=partyMember(10);pageHeroSelection.set('character',10);pageHeroSelection.set('skills',10);save();setTab('character');});
+  await p.evaluate(()=>{__EMBERWILD_TEAMS.build().permanent.classes[playerHero().job].xp=__EMBERWILD_CHARACTER_LEVEL.levelStepCost(1);playerHero().name='主角測試';partyMember(10).name='夥伴測試';party.selected=10;state=partyMember(10);pageHeroSelection.set('character',10);pageHeroSelection.set('skills',10);save();setTab('character');});
   assert.equal(await p.locator('.page-hero-tabs').count(),0);
   assert.equal(await p.locator('.companion-character-section').count(),0);
   assert.match(await p.locator('main').innerText(),/主角測試/);

@@ -1991,3 +1991,42 @@ v0.250 的精通改制（經驗改由擊殺取得、精通上限 9＝人物等�
 - `tests/page-boundaries.browser.test.cjs`：切到技能圖鑑後先等技能出現再讀清單，修正 CI 上的偶發失敗。
 
 精通上限 9 之下，需求 11、14、19 級的技能與人物等級 20 的裝備技能格目前玩家解不開。
+
+## v0.258 精通改為人物等級
+
+精通相關的變數、資料欄位、存檔欄位與畫面文字全部移除，統一使用人物等級。武器精通與屬性精通連同它們的經驗與傷害加成整個移除。
+
+等級規則：
+- 人物等級從 Lv.1 起算，Lv.1 代表沒有需求。內部不再有「精通 L＝人物等級 L+1」的換算。
+- 經驗曲線與上限移到 `balanceSettings.progression.characterLevel`（原 `balanceSettings.skills.mastery`）。`maxLevel` 改為人物等級上限，原本的 9 變成 10。`skillUseXp`、`basicAttackXp` 刪除，經驗只來自擊殺。
+- 升級加成為 `classBonus` ×（等級 − 1），數值與改版前相同。
+
+平衡資料：
+- `classes[].skills[].requiredLevel`、`supportSkills[][].level`、`passiveDefinitions[].requiredLevel` 都是人物等級，比原本的值多 1。
+- `unlockConditions.classMasteryLevel` 改名為 `unlockConditions.characterLevel`，0 代表沒有需求，其他值是人物等級。
+- 技能系統 `classRules` 的 `masteryLevel` 與來源的 `masteryLevel` 改為 `level`，`masteryGateVersion` 改為 `levelGateVersion: 2`。
+- 刪除 `mastery`、`requiredMastery`、`requiredMasteryLevel`、`masteryTypes` 與 `meta.masteryOverhaulVersion`，新增 `meta.characterLevelVersion: 1`。
+- 劇情與教學條件 `classMastery` 改為 `characterLevel`，教學目標 `character.mastery` 改為 `character.level`。
+- 舊文件（有 `masteryOverhaulVersion` 而沒有 `characterLevelVersion`）載入時自動換算一次。
+
+存檔：
+- 夥伴的 `companionMastery` 改為 `companionLevel`，副職業 `masterySubClass` 改為 `subClass`。
+- 角色身上的 `mastery` 與 `buildSystem.permanent.masteries` 載入時刪除；各職業的 `permanent.classes[].xp` 保留為人物經驗。
+
+程式：
+- `js/skills/mastery-core.js` 改為 `js/character/character-level-core.js`，全域物件為 `__EMBERWILD_CHARACTER_LEVEL`；`characterLevel(h)`、`characterXp(h)`、`levelRequirementMet(h,level)`、`characterLevelBonus(h)`、`setCharacterLevel(level,h)`、`setSubClass(job)` 取代舊的精通函式。
+- `js/ui/mastery-ui.js` 改為 `js/ui/skill-ui.js`（`__EMBERWILD_SKILL_UI`），`class-mastery-tree.js` 改為 `class-skill-tree.js`，`class-mastery-bonus-ui.js` 改為 `character-level-ui.js`。
+- `js/skills/mastery-damage.js` 只留下武器基礎技能傷害，改為 `js/skills/skill-damage.js`（`__EMBERWILD_SKILL_DAMAGE`）。`mastery-bars.js` 刪除。
+- 開發工具改為設定人物經驗（`devCharacterXpSet`），移除精通 XP 調整。
+- CSS 的 `mastery-*` 類別改名為 `level-*`／`lv-*`。
+
+平衡器同步改名，編輯器的精通卡片改為只保留武器條件。
+
+畫面修正：技能說明、輔助技能卡、夥伴技能卡與技能系統說明原本把等級再加 1 顯示，改為直接顯示人物等級。
+
+測試：
+- 測試裡的等級全部改為 1 起算，`tests/legacy-class-skills.cjs` 的舊職業技能表改用 `level`。
+- `skill-page` 測試配合 ai-studio 移除「職業成長」頁籤；`level-removal` 的技能樹測試改用舊職業技能表，因為 v0.248 後職業只剩兩個節點。
+- `companion-passives` 的護盾檢查把祭司夥伴護盾技能的需求改為 Lv.1，因為資料設定為 Lv.20，超過等級上限。
+- `battle-configuration` 匯入測試改用 `unlockConditions.characterLevel` 作為可被永久解鎖略過的門檻。
+- Extended 測試組在 v0.257 就有的失敗（equipment-acquisition、companions-roster、exploration-controls、team-runtime 3／5／14、timed-boosts-journal、class-skill-list 瀏覽器測試）維持原狀。

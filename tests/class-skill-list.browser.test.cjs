@@ -8,13 +8,13 @@ for(const [label,width] of [['desktop',1280],['phone',390]])test('class skill li
  try{
   await page.setViewportSize({width,height:860});
   await page.click('.save-slot-select');await page.waitForFunction(()=>typeof start==='function');
-  await page.evaluate(()=>{start(0);party.tutorials.auto=false;setClassMasteryLevel(10);syncParty();closeModal();setTab('skills');/* v0.225: the class list is the 職業成長 page */setSkillPage('growth');});
+  await page.evaluate(()=>{start(0);party.tutorials.auto=false;setCharacterLevel(11);syncParty();closeModal();setTab('skills');/* v0.225: the class list is the 職業成長 page */setSkillPage('growth');});
   assert.equal(await page.locator('.skill-tree, .skill-tree-node, svg.skill-tree-lines').count(),0,'no tree');
   const rows=page.locator('.class-skill-list [data-tree-node]');assert(await rows.count()>=5);
   const levels=await page.locator('.class-skill-list .skill-list-level').allInnerTexts();
   const numbers=levels.map(t=>Number(t.match(/\d+/)[0]));assert.deepEqual(numbers,[...numbers].sort((a,b)=>a-b),'mastery order');
-  await page.locator('.class-mastery-tree').scrollIntoViewIfNeeded();
-  const where=()=>page.evaluate(()=>[document.querySelector('#app .layout>main').scrollTop,scrollY,Math.round(document.querySelector('.class-mastery-tree').getBoundingClientRect().top)]);
+  await page.locator('.class-skill-tree').scrollIntoViewIfNeeded();
+  const where=()=>page.evaluate(()=>[document.querySelector('#app .layout>main').scrollTop,scrollY,Math.round(document.querySelector('.class-skill-tree').getBoundingClientRect().top)]);
   const before=await where();
   for(const i of [1,4,0]){
    const id=await rows.nth(i).getAttribute('data-tree-node');

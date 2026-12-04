@@ -92,11 +92,11 @@ test('runtime: weapon base lines use 攻擊力／攻擊速度 X 次／秒／技�
 
 test('runtime: bases act in combat (attack, attack speed, spell damage, cooldown, defense, armor and shield bases)',()=>{
  let r=game(1);
- const none=json(r,`[__EMBERWILD_MASTERY_DAMAGE.multiplier(state,'fire'),skillCooldown(0)]`);
- r.run('wear(1,0)');assert.equal(r.run(`__EMBERWILD_MASTERY_DAMAGE.multiplier(state,'fire')`),none[0]*1.05,'木杖: spells +5%');
- assert.equal(r.run(`__EMBERWILD_MASTERY_DAMAGE.multiplier(state,'fire',{basic:true})`),1,'basic attacks are not spells');
+ const none=json(r,`[__EMBERWILD_SKILL_DAMAGE.multiplier(state,'fire'),skillCooldown(0)]`);
+ r.run('wear(1,0)');assert.equal(r.run(`__EMBERWILD_SKILL_DAMAGE.multiplier(state,'fire')`),none[0]*1.05,'木杖: spells +5%');
+ assert.equal(r.run(`__EMBERWILD_SKILL_DAMAGE.multiplier(state,'fire',{basic:true})`),1,'basic attacks are not spells');
  assert.equal(r.run('skillCooldown(0)'),none[1]);
- r.run('wear(1,1)');assert.equal(r.run(`__EMBERWILD_MASTERY.currentWeaponType(state)`),'grimoire');
+ r.run('wear(1,1)');assert.equal(r.run(`__EMBERWILD_CHARACTER_LEVEL.currentWeaponType(state)`),'grimoire');
  assert.equal(r.run('skillCooldown(0)'),Math.round(none[1]*.95*1e6)/1e6,'水晶球: cooldown −5%');
  r=game(0);r.run('wear(0,1)');const axe=json(r,'heroAttackSpeedSummary(state)');assert.equal(axe.bonusPct,-10);assert.equal(Number(axe.attacksPerSecond.toFixed(3)),.45);
  r=game(2);r.run('wear(2,1)');assert.equal(json(r,'heroAttackSpeedSummary(state)').bonusPct,10);

@@ -87,7 +87,7 @@
    case 'pageVisited':return Number(!!t?.pages?.[c.key]);
    case 'featureUnlocked':return Number(!!party.story?.unlocks?.[c.key]);
    case 'questDone':return Number(!!party.story?.quests?.[c.key]?.done);
-   case 'classMastery':return classMasteryLevel(h);
+   case 'characterLevel':return characterLevel(h);
    case 'companions':return Math.max(0,party.members.length-1);
    case 'gearOwned':return allGear().filter(normalGear).length;
    case 'itemAcquired':return STORY()?.value?.({type:'acquired',key:c.key,itemType:c.itemType})||0;
@@ -182,7 +182,7 @@
   'bag.companionTicket':()=>{const id=ticketFor();return $q(id===null?'main .bag-cell[data-bag-ref^="t:"]':`main .bag-cell[data-bag-ref^="t:${id}:"]`)||$q(id===null?'main [data-companion-ticket] .item-slot':`main [data-companion-ticket="${id}"] .item-slot`);},
   'items.useTicket':()=>{const d=document.getElementById('item-detail-dialog');return d?.open?$q('[onclick*="useCompanionRecruitmentTicket("]',d):$q('main .bag-detail [onclick*="useCompanionRecruitmentTicket("]');},
   'character.stats':()=>$q('main .page-owner-content .grid')||$q('main .page-owner-content'),
-  'character.mastery':()=>$q('main .char-level-panel')||$q('main .class-mastery-bonus-panel'),
+  'character.level':()=>$q('main .char-level-panel'),
   'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?$q(`main [onclick*="moveToWorkshop('${g.id}')"]`):null;},
   'worn.socketSlot':()=>$q('main .equipment-socket-editor .equipment-socket-slot'),
   'worn.gemChoices':()=>$q('main .equipment-socket-choices')||$q('main .equipment-socket-editor'),

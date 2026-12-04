@@ -9,5 +9,40 @@
     "default": 0.07,
     "archer": 0.17
   },
-  "regionTierLevels": 5
+  "regionTierLevels": 5,
+  "characterLevel": {
+    "xpBase": 120,
+    "xpLinear": 160,
+    "xpQuadratic": 45,
+    "monsterKillXp": 1,
+    "eliteKillXp": 3,
+    "bossKillXp": 10,
+    "maxLevel": 10,
+    "classBonus": [
+      {
+        "hp": 6,
+        "atk": 1.2,
+        "def": 1.2,
+        "crit": 0
+      },
+      {
+        "hp": 4,
+        "atk": 1.8,
+        "def": 0.5,
+        "crit": 0
+      },
+      {
+        "hp": 4.5,
+        "atk": 1.5,
+        "def": 0.8,
+        "crit": 0
+      },
+      {
+        "hp": 7,
+        "atk": 1,
+        "def": 0.9,
+        "crit": 0
+      }
+    ]
+  }
 }

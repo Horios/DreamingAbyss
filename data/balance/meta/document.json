@@ -10,39 +10,6 @@
     "skillCooldown": "battleSeconds",
     "statusDuration": "battleSeconds"
   },
-  "masteryTypes": [
-    {
-      "job": 0,
-      "types": [
-        "sword",
-        "axe",
-        "hammer"
-      ]
-    },
-    {
-      "job": 1,
-      "types": [
-        "fire",
-        "ice",
-        "wind",
-        "shadow"
-      ]
-    },
-    {
-      "job": 2,
-      "types": [
-        "bow",
-        "crossbow"
-      ]
-    },
-    {
-      "job": 3,
-      "types": [
-        "light",
-        "shadow"
-      ]
-    }
-  ],
   "starterPackItems": [
     [],
     [],
@@ -97,10 +64,6 @@
       {
         "source": "架起堅固防勢，以護盾吸收來襲傷害。",
         "text": "以護盾吸收來襲傷害。"
-      },
-      {
-        "source": "職業精通 Lv{#} · 劍精通 LV{#} · 武器：劍 · 完成新手教學",
-        "text": "職業精通 Lv{#}、\n劍精通 LV{#}"
       }
     ]
   }

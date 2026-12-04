@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {openRuntime}=require('./runtime.cjs'),root=path.resolve(__dirname,'..');
 async function setup(){const g=await openRuntime(root);await g.page.evaluate(()=>{
- selectSaveSlot(1);start(1);closeModal();clearInterval(timer);setClassMasteryLevel(7);syncParty();startSelectedExploration();clearInterval(timer);spawnGroup();running=true;render();
+ selectSaveSlot(1);start(1);closeModal();clearInterval(timer);setCharacterLevel(8);syncParty();startSelectedExploration();clearInterval(timer);spawnGroup();running=true;render();
  globalThis.lootWin=()=>{beginBattleStatistics();for(const e of foes){e.hp=0;rewardGroupKill(e);}finalizeBattleStatistics('victory');};
  // Exercise the actual reward path with guaranteed physical inventory and gear drops.
  effectiveDropChance=()=>1;configuredDropRules=()=>[

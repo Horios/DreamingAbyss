@@ -7,20 +7,20 @@ const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirnam
 const json=(r,x)=>JSON.parse(r.run('JSON.stringify('+x+')'));
 const baseline=process.argv.includes('--baseline')?process.argv[process.argv.indexOf('--baseline')+1]:null;
 const seedCount=Number(process.argv[process.argv.indexOf('--seeds')+1])||3;
-const changed=['js/combat/offline-exploration.js','js/balance/balance-runtime.js','js/character/team-runtime.js','js/skills/mastery-core.js','js/combat/shared-skill-runtime.js','js/character/companion-unlocks.js','js/combat/battle-statistics.js','js/combat/enemy-combat-stats.js','js/equipment/equipment-identity.js','js/skills/skill-system-runtime.js'];
+const changed=['js/combat/offline-exploration.js','js/balance/balance-runtime.js','js/character/team-runtime.js','js/character/character-level-core.js','js/combat/shared-skill-runtime.js','js/character/companion-unlocks.js','js/combat/battle-statistics.js','js/combat/enemy-combat-stats.js','js/equipment/equipment-identity.js','js/skills/skill-system-runtime.js'];
 function instrumentBaseline(code){return code.replace('globalThis.EmberwildOffline={',`globalThis.__BASE_PROFILE=null;${Object.entries({event:'fullMs',captureResources:'inventoryMs',collect:'inventoryMs',commit:'saveMs',rewardGroupKill:'dropMs'}).map(([name,key])=>`{const base=${name};${name}=function(...args){const t=performance.now();try{return base(...args);}finally{if(globalThis.__BASE_PROFILE)__BASE_PROFILE.${key}+=performance.now()-t;}};}`).join('')}globalThis.EmberwildOffline={get metrics(){return globalThis.__BASE_PROFILE;},`);}
 function runtime(ref){const sources=new Map(ref?changed.map(f=>[f,execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8'})]):[]);const r=loadRuntime(root,'index.html',{},undefined,{transformSource:(name,code)=>sources.has(name)?name==='js/combat/offline-exploration.js'?instrumentBaseline(sources.get(name)):sources.get(name):code});r.ctx.performance.now=performance.now.bind(performance);r.ctx.setTimeout=fn=>setImmediate(fn);r.run('selectSaveSlot(1);start(0);closeModal();save()');return r;}
 /* v0.206: characters start without gear. The fixtures describe a geared player: the prologue's starter weapon plus
    ordinary white armor, off-hand and accessory (what start(job) used to hand out). */
 const WEAR_STARTER="if(!state.equipped.some(Boolean)){const w=__EMBERWILD_STARTER_PACK.rows(state.job)[0].gear;state.bag.push(w);state.equipped[0]=w.id;for(const [p,slot] of [[1,1],[2,2],[3,3]]){const g=gear(1,slot,0,state.job);state.bag.push(g);state.equipped[p]=g.id;}}";
 const setups={
- low:`setClassMasteryLevel(0);`,
- medium:`setClassMasteryLevel(19);`,
- high:`setClassMasteryLevel(58);state.won=true;party.cleared=true;`,
- potions:`setClassMasteryLevel(7);party.map=0;state.equipped=state.equipped.map(()=>null);state.autoPotion=true;state.autoPotionId='heal_small';state.autoPotionThresholdPct=90;state.healingPotions={heal_small:2};`,
- boss:`setClassMasteryLevel(29);party.map=0;`,
- boosts:`setClassMasteryLevel(58);state.won=true;party.cleared=true;for(const id of ['exp_100_30m','drop_50_30m']){state.consumables[id]=1;useSupply(id);}for(const b of party.timedBoosts)b.remainingMs=4*3600000;`,
- inventory:`setClassMasteryLevel(58);state.won=true;party.cleared=true;const token=createCompanionToken(EmberwildTokens.normalize().catalog[0].id),source=state.bag[0];for(let i=0;i<1500;i++)state.bag.push({...structuredClone(i%2?token:source),id:'existing-'+i});`
+ low:`setCharacterLevel(1);`,
+ medium:`setCharacterLevel(20);`,
+ high:`setCharacterLevel(59);state.won=true;party.cleared=true;`,
+ potions:`setCharacterLevel(8);party.map=0;state.equipped=state.equipped.map(()=>null);state.autoPotion=true;state.autoPotionId='heal_small';state.autoPotionThresholdPct=90;state.healingPotions={heal_small:2};`,
+ boss:`setCharacterLevel(30);party.map=0;`,
+ boosts:`setCharacterLevel(59);state.won=true;party.cleared=true;for(const id of ['exp_100_30m','drop_50_30m']){state.consumables[id]=1;useSupply(id);}for(const b of party.timedBoosts)b.remainingMs=4*3600000;`,
+ inventory:`setCharacterLevel(59);state.won=true;party.cleared=true;const token=createCompanionToken(EmberwildTokens.normalize().catalog[0].id),source=state.bag[0];for(let i=0;i<1500;i++)state.bag.push({...structuredClone(i%2?token:source),id:'existing-'+i});`
 };
 function reset(r,save){r.advance(save.offlineExploration.lastAt-r.now);r.ctx.fixture=structuredClone(save);r.run('loadParty(fixture)');}
 function fixture(r,base,name){reset(r,base);r.run(`rngState=987654;Math.random=()=>{rngState=(Math.imul(rngState,1664525)+1013904223)>>>0;return rngState/4294967296;};GAMEPLAY_SETTINGS.equipment.bagCapacity=10000;${WEAR_STARTER}${setups[name]}syncParty();refillParty();setExplorationCategory('${name==='boss'?'boss':'normal'}');selectExplorationMap(party.map);/* v0.077: a region without any earnings snapshot converts after averageMinutes; these fixtures measure full replay, so the region gets a stored snapshot (no enemies, so no vouchers are offered). */{const key=party.map+':'+(party.difficulty||0);party.idleStatistics=EmberwildIdleStatistics.normalize({version:1,regions:{[key]:{first:0,last:0,total:{},snapshot:{id:'fixture',source:'online',config:'fixture',at:0,levelMin:1,levelMax:1,boosts:[],ms:EmberwildIdleStatistics.RULES.sampleMs}}},progress:{}});}startSelectedExploration();save();`);return json(r,'packParty()');}

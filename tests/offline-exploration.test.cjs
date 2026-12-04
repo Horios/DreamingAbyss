@@ -151,7 +151,7 @@ test('a failed checkpoint restores the last committed batch and keeps its unfini
  r.ctx.localStorage.setItem=put;await r.run('retryOfflineExploration()');assert.equal(r.run('EmberwildOffline.failed'),false);assert.equal(r.run('party.offlineExploration.lastAt'),r.now);assert.equal(r.run('party.offlineExploration.receipt.kills'),r.run('state.totalKills'));assert.equal(r.run('party.offlineExploration.receipt.complete'),true);
 });
 test('quest challenge and terminal victory survive cold combat restoration and use existing quest kill events',async()=>{
- const r=game();r.run(`stopTeamExploration();setClassMasteryLevel(19);syncParty();refillParty();__EMBERWILD_STORY.record('shop_rescue').started=true;startQuestEncounter('shop_rescue/rescue');save();globalThis.copySave=structuredClone(packParty());loadParty(copySave);`);
+ const r=game();r.run(`stopTeamExploration();setCharacterLevel(20);syncParty();refillParty();__EMBERWILD_STORY.record('shop_rescue').started=true;startQuestEncounter('shop_rescue/rescue');save();globalThis.copySave=structuredClone(packParty());loadParty(copySave);`);
  assert.equal(r.run('party.questChallenge.key'),'shop_rescue/rescue');await settle(r,60000);assert.equal(r.run('party.offlineExploration.receipt.stage'),'解救商人');assert.equal(r.run('party.offlineExploration.receipt.kills'),3);assert.equal(r.run('__EMBERWILD_STORY.stats().encounters["shop_rescue/rescue"]'),1);assert.equal(r.run('running'),false);
 });
 
@@ -164,4 +164,4 @@ test('multi-hour replay paints progress before work and reports simulation curso
  assert.equal(r.run('EmberwildOffline.failed'),false);assert.equal(r.run('party.offlineExploration.lastAt'),r.now);assert.match(box.innerHTML,/計入離線/);assert.match(box.innerHTML,/有效掛機/);assert.doesNotMatch(box.innerHTML,/<progress/);assert.deepEqual(r.errors,[]);
 });
 // v0.161 removed character levels: level-gap drops, level-ups and XP boundaries no longer exist.
-// Offline class mastery, its cap and the 1/8/24 hour settlements are covered by level-removal.test.cjs.
+// Offline character XP, its cap and the 1/8/24 hour settlements are covered by level-removal.test.cjs.

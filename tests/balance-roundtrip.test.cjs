@@ -12,7 +12,7 @@ const fields=[
  [def('job0-core0')+'.power',n=>2+n/10],[def('job0-core0')+'.hitCount',n=>2+n],
  [def('job0-support0')+'.value',n=>.1+n/100],
  ['equipmentForms.0.0.0.fixedEffects.0.value',n=>5+n],
- ['items.0.cost',n=>10+n],['balanceSettings.skills.mastery.xpLinear',n=>5+n],
+ ['items.0.cost',n=>10+n],['balanceSettings.progression.characterLevel.xpLinear',n=>5+n],
  ['balanceSettings.maps.catalog.0.recommendedGearLevel',n=>5+n],
  ['balanceSettings.maps.catalog.0.name',n=>'循環測試地圖'+n],
  ['balanceSettings.monsters.catalog.0.name',n=>'循環測試怪物'+n],
@@ -39,7 +39,7 @@ test('six cycles: 30 modified balance fields survive editor file import, game fi
  let e=loadRuntime(editorRoot,'balance-editor.html'),g=loadRuntime(root);
  g.run('selectSaveSlot(1);start(0);closeModal();');
  for(let cycle=1;cycle<=6;cycle++)await t.test('cycle '+cycle,async()=>{
-  const d=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');
+  const d=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');
   for(const [p,value] of fields)set(d,p,value(cycle));
   // The companion's first core skill, edited on its canonical definition (partner10-core7).
   const skill=d.skillSystem.definitions.find(x=>x.adapter?.job===0&&x.adapter.kind==='core'&&x.adapter.index===d.companions[0].core[0]);
@@ -47,7 +47,7 @@ test('six cycles: 30 modified balance fields survive editor file import, game fi
   e.ctx.importText=JSON.stringify(d);
   await e.elements.get('fileInput').onchange({target:{files:[{name:'audit-'+cycle+'.json',text:async()=>e.ctx.importText}],value:'test'}});
   assert.deepEqual(json(e,'validateData()'),[]);
-  const exported=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');
+  const exported=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');
   g.ctx.importText=JSON.stringify(exported);
   assert.equal(await g.run('importBalanceJSON({target:{files:[{size:importText.length,text:async()=>importText}],value:"test"}})'),true);
   const effective=json(g,'exportableBalance()');
@@ -64,7 +64,7 @@ test('six cycles: 30 modified balance fields survive editor file import, game fi
   e.ctx.importText=JSON.stringify(reloaded);
   await e.elements.get('fileInput').onchange({target:{files:[{name:'game-export.json',text:async()=>e.ctx.importText}],value:'test'}});
   assert.deepEqual(json(e,'validateData()'),[]);
-  for(const [p,value] of fields)assert.deepEqual(get(json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()'),p),value(cycle),'back to editor: '+p);
+  for(const [p,value] of fields)assert.deepEqual(get(json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()'),p),value(cycle),'back to editor: '+p);
   assert.deepEqual(e.errors,[]);
  });
 });

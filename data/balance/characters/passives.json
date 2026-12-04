@@ -11,7 +11,7 @@
         "value": 10
       }
     ],
-    "requiredLevel": 7,
+    "requiredLevel": 8,
     "partnerId": 10,
     "timing": {
       "cooldownSeconds": 0,
@@ -37,7 +37,7 @@
         "value": 15
       }
     ],
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "partnerId": 13,
     "timing": {
       "cooldownSeconds": 0,
@@ -57,13 +57,10 @@
     "description": "普攻或技能擊殺後，以 80% 攻擊追擊目前生命最低敵人；擊殺可連續追擊，最多 3 次。常駐生效、不占槽。",
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -109,13 +106,10 @@
     "description": "敵人死亡事件群組使自身所有技能冷卻縮減；縮減秒數與獨立內部冷卻依秒數設定換算。常駐生效、不占槽。",
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -167,7 +161,7 @@
         "value": 1
       }
     ],
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "partnerId": null,
     "timing": {
       "cooldownSeconds": 0,
@@ -193,7 +187,7 @@
         "value": 30
       }
     ],
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "partnerId": null,
     "timing": {
       "cooldownSeconds": 60,

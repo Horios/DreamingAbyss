@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const copy=x=>JSON.parse(JSON.stringify(x));
- const TYPES={gearWorn:'穿戴指定裝備',skillSlotted:'配置技能至合法槽位',gearBaseGem:'指定孔基礎能力生效',encounter:'任務關卡通關',companions:'招募夥伴數',party:'上陣人數',region:'解鎖地區',visit:'到達地區',explore:'地區擊殺進度',kill:'指定怪物擊殺',kills:'任意怪物擊殺',boss:'指定地區 BOSS',bosses:'任意 BOSS',stock:'持有道具',acquired:'累積取得道具',enhance:'強化次數',enhanceLevel:'裝備最高強化',classMastery:'主角人物等級',quest:'完成任務',stage:'完成階段',flag:'任務 Flag',unlock:'永久解鎖'};
+ const TYPES={gearWorn:'穿戴指定裝備',skillSlotted:'配置技能至合法槽位',gearBaseGem:'指定孔基礎能力生效',encounter:'任務關卡通關',companions:'招募夥伴數',party:'上陣人數',region:'解鎖地區',visit:'到達地區',explore:'地區擊殺進度',kill:'指定怪物擊殺',kills:'任意怪物擊殺',boss:'指定地區 BOSS',bosses:'任意 BOSS',stock:'持有道具',acquired:'累積取得道具',enhance:'強化次數',enhanceLevel:'裝備最高強化',characterLevel:'主角人物等級',quest:'完成任務',stage:'完成階段',flag:'任務 Flag',unlock:'永久解鎖'};
  const GUIDES={battle:'前往探索',partnerRoster:'前往夥伴',roster:'前往隊伍',equipment:'前往背包',worn:'前往裝備',forge:'前往強化',shop:'前往商店',skills:'前往技能'};
  const condition=(type='kills',key='',count=1,mode='lifetime')=>({type,key,count,mode,itemType:'material'});
  const group=conditions=>({mode:'all',conditions:conditions||[]});
@@ -144,8 +144,8 @@
   for(const q of d.quests)for(const p of q?.prerequisites||[])if(edges.has(p))edges.get(p).push(q.id);
   acyclic(edges,'任務鏈');return [...new Set(errors)];
  }
- // v0.161: the character-level condition became the protagonist's class mastery (LV L -> mastery L-1).
-function migrateLevelConditions(d){const walk=x=>{if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object'){if(x.type==='level'&&'count' in x){x.type='classMastery';x.count=Math.max(0,(Number(x.count)||1)-1);}Object.values(x).forEach(walk);}};walk(d);return d;}
+ // Old 'level' conditions keep their count; old 0-based 'classMastery' conditions become 1-based 'characterLevel'.
+function migrateLevelConditions(d){const walk=x=>{if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object'){if(x.type==='level'&&'count' in x){x.type='characterLevel';x.count=Math.max(1,Number(x.count)||1);}else if(x.type==='classMastery'){x.type='characterLevel';x.count=Math.max(0,Number(x.count)||0)+1;}Object.values(x).forEach(walk);}};walk(d);return d;}
 function validate(d,ctx){d=migrateLevelConditions(copy(d));const e=issues(d,ctx);if(e.length)throw Error(e.join('\n'));return d;}
  const api={copy,TYPES,GUIDES,condition,group,encounter,stage,quest,defaults,issues,validate,PROLOGUE_ACTIONS,PROLOGUE_ORDER,PROLOGUE_SOURCES,PROLOGUE_SCENES,prologueQuest,prologueIssues,chapterIssues,CHAPTER_ACTIONS,CHAPTER_ALLY_IDS};root.EmberwildStory=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

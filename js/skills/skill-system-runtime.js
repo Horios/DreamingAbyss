@@ -17,15 +17,15 @@
  const slotType=sk=>sk?.type==='support'?'active':sk?.type;
  function install(s){system=copy(M.validate(s));byId=new Map(system.definitions.map(sk=>[sk.id,sk]));byPosition=new Map(system.definitions.flatMap(sk=>M.adapters(sk).map(a=>[position(a.job,a.kind,a.index),sk])));}
  function slotCounts(h){if(companion(h))return {active:h.active?.length||0,proc:h.procSlots?.length||0,support:h.supportSlots?.length||0};const c=M.slots(system,h.job,true);return {active:c.active,proc:c.proc,support:c.active};}
- // A tree node is met when its class mastery requirement is met and every prerequisite node is met too.
+ // A tree node is met when its character level requirement is met and every prerequisite node is met too.
  function treeRowMet(h,r,row,depth=0){
-  if(depth>16||!masteryRequirementMet(h,row.masteryLevel))return false;
+  if(depth>16||!levelRequirementMet(h,row.level))return false;
   for(const id of row.prerequisites||[]){const p=r.initial.find(x=>x.skillId===id)||r.advanced.find(x=>x.skillId===id);if(!p||!treeRowMet(h,r,p,depth+1))return false;}
   return true;
  }
  function gearSkillCap(h){
   if(globalThis.EmberwildStages?.equipmentSkillSlotCap)return EmberwildStages.equipmentSkillSlotCap(h);
-  const lv=Math.max(1,(typeof classMasteryLevel==='function'?Number(classMasteryLevel(h)):0)+1);
+  const lv=Math.max(1,typeof characterLevel==='function'?Number(characterLevel(h)):1);
   return lv>=20?3:lv>=10?2:1;
  }
  function wornGearSkillIds(h){
@@ -54,17 +54,16 @@
   if(legacyMember(h))return false;
   // v0.172: a skill extracted onto a companion's worn token is usable by that companion, whatever its class.
   if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h)===sk.id)return true;
-  const level=sk.requiredLevel??sk.level??0;if(!masteryRequirementMet(h,level))return false;
+  const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
   if(companion(h)){const p=globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
   const key=`${h.job}:${M.adapterFor(sk,h.job).kind}:${M.adapterFor(sk,h.job).index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
-  if(!unlocked&&sk.requiredMastery&&__EMBERWILD_MASTERY.masteryLevelFromXp(h.mastery?.[sk.requiredMastery]||0)<(sk.requiredMasteryLevel||0))return false;
   const gates=sk.unlockConditions||{};
-  if(!unlocked&&(gates.classMasteryLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;
+  if(!unlocked&&(gates.characterLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;
   const r=system.classRules.find(r=>r.job===h.job);
   const row=r.initial.find(x=>x.skillId===sk.id)||r.advanced.find(x=>x.skillId===sk.id);
   if(row&&treeRowMet(h,r,row))return true;
   for(const src of sk.sources){
-   if(src.masteryLevel&&!masteryRequirementMet(h,src.masteryLevel))continue;
+   if(src.level&&!levelRequirementMet(h,src.level))continue;
    if(src.type==='quest'){if(src.rewardOnly){if(h.acquiredSkillIds?.includes(sk.id))return true;continue;}const qs=src.questIds||sk.unlockConditions?.quests||['tutorial'];const required=qs.length?qs:['tutorial'];if(required.every(q=>q==='tutorial'?player()?.tutorial>=3||party?.story?.quests?.goddess_intro?.done||!!globalThis.__EMBERWILD_STORY?.tutorialDone?.():player()?.claimed?.includes(q)||party?.story?.quests?.[q]?.done)||h.acquiredSkillIds?.includes(sk.id))return true;}
    if(src.type==='equipment'&&worn(h).some(g=>g.skillId===sk.id)){
     const slotted=Array.isArray(h.gearSkillSlots)?h.gearSkillSlots:syncGearSkillSlots(h);
@@ -134,9 +133,9 @@
  };
  const baseCoreAvailable=coreSkillAvailableToHero;
  coreSkillAvailableToHero=function(j,i,h=state){const sk=byPosition.get(position(j,'core',i));return sk?learned(h,sk):baseCoreAvailable(j,i,h);};
- const mastery=__EMBERWILD_MASTERY,oldCoreMissing=mastery.coreMissingRequirements,oldSupportMissing=mastery.supportMissingRequirements;
- mastery.coreMissingRequirements=(h,i,use)=>{const sk=byPosition.get(position(h?.job,'core',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldCoreMissing(h,i,true)]:oldCoreMissing(h,i,use);};
- mastery.supportMissingRequirements=(h,i,use)=>{const sk=byPosition.get(position(h?.job,'support',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldSupportMissing(h,i,true)]:oldSupportMissing(h,i,use);};
+ const LV=__EMBERWILD_CHARACTER_LEVEL,oldCoreMissing=LV.coreMissingRequirements,oldSupportMissing=LV.supportMissingRequirements;
+ LV.coreMissingRequirements=(h,i,use)=>{const sk=byPosition.get(position(h?.job,'core',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldCoreMissing(h,i,true)]:oldCoreMissing(h,i,use);};
+ LV.supportMissingRequirements=(h,i,use)=>{const sk=byPosition.get(position(h?.job,'support',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldSupportMissing(h,i,true)]:oldSupportMissing(h,i,use);};
  function validCast(h,i,kind){const sk=byPosition.get(position(h?.job,kind,i));if(!sk||!learned(h,sk)||h.hp<=0||(kind==='core'?oldCoreMissing:oldSupportMissing)(h,i,true).length)return false;return companion(h)||Object.values(h.skillLoadout||{}).some(a=>a.includes(sk.id));}
  const oldCast=castPartySkill,oldSupport=castSupport;
  castPartySkill=function(h,i,v){
@@ -177,10 +176,10 @@
  const oldLoad=loadParty;loadParty=function(raw){const d=prepare(raw),out=oldLoad(d);party.skillSystemVersion=M.VERSION;party.skillTutorialVersion=1;refreshAll();const message=$('toast');if(party&&state&&message?.textContent?.startsWith('存檔未能載入：')){message.textContent='';message.style.display='none';}return out;};
  const oldPack=packParty;packParty=function(){refreshAll();const out=oldPack();out.skillSystemVersion=M.VERSION;out.skillTutorialVersion=1;return out;};
  const oldStart=start;start=function(...args){const out=oldStart(...args);refreshAll();T()?.capture();save();render();return out;};
- // Skills unlock by class mastery now; gaining mastery refreshes the projection (cached while simulating).
+ // Skills unlock by character level; gaining a level refreshes the projection (cached while simulating).
  globalThis.__EMBERWILD_SKILL_REFRESH=function(){
   const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;
-  const key=cache?JSON.stringify([party.members.map(h=>[memberKey(h),h.job,h.advanced,h.equipped,h.acquiredSkillIds,globalThis.classMasteryLevel?.(h)??0,Object.entries(h.mastery||{}).map(([k,n])=>[k,__EMBERWILD_MASTERY.masteryLevelFromXp(n)])]),T()?.build()?.permanent.unlocks]):null;
+  const key=cache?JSON.stringify([party.members.map(h=>[memberKey(h),h.job,h.advanced,h.equipped,h.acquiredSkillIds,globalThis.characterLevel?.(h)??1]),T()?.build()?.permanent.unlocks]):null;
   if(!cache||cache.skillParty!==party||cache.skillProjection!==key){refreshAll();if(cache){cache.skillParty=party;cache.skillProjection=key;}}
  };
  const oldSave=save;save=function(...args){refreshAll();return oldSave(...args);};

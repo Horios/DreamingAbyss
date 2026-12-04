@@ -1,5 +1,5 @@
 (()=>{
-  const T=__EMBERWILD_TEAMS,M=EmberwildTeams,mastery=__EMBERWILD_MASTERY;
+  const T=__EMBERWILD_TEAMS,M=EmberwildTeams,LV=__EMBERWILD_CHARACTER_LEVEL;
   const pageHeroBase=pageHero;
   pageHero=function(page=tab){return ['character','skills'].includes(page)&&T.player()?T.player():pageHeroBase(page);};
   // Each plan is a collapsible block; the plan in use starts expanded, and a player's choice is kept per plan.
@@ -33,12 +33,12 @@
     const h=T.player(),perm=T.build().permanent;
     // A catalog preview has no learned skills, equipped items or slots from the
     // active class. All calculations run against this detached protagonist.
-    return {...h,job,advanced:!!perm.classes[job]?.advanced,skills:CLASSES[job].skills.map(()=>0),supportLevels:SUPPORT[job].map(()=>0),active:[null,null],procSlots:[null,null],supportSlots:[null,null],sockets:CLASSES[job].skills.map(()=>null),equipped:Array(5).fill(null),mastery:{...perm.masteries}};
+    return {...h,job,advanced:!!perm.classes[job]?.advanced,skills:CLASSES[job].skills.map(()=>0),supportLevels:SUPPORT[job].map(()=>0),active:[null,null],procSlots:[null,null],supportSlots:[null,null],sockets:CLASSES[job].skills.map(()=>null),equipped:Array(5).fill(null)};
   }
   function teamSkillEntries(job){
     const entries=[];
     for(const [kind,list] of [['core',CLASSES[job].skills],['support',SUPPORT[job]]])list.forEach((sk,i)=>{
-      const isCore=kind==='core',meta=isCore?mastery.coreMeta(job,i):sk;
+      const isCore=kind==='core',meta=isCore?LV.coreMeta(job,i):sk;
       if(meta?.partnerId!=null||isCore&&typeof coreSkillAvailableToHero==='function'&&!coreSkillAvailableToHero(job,i,T.player()))return;
       entries.push({kind,i,sk,key:M.key(job,kind,i),name:isCore?sk[0]:sk.name,level:Math.max(1,Math.floor(Number(isCore?sk[2]:sk.level)||1))});
     });
@@ -56,11 +56,11 @@
   globalThis.inventoryGemIcon=gemIcon;
   function teamSkillDetail(job,h,current,entry){
       const {kind,i,sk}=entry,isCore=kind==='core',perm=T.build().permanent;
-      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?h.skills:h.supportLevels)[i],slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(i),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?mastery.coreMissingRequirements(h,i,true):mastery.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,i,h):supportSkillDetail(job,i,h);
+      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?h.skills:h.supportLevels)[i],slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(i),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,i,true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,i,h):supportSkillDetail(job,i,h);
       const status=current?(equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已解鎖 · 本隊未學':'尚未永久解鎖'):(unlocked?'已永久解鎖':'尚未永久解鎖');
       const controls=current?`<div class="actions">${!unlocked?`<button onclick="unlockTeamSkill('${kind}',${i})" ${missing.length||T.busy()?'disabled':''}>永久解鎖</button>`:''}<button onclick="${learnFn}(${i})" ${learned||!unlocked||T.busy()?'disabled':''}>${learned?'本隊已學':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}(${i},${slot})" ${!learned||T.busy()?'disabled':''}>${slots[slot]===i?'已裝配':'設為'}${isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助'}槽 ${slot+1}</button>`).join('')}</div>`:'';
       const flavor=isCore?coreSkillFlavor(job,i):sk.description;
-      return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_MASTERY_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(String(detail).split(/\s*·\s*/).filter(x=>!/^需求(?:精通|人物等級)/.test(x)).join(' · '))}</p><p class="small">取得方式：${esc(['人物等級 Lv.'+(entry.level+1),...T.unlockSummary(job,kind,i),...r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity)].join('、'))}${unlocked?'':missing.length?' · 尚缺：'+esc(missing.join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
+      return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(String(detail).split(/\s*·\s*/).filter(x=>!/^需求人物等級/.test(x)).join(' · '))}</p><p class="small">取得方式：${esc(['人物等級 Lv.'+entry.level,...T.unlockSummary(job,kind,i),...r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity)].join('、'))}${unlocked?'':missing.length?' · 尚缺：'+esc(missing.join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
   }
   function teamSkillRows(job,h,current){
     const entries=teamSkillEntries(job),groups=new Map();
@@ -68,18 +68,18 @@
     const tile=entry=>{
       const {kind,i,sk,key,name,level}=entry,isCore=kind==='core',learned=current&&!!(isCore?h.skills:h.supportLevels)[i],slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=learned&&slots.includes(i),unlocked=!!T.build().permanent.unlocks[key],selected=selectedTeamSkill===key;
       const category=isCore&&sk[1]==='proc'?'普攻觸發':'主動',status=equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已永久解鎖':'尚未永久解鎖',kindClass=isCore?(sk[1]==='proc'?'proc':'active'):'support';
-      return `<button type="button" class="skill-icon-tile team-skill-tile skill-kind-${kindClass} ${learned?'learned':'locked'} ${selected?'selected':''}" data-team-skill="${key}" aria-label="${esc(name)}" aria-pressed="${selected}" title="${esc(name)} · 人物等級 Lv.${level+1} · ${category} · ${status}" onclick="selectTeamSkill('${kind}',${i})">${__EMBERWILD_MASTERY_UI.skillIcon(job,kind,i)}<span class="skill-icon-status" aria-hidden="true">${equipped?'●':learned?'✓':''}</span></button>`;
+      return `<button type="button" class="skill-icon-tile team-skill-tile skill-kind-${kindClass} ${learned?'learned':'locked'} ${selected?'selected':''}" data-team-skill="${key}" aria-label="${esc(name)}" aria-pressed="${selected}" title="${esc(name)} · 人物等級 Lv.${level} · ${category} · ${status}" onclick="selectTeamSkill('${kind}',${i})">${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}<span class="skill-icon-status" aria-hidden="true">${equipped?'●':learned?'✓':''}</span></button>`;
     };
     const selected=entries.find(x=>x.key===selectedTeamSkill);
-    const board=entries.length?`<div class="skill-level-board">${[...groups].map(([level,list])=>`<section class="skill-level-row" data-skill-level="${level}"><div class="skill-level-label"><span>等級</span><strong>Lv.${level+1}</strong></div><div class="skill-level-icons">${list.map(tile).join('')}</div></section>`).join('')}</div>`:'<p class="empty">此職業尚未設定主角技能。</p>';
+    const board=entries.length?`<div class="skill-level-board">${[...groups].map(([level,list])=>`<section class="skill-level-row" data-skill-level="${level}"><div class="skill-level-label"><span>等級</span><strong>Lv.${level}</strong></div><div class="skill-level-icons">${list.map(tile).join('')}</div></section>`).join('')}</div>`:'<p class="empty">此職業尚未設定主角技能。</p>';
     return `<p class="small skill-board-help">依需求人物等級排列；點選圖示查看詳細資料與配置。✓ 已學習 · ● 已裝配</p><div class="skill-layout-split player-skill-layout"><div class="skill-tree-pane" aria-label="依等級排列的技能">${board}</div><div class="skill-detail-pane" aria-label="技能詳細">${selected?teamSkillDetail(job,h,current,selected):'<section class="panel skill-detail-empty"><p class="small">點選左側技能圖示，查看詳細資料。</p></section>'}</div></div>`;
   }
-  const skillBase=globalThis.__EMBERWILD_MASTERY_UI.individual;
+  const skillBase=globalThis.__EMBERWILD_SKILL_UI.individual;
   globalThis.individualSkillsView=function(){
     if(state!==T.player()||!T.build())return skillBase();
     T.capture();const p=T.plan(),job=viewedSkillClass(),current=p.job===job,h=current?T.player():previewHero(job),tot=T.budgets();
-    const summary=current?`<p>技能沒有技能點成本；符合取得方式後即可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>免費重置本隊技能</button></div>${globalThis.__EMBERWILD_MASTERY_UI.loadout()}`:`<p>檢視此職業的主角技能與取得方式。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
-    return classTabs(job)+`<section class="panel player-class-skills" data-player-skill-class="${job}"><h2>${esc(CLASSES[job].name)} · 主角技能</h2>${summary}</section>`+withHero(h,()=>teamSkillRows(job,h,current))+(current?globalThis.__EMBERWILD_MASTERY_UI.devTools():'');
+    const summary=current?`<p>技能沒有技能點成本；符合取得方式後即可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>免費重置本隊技能</button></div>${globalThis.__EMBERWILD_SKILL_UI.loadout()}`:`<p>檢視此職業的主角技能與取得方式。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
+    return classTabs(job)+`<section class="panel player-class-skills" data-player-skill-class="${job}"><h2>${esc(CLASSES[job].name)} · 主角技能</h2>${summary}</section>`+withHero(h,()=>teamSkillRows(job,h,current))+(current?globalThis.__EMBERWILD_SKILL_UI.devTools():'');
   };
   const skillsBase=skillsView;
   skillsView=function(){
@@ -92,7 +92,7 @@
   const journalBase=sharedBattleJournal;sharedBattleJournal=function(){
     const html=journalBase();return T.plan()?.job===null?html.replace('onclick="toggleBattle()"','onclick="toggleBattle()" disabled title="請先為本隊選擇主角職業"'):html;
   };
-  globalThis.__EMBERWILD_AFTER_RENDER=function(){if(!T.build())return;if(T.plan().job===null){const subtitle=document.querySelector('.adventurer-summary > p');if(subtitle)subtitle.textContent='尚未選擇職業';}if(T.plan().job===null)document.querySelectorAll('button[onclick="toggleBattle()"], button[onclick="restartExploration()"], button[onclick="startBossChallenge()"], button[onclick="startSelectedExploration()"], button[onclick="devMasterySimulate()"]').forEach(el=>{el.disabled=true;el.title='請先為本隊選擇主角職業';});if(T.busy())document.querySelectorAll('#app button[onclick], #app select[onchange], #modal button[onclick]').forEach(el=>{const action=el.getAttribute('onclick')||el.getAttribute('onchange')||'';if(/\b(?:switchTeamPlan|changePlayerClass|addTeamPlan|copyTeamPlan|renameTeamPlan|clearTeamPlan|deleteTeamPlan|allocate|resetStats|resetSkills|learn|learnSupport|socket|toggleMember|setPartnerEnlisted|confirmMemberReplacement|recruitCompanion|equipCompanionToken|unequipCompanionToken|devMasterySetLevel|devMasteryToggleCore|devMasteryToggleSupport|devMasteryWeapon)\s*\(/.test(action))el.disabled=true;});};
+  globalThis.__EMBERWILD_AFTER_RENDER=function(){if(!T.build())return;if(T.plan().job===null){const subtitle=document.querySelector('.adventurer-summary > p');if(subtitle)subtitle.textContent='尚未選擇職業';}if(T.plan().job===null)document.querySelectorAll('button[onclick="toggleBattle()"], button[onclick="restartExploration()"], button[onclick="startBossChallenge()"], button[onclick="startSelectedExploration()"], button[onclick="devLevelSimulate()"]').forEach(el=>{el.disabled=true;el.title='請先為本隊選擇主角職業';});if(T.busy())document.querySelectorAll('#app button[onclick], #app select[onchange], #modal button[onclick]').forEach(el=>{const action=el.getAttribute('onclick')||el.getAttribute('onchange')||'';if(/\b(?:switchTeamPlan|changePlayerClass|addTeamPlan|copyTeamPlan|renameTeamPlan|clearTeamPlan|deleteTeamPlan|allocate|resetStats|resetSkills|learn|learnSupport|socket|toggleMember|setPartnerEnlisted|confirmMemberReplacement|recruitCompanion|equipCompanionToken|unequipCompanionToken|devCharacterXpSet|devLevelToggleCore|devLevelToggleSupport|devLevelWeapon)\s*\(/.test(action))el.disabled=true;});};
   const renderBase=render;render=function(){const out=renderBase();globalThis.__EMBERWILD_AFTER_RENDER();return out;};
   if(party)render();
 })();

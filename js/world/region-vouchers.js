@@ -144,7 +144,7 @@
   function restoreClaim(){
    party.regionVouchers=before.vouchers;party.mailbox=before.mailbox;
    for(const {member,progress} of before.members)for(const key of progressKeys){if(Object.hasOwn(progress,key))member[key]=copy(progress[key]);else delete member[key];}
-   if(before.build){party.buildSystem=before.build;h.mastery=globalThis.__EMBERWILD_TEAM_MASTERY?.(h)||h.mastery;}
+   if(before.build){party.buildSystem=before.build;}
    h.gold=before.gold;
   }
   const out={tickets:0,xp:0,gold:0};

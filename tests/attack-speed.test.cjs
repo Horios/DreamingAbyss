@@ -137,9 +137,9 @@ test('runtime: live exploration never schedules two basics of one hero closer th
 
 test('migration: older documents and saves convert the speed fields once',()=>{
  const M=require('../js/skills/skill-system-model.js');
- const s={masteryGateVersion:1,classRules:[],definitions:[{id:'w',systemEffect:'haste',power:.15}],gems:[{kind:1,base:{stat:'speed',unit:'flat',values:[1,2,3]}}]};
- M.migrateMasteryGates(s);assert.deepEqual(s.gems[0].base,{stat:'attackSpeedPct',unit:'percent',values:[1,2,3]});assert.equal(s.definitions[0].attackSpeedPct,18);assert.equal(s.definitions[0].power,0);
- M.migrateMasteryGates(s);assert.equal(s.definitions[0].attackSpeedPct,18,'idempotent');
+ const s={levelGateVersion:1,classRules:[],definitions:[{id:'w',systemEffect:'haste',power:.15}],gems:[{kind:1,base:{stat:'speed',unit:'flat',values:[1,2,3]}}]};
+ M.migrateLevelGates(s);assert.deepEqual(s.gems[0].base,{stat:'attackSpeedPct',unit:'percent',values:[1,2,3]});assert.equal(s.definitions[0].attackSpeedPct,18);assert.equal(s.definitions[0].power,0);
+ M.migrateLevelGates(s);assert.equal(s.definitions[0].attackSpeedPct,18,'idempotent');
  const T=require('../js/items/companion-token-model.js');
  const saved={version:3,members:[{bag:[{type:'companionToken',snapshot:{effects:[{key:'speed',value:2},{key:'flatAttack',value:1}]}}],equipped:[]}]};
  const out=T.prepareSave(saved,100);assert.deepEqual(out.members[0].bag[0].snapshot.effects.map(e=>e.key),['attackSpeedPct','flatAttack']);

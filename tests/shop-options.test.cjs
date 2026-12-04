@@ -31,7 +31,7 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
       const embedded=fs.readFileSync(path.join(balanceRoot,'balance-editor.html'),'utf8').split('<script id="shop-catalog-v2">\n')[1].split('\n</script>')[0];
       // The script tag's closing newline belongs to the HTML; the module file ends with its own newline.
       assert.equal(embedded.trimEnd(),fs.readFileSync(path.join(root,'js/items/shop-catalog.js'),'utf8').trimEnd());
-      const actual=await game.page.evaluate(()=>exportableBalance().shopSettings),expected=await editor.page.evaluate(()=>({shop:__EMBERWILD_MASTERY_EDITOR.cleanExport().shopSettings,issues:validateData()}));
+      const actual=await game.page.evaluate(()=>exportableBalance().shopSettings),expected=await editor.page.evaluate(()=>({shop:__EMBERWILD_LEVEL_EDITOR.cleanExport().shopSettings,issues:validateData()}));
       assert.deepEqual(expected.issues,[]);assert.deepEqual(actual,expected.shop);
       assert.equal(actual.randomOffers.entries.find(x=>x.key==='power_tier_reroll').chance,.06);
       assert.equal(actual.fixedOffers.entries.length,19);
@@ -145,7 +145,7 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
       await editor.page.getByRole('button',{name:'新增隨機商品',exact:true}).click();
       await editor.page.locator('[data-shop-field="type"]').selectOption('dust');
       await editor.page.locator('[data-shop-field="unitPrice"]').fill('4');await editor.page.locator('[data-shop-field="unitPrice"]').blur();
-      const doc=await editor.page.evaluate(()=>__EMBERWILD_MASTERY_EDITOR.cleanExport());
+      const doc=await editor.page.evaluate(()=>__EMBERWILD_LEVEL_EDITOR.cleanExport());
       assert.equal(doc.shopSettings.fixedOffers.entries[0].key,'power_tier_reroll');assert.equal(doc.shopSettings.fixedOffers.entries[0].quantity,3);assert.equal(doc.shopSettings.fixedOffers.entries[0].unitPrice,9);assert.equal(doc.shopSettings.fixedOffers.entries[0].name,'測試重鑄石');assert.equal(doc.shopSettings.randomOffers.entries[0].type,'dust');assert.equal(doc.shopSettings.randomOffers.entries[0].unitPrice,4);
       assert.deepEqual(await editor.page.evaluate(()=>validateData()),[]);
       const downloadPromise=editor.page.waitForEvent('download');await editor.page.getByRole('button',{name:'匯出測試 JSON',exact:true}).click();const download=await downloadPromise;const exported=JSON.parse(fs.readFileSync(await download.path(),'utf8'));

@@ -14,7 +14,7 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
       globalThis.__equipmentDefaults=exportableBalance();
       globalThis.__equipmentTestGear=(extra={})=>({id:'equipment-test',job:0,slot:0,tier:10,formJob:0,form:0,powerTier:1,plus:0,rar:0,difficulty:0,affix:[],...extra});
       globalThis.__equipmentTestHero=()=>{
-        closeModal();state=initial(0);setClassMasteryLevel(59);state.won=true;state.bag=[];state.equipped=[null,null,null,null,null];
+        closeModal();state=initial(0);setCharacterLevel(60);state.won=true;state.bag=[];state.equipped=[null,null,null,null,null];
         party=createParty(state);party.cleared=true;syncParty();
         // A real new game saves right away, which builds the team system; do that here instead of relying on
         // an unrelated asynchronous save happening before the next render.
@@ -184,7 +184,7 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
           const before=JSON.stringify(gift);rerollEquipmentPowerTier(gift.id);reroll(gift.id);if(JSON.stringify(gift)!==before)issues.push('reroll restriction '+job);
           equipSharedGear(gift.id,memberKey(state),0);
         }
-        gift.starterPack.fixedEffects=[{key:'gearAtkPct',value:30}];gift.starterPack.growth={enabled:true,startLevel:1,maxLevel:60,effects:[{key:'flatAttack',value:1},{key:'attackPct',value:.5}]};setClassMasteryLevel(9);
+        gift.starterPack.fixedEffects=[{key:'gearAtkPct',value:30}];gift.starterPack.growth={enabled:true,startLevel:1,maxLevel:60,effects:[{key:'flatAttack',value:1},{key:'attackPct',value:.5}]};setCharacterLevel(10);
         const ledger=equipmentStatContributions(gift),growth=ledger.rows.filter(x=>x.label.startsWith('成長加成'));
         // v0.161: starter growth followed the removed character level and no longer adds anything.
         if(growth.some(x=>x.stats.atk!==0))issues.push('growth');

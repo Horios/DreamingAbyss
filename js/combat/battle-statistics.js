@@ -95,8 +95,8 @@ const battleStatsNewGameBase=newGame;
 newGame=function(){try{localStorage.removeItem(BATTLE_STATS_STORAGE_KEY);}catch{}activeBattleStat=null;return battleStatsNewGameBase();};
 const battleStatsResetEncounterBase=resetEncounter;
 resetEncounter=function(){activeBattleStat=null;return battleStatsResetEncounterBase();};
-// v0.161: the battle's XP column counts class mastery XP earned by the party during the encounter.
-(globalThis.__EMBERWILD_MASTERY_LISTENERS??=[]).push((h,amount)=>{if(activeBattleStat&&party?.members?.includes(h))activeBattleStat.xp+=Math.max(0,Math.floor(Number(amount)||0));});
+// v0.161: the battle's XP column counts character XP earned by the party during the encounter.
+(globalThis.__EMBERWILD_LEVEL_LISTENERS??=[]).push((h,amount)=>{if(activeBattleStat&&party?.members?.includes(h))activeBattleStat.xp+=Math.max(0,Math.floor(Number(amount)||0));});
 const battleStatsAddGearBase=addGear;
 addGear=function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(globalThis.EmberwildTokens?.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);};
 const battleStatsRewardGroupKillBase=rewardGroupKill;

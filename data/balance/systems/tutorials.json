@@ -1780,11 +1780,11 @@
           }
         },
         {
-          "id": "mastery",
+          "id": "character_level",
           "title": "人物等級",
           "text": "戰鬥擊敗怪物會穩定累積人物經驗，提升人物等級會提供基礎屬性並解鎖技能與裝備技能格。",
           "page": "character",
-          "target": "character.mastery",
+          "target": "character.level",
           "placement": "auto",
           "advance": {
             "type": "next"
