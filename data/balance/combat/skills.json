@@ -2723,7 +2723,7 @@
     "id": "partner13-core10",
     "name": "神聖庇護",
     "activation": "proc",
-    "requiredLevel": 20,
+    "requiredLevel": 10,
     "cooldown": 0,
     "power": 0.9,
     "effect": "shield",
