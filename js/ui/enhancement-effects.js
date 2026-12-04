@@ -8,7 +8,7 @@
  function present(result){
   if(!result||!['success','failure','destroyed'].includes(result.outcome)||!visible())return false;
   const success=result.outcome==='success';
-  if(success&&(!Number.isInteger(result.level)||result.level<1||result.level>12))return false;
+  if(success&&(!Number.isInteger(result.level)||result.level<1||result.level>(typeof RULES!=='undefined'&&RULES.enhanceMax||12)))return false;
   clear();currentGear=String(result.gearId);layer=document.createElement('div');layer.className='forge-enhance-layer '+(success?'forge-enhance-success':'forge-enhance-failure');layer.setAttribute('role','status');layer.dataset.outcome=result.outcome;layer.dataset.gearId=currentGear;
   layer.textContent=success?'強化成功！':'失敗 ...';
   layer.style.setProperty('--enhance-lifetime',lifetimeMs+'ms');

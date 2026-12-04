@@ -1,27 +1,24 @@
 'use strict';
-/* v0.180 enhancement: the balance table (balanceSettings.equipment.enhance.levels) sets each target level's cost, success
-   rate, failure result and cumulative bonus to the item's base stats; costs × ceil(裝等 / 5); accessories cannot be
-   enhanced; a failed +11/+12 destroys the item (worn or not) after a confirmation. 鍛鐵 and 粉塵 swapped drop sources
-   and salvage amounts. */
+/* Enhancement follows the balance table (balanceSettings.equipment.enhance): the cap is maxLevel (+5 since the material
+   economy rework) and every level up to it always succeeds; costs × ceil(裝等 / costLevelStep); accessories cannot be
+   enhanced. The table rows past the cap are not used. */
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
-const {useLegacyEnhanceTable}=require('./legacy-enhance-table.cjs');
+const CFG=require('../data/balance.json').balanceSettings.equipment.enhance,MAX=CFG.maxLevel,ROWS=CFG.levels.slice(0,MAX);
 const json=(r,c)=>JSON.parse(r.run('JSON.stringify('+c+')'));
 function game(){
  const r=loadRuntime(root);r.prompts=[];r.ctx.confirm=m=>{r.prompts.push(m);return r.answer??true;};
  r.run(`selectSaveSlot(1);start(0);closeModal();clearInterval(timer);state.dust=1e6;state.ore=1e6;state.materials['以太鍛鐵']=1e6;
   globalThis.roll=0;Math.random=()=>roll;
   globalThis.weapon=()=>{const g=gear(1,0,0,0);g.equipmentLevel=1;addGear(g);return g.id;};`);
- return useLegacyEnhanceTable(r);
+ return r;
 }
 const E='__EMBERWILD_ENHANCE';
 test('the table comes from the balance data and matches the design',()=>{
  const r=game(),t=json(r,`${E}.table`);
- assert.equal(t.length,12);assert.equal(r.run(`${E}.max`),12);
- assert.deepEqual(t.map(x=>x.rate),[1,1,1,.9,.8,.7,.6,.5,.4,.3,.2,.1]);
- assert.deepEqual(t.map(x=>x.fail),[null,null,null,2,3,4,3,3,0,0,'destroy','destroy']);
- assert.deepEqual(t.map(x=>x.bonus),[.05,.10,.15,.22,.30,.40,.55,.75,1,1.3,1.6,1.9]);
- assert.deepEqual(t.map(x=>x.cost),[{dust:2,ore:0,ether:0},{dust:4,ore:0,ether:0},{dust:6,ore:0,ether:0},{dust:8,ore:0,ether:0},{dust:0,ore:2,ether:0},{dust:0,ore:3,ether:0},{dust:0,ore:4,ether:0},{dust:0,ore:5,ether:0},{dust:0,ore:6,ether:0},{dust:0,ore:0,ether:1},{dust:0,ore:0,ether:2},{dust:0,ore:0,ether:3}]);
+ assert.equal(r.run(`${E}.max`),MAX);assert.equal(MAX,5);
+ for(let i=0;i<MAX;i++){const x=t[i],row=ROWS[i];assert.equal(x.rate,row.successRate);assert.equal(x.bonus,row.baseBonus);assert.deepEqual(x.cost,row.cost);}
+ assert(t.slice(0,MAX).every(x=>x.rate===1&&x.fail==null),'every level up to the cap always succeeds');
  // An edited table is used; an invalid one is refused before it changes anything.
  r.run(`{const d=exportableBalance();d.balanceSettings.equipment.enhance.levels[0].successRate=.5;d.balanceSettings.equipment.enhance.levels[0].failure='drop';d.balanceSettings.equipment.enhance.levels[0].failureLevel=0;applyBalanceConfig(d,{persist:false});}`);
  assert.equal(json(r,`${E}.row(1).rate`),.5);
@@ -30,31 +27,17 @@ test('the table comes from the balance data and matches the design',()=>{
  assert.equal(json(r,`${E}.row(1).rate`),.5,'the refused document changed nothing');
  assert.deepEqual(r.errors,[]);
 });
-test('costs scale with item level; every attempt spends materials; failures follow the table',()=>{
+test('costs scale with item level; every attempt spends materials; the item stops at the cap',()=>{
  const r=game();const id=r.run('weapon()');
  const cost=lv=>json(r,`(()=>{const g=findGear('${id}');g.equipmentLevel=${lv};const c=upgradeMaterials(g);g.equipmentLevel=1;return c;})()`);
- assert.deepEqual(cost(1),{ore:0,dust:2,ether:0});assert.deepEqual(cost(5),{ore:0,dust:2,ether:0});assert.deepEqual(cost(6),{ore:0,dust:4,ether:0});assert.deepEqual(cost(11),{ore:0,dust:6,ether:0});
- // +1..+3 always succeed.
- r.run(`roll=.999;for(let i=0;i<3;i++)enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),3);
- // +4 at 90%: a roll of .95 fails and drops to +2, spending the 粉塵 anyway.
- const before=r.run('state.dust');r.run(`roll=.95;enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),2);assert.equal(r.run('state.dust'),before-8);
- r.run(`roll=0;enhance('${id}');enhance('${id}');enhance('${id}');enhance('${id}');enhance('${id}');enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),8);
- r.run(`roll=.99;enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),0,'+9 failure goes back to +0');
- r.run(`roll=0;for(let i=0;i<9;i++)enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),9);
- r.run(`roll=.99;enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),0,'+10 failure goes back to +0');
- assert.deepEqual(r.errors,[]);
-});
-test('+11/+12 failures destroy the item, worn or not, after a warning; declining spends nothing',()=>{
- const r=game();const id=r.run('weapon()');
- r.run(`roll=0;for(let i=0;i<10;i++)enhance('${id}');previewEquip('${id}',memberKey(playerHero()),0);if($('modal').open)confirmEquipComparison('${id}',memberKey(playerHero()),0);closeModal();`);
- assert.equal(r.run(`findGear('${id}').plus`),10);assert.equal(r.run(`playerHero().equipped[0]`),id,'worn');
- r.answer=false;const ether=r.run("state.materials['以太鍛鐵']");r.run(`roll=.99;enhance('${id}')`);
- assert.equal(r.prompts.length,1);assert.match(r.prompts[0],/損毀/);assert.match(r.prompts[0],/穿戴中/);
- assert.equal(r.run(`findGear('${id}').plus`),10,'declined: nothing happens');assert.equal(r.run("state.materials['以太鍛鐵']"),ether);
- r.answer=true;r.run(`roll=.99;enhance('${id}')`);
- assert.equal(r.run(`!!findGear('${id}')`),false,'destroyed');assert.equal(r.run('playerHero().equipped[0]'),null,'unequipped');assert.equal(r.run("state.materials['以太鍛鐵']"),ether-2);
- // The save holds the result.
- r.run('loadParty(JSON.parse(JSON.stringify(packParty())))');assert.equal(r.run(`!!findGear('${id}')`),false);
+ const c0=ROWS[0].cost,step=CFG.costLevelStep;
+ assert.deepEqual(cost(1),c0);assert.deepEqual(cost(step),c0);
+ assert.deepEqual(cost(step+1),{dust:c0.dust*2,ore:c0.ore*2,ether:c0.ether*2});assert.deepEqual(cost(2*step+1),{dust:c0.dust*3,ore:c0.ore*3,ether:c0.ether*3});
+ r.run('roll=.999');
+ for(let i=0;i<MAX;i++){const before=json(r,'({dust:state.dust,ore:state.ore})');r.run(`enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),i+1,'a high roll still succeeds');
+  const after=json(r,'({dust:state.dust,ore:state.ore})');assert.equal(before.dust-after.dust,ROWS[i].cost.dust);assert.equal(before.ore-after.ore,ROWS[i].cost.ore);}
+ const spent=json(r,'({dust:state.dust,ore:state.ore})');r.run(`enhance('${id}')`);
+ assert.equal(r.run(`findGear('${id}').plus`),MAX,'no enhancement past the cap');assert.deepEqual(json(r,'({dust:state.dust,ore:state.ore})'),spent,'nothing spent at the cap');
  assert.deepEqual(r.errors,[]);
 });
 test('accessories cannot be enhanced; existing base stats take the larger of percentage and minimum gains',()=>{
@@ -63,9 +46,9 @@ test('accessories cannot be enhanced; existing base stats take the larger of per
  assert.equal(r.run(`canEnhance(findGear('${acc}'))`),false);r.run(`enhance('${acc}')`);assert.equal(r.run(`findGear('${acc}').plus`),0);
  assert.match(r.run(`${E}.controlsHTML(findGear('${acc}'))`),/飾品無法強化/);
  const id=r.run('weapon()'),base=json(r,`gearBaseStats(findGear('${id}'))`);
- r.run(`roll=0;for(let i=0;i<9;i++)enhance('${id}')`);const at9=json(r,`gearBaseStats(findGear('${id}'))`);
+ r.run(`roll=0;for(let i=0;i<${MAX};i++)enhance('${id}')`);const at9=json(r,`gearBaseStats(findGear('${id}'))`);
  const cfg=json(r,'GAMEPLAY_SETTINGS.equipment.enhance');
- for(const k of ['atk','hp','def'])assert.equal(at9[k],base[k]>0?base[k]+Math.max(base[k],Math.round(9*cfg.flatStatsPerLevel[k])):0,k+' takes the greater gain at +9');
+ for(const k of ['atk','hp','def'])assert.equal(at9[k],base[k]>0?base[k]+Math.max(Math.round(base[k]*ROWS[MAX-1].baseBonus),Math.round(MAX*cfg.flatStatsPerLevel[k])):0,k+' takes the greater gain at the cap');
  assert.deepEqual(r.errors,[]);
 });
 test('the offline receipt lists enhancement materials apart from the region materials',async()=>{
