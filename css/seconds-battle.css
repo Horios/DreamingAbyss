@@ -235,3 +235,8 @@ body.seconds-cooldowns-hidden #app .seconds-battlefield .seconds-unit .seconds-c
 .battle-status-detail-item small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .battle-status-detail .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .battle-status-detail .actions button{min-height:36px;padding:6px 14px}
+/* v0.264: the next-action row on the main face is one compact line; the bar is a thin underline so the card keeps its height. */
+#app .seconds-battlefield .seconds-face-main>.seconds-charge-action{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center;gap:4px;min-height:0!important;height:auto!important;padding:0 0 3px!important;margin:0!important;position:relative;background:none!important;border:0!important;width:100%!important}
+#app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-name,#app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-time{font-size:12px!important;line-height:1.15!important}
+#app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-name{flex:1;min-width:0}
+#app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-track{position:absolute;left:0;right:0;bottom:0;height:2px}
