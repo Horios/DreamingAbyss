@@ -2118,3 +2118,24 @@ v0.261 技能收斂的殘留：
 - 新增 `action-bar.test.cjs`：預覽與實際動作逐次一致、救援技能優先與預覽即時切換、殘留清理不動怪物技能、舊存檔與舊文件遷移。
 
 平衡器（`DreamingAbyss-BalanceEditor`）目前同步到遊戲 v0.239，這一版沒有改它。之後同步時要一起換掉 `attack-speed.cjs`、`attackSpeedPct` 與 `maxAttacksPerSecond`。
+
+## v0.265 修正部署測試
+
+遊戲規則沒有變，這一版讓部署閘門（`test-skill-gems.yml`）全部通過。
+
+v0.264 行動條改制後的回歸：
+- 戰鬥卡片主頁的「行動 → 下一個動作」改為單行，讀條改成底線。1024px 寬的畫面上隊伍卡片不再超出畫面（`css/seconds-battle.css`）。
+- 強化演出改讀強化上限 `RULES.enhanceMax`，原本寫死 +12（`js/ui/enhancement-effects.js`）。
+- 重洗時存檔失敗，回復時一併還原潛能鎖定（`affixLock`）。
+- `tools/override-baseline.json`：`validateParty` 覆寫數 24 → 25，是 v0.264 為了遷移舊速度欄位加的包裝。
+- 測試改成等行動條：`initial-clearing-skills`（首次行動）、`recovery-healing`（戰鬥外治療等讀條 4 秒）、`live-battle-journal`（離線後先回血再開戰）。
+
+不符現行規則的測試，改寫或刪除：
+- 強化：`enhancement-rules`、`equipment-enhancement`、`token-enhancement`、`enhancement-effects` 改依現行強化表（上限 +5、每級必定成功）。刪除 +4 起失敗退級與 +11/+12 損毀的測試。
+- 洗鍊：`reroll-dust`、`equipment-acquisition` 費用改讀平衡表，每次 1 條潛能。舊板甲 +4 依現行 +30% 重算。
+- BOSS 挑戰次數在勝利時扣除：`monster-design`、`exploration-controls`。
+- 導覽四分類：`daily-commissions` 的任務提醒在「圖鑑」。
+- 人物等級上限 10：`exploration-controls` 的角色從 Lv.9 開始驗證經驗加成。
+- 技能：`support-merged-into-active` 改用洛恩的 破甲怒吼，`streamlined-design` 改為每職業三招。
+
+需要平衡編輯器的測試（balance-*、companion-* 等）在編輯器同步前仍會失敗，不在部署閘門內。
