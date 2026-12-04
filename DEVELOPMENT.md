@@ -2187,3 +2187,7 @@ v0.264 行動條改制後的回歸：
 
 - BOSS 製作預覽（世界頁 BOSS 卡、道具目錄的製作方式）還讀已刪除的 `equipment.boss.craftGoldPerTier` 並乘上地區階，與實際製作扣款（`craftGold ×（難度＋1）`）不一致。兩處改讀 `craftGold`，不再乘地區階。BOSS 卡的預覽裝備不再帶 `tier`。
 - 平衡編輯器（DreamingAbyss-BalanceEditor）同步到本版。`shop-options` 測試移除強度重鑄石：固定商品改測 6 種資源，編輯器新增商品改用 `heal_small`，並確認商店不再出現 `power_tier_reroll`。
+
+## v0.271 商店列數斷言
+
+`shop-options` 的商品列數下限從 11 改為 10：v0.266 刪除強度重鑄石後，商店少了一列。平衡編輯器已同步到 v0.270（DreamingAbyss-BalanceEditor `claude/busy-mayer-wmxlsc`），與編輯器相依的遊戲測試中 `shop-options` 全數通過。只改測試。
