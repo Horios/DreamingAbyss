@@ -10,7 +10,7 @@ function recovery(on){
  assert.equal(r.run('EmberwildSecondsCombat.phase'),'recovery');
  // v0.074: the heal may have been cast during the encounter and still be on its reuse cooldown; clear it so
  // the check isolates the option itself.
- r.run('EmberwildSecondsCombat.timeline.reduceCooldowns(heroKey(state),3600);state.hp=Math.round(stats(state).hp*.3);globalThis.mp0=EmberwildSecondsCombat.timeline.actor(heroKey(state)).mp;logs=[];');drive(2000);
+ r.run('EmberwildSecondsCombat.timeline.reduceCooldowns(heroKey(state),3600);state.hp=Math.round(stats(state).hp*.3);globalThis.mp0=EmberwildSecondsCombat.timeline.actor(heroKey(state)).mp;logs=[];');/* v0.264: the heal waits for the action bar */drive(4000);
  return {r,gain:r.run('state.hp')-r.run('Math.round(stats(state).hp*.3)'),healed:r.run('logs.some(l=>/治療 → .*恢復/.test(String(l.text||l.message||l)))'),spent:r.run('mp0-EmberwildSecondsCombat.timeline.actor(heroKey(state)).mp')};
 }
 test('with the option on, recovery casts equipped heal skills, spending MP; with it off it relies on natural recovery only',()=>{
@@ -40,7 +40,7 @@ test('Ailin Healing Prayer appears in Adventure Config & Healing Settings and ac
    globalThis.hp0=playerHero().hp;
    globalThis.mp0=EmberwildSecondsCombat.timeline.actor(heroKey(partyMember(13))).mp;
    logs=[];`);
-  drive(2000);
+  drive(4000);
   return {
    r,
    gain:r.run('playerHero().hp - hp0'),

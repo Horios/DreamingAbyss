@@ -25,7 +25,8 @@ test('delayed live ticks still record damage and loot without opening offline se
 test('offline replay stays quiet and live combat resumes recording after it',async()=>{
  const r=game();r.advance(60000);await r.run('EmberwildOffline.settle()');
  assert.equal(r.run('logs.length'),0);assert(r.run('party.offlineExploration.receipt.kills')>0);r.run('acknowledgeOfflineExploration()');
- for(let i=0;i<12;i++){r.advance(1000);r.run('tick()');}hasAttacks(r);assert.deepEqual(r.errors,[]);
+ // The party may first recover HP after the offline run; live combat records once the next fight starts.
+ for(let i=0;i<40&&!r.run("logs.some(e=>e.type==='playerDamage'||e.type==='enemyDamage')");i++){r.advance(1000);r.run('tick()');}hasAttacks(r);assert.deepEqual(r.errors,[]);
 });
 test('live combat respects report pause and keeps event types available for filtering',()=>{
  const r=game();r.run('toggleBattleReport()');for(let i=0;i<6;i++){r.advance(1000);r.run('tick()');}assert.equal(r.run('logs.length'),0);
