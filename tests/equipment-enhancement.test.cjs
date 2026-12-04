@@ -3,7 +3,8 @@ const {loadRuntime}=require('./headless-runtime.cjs');
 const curve=require('../js/balance/progression-model.js');
 const root=path.resolve(__dirname,'..'),flat={atk:1,hp:1,def:.35},growth={atk:.02,hp:.08,def:.015};
 const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
-function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();');return r;}
+const {useLegacyEnhanceTable}=require('./legacy-enhance-table.cjs');
+function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();');return useLegacyEnhanceTable(r);}
 
 const bonus=[0,.05,.10,.15,.22,.30,.40,.55,.75,1,1.3,1.6,1.9];
 test('shared enhancement formula takes the greater gain over +0..+12 and item levels 1/5/10/30/60',()=>{

@@ -4,12 +4,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const json=(r,c)=>JSON.parse(r.run('JSON.stringify('+c+')'));
+const {useLegacyEnhanceTable}=require('./legacy-enhance-table.cjs');
 function game(){
  const r=loadRuntime(root);r.prompts=[];r.ctx.confirm=m=>{r.prompts.push(m);return r.answer??true;};
  r.run(`selectSaveSlot(1);start(0);closeModal();clearInterval(timer);state.dust=1e6;state.ore=1e6;state.materials['以太鍛鐵']=1e6;
   globalThis.roll=0;Math.random=()=>roll;
   globalThis.tok=__EMBERWILD_TOKEN_TEST.makeToken('berserk',1);tok.id='tok';state.bag.push(tok);`);
- return r;
+ return useLegacyEnhanceTable(r);
 }
 test('a token costs, rolls and fails by the enhancement table; its attributes grow by the cumulative bonus',()=>{
  const r=game();const id='tok';

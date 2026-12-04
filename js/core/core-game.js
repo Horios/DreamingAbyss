@@ -987,13 +987,13 @@ reroll=function(id){
  const g=findGear(id);if(!g)return;const key=affixDraftKey(g);
  if(inlineAffixDrafts.has(key))return toast('請先採用或保留這件裝備的詞條');
  const cost=rerollCostFor(g);if(state.gold<cost.gold||state.dust<cost.dust)return toast('金幣或粉塵不足');
- const oldRerolled=g.rerolled;
+ const oldRerolled=g.rerolled,oldLock=g.affixLock;
  if(g.affixLock!==undefined)delete g.affixLock;
  const draft=rollAffixes(g);
  autoRerollMeta.delete(key);
  state.gold-=cost.gold;state.dust-=cost.dust;
  inlineAffixDrafts.set(key,draft);g.rerolled=true;
- if(!save()){state.gold+=cost.gold;state.dust+=cost.dust;inlineAffixDrafts.delete(key);if(oldRerolled===undefined)delete g.rerolled;else g.rerolled=oldRerolled;}
+ if(!save()){state.gold+=cost.gold;state.dust+=cost.dust;inlineAffixDrafts.delete(key);if(oldRerolled===undefined)delete g.rerolled;else g.rerolled=oldRerolled;if(oldLock!==undefined)g.affixLock=oldLock;}
  render();
 };
 function resolveInlineAffix(id,accept){const g=findGear(id);if(!g)return;const key=affixDraftKey(g),draft=inlineAffixDrafts.get(key);if(!draft)return;const old=g.affix;const vitals=party.members.map(h=>[h,h.hp,h.shield]);if(accept)g.affix=draft;inlineAffixDrafts.delete(key);autoRerollMeta.delete(key);for(const h of party.members)withHero(h,clampVitals);if(!save()){g.affix=old;inlineAffixDrafts.set(key,draft);for(const [h,hp,shield] of vitals)Object.assign(h,{hp,shield});}render();}

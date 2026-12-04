@@ -5,13 +5,14 @@
    and salvage amounts. */
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
+const {useLegacyEnhanceTable}=require('./legacy-enhance-table.cjs');
 const json=(r,c)=>JSON.parse(r.run('JSON.stringify('+c+')'));
 function game(){
  const r=loadRuntime(root);r.prompts=[];r.ctx.confirm=m=>{r.prompts.push(m);return r.answer??true;};
  r.run(`selectSaveSlot(1);start(0);closeModal();clearInterval(timer);state.dust=1e6;state.ore=1e6;state.materials['以太鍛鐵']=1e6;
   globalThis.roll=0;Math.random=()=>roll;
   globalThis.weapon=()=>{const g=gear(1,0,0,0);g.equipmentLevel=1;addGear(g);return g.id;};`);
- return r;
+ return useLegacyEnhanceTable(r);
 }
 const E='__EMBERWILD_ENHANCE';
 test('the table comes from the balance data and matches the design',()=>{

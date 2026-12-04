@@ -7,6 +7,8 @@ const json=(r,code)=>JSON.parse(r.run(`JSON.stringify(${code})`));
 function game(){
   const r=loadRuntime(root);
   r.run('selectSaveSlot(1);start(0);closeModal();globalThis.g=gear(1,0,0,0);state.bag.push(g);state.gold=10000;state.ore=0;state.dust=10;');
+  // The shipped cost is 20 dust per roll (affix-pools dustPerRoll); these tests keep their 10-dust arithmetic.
+  r.run('{const d=exportableBalance();d.balance.affixes.rerollCost.dustPerRoll=10;d.balance.affixes.rerollCost.goldPerTier=80;applyBalanceConfig(d,{persist:false});}');
   return r;
 }
 
@@ -20,6 +22,11 @@ test('manual reroll consumes ten shared dust, regardless of tier, with no ore re
   assert.equal(r.run('inlineAffixDrafts.has(affixDraftKey(g))'),true);
   assert.match(r.run('openForge(g.id),forgeView()'),/data-item-key="粉塵"/);
   assert.deepEqual(r.errors,[]);
+});
+
+test('the reroll cost is read from the balance data',()=>{
+  const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();');
+  assert.equal(r.run('rerollCostFor(gear(1,0,0,0)).dust'),require('../data/balance.json').balance.affixes.rerollCost.dustPerRoll);
 });
 
 test('nine dust cannot pay for reroll even with abundant ore',()=>{
