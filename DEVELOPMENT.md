@@ -2030,3 +2030,8 @@ v0.250 的精通改制（經驗改由擊殺取得、精通上限 9＝人物等�
 - `companion-passives` 的護盾檢查把祭司夥伴護盾技能的需求改為 Lv.1，因為資料設定為 Lv.20，超過等級上限。
 - `battle-configuration` 匯入測試改用 `unlockConditions.characterLevel` 作為可被永久解鎖略過的門檻。
 - Extended 測試組在 v0.257 就有的失敗（equipment-acquisition、companions-roster、exploration-controls、team-runtime 3／5／14、timed-boosts-journal、class-skill-list 瀏覽器測試）維持原狀。
+
+## v0.259 balance-roundtrip 測試修正
+
+- 經驗設定改讀 `progression.characterLevel.xpLinear`。
+- 新手禮包強化值上限為 5，第 6 輪改用 0～5 的值。

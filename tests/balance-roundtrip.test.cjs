@@ -22,7 +22,7 @@ const fields=[
  ['shopSettings.randomOffers.refreshBaseCost',n=>100+n],
  ['shopSettings.randomOffers.entries.0.unitPrice',n=>12+n],
  ['shopSettings.fixedOffers.entries.0.quantity',n=>n],
- ['starterPacks.0.0.plus',n=>n],
+ ['starterPacks.0.0.plus',n=>n-1],
  ['statusDefinitions.0.modifiers.0.value',n=>.1+n/100],
  ['statusDefinitions.0.uses',n=>n],
  ['companions.0.initialStats.hp',n=>47+n],
@@ -58,7 +58,7 @@ test('six cycles: 30 modified balance fields survive editor file import, game fi
   g=loadRuntime(root,'index.html',Object.fromEntries(g.values));
   const reloaded=json(g,'exportableBalance()');
   for(const [p,value] of fields)assert.deepEqual(get(reloaded,p),value(cycle),'cold reload: '+p);
-  assert.equal(g.run('GS("skills.mastery.xpLinear")'),5+cycle);
+  assert.equal(g.run('GS("progression.characterLevel.xpLinear")'),5+cycle);
   assert.equal(g.run('materialSellPrice(exportableBalance().balanceSettings.economy.materialPrices[0].key)'),cycle+3);
   assert.deepEqual(g.errors,[]);
   e.ctx.importText=JSON.stringify(reloaded);
