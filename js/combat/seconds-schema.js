@@ -5,8 +5,8 @@
  const VERSION=1,copy=x=>JSON.parse(JSON.stringify(x)),round=n=>Math.round(n*1e6)/1e6;
  const finite=(v,min=0,max=1e9)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
  const fail=s=>{throw Error('秒數戰鬥設定：'+s);};
- // The browser and the editor load attack-speed.js first; Node loads it next to this file (.cjs where the folder is ESM).
- const AS=()=>{if(globalThis.EmberwildAttackSpeed)return globalThis.EmberwildAttackSpeed;if(typeof require==='function')for(const f of ['./attack-speed.js','./attack-speed.cjs']){try{const m=require(f);if(m&&m.intervalMicros)return m;if(globalThis.EmberwildAttackSpeed)return globalThis.EmberwildAttackSpeed;}catch{}}return fail('缺少攻擊速度模組');};
+ // The browser and the editor load action-speed.js first; Node loads it next to this file (.cjs where the folder is ESM).
+ const AS=()=>{if(globalThis.EmberwildActionSpeed)return globalThis.EmberwildActionSpeed;if(typeof require==='function')for(const f of ['./action-speed.js','./action-speed.cjs']){try{const m=require(f);if(m&&m.intervalMicros)return m;if(globalThis.EmberwildActionSpeed)return globalThis.EmberwildActionSpeed;}catch{}}return fail('缺少速度模組');};
  const isActive=s=>s.type==='active'||s.type==='support';
  function assertJSON(input){JSON.stringify(input,(_k,v)=>{if(v===undefined||['function','bigint','symbol'].includes(typeof v)||typeof v==='number'&&!Number.isFinite(v))throw Error('不是合法 JSON 值');return v;});return input;}
  function defaults(doc){
@@ -15,7 +15,7 @@
    actionReferenceSeconds:actionReference,durationReferenceSeconds:reference,periodicIntervalSeconds:reference,triggerIntervalSeconds:actionReference,
    encounterDelaySeconds:(p.actionIntervalMs||1500)/1000,healThreshold:.75,
    mana:{maxMp:100,regenPerSecond:round(100/(reference*10)),costMultiplier:1},
-   classes:[0,1,2,3].map(job=>({job,baseIntervalSeconds:actionReference})),attackSpeed:{...AS().DEFAULTS},
+   classes:[0,1,2,3].map(job=>({job,baseIntervalSeconds:actionReference,minIntervalSeconds:AS().DEFAULT_MIN_INTERVAL})),speedRule:{...AS().DEFAULTS},
    encounterByTeamSize:copy(DEFAULT_TEAM_ENCOUNTERS),finalBoss:{enrageAfterSeconds:(combat.finalBoss?.enrageAfterTurn??45)*actionReference,specialIntervalSeconds:(combat.finalBoss?.specialEveryTurns||5)*actionReference},migration:{version:1,source:'actor-turns',resourceBudget:100,recoveryReferencePeriods:10}};
  }
  // v0.215: the number of monsters of a normal encounter depends on the number of deployed characters (1–3).
@@ -86,8 +86,11 @@
   const c=doc.balanceSettings.combat.seconds===undefined?defaults(doc):copy(doc.balanceSettings.combat.seconds);
   c.finalBoss??={enrageAfterSeconds:(doc.balanceSettings.combat.finalBoss?.enrageAfterTurn??45)*c.actionReferenceSeconds,specialIntervalSeconds:(doc.balanceSettings.combat.finalBoss?.specialEveryTurns||5)*c.actionReferenceSeconds};
   c.actionModel??='independent';
-  // v0.196: player characters and companions use attack speed percent; the shared cap and the lowest effective bonus.
-  c.attackSpeed??={...AS().DEFAULTS};
+  // v0.264: heroes and companions use speed percent with a per-class minimum action interval (the speed cap); the removed
+  // attackSpeed.maxAttacksPerSecond becomes each class's minIntervalSeconds (1 / maxAttacksPerSecond).
+  AS().migrateSecondsConfig(c);
+  c.speedRule??={...AS().DEFAULTS};
+  for(const row of c.classes||[])if(row&&typeof row==='object')row.minIntervalSeconds??=AS().DEFAULT_MIN_INTERVAL;
   c.cooldownReduction??=defaultCooldownReduction();
   c.encounterByTeamSize??=copy(DEFAULT_TEAM_ENCOUNTERS);delete c.groupWeights;
   delete c.cooldownReduction.sources?.onCast;
@@ -103,20 +106,21 @@
   validate(doc);return doc;
  }
  function validate(doc){
-  const c=doc?.balanceSettings?.combat?.seconds;if(c?.actionModel!=='independent')fail('必須使用獨立普攻與技能時間軸');if(!c||c.version!==VERSION)fail('缺少版本 1');
+  const c=doc?.balanceSettings?.combat?.seconds;if(c?.actionModel!=='independent')fail('必須使用個人行動間隔讀條時間軸');if(!c||c.version!==VERSION)fail('缺少版本 1');
   for(const k of ['referenceSpeed','minimumActionIntervalSeconds','actionReferenceSeconds','durationReferenceSeconds','periodicIntervalSeconds','triggerIntervalSeconds'])if(!finite(c[k],.000001,3600))fail(k+' 必須為正秒數／速度');
   if(!finite(c.encounterDelaySeconds,0,3600)||!finite(c.healThreshold,0,1))fail('遭遇等待或治療門檻無效');
   if(!c.finalBoss||!finite(c.finalBoss.enrageAfterSeconds)||!finite(c.finalBoss.specialIntervalSeconds,.000001))fail('終局首領計時無效');
   if(!c.recovery||!finite(c.recovery.hpFractionPerSecond)||!finite(c.recovery.mpRegenMultiplier)||!finite(c.recovery.minimumHpRatio,0,1)||!finite(c.recovery.minimumMpRatio,0,1))fail('脫戰恢復與遭遇門檻無效');
   if(c.cooldownReduction!==undefined)validateCooldownReduction(c.cooldownReduction);
   if(!c.mana||!finite(c.mana.maxMp,1)||!finite(c.mana.regenPerSecond)||!finite(c.mana.costMultiplier))fail('魔力預算無效');
-  if(!c.attackSpeed||typeof c.attackSpeed!=='object'||Array.isArray(c.attackSpeed)||Object.keys(c.attackSpeed).some(k=>!['maxAttacksPerSecond','minimumBonusPct'].includes(k)))fail('攻擊速度設定無效');
-  try{AS().validate(c.attackSpeed);}catch(e){fail(e.message);}
-  if(!Array.isArray(c.classes)||c.classes.length!==4||new Set(c.classes.map(x=>x.job)).size!==4||c.classes.some(x=>!Number.isInteger(x.job)||x.job<0||x.job>3||!finite(x.baseIntervalSeconds,.000001,3600)))fail('職業間隔需各一筆');
+  if(c.attackSpeed!==undefined)fail('attackSpeed 已移除，請改用 speedRule 與各職業 minIntervalSeconds');
+  if(!c.speedRule||typeof c.speedRule!=='object'||Array.isArray(c.speedRule)||Object.keys(c.speedRule).some(k=>!['minimumBonusPct','basicStack'].includes(k)))fail('速度設定無效');
+  try{AS().validate(c.speedRule);}catch(e){fail(e.message);}
+  if(!Array.isArray(c.classes)||c.classes.length!==4||new Set(c.classes.map(x=>x.job)).size!==4||c.classes.some(x=>!Number.isInteger(x.job)||x.job<0||x.job>3||!finite(x.baseIntervalSeconds,.000001,3600)||!finite(x.minIntervalSeconds,.000001,3600)||x.minIntervalSeconds>x.baseIntervalSeconds))fail('職業間隔需各一筆（基礎與最小行動間隔皆為正秒數，最小不得大於基礎）');
   validateTeamEncounters(c.encounterByTeamSize);
   for(const s of doc.skillSystem?.definitions||[]){if(['mpCost','manaCost','cooldownSeconds','castSeconds','actionCostSeconds'].some(k=>Object.hasOwn(s,k)))fail(s.id+' 秒數／MP 欄位必須放在 timing');const t=s.timing;if(!t)fail(s.id+' 缺少時間設定');for(const k of ['cooldownSeconds','mpCost','castSeconds','actionCostSeconds','durationSeconds','bossDurationSeconds'])if(!finite(t[k]))fail(s.id+' '+k+' 無效');if(!finite(t.tickIntervalSeconds,.000001)||!Number.isSafeInteger(t.priority)||t.priority<0||t.priority>99||!['always','injured','missingEffect'].includes(t.condition))fail(s.id+' 條件／優先級無效');if(t.initialCooldownSeconds!==undefined&&!finite(t.initialCooldownSeconds,0,86400))fail(s.id+' initialCooldownSeconds 無效');if(t.minTargets!==undefined&&(!Number.isSafeInteger(t.minTargets)||t.minTargets<1||t.minTargets>99))fail(s.id+' 目標數門檻無效');if(t.requiredTargetStatusId!=null&&!doc.statusDefinitions?.some(x=>x.id===t.requiredTargetStatusId))fail(s.id+' 連動狀態不存在');if(!isActive(s)&&t.mpCost!==0)fail(s.id+' 被動／觸發技能不能新增耗魔');}
   for(const s of doc.statusDefinitions||[]){const t=s.timing;if(!t||(t.durationSeconds!==null&&!finite(t.durationSeconds,.000001))||!finite(t.periodicIntervalSeconds,.000001)||!finite(t.triggerIntervalSeconds,.000001))fail(s.id+' 狀態秒數無效');if(t.bossControlDurationSeconds!==undefined&&!finite(t.bossControlDurationSeconds))fail(s.id+' BOSS 控制秒數無效');}
-  for(const m of doc.balanceSettings.monsters?.catalog||[]){const t=m.timing;if(!finite(t?.baseIntervalSeconds,.000001,3600))fail(m.id+' 怪物間隔無效');for(const [k,min] of [['maxMp',1],['regenPerSecond',0],['costMultiplier',0]])if(t[k]!==undefined&&!finite(t[k],min))fail(m.id+' 怪物魔力設定無效');}
+  for(const m of doc.balanceSettings.monsters?.catalog||[]){const t=m.timing;if(!finite(t?.baseIntervalSeconds,.000001,3600)||t.minIntervalSeconds!==undefined&&!finite(t.minIntervalSeconds,.000001,3600))fail(m.id+' 怪物間隔無效');for(const [k,min] of [['maxMp',1],['regenPerSecond',0],['costMultiplier',0]])if(t[k]!==undefined&&!finite(t[k],min))fail(m.id+' 怪物魔力設定無效');}
   for(const row of doc.companionTokens?.catalog||[]){const t=row.ability?.timing;if(!t||!finite(t.cooldownSeconds)||!finite(t.durationSeconds)||!finite(t.triggerIntervalSeconds,.000001)||!finite(t.firstTriggerSeconds))fail(row.id+' 信物秒數無效');}
   for(const group of doc.equipmentForms||[])for(const slot of group||[])for(const form of slot||[])if(form.mana){const m=form.mana;if(!finite(m.maxMp)||!finite(m.regenPerSecond)||!finite(m.costReduction,0,1))fail(form.id+' 裝備魔力能力無效');}
   for(const row of doc.items||[])if(['imbue','healPotion'].includes(row.type)){const t=row.timing;if(!t||!finite(t.cooldownSeconds)||!finite(t.durationSeconds))fail(row.id+' 道具秒數無效');}

@@ -2081,3 +2081,40 @@ v0.250 的精通改制（經驗改由擊殺取得、精通上限 9＝人物等�
   - 裝備視窗的鑲嵌區塊在有空孔又有寶石時預設展開。
   - 戰鬥統計改成視窗後，打開視窗也算進入統計頁，統計導覽可以觸發。
 - 修正 v0.260 起失敗的測試：`team-runtime`（改用現存技能、清掉新存檔預設的永久解鎖、等級上限 Lv.10）、`onboarding-spotlight`、`onboarding-lessons`。
+
+## v0.264 行動間隔讀條與速度屬性
+
+戰鬥排程改為「個人行動間隔讀條＋單次單動作」。普攻不再有獨立計時，技能也不再在同一時間點齊發。
+
+規則：
+- 每個單位（四職業、洛恩、艾琳、怪物）有一條行動間隔讀條。讀條結束時只做一個動作，做完讀條重新開始：
+  1. 條件型救援技能：復活（有隊友陣亡時）、條件為 `injured` 的治療（有人低於治療門檻時）。條件不符時跳過，不空放。
+  2. 冷卻完成、MP 足夠、條件符合的主動技能，冷卻長的優先，冷卻相同依技能槽順序。
+  3. 都沒有時普攻。
+- 技能冷卻在背景倒數，不受速度影響。詠唱與動作時間是固定鎖定：讀條至少持續該秒數，速度改變也不會縮短。
+- 判斷寫在 `seconds-timeline.js` 的 `decide()`，讀條到點執行與 `previewNextAction()` 預覽共用同一函式。觸發技能（含誘導）在原事件內結算，不動讀條。
+- 戰鬥卡片主頁與冷卻頁的讀條列顯示「行動 → 下一個動作」。每次畫面同步都重新判斷，並用畫面時間推算冷卻與 MP，所以受擊掉血、陣亡、狀態增減、技能讀條中途冷卻完成時，標籤會立刻換。讀條歸零時實際動作與標籤一致（`tests/action-bar.test.cjs` 逐次比對）。
+- 怪物也照同一規則選技能，技能時間點會落在怪物讀條結束時。
+
+速度：
+- 「普通攻擊速度」改名為「速度」，鍵名 `attackSpeedPct` 改為 `speedPct`（裝備固定效果、寶石、信物、被動、野狼怒吼、狀態）。畫面文字「攻擊速度／攻速／普攻間隔／普攻頻率」改為「速度／行動間隔／行動頻率」。
+- 刪除普攻速度上限 `combat.seconds.attackSpeed.maxAttacksPerSecond`。改為每個單位自己的最小行動間隔：職業在 `combat.seconds.classes[].minIntervalSeconds`，夥伴可用 `companions[].actionTiming` 覆寫，怪物可用 `monsters.catalog[].timing.minIntervalSeconds`（未設定時沿用 `minimumActionIntervalSeconds`）。剩下的 `minimumBonusPct` 搬到 `combat.seconds.speedRule`。
+- 公式：`行動間隔 = max(最小行動間隔, 基礎間隔 ÷ (1 + 速度%))`。怪物仍是 `基礎間隔 × referenceSpeed ÷ speed`，下限改為自己的最小間隔。
+- 數值不變：四職業最小間隔 2/3 秒，等於原本每秒 1.5 次的上限；洛恩、艾琳的 `actionTiming` 與所屬職業相同。
+- `js/combat/attack-speed.js` 改名為 `action-speed.js`，全域物件 `EmberwildAttackSpeed` 改為 `EmberwildActionSpeed`。角色面板與單位資訊多顯示「最小行動間隔」。
+
+舊資料相容：
+- 存檔與平衡文件中的 `attackSpeedPct` 在讀取時轉為 `speedPct`（同值，已有 `speedPct` 時相加）並刪掉舊鍵：開機讀檔（`core-game`）、`validateParty`／`validateBalanceConfig`／`applyBalanceConfig`（`apply-guard`）以及各模型的正規化（裝備效果、寶石、信物、被動、技能）。
+- 舊文件的 `attackSpeed.maxAttacksPerSecond` 轉成每個職業的 `minIntervalSeconds = 1 / maxAttacksPerSecond`。直接驗證仍帶 `attackSpeed` 的文件會報錯。
+- 戰鬥快照版本 3 → 4。舊快照的普攻期限與動作鎖定合併為讀條結束時間，`attackSpeedPct` 轉為 `speedPct`。
+
+v0.261 技能收斂的殘留：
+- 技能槽本來就只保留已學會的技能（`refreshHero`），未改。
+- 新增 `purgeRetiredSkills()`：讀檔與重建戰鬥名單時，刪除主角與夥伴 `actorCooldowns`／`supportCooldowns` 中指向 `deleted` 技能的冷卻紀錄，以及時間軸裡這些技能的封存冷卻。只認 `deleted: true`；怪物技能、裝備附帶技能、信物萃取技能從未標記 `deleted`，定義與引用都不動。被刪除的技能定義仍留在技能資料庫。
+
+測試：
+- `attack-speed.test.cjs` 改名為 `action-speed.test.cjs`，改測每單位最小間隔、讀條、舊鍵與舊設定遷移。
+- `seconds-timeline`、`seconds-runtime`、`seconds-encounter-cooldowns`、`boss-map0-skills`、`continuous-exploration`、`realtime-combat.browser`、`general-equipment-slim`、`equipment-details` 改為新規則與新文字。
+- 新增 `action-bar.test.cjs`：預覽與實際動作逐次一致、救援技能優先與預覽即時切換、殘留清理不動怪物技能、舊存檔與舊文件遷移。
+
+平衡器（`DreamingAbyss-BalanceEditor`）目前同步到遊戲 v0.239，這一版沒有改它。之後同步時要一起換掉 `attack-speed.cjs`、`attackSpeedPct` 與 `maxAttacksPerSecond`。

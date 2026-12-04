@@ -21,6 +21,6 @@ const actionTurnApplyGameplaySettingsBase=applyGameplaySettingsSideEffects;
 applyGameplaySettingsSideEffects=function(){actionTurnApplyGameplaySettingsBase();};
 applyGameplaySettingsSideEffects();
 const actionTurnGuideBase=guideView;
-guideView=function(){return `<section class="panel"><h2>技能冷卻與行動</h2><p>主動技能各有初始冷卻與再使用冷卻：每場戰鬥開始時套用初始冷卻，施放後改以再使用冷卻依戰鬥時間倒數，其他單位的行動不影響冷卻。每場戰鬥開始時普攻重新充能、冷卻重新初始化，不繼承上一場的剩餘冷卻。MP 不足時不會施放該技能，普攻與其他可用技能照常進行。</p><p>冷卻完成且符合條件的瞬發技能依裝備順序施放，不重置普攻進度。有詠唱或動作時間的技能，只在設定的秒數內限制該角色的下一個行動。裝備的全技能冷卻詞條與指定技能冷卻詞條可同時生效。</p></section>`+actionTurnGuideBase();};
+guideView=function(){return `<section class="panel"><h2>技能冷卻與行動</h2><p>主動技能各有初始冷卻與再使用冷卻：每場戰鬥開始時套用初始冷卻，施放後改以再使用冷卻依戰鬥時間倒數，其他單位的行動不影響冷卻。每場戰鬥開始時行動讀條重新開始、冷卻重新初始化，不繼承上一場的剩餘冷卻。MP 不足時不會施放該技能，普攻與其他可用技能照常進行。</p><p>每個單位有自己的行動間隔讀條，讀條結束時只做一個動作：條件型救援技能（復活、隊友受傷時的治療）優先；其次是冷卻完成的主動技能，冷卻較長者優先；都沒有時普攻。動作後讀條重新開始；有詠唱或動作時間的技能，讀條至少持續該秒數。裝備的全技能冷卻詞條與指定技能冷卻詞條可同時生效。</p></section>`+actionTurnGuideBase();};
 try{GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}catch(e){console.warn('戰鬥設定初始化失敗',e);}
 if(state&&party){resetEncounter();save();render();}

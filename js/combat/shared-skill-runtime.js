@@ -77,7 +77,7 @@
   /* v0.226 monster-only effects. The settings live on the skill definition (skillSystem.definitions):
      summonAllies: summonMonsterId, summonCount, summonKind ('normal'/'elite'). Nothing is summoned while an earlier summon of the
      same caster is still alive; summoned monsters grant no rewards (no farming by stalling the boss).
-     resetBasic: one random living hero's basic attack charge starts over. */
+     resetBasic: one random living hero's action bar starts over. */
   const definitionOf=sk=>globalThis.__EMBERWILD_SKILLS?.byId?.(sk.id)||{};
   globalThis.enemySummonsAlive=e=>foes.some(f=>f.hp>0&&f.summonedBy===e?.id);
   function summonAllies(e,sk){
@@ -97,8 +97,8 @@
   }
   function resetHeroBasic(e,sk){
     const t=heroTargets({...sk,maxTargets:1,meta:{...sk.meta,target:'enemy'}})[0];if(!t)return false;
-    globalThis.EmberwildSecondsCombat?.resetBasic?.(heroKey(t));
-    note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(t)+' 的普攻重新計時');return true;
+    globalThis.EmberwildSecondsCombat?.resetActionBar?.(heroKey(t));
+    note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(t)+' 的行動讀條重新計時');return true;
   }
   function castEnemySharedSkillEffect(e,sk){
     if(!e||e.hp<=0||!sk||sk.meta?.partnerId!=null||!BASIC_EFFECTS.has(sk.effect))return false;

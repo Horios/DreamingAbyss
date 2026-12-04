@@ -58,7 +58,11 @@
     ],
     "equipmentInternalized": 1,
     "name": "洛恩",
-    "availability": "visible"
+    "availability": "visible",
+    "actionTiming": {
+      "baseIntervalSeconds": 2,
+      "minIntervalSeconds": 0.6666666666666666
+    }
   },
   {
     "id": 13,
@@ -126,6 +130,10 @@
     ],
     "equipmentInternalized": 1,
     "name": "艾琳",
-    "availability": "visible"
+    "availability": "visible",
+    "actionTiming": {
+      "baseIntervalSeconds": 2.65,
+      "minIntervalSeconds": 0.6666666666666666
+    }
   }
 ]

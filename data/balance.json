@@ -294,7 +294,7 @@
       "effects": [
         "basicElement",
         "basicAttackSpeedStack",
-        "attackSpeedPct",
+        "speedPct",
         "flatHp",
         "gearHpPct",
         "hpPct",
@@ -2721,7 +2721,7 @@
         {
           "id": "wolf-double-bite-job0",
           "name": "野狼怒吼",
-          "description": "開場 3 秒後施放：獲得「狼奔」，自身攻擊速度 +18%，持續 10 秒。",
+          "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -2751,7 +2751,7 @@
           "targetLimit": true,
           "effect": "shield",
           "power": 0,
-          "attackSpeedPct": 18,
+          "speedPct": 18,
           "cooldown": 30,
           "target": "self",
           "timing": {
@@ -3649,7 +3649,7 @@
         {
           "id": "wolf-double-bite-job1",
           "name": "野狼怒吼",
-          "description": "開場 3 秒後施放：獲得「狼奔」，自身攻擊速度 +18%，持續 10 秒。",
+          "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -3679,7 +3679,7 @@
           "targetLimit": true,
           "effect": "shield",
           "power": 0,
-          "attackSpeedPct": 18,
+          "speedPct": 18,
           "cooldown": 30,
           "target": "self",
           "timing": {
@@ -4425,7 +4425,7 @@
         {
           "id": "wolf-double-bite-job2",
           "name": "野狼怒吼",
-          "description": "開場 3 秒後施放：獲得「狼奔」，自身攻擊速度 +18%，持續 10 秒。",
+          "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -4455,7 +4455,7 @@
           "targetLimit": true,
           "effect": "shield",
           "power": 0,
-          "attackSpeedPct": 18,
+          "speedPct": 18,
           "cooldown": 30,
           "target": "self",
           "timing": {
@@ -5322,7 +5322,7 @@
         {
           "id": "wolf-double-bite-job3",
           "name": "野狼怒吼",
-          "description": "開場 3 秒後施放：獲得「狼奔」，自身攻擊速度 +18%，持續 10 秒。",
+          "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -5352,7 +5352,7 @@
           "targetLimit": true,
           "effect": "shield",
           "power": 0,
-          "attackSpeedPct": 18,
+          "speedPct": 18,
           "cooldown": 30,
           "target": "self",
           "timing": {
@@ -6243,7 +6243,7 @@
               "value": 10
             },
             {
-              "key": "attackSpeedPct",
+              "key": "speedPct",
               "value": -10
             }
           ],
@@ -6395,7 +6395,7 @@
               "value": 10
             },
             {
-              "key": "attackSpeedPct",
+              "key": "speedPct",
               "value": -10
             }
           ],
@@ -6409,7 +6409,7 @@
           ],
           "fixedEffects": [
             {
-              "key": "attackSpeedPct",
+              "key": "speedPct",
               "value": 10
             }
           ],
@@ -7824,23 +7824,26 @@
         "classes": [
           {
             "job": 0,
-            "baseIntervalSeconds": 2
+            "baseIntervalSeconds": 2,
+            "minIntervalSeconds": 0.6666666666666666
           },
           {
             "job": 1,
-            "baseIntervalSeconds": 2.65
+            "baseIntervalSeconds": 2.65,
+            "minIntervalSeconds": 0.6666666666666666
           },
           {
             "job": 2,
-            "baseIntervalSeconds": 1.4
+            "baseIntervalSeconds": 1.4,
+            "minIntervalSeconds": 0.6666666666666666
           },
           {
             "job": 3,
-            "baseIntervalSeconds": 2.65
+            "baseIntervalSeconds": 2.65,
+            "minIntervalSeconds": 0.6666666666666666
           }
         ],
-        "attackSpeed": {
-          "maxAttacksPerSecond": 1.5,
+        "speedRule": {
           "minimumBonusPct": -90
         },
         "encounterByTeamSize": {
@@ -9593,7 +9596,11 @@
       ],
       "equipmentInternalized": 1,
       "name": "洛恩",
-      "availability": "visible"
+      "availability": "visible",
+      "actionTiming": {
+        "baseIntervalSeconds": 2,
+        "minIntervalSeconds": 0.6666666666666666
+      }
     },
     {
       "id": 13,
@@ -9661,7 +9668,11 @@
       ],
       "equipmentInternalized": 1,
       "name": "艾琳",
-      "availability": "visible"
+      "availability": "visible",
+      "actionTiming": {
+        "baseIntervalSeconds": 2.65,
+        "minIntervalSeconds": 0.6666666666666666
+      }
     }
   ],
   "passiveDefinitions": [
@@ -10446,7 +10457,7 @@
             "value": 2
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 2
           },
           {
@@ -10546,7 +10557,7 @@
             "value": 2
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 3
           },
           {
@@ -10750,7 +10761,7 @@
             "value": 6
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 1
           }
         ],
@@ -11327,7 +11338,7 @@
       "kind": "gem",
       "key": "1",
       "iconType": "auto",
-      "description": "攻擊速度 +1%",
+      "description": "速度 +1%",
       "color": "#49B976",
       "displayName": "疾風石・1階"
     },
@@ -11439,7 +11450,7 @@
       "kind": "gem",
       "key": "6",
       "iconType": "auto",
-      "description": "攻擊速度 +2%",
+      "description": "速度 +2%",
       "color": "#49B976",
       "displayName": "疾風石・2階"
     },
@@ -11479,7 +11490,7 @@
       "kind": "gem",
       "key": "11",
       "iconType": "auto",
-      "description": "攻擊速度 +3%",
+      "description": "速度 +3%",
       "color": "#49B976",
       "displayName": "疾風石・3階"
     },
@@ -16678,7 +16689,7 @@
       {
         "id": "wolf-double-bite",
         "name": "野狼怒吼",
-        "description": "開場 3 秒後施放：獲得「狼奔」，自身攻擊速度 +18%，持續 10 秒。",
+        "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
         "type": "active",
         "activation": "active",
         "jobs": [
@@ -16725,7 +16736,7 @@
         "targetLimit": true,
         "effect": "shield",
         "power": 0,
-        "attackSpeedPct": 18,
+        "speedPct": 18,
         "cooldown": 30,
         "target": "self",
         "timing": {
@@ -17409,7 +17420,7 @@
       {
         "kind": 1,
         "base": {
-          "stat": "attackSpeedPct",
+          "stat": "speedPct",
           "unit": "percent",
           "values": [
             1,

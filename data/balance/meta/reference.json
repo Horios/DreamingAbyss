@@ -292,7 +292,7 @@
     "effects": [
       "basicElement",
       "basicAttackSpeedStack",
-      "attackSpeedPct",
+      "speedPct",
       "flatHp",
       "gearHpPct",
       "hpPct",

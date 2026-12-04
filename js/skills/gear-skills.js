@@ -1,7 +1,7 @@
 /* v0.172 gear skills of the forest monsters' exclusive gear.
-   - 野狼怒吼 (systemEffect 'haste', v0.196): the caster gains 狼奔, attack speed +`attackSpeedPct` percent points (18 = +18%)
-     for `duration` seconds. It is an effect of kind 'attackSpeedPct'; recasting replaces it, it never stacks with itself.
-   - 藤蔓纏繞 (systemEffect 'bind'): a random living enemy has its basic attack charge reset to a full interval, once.
+   - 野狼怒吼 (systemEffect 'haste', v0.196): the caster gains 狼奔, attack speed +`speedPct` percent points (18 = +18%)
+     for `duration` seconds. It is an effect of kind 'speedPct'; recasting replaces it, it never stacks with itself.
+   - 藤蔓纏繞 (systemEffect 'bind'): a random living enemy has its action bar restarted from a full interval, once.
    - 凝膠復原 (passive effect key 'regenPerSecond'): while worn (or carried by a companion's token) restores a fixed amount of HP
      each second, in and out of battle. The HP changes through EmberwildBattleEffects.quiet, without a healing effect, because
      a pulse every second would flicker.
@@ -13,7 +13,7 @@
 (()=>{
   'use strict';
   const S=()=>globalThis.__EMBERWILD_SKILLS;
-  const HASTE='attackSpeedPct',HASTE_NAME='狼奔';
+  const HASTE='speedPct',HASTE_NAME='狼奔';
   function gearSkillIds(h){
     const out=new Set();if(!h)return out;
     for(const g of S()?.worn?.(h)||[])if(g?.skillId)out.add(g.skillId);
@@ -60,7 +60,7 @@
 
   function bind(e){
     const T=globalThis.EmberwildSecondsCombat?.timeline;
-    try{const a=T.find(e.id);a.basicAt=T.now+T.interval(a);return true;}catch{return false;}
+    try{T.resetBar(e.id);return true;}catch{return false;}
   }
   const castBase=castPartySkill;
   castPartySkill=function(h,i,v){
@@ -70,20 +70,20 @@
     const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
     if(sk.systemEffect==='haste'){
       const key=heroKey(h);effects=effects.filter(e=>!(e.target===key&&e.kind===HASTE&&e.skill===sk.id));
-      const pct=EmberwildAttackSpeed.checkPct(sk.attackSpeedPct);
+      const pct=EmberwildActionSpeed.checkPct(sk.speedPct);
       effects.push({source:memberKey(h),skill:sk.id,target:key,kind:HASTE,value:pct,until:partyClock+sk.duration,name:HASTE_NAME});
-      note(characterName(h)+'・'+sk.name+'：獲得「'+HASTE_NAME+'」，攻擊速度 +'+pct+'%，持續 '+sk.duration+' 秒');
+      note(characterName(h)+'・'+sk.name+'：獲得「'+HASTE_NAME+'」，速度 +'+pct+'%，持續 '+sk.duration+' 秒');
     }else{
       const e=alive[Math.floor(Math.random()*alive.length)];bind(e);
       note(characterName(h)+'・'+sk.name+' → '+(globalThis.combatEnemyName?.(e)||e.name)+' 被綑綁，普通攻擊重新蓄力');
     }
     return true;
   };
-  // Timed attack speed effects (狼奔, 疾行, statuses with an attackSpeedPct modifier) add to the permanent total.
+  // Timed attack speed effects (狼奔, 疾行, statuses with an speedPct modifier) add to the permanent total.
   const statsBase=battleStats;
   battleStats=function(h){
     const v=statsBase(h);if(!h||!Object.hasOwn(h,'job'))return v;
-    v.attackSpeedPct=(Number(v.attackSpeedPct)||0)+effectTotal(heroKey(h),HASTE);
+    v.speedPct=(Number(v.speedPct)||0)+effectTotal(heroKey(h),HASTE);
     return v;
   };
   // Old saves: 凝膠護甲 dropped in v0.163–v0.169 carries 凝膠緩衝 (gel-guard, now disabled); it now carries 凝膠復原. The item keeps

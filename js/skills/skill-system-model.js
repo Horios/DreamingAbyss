@@ -32,7 +32,7 @@
       definitions.push(sk);classRules[job].initial.push({skillId:id,level:sk.requiredLevel});
     }
     for(const sk of definitions)if(sk.sources.some(s=>s.type==='advanced'))classRules[sk.jobs[0]].advanced.push({skillId:sk.id,level:Math.max(15,sk.requiredLevel??sk.level??1)});
-    const gems=[['atk','flat',[2,4,6]],['attackSpeedPct','percent',[1,2,3]],['crit','ratio',[.01,.02,.03]],['hp','flat',[10,20,30]],['def','flat',[1,2,3]]].map(([stat,unit,values],kind)=>({kind,base:{stat,unit,values}}));
+    const gems=[['atk','flat',[2,4,6]],['speedPct','percent',[1,2,3]],['crit','ratio',[.01,.02,.03]],['hp','flat',[10,20,30]],['def','flat',[1,2,3]]].map(([stat,unit,values],kind)=>({kind,base:{stat,unit,values}}));
     return addClearingSkills({version:VERSION,definitions,classRules,equipment:{formRules:[],socketBands:[{minLevel:1,maxLevel:10,weights:[.7,.3,0,0]},{minLevel:11,maxLevel:20,weights:[.35,.5,.15,0]},{minLevel:21,maxLevel:999,weights:[.1,.35,.35,.2]}],sourceRules:[{source:'starter',weights:[1,0,0,0]},{source:'boss',weights:[0,.3,.4,.3]}]},gems},d);
   }
   function clearingStatus(){return {"id":"holy-prison-mark","name":"神聖光牢","tags":[],"polarity":"debuff","duration":99,"permanent":true,"durationClock":"target","stackable":true,"uses":1,"removeOnTrigger":true,"modifiers":[],"triggers":[{"event":"targetTurnEnd","effect":"damage","power":0.5,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1},{"event":"targetDeath","effect":"damage","power":0.3,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1}]};}
@@ -69,8 +69,8 @@
       if(sk.systemEffect!==undefined&&!['taunt','guard','slow','regen','haste','bind'].includes(sk.systemEffect))fail('未知特殊效果：'+sk.id);
       if(sk.systemEffect&&(!integer(sk.duration,1,999)||!finite(sk.power,0,1)))fail('特殊效果持續時間或倍率無效：'+sk.id);
       // v0.196: 'haste' grants attack speed percent points (18 = +18%); power is not read for it.
-      if(sk.systemEffect==='haste'&&(typeof sk.attackSpeedPct!=='number'||!Number.isFinite(sk.attackSpeedPct)||sk.attackSpeedPct<=0||sk.attackSpeedPct>1000))fail('攻擊速度加成必須是 0～1000 的百分點：'+sk.id);
-      if(sk.systemEffect!=='haste'&&sk.attackSpeedPct!==undefined)fail('只有攻速技能可以設定 attackSpeedPct：'+sk.id);
+      if(sk.systemEffect==='haste'&&(typeof sk.speedPct!=='number'||!Number.isFinite(sk.speedPct)||sk.speedPct<=0||sk.speedPct>1000))fail('速度加成必須是 0～1000 的百分點：'+sk.id);
+      if(sk.systemEffect!=='haste'&&sk.speedPct!==undefined)fail('只有速度技能可以設定 speedPct：'+sk.id);
       for(const src of sk.sources)if(src.masteryLevel!==undefined||src.level!==undefined&&!integer(src.level,0,101))fail('技能取得人物等級無效：'+sk.id);
       if(sk.unlockConditions!==undefined&&(sk.unlockConditions.classMasteryLevel!==undefined||sk.unlockConditions.characterLevel!==undefined&&!integer(sk.unlockConditions.characterLevel,0,101)))fail('技能解鎖人物等級無效：'+sk.id);
       for(const key of ['mastery','requiredMastery','requiredMasteryLevel'])if(sk[key]!==undefined)fail('技能含有已移除的欄位：'+sk.id+' '+key);
@@ -102,7 +102,7 @@
     let end=0;for(const row of e.socketBands){if(!integer(row.minLevel,1,999)||row.minLevel!==end+1||!integer(row.maxLevel,row.minLevel,999)||!weights(row))fail('孔數等級區間必須連續且機率總和為 1');end=row.maxLevel;}if(end!==999)fail('孔數分布需涵蓋 LV1～999');
     for(const row of e.sourceRules)if(!['starter','boss','drop','shop','craft','legacy'].includes(row.source)||!weights(row))fail('來源孔數機率無效');
     if(!Array.isArray(s.gems)||s.gems.length!==5||new Set(s.gems.map(g=>g.kind)).size!==5)fail('寶石定義無效');
-    for(const g of s.gems)if(!integer(g.kind,0,4)||!['atk','hp','def','attackSpeedPct','crit'].includes(g.base?.stat)||!(g.base.stat==='attackSpeedPct'?['percent']:['flat','ratio']).includes(g.base?.unit)||!Array.isArray(g.base.values)||g.base.values.length!==3||g.base.values.some(v=>!finite(v,0,1e6))||Object.hasOwn(g,'skill')||Object.hasOwn(g,'cap'))fail('屬性寶石數值或階級無效');
+    for(const g of s.gems)if(!integer(g.kind,0,4)||!['atk','hp','def','speedPct','crit'].includes(g.base?.stat)||!(g.base.stat==='speedPct'?['percent']:['flat','ratio']).includes(g.base?.unit)||!Array.isArray(g.base.values)||g.base.values.length!==3||g.base.values.some(v=>!finite(v,0,1e6))||Object.hasOwn(g,'skill')||Object.hasOwn(g,'cap'))fail('屬性寶石數值或階級無效');
     return s;
   }
   function project(d){
@@ -165,8 +165,11 @@
   // once: the gem keeps its values as percent points (+1/+2/+3 -> +1%/+2%/+3%) and haste becomes the attack speed with the
   // same frequency, rounded to a whole percent (0.15 -> 1/0.85-1 = 17.6% -> 18). Other shapes are left to validation.
   function migrateAttackSpeed(s){
-    for(const g of s?.gems||[])if(g?.base?.stat==='speed'&&g.base.unit==='flat'){g.base.stat='attackSpeedPct';g.base.unit='percent';}
-    for(const sk of s?.definitions||[])if(sk?.systemEffect==='haste'&&sk.attackSpeedPct===undefined&&typeof sk.power==='number'&&sk.power>0&&sk.power<1){sk.attackSpeedPct=Math.round((1/(1-sk.power)-1)*100);sk.power=0;}
+    for(const g of s?.gems||[])if(g?.base?.stat==='speed'&&g.base.unit==='flat'){g.base.stat='speedPct';g.base.unit='percent';}
+    // v0.264: the attack speed gem and haste field (attackSpeedPct) are now speed (speedPct) with the same values.
+    for(const g of s?.gems||[])if(g?.base?.stat==='attackSpeedPct')g.base.stat='speedPct';
+    for(const sk of s?.definitions||[])if(sk&&Object.hasOwn(sk,'attackSpeedPct')){sk.speedPct??=sk.attackSpeedPct;delete sk.attackSpeedPct;}
+    for(const sk of s?.definitions||[])if(sk?.systemEffect==='haste'&&sk.speedPct===undefined&&typeof sk.power==='number'&&sk.power>0&&sk.power<1){sk.speedPct=Math.round((1/(1-sk.power)-1)*100);sk.power=0;}
     return s;
   }
   function normalizeDocument(input){const d=copy(input);d.skillSystem??=fromLegacy(d);if(!d.skillSystem.clearingSkillsVersion)addClearingSkills(d.skillSystem,d);migrateLevelGates(d.skillSystem);return project(d);}

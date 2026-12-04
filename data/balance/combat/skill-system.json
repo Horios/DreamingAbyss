@@ -228,7 +228,7 @@
     {
       "kind": 1,
       "base": {
-        "stat": "attackSpeedPct",
+        "stat": "speedPct",
         "unit": "percent",
         "values": [
           1,

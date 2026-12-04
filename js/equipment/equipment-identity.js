@@ -9,11 +9,11 @@
   const POWER_ITEM_TYPE='gearTierReroll';
   const POWER_ITEM_ID='power_tier_reroll';
   const VALID_ELEMENTS=new Set(['physical','fire','ice','wind','light','shadow']);
-  const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','attackSpeedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
+  const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','speedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
   const BOSS_EFFECT_KEYS=new Set([...REGULAR_EFFECT_KEYS,'gearAtkPct','gearHpPct','gearDefPct','bossDamagePct']);
   const EFFECT_LABELS={
     flatAttack:'此裝備攻擊力',flatHp:'此裝備最大生命',flatDefense:'此裝備防禦',basicElement:'此武器攻擊屬性',basicAttackSpeedStack:'普攻後疾行',gearAtkPct:'此裝備基底攻擊力',gearHpPct:'此裝備基底生命',gearDefPct:'此裝備基底防禦',hpPct:'角色最大生命',defensePct:'角色總防禦',
-    attackPct:'角色總攻擊力',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',attackSpeedPct:'攻擊速度',
+    attackPct:'角色總攻擊力',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',speedPct:'速度',
     allCooldownReduction:'全主動技能冷卻',dropRateBonus:'掉寶率',elementDamagePct:'屬性傷害',elementResistPct:'屬性抗性',raceDamagePct:'種族增傷',skillEffectPct:'核心技能效果',skillCooldownReduction:'核心技能冷卻／觸發',skillDamagePct:'技能傷害',cooldownPct:'技能冷卻'
   };
   // v0.239: only the first map ships, and its BOSS gear (region 0, family 0, low tier) reads legacy_low_0.
@@ -41,6 +41,8 @@
     const fallback=clone(def);
     // v0.196: 旅人 used to advance the next action one step; it is now 疾行 (+3% attack speed per stack).
     if(src?.key==='basicAdvanceNextRound'&&allowed.has('basicAttackSpeedStack'))return {key:'basicAttackSpeedStack',value:3};
+    // v0.264: the old attack speed effect (attackSpeedPct, 普攻速度) is now speed (speedPct, 速度) with the same value.
+    if(src?.key==='attackSpeedPct')src={...src,key:'speedPct'};
     if(!src||typeof src!=='object'||Array.isArray(src)||!allowed.has(src.key))return fallback;
     const key=src.key;
     if(key==='basicElement'){
@@ -49,7 +51,7 @@
     }
     let min=-100,max=500;
     if(key==='basicAttackSpeedStack'){min=0;max=100;}
-    if(key==='attackSpeedPct'){min=-90;max=100;}
+    if(key==='speedPct'){min=-90;max=100;}
     if(key==='allCooldownReduction'){min=0;max=5;}
     if(key==='dropRateBonus'||key==='bossDamagePct'){min=0;max=500;}
     return {key,value:finite(src.value,fallback.value,min,max)};
@@ -251,7 +253,7 @@
     if(!effect)return '無效果';if(effect.ruleEffect)return effectText(effect.ruleEffect);
     const key=effect.key,value=effect.value,label=EFFECT_LABELS[key]||key;
     if(key==='basicElement')return '此武器攻擊屬性：'+(ELEMENTS[value]||value);
-    if(key==='basicAttackSpeedStack'){const r=basicStackRule();return '普攻後獲得「疾行」，每層攻擊速度 +'+Number(value)+'%，持續 '+r.durationSeconds+' 秒，最多 '+r.maxStacks+' 層';}
+    if(key==='basicAttackSpeedStack'){const r=basicStackRule();return '普攻後獲得「疾行」，每層速度 +'+Number(value)+'%，持續 '+r.durationSeconds+' 秒，最多 '+r.maxStacks+' 層';}
     if(key==='allCooldownReduction'||key==='skillCooldownReduction')return (key==='skillCooldownReduction'?'核心技能 '+((effect.skill??0)+1)+' ':'')+label+' '+cdText(key==='skillCooldownReduction'?'fixedSkill':'fixedAll',Number(value));
     if(['flatAttack','flatHp','flatDefense','pierce'].includes(key))return label+' '+(Number(value)>=0?'+':'')+Number(value);
     if(key==='elementDamagePct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
@@ -345,7 +347,7 @@
     if(e.key==='flatAttack')v.atk+=n;
     else if(e.key==='flatHp')v.hp+=n;
     else if(e.key==='flatDefense')v.def+=n;
-    else if(e.key==='attackSpeedPct')attackBox.attackSpeedPct=(attackBox.attackSpeedPct||0)+n;
+    else if(e.key==='speedPct')attackBox.speedPct=(attackBox.speedPct||0)+n;
     else if(e.key==='elementDamagePct'&&e.element)v.elementDamage[e.element]=(v.elementDamage[e.element]||0)+n/100;
     else if(e.key==='elementResistPct'&&e.element)v.resist[e.element]=(v.resist[e.element]||0)+n/100;
     else if(e.key==='raceDamagePct'&&e.race)v.raceDamage[e.race]=(v.raceDamage[e.race]||0)+n/100;
@@ -364,7 +366,7 @@
   stats=function(h=state){
     const cls=typeof heroGrowthDefinition==='function'?heroGrowthDefinition(h):CLASSES[h.job],initial=typeof globalThis.classInitialStats==='function'?classInitialStats(cls,h.job):{hp:cls.hp,atk:cls.atk,def:cls.def,crit:h.job===2?GS('progression.baseCrit.archer',.17):GS('progression.baseCrit.default',.07),critDamage:GS('combat.baseCritDamage',1.5)},natural=EmberwildProgression.naturalStats({initialStats:initial}),mb=typeof globalThis.characterLevelBonus==='function'?characterLevelBonus(h):{hp:0,atk:0,def:0,crit:0},v={hp:natural.hp+mb.hp,atk:natural.atk+mb.atk,def:natural.def+mb.def,crit:initial.crit+mb.crit,critDamage:initial.critDamage,pierce:0,defenseIgnore:0,lifesteal:0,evasion:0,elementBonus:0,bossDamage:0,elementDamage:{},raceDamage:{},resist:{}};
     if(h.companionId!==undefined)for(const key of ['pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'])v[key]=cls.initialStats?.[key]||0;
-    const attackBox={value:0,hp:0,defense:0};let attackSpeedPct=0;
+    const attackBox={value:0,hp:0,defense:0};let speedPct=0;
     for(const g of equipment(h)){
       const base=gearBaseStats(g);v.atk+=base.atk;v.hp+=base.hp;v.def+=base.def;
       for(const e of identityEffectEntriesForGear(g)){
@@ -372,7 +374,7 @@
         if(e.key==='flatAttack')v.atk+=n;
         else if(e.key==='flatHp')v.hp+=n;
         else if(e.key==='flatDefense')v.def+=n;
-        else if(e.key==='attackSpeedPct')attackSpeedPct+=n;
+        else if(e.key==='speedPct')speedPct+=n;
         else if(e.key==='elementDamagePct'&&e.element)v.elementDamage[e.element]=(v.elementDamage[e.element]||0)+n/100;
         else if(e.key==='elementResistPct'&&e.element)v.resist[e.element]=(v.resist[e.element]||0)+n/100;
         else if(e.key==='raceDamagePct'&&e.race)v.raceDamage[e.race]=(v.raceDamage[e.race]||0)+n/100;
@@ -394,13 +396,13 @@
     }
     const passives=globalThis.companionPassiveStatEffects?.(h)||[];
     for(const e of passives)applyIdentityStatEffect(v,e,attackBox);
-    attackSpeedPct+=attackBox.attackSpeedPct||0;
+    speedPct+=attackBox.speedPct||0;
     if(attackBox.value)v.atk*=1+attackBox.value/100;
     if(attackBox.hp)v.hp*=1+attackBox.hp/100;
     if(attackBox.defense)v.def*=1+attackBox.defense/100;
     v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit);v.pierce=Math.min(GAME_BALANCE.combat.statCaps.pierce,v.pierce);v.defenseIgnore=Math.min(GAME_BALANCE.combat.statCaps.defenseIgnore??.75,v.defenseIgnore);v.evasion=Math.min(GAME_BALANCE.combat.statCaps.evasion,v.evasion);v.lifesteal=Math.min(GAME_BALANCE.combat.statCaps.lifesteal,v.lifesteal);
     // v0.196: no speed points; equipment fixed effects and companion passives add attack speed percent points.
-    v.attackSpeedPct=attackSpeedPct;
+    v.speedPct=speedPct;
     for(const k of ['hp','atk','def'])v[k]=Math.round(v[k]);
     if(passives.length){v.hp=Math.max(1,v.hp);v.atk=Math.max(0,v.atk);v.def=Math.max(0,v.def);v.critDamage=Math.max(1,v.critDamage);}
     return v;
@@ -415,7 +417,7 @@
   };
   // v0.196 疾行: each hero basic attack adds one stack (attack speed +value% per stack) for durationSeconds, up to maxStacks;
   // another basic attack refreshes the duration. Several items with the effect do not add up: the largest value is used.
-  function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.EmberwildSecondsCombat?.config?.().attackSpeed?.basicStack||{})};}
+  function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.EmberwildSecondsCombat?.config?.().speedRule?.basicStack||{})};}
   function basicStackPct(h){return Math.max(0,...identityEffectsForHero(h).filter(e=>e.key==='basicAttackSpeedStack').map(e=>Number(e.value)||0));}
   const BASIC_STACK_SKILL='traveler-basic-stack',BASIC_STACK_NAME='疾行';
   const identityPerformHeroBasicBase=performHeroBasic;
@@ -424,7 +426,7 @@
     if(pct>0&&party&&h.hp>0){
       const key=heroKey(h),r=basicStackRule(),old=effects.find(e=>e.target===key&&e.skill===BASIC_STACK_SKILL&&e.until>partyClock),stacks=Math.min(r.maxStacks,(old?.stacks||0)+1);
       effects=effects.filter(e=>!(e.target===key&&e.skill===BASIC_STACK_SKILL));
-      effects.push({source:memberKey(h),skill:BASIC_STACK_SKILL,target:key,kind:'attackSpeedPct',value:stacks*pct,stacks,until:partyClock+r.durationSeconds,name:BASIC_STACK_NAME});
+      effects.push({source:memberKey(h),skill:BASIC_STACK_SKILL,target:key,kind:'speedPct',value:stacks*pct,stacks,until:partyClock+r.durationSeconds,name:BASIC_STACK_NAME});
     }
     return out;
   };
@@ -445,7 +447,7 @@
   const PCT_PANEL_KEYS={gearAtkPct:'atk',gearHpPct:'hp',gearDefPct:'def'};
   const emptyPanel=()=>({atk:0,hp:0,def:0});
   // Attack speed percent is summed like the other effect totals, under its own plain numeric key (shared with gems).
-  const numericKey=e=>e.key==='attackSpeedPct'?'attackSpeedPct':[e.key,e.element||'',e.race||'',e.skill??''].join(':');
+  const numericKey=e=>e.key==='speedPct'?'speedPct':[e.key,e.element||'',e.race||'',e.skill??''].join(':');
   function statText(v){
     const labels={atk:'攻擊',hp:'生命',def:'防禦'},parts=[];
     for(const k of PANEL_KEYS){const n=Math.round(Number(v?.[k])||0);if(n)parts.push(labels[k]+' '+(n>=0?'+':'')+n);}
@@ -536,10 +538,10 @@
   // Equipment-owned bonuses are totals in their own units, never an estimate of
   // character attack or combat power. Keep random-affix rules available above.
   /* v0.215 weapon base: every general weapon template states its base in one block, in this order and wording:
-     攻擊力：<this item's attack> / 攻擊速度：<attacks per second of the wearing class with this weapon's base speed> 次／秒
+     攻擊力：<this item's attack> / 速度：<actions per second of the wearing class with this weapon's base speed> 次／秒
      / 技能傷害＋X% / 技能冷卻－X% / 防禦力＋X% (only the ones the template has). */
   const WEAPON_BASE_TEXT_KEYS=['skillDamagePct','cooldownPct','defensePct'];
-  const WEAPON_BASE_SUMMARY_KEYS=new Set(['attackSpeedPct','skillDamagePct','cooldownPct']);
+  const WEAPON_BASE_SUMMARY_KEYS=new Set(['speedPct','skillDamagePct','cooldownPct']);
   function weaponBaseForm(g){
     if(!g||g.boss!==undefined||EmberwildTokens.isToken(g)||Number(g.slot)!==0)return null;
     const form=baseFormForGear(g);return form&&equipmentFormGroup(g)<CLASSES.length?form:null;
@@ -549,9 +551,9 @@
     const effects=baseEffectEntries(g),sum=key=>effects.filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);
     const job=(form.wearableJobs||[])[0]??Number(g.job)??0;
     const sec=globalThis.EmberwildSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds;
-    const base=sec?.classes?.find(c=>c.job===job)?.baseIntervalSeconds??EmberwildAttackSpeed.CLASS_INTERVALS[job]??2;
-    const rate=EmberwildAttackSpeed.attacksPerSecond(base,sum('attackSpeedPct'),sec?.attackSpeed);
-    const lines=['攻擊力：'+globalThis.equipmentStatContributions(g).total.atk,'攻擊速度：'+Number(rate.toFixed(3))+' 次／秒'];
+    const row=sec?.classes?.find(c=>c.job===job),base=row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[job]??2;
+    const rate=EmberwildActionSpeed.actionsPerSecond(base,sum('speedPct'),row?.minIntervalSeconds,sec?.speedRule);
+    const lines=['攻擊力：'+globalThis.equipmentStatContributions(g).total.atk,'速度：'+Number(rate.toFixed(3))+' 次／秒'];
     for(const key of WEAPON_BASE_TEXT_KEYS){const n=sum(key);if(n)lines.push(effectText({key,value:n,source:'base'}));}
     return lines;
   };
@@ -600,9 +602,9 @@
     return {total:ledger.total,values,affixes,numeric};
   };
   globalThis.equipmentNumericFields=function(){
-    const fields=[{key:'atk',label:'攻擊'},{key:'def',label:'防禦'},{key:'hp',label:'生命'},{key:'attackSpeedPct',label:'攻擊速度（%）'}];
+    const fields=[{key:'atk',label:'攻擊'},{key:'def',label:'防禦'},{key:'hp',label:'生命'},{key:'speedPct',label:'速度（%）'}];
     for(const [key,label] of Object.entries(EFFECT_LABELS)){
-      if(key==='basicElement'||key==='attackSpeedPct'||FLAT_PANEL_KEYS[key]||PCT_PANEL_KEYS[key])continue;
+      if(key==='basicElement'||key==='speedPct'||FLAT_PANEL_KEYS[key]||PCT_PANEL_KEYS[key])continue;
       if(CHARACTER_EFFECT_KEYS.has(key)){fields.push({key,label:label+'加成（%）'});continue;}
       if(['elementDamagePct','elementResistPct'].includes(key)){for(const [target,name] of Object.entries(ELEMENTS))fields.push({key:[key,target,'',''].join(':'),label:name+' · '+label+'（%）'});}
       else if(key==='raceDamagePct'){for(const [target,name] of Object.entries(RACES))fields.push({key:[key,'',target,''].join(':'),label:name+' · '+label+'（%）'});}

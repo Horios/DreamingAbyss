@@ -8,7 +8,7 @@ const GEM_COLORS=['#ec5555','#51b878','#a57be4','#e9eef7','#559ff0'];
 const GEM_KINDS=GEM_NAMES.length;
 const GEMS=Array.from({length:GEM_KINDS*3},(_,id)=>{
  const kind=id%GEM_KINDS,tier=Math.floor(id/GEM_KINDS);
- const desc=['攻擊 +'+2*(tier+1),'攻擊速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
+ const desc=['攻擊 +'+2*(tier+1),'速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
  return {name:GEM_NAMES[kind]+'・'+(tier+1)+'階',desc,icon:'',color:GEM_COLORS[kind],kind,tier:tier+1};
 });
 
@@ -42,9 +42,9 @@ const SUPPORT_ELEMENTS=[['physical','light','physical'],['wind','ice','fire'],['
 // 布袍; accessories are worn by every class). Weapons and the two lighter armors carry their base difference; 皮盾 has
 // defense instead of attack (baseStat). weaponType comes from character-level-core's name table.
 const ITEM_FORMS=[
- [[{id:'job0-slot0-form0',name:'長劍',fixedEffects:[{key:'flatAttack',value:0}]},{id:'job0-slot0-form2',name:'巨斧',fixedEffects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]}], [{id:'job0-slot1-form0',name:'鐵甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0]}], [{id:'job0-slot2-form0',name:'皮盾',fixedEffects:[{key:'flatAttack',value:0}],baseStat:'defense'}], [{id:'job0-slot3-form0',name:'木腕甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
+ [[{id:'job0-slot0-form0',name:'長劍',fixedEffects:[{key:'flatAttack',value:0}]},{id:'job0-slot0-form2',name:'巨斧',fixedEffects:[{key:'gearAtkPct',value:10},{key:'speedPct',value:-10}]}], [{id:'job0-slot1-form0',name:'鐵甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0]}], [{id:'job0-slot2-form0',name:'皮盾',fixedEffects:[{key:'flatAttack',value:0}],baseStat:'defense'}], [{id:'job0-slot3-form0',name:'木腕甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
  [[{id:'job1-slot0-form0',name:'木杖',fixedEffects:[{key:'skillDamagePct',value:5}]},{id:'job1-slot0-form2',name:'水晶球',fixedEffects:[{key:'cooldownPct',value:5}]}], [{id:'job1-slot1-form0',name:'布袍',fixedEffects:[{key:'gearDefPct',value:-20}],wearableJobs:[1,3]}], [{id:'job1-slot2-form0',name:'法書',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job1-slot3-form0',name:'硬木符印',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
- [[{id:'job2-slot0-form0',name:'長弓',fixedEffects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]},{id:'job2-slot0-form1',name:'手弩',fixedEffects:[{key:'attackSpeedPct',value:10}]}], [{id:'job2-slot1-form0',name:'皮衣',fixedEffects:[{key:'gearDefPct',value:-10}],wearableJobs:[2]}], [{id:'job2-slot2-form0',name:'皮箭袋',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job2-slot3-form0',name:'木戒指',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
+ [[{id:'job2-slot0-form0',name:'長弓',fixedEffects:[{key:'gearAtkPct',value:10},{key:'speedPct',value:-10}]},{id:'job2-slot0-form1',name:'手弩',fixedEffects:[{key:'speedPct',value:10}]}], [{id:'job2-slot1-form0',name:'皮衣',fixedEffects:[{key:'gearDefPct',value:-10}],wearableJobs:[2]}], [{id:'job2-slot2-form0',name:'皮箭袋',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job2-slot3-form0',name:'木戒指',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
  [[{id:'job3-slot0-form0',name:'權杖',fixedEffects:[{key:'defensePct',value:5}]}], [], [{id:'job3-slot2-form0',name:'聖徽',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job3-slot3-form0',name:'手鍊',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]]
 ];
 const EQUIP_POSITION_NAMES=['武器','護甲','副手','飾品 1','飾品 2'];

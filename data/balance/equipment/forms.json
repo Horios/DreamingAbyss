@@ -27,7 +27,7 @@
             "value": 10
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": -10
           }
         ],
@@ -179,7 +179,7 @@
             "value": 10
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": -10
           }
         ],
@@ -193,7 +193,7 @@
         ],
         "fixedEffects": [
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 10
           }
         ],

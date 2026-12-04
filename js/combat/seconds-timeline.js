@@ -1,6 +1,5 @@
-/* Phase 1 scheduling kernel. No game globals, wall clock, random source, damage
-   formulas, rewards or balance defaults. The legacy runtime is not switched by
-   loading this module. Time in public data is seconds; internal time is integer
+/* Scheduling kernel. No game globals, wall clock, random source, damage
+   formulas, rewards or balance defaults. Time in public data is seconds; internal time is integer
    microseconds to make chunked/foreground/offline runs deterministic. */
 (function(root,factory){
   const api=factory();
@@ -8,11 +7,14 @@
   else root.EmberwildSecondsTimeline=api;
 })(globalThis,function(){
   'use strict';
-  const SCALE=1000000,VERSION=3;
-  // v0.196: player characters and companions (definitions with attackSpeedPct) use the shared attack speed rule;
-  // monsters (definitions with speed) keep base × referenceSpeed ÷ speed.
-  // The browser and the editor load attack-speed.js first; Node loads it next to this file (.cjs where the folder is ESM).
-  const AS=()=>{if(globalThis.EmberwildAttackSpeed)return globalThis.EmberwildAttackSpeed;if(typeof require==='function')for(const f of ['./attack-speed.js','./attack-speed.cjs']){try{const m=require(f);if(m&&m.intervalMicros)return m;if(globalThis.EmberwildAttackSpeed)return globalThis.EmberwildAttackSpeed;}catch{}}return fail('attack speed module missing');};
+  const SCALE=1000000,VERSION=4;
+  // v0.264: every actor has one action interval bar. When it runs out the actor performs exactly one action — an
+  // emergency skill whose condition holds, else the ready active skill with the longest cooldown, else a basic
+  // attack — and the bar restarts. Skill cooldowns count down independently in the background.
+  // Heroes and companions (definitions with speedPct) use the shared speed rule (action-speed.js);
+  // monsters (definitions with speed) keep base × referenceSpeed ÷ speed. Each actor has its own minimum interval.
+  // The browser and the editor load action-speed.js first; Node loads it next to this file (.cjs where the folder is ESM).
+  const AS=()=>{if(globalThis.EmberwildActionSpeed)return globalThis.EmberwildActionSpeed;if(typeof require==='function')for(const f of ['./action-speed.js','./action-speed.cjs']){try{const m=require(f);if(m&&m.intervalMicros)return m;if(globalThis.EmberwildActionSpeed)return globalThis.EmberwildActionSpeed;}catch{}}return fail('action speed module missing');};
   const copy=x=>JSON.parse(JSON.stringify(x,(_key,value)=>{
     if(typeof value==='number'&&!Number.isFinite(value))fail('non-finite JSON value');
     return value;
@@ -39,54 +41,61 @@
       time(s.castSeconds,'castSeconds');time(s.actionCostSeconds,'actionCostSeconds');
       if(!Number.isSafeInteger(s.priority))fail('priority invalid');
     }
+    if(s.emergency!==undefined&&typeof s.emergency!=='boolean')fail('emergency invalid');
     if(s.initialReadyInSeconds!==undefined)time(s.initialReadyInSeconds,'initialReadyInSeconds');
     return copy(s);
   }
+  // Snapshots and definitions written before v0.264 carry attackSpeedPct and the old attackSpeed config.
+  function migrateDefinition(d){if(d&&Object.hasOwn(d,'attackSpeedPct')){if(d.speedPct===undefined)d.speedPct=d.attackSpeedPct;delete d.attackSpeedPct;}return d;}
+  function migrateConfig(c){c=copy(c||{});if(c.attackSpeed){c.speed??={minimumBonusPct:c.attackSpeed.minimumBonusPct??-90};delete c.attackSpeed;}return c;}
   class Timeline{
     constructor(config,actors=[],handlers={}){
-      this.config=copy(config);positiveTime(config.minimumActionIntervalSeconds,'minimumActionIntervalSeconds');
-      number(config.referenceSpeed,'referenceSpeed',Number.MIN_VALUE);
-      if(config.attackSpeed!==undefined)AS().validate(config.attackSpeed);
+      this.config=migrateConfig(config);positiveTime(this.config.minimumActionIntervalSeconds,'minimumActionIntervalSeconds');
+      number(this.config.referenceSpeed,'referenceSpeed',Number.MIN_VALUE);
+      if(this.config.speed!==undefined)AS().validate(this.config.speed);
       this.handlers=handlers;this.now=0;this.serial=0;this.actors=[];this.statuses=[];
       this.executing=false;this.triggering=new Set();
       for(const actor of actors)this.addActor(actor);
     }
-    player(a){return a.definition.attackSpeedPct!==undefined;}
+    player(a){return a.definition.speedPct!==undefined;}
+    minInterval(a){return a.definition.minIntervalSeconds??(this.player(a)?AS().DEFAULT_MIN_INTERVAL:this.config.minimumActionIntervalSeconds);}
     interval(a){
-      if(this.player(a))return AS().intervalMicros(a.definition.baseIntervalSeconds,a.attackSpeedPct,this.config.attackSpeed);
-      return positiveTime(Math.max(this.config.minimumActionIntervalSeconds,a.definition.baseIntervalSeconds*this.config.referenceSpeed/a.speed),'actor interval');
+      if(this.player(a))return AS().intervalMicros(a.definition.baseIntervalSeconds,a.speedPct,this.minInterval(a),this.config.speed);
+      const raw=Math.round(a.definition.baseIntervalSeconds*this.config.referenceSpeed/a.speed*SCALE);if(!Number.isFinite(raw))fail('actor interval invalid');
+      return Math.max(AS().minimumIntervalMicros(this.minInterval(a)),raw);
     }
-    minimumBasic(){return AS().minimumIntervalMicros(this.config.attackSpeed);}
-    // The attack speed cap is enforced on the event clock, not only in the interval: whatever moved the basic deadline
-    // (speed change, rescale, an advance effect), two basic attacks of one player actor are never closer than the minimum.
-    floorBasic(a){if(this.player(a)&&a.lastBasicAt!==null&&a.lastBasicAt!==undefined)a.basicAt=Math.max(a.basicAt,safeAdd(a.lastBasicAt,this.minimumBasic()));}
-    rescaleBasic(a,oldInterval){
-      a.basicAt=safeAdd(this.now,Math.max(0,Math.round((a.basicAt-this.now)*this.interval(a)/oldInterval)));
-      a.actionSpeedAt=safeAdd(this.now,Math.max(0,Math.round((a.actionSpeedAt-this.now)*this.interval(a)/oldInterval)));
-      a.actionAt=Math.max(a.actionSpeedAt,a.actionFixedAt);this.floorBasic(a);
+    // The bar restarts from now at the current interval. A cast or action cost is a fixed lock (barLockAt): the bar
+    // never ends before it, whatever the speed does.
+    startBar(a,lock=0){const interval=this.interval(a);a.barLockAt=safeAdd(this.now,lock);a.barTotal=Math.max(1,interval,lock);a.barAt=safeAdd(this.now,a.barTotal);}
+    // A speed change keeps the completed fraction of the running bar: remaining × new interval ÷ old interval.
+    rescaleBar(a,oldInterval){
+      const ratio=this.interval(a)/oldInterval;
+      a.barAt=Math.max(a.barLockAt||0,safeAdd(this.now,Math.max(0,Math.round((a.barAt-this.now)*ratio))));
+      a.barTotal=Math.max(1,Math.round(a.barTotal*ratio),a.barAt-this.now);
     }
     addActor(definition){
       if(this.executing)fail('cannot change roster inside event callback');
-      const d=copy(definition);id(d.id,'actor id');
+      const d=migrateDefinition(copy(definition));id(d.id,'actor id');
       if(this.actors.some(a=>a.definition.id===d.id))fail('duplicate actor id');
       positiveTime(d.baseIntervalSeconds,'baseIntervalSeconds');
-      if(d.attackSpeedPct!==undefined){AS().checkPct(d.attackSpeedPct);if(d.speed!==undefined)fail('player actor cannot carry speed');}else number(d.speed,'speed',Number.MIN_VALUE);
+      if(d.minIntervalSeconds!==undefined)positiveTime(d.minIntervalSeconds,'minIntervalSeconds');
+      if(d.speedPct!==undefined){AS().checkPct(d.speedPct);if(d.speed!==undefined)fail('player actor cannot carry speed');}else number(d.speed,'speed',Number.MIN_VALUE);
       number(d.maxMp,'maxMp');number(d.mp,'mp');number(d.mpRegenPerSecond,'mpRegenPerSecond');
       if(d.mp>d.maxMp)fail('MP exceeds maximum');
       if(!Array.isArray(d.skills))fail('skills missing');
       d.skills=d.skills.map(skillDefinition);for(const s of d.skills)if(s.type==='active')s.cooldownSeconds=Math.max(s.cooldownSeconds,this.config.minimumActionIntervalSeconds);
       if(new Set(d.skills.map(s=>s.id)).size!==d.skills.length)fail('duplicate skill id');
-      const a={definition:d,speed:d.speed,attackSpeedPct:d.attackSpeedPct,lastBasicAt:null,alive:true,mp:d.mp,mpAt:this.now,mpCostMultiplier:1,actionAt:this.now,actionSpeedAt:this.now,actionFixedAt:this.now,basicAt:0,casting:null,ready:Object.create(null),retryAt:Object.create(null),readyArchive:Object.create(null)};
-      a.basicAt=safeAdd(this.now,this.interval(a));
+      const a={definition:d,speed:d.speed,speedPct:d.speedPct,alive:true,mp:d.mp,mpAt:this.now,mpCostMultiplier:1,barAt:0,barTotal:1,barLockAt:0,casting:null,ready:Object.create(null),retryAt:Object.create(null),readyArchive:Object.create(null)};
+      this.startBar(a);
       for(const s of d.skills)a.ready[s.id]=safeAdd(this.now,time(s.initialReadyInSeconds??0));
       this.actors.push(a);return this.actor(d.id);
     }
-    // Each encounter starts every listed actor's timers afresh: a full basic attack charge and each
-    // skill's initial cooldown; nothing carries over from the previous encounter's cooldowns.
+    // Each encounter starts every listed actor's timers afresh: a full action bar and each skill's initial
+    // cooldown; nothing carries over from the previous encounter's cooldowns.
     resetEncounter(actorIds){
       if(this.executing)fail('cannot reset inside event callback');
       for(const actorId of actorIds){
-        const a=this.find(actorId);a.casting=null;a.actionAt=a.actionSpeedAt=a.actionFixedAt=this.now;a.basicAt=safeAdd(this.now,this.interval(a));
+        const a=this.find(actorId);a.casting=null;this.startBar(a);
         a.retryAt=Object.create(null);a.readyArchive=Object.create(null);for(const s of a.definition.skills)a.ready[s.id]=safeAdd(this.now,time(s.initialReadyInSeconds??0));
       }
     }
@@ -95,9 +104,9 @@
       if(this.executing)fail('cannot change roster inside event callback');
       const checked=new Timeline(this.config,definitions),old=new Map(this.actors.map(a=>[a.definition.id,a]));
       this.actors=checked.actors.map(fresh=>{
-        const a=old.get(fresh.definition.id);if(!a){fresh.mpAt=this.now;fresh.actionAt=fresh.actionSpeedAt=fresh.actionFixedAt=this.now;fresh.basicAt=safeAdd(this.now,this.interval(fresh));for(const s of fresh.definition.skills)fresh.ready[s.id]=safeAdd(this.now,time(s.initialReadyInSeconds??0));return fresh;}
-        this.settleMana(a);const oldInterval=this.interval(a);a.definition=fresh.definition;a.speed=fresh.speed;a.attackSpeedPct=fresh.attackSpeedPct;a.lastBasicAt??=null;a.mp=Math.min(a.mp,a.definition.maxMp);
-        this.rescaleBasic(a,oldInterval);
+        const a=old.get(fresh.definition.id);if(!a){fresh.mpAt=this.now;this.startBar(fresh);for(const s of fresh.definition.skills)fresh.ready[s.id]=safeAdd(this.now,time(s.initialReadyInSeconds??0));return fresh;}
+        this.settleMana(a);const oldInterval=this.interval(a);a.definition=fresh.definition;a.speed=fresh.speed;a.speedPct=fresh.speedPct;a.mp=Math.min(a.mp,a.definition.maxMp);
+        this.rescaleBar(a,oldInterval);
         const allReady={...a.readyArchive,...a.ready},ready=Object.create(null);for(const s of a.definition.skills)ready[s.id]=allReady[s.id]??safeAdd(this.now,time(s.initialReadyInSeconds??0));a.readyArchive=Object.fromEntries(Object.entries(allReady).filter(([id,at])=>!Object.hasOwn(ready,id)&&at>this.now));a.ready=ready;a.retryAt=Object.fromEntries(Object.entries(a.retryAt||{}).filter(([id])=>Object.hasOwn(ready,id)));
         if(a.casting&&!a.definition.skills.some(s=>s.id===a.casting.skillId))a.casting=null;
         return a;
@@ -106,9 +115,9 @@
     }
     actor(actorId){
       const a=this.find(actorId);
-      return {id:actorId,alive:a.alive,speed:a.speed,attackSpeedPct:a.attackSpeedPct,mp:this.mana(a,this.now),maxMp:a.definition.maxMp,
-        intervalSeconds:seconds(this.interval(a)),actionReadyInSeconds:seconds(Math.max(0,a.actionAt-this.now)),
-        basicReadyInSeconds:seconds(Math.max(0,a.basicAt-this.now)),casting:a.casting?{skillId:a.casting.skillId,remainingSeconds:seconds(Math.max(0,a.casting.at-this.now))}:null,
+      return {id:actorId,alive:a.alive,speed:a.speed,speedPct:a.speedPct,mp:this.mana(a,this.now),maxMp:a.definition.maxMp,
+        intervalSeconds:seconds(this.interval(a)),minIntervalSeconds:this.minInterval(a),actionReadyInSeconds:seconds(Math.max(0,a.barAt-this.now)),actionTotalSeconds:seconds(a.barTotal),
+        casting:a.casting?{skillId:a.casting.skillId,remainingSeconds:seconds(Math.max(0,a.casting.at-this.now))}:null,
         skills:a.definition.skills.map(s=>({...copy(s),readyInSeconds:seconds(Math.max(0,a.ready[s.id]-this.now))}))};
     }
     mana(a,at){return a.alive?Math.min(a.definition.maxMp,a.mp+seconds(at-a.mpAt)*a.definition.mpRegenPerSecond):a.mp;}
@@ -128,40 +137,47 @@
       for(const box of [a.ready,a.readyArchive])for(const key of Object.keys(box))box[key]=Math.max(this.now,box[key]-amount);
     }
     deferSkill(actorId,skillId,delaySeconds){const a=this.find(actorId);if(!Object.hasOwn(a.ready,skillId))fail('unknown skill');a.retryAt[skillId]=safeAdd(this.now,positiveTime(delaySeconds,'retry delay'));}
-    // Preserve the completed fraction of an in-progress basic attack charge: remaining × new interval ÷ old interval.
     setSpeed(actorId,value){
-      number(value,'speed',Number.MIN_VALUE);const a=this.find(actorId);if(this.player(a))fail('player actors use setAttackSpeed');
-      const old=this.interval(a);a.speed=value;this.rescaleBasic(a,old);
+      number(value,'speed',Number.MIN_VALUE);const a=this.find(actorId);if(this.player(a))fail('player actors use setSpeedPct');
+      const old=this.interval(a);a.speed=value;this.rescaleBar(a,old);
     }
-    setAttackSpeed(actorId,value){
+    setSpeedPct(actorId,value){
       AS().checkPct(value);const a=this.find(actorId);if(!this.player(a))fail('monster actors use setSpeed');
-      if(value===a.attackSpeedPct)return;
-      const old=this.interval(a);a.attackSpeedPct=value;this.rescaleBasic(a,old);
+      if(value===a.speedPct)return;
+      const old=this.interval(a);a.speedPct=value;this.rescaleBar(a,old);
     }
-    // v0.226: the basic attack charge starts over from now (纏藤).
-    resetBasic(actorId){const a=this.find(actorId);a.basicAt=safeAdd(this.now,this.interval(a));a.actionSpeedAt=Math.max(a.actionSpeedAt,this.now);}
+    // v0.226 纏藤 / 束縛: the action bar starts over from now.
+    resetBar(actorId){this.startBar(this.find(actorId));}
     context(){return {timeSeconds:seconds(this.now),timeline:this};}
     controlled(a){return this.statuses.some(s=>s.actorId===a.definition.id&&s.preventsAction);}
     allowed(a,s,at){return !this.handlers.canUse||this.handlers.canUse(this.actor(a.definition.id),s,{...this.context(),timeSeconds:seconds(at)})!==false;}
-    candidate(a){
-      if(!a.alive||a.casting||this.controlled(a))return null;
-      if(this.handlers.canAct&&this.handlers.canAct(this.actor(a.definition.id),this.context())===false)return null;
-      const candidates=[],free=Math.max(this.now,a.actionAt);
+    canStart(a){
+      if(!a.alive||a.casting||this.controlled(a))return false;
+      return !(this.handlers.canAct&&this.handlers.canAct(this.actor(a.definition.id),this.context())===false);
+    }
+    // The one decision rule, shared by the bar preview and the action itself (previewNextAction calls it with the
+    // current time; execute calls it when the bar runs out). Returns the skill definition, or null for a basic attack.
+    // 1. emergency skills (revive, conditional heals) whose condition holds; 2. other ready active skills, longest
+    // cooldown first, loadout order on ties; 3. basic attack. Skills on cooldown, short of MP or whose condition fails
+    // are skipped, never cast into nothing.
+    decide(a,at=this.now){
+      const usable=[];
       for(const [order,s] of a.definition.skills.entries()){
         if(s.type!=='active')continue;
-        const cost=this.mpCost(a,s);if(cost>a.definition.maxMp)continue;
-        let at=Math.max(free,a.ready[s.id],a.retryAt[s.id]||0);
-        const missing=cost-this.mana(a,at);
-        if(missing>0){
-          if(a.definition.mpRegenPerSecond<=0)continue;
-          at=safeAdd(at,Math.ceil(missing/a.definition.mpRegenPerSecond*SCALE));
-        }
-        if(this.allowed(a,s,at))candidates.push({at,skill:s,order});
+        const cost=this.mpCost(a,s);
+        if(cost>a.definition.maxMp||a.ready[s.id]>at||(a.retryAt[s.id]||0)>at||this.mana(a,at)<cost)continue;
+        if(this.allowed(a,s,at))usable.push({s,order});
       }
-      // Instant skills preserve loadout order; basics keep their own deadline.
-      candidates.push({at:Math.max(free,a.basicAt),skill:null,order:Infinity});
-      candidates.sort((x,y)=>x.at-y.at||(x.skill===null?1:y.skill===null?-1:x.order-y.order));
-      return candidates[0];
+      usable.sort((x,y)=>Number(!!y.s.emergency)-Number(!!x.s.emergency)||y.s.cooldownSeconds-x.s.cooldownSeconds||x.order-y.order);
+      return usable[0]?.s||null;
+    }
+    // atSeconds (optional) lets a display between scheduler events look ahead: cooldown and MP readiness are taken at that
+    // time, clamped to [now, bar end], so a skill that comes off cooldown during the bar shows up as soon as it is ready.
+    previewNextAction(actorId,atSeconds){
+      const a=this.find(actorId);if(!a.alive)return null;
+      if(a.casting)return {type:'cast',skillId:a.casting.skillId};
+      const at=atSeconds===undefined?this.now:Math.min(Math.max(this.now,a.barAt),Math.max(this.now,Math.round(number(atSeconds,'preview time')*SCALE)));
+      const s=this.decide(a,at);return s?{type:'skill',skillId:s.id}:{type:'basic',skillId:null};
     }
     validateStatus(input){
       const s=copy(input);id(s.id,'status id');this.find(s.actorId);
@@ -207,7 +223,7 @@
       for(const [order,a] of this.actors.entries()){
         if(!a.alive)continue;
         if(a.casting)rows.push({at:a.casting.at,priority:200,order,type:'castComplete',actor:a});
-        else{const c=this.candidate(a);if(c)rows.push({...c,priority:300,order,type:'action',actor:a});}
+        else if(this.canStart(a))rows.push({at:Math.max(this.now,a.barAt),priority:300,order,type:'action',actor:a});
       }
       rows.sort((a,b)=>a.at-b.at||a.priority-b.priority||a.order-b.order);
       return rows[0]||null;
@@ -223,22 +239,19 @@
         const skillId=a.casting.skillId;a.casting=null;
         this.emit('castComplete',{actorId:a.definition.id,skillId});return;
       }
-      const skill=event.skill;
+      const skill=this.decide(a,this.now);
       if(this.handlers.beforeAction&&this.handlers.beforeAction(this.actor(a.definition.id),skill,this.context())===false){
-        a.actionSpeedAt=safeAdd(this.now,this.interval(a));a.actionFixedAt=this.now;a.actionAt=a.actionSpeedAt;
-        this.emit('blocked',{actorId:a.definition.id,skillId:skill?.id??null});return;
+        this.startBar(a);this.emit('blocked',{actorId:a.definition.id,skillId:skill?.id??null});return;
       }
       if(skill){
         this.settleMana(a);a.mp=Math.max(0,a.mp-this.mpCost(a,skill));
         a.ready[skill.id]=safeAdd(this.now,time(skill.cooldownSeconds));delete a.retryAt[skill.id];
         const cast=time(skill.castSeconds);
-        a.actionSpeedAt=this.now;
-        a.actionFixedAt=safeAdd(this.now,Math.max(time(skill.actionCostSeconds),cast));
-        a.actionAt=Math.max(a.actionSpeedAt,a.actionFixedAt);
+        this.startBar(a,Math.max(time(skill.actionCostSeconds),cast));
         if(cast)a.casting={skillId:skill.id,at:safeAdd(this.now,cast)};
         this.emit(cast?'castStart':'skill',{actorId:a.definition.id,skillId:skill.id});
       }else{
-        a.lastBasicAt=this.now;a.basicAt=safeAdd(this.now,this.interval(a));
+        this.startBar(a);
         this.emit('basic',{actorId:a.definition.id});
       }
     }
@@ -258,20 +271,26 @@
     snapshot(){return copy({version:VERSION,config:this.config,now:this.now,serial:this.serial,actors:this.actors,statuses:this.statuses});}
     static restore(snapshot,handlers={}){
       const s=copy(snapshot);
-      if(![1,2,VERSION].includes(s.version)||!Array.isArray(s.actors)||!Array.isArray(s.statuses)||!Number.isSafeInteger(s.now)||s.now<0||!Number.isSafeInteger(s.serial)||s.serial<0)fail('snapshot invalid');
+      if(![1,2,3,VERSION].includes(s.version)||!Array.isArray(s.actors)||!Array.isArray(s.statuses)||!Number.isSafeInteger(s.now)||s.now<0||!Number.isSafeInteger(s.serial)||s.serial<0)fail('snapshot invalid');
+      for(const a of s.actors){migrateDefinition(a?.definition);if(a&&Object.hasOwn(a,'attackSpeedPct')){a.speedPct??=a.attackSpeedPct;delete a.attackSpeedPct;}}
       const out=new Timeline(s.config,s.actors.map(a=>a.definition),handlers),ticks=(n,label)=>{if(!Number.isSafeInteger(n)||n<0)fail(label+' invalid');};
       for(const [i,a] of s.actors.entries()){
         const def=out.actors[i].definition;a.definition=def;
-        if(def.attackSpeedPct!==undefined){a.attackSpeedPct??=def.attackSpeedPct;AS().checkPct(a.attackSpeedPct);}else number(a.speed,'speed',Number.MIN_VALUE);
-        a.lastBasicAt??=null;if(a.lastBasicAt!==null&&(!Number.isSafeInteger(a.lastBasicAt)||a.lastBasicAt<0||a.lastBasicAt>s.now))fail('last basic clock invalid');
+        if(def.speedPct!==undefined){a.speedPct??=def.speedPct;AS().checkPct(a.speedPct);}else number(a.speed,'speed',Number.MIN_VALUE);
         number(a.mp,'mp');if(a.mp>def.maxMp||typeof a.alive!=='boolean')fail('actor snapshot invalid');
         number(a.mpCostMultiplier,'mpCostMultiplier');
-        for(const k of ['mpAt','actionAt','actionSpeedAt','actionFixedAt','basicAt'])ticks(a[k],k);
-        if(a.actionAt!==Math.max(a.actionSpeedAt,a.actionFixedAt))fail('action lock invalid');
+        // Versions 1–3 kept a separate basic attack deadline and an action lock; the bar runs to the later of the two.
+        if(s.version<4){
+          for(const k of ['actionAt','basicAt'])if(a[k]!==undefined)ticks(a[k],k);
+          a.barAt=Math.max(a.basicAt??s.now,a.actionAt??s.now,a.actionFixedAt??s.now);a.barLockAt=Math.max(s.now,a.actionFixedAt??s.now);a.barTotal=Math.max(1,out.interval({...out.actors[i],speedPct:a.speedPct,speed:a.speed}),a.barAt-s.now);
+          for(const k of ['actionAt','actionSpeedAt','actionFixedAt','basicAt','lastBasicAt'])delete a[k];
+        }
+        a.barLockAt??=0;for(const k of ['mpAt','barAt','barLockAt'])ticks(a[k],k);if(a.barLockAt>a.barAt)fail('action lock invalid');
+        if(!Number.isSafeInteger(a.barTotal)||a.barTotal<1)fail('action bar invalid');
         if(a.mpAt>s.now||!a.ready||Array.isArray(a.ready))fail('actor clock invalid');
         if(Object.keys(a.ready).length!==def.skills.length)fail('cooldown keys invalid');
         for(const sk of def.skills)ticks(a.ready[sk.id],'cooldown');
-        a.ready=Object.assign(Object.create(null),a.ready);a.readyArchive??={};if(!a.readyArchive||Array.isArray(a.readyArchive)||typeof a.readyArchive!=='object'||Object.keys(a.readyArchive).length>100000)fail('archived cooldowns invalid');for(const [key,at] of Object.entries(a.readyArchive)){id(key,'archived skill');if(Object.hasOwn(a.ready,key))fail('duplicate archived cooldown');ticks(at,'archived cooldown');}a.retryAt??={};for(const [id,at] of Object.entries(a.retryAt)){if(!Object.hasOwn(a.ready,id))fail('retry skill invalid');ticks(at,'retry clock');}if(s.version===1){a.actionSpeedAt=s.now;a.actionAt=Math.max(s.now,a.actionFixedAt);}
+        a.ready=Object.assign(Object.create(null),a.ready);a.readyArchive??={};if(!a.readyArchive||Array.isArray(a.readyArchive)||typeof a.readyArchive!=='object'||Object.keys(a.readyArchive).length>100000)fail('archived cooldowns invalid');for(const [key,at] of Object.entries(a.readyArchive)){id(key,'archived skill');if(Object.hasOwn(a.ready,key))fail('duplicate archived cooldown');ticks(at,'archived cooldown');}a.retryAt??={};for(const [id,at] of Object.entries(a.retryAt)){if(!Object.hasOwn(a.ready,id))fail('retry skill invalid');ticks(at,'retry clock');}
         if(a.casting){if(!a.alive||a.casting.at<s.now||!def.skills.some(sk=>sk.id===a.casting.skillId&&sk.type==='active'))fail('casting invalid');ticks(a.casting.at,'cast time');}
         out.actors[i]=a;
       }

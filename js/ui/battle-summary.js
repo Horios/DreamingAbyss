@@ -137,8 +137,8 @@
  // The inspector reads the exact combat unit, never a catalogue-only replacement.
  const pct=n=>fmt(finite(n)*100)+'%';
  const controlLabels={polymorph:'變形',freeze:'冰凍',frost:'結霜',rage:'狂暴',fear:'恐懼',tauntRage:'嘲諷狂暴'};
- const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',skillSlow:'速度降低',attackSpeedPct:'攻擊速度提升',haste:'攻擊速度提升',followup:'追打'};
- const PURE_STAT_BUFF_EFFECTS=new Set(['attack','power','guard','critical','attackSpeedPct','haste']);
+ const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',skillSlow:'速度降低',speedPct:'速度提升',haste:'速度提升',followup:'追打'};
+ const PURE_STAT_BUFF_EFFECTS=new Set(['attack','power','guard','critical','speedPct','haste']);
  const PURE_STAT_DEBUFF_EFFECTS=new Set(['weaken','fracture','damageAmp','slow','skillSlow']);
  const NON_STAT_PASSIVE_KEYS=new Set(['regenPerSecond','lowHpFullHeal']);
  const NON_STAT_CUSTOM_MODS=new Set(['damageSpread','taunt','polymorph','freeze','frost','fear']);
@@ -254,7 +254,7 @@
   }
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
    const taunt=e.kind==='skillTaunt',source=party.members.find(h=>memberKey(h)===(e.sourceKey??e.source)),target=taunt?party.members.find(h=>String(memberKey(h))===String(e.value)):null;
-   const valText=e.kind==='attackSpeedPct'||e.kind==='haste'?fmt(e.value)+'%'+(e.stacks>1?'（'+e.stacks+' 層）':''):pct(e.value);
+   const valText=e.kind==='speedPct'||e.kind==='haste'?fmt(e.value)+'%'+(e.stacks>1?'（'+e.stacks+' 層）':''):pct(e.value);
    statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup'].includes(e.kind)?'debuff':'buff',detail:taunt?'優先攻擊 '+(target?characterName(target):String(e.value)):(effectLabels[e.kind]||e.kind)+' '+valText,remaining:Math.max(0,e.until-partyClock),source:source?characterName(source):'',sourceType:'effect',effectKind:e.kind});
   }
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
@@ -280,7 +280,7 @@
   // v0.196: allies show attack speed percent with the resulting interval and frequency; enemies keep their speed.
   const ally=d.side==='ally',statNames={atk:'攻擊力',def:'防禦力',...(ally?{}:{speed:'速度'}),crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamage:'BOSS 增傷'},ratios=new Set(['crit','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage']);
   const statRows=Object.entries(statNames).map(([k,n])=>[n,ratios.has(k)?pct(d.stats[k]):fmt(finite(d.stats[k]))]);
-  if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h&&typeof heroAttackSpeedSummary==='function'){const a=heroAttackSpeedSummary(h);statRows.splice(2,0,['攻擊速度',EmberwildAttackSpeed.formatPct(a.bonusPct)],['普攻間隔',a.intervalSeconds.toFixed(3)+' 秒'],['普攻頻率',a.attacksPerSecond.toFixed(3)+' 次／秒']);}}
+  if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h&&typeof heroSpeedSummary==='function'){const a=heroSpeedSummary(h);statRows.splice(2,0,['速度',EmberwildActionSpeed.formatPct(a.bonusPct)],['行動間隔',a.intervalSeconds.toFixed(3)+' 秒'],['行動頻率',a.actionsPerSecond.toFixed(3)+' 次／秒'],['最小行動間隔',a.minIntervalSeconds.toFixed(3)+' 秒']);}}
   for(const [k,label,names] of [['elementDamage','屬性增傷',ELEMENTS],['resist','屬性抗性',ELEMENTS],['raceDamage','種族增傷',RACES]])for(const [target,value] of Object.entries(d.stats[k]||{}))statRows.push([(names[target]||target)+' · '+label,pct(value)]);
   const labels={active:'主動',proc:'普攻觸發',support:'主動',passive:'被動'},polarity={buff:'增益',debuff:'減益',neutral:'狀態'};
   const modal=$('modal');modal.classList.remove('battle-status-dialog');modal.classList.add('battle-unit-dialog');

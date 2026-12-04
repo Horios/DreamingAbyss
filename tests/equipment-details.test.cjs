@@ -41,7 +41,7 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
         return {ledger,summary:equipmentTotalSummaryText(g),naked,equipped,html:equipmentAttributeDetailsHTML(g)};
       });
       // v0.215: a weapon states its attack and attack speed in the weapon base block.
-      assert.equal(out.summary,'攻擊力：39 / 攻擊速度：0.5 次／秒');assert.equal(out.ledger.total.atk,39);
+      assert.equal(out.summary,'攻擊力：39 / 速度：0.5 次／秒');assert.equal(out.ledger.total.atk,39);
       assert.equal(out.ledger.rows.find(x=>x.label==='基底數值').stats.atk,30);
       assert.equal(out.ledger.rows.find(x=>x.label==='基底效果 1').stats.atk,9);
       assert.equal(out.ledger.rows.find(x=>x.label==='基底效果 2').stats.atk,0);
@@ -50,7 +50,7 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
     });
     await t.test('Flat stats, attack speed and legacy affixes count once; percentages and combat effects remain active',async()=>{
       const out=await r.page.evaluate(()=>{
-        ITEM_FORMS[0][0][0].fixedEffects=[{key:'flatAttack',value:20},{key:'flatHp',value:12},{key:'flatDefense',value:3},{key:'attackSpeedPct',value:4},{key:'bossDamagePct',value:15}];
+        ITEM_FORMS[0][0][0].fixedEffects=[{key:'flatAttack',value:20},{key:'flatHp',value:12},{key:'flatDefense',value:3},{key:'speedPct',value:4},{key:'bossDamagePct',value:15}];
         const h=__equipmentTestHero(),g=__equipmentTestGear({affix:[{type:0,rank:3,value:5},{type:15,rank:3,value:10}]}),naked=stats(h);
         h.bag=[g];h.equipped[0]=g.id;
         return {ledger:equipmentStatContributions(g),naked,equipped:stats(h),html:equipmentAttributeDetailsHTML(g),summary:equipmentTotalSummaryHTML(g)};
@@ -58,7 +58,7 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
       assert.deepEqual(out.ledger.total,{atk:55,hp:12,def:3});
       assert.equal(out.equipped.atk,Math.round((out.naked.atk+55)*1.1));
       assert.equal(out.equipped.hp-out.naked.hp,12);assert.equal(out.equipped.def-out.naked.def,3);
-      assert.equal(out.equipped.bossDamage,.15);assert.equal(out.equipped.attackSpeedPct,out.naked.attackSpeedPct+4);assert.match(out.summary,/攻擊速度：0\.52 次／秒/);
+      assert.equal(out.equipped.bossDamage,.15);assert.equal(out.equipped.speedPct,out.naked.speedPct+4);assert.match(out.summary,/速度：0\.52 次／秒/);
       assert.deepEqual(out.ledger.rows.find(x=>x.label==='詞綴 2 加成').stats,{atk:0,hp:0,def:0});
       // v0.215: the prefix/suffix system was removed.
       assert(!out.ledger.rows.some(x=>/前綴|後綴/.test(x.label)));

@@ -15,11 +15,11 @@ const REMOVED=['job0-slot0-form1','job0-slot1-form1','job1-slot0-form1','job1-sl
 const ALL=[0,1,2,3];
 const SPEC={
  'job0-slot0-form0':{name:'長劍',type:'sword',effects:[]},
- 'job0-slot0-form2':{name:'巨斧',type:'axe',effects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]},
+ 'job0-slot0-form2':{name:'巨斧',type:'axe',effects:[{key:'gearAtkPct',value:10},{key:'speedPct',value:-10}]},
  'job1-slot0-form0':{name:'木杖',type:'staff',effects:[{key:'skillDamagePct',value:5}]},
  'job1-slot0-form2':{name:'水晶球',type:'grimoire',effects:[{key:'cooldownPct',value:5}]},
- 'job2-slot0-form0':{name:'長弓',type:'bow',effects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]},
- 'job2-slot0-form1':{name:'手弩',type:'crossbow',effects:[{key:'attackSpeedPct',value:10}]},
+ 'job2-slot0-form0':{name:'長弓',type:'bow',effects:[{key:'gearAtkPct',value:10},{key:'speedPct',value:-10}]},
+ 'job2-slot0-form1':{name:'手弩',type:'crossbow',effects:[{key:'speedPct',value:10}]},
  'job3-slot0-form0':{name:'權杖',type:'holyStaff',effects:[{key:'defensePct',value:5}]},
  'job0-slot1-form0':{name:'鐵甲',jobs:[0],effects:[]},
  'job1-slot1-form0':{name:'布袍',jobs:[1,3],effects:[{key:'gearDefPct',value:-20}]},
@@ -75,16 +75,16 @@ test('data: monster-exclusive equipment, its skills, drops and enhancement bindi
  assert.deepEqual(seed.balanceSettings.equipment.exclusiveEnhance.bindings.filter(b=>b.equipment.startsWith('form:')).map(b=>b.equipment),['form:4:0:0','form:4:1:0','form:4:2:0','form:4:2:1','form:4:3:1','form:4:3:2']);
 });
 
-test('runtime: weapon base lines use 攻擊力／攻擊速度 X 次／秒／技能傷害＋／技能冷卻－／防禦力＋',()=>{
+test('runtime: weapon base lines use 攻擊力／速度 X 次／秒／技能傷害＋／技能冷卻－／防禦力＋',()=>{
  const r=game(0),rows=json(r,`[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[3,0]].map(([j,i])=>{const g=make(j,0,i);return {name:g.name,atk:equipmentStatContributions(g).total.atk,lines:weaponBaseLines(g),html:equipmentTotalSummaryHTML(g),summary:equipmentAbilitySummary(g).values};})`);
  const speed=['0.5','0.45','0.377','0.377','0.643','0.786','0.377'],extra=[null,null,'技能傷害＋5%','技能冷卻－5%',null,null,'防禦力＋5%'];
  assert.deepEqual(rows.map(x=>x.name),['長劍','巨斧','木杖','水晶球','長弓','手弩','權杖']);
  rows.forEach((row,i)=>{
   assert.equal(row.lines[0],'攻擊力：'+row.atk,row.name);
-  assert.equal(row.lines[1],'攻擊速度：'+speed[i]+' 次／秒',row.name);
+  assert.equal(row.lines[1],'速度：'+speed[i]+' 次／秒',row.name);
   assert.deepEqual(row.lines.slice(2),extra[i]?[extra[i]]:[],row.name);
   assert.match(row.html,/class="equipment-weapon-base"/);
-  assert(!row.summary.some(v=>/攻擊速度|技能傷害|技能冷卻/.test(v)),'base values are not repeated in the summary: '+row.name);
+  assert(!row.summary.some(v=>/速度|技能傷害|技能冷卻/.test(v)),'base values are not repeated in the summary: '+row.name);
  });
  assert.deepEqual(json(r,'weaponBaseLines(make(0,1,0))'),[],'armor has no weapon block');
  assert.deepEqual(r.errors,[]);
@@ -98,8 +98,8 @@ test('runtime: bases act in combat (attack, attack speed, spell damage, cooldown
  assert.equal(r.run('skillCooldown(0)'),none[1]);
  r.run('wear(1,1)');assert.equal(r.run(`__EMBERWILD_CHARACTER_LEVEL.currentWeaponType(state)`),'grimoire');
  assert.equal(r.run('skillCooldown(0)'),Math.round(none[1]*.95*1e6)/1e6,'水晶球: cooldown −5%');
- r=game(0);r.run('wear(0,1)');const axe=json(r,'heroAttackSpeedSummary(state)');assert.equal(axe.bonusPct,-10);assert.equal(Number(axe.attacksPerSecond.toFixed(3)),.45);
- r=game(2);r.run('wear(2,1)');assert.equal(json(r,'heroAttackSpeedSummary(state)').bonusPct,10);
+ r=game(0);r.run('wear(0,1)');const axe=json(r,'heroSpeedSummary(state)');assert.equal(axe.bonusPct,-10);assert.equal(Number(axe.actionsPerSecond.toFixed(3)),.45);
+ r=game(2);r.run('wear(2,1)');assert.equal(json(r,'heroSpeedSummary(state)').bonusPct,10);
  r=game(3);r.run('{const a=make(1,1,0,10);addGear(a);equipGear(a.id);}');const d0=r.run('stats(state).def');r.run('wear(3,0)');
  assert.equal(r.run('stats(state).def'),Math.round(d0*1.05),'權杖: defense +5%');
  r=game(0);

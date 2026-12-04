@@ -17,7 +17,7 @@
       "elementDamage": {},
       "raceDamage": {},
       "resist": {},
-      "attackSpeedPct": 0
+      "speedPct": 0
     }
   },
   {
@@ -38,7 +38,7 @@
       "elementDamage": {},
       "raceDamage": {},
       "resist": {},
-      "attackSpeedPct": 0
+      "speedPct": 0
     }
   },
   {
@@ -59,7 +59,7 @@
       "elementDamage": {},
       "raceDamage": {},
       "resist": {},
-      "attackSpeedPct": 0
+      "speedPct": 0
     }
   },
   {
@@ -80,7 +80,7 @@
       "elementDamage": {},
       "raceDamage": {},
       "resist": {},
-      "attackSpeedPct": 0
+      "speedPct": 0
     }
   }
 ]

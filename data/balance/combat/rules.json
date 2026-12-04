@@ -69,23 +69,26 @@
     "classes": [
       {
         "job": 0,
-        "baseIntervalSeconds": 2
+        "baseIntervalSeconds": 2,
+        "minIntervalSeconds": 0.6666666666666666
       },
       {
         "job": 1,
-        "baseIntervalSeconds": 2.65
+        "baseIntervalSeconds": 2.65,
+        "minIntervalSeconds": 0.6666666666666666
       },
       {
         "job": 2,
-        "baseIntervalSeconds": 1.4
+        "baseIntervalSeconds": 1.4,
+        "minIntervalSeconds": 0.6666666666666666
       },
       {
         "job": 3,
-        "baseIntervalSeconds": 2.65
+        "baseIntervalSeconds": 2.65,
+        "minIntervalSeconds": 0.6666666666666666
       }
     ],
-    "attackSpeed": {
-      "maxAttacksPerSecond": 1.5,
+    "speedRule": {
       "minimumBonusPct": -90
     },
     "encounterByTeamSize": {
