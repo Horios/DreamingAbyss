@@ -1,20 +1,21 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs');
 const root=path.resolve(__dirname,'..');
-function game(){const r=loadRuntime(root);r.run(`selectSaveSlot(1);start(0);closeModal();globalThis.fixture=(id,quality,t)=>{const g=createEquipmentShopGear('equipment_lv1','job0-slot1-form0');g.id=id;g.powerTier=t;g.affix=[{type:0,rank:quality,value:1}];return g;};`);return r;}
+function game(){const r=loadRuntime(root);r.run(`selectSaveSlot(1);start(0);closeModal();globalThis.fixture=(id,quality,plus=0)=>{const g=createEquipmentShopGear('equipment_lv1','job0-slot1-form0');g.id=id;g.plus=plus;g.affix=[{type:0,rank:quality,value:1}];return g;};`);return r;}
 const ids=html=>[...html.matchAll(/onclick="chooseForge\('([^']+)'\)"/g)].map(m=>m[1]);
 const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
-test('bag and forge default to quality then displayed T, and explicit T sort uses powerTier',()=>{
- const r=game();r.run(`state.bag.push(fixture('fine-t10',1,10),fixture('rare-t2',2,2),fixture('legend-t1',3,1),fixture('rare-t9',2,9));findGear('rare-t2').tier=6;setGearInventoryFilter('worn','no');setWorkshopCategory('armor');setForgeWearFilter('unequipped');`);
- const expected=['legend-t1','rare-t9','rare-t2','fine-t10'];
+test('bag and forge default to quality, the forge breaks ties by enhancement and has no T sort',()=>{
+ const r=game();r.run(`state.bag.push(fixture('fine-p5',1,5),fixture('rare-p4',2,4),fixture('legend-p0',3,0),fixture('rare-p1',2,1));setGearInventoryFilter('worn','no');setWorkshopCategory('armor');setForgeWearFilter('unequipped');`);
+ const expected=['legend-p0','rare-p4','rare-p1','fine-p5'];
  assert.deepEqual(json(r,'sortedFilteredGear().map(g=>g.id)'),expected);assert.deepEqual(ids(r.run('forgeView()')),expected);
- r.run("setForgeSort('tier')");assert.deepEqual(ids(r.run('forgeView()')),['fine-t10','rare-t9','rare-t2','legend-t1']);
- r.run("setGearInventorySort('acquired');loadParty(packParty());setGearInventoryFilter('worn','no');setWorkshopCategory('armor');setForgeWearFilter('all');setForgeWearFilter('unequipped');");
+ r.run("setForgeSort('plus')");assert.deepEqual(ids(r.run('forgeView()')),['fine-p5','rare-p4','rare-p1','legend-p0']);
+ r.run("setForgeSort('tier')");assert.doesNotMatch(r.run('forgeView()'),/T 級/);
+ r.run("setForgeSort('quality');setGearInventorySort('acquired');loadParty(packParty());setGearInventoryFilter('worn','no');setWorkshopCategory('armor');setForgeWearFilter('all');setForgeWearFilter('unequipped');");
  assert.deepEqual(json(r,'__EMBERWILD_GEAR_INVENTORY.sort()'),{key:'quality',direction:'desc'});
  assert.deepEqual(ids(r.run('forgeView()')),expected);assert.deepEqual(r.errors,[]);
 });
 test('large mixed workshop inventories render at most 60 slots per category without exporting balance and every item remains reachable',()=>{
- const r=game();r.run(`globalThis.seedGear=fixture('seed',2,5);globalThis.seedToken=__EMBERWILD_TOKEN_TEST.makeToken(__EMBERWILD_TOKEN_TEST.config.catalog[0].id,2);for(let i=0;i<1000;i++)state.bag.push({...structuredClone(seedGear),id:'gear-'+i});for(let i=0;i<100;i++)state.bag.push({...structuredClone(seedToken),id:'token-'+i});globalThis.exports=0;globalThis.baseExportForTest=exportableBalance;exportableBalance=function(){exports++;return baseExportForTest();};setWorkshopCategory('armor');setForgeWearFilter('unequipped');`);
+ const r=game();r.run(`globalThis.seedGear=fixture('seed',2);globalThis.seedToken=__EMBERWILD_TOKEN_TEST.makeToken(__EMBERWILD_TOKEN_TEST.config.catalog[0].id,2);for(let i=0;i<1000;i++)state.bag.push({...structuredClone(seedGear),id:'gear-'+i});for(let i=0;i<100;i++)state.bag.push({...structuredClone(seedToken),id:'token-'+i});globalThis.exports=0;globalThis.baseExportForTest=exportableBalance;exportableBalance=function(){exports++;return baseExportForTest();};setWorkshopCategory('armor');setForgeWearFilter('unequipped');`);
  const reached=new Set();let html;
  const walk=(pages)=>{for(let page=0;page<pages;page++){html=r.run('forgeView()');const list=ids(html);assert(list.length>0&&list.length<=60);for(const id of list){assert(!reached.has(id));reached.add(id);}if(page<pages-1)r.run('changeForgePage(1)');}assert.match(html,/onclick="changeForgePage\(1\)" disabled/);};
  walk(17);assert.equal(reached.size,1000,'armor category lists every gear');

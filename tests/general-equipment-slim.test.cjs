@@ -38,7 +38,7 @@ const effective=f=>(f.fixedEffects||[]).filter(e=>!(e.key==='flatAttack'&&e.valu
 function game(job=0){
  const r=loadRuntime(root,'index.html',{},undefined,{bareStart:true});r.ctx.seed=structuredClone(seed);
  r.run(`applyBalanceConfig(seed,{persist:false});selectSaveSlot(1);start(${job});closeModal();
-  globalThis.make=(group,slot,index,tier=3)=>{const g=gear(slot,0,group);g.formJob=group;g.form=index;g.powerTier=5;g.affix=[];delete g.baseSnapshot;if(slot===0)g.weaponType=itemForm(g).weaponType;g.name=gearName(g);return g;};
+  globalThis.make=(group,slot,index)=>{const g=gear(slot,0,group);g.formJob=group;g.form=index;g.affix=[];if(slot===0)g.weaponType=itemForm(g).weaponType;g.name=gearName(g);return g;};
   globalThis.wear=(group,index,slot=0)=>{const g=make(group,slot,index);addGear(g);equipGear(g.id);return g;};`);
  return r;
 }
@@ -103,12 +103,14 @@ test('runtime: bases act in combat (attack, attack speed, spell damage, cooldown
  r=game(3);r.run('{const a=make(1,1,0,10);addGear(a);equipGear(a.id);}');const d0=r.run('stats(state).def');r.run('wear(3,0)');
  assert.equal(r.run('stats(state).def'),Math.round(d0*1.05),'權杖: defense +5%');
  r=game(0);
- const base=json(r,`(()=>{const b=g=>{gearStatBreakdown(g);return g.baseSnapshot.base;};return {sword:b(make(0,0,0,6)),axe:b(make(0,0,1,6)),iron:b(make(0,1,0,6)),leather:b(make(2,1,0,6)),robe:b(make(1,1,0,6)),shield:b(make(0,2,0,6)),book:b(make(1,2,0,6))};})()`);
- assert(Math.abs(base.axe.atk/base.sword.atk-1.1)<.05,'巨斧 attack ≈110% of 長劍');
- assert(Math.abs(base.leather.def/base.iron.def-.9)<.06&&Math.abs(base.robe.def/base.iron.def-.8)<.06,'皮衣 90%, 布袍 80% of 鐵甲 defense: '+JSON.stringify(base));
- assert.equal(base.leather.hp,base.iron.hp);assert.equal(base.robe.hp,base.iron.hp);
- assert.equal(base.shield.atk,0);assert.equal(base.shield.def,base.iron.def,'皮盾 defense per tier is the armor defense');assert.equal(base.shield.hp,base.book.hp);
- assert(base.book.atk>0&&base.book.def===0,'other off-hands keep attack');
+ // v0.266: every piece of a slot has the same fixed white base; template percents apply to it and round.
+ const base=json(r,`(()=>{const b=g=>{const x=gearStatBreakdown(g);return {raw:x.raw,body:x.body,pct:Object.fromEntries(['atk','hp','def'].map(k=>[k,(itemForm(g).fixedEffects||[]).filter(e=>e.key==={atk:'gearAtkPct',hp:'gearHpPct',def:'gearDefPct'}[k]).reduce((n,e)=>n+e.value,0)]))};};return {sword:b(make(0,0,0)),axe:b(make(0,0,1)),iron:b(make(0,1,0)),leather:b(make(2,1,0)),robe:b(make(1,1,0)),shield:b(make(0,2,0)),book:b(make(1,2,0))};})()`);
+ const B=require('../data/balance.json').balanceSettings.equipment.baseStats;
+ for(const [name,x] of Object.entries(base))for(const k of ['atk','hp','def'])assert.equal(x.body[k],Math.max(0,Math.round(x.raw[k]*(1+x.pct[k]/100))),name+' '+k);
+ assert.deepEqual(base.sword.raw,base.axe.raw);assert(base.axe.pct.atk>base.sword.pct.atk,'巨斧 has more attack than 長劍');
+ assert.deepEqual(base.iron.raw,{hp:B.armorHp,atk:0,def:B.armorDefense});assert.deepEqual(base.leather.raw,base.iron.raw);assert.deepEqual(base.robe.raw,base.iron.raw);
+ assert.deepEqual(base.shield.raw,{hp:0,atk:0,def:B.offhandDefense},'皮盾 has defense only');
+ assert.deepEqual(base.book.raw,{hp:B.offhandHp,atk:B.offhandAttack,def:0},'other off-hands keep attack');
 });
 
 test('runtime: armor and accessory wearers; classes without an armor of their own roll the armor they can wear',()=>{
@@ -119,13 +121,14 @@ test('runtime: armor and accessory wearers; classes without an armor of their ow
  assert.deepEqual(r.errors,[]);
 });
 
-test('BOSS bases keep the base percents of the old first standard forms',()=>{
+test('BOSS bases use the same fixed white base as normal gear of the slot',()=>{
  const r=game(0);
- const out=json(r,`[0,1,2,3].map(job=>{const g=bossGear(0,job,0);return {slot:g.slot,raw:g.baseSnapshot?.raw,ver:g.baseRuleVersion};})`);
- for(const g of out)assert(g.raw,'boss gear has a base');
- // The table is fixed in code; any change of the standard forms must leave it alone.
- const src=require('node:fs').readFileSync(path.join(root,'js/equipment/equipment-identity.js'),'utf8');
- assert.match(src,/BOSS_BASE_FORM_PCT=\[\[\{"atk":5\},\{"hp":15,"def":25\},\{"atk":20\},\{"hp":30\}\],\[\{"atk":15\},\{\},\{"atk":15\},\{"hp":10\}\],\[\{"atk":15\},\{"def":10\},\{\},\{"atk":10\}\],\[\{"atk":10\},\{"hp":15\},\{"atk":10\},\{"hp":25\}\]\]/);
+ const out=json(r,`[0,1,2,3].map(job=>{const g=bossGear(0,job,0);return {slot:g.slot,raw:gearStatBreakdown(g).raw,keys:Object.keys(g)};})`);
+ const B=require('../data/balance.json').balanceSettings.equipment.baseStats;
+ const want=[{hp:0,atk:B.weaponAttack,def:0},{hp:B.armorHp,atk:0,def:B.armorDefense},{hp:B.offhandHp,atk:B.offhandAttack,def:0},{hp:B.accessoryHp,atk:B.accessoryAttack,def:0}];
+ for(const g of out){assert.deepEqual(g.raw,want[g.slot]);for(const k of ['tier','powerTier','baseSnapshot','baseRuleVersion'])assert.equal(g.keys.includes(k),false,k);}
+ assert.doesNotMatch(require('node:fs').readFileSync(path.join(root,'js/equipment/equipment-identity.js'),'utf8'),/BOSS_BASE_FORM_PCT/);
+ assert.deepEqual(r.errors,[]);
 });
 
 test('drops: pools keep forms and total; class gear of the player class weighs 70%, others 10%; accessories keep their share',()=>{

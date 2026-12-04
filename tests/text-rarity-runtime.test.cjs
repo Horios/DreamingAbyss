@@ -10,7 +10,7 @@ test('game keeps configured equipment/item appearances through JSON and reload w
     doc.equipmentForms[0][0][0].textStyleId=style.id;
     doc.equipmentPowerSystem.bossAffixes[0].textStyleId=style.id;
     doc.items[0].textStyleId=style.id;applyBalanceConfig(doc);
-    const g={id:'styled',job:0,formJob:0,slot:0,form:0,tier:1,powerTier:1,plus:0,rar:0,difficulty:0,affix:[]};
+    const g={id:'styled',job:0,formJob:0,slot:0,form:0,plus:0,rar:0,difficulty:0,affix:[]};
     const boss={...g,boss:0,region:0};
     return {styles:exportableBalance().textStyles,gear:equipmentNameHTML(g),boss:equipmentNameHTML(boss),row:textRarityEquipmentBlockPresentation(g),designer:[typeof textRarityView,typeof newTextRarity,typeof selectTextRarity]};
   })())`));
@@ -38,7 +38,6 @@ test('invalid appearance definitions and missing references are rejected before 
     'doc.textStyles=[{...style,textEffect1:"unknown"}]',
     'doc.equipmentForms[0][0][0].textStyleId="missing"',
     'doc.equipmentPowerSystem.bossAffixes[0].textStyleId="missing"',
-    'doc.equipmentPowerSystem.rerollItem.textStyleId="missing"',
     'doc.items[0].textStyleId="missing"'
   ])assert.throws(()=>game.run(`(()=>{const doc=structuredClone(appearanceBaseline);${mutation};applyBalanceConfig(doc);})()`),/文字稀有度/);
   assert.equal(game.run('JSON.stringify(exportableBalance())===JSON.stringify(appearanceBaseline)'),true);

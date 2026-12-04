@@ -34,7 +34,7 @@ test('material, consumable and gear sale eligibility and individual gear price a
 test('custom salvage preserves the shared formula and grants all products into original stores with rollback',()=>{
  const r=game();apply(r,[{kind:'equipment',key:'form:0:0:0',iconType:'auto',salvageRewards:[{type:'material',key:'合金試件',quantity:2},{type:'item',key:'heal_small',quantity:1},{type:'gem',key:'0',quantity:2}]}]);
  r.run('globalThis.fixture=gear(0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);');const before=plain(r.run('({ore:state.ore,dust:state.dust,gem:state.gems[0],potion:healPotionCount("heal_small")})'));
- r.run('salvage(fixture.id)');assert.equal(r.run('state.ore'),before.ore+Math.floor(r.run('fixture.powerTier')/2));assert.equal(r.run('state.dust'),before.dust+10*r.run('gearRequiredLevel(fixture)'));assert.equal(r.run('materialCount("合金試件")'),2);assert.equal(r.run('healPotionCount("heal_small")'),before.potion+1);assert.equal(r.run('state.gems[0]'),before.gem+2);
+ r.run('salvage(fixture.id)');assert.equal(r.run('state.ore'),before.ore+2);assert.equal(r.run('state.dust'),before.dust+10*r.run('gearRequiredLevel(fixture)'));assert.equal(r.run('materialCount("合金試件")'),2);assert.equal(r.run('healPotionCount("heal_small")'),before.potion+1);assert.equal(r.run('state.gems[0]'),before.gem+2);
  assert(M.entries(plain(r.run('exportableBalance()'))).find(x=>x.key==='合金試件').sources.includes('salvage'));
  r.run('fixture=gear(0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);globalThis.beforeFailure=JSON.stringify(packParty());globalThis.originalSave=save;save=()=>false;salvage(fixture.id);save=originalSave;');assert.equal(r.run('JSON.stringify(packParty())'),r.run('beforeFailure'));assert.deepEqual(r.errors,[]);
 });

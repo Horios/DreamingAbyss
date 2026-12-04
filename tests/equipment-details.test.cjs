@@ -6,13 +6,14 @@ const regression=require('./fixtures/equipment-panel-regression.json');
 const legacy=require('./fixtures/legacy-progression.json');
 const root=path.resolve(__dirname,'..');
 
-test('Equipment ratings, source contributions and existing equipment flows',async t=>{
+test('Equipment source contributions and existing equipment flows',async t=>{
   const r=await openRuntime(root,'index.html',{}, {pathname:'/preview/'});
   try{
     await r.page.evaluate(()=>{
       clearInterval(timer);
       globalThis.__equipmentDefaults=exportableBalance();
-      globalThis.__equipmentTestGear=(extra={})=>({id:'equipment-test',job:0,slot:0,tier:10,formJob:0,form:0,powerTier:1,plus:0,rar:0,difficulty:0,affix:[],...extra});
+      // v0.266: the ledger arithmetic below uses a weapon base of 30 attack (the published fixed base is 3).
+      globalThis.__equipmentTestGear=(extra={})=>{GAMEPLAY_SETTINGS.equipment.baseStats.weaponAttack=30;return {id:'equipment-test',job:0,slot:0,formJob:0,form:0,plus:0,rar:0,difficulty:0,affix:[],...extra};};
       globalThis.__equipmentTestHero=()=>{
         closeModal();state=initial(0);setCharacterLevel(60);state.won=true;state.bag=[];state.equipped=[null,null,null,null,null];
         party=createParty(state);party.cleared=true;syncParty();
@@ -21,17 +22,6 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
         packParty();state.hp=stats(state).hp;
         return state;
       };
-    });
-    await t.test('All ten tiers map correctly, and only tier ten has SSS',async()=>{
-      const rows=await r.page.evaluate(()=>Array.from({length:10},(_,i)=>{
-        const g=__equipmentTestGear({powerTier:i+1});
-        const rating=equipmentBaseRating(g);
-        g.plus=15;g.affix=[{type:0,rank:3,value:30}];
-        return [rating,equipmentBaseRating(g),equipmentBaseRating({...g,tier:1,starterPack:{}}),equipmentBaseRatingHTML(g)];
-      }));
-      assert.deepEqual(rows.map(x=>x[0]),['D','D','C','C','B','B','A','S','SS','SSS']);
-      for(const [a,b,starter,html] of rows){assert.equal(a,b);assert.equal(starter,'—');assert.match(html,/基底評級：/);}
-      assert.equal(rows.filter(x=>x[0]==='SSS').length,1);
     });
     await t.test('Raw attack 30 with an equipment 30% rule displays 39 and a contribution of 9',async()=>{
       const out=await r.page.evaluate(()=>{
@@ -135,7 +125,7 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
       for(const row of out.ledger.rows.filter(x=>x.effect||x.affix))assert.deepEqual(row.stats,{atk:0,hp:0,def:0});
       assert.equal(out.element,'fire');assert.equal(out.drop,.1);assert.ok(out.buffedPower>out.power);assert.ok(out.buffedCooldown<out.cooldown);
     });
-    await t.test('Every source sums to the summary through rounding, power grades, enhancement and boss profiles',async()=>{
+    await t.test('Every source sums to the summary through rounding, enhancement and boss profiles',async()=>{
       const out=await r.page.evaluate(()=>{
         applyBalanceConfig(structuredClone(__equipmentDefaults),{persist:false});
         const issues=[];let checked=0;
@@ -146,15 +136,15 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
             if(!Number.isSafeInteger(ledger.total[k])||ledger.rows.some(row=>!Number.isSafeInteger(row.stats[k])))issues.push('integer '+k);
           }
         };
-        for(let job=0;job<4;job++)for(let slot=0;slot<4;slot++)for(const tier of [1,6,12])for(let powerTier=1;powerTier<=10;powerTier++)for(const plus of [0,10,15])check(__equipmentTestGear({job,slot,tier,powerTier,plus}));
+        for(let job=0;job<4;job++)for(let slot=0;slot<4;slot++)for(let plus=0;plus<=5;plus++)check(__equipmentTestGear({job,slot,plus}));
         for(const region of MAPS.map((m,i)=>i).filter(i=>i!==6))for(const mode of [0,1,2]){
-          const g=bossGear(region,0,mode);g.powerTier=10;g.plus=10;check(g);
+          const g=bossGear(region,0,mode);g.plus=5;check(g);
         }
         ITEM_FORMS[0][0][0].fixedEffects=[{key:'gearAtkPct',value:16.3},{key:'gearAtkPct',value:-8.7},{key:'flatAttack',value:1.4},{key:'flatAttack',value:-.9},{key:'crit',value:5}];
-        for(const tier of [1,3,12])for(const powerTier of [1,7,10])for(const plus of [0,10,15])check(__equipmentTestGear({tier,powerTier,plus}));
+        for(let plus=0;plus<=5;plus++)check(__equipmentTestGear({plus}));
         return {issues,checked};
       });
-      /* v0.228: 1440 generated pieces, 27 fixed-effect pieces and 3 boss pieces per map (one map since v0.222). */assert.deepEqual(out.issues,[]);assert.ok(out.checked>=1470);t.diagnostic('Checked '+out.checked+' additive equipment source ledgers.');
+      /* v0.266: 96 generated pieces, 6 fixed-effect pieces and 3 boss pieces per map. */assert.deepEqual(out.issues,[]);assert.ok(out.checked>=105);t.diagnostic('Checked '+out.checked+' additive equipment source ledgers.');
     });
     // The v0.016 snapshots were taken at LV60; v0.161 removed character levels, so each published item is checked to
     // still add its own stats on a fixed-base character instead.
@@ -180,8 +170,8 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
           await EmberwildOffline.settle(undefined,false);closeModal();start(job);closeModal();clearInterval(timer);await EmberwildOffline.settle(undefined,false);
           if(!grantStarterPackDirect(job,__EMBERWILD_STARTER_PACK.rows(job))){issues.push('missing gift '+job);continue;}
           gift=state.bag.find(g=>g.starterPack);if(!gift){issues.push('missing weapon '+job);continue;}
-          checked++;if(equipmentBaseRating(gift)!=='—')issues.push('starter rating '+job);
-          const before=JSON.stringify(gift);rerollEquipmentPowerTier(gift.id);reroll(gift.id);if(JSON.stringify(gift)!==before)issues.push('reroll restriction '+job);
+          checked++;
+          const before=JSON.stringify(gift);reroll(gift.id);if(JSON.stringify(gift)!==before)issues.push('reroll restriction '+job);
           equipSharedGear(gift.id,memberKey(state),0);
         }
         gift.starterPack.fixedEffects=[{key:'gearAtkPct',value:30}];gift.starterPack.growth={enabled:true,startLevel:1,maxLevel:60,effects:[{key:'flatAttack',value:1},{key:'attackPct',value:.5}]};setCharacterLevel(10);
@@ -196,17 +186,17 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
       await r.page.evaluate(()=>{
         applyBalanceConfig(structuredClone(__equipmentDefaults),{persist:false});__equipmentTestHero();
         ITEM_FORMS[0][0][0].fixedEffects=[{key:'flatAttack',value:0}];
-        const g=__equipmentTestGear({powerTier:7,plus:10,affix:[{type:0,rank:3,value:5},{type:15,rank:3,value:10}]});state.bag.push(g);
+        const g=__equipmentTestGear({plus:4,affix:[{type:0,rank:3,value:5},{type:15,rank:3,value:10}]});state.bag.push(g);
         document.getElementById('modal').innerHTML=inventoryGearDetail(g);document.getElementById('modal').showModal();
       });
       const detail=r.page.locator('#modal .equipment-attribute-details');
-      assert.equal(await detail.getAttribute('open'),null);assert.equal(await r.page.locator('#modal .equipment-attribute-rule').first().isVisible(),false);
-      assert.equal(await r.page.locator('#modal .equipment-base-rating').innerText(),'基底評級：A');
+      assert.equal(await detail.getAttribute('open'),null);assert.equal(await r.page.locator('#modal .equipment-attribute-list').isVisible(),false);
+      assert.equal(await r.page.locator('#modal .equipment-base-rating').count(),0);
       assert.equal(await r.page.locator('#modal .equipment-summary-affix').count(),2);
       assert.equal(await r.page.locator('#modal .equipment-summary-affix').first().isVisible(),true);
       assert.match(await r.page.locator('#modal .equipment-total-summary').innerText(),/\[傳說\] 攻擊 \+5[\s\S]*角色總攻擊力 \+10%/);
       await detail.locator('summary').click();
-      assert.equal(await r.page.locator('#modal .equipment-attribute-rule').first().isVisible(),true);
+      assert.equal(await r.page.locator('#modal .equipment-attribute-list').isVisible(),true);
       const rows=await r.page.locator('#modal .equipment-attribute-line').evaluateAll(rows=>rows.map(row=>({label:row.querySelector('b').textContent,value:row.querySelector('.equipment-source-value').textContent})));
       assert(!rows.some(x=>/前綴|後綴/.test(x.label)));
       assert.equal(rows.find(x=>x.label==='詞綴 1 加成').value,'攻擊 +5');
@@ -217,48 +207,46 @@ test('Equipment ratings, source contributions and existing equipment flows',asyn
       assert.ok(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       assert.ok(await r.page.locator('#modal .equipment-total-summary').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await r.page.setViewportSize({width:1280,height:800});await r.page.evaluate(()=>{closeModal();setTab('equipment');setInventoryCategory('equipment');});
-      // v0.211 grid bag: the slot shows the enhancement badge; T and the full name are in the detail pane.
+      // v0.211 grid bag: the slot shows the enhancement badge; the full name is in the detail pane (v0.266: no T).
       const cell=r.page.locator('.bag-cell[data-bag-ref="g:equipment-test"]');
-      assert.equal(await cell.locator('.bag-cell-tl').innerText(),'+10');
+      assert.equal(await cell.locator('.bag-cell-tl').innerText(),'+4');
       assert.ok(await cell.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1));
       await r.page.evaluate(()=>bagCellClick('g:equipment-test'));
-      assert.match(await r.page.locator('.bag-detail').innerText(),/(^|\s|·)T7(\s|$)/);
+      assert.doesNotMatch(await r.page.locator('.bag-detail').innerText(),/(^|\s|·)T\d+(\s|$)/);
       await r.page.evaluate(()=>{openForge(state.bag[0].id);toggleWorkshopPicker(true);});
       assert.ok(await r.page.locator('.forge-gear-item .item-slot-name').first().evaluate(el=>el.scrollHeight<=el.clientHeight+1));
     });
-    await t.test('Inventory shows saved T tiers and has no pending equipment controls',async()=>{
+    await t.test('Inventory shows no T tiers and has no pending equipment controls',async()=>{
       const out=await r.page.evaluate(()=>{
-        __equipmentTestHero();const g=__equipmentTestGear({tier:12,powerTier:10,plus:10,affix:[{type:0,rank:3,value:3}]});state.bag.push(g);
+        __equipmentTestHero();const g=__equipmentTestGear({plus:5,affix:[{type:0,rank:3,value:3}]});state.bag.push(g);
         clearGearInventoryFilters();return {html:inlineInventoryView(),pending:typeof pendingGearLoot};
       });
-      assert.match(out.html,/gear-tier-10[^]*?T10/);assert.doesNotMatch(out.html,/claimPending|pending-gear/);assert.equal(out.pending,'undefined');
+      assert.doesNotMatch(out.html,/gear-tier-\d|>T\d+</);assert.doesNotMatch(out.html,/claimPending|pending-gear/);assert.equal(out.pending,'undefined');
     });
-    await t.test('Equipment comparison, wear, enhancement to configured +11, reroll and save/load still work',async()=>{
+    await t.test('Equipment comparison, wear, enhancement to the +5 cap and save/load still work',async()=>{
       const out=await r.page.evaluate(async()=>{
         applyBalanceConfig(structuredClone(__equipmentDefaults),{persist:false});
-        const h=__equipmentTestHero(),first=__equipmentTestGear({id:'worn-test'}),next=__equipmentTestGear({id:'next-test',powerTier:10,plus:10,affix:[{type:0,rank:3,value:5},{type:15,rank:3,value:10}]});
+        const h=__equipmentTestHero(),first=__equipmentTestGear({id:'worn-test'}),next=__equipmentTestGear({id:'next-test',plus:2,affix:[{type:0,rank:3,value:5},{type:15,rank:3,value:10}]});
         h.bag.push(first,next);equipSharedGear(first.id,memberKey(h),0);
         const before=stats(h),comparison=equipmentComparison(h,next,0);
         previewEquip(next.id,memberKey(h),0);
         const previewText=$('modal').textContent,unchanged=h.equipped[0]===first.id;
         confirmEquipComparison(next.id,memberKey(h),0);
         const after=stats(h),worn=h.equipped[0]===next.id;
-        const doc=exportableBalance();doc.balanceSettings.equipment.enhance.maxLevel=11;
+        const doc=exportableBalance();
         // Use the in-game test-balance import, which is the path that keeps a preview balance across reloads.
         const imported=await importBalanceJSON({target:{files:[new File([JSON.stringify(doc)],'balance.json',{type:'application/json'})],value:''}});if(!imported)throw Error('balance import failed');
         h.ore=h.dust=100000;h.materials['以太鍛鐵']=100000;
         const random=Math.random,ask=window.confirm;Math.random=()=>0;window.confirm=()=>true;for(let i=0;i<5;i++)enhance(next.id);Math.random=random;window.confirm=ask;
-        const enhanced=next.plus,baseRating=equipmentBaseRating(next);
-        h.consumables.power_tier_reroll=1;rerollEquipmentPowerTier(next.id);
-        /* v0.204 stacks drop used-up items */const rerolled=(h.consumables.power_tier_reroll||0)===0&&next.plus===11&&next.affix[1].type===15;
+        const enhanced=next.plus,rerolled=next.affix[1].type===15;
         const saveResult=save(),packed=structuredClone(packParty()),beforeLoad=stats(h),gearJSON=JSON.stringify(next),summary=equipmentTotalSummaryText(next);
         loadParty(packed);
         const loaded=state.bag.find(x=>x.id===next.id);
-        return {comparison,previewText,unchanged,worn,before,after,enhanced,baseRating,rerolled,saveResult,gearEqual:JSON.stringify(loaded)===gearJSON,statsEqual:JSON.stringify(stats(state))===JSON.stringify(beforeLoad),summaryEqual:equipmentTotalSummaryText(loaded)===summary,gearId:loaded.id,gearJSON,summary,stats:beforeLoad,storage:{...localStorage}};
+        return {comparison,previewText,unchanged,worn,before,after,enhanced,rerolled,saveResult,gearEqual:JSON.stringify(loaded)===gearJSON,statsEqual:JSON.stringify(stats(state))===JSON.stringify(beforeLoad),summaryEqual:equipmentTotalSummaryText(loaded)===summary,gearId:loaded.id,gearJSON,summary,stats:beforeLoad,storage:{...localStorage}};
       });
       assert.ok(out.comparison.some(x=>x.label==='攻擊力'));assert.match(out.previewText,/角色能力變化/);
       assert.ok(out.unchanged&&out.worn);assert.ok(out.after.atk>out.before.atk);
-      assert.equal(out.enhanced,11);assert.equal(out.baseRating,'SSS');
+      assert.equal(out.enhanced,5);
       for(const key of ['rerolled','saveResult','gearEqual','statsEqual','summaryEqual'])assert.equal(out[key],true,key);
       const reopened=await openRuntime(root,'index.html',out.storage,{pathname:'/preview/'});
       try{

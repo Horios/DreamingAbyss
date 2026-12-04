@@ -10,7 +10,7 @@ test('healing potions are charged the rule unit price; an empty unit price falls
  assert.equal(r.run('healPotionCount("heal_small")')-0>=5,true);assert.deepEqual(r.errors,[]);
 });
 test('a rule display name replaces the item name on the shop slot and leads its tooltip',()=>{
- const r=game([{id:'a',enabled:true,type:'item',key:'power_tier_reroll',quantity:3,unitPrice:9,name:'測試重鑄石',description:''},{id:'b',enabled:true,type:'item',key:'heal_small',quantity:1,unitPrice:null,name:'',description:''}]);
+ const r=game([{id:'a',enabled:true,type:'item',key:'imbue_fire',quantity:3,unitPrice:9,name:'測試重鑄石',description:''},{id:'b',enabled:true,type:'item',key:'heal_small',quantity:1,unitPrice:null,name:'',description:''}]);
  r.run("setTab('shop');setShopCategory('fixed');render()");const html=r.elements.get('app').innerHTML;
  assert.match(html,/<span class="item-slot-name">測試重鑄石/);assert.match(html,/data-item-display-name="測試重鑄石"/);
  assert.match(html,/<span class="item-slot-name">簡易治療藥水/,'rules without a name keep the item name');

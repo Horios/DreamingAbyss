@@ -188,7 +188,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   // --- Section 5: Single-Affix Reforge, +5 Enhance Cap, Unified Gear Modal & Stage 4 ---
   assert.equal(r.run('GAMEPLAY_SETTINGS.equipment.enhance.maxLevel'), 5, 'enhance cap must be +5');
   assert.equal(r.run('GAME_BALANCE.affixes.rerollCost.dustPerRoll'), 20);
-  assert.equal(r.run('GAME_BALANCE.affixes.rerollCost.goldPerTier'), 120);
+  assert.equal(r.run('GAME_BALANCE.affixes.rerollCost.gold'), 120);
   assert.equal(r.run('rollAffixes(gear(0,1,0)).length'), 1, 'every rolled gear should have exactly 1 reforgeable affix');
 
   // Unlock Stage 3 & Stage 4 via Map 1 clear + gem

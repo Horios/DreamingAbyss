@@ -8,7 +8,7 @@ function game(edit){const r=loadRuntime(root),d=json(r,'exportableBalance()');if
 test('mail fixtures for all classes retain a starter weapon; claiming never equips it',()=>{
  for(let job=0;job<4;job++){
   const r=game();if(job)r.run(`start(${job});closeModal()`);
-  assert.equal(r.run('state.bag.length'),5);assert.equal(r.run('state.bag.every(g=>!g.starterPack&&g.tier===1&&g.powerTier===1&&g.plus===0&&g.affix.length===0&&!g.prefixId&&!g.suffixId)'),true);
+  assert.equal(r.run('state.bag.length'),5);assert.equal(r.run('state.bag.every(g=>!g.starterPack&&!("tier" in g)&&!("powerTier" in g)&&g.plus===0&&g.affix.length===0&&!g.prefixId&&!g.suffixId)'),true);
   assert.equal(r.run('party.mailbox.messages.length'),1);assert.equal(r.run('party.mailbox.messages[0].attachments.length'),1);
   assert.equal(r.run('party.mailbox.messages[0].attachments[0].gear.slot'),0);
   assert.equal(r.run('party.mailbox.messages[0].attachments[0].gear.starterPack.baseAttack'),4);
@@ -16,12 +16,12 @@ test('mail fixtures for all classes retain a starter weapon; claiming never equi
   assert.equal(r.run('claimMailboxAttachments(1)'),false);assert.equal(r.run('state.bag.length'),6);assert.deepEqual(r.errors,[]);
  }
 });
-test('mailed weapon can be opened and enhanced, while manual/auto affixes and power reroll do not charge',()=>{
- const r=game();r.run('claimMailboxAttachments(1);globalThis.g=state.bag.find(g=>g.starterPack);state.ore=1000;state.dust=1000;state.gold=10000;state.consumables.power_tier_reroll=2;openForge(g.id)');
+test('mailed weapon can be opened and enhanced, while manual/auto affixes do not charge',()=>{
+ const r=game();r.run('claimMailboxAttachments(1);globalThis.g=state.bag.find(g=>g.starterPack);state.ore=1000;state.dust=1000;state.gold=10000;openForge(g.id)');
  assert.match(r.run('forgeView()'),/onclick="enhance\(/);assert.equal(r.run('canEnhance(g)'),true);
  const before=r.run('gearStatBreakdown(g).raw.atk');assert.equal(before,4);r.run('enhance(g.id)');assert.equal(r.run('g.plus'),1);
  const inventory=r.run('JSON.stringify({gold:state.gold,ore:state.ore,dust:state.dust,consumables:state.consumables,gear:g})');
- r.run('reroll(g.id);autoReroll(g.id,3);rerollEquipmentPowerTier(g.id)');assert.equal(r.run('JSON.stringify({gold:state.gold,ore:state.ore,dust:state.dust,consumables:state.consumables,gear:g})'),inventory);
+ r.run('reroll(g.id);autoReroll(g.id,3)');assert.equal(r.run('JSON.stringify({gold:state.gold,ore:state.ore,dust:state.dust,consumables:state.consumables,gear:g})'),inventory);
 });
 test('all catalogue kinds are mailed in chunks of at most six and land in their actual inventories',()=>{
  const r=game(d=>{{const p=structuredClone(d.companions.find(p=>p.id===10));Object.assign(p,{id:15,name:'測試夥伴',passives:[],core:[],active:[],proc:[],support:[],availability:'visible',unlockCondition:{type:'ticket',price:10,chance:.1}});d.companions.push(p);}d.starterPackItems[0]=[

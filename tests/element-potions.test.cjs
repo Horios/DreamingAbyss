@@ -67,9 +67,9 @@ test('Default and old shop pools delist all wards and tonics without deleting de
   migrated.fixedOffers.entries[0].enabled=true;assert.equal(shop.validate(migrated,{items}).fixedOffers.entries[0].enabled,true);
 });
 test('Explicitly empty current pools stay empty and do not restore reroll products',()=>{
-  const {shop}=contracts(),items=[item(),{id:'power_tier_reroll',type:'reroll'}],rerollItem={id:'power_tier_reroll',shopChance:.06,shopPrice:650};
+  const {shop}=contracts(),items=[item()];
   for(const schemaVersion of [2,3]){
-    const out=shop.validate({schemaVersion,randomOffers:{entries:[]},fixedOffers:{entries:[]}},{items,rerollItem});
+    const out=shop.validate({schemaVersion,randomOffers:{entries:[]},fixedOffers:{entries:[]}},{items});
     assert.deepEqual(clone(out.randomOffers.entries),[]);assert.deepEqual(clone(out.fixedOffers.entries),[]);
   }
 });

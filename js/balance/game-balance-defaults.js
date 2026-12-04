@@ -30,6 +30,6 @@ const GAME_BALANCE_DEFAULTS={
       resist:{normal:5,fine:10,rare:15,legendary:20},
       attackPercent:{normal:0,fine:0,rare:3,legendary:5}
     },
-    rerollCost:{gold:120,dustPerRoll:20}
+    rerollCost:{gold:120,dustPerRoll:10}
   }
 };

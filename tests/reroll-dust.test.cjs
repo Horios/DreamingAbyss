@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs');
 const root=path.resolve(__dirname,'..');
-const C=require('../data/balance.json').balance.affixes.rerollCost.dustPerRoll,G=require('../data/balance.json').balance.affixes.rerollCost.goldPerTier;
+const C=require('../data/balance.json').balance.affixes.rerollCost.dustPerRoll,G=require('../data/balance.json').balance.affixes.rerollCost.gold;
 const json=(r,code)=>JSON.parse(r.run(`JSON.stringify(${code})`));
 function game(){
   const r=loadRuntime(root);
@@ -11,9 +11,9 @@ function game(){
   return r;
 }
 
-test('manual reroll consumes the balance-table dust cost, regardless of tier, with no ore requirement',()=>{
+test('manual reroll consumes the balance-table dust cost, with a fixed gold cost and no ore requirement',()=>{
   const r=game();
-  for(const tier of [1,4,10])assert.equal(r.run(`rerollCostFor({...g,tier:${tier}}).dust`),C);
+  assert.deepEqual(json(r,'rerollCostFor(g)'),{gold:G,dust:C});
   const before=json(r,'({gold:state.gold,ore:state.ore,dust:state.dust})');
   r.run('reroll(g.id)');
   assert.equal(r.run('state.dust'),0);assert.equal(r.run('state.ore'),before.ore);
@@ -70,8 +70,8 @@ test('auto reroll refunds failed save without spending dust or leaving a draft',
   assert.equal(r.run('autoRerollMeta.get(affixDraftKey(g)).saveFailed'),true);
 });
 
-test('legacy imported ore costs migrate to ten dust without scaling by tier',()=>{
+test('legacy imported ore costs migrate to ten dust',()=>{
   const r=game();r.run('const cfg=exportableBalance();delete cfg.balance.affixes.rerollCost.dustPerRoll;cfg.balance.affixes.rerollCost.orePerTier=999;applyBalanceConfig(cfg);');
-  assert.deepEqual(json(r,'rerollCostFor({...g,tier:10})'),{gold:10*G,dust:10});
+  assert.deepEqual(json(r,'rerollCostFor(g)'),{gold:G,dust:10});
   assert.equal(r.run('"orePerTier" in exportableBalance().balance.affixes.rerollCost'),false);
 });

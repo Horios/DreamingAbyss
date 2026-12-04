@@ -15,7 +15,7 @@ function game(){
 test('a token costs and grows by the enhancement table up to the cap; every attempt succeeds',()=>{
  const r=game();const id='tok';
  const effects=p=>json(r,`(()=>{const g=findGear('${id}'),plus=g.plus;g.plus=${p};const v=EmberwildTokens.effectsFor(g).map(e=>e.value);g.plus=plus;return v;})()`);
- const base=effects(0),top=effects(MAX),keys=json(r,`EmberwildTokens.effectsFor(findGear('${id}')).map(e=>e.key)`),k=1+ROWS[MAX-1].baseBonus;
+ const base=effects(0),top=effects(MAX),keys=json(r,`EmberwildTokens.effectsFor(findGear('${id}')).map(e=>e.key)`),k=1+ROWS[MAX-1].tokenBonus;
  const scaled=keys.map((x,i)=>base[i]!==top[i]);assert(scaled.some(Boolean),'some token attributes scale');
  keys.forEach((x,i)=>{if(scaled[i])assert(Math.abs(top[i]-base[i]*k)<=Math.max(.011,Math.abs(base[i])*.02),x+' × '+k+' at +'+MAX);});
  assert.deepEqual(json(r,`upgradeMaterials(findGear('${id}'))`),ROWS[0].cost);
@@ -28,7 +28,7 @@ test('a token costs and grows by the enhancement table up to the cap; every atte
 test('the token forge tab shows the table rules and refreshes after an attempt',()=>{
  const r=game();const id='tok';
  r.run(`openForge('${id}');render()`);const html=r.elements.get('app').innerHTML;
- assert.match(html,/信物強化/);assert.match(html,/強化至 \+1/);assert.match(html,/成功率 100%/);assert.match(html,new RegExp('信物屬性 \\+0% → \\+'+Math.round(ROWS[0].baseBonus*100)+'%'));assert.match(html,/強化表/);
+ assert.match(html,/信物強化/);assert.match(html,/強化至 \+1/);assert.match(html,/成功率 100%/);assert.match(html,new RegExp('信物屬性 \\+0% → \\+'+Math.round(ROWS[0].tokenBonus*100)+'%'));assert.match(html,/強化表/);
  assert.doesNotMatch(html,/每級屬性 \+5%/);
  r.run(`roll=0;enhance('${id}');openForge('${id}');render()`);assert.match(r.elements.get('app').innerHTML,/強化至 \+2/);
  assert.deepEqual(r.errors,[]);

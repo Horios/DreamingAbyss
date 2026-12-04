@@ -2139,3 +2139,38 @@ v0.264 行動條改制後的回歸：
 - 技能：`support-merged-into-active` 改用洛恩的 破甲怒吼，`streamlined-design` 改為每職業三招。
 
 需要平衡編輯器的測試（balance-*、companion-* 等）在編輯器同步前仍會失敗，不在部署閘門內。
+
+## v0.266 裝備改為固定白值，移除 T 級與強度等級
+
+依《夢淵》裝備系統改版指令修改。裝備不再有階級（`tier`）與強度等級（`powerTier`，T1～T10）。
+
+固定白值（`balanceSettings.equipment.baseStats`）：
+- 武器攻擊 3；護甲生命 8、防禦 2；副手攻擊 1、生命 3；防禦型副手（皮盾，`baseStat: defense`）只有防禦 2；飾品攻擊 1、生命 3。
+- 基底模板的百分比效果加在固定白值上再四捨五入。BOSS 裝備的基底與一般裝備相同，專屬效果另外計算。新手武器仍用禮包設定的 `baseAttack`。
+
+強化（`balanceSettings.equipment.enhance.levels[].stats`）：
+- 上限 +5（`maxLevel`），模板可再以 `maxEnhanceLevel` 降低。
+- +n 累計：武器攻擊 +2n；護甲生命 +5n、防禦 +n；副手與飾品攻擊 +n、生命 +3n；防禦型副手防禦 +n。只加在原本大於 0 的白值上。
+- +6～+12 保留費用、成功率與失敗設定，`stats` 與 `tokenBonus` 為 null。信物改讀 `tokenBonus`（數值同舊的 `baseBonus`）。
+- 刪除 `baseBonus`、`statPerLevel`、`flatStatsPerLevel`、`flatStatsPerEquipmentLevel`、`orePerTierPerLevel`、`dustPerTierPerLevelAboveStart`。
+- 飾品現在可以強化。
+
+刪除的系統：
+- 強度倍率、BOSS 倍率、T 級掉落權重、基底評級（D～SSS）、強度重鑄石（`power_tier_reroll`）與工坊的重鑄面板。
+- 背包與工坊的 T 級篩選、排序與標籤；商店階段的 `powerTier`；許願湖的 `tierSource`。
+
+欄位改名：`boss.craftGoldPerTier` → `craftGold`（250，乘難度倍數）；`difficultyAffix` 的 `*PerTier` 改為固定值；詞綴 `baseValues` 不再乘階級；洗鍊 `rerollCost.goldPerTier` → `gold`（120）。
+
+其他數值變動：
+- 一般裝備分解固定得 2 鍛鐵（原為 floor(強度等級 / 2)）。
+- BOSS 武器攻擊從 4 降為 3。
+
+舊存檔：載入時刪除 `tier`、`powerTier`、`baseSnapshot`、`baseRuleVersion`，強化值高於上限的降回 +5，數值依現行規則重新計算。舊存檔或平衡文件裡的強度重鑄石會被移除。
+
+未改：任務與地區的 `perTier`（每地區階層增加的需求與獎勵）跟裝備階級無關，保留不動。平衡編輯器（DreamingAbyss-BalanceEditor）還沒同步；`shop-options` 等需要編輯器的測試仍引用強度重鑄石，要等編輯器同步時一起改。
+
+測試：強化、取得、詳情、背包排序、工坊、BOSS 基底、分解、洗鍊費用等測試改依固定白值重寫。
+
+## v0.267 v0.266 改版的測試與介面收尾
+
+延續 v0.266（v0.266 推送時是進行中的版本）。背包與詳情移除 T 級標籤和樣式，工坊說明改為「無法洗鍊」，洗鍊粉塵的程式預設值維持 10。其餘不符固定白值的測試依現行規則重寫，index.html 更新改過的 JS／CSS 快取參數。
