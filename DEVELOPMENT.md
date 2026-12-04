@@ -2182,3 +2182,8 @@ v0.264 行動條改制後的回歸：
 ## v0.269 背包篩選判斷
 
 背包的「篩選中」判斷還讀已刪除的 T 級篩選欄位，導致裝備頁永遠視為篩選中、不畫空格（`js/ui/inventory-grid.js`）。瀏覽器測試的舊 `gear(tier,…)` 呼叫一併更新。
+
+## v0.270 BOSS 製作金幣與平衡編輯器同步
+
+- BOSS 製作預覽（世界頁 BOSS 卡、道具目錄的製作方式）還讀已刪除的 `equipment.boss.craftGoldPerTier` 並乘上地區階，與實際製作扣款（`craftGold ×（難度＋1）`）不一致。兩處改讀 `craftGold`，不再乘地區階。BOSS 卡的預覽裝備不再帶 `tier`。
+- 平衡編輯器（DreamingAbyss-BalanceEditor）同步到本版。`shop-options` 測試移除強度重鑄石：固定商品改測 6 種資源，編輯器新增商品改用 `heal_small`，並確認商店不再出現 `power_tier_reroll`。
