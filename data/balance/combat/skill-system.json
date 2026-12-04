@@ -9,8 +9,12 @@
           "level": 1
         },
         {
-          "skillId": "warrior-cleave-chain",
-          "level": 3
+          "skillId": "class0-initial0",
+          "level": 5
+        },
+        {
+          "skillId": "job0-core5",
+          "level": 10
         }
       ],
       "advanced": [],
@@ -36,8 +40,12 @@
           "level": 1
         },
         {
-          "skillId": "mage-mana-cycle",
+          "skillId": "class1-initial1",
           "level": 3
+        },
+        {
+          "skillId": "job1-core4",
+          "level": 10
         }
       ],
       "advanced": [],
@@ -65,6 +73,10 @@
         {
           "skillId": "archer-arrow-rain",
           "level": 3
+        },
+        {
+          "skillId": "job2-core6",
+          "level": 10
         }
       ],
       "advanced": [],
@@ -90,8 +102,12 @@
           "level": 1
         },
         {
-          "skillId": "priest-holy-prison",
+          "skillId": "job3-core1",
           "level": 3
+        },
+        {
+          "skillId": "priest-holy-prison",
+          "level": 10
         }
       ],
       "advanced": [],

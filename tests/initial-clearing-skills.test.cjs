@@ -2,13 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),path=requir
 const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const {loadRuntime}=require('./headless-runtime.cjs');
 const ids=['warrior-cleave-chain','mage-mana-cycle','archer-arrow-rain','priest-holy-prison'];
-test('new priests preview holy prison before character level 3, learn it on reaching it and retain the configured skill after cold reload',()=>{
+test('new priests preview holy prison before character level 10, learn it on reaching it and retain the configured skill after cold reload',()=>{
  const root=path.resolve(__dirname,'..'),r=loadRuntime(root);
  r.run('selectSaveSlot(1);start(3);closeModal();openSkillSlot("active",0)');
  assert(r.run('$("modal").innerHTML.includes(\'data-skill-id="priest-holy-prison"\')'));
  assert.equal(r.run('configureSkill("active",0,"priest-holy-prison")'),false);
- r.run('closeModal();setCharacterLevel(3);save()');
- assert.equal(r.run('characterLevel(state)'),3);
+ r.run('closeModal();setCharacterLevel(10);save()');/* v0.261: 神聖光牢 moved to Lv.10 */
+ assert.equal(r.run('characterLevel(state)'),10);
  assert.equal(r.run('configureSkill("active",0,"priest-holy-prison")'),true);
  const cold=loadRuntime(root,'index.html',Object.fromEntries(r.values));
  assert.equal(cold.run('state.skillLoadout.active[0]'),'priest-holy-prison');
@@ -86,7 +86,7 @@ test('all four clearing builds produce identical foreground and offline combat w
  }
 });
 test('lethal support effects finish death events and reduce the new support cooldown before their yield',()=>{
- const r=game(1);r.run(`__EMBERWILD_SKILLS.byId('job1-support0').timing.initialCooldownSeconds=0;targets(1000,1);state.acquiredSkillIds??=[];state.acquiredSkillIds.push('job1-support0');__EMBERWILD_SKILLS.refreshAll();configureSkill('active',0,'job1-support0');/* v0.212: support skills use active slots */state.active=[];castSupport=(h,i)=>{foes[0].hp=0;return true;};running=true;EmberwildSecondsCombat.step();`);
+ const r=game(1);r.run(`Object.assign(__EMBERWILD_SKILLS.byId('job1-support0'),{disabled:false,deleted:false}).timing.initialCooldownSeconds=0;targets(1000,1);state.acquiredSkillIds??=[];state.acquiredSkillIds.push('job1-support0');__EMBERWILD_SKILLS.refreshAll();configureSkill('active',0,'job1-support0');/* v0.212: support skills use active slots */state.active=[];castSupport=(h,i)=>{foes[0].hp=0;return true;};running=true;EmberwildSecondsCombat.step();`);
  assert.equal(r.run('foes[0].__eventDeathHandled'),true);assert.equal(r.run('state.eventPassiveCooldowns["mage-mana-cycle"]'),6);
  assert.equal(r.run('supportCooldowns[memberKey(state)+"-0"]'),r.run('Math.max(.3,supportSkillCooldown(state,0)-3)'));
 });

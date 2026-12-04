@@ -2,20 +2,17 @@
   {
     "id": 10,
     "job": 0,
-    "description": "專注劍術輸出；技能：裂地斬、嘲諷、反擊之刃、攻擊強化。",
+    "description": "專注劍術輸出；技能：嘲諷、攻擊強化、破甲怒吼。",
     "core": [
-      7,
-      17,
-      8
-    ],
-    "active": [
-      7,
       17
     ],
-    "proc": [
-      8
+    "active": [
+      17
     ],
-    "support": [],
+    "proc": [],
+    "support": [
+      4
+    ],
     "weapon": "sword",
     "rating": "D",
     "unlockCondition": {
@@ -66,18 +63,18 @@
   {
     "id": 13,
     "job": 3,
-    "description": "專注隊伍治療；技能：治癒禱言、生命泉源、治療強化、復活。",
+    "description": "專注隊伍治療；技能：治癒禱言、復活、神聖庇護。",
     "core": [
       8,
-      9,
-      19
+      19,
+      10
     ],
     "active": [
       8,
       19
     ],
     "proc": [
-      9
+      10
     ],
     "support": [],
     "weapon": "holyStaff",
@@ -86,9 +83,7 @@
       "type": "initial"
     },
     "duplicateTicketGold": 100,
-    "passives": [
-      "partner13-passive1"
-    ],
+    "passives": [],
     "initialStats": {
       "hp": 47,
       "atk": 15,

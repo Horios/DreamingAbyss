@@ -13,6 +13,7 @@ test('Chromium: legacy slot continues without an error, preserves plans and relo
   // Recent releases can legitimately grant new default skills during migration.
   // Preserve all old permanent progress, while permitting additional unlocks.
   for(const [key,value] of Object.entries(expectedPermanent)){
+    if(key==='masteries'){assert(!Object.hasOwn(before.permanent,'masteries'),'v0.258: weapon/element mastery is removed on load');continue;}
     if(key==='unlocks'){for(const [id,unlocked] of Object.entries(value))assert.equal(before.permanent.unlocks[id],unlocked,id);}
     else assert.deepEqual(before.permanent[key],value,key);
   }

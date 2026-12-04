@@ -18,7 +18,7 @@ test('new and legacy priests can acquire, equip, reload and cast holy prison thr
     // v0.214 slot dialog: an unlearned skill shows 未解鎖 instead of a slot button.
     assert.equal(await prison.getByRole('button',{name:'裝入',exact:true}).count(),0);assert.match(await prison.innerText(),/未解鎖/);
     await p.getByRole('button',{name:'關閉',exact:true}).click();
-    await p.evaluate(()=>{setCharacterLevel(3);save();render();});
+    await p.evaluate(()=>{setCharacterLevel(10);save();render();});
     await p.locator('[data-skill-slot="active:0"]').click();
    }
    assert.equal(await prison.getByRole('button',{name:'裝入',exact:true}).count(),1);
@@ -57,7 +57,7 @@ test('skill previews, catalog and passive switches work on desktop/mobile and pe
   const passive=p.locator('[data-passive-id="warrior-cleave-chain"]');await passive.getByRole('switch').click();await p.clock.runFor(50);assert.equal(await passive.getByRole('switch').getAttribute('aria-checked'),'false');
   assert.equal(await p.evaluate(()=>state.passiveEnabled['warrior-cleave-chain']),false);assert.equal(await p.evaluate(()=>EmberwildBattleConfiguration.combat(()=>state.passiveEnabled['warrior-cleave-chain'])),true);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-  await p.reload();await p.evaluate(()=>clearInterval(timer));assert.equal(await p.evaluate(()=>state.passiveEnabled['warrior-cleave-chain']),false);assert.equal(await p.evaluate(()=>EmberwildBattleConfiguration.combat(()=>state.passiveEnabled['warrior-cleave-chain'])),true);
+  /* v0.261: 順勢斬 exists only in this test's balance, which a page reload drops; the save round trip runs in the page */await p.evaluate(()=>{save();loadParty(JSON.parse(localStorage.getItem('emberwild-save-v1')));});assert.equal(await p.evaluate(()=>state.passiveEnabled['warrior-cleave-chain']),false);assert.equal(await p.evaluate(()=>EmberwildBattleConfiguration.combat(()=>state.passiveEnabled['warrior-cleave-chain'])),true);
   await p.evaluate(()=>{spawnGroup();running=false;});assert.equal(await p.evaluate(()=>EmberwildBattleConfiguration.combat(()=>state.passiveEnabled['warrior-cleave-chain'])),false);assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
@@ -69,7 +69,7 @@ test('equipment skill source and skill slot remain clickable during an active en
   await p.evaluate(async()=>{
    selectSaveSlot(1);start(1);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);
    setCharacterLevel(25,playerHero());recruitCompanion(10);closeModal();
-   const g=gear(3,0,0,1);g.id='encounter-skill-test';__EMBERWILD_SKILLS.byId('job1-core2').sources=[{type:'equipment'}];g.skillId='job1-core2';g.skillSockets={version:1,count:1,gems:[null]};
+   const g=gear(3,0,0,1);g.id='encounter-skill-test';Object.assign(__EMBERWILD_SKILLS.byId('job1-core2'),{disabled:false,deleted:false}).sources=[{type:'equipment'}];g.skillId='job1-core2';g.skillSockets={version:1,count:1,gems:[null]};
    addGear(g);equipSharedGear(g.id,memberKey(playerHero()),0);startSelectedExploration();selectHero(10);setTab('skills');
   });
   assert.equal(await p.evaluate(()=>EmberwildBattleConfiguration.pending()),true);

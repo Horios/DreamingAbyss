@@ -50,7 +50,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core1",
@@ -107,7 +109,9 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core2",
@@ -160,7 +164,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core3",
@@ -213,7 +219,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core4",
@@ -270,19 +278,21 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core5",
     "name": "不屈戰意",
     "activation": "proc",
-    "requiredLevel": 20,
+    "requiredLevel": 10,
     "cooldown": 0,
     "power": 0.8,
     "effect": "shield",
     "element": "light",
     "maxTargets": 1,
-    "requiresAdvanced": true,
+    "requiresAdvanced": false,
     "procBaseChance": 0.245,
     "description": "在持續作戰中激發意志，為自身形成護盾。",
     "baseCritRate": 0,
@@ -314,7 +324,8 @@
     },
     "sources": [
       {
-        "type": "advanced"
+        "type": "class",
+        "level": 10
       }
     ],
     "timing": {
@@ -388,7 +399,8 @@
       "condition": "always",
       "initialCooldownSeconds": 2
     },
-    "disabled": false
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-core7",
@@ -446,7 +458,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-core8",
@@ -504,7 +518,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-core9",
@@ -562,7 +578,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support0",
@@ -620,7 +638,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support1",
@@ -670,7 +690,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support2",
@@ -729,7 +751,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support3",
@@ -784,7 +808,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support4",
@@ -794,7 +820,7 @@
     "value": 0.2,
     "duration": 8,
     "cooldown": 15,
-    "level": 15,
+    "level": 10,
     "element": "physical",
     "description": "以怒吼動搖敵方防線，讓整個敵群更容易受到傷害。",
     "baseCritRate": 0,
@@ -844,7 +870,8 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "requiredLevel": 10
   },
   {
     "id": "job1-core0",
@@ -898,7 +925,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core1",
@@ -956,7 +985,9 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core2",
@@ -1010,7 +1041,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core3",
@@ -1064,19 +1097,21 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core4",
     "name": "隕星墜落",
     "activation": "active",
-    "requiredLevel": 15,
+    "requiredLevel": 10,
     "cooldown": 5,
     "power": 2.6,
     "effect": "damage",
     "element": "fire",
     "maxTargets": 1,
-    "requiresAdvanced": true,
+    "requiresAdvanced": false,
     "description": "召來高空隕星，以龐大魔力轟擊戰場。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
@@ -1108,7 +1143,8 @@
     },
     "sources": [
       {
-        "type": "advanced"
+        "type": "class",
+        "level": 10
       }
     ],
     "timing": {
@@ -1180,7 +1216,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core6",
@@ -1240,7 +1278,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core7",
@@ -1300,7 +1340,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core8",
@@ -1360,7 +1402,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 5.5
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-support0",
@@ -1418,7 +1462,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-support1",
@@ -1468,7 +1514,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-support2",
@@ -1527,7 +1575,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core0",
@@ -1580,7 +1630,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core1",
@@ -1637,7 +1689,9 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core2",
@@ -1690,7 +1744,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core3",
@@ -1743,7 +1799,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core4",
@@ -1800,7 +1858,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core5",
@@ -1857,13 +1917,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core6",
     "name": "冰凍陷阱",
     "activation": "active",
-    "requiredLevel": 8,
+    "requiredLevel": 10,
     "cooldown": 6,
     "power": 0,
     "effect": "summonFreezeTrap",
@@ -1905,7 +1967,12 @@
       "index": 6,
       "kind": "core"
     },
-    "sources": [],
+    "sources": [
+      {
+        "type": "class",
+        "level": 10
+      }
+    ],
     "timing": {
       "cooldownSeconds": 21,
       "mpCost": 12,
@@ -1977,7 +2044,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-support0",
@@ -2035,7 +2104,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-support1",
@@ -2085,7 +2156,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-support2",
@@ -2144,7 +2217,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core0",
@@ -2198,7 +2273,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core1",
@@ -2242,7 +2319,8 @@
     },
     "sources": [
       {
-        "type": "quest"
+        "type": "class",
+        "level": 3
       }
     ],
     "timing": {
@@ -2310,7 +2388,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core3",
@@ -2364,7 +2444,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "injured"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core4",
@@ -2422,7 +2504,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core5",
@@ -2480,7 +2564,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "missingEffect"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core6",
@@ -2540,7 +2626,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner13-core7",
@@ -2599,7 +2687,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner13-core8",
@@ -2717,7 +2807,9 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "injured"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner13-core10",
@@ -2834,7 +2926,9 @@
       "condition": "injured",
       "initialCooldownSeconds": 2
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support1",
@@ -2884,7 +2978,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support2",
@@ -2943,7 +3039,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support3",
@@ -3002,7 +3100,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support4",
@@ -3057,7 +3157,9 @@
       "condition": "injured",
       "initialCooldownSeconds": 2
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support5",
@@ -3112,7 +3214,9 @@
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
     },
-    "effectPerLevel": 0
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-passive1",
@@ -3141,47 +3245,6 @@
       {
         "type": "companion",
         "companionId": 10
-      }
-    ],
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "partner13-passive1",
-    "name": "治療強化",
-    "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
-    "kind": "buff",
-    "target": "self",
-    "effects": [
-      {
-        "key": "healingPct",
-        "value": 15
-      }
-    ],
-    "requiredLevel": 5,
-    "partnerId": 13,
-    "type": "passive",
-    "jobs": [
-      3
-    ],
-    "adapter": {
-      "job": 3,
-      "index": 1,
-      "kind": "passive"
-    },
-    "sources": [
-      {
-        "type": "companion",
-        "companionId": 13
       }
     ],
     "timing": {
@@ -3331,7 +3394,9 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class0-initial2",
@@ -3591,7 +3656,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class2-initial0",
@@ -3718,7 +3785,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class2-initial2",
@@ -3783,7 +3852,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class3-initial0",
@@ -3909,7 +3980,9 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class3-initial2",
@@ -3974,7 +4047,9 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "tutorial_echo",
@@ -4049,134 +4124,6 @@
         "kind": "core"
       }
     ],
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "warrior-cleave-chain",
-    "name": "順勢斬",
-    "description": "普攻或技能擊殺後，以 80% 攻擊追擊目前生命最低敵人；擊殺可連續追擊，最多 3 次。常駐生效、不占槽。",
-    "type": "passive",
-    "jobs": [
-      0
-    ],
-    "adapter": {
-      "job": 0,
-      "index": 2,
-      "kind": "passive"
-    },
-    "sources": [
-      {
-        "type": "class",
-        "level": 3
-      }
-    ],
-    "usageScope": "character",
-    "partnerId": null,
-    "requiredLevel": 3,
-    "requiresAdvanced": false,
-    "unlockConditions": {
-      "characterLevel": 0,
-      "quests": [],
-      "materials": [],
-      "bossKills": [],
-      "eliteKills": [],
-      "bossEquipment": []
-    },
-    "iconType": "auto",
-    "powerPerLevel": 0,
-    "power": 0,
-    "cooldown": 0,
-    "element": "physical",
-    "target": "self",
-    "maxTargets": 99,
-    "hitCount": 1,
-    "baseCritRate": 0,
-    "baseCritDamage": 1.5,
-    "defensePenetration": 0,
-    "defenseIgnore": 0,
-    "effect": "damage",
-    "kind": "buff",
-    "effects": [],
-    "eventPassive": {
-      "event": "kill",
-      "power": 0.8,
-      "maxAttacks": 3
-    },
-    "weaponTypes": [],
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "mage-mana-cycle",
-    "name": "魔力循環",
-    "description": "敵人死亡事件群組使自身所有技能冷卻縮減；縮減秒數與獨立內部冷卻依秒數設定換算。常駐生效、不占槽。",
-    "type": "passive",
-    "jobs": [
-      1
-    ],
-    "adapter": {
-      "job": 1,
-      "index": 3,
-      "kind": "passive"
-    },
-    "sources": [
-      {
-        "type": "class",
-        "level": 3
-      }
-    ],
-    "usageScope": "character",
-    "partnerId": null,
-    "requiredLevel": 3,
-    "requiresAdvanced": false,
-    "unlockConditions": {
-      "characterLevel": 0,
-      "quests": [],
-      "materials": [],
-      "bossKills": [],
-      "eliteKills": [],
-      "bossEquipment": []
-    },
-    "iconType": "auto",
-    "powerPerLevel": 0,
-    "power": 0,
-    "cooldown": 0,
-    "element": "physical",
-    "target": "self",
-    "maxTargets": 99,
-    "hitCount": 1,
-    "baseCritRate": 0,
-    "baseCritDamage": 1.5,
-    "defensePenetration": 0,
-    "defenseIgnore": 0,
-    "effect": "damage",
-    "kind": "buff",
-    "effects": [],
-    "eventPassive": {
-      "event": "enemyDeath",
-      "reduction": 1,
-      "cooldown": 2
-    },
-    "weaponTypes": [],
     "timing": {
       "cooldownSeconds": 0,
       "mpCost": 0,
@@ -4269,12 +4216,12 @@
     "sources": [
       {
         "type": "class",
-        "level": 3
+        "level": 10
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 3,
+    "requiredLevel": 10,
     "requiresAdvanced": false,
     "unlockConditions": {
       "characterLevel": 0,
@@ -4609,7 +4556,7 @@
     ],
     "adapter": {
       "job": 0,
-      "index": 4,
+      "index": 1,
       "kind": "passive"
     },
     "sources": [
@@ -4652,7 +4599,7 @@
     ],
     "adapter": {
       "job": 0,
-      "index": 5,
+      "index": 2,
       "kind": "passive"
     },
     "sources": [

@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),path=requir
 const {loadRuntime}=require('./headless-runtime.cjs');
 function game(){const r=loadRuntime(path.resolve(__dirname,'..'));r.run(`selectSaveSlot(1);start(1);closeModal();/* v0.257: the mastery cap is 9 (character level 10) for now; skills and slots past it are tested with a raised cap. */{const d=exportableBalance();d.balanceSettings.progression.characterLevel.maxLevel=30;applyBalanceConfig(d,{persist:false});}setCharacterLevel(25);state.gems=Array(15).fill(5);const doc=exportableBalance();
  for(const id of ['job1-core0','job1-core6','job1-core7']){
-  const sk=doc.skillSystem.definitions.find(s=>s.id===id);sk.sources=[{type:'equipment'}];sk.requiredLevel=1;sk.weaponTypes=[];sk.unlockConditions=EmberwildSkillSystem.emptyConditions();
+  const sk=doc.skillSystem.definitions.find(s=>s.id===id);delete sk.deleted;sk.disabled=false;sk.sources=[{type:'equipment'}];sk.requiredLevel=1;sk.weaponTypes=[];sk.unlockConditions=EmberwildSkillSystem.emptyConditions();
  }
  applyBalanceConfig(doc,{persist:false});globalThis.makeSkillGear=(id,slot,skill)=>{const g=gear(3,slot,0,1);g.id=id;g.skillId=skill;g.skillSockets={version:1,count:3,gems:[0,0,0]};addGear(g);state.equipped[slot]=id;return g;};globalThis.a=makeSkillGear('a',0,'job1-core0');globalThis.b=makeSkillGear('b',1,'job1-core6');save();`);return r;}
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));

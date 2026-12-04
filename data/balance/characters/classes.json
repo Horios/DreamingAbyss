@@ -50,6 +50,7 @@
           "condition": "always",
           "initialCooldownSeconds": 3
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -94,6 +95,7 @@
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -138,6 +140,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -183,6 +186,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -228,13 +232,14 @@
           "condition": "always",
           "initialCooldownSeconds": 4
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
         "id": "job0-core5",
         "name": "不屈戰意",
         "activation": "proc",
-        "requiredLevel": 20,
+        "requiredLevel": 10,
         "cooldown": 0,
         "power": 0.8,
         "effect": "shield",
@@ -324,6 +329,7 @@
           "condition": "always",
           "initialCooldownSeconds": 2
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -368,6 +374,7 @@
           "condition": "always",
           "initialCooldownSeconds": 3
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -412,6 +419,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -457,6 +465,7 @@
           "condition": "always",
           "initialCooldownSeconds": 4
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -564,7 +573,8 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
-        }
+        },
+        "deleted": true
       },
       {
         "id": "class0-initial2",
@@ -1016,6 +1026,7 @@
           "condition": "always",
           "initialCooldownSeconds": 3
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1061,6 +1072,7 @@
           "condition": "missingEffect",
           "initialCooldownSeconds": 0
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1106,6 +1118,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -1152,6 +1165,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -1159,7 +1173,7 @@
         "id": "job1-core4",
         "name": "隕星墜落",
         "activation": "active",
-        "requiredLevel": 15,
+        "requiredLevel": 10,
         "cooldown": 5,
         "power": 2.6,
         "effect": "damage",
@@ -1243,6 +1257,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -1295,6 +1310,7 @@
           "condition": "always",
           "initialCooldownSeconds": 6
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1346,6 +1362,7 @@
           "condition": "always",
           "initialCooldownSeconds": 6
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1397,6 +1414,7 @@
           "condition": "always",
           "initialCooldownSeconds": 5.5
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1549,7 +1567,8 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 6
-        }
+        },
+        "deleted": true
       },
       {
         "id": "tutorial_echo-job1",
@@ -1808,6 +1827,7 @@
           "condition": "always",
           "initialCooldownSeconds": 3
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1852,6 +1872,7 @@
           "condition": "injured",
           "initialCooldownSeconds": 2
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -1896,6 +1917,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -1941,6 +1963,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -1986,6 +2009,7 @@
           "condition": "always",
           "initialCooldownSeconds": 4
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -2030,6 +2054,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -2037,7 +2062,7 @@
         "id": "job2-core6",
         "name": "冰凍陷阱",
         "activation": "active",
-        "requiredLevel": 8,
+        "requiredLevel": 10,
         "cooldown": 6,
         "power": 0,
         "effect": "summonFreezeTrap",
@@ -2133,6 +2158,7 @@
           "condition": "always",
           "initialCooldownSeconds": 6
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -2230,7 +2256,8 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 4
-        }
+        },
+        "deleted": true
       },
       {
         "id": "class2-initial2",
@@ -2280,7 +2307,8 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 6
-        }
+        },
+        "deleted": true
       },
       {
         "id": "tutorial_echo-job2",
@@ -2588,6 +2616,7 @@
           "condition": "always",
           "initialCooldownSeconds": 3
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -2678,6 +2707,7 @@
           "tickIntervalSeconds": 6,
           "condition": "always"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -2724,6 +2754,7 @@
           "tickIntervalSeconds": 6,
           "condition": "injured"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -2770,6 +2801,7 @@
           "condition": "always",
           "initialCooldownSeconds": 4
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -2815,6 +2847,7 @@
           "tickIntervalSeconds": 6,
           "condition": "missingEffect"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -2867,6 +2900,7 @@
           "condition": "always",
           "initialCooldownSeconds": 6
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -2912,6 +2946,7 @@
           "condition": "always",
           "initialCooldownSeconds": 3
         },
+        "deleted": true,
         "powerPerLevel": 0
       },
       {
@@ -3002,6 +3037,7 @@
           "tickIntervalSeconds": 6,
           "condition": "injured"
         },
+        "deleted": true,
         "powerPerLevel": 0,
         "procChancePerLevel": 0
       },
@@ -3145,7 +3181,8 @@
           "tickIntervalSeconds": 6,
           "condition": "injured",
           "initialCooldownSeconds": 2
-        }
+        },
+        "deleted": true
       },
       {
         "id": "class3-initial2",
@@ -3195,7 +3232,8 @@
           "tickIntervalSeconds": 6,
           "condition": "injured",
           "initialCooldownSeconds": 2
-        }
+        },
+        "deleted": true
       },
       {
         "id": "tutorial_echo-job3",
@@ -3250,7 +3288,7 @@
         "activation": "active",
         "usageScope": "character",
         "partnerId": null,
-        "requiredLevel": 3,
+        "requiredLevel": 10,
         "requiresAdvanced": false,
         "unlockConditions": {
           "characterLevel": 0,

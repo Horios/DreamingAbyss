@@ -28,7 +28,8 @@
     if(!companion(h)||before<=0)return;if(after<=0){clear(h);return;}if(after>=before)return;
     ensureBattle(h);trigger(h,'receivedHit',e);const a=item(h)?.snapshot.ability;if(a?.event==='lowHealth'&&h.hp/stats(h).hp<=a.threshold)trigger(h,'lowHealth',e);
   }
-  globalThis.EmberwildTokenRuntime={afterDamage};
+  // v0.261: system-effect skills (taunt, guard, slow) are resolved by the skill system without reaching castPartySkill below; it reports the cast here.
+  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:h=>{ensureBattle(h);return trigger(h,'skillCast');}};
   const baseResolve=resolveHit;
   resolveHit=function(e,amount,h,element,crit,options={}){
     if(!e||!h)return 0;ensureBattle(h);const before=e.hp,g=item(h),a=g?.snapshot.ability;

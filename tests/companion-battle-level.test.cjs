@@ -16,8 +16,8 @@ test('active companions earn character XP per kill by monster kind; reserves and
  assert.deepEqual(r.errors,[]);
 });
 test('kill XP unlocks companion skills, skill use gives no XP and the cap holds',()=>{
- const r=game();r.run(`startSelectedExploration();globalThis.h=partyMember(13);globalThis.M=__EMBERWILD_CHARACTER_LEVEL;h.companionLevel.xp=M.levelStepCost(1)+M.levelStepCost(2)-1;syncParty();`+kill('normal'));
- assert.equal(r.run('characterLevel(h)'),3);assert(r.run('h.skills[__EMBERWILD_COMPANION_TEST_API.companionPlan(h).proc[0]]'));
+ const r=game();r.run(`startSelectedExploration();globalThis.h=partyMember(13);globalThis.M=__EMBERWILD_CHARACTER_LEVEL;h.companionLevel.xp=[1,2,3,4,5,6,7].reduce((n,l)=>n+M.levelStepCost(l),0)-1;syncParty();globalThis.reviveIndex=__EMBERWILD_SKILLS.byId('partner13-core19').adapter.index;globalThis.before=h.skills[reviveIndex];`+kill('normal'));
+ assert.equal(r.run('characterLevel(h)'),8);assert.equal(r.run('before'),0);assert(r.run('h.skills[reviveIndex]'),'v0.261: 復活 opens at Lv.8');
  assert.equal(r.run('M.levelSettings().skillUseXp'),undefined);
  r.run(`h.companionLevel.xp=M.maxCharacterXp();`+kill('boss'));assert.equal(r.run('characterXp(h)'),r.run('M.maxCharacterXp()'));assert.match(r.run('partnerRosterView()'),/已達上限/);assert.deepEqual(r.errors,[]);
 });

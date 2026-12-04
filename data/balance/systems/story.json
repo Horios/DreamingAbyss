@@ -385,32 +385,7 @@
           "rewards": {
             "gold": 0,
             "ore": 0,
-            "items": [
-              {
-                "type": "skill",
-                "key": "job0-support0",
-                "quantity": 1,
-                "job": 0
-              },
-              {
-                "type": "skill",
-                "key": "job1-support0",
-                "quantity": 1,
-                "job": 1
-              },
-              {
-                "type": "skill",
-                "key": "job2-support0",
-                "quantity": 1,
-                "job": 2
-              },
-              {
-                "type": "skill",
-                "key": "job3-support0",
-                "quantity": 1,
-                "job": 3
-              }
-            ]
+            "items": []
           },
           "effects": [],
           "next": "practice",
