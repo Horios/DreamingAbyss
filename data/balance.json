@@ -2040,9 +2040,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -2085,9 +2083,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -2131,9 +2127,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -2177,9 +2171,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "axe"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -2222,9 +2214,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -2268,9 +2258,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "axe"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -2364,9 +2352,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 10,
@@ -2410,9 +2396,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 10,
@@ -2455,9 +2439,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "sword"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 10,
@@ -3015,10 +2997,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "staff",
-            "grimoire"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3061,10 +3040,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "staff",
-            "grimoire"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3108,10 +3084,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "staff",
-            "grimoire"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3155,10 +3128,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "staff",
-            "grimoire"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3201,10 +3171,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "staff",
-            "grimoire"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3247,10 +3214,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "staff",
-            "grimoire"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3817,9 +3781,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "bow"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3862,9 +3824,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "bow"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3908,9 +3868,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "bow"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3954,9 +3912,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "crossbow"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -3999,9 +3955,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "bow"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4045,9 +3999,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "crossbow"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4605,10 +4557,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4651,10 +4600,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4697,10 +4643,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4744,10 +4687,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4790,10 +4730,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4837,10 +4774,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": null,
@@ -4935,10 +4869,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 13,
@@ -4981,10 +4912,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 13,
@@ -5027,10 +4955,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 13,
@@ -5074,10 +4999,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 13,
@@ -5514,10 +5436,7 @@
           "baseCritDamage": 1.5,
           "defensePenetration": 0,
           "defenseIgnore": 0,
-          "weaponTypes": [
-            "prayerBook",
-            "holyStaff"
-          ],
+          "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
           "partnerId": 13,
@@ -11995,7 +11914,13 @@
             "rewards": {
               "gold": 0,
               "ore": 0,
-              "items": []
+              "items": [
+                {
+                  "type": "gem",
+                  "key": "0",
+                  "quantity": 1
+                }
+              ]
             },
             "effects": [],
             "next": "practice",
@@ -12489,9 +12414,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -12544,9 +12467,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -12604,9 +12525,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -12659,9 +12578,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "axe"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -12713,9 +12630,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -12773,9 +12688,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "axe"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -12892,9 +12805,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 10,
@@ -12953,9 +12864,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 10,
@@ -13012,9 +12921,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "sword"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 10,
@@ -13363,10 +13270,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "staff",
-          "grimoire"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -13419,10 +13323,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "staff",
-          "grimoire"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -13480,10 +13381,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "staff",
-          "grimoire"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -13536,10 +13434,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "staff",
-          "grimoire"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -13591,10 +13486,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "staff",
-          "grimoire"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -13651,10 +13543,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "staff",
-          "grimoire"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14069,9 +13958,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "bow"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14124,9 +14011,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "bow"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14184,9 +14069,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "bow"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14239,9 +14122,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "crossbow"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14293,9 +14174,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "bow"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14353,9 +14232,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "crossbow"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14711,10 +14588,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14767,10 +14641,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14827,10 +14698,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14883,10 +14751,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14938,10 +14803,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -14999,10 +14861,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": null,
@@ -15120,10 +14979,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
@@ -15181,10 +15037,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
@@ -15241,10 +15094,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
@@ -15302,10 +15152,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
@@ -17181,10 +17028,7 @@
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
         "defenseIgnore": 0,
-        "weaponTypes": [
-          "prayerBook",
-          "holyStaff"
-        ],
+        "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
         "partnerId": 13,
@@ -18741,7 +18585,7 @@
         "type": "guide",
         "enabled": true,
         "implemented": true,
-        "description": "新手引導：在裝備工坊把赤焰石鑲進啟程護符的第一孔，完成後學會新技能。",
+        "description": "新手引導：在裝備視窗把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。",
         "trigger": {
           "type": "pageEnter",
           "page": "worn",
@@ -18761,32 +18605,10 @@
         "steps": [
           {
             "id": "move",
-            "title": "移到工坊",
-            "text": "女神另外給了一顆赤焰石。鑲嵌在裝備工坊進行，按護符的「移到工坊」。",
+            "title": "裝備詳情",
+            "text": "女神另外給了一顆赤焰石。按護符的「詳情」打開裝備視窗。",
             "page": "worn",
             "target": "worn.socketButton",
-            "placement": "auto",
-            "advance": {
-              "type": "page",
-              "key": "forge"
-            },
-            "optional": false,
-            "requires": {
-              "mode": "all",
-              "conditions": []
-            },
-            "onReplay": "same",
-            "skipIf": {
-              "mode": "all",
-              "conditions": []
-            }
-          },
-          {
-            "id": "action",
-            "title": "鑲嵌",
-            "text": "按「鑲嵌」開啟護符的鑲嵌孔。",
-            "page": "forge",
-            "target": "forge.socketAction",
             "placement": "auto",
             "advance": {
               "type": "event",
@@ -18807,8 +18629,8 @@
             "id": "slot",
             "title": "選擇孔位",
             "text": "點選第一孔。",
-            "page": "forge",
-            "target": "forge.socketSlot",
+            "page": "worn",
+            "target": "gear.socketSlot",
             "placement": "auto",
             "advance": {
               "type": "event",
@@ -18828,9 +18650,9 @@
           {
             "id": "gem",
             "title": "放入寶石",
-            "text": "點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會教你一招新技能。",
-            "page": "forge",
-            "target": "forge.gemChoice",
+            "text": "點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。",
+            "page": "worn",
+            "target": "gear.gemChoice",
             "placement": "auto",
             "advance": {
               "type": "event",
@@ -19760,8 +19582,8 @@
           },
           {
             "id": "move",
-            "title": "移到工坊鑲嵌",
-            "text": "鑲嵌在裝備工坊進行。按「移到工坊」把這件裝備放進工坊，再選下方的「鑲嵌」。",
+            "title": "裝備詳情鑲嵌",
+            "text": "按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。",
             "page": "worn",
             "target": "worn.socketButton",
             "placement": "auto",
@@ -19782,7 +19604,7 @@
           {
             "id": "gem",
             "title": "放入寶石",
-            "text": "在「鑲嵌」點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。",
+            "text": "在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。",
             "page": "worn",
             "target": "worn.socketButton",
             "placement": "auto",

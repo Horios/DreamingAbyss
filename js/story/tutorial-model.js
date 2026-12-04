@@ -88,7 +88,9 @@
   'character.stats':{label:'人物能力',page:'character'},
   'character.level':{label:'人物等級',page:'character'},
   'worn.tokens':{label:'夥伴信物',page:'worn'},
-  'worn.socketButton':{label:'有鑲嵌孔裝備的「移到工坊」',page:'worn'},
+  'worn.socketButton':{label:'有鑲嵌孔裝備的「詳情」',page:'worn'},
+  'gear.socketSlot':{label:'裝備視窗鑲嵌的第一孔',page:'worn'},
+  'gear.gemChoice':{label:'裝備視窗鑲嵌可放入的寶石',page:'worn'},
   'worn.socketSlot':{label:'第一個鑲嵌孔',page:'worn'},
   'worn.gemChoices':{label:'可鑲嵌的寶石',page:'worn'},
   'worn.socketBadge':{label:'裝備名稱旁的孔位',page:'worn'},
@@ -179,12 +181,11 @@
    step('slot','觸發技能槽','裝備附帶的技能要裝進技能槽才會使用。點選第一個觸發槽。',{page:'skills',target:'skills.firstProcSlot',advance:{type:'event',key:'skillSlotOpened'}}),
    step('echo','裝入追擊','點選「追擊」的「裝入」。觸發技能會在普攻時依觸發率發動。',{page:'skills',target:'skills.echoChoice',advance:{type:'event',key:'skillSlotted'}})
   ]}),
-  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在裝備工坊把赤焰石鑲進啟程護符的第一孔，完成後學會新技能。',
+  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在裝備視窗把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueStage','gem')]),skippable:false,steps:[
-   step('move','移到工坊','女神另外給了一顆赤焰石。鑲嵌在裝備工坊進行，按護符的「移到工坊」。',{page:'worn',target:'worn.socketButton',advance:{type:'page',key:'forge'}}),
-   step('action','鑲嵌','按「鑲嵌」開啟護符的鑲嵌孔。',{page:'forge',target:'forge.socketAction',advance:{type:'event',key:'socketsOpened'}}),
-   step('slot','選擇孔位','點選第一孔。',{page:'forge',target:'forge.socketSlot',advance:{type:'event',key:'socketSelected'}}),
-   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會教你一招新技能。',{page:'forge',target:'forge.gemChoice',advance:{type:'event',key:'gemSocketed'}})
+   step('move','裝備詳情','女神另外給了一顆赤焰石。按護符的「詳情」打開裝備視窗。',{page:'worn',target:'worn.socketButton',advance:{type:'event',key:'socketsOpened'}}),
+   step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'gear.socketSlot',advance:{type:'event',key:'socketSelected'}}),
+   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'gear.gemChoice',advance:{type:'event',key:'gemSocketed'}})
   ]}),
   makeModule({id:'onboarding_practice',title:'首次探索戰鬥',category:'battle',description:'新手引導：開始探索並完成第一場戰鬥。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueStage','practice')]),skippable:false,steps:[
@@ -244,8 +245,8 @@
   makeModule({id:'socket_basics',title:'寶石鑲嵌',category:'equipment',description:'在裝備的鑲嵌孔放入寶石。第一次穿著有鑲嵌孔的裝備進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone'),condition('socketGearWorn')]),steps:[
    step('badge','鑲嵌孔','裝備名稱旁的圓圈是鑲嵌孔。空心是空孔，有顏色的圓圈代表已放入的寶石。',{page:'worn',target:'worn.socketBadge'}),
-   step('move','移到工坊鑲嵌','鑲嵌在裝備工坊進行。按「移到工坊」把這件裝備放進工坊，再選下方的「鑲嵌」。',{page:'worn',target:'worn.socketButton'}),
-   step('gem','放入寶石','在「鑲嵌」點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketButton'})
+   step('move','裝備詳情鑲嵌','按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。',{page:'worn',target:'worn.socketButton'}),
+   step('gem','放入寶石','在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketButton'})
   ]}),
   makeModule({id:'forge_basics',title:'裝備工坊',category:'equipment',description:'強化、洗鍊、重鑄、鑲嵌與信物萃取。第一次進入裝備工坊時開始。',
    trigger:{type:'pageEnter',page:'forge'},prerequisites:group([condition('prologueDone')]),steps:[

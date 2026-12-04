@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 120,
+  "dataRevision": 123,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "f07224248a94efdeb13f576c2389dc94ef8423c7b52d9ece7dfb4e0610f0033b",
-    "bytes": 544226
+    "sha256": "74a9ec3cadd43009c376191e2ecbb6ccbb5c0c51d8f9b2efaa5c65ef0b21b27c",
+    "bytes": 540948
   },
   "layout": {
     "": [
@@ -289,9 +289,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 24,
-      "sha256": "8a9f1f5becd83fdb9438c1139703f875f3aea09270ab39c25a2ae7838ac80272",
-      "bytes": 106294,
+      "version": 25,
+      "sha256": "978a887d549a761cb3792faa4be893d2bb52f53fc654595a52749a821578d710",
+      "bytes": 105320,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -341,9 +341,9 @@
       "file": "characters/classes.json",
       "source": "classes",
       "present": true,
-      "version": 18,
-      "sha256": "a5804567d2fc111e917a00a82ebf57046392937fd35f382e4798f2de51bbf61c",
-      "bytes": 99543,
+      "version": 19,
+      "sha256": "fa1a034c50d3af8d5ec59218fd1fa011c5a578ca2c594c14d63dfedf81bc50d7",
+      "bytes": 98245,
       "dependsOn": [
         "systems/quests",
         "world/maps"
@@ -620,9 +620,9 @@
       "file": "systems/story.json",
       "source": "story",
       "present": true,
-      "version": 31,
-      "sha256": "61ccf024392bdaa00f7ae8a696b7b77685d6104d66f52bb5ceabbc06dca767e6",
-      "bytes": 23633,
+      "version": 32,
+      "sha256": "ea90c6eac212934c9a77419c1b142e4dd2185c02cd11c4a8891f4130f936f4b8",
+      "bytes": 23767,
       "dependsOn": [
         "combat/skills",
         "equipment/forms",
@@ -701,9 +701,9 @@
       "file": "systems/tutorials.json",
       "source": "tutorials",
       "present": true,
-      "version": 20,
-      "sha256": "3c1247a57ecb3d1227502731d7bedcc0f5b8edcdf9b35eb935c185c81a81c1c1",
-      "bytes": 66786,
+      "version": 21,
+      "sha256": "ac4a1cbde2b08131d1e4f5838f84a72bf372de4d5295bb39cc9f4560c298818f",
+      "bytes": 66164,
       "dependsOn": [
         "items/items",
         "systems/story"

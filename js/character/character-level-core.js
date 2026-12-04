@@ -44,10 +44,10 @@ const LEGACY_WEAPON_BY_NAME={
 };
 // Default skill gates (character level, Lv.1 = no requirement) and the weapon types each class skill needs.
 const CORE_PLAN=[
-  [{level:1,weaponTypes:['sword']},{level:3,weaponTypes:['sword']},{level:5,weaponTypes:['sword']},{level:7,weaponTypes:['axe']},{level:15,weaponTypes:['sword']},{level:20,weaponTypes:['axe']}],
-  [{level:1,weaponTypes:['staff','grimoire']},{level:3,weaponTypes:['staff','grimoire']},{level:5,weaponTypes:['staff','grimoire']},{level:7,weaponTypes:['staff','grimoire']},{level:15,weaponTypes:['staff','grimoire']},{level:20,weaponTypes:['staff','grimoire']}],
-  [{level:1,weaponTypes:['bow']},{level:3,weaponTypes:['bow']},{level:5,weaponTypes:['bow']},{level:7,weaponTypes:['crossbow']},{level:15,weaponTypes:['bow']},{level:20,weaponTypes:['crossbow']}],
-  [{level:1,weaponTypes:['prayerBook','holyStaff']},{level:3,weaponTypes:['prayerBook','holyStaff']},{level:5,weaponTypes:['prayerBook','holyStaff']},{level:7,weaponTypes:['prayerBook','holyStaff']},{level:15,weaponTypes:['prayerBook','holyStaff']},{level:20,weaponTypes:['prayerBook','holyStaff']}]
+  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}],
+  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}],
+  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}],
+  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}]
 ];
 const SUPPORT_PLAN=[[{level:1},{level:4},{level:15}],[{level:1},{level:4},{level:15}],[{level:1},{level:4},{level:15}],[{level:1},{level:4},{level:15}]];
 // Character level (balanceSettings.progression.characterLevel): XP from kills, a quadratic cost per level and a level cap.

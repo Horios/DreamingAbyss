@@ -385,7 +385,13 @@
           "rewards": {
             "gold": 0,
             "ore": 0,
-            "items": []
+            "items": [
+              {
+                "type": "gem",
+                "key": "0",
+                "quantity": 1
+              }
+            ]
           },
           "effects": [],
           "next": "practice",

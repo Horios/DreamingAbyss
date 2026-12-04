@@ -127,7 +127,8 @@
  const playing=()=>!!party&&!!state&&!globalThis.isEmberwildTitleOpen?.()&&!creatingCharacter();
  const blocked=()=>{const layer=document.getElementById('prologue-layer');return !!document.getElementById('modal')?.open&&!dialogPage()||!!layer&&!layer.hidden;};
  // The wishing lake opens as a dialog instead of a page; while it is open it counts as its own page.
- const dialogPage=()=>{const d=document.getElementById('modal');return d?.open&&d.dataset?.view==='wishing-lake'?'wishingLake':'';};
+ // Pages that open as a dialog (許願湖, 戰鬥統計) count as that page for the guides.
+ const dialogPage=()=>{const d=document.getElementById('modal');if(!d?.open)return '';return {'wishing-lake':'wishingLake','battle-statistics':'statistics'}[d.dataset?.view]||'';};
  const pageOf=s=>s?.page||M.TARGETS[s?.target]?.page||'';
  const currentPage=()=>dialogPage()||(typeof tab==='string'?tab:'');
 
@@ -155,7 +156,8 @@
   'bag.categories':()=>$q('main .bag-tabs')||$q('main [onclick^="setInventoryCategory"]')?.parentElement||null,
   'bag.list':()=>$q('main .bag-grid')||$q('main .inline-equipment-list'),
   'bag.newGear':newestGearRow,
-  'bag.wearButton':()=>$q('main [onclick*="openInventoryWear("]'),
+  // The bag opens the gear detail dialog on a click; its 穿戴 button is the one the player can press.
+  'bag.wearButton':()=>$q('#modal[open] [onclick*="unifiedGearWear("]')||$q('main [onclick*="openInventoryWear("]'),
   'worn.slots':()=>$q('main [onclick^="selectWornSlot("]')?.parentElement?.parentElement||null,
   'worn.candidate':()=>{const m=modal();if(m)return $q('[onclick^="confirmEquipComparison("]',m)||$q('[onclick^="previewEquip("]',m);return $q('main [onclick^="previewEquip("]');},
   'worn.confirm':()=>{const m=modal();return m?$q('[onclick^="confirmEquipComparison("]',m):null;},
@@ -183,7 +185,9 @@
   'items.useTicket':()=>{const d=document.getElementById('item-detail-dialog');return d?.open?$q('[onclick*="useCompanionRecruitmentTicket("]',d):$q('main .bag-detail [onclick*="useCompanionRecruitmentTicket("]');},
   'character.stats':()=>$q('main .page-owner-content .grid')||$q('main .page-owner-content'),
   'character.level':()=>$q('main .char-level-panel'),
-  'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?$q(`main [onclick*="moveToWorkshop('${g.id}')"]`):null;},
+  'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?($q(`main [onclick*="showWornEquipmentDetail('${g.id}')"]`)||$q(`main [onclick*="moveToWorkshop('${g.id}')"]`)):null;},
+  'gear.socketSlot':()=>$q('#modal[open] [onclick^="unifiedGearSelectSocket("]'),
+  'gear.gemChoice':()=>$q('#modal[open] [onclick*="socketEquipmentGem("]:not([disabled]):not([onclick*=",-1)"])'),
   'worn.socketSlot':()=>$q('main .equipment-socket-editor .equipment-socket-slot'),
   'worn.gemChoices':()=>$q('main .equipment-socket-choices')||$q('main .equipment-socket-editor'),
   'worn.socketBadge':()=>$q('main .worn-socket-badge')?.closest('.worn-slot-choice')||null,
@@ -231,6 +235,9 @@
   let wearDepth=0;
   const wearBase=globalThis.openInventoryWear;
   if(typeof wearBase==='function')globalThis.openInventoryWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch{}return out;};
+  // The bag's gear detail dialog wears the item directly: it opens the wear step and equips in one press.
+  const unifiedWear=globalThis.unifiedGearWear;
+  if(typeof unifiedWear==='function')globalThis.unifiedGearWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch{}return out;};
   wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>!wearDepth&&wornSignature()!==before});
   wrap('openSkillSlot',{kind:'skillSlotOpened',after:out=>out!==false});
   wrap('chooseSkillSlot',{kind:'skillSlotted',after:out=>out===true});
@@ -240,6 +247,8 @@
   wrap('bagCellClick',{kind:'itemDetailsOpened',after:(out,before,ref)=>out===true&&/^[stv]:/.test(String(ref))});
   wrap('openItemSlotDetails',{kind:'itemDetailsOpened',after:()=>!!document.getElementById('item-detail-dialog')?.open});
   wrap('useCompanionRecruitmentTicket',{kind:'ticketUsed',after:out=>out===true});
+  wrap('showWornEquipmentDetail',{kind:'socketsOpened',after:(out,before,id)=>out===true&&findGear(id)?.skillSockets?.count>0});
+  wrap('unifiedGearSelectSocket',{kind:'socketSelected',after:()=>true});
   wrap('selectEquipmentSocket',{kind:'socketSelected',after:out=>out===true});
   wrap('socketEquipmentGem',{kind:'gemSocketed',after:out=>out===true});
  }

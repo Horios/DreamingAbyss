@@ -1,5 +1,5 @@
 // v0.226: the quest 裝備技能與寶石入門 became two onboarding stages right after the weapon: wear the 啟程護符 and slot its
-// skill 追擊 (charm), then socket the 赤焰石 handed out with it (gem). Finishing the gem stage grants the class's lesson skill.
+// skill 追擊 (charm), then socket the 赤焰石 handed out with it (gem). Finishing the gem stage grants another 赤焰石.
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {open,create,weapon,charm,gem}=require('./opening-helpers.cjs'),M=require('../js/story/story-model.js');
 const root=path.resolve(__dirname,'..'),seed=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json'),'utf8'));
@@ -18,7 +18,7 @@ for(let job=0;job<4;job++)test(`job ${job}: charm skill, actual proc cast, gem b
  // v0.261: the class support skill this lesson used to reward was deleted; the lesson rewards no skill.
  assert.equal(r.run('(playerHero().acquiredSkillIds||[]).length'),0);
  r.run('save();loadParty(JSON.parse(JSON.stringify(packParty())));render()');
- assert.equal(r.run('(playerHero().acquiredSkillIds||[]).length'),0);assert.equal(r.run('playerHero().gems[0]'),0);
+ assert.equal(r.run('(playerHero().acquiredSkillIds||[]).length'),0);assert.equal(r.run('playerHero().gems[0]'),1,'v0.263: the gem stage gives another 赤焰石');
  assert.deepEqual(r.errors,[]);
 });
 test('a failed save at the gem stage keeps the stage and grants nothing',()=>{
@@ -46,6 +46,6 @@ test('data: the onboarding carries the charm, gem and lesson-skill stages and th
  assert.equal(seed.story.quests.some(q=>q.id==='skill_equipment_intro'),false);
  const pro=seed.story.quests.find(q=>q.id==='prologue');assert.deepEqual(pro.stages.map(s=>s.id),['creation','calling','gift','charm','gem','practice','helper','departure']);
  assert(pro.stages.find(s=>s.id==='calling').rewards.items.some(x=>x.type==='gem'&&x.key==='0'));
- assert.deepEqual(pro.stages.find(s=>s.id==='gem').rewards.items,[],'v0.261: the lesson skills were deleted');
+ assert.deepEqual(pro.stages.find(s=>s.id==='gem').rewards.items,[{type:'gem',key:'0',quantity:1}],'v0.263: the gem stage gives another 赤焰石');
  const broken=structuredClone(seed.story);broken.quests.find(q=>q.id==='prologue').stages.splice(3,1);assert(M.issues(broken).some(e=>e.includes('階段連結')));
 });

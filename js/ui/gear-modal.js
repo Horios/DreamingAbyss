@@ -212,7 +212,7 @@
         ${removeBtn ? `<div>${removeBtn}</div>` : ''}`;
     }
 
-    return `<details class="gear-op-drawer ${cls}" data-gear-drawer="socket">
+    return `<details class="gear-op-drawer ${cls}" data-gear-drawer="socket" ${ready && ownedGems.length > 0 && filledCount < sock.count ? 'open' : ''}>
       <summary><span>寶石鑲嵌（${filledCount} / ${sock.count}）</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
     </details>`;

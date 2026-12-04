@@ -23,24 +23,24 @@ test('the goddess introduces the world; the three onboarding tasks each play a s
   assert.match(await underSpot(page),/bagCellClick\(/);/* v0.211 grid bag slot */
   const starter=await page.evaluate(()=>{const h=playerHero();return h.bag.find(g=>g.starterPack&&!h.equipped.includes(g.id)).id;});
   await page.click(`main .bag-cell[data-bag-ref="g:${starter}"]`);
-  await wait(page,'onboarding_gift','wear');await page.click('main [onclick*="openInventoryWear("]');
+  await wait(page,'onboarding_gift','wear');await page.click('#modal[open] [onclick*="unifiedGearWear("]');await page.click('#modal[open] [aria-label="關閉裝備視窗"]');
   // v0.226 護符與裝備技能: wear the charm, then slot 追擊 in the first proc slot.
   await wait(page,'onboarding_charm','pick');
   assert.equal(await page.evaluate(()=>party.tutorials.records.onboarding_gift.completed),true);
   const charm=await page.evaluate(()=>playerHero().bag.find(g=>g.storyRewardKey==='initiation_charm').id);
   await page.click(`main .bag-cell[data-bag-ref="g:${charm}"]`);
-  await wait(page,'onboarding_charm','wear');await page.click('main [onclick*="openInventoryWear("]');
+  await wait(page,'onboarding_charm','wear');await page.click('#modal[open] [onclick*="unifiedGearWear("]');await page.click('#modal[open] [aria-label="關閉裝備視窗"]');
   await wait(page,'onboarding_charm','slot');assert.equal(await page.evaluate(()=>tab),'skills');
   await page.click('main [onclick="openSkillSlot(\'proc\',0)"]');
   await wait(page,'onboarding_charm','echo');await page.click('#modal [onclick^="chooseSkillSlot(\'proc\',"][onclick*="\'tutorial_echo\'"]');
-  // v0.226 鑲嵌寶石: the worn page sends the charm to the workshop; the gem goes into the first socket.
+  // v0.263 鑲嵌寶石: the charm's 詳情 opens the gear dialog; the gem goes into its first socket and the stage gives another 赤焰石.
   await wait(page,'onboarding_gem','move');assert.equal(await page.evaluate(()=>tab),'worn');
-  await page.click(`main [onclick*="moveToWorkshop('${charm}')"]`);
-  await wait(page,'onboarding_gem','action');await page.click('main [data-workshop-action="socket"]');
-  await wait(page,'onboarding_gem','slot');await page.click('main [data-workshop-panel="socket"] .equipment-socket-slot >> nth=0');
-  await wait(page,'onboarding_gem','gem');await page.click('main [data-workshop-panel="socket"] .equipment-gem-choice:not([disabled]) >> nth=0');
+  await page.click(`main [onclick*="showWornEquipmentDetail('${charm}')"]`);
+  await wait(page,'onboarding_gem','slot');await page.click('#modal[open] [onclick^="unifiedGearSelectSocket("] >> nth=0');
+  await wait(page,'onboarding_gem','gem');await page.click('#modal[open] [onclick*="socketEquipmentGem("]:not([disabled]) >> nth=0');
   assert.equal(await page.evaluate(()=>playerHero().bag.find(g=>g.storyRewardKey==='initiation_charm').skillSockets.gems[0]),0);
-  assert.equal(await page.evaluate(()=>playerHero().acquiredSkillIds.includes('job0-support0')),true,'the lesson skill');
+  assert.equal(await page.evaluate(()=>playerHero().gems[0]),1,'the gem stage gives another 赤焰石');
+  if(await page.locator('#modal[open] [aria-label="關閉裝備視窗"]').count())await page.click('#modal[open] [aria-label="關閉裝備視窗"]');
   // 首次探索戰鬥: the onboarding moves to the battle page and the gift guide ends with its task.
   await wait(page,'onboarding_practice','intro');
   for(const id of ['onboarding_charm','onboarding_gem'])assert.equal(await page.evaluate(id=>party.tutorials.records[id].completed,id),true,id);
