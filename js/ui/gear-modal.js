@@ -110,7 +110,7 @@
     if (g.unidentified) return '';
     const E = globalThis.__EMBERWILD_ENHANCE;
     if (!E) return '';
-    if (!isToken(g) && (g.slot === E.ACCESSORY_SLOT || g.canEnhance === false)) return '';
+    if (!isToken(g) && g.canEnhance === false) return '';
     const unlocked = stageUnlocked('enhance');
     const plus = g.plus || 0;
     const max = E.max;

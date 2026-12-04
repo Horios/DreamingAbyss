@@ -112,8 +112,8 @@
       if(ref.region!==undefined)g=bossGear(ref.region,ref.job,0);
       else {
         const jobs=gearWearableJobs({job:ref.job,formJob:ref.job,slot:ref.slot,form:ref.index});
-        g=gear(1,ref.slot,0,jobs.includes(job)?job:jobs[0]??0);
-        Object.assign(g,{formJob:ref.job,form:ref.index,powerTier:1,affix:[],plus:0});
+        g=gear(ref.slot,0,jobs.includes(job)?job:jobs[0]??0);
+        Object.assign(g,{formJob:ref.job,form:ref.index,affix:[],plus:0});
         if(ref.form.weaponType)g.weaponType=ref.form.weaponType;
         g.name=gearName(g);
       }

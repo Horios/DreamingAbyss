@@ -89,8 +89,8 @@
    else if(result.type==='item'){if(!setHeld(result,held(result)+result.quantity))throw Error('回贈道具不存在');}
    else{
     const quality=GAMEPLAY_SETTINGS.rewards.equipmentQuality,rar=Math.random()<quality.rareChance?2:Math.random()<quality.fineConditionalChance?1:0;
-    const g=withHero(h,()=>gear(result.tier,rand(4),rar));
-    Object.assign(g,{equipmentLevel:result.level,acquiredAt:Date.now()});delete g.baseSnapshot;
+    const g=withHero(h,()=>gear(rand(4),rar));
+    Object.assign(g,{equipmentLevel:result.level,acquiredAt:Date.now()});
     modeAffixes(g,0);globalThis.__EMBERWILD_EQUIPMENT_SKILLS.generate(g,{source:'drop',context:{map:result.mapIndex,difficulty:0},force:true});gearStatBreakdown(g);addGear(g);
     result.gear=copy(g);result.name=equipmentDisplayName(g);
    }

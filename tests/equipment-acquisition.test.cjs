@@ -24,7 +24,7 @@ test('shop bases for every class/slot are deterministic and a blank item can be 
  assert.deepEqual(r.errors,[]);
 });
 test('ten T levels use one multiplier, BOSS uses its own band and exclusive effects are separate from its base',()=>{
- const r=game();const rows=json(r,`(()=>{const out=[];for(let job=0;job<4;job++)for(let slot=0;slot<4;slot++)for(let t=1;t<=10;t++){const g=gear(10,slot,0,job);g.formJob=job;g.form=0;g.affix=[];g.powerTier=t;delete g.baseSnapshot;const b=gearStatBreakdown(g);out.push({kind:'normal',t,mult:b.mult,body:b.body,base:g.baseSnapshot.base});}for(let job=0;job<4;job++)for(let mi=0;mi<MAPS.length;mi++){if(worldIsFinalMap(mi))continue;for(let t=1;t<=10;t++){const g=bossGear(mi,job,0);g.powerTier=t;delete g.baseSnapshot;const b=gearStatBreakdown(g);out.push({kind:'boss',t,mult:b.mult,body:b.body,base:g.baseSnapshot.base,affixes:g.affix.length});}}return out;})()`);
+ const r=game();const rows=json(r,`(()=>{const out=[];for(let job=0;job<4;job++)for(let slot=0;slot<4;slot++)for(let t=1;t<=10;t++){const g=gear(slot,0,job);g.formJob=job;g.form=0;g.affix=[];g.powerTier=t;delete g.baseSnapshot;const b=gearStatBreakdown(g);out.push({kind:'normal',t,mult:b.mult,body:b.body,base:g.baseSnapshot.base});}for(let job=0;job<4;job++)for(let mi=0;mi<MAPS.length;mi++){if(worldIsFinalMap(mi))continue;for(let t=1;t<=10;t++){const g=bossGear(mi,job,0);g.powerTier=t;delete g.baseSnapshot;const b=gearStatBreakdown(g);out.push({kind:'boss',t,mult:b.mult,body:b.body,base:g.baseSnapshot.base,affixes:g.affix.length});}}return out;})()`);
  assert.equal(rows.length,16*10+4*10*json(r,'MAPS.filter((_,i)=>!worldIsFinalMap(i)).length'));for(const row of rows){const multiplier=seed.equipmentPowerSystem.strength[row.kind==='boss'?'bossMultipliers':'multipliers'][row.t-1];assert.equal(row.mult,multiplier);for(const key of ['atk','hp','def'])assert.equal(row.base[key],Math.round(row.body[key]*multiplier));if(row.kind==='boss')assert.equal(row.affixes,1);}
  r.run('state.gold=100000;state.dust=1000;globalThis.bossItem=bossGear(0,0,0);state.bag.push(bossItem);globalThis.bossBefore=JSON.stringify(bossItem.baseSnapshot);reroll(bossItem.id);resolveInlineAffix(bossItem.id,true);');assert.equal(r.run('JSON.stringify(bossItem.baseSnapshot)===bossBefore'),true);assert.equal(r.run('bossItem.affix.length'),1);
  assert.deepEqual(r.errors,[]);
@@ -60,7 +60,7 @@ test('published JSON roundtrips all new fields and rejects invalid equipment ref
  assert.deepEqual(json(r,'validateBalanceConfig(exportableBalance()).shopSettings.equipmentStages'),seed.shopSettings.equipmentStages);
  r.run('globalThis.bad=exportableBalance();bad.shopSettings.equipmentStages[0].entries[0].formId="missing"');assert.throws(()=>r.run('validateBalanceConfig(bad)'),/商品引用/);
  r.run('bad=exportableBalance();bad.equipmentPowerSystem.strength.weightsByDifficulty[0]=Array(10).fill(0)');assert.throws(()=>r.run('validateBalanceConfig(bad)'),/權重/);
- r.run('state.bag.push(gear(1,0,0,0));bad=packParty();bad.members[0].bag[0].baseSnapshot={version:1,mult:1,raw:{atk:-1,hp:0,def:0},body:{atk:0,hp:0,def:0},base:{atk:0,hp:0,def:0}}');assert.throws(()=>r.run('validateParty(bad)'),/基底快照/);
+ r.run('state.bag.push(gear(0,0,0));bad=packParty();bad.members[0].bag[0].baseSnapshot={version:1,mult:1,raw:{atk:-1,hp:0,def:0},body:{atk:0,hp:0,def:0},base:{atk:0,hp:0,def:0}}');assert.throws(()=>r.run('validateParty(bad)'),/基底快照/);
  assert.deepEqual(r.errors,[]);
 });
 

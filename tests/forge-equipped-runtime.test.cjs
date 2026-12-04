@@ -28,7 +28,7 @@ test('Workshop starts with an empty bench and its category pickers list the init
 
 test('Workshop picker counts follow real shared ownership, including an unequipped starter',()=>{
   const r=game(),out=json(r,`(()=>{
-    const starter=state.equipped[0],drop=gear(1,0,0,0);state.bag.push(drop);
+    const starter=state.equipped[0],drop=gear(0,0,0);state.bag.push(drop);
     unequipSharedGear(starter);setWorkshopCategory('weapon');toggleWorkshopPicker(true);const all=forgeView();
     setForgeWearFilter('equipped');const equipped=forgeView();
     setForgeWearFilter('unequipped');const spare=forgeView();
@@ -46,7 +46,7 @@ test('Workshop picker counts follow real shared ownership, including an unequipp
 
 test('Ordinary equipped gear retains enhancement costs and random-affix reroll controls',()=>{
   const r=game(),out=json(r,`(()=>{
-    const g=gear(1,0,0,0);state.bag.push(g);equipSharedGear(g.id,memberKey(playerHero()),0);
+    const g=gear(0,0,0);state.bag.push(g);equipSharedGear(g.id,memberKey(playerHero()),0);
     state.gold=10000;state.ore=10000;state.dust=10000;state.materials['以太鍛鐵']=1000;
     openForge(g.id);const html=forgeView(),ore=state.ore,cost=upgradeMaterials(g),gold=state.gold,rerollCost=rerollCostFor(g);
     enhance(g.id);reroll(g.id);

@@ -2,7 +2,7 @@
    sale transaction and salvage reward plan. No generated-stat cache is persisted. */
 (()=>{
   // The bag always hides worn equipment; manage worn gear on the equipment page.
-  const defaults=()=>({job:'all',slot:'all',quality:'all',tMin:'',tMax:'',levelMin:'',levelMax:'',locked:'all',stat:'',op:'gte',value:'',upper:'',affixType:'',affixSkill:'',affixElement:'',affixRace:'',affixRank:'',affixOp:'gte',affixValue:''});
+  const defaults=()=>({job:'all',slot:'all',quality:'all',levelMin:'',levelMax:'',locked:'all',stat:'',op:'gte',value:'',upper:'',affixType:'',affixSkill:'',affixElement:'',affixRace:'',affixRank:'',affixOp:'gte',affixValue:''});
   let filter=defaults(),sort='quality',direction='desc',multi=false,advanced=false,selected=new Set(),review=null;
   const folds={filters:false,sort:false},commonSortFields=['atk','def','hp','speedPct','crit'];
   const T=()=>globalThis.__EMBERWILD_TEAM_EQUIPMENT;
@@ -12,7 +12,6 @@
   const compare=(n,v,op)=>({gt:n>v,gte:n>=v,eq:n===v,lte:n<=v,lt:n<v})[op]===true;
   const numeric=(g)=>globalThis.equipmentAbilitySummary(g).numeric;
   function inputLimits(key){
-    if(key==='tMin'||key==='tMax')return {min:1,max:Math.max(1,globalThis.__EMBERWILD_EQUIPMENT_POWER?.strength?.multipliers?.length||10),step:1};
     if(key==='levelMin'||key==='levelMax')return {min:1,max:RULES.maxLevel,step:1};
     if(key==='affixValue')return {min:0,max:Math.max(0,...(state?.bag||[]).flatMap(g=>matchingAffixes(g).map(a=>Number(a.value)||0))),step:'any'};
     if(key==='value'||key==='upper'){
@@ -38,12 +37,12 @@
     const result=[];
     state.bag.forEach((g,index)=>{
       if(EmberwildTokens.isToken(g))return;
-      const t=Number.isInteger(g.powerTier)?g.powerTier:null,level=gearRequiredLevel(g),worn=wearers.has(g.id);
+      const level=gearRequiredLevel(g),worn=wearers.has(g.id);
       // v0.206: unidentified gear shows only its slot and level; quality, affix and stat filters never match it and it sorts last.
       const hidden=!!g.unidentified;
-      if(hidden&&(filter.job!=='all'||filter.quality!=='all'||filter.affixType||filter.stat&&filter.value!==''||filter.tMin!==''||filter.tMax!==''))return;
+      if(hidden&&(filter.job!=='all'||filter.quality!=='all'||filter.affixType||filter.stat&&filter.value!==''))return;
       if(!hidden&&filter.job!=='all'&&!gearWearableJobs(g).includes(Number(filter.job))||filter.slot!=='all'&&g.slot!==Number(filter.slot)||!hidden&&filter.quality!=='all'&&gearQualityRank(g)!==Number(filter.quality)||filter.locked!=='all'&&!!g.locked!==(filter.locked==='yes')||worn)return;
-      if((filter.tMin!==''||filter.tMax!=='')&&t===null||!bound(t,filter.tMin,true)||!bound(t,filter.tMax,false)||!bound(level,filter.levelMin,true)||!bound(level,filter.levelMax,false))return;
+      if(!bound(level,filter.levelMin,true)||!bound(level,filter.levelMax,false))return;
       if(filter.affixType){const affixes=matchingAffixes(g);if(!affixes.length||filter.affixValue!==''&&!affixes.some(a=>compare(Number(a.value),Number(filter.affixValue),filter.affixOp)))return;}
       const stats=hidden?{}:numeric(g);
       if(filter.stat&&keys.has(filter.stat)&&filter.value!==''){
@@ -52,15 +51,14 @@
         const ok={gt:()=>n>v,gte:()=>n>=v,eq:()=>n===v,lte:()=>n<=v,lt:()=>n<v,range:()=>filter.upper!==''&&Number.isFinite(u)&&n>=v&&n<=u}[filter.op];
         if(!ok||!ok())return;
       }
-      const value=hidden&&!['acquired','level'].includes(sort)?null:sort==='acquired'?acquiredTime(g):sort==='level'?level:sort==='tier'?t:sort==='quality'?gearQualityRank(g):sort==='price'?equipmentSellPrice(g):stats[sort]===0?null:stats[sort];
+      const value=hidden&&!['acquired','level'].includes(sort)?null:sort==='acquired'?acquiredTime(g):sort==='level'?level:sort==='quality'?gearQualityRank(g):sort==='price'?equipmentSellPrice(g):stats[sort]===0?null:stats[sort];
       result.push({g,index,stats,value});
     });
     result.sort((a,b)=>{
       const am=a.value===null||a.value===undefined,bm=b.value===null||b.value===undefined;
       if(am!==bm)return am?1:-1;
       const d=am?0:a.value-b.value;
-      const tierDiff=sort==='quality'?(Number.isInteger(b.g.powerTier)?b.g.powerTier:-1)-(Number.isInteger(a.g.powerTier)?a.g.powerTier:-1):0;
-      return (d?(direction==='asc'?d:-d):0)||tierDiff||a.index-b.index||String(a.g.id).localeCompare(String(b.g.id));
+      return (d?(direction==='asc'?d:-d):0)||a.index-b.index||String(a.g.id).localeCompare(String(b.g.id));
     });
     return result;
   }
@@ -80,7 +78,7 @@
     selected.clear();redraw();return true;
   };
   globalThis.clearGearInventoryFilters=function(){filter=defaults();selected.clear();redraw();};
-  globalThis.setGearInventorySort=function(key){if(!['acquired','level','tier','quality','price',...commonSortFields].includes(key))return false;sort=key;redraw();return true;};
+  globalThis.setGearInventorySort=function(key){if(!['acquired','level','quality','price',...commonSortFields].includes(key))return false;sort=key;redraw();return true;};
   globalThis.setGearInventoryFold=function(key,open){if(Object.hasOwn(folds,key))folds[key]=!!open;};
   globalThis.toggleGearInventoryDirection=function(){direction=direction==='asc'?'desc':'asc';redraw();};
   globalThis.toggleGearInventoryMulti=function(){multi=!multi;selected.clear();redraw();};
@@ -101,14 +99,14 @@
   }
   function filterControls(){
     const all=[['all','全部']],fs=fields();
-    return `<h2>裝備篩選</h2><div class="gear-basic-filters">${choose('job','職業',[...all,...CLASSES.map((c,i)=>[i,c.name])])}${choose('slot','部位',[...all,...['武器','護甲','副手','飾品'].map((s,i)=>[i,s])])}${choose('quality','品質',[...all,...AFFIX_RANK.map((q,i)=>[i,q])])}${choose('locked','鎖定',[...all,['yes','已鎖定'],['no','未鎖定']])}${input('tMin','T 級下限')}${input('tMax','T 級上限')}${input('levelMin','等級下限')}${input('levelMax','等級上限')}</div>
+    return `<h2>裝備篩選</h2><div class="gear-basic-filters">${choose('job','職業',[...all,...CLASSES.map((c,i)=>[i,c.name])])}${choose('slot','部位',[...all,...['武器','護甲','副手','飾品'].map((s,i)=>[i,s])])}${choose('quality','品質',[...all,...AFFIX_RANK.map((q,i)=>[i,q])])}${choose('locked','鎖定',[...all,['yes','已鎖定'],['no','未鎖定']])}${input('levelMin','等級下限')}${input('levelMax','等級上限')}</div>
       <details class="gear-numeric-fold" ${advanced?'open':''} ontoggle="setGearInventoryAdvanced(this.open)"><summary>進階屬性篩選</summary><p class="small">依裝備自身總值（含詞綴與強化），不含角色或隊伍能力。</p><div class="gear-numeric-filters">${choose('stat','屬性',[['','不限制'],...fs.map(f=>[f.key,f.label])])}${choose('op','比較',[['gt','大於'],['gte','大於等於'],['eq','等於'],['lte','小於等於'],['lt','小於'],['range','區間（含上下限）']])}${input('value','數值／下限')}${filter.op==='range'?input('upper','數值上限'):''}</div>${affixControls()}</details>
       <div class="actions"><button onclick="clearGearInventoryFilters()">清除篩選</button><button class="primary" onclick="finishGearInventoryFilters()">完成</button></div>`;
   }
   globalThis.openGearInventoryFilters=function(){const modal=$('modal'),scroll=modal.scrollTop;modal.dataset.gearFilters='true';modal.innerHTML='<div class="gear-filter-dialog gear-management-controls">'+filterControls()+'</div>';if(!modal.open)modal.showModal();modal.scrollTop=scroll;return true;};
   globalThis.finishGearInventoryFilters=function(){delete $('modal').dataset.gearFilters;closeModal();render();};
   $('modal').addEventListener('close',()=>{if($('modal').dataset.gearFilters==='true'){delete $('modal').dataset.gearFilters;render();}});
-  function sortControls(){return `<div class="gear-sort-controls"><label>排序<select aria-label="裝備排序" onchange="setGearInventorySort(this.value)">${[['acquired','取得時間'],['level','裝備等級'],['tier','T 級'],['quality','稀有度 → T 級'],...fields().filter(f=>commonSortFields.includes(f.key)).map(f=>[f.key,f.label]),['price','出售價格']].map(([key,label])=>`<option value="${key}" ${sort===key?'selected':''}>${esc(label)}</option>`).join('')}</select></label><button type="button" onclick="toggleGearInventoryDirection()" aria-label="切換裝備排序方向">${direction==='desc'?'高 → 低':'低 → 高'}</button></div>`;}
+  function sortControls(){return `<div class="gear-sort-controls"><label>排序<select aria-label="裝備排序" onchange="setGearInventorySort(this.value)">${[['acquired','取得時間'],['level','裝備等級'],['quality','稀有度'],...fields().filter(f=>commonSortFields.includes(f.key)).map(f=>[f.key,f.label]),['price','出售價格']].map(([key,label])=>`<option value="${key}" ${sort===key?'selected':''}>${esc(label)}</option>`).join('')}</select></label><button type="button" onclick="toggleGearInventoryDirection()" aria-label="切換裝備排序方向">${direction==='desc'?'高 → 低':'低 → 高'}</button></div>`;}
   function controls(){const active=JSON.stringify(filter)!==JSON.stringify(defaults());return `<div class="gear-management-toolbar"><button onclick="toggleGearInventoryMulti()" aria-pressed="${multi}">${multi?'結束多選':'多選裝備'}</button><button type="button" class="gear-filter-button" onclick="openGearInventoryFilters()">裝備篩選${active?' · 已套用':''}</button></div>`;}
   globalThis.setGearInventoryAdvanced=value=>{advanced=!!value;};
   function item(row){

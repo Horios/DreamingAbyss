@@ -74,7 +74,7 @@
  // One key per distinct gear outcome: kind | slot | tier | quality rank | power tier | job | boss item | skill | sockets.
  function gearKey(g){
   const token=!!globalThis.EmberwildTokens?.isToken(g);
-  return [token?'token':'gear',g.slot??'',g.tier??'',token?(g.rar??0):gearQualityRank(g),g.powerTier??'',g.job??'',g.boss!==undefined?'boss':'',g.skillId?'skill':'',g.skillSockets?.count||0].join('|');
+  return [token?'token':'gear',g.slot??'',token?(g.rar??0):gearQualityRank(g),g.job??'',g.boss!==undefined?'boss':'',g.skillId?'skill':'',g.skillSockets?.count||0].join('|');
  }
  // Enough of a defeated enemy to roll its item loot again: catalog id | kind | level | source material.
  const enemyKey=e=>[String(e.monsterId??''),e.kind||'normal',Math.round(Number(e.lv)||1),String(e.mat??'')].join('|');

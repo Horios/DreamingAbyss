@@ -40,7 +40,7 @@ test('skill extraction is the workshop 信物萃取 action and no longer in the 
  try{
   await begin(page);page.on('dialog',d=>d.accept());
   const ids=await page.evaluate(()=>{const doc=exportableBalance();let pos=null;doc.equipmentForms.forEach((jl,j)=>jl.forEach((sl,s)=>sl.forEach((f,i)=>{if(f.id==='vine-staff')pos={j,s,i};})));
-   const g=gear(1,pos.s,0,pos.j);Object.assign(g,{formJob:pos.j,slot:pos.s,form:pos.i,job:0,skillId:doc.skillSystem.equipment.formRules.find(x=>x.formId==='vine-staff').skillId});addGear(g);
+   const g=gear(pos.s,0,pos.j);Object.assign(g,{formJob:pos.j,slot:pos.s,form:pos.i,job:0,skillId:doc.skillSystem.equipment.formRules.find(x=>x.formId==='vine-staff').skillId});addGear(g);
    const t=createCompanionToken(doc.companionTokens.catalog[0].id);addGear(t);save();return {g:g.id,t:t.id};});
   // v0.194: extraction is the workshop's 信物萃取 action for a token on the bench.
   await page.evaluate(id=>{closeModal();moveToWorkshop(id);},ids.t);

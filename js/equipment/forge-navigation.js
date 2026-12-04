@@ -11,7 +11,7 @@
     {id:'token',label:'信物',icon:'badge',hint:'夥伴信物'}
   ];
   const CATEGORY_IDS=CATEGORIES.map(c=>c.id);
-  const ACTION_LABELS={enhance:'強化',reroll:'洗鍊',power:'重鑄',socket:'鑲嵌',extract:'信物萃取'};
+  const ACTION_LABELS={enhance:'強化',reroll:'洗鍊',socket:'鑲嵌',extract:'信物萃取'};
   const forgePageSize=60;
   let workshopCategory='weapon';
   let workshopSlots={weapon:null,armor:null,accessory:null,token:null};
@@ -40,7 +40,6 @@
 
   function forgeSortValue(g,key){
     if(key==='equipped')return gearWearer(g.id)?1:0;
-    if(key==='tier')return Number.isInteger(g.powerTier)?g.powerTier:-1;
     if(key==='plus')return Number(g.plus)||0;
     if(key==='quality')return gearQualityRank(g);
     if(key==='slot')return Number(g.slot)||0;
@@ -51,7 +50,7 @@
   function forgeSortedGear(wearers){
     // Fixed starter gear remains visible; its mutation restrictions are unchanged.
     // Each sort field is computed once per render instead of in every comparison.
-    const items=categoryGear(workshopCategory).filter(g=>forgeWearFilter==='all'||(forgeWearFilter==='equipped'?wearers.has(g.id):!wearers.has(g.id))).map(g=>({g,worn:wearers.has(g.id)?1:0,quality:gearQualityRank(g),tier:forgeSortValue(g,'tier'),plus:Number(g.plus)||0,name:equipmentDisplayName(g),value:forgeSortValue(g,forgeSortKey)}));
+    const items=categoryGear(workshopCategory).filter(g=>forgeWearFilter==='all'||(forgeWearFilter==='equipped'?wearers.has(g.id):!wearers.has(g.id))).map(g=>({g,worn:wearers.has(g.id)?1:0,quality:gearQualityRank(g),plus:Number(g.plus)||0,name:equipmentDisplayName(g),value:forgeSortValue(g,forgeSortKey)}));
     items.sort((a,b)=>{
       let diff=0;
       if(forgeSortKey==='name')diff=a.name.localeCompare(b.name,'zh-Hant');
@@ -59,7 +58,6 @@
       if(diff!==0)return forgeSortDirection==='asc'?diff:-diff;
       const wornDiff=b.worn-a.worn;if(wornDiff)return wornDiff;
       const qualityDiff=b.quality-a.quality;if(qualityDiff)return qualityDiff;
-      const tierDiff=b.tier-a.tier;if(tierDiff)return tierDiff;
       const plusDiff=b.plus-a.plus;if(plusDiff)return plusDiff;
       return a.name.localeCompare(b.name,'zh-Hant');
     });
@@ -83,7 +81,6 @@
     const out=[];
     if(globalThis.__EMBERWILD_ENHANCE?.enhanceable(g)??true)out.push('enhance');
     if(!g.starterPack&&g.canReroll!==false)out.push('reroll');
-    if(!g.starterPack&&g.equipmentSource!=='shop'&&typeof globalThis.equipmentPowerRerollHTML==='function')out.push('power');
     if(g.skillSockets?.count>0&&typeof globalThis.__EMBERWILD_SKILL_SYSTEM_UI?.sockets==='function')out.push('socket');
     if(X?.gearSkill(g))out.push('extract');
     return out;
@@ -116,7 +113,7 @@
     workshopAction=action;render();return true;
   };
   globalThis.setForgeSort=function(key){
-    if(!['equipped','tier','plus','quality','slot','job','name'].includes(key))return;
+    if(!['equipped','plus','quality','slot','job','name'].includes(key))return;
     forgeSortKey=key;render();
   };
   globalThis.toggleForgeSortDirection=function(){forgeSortDirection=forgeSortDirection==='desc'?'asc':'desc';render();};
@@ -155,7 +152,7 @@
     const all=categoryGear(workshopCategory),equippedCount=all.filter(g=>wearers.has(g.id)).length;
     const category=CATEGORIES.find(c=>c.id===workshopCategory);
     const pagination=pages>1?`<div class="forge-pagination" aria-label="工坊裝備分頁"><button type="button" onclick="changeForgePage(-1)" ${forgePage===0?'disabled':''}>上一頁</button><span class="small">${forgePage+1} / ${pages} 頁 · ${forgePage*forgePageSize+1}–${Math.min(items.length,(forgePage+1)*forgePageSize)} 件</span><button type="button" onclick="changeForgePage(1)" ${forgePage===pages-1?'disabled':''}>下一頁</button></div>`:'';
-    const sortOptions=[['quality','稀有度 → T 級'],['equipped','穿戴狀態'],['tier','T 級'],['plus','強化等級'],['slot','部位'],['job','職業'],['name','名稱']];
+    const sortOptions=[['quality','稀有度'],['equipped','穿戴狀態'],['plus','強化等級'],['slot','部位'],['job','職業'],['name','名稱']];
     const wear=[['all',`全部 ${all.length}`],['equipped',`穿戴中 ${equippedCount}`],['unequipped',`未穿戴 ${all.length-equippedCount}`]];
     return `<section class="workshop-picker" aria-label="選擇放入工坊的${esc(category.label)}"><div class="workshop-picker-toolbar"><div class="row"><b>選擇${esc(category.hint)}</b><button type="button" class="workshop-picker-close" onclick="toggleWorkshopPicker(false)">收起</button></div><div class="forge-wear-toggle" role="group" aria-label="裝備穿戴狀態">${wear.map(([mode,label])=>`<button type="button" class="${forgeWearFilter===mode?'primary':''}" aria-pressed="${forgeWearFilter===mode}" onclick="setForgeWearFilter('${mode}')">${label}</button>`).join('')}</div><div class="row"><label>排序 <select onchange="setForgeSort(this.value)">${sortOptions.map(([value,label])=>`<option value="${value}" ${forgeSortKey===value?'selected':''}>${label}</option>`).join('')}</select></label><button type="button" class="forge-sort-direction" onclick="toggleForgeSortDirection()">${forgeSortLabel()}</button></div>${pagination}</div><div class="workshop-picker-list forge-gear-list">${pageItems.map(g=>pickerItem(g,g===selected)).join('')||`<p class="inventory-list-empty">物品欄沒有符合條件的${esc(category.label)}。</p>`}</div></section>`;
   }
@@ -169,11 +166,11 @@
     return `<div class="workshop-bench"><button type="button" class="workshop-slot filled item-quality-${gearQualityRank(g)}" aria-expanded="${workshopPickerOpen}" title="點擊更換" onclick="toggleWorkshopPicker()">${gearSlotHTML(g,{contentOnly:true})}<span class="workshop-slot-text"><b>${equipmentNameHTML(g)}</b><small>${esc(meta)}</small><span class="workshop-slot-summary equipment-total-summary">${summary}</span></span></button><div class="workshop-bench-actions"><button type="button" onclick="toggleWorkshopPicker()">更換</button><button type="button" onclick="clearWorkshopSlot()">取出</button></div></div>`;
   }
 
-  // v0.180 rules (success rate, failure, destruction, cumulative bonus) live in js/equipment/enhancement-rules.js.
+  // The enhancement rules (fixed white values, cap, costs) live in js/equipment/enhancement-rules.js.
   function enhancePanel(g){
     const E=globalThis.__EMBERWILD_ENHANCE,controls=E?.controlsHTML(g)||'',table=E?uiHelp('強化表',E.tableHTML(),true):'';
-    if(forgeIsToken(g))return `<section class="forge-action"><h3>信物強化</h3><p class="small">強化依裝備強化表：+4 起可能失敗退級，+11、+12 失敗會損毀信物。強化提高信物屬性，特殊能力保持原參數。</p>${controls}${table}</section>`;
-    return `<section class="forge-action"><h3>強化基礎能力</h3><p class="small">強化依累計百分比或裝備需求等級的最低收益，取較高者增加原有基礎攻擊、生命、防禦；詞條、寶石與裝備技能不受影響。每次嘗試都會消耗材料，失敗可能退級或損毀。</p>${controls}${table}</section>`;
+    if(forgeIsToken(g))return `<section class="forge-action"><h3>信物強化</h3><p class="small">強化依裝備強化表，目前上限 +${E?.max??5}，每一級都必定成功。強化提高信物屬性，特殊能力保持原參數。</p>${controls}${table}</section>`;
+    return `<section class="forge-action"><h3>強化基礎能力</h3><p class="small">每 +1 依強化表增加固定白值，只加在裝備原本就有的基礎攻擊、生命、防禦上；詞條、寶石與裝備技能不受影響。目前上限 +${E?.max??5}，每一級都必定成功。</p>${controls}${table}</section>`;
   }
   function rerollPanel(g){
     const draft=inlineAffixDrafts.has(affixDraftKey(g)),cost=rerollCostFor(g),poor=state.gold<cost.gold||state.dust<cost.dust;
@@ -182,7 +179,6 @@
   function actionPanel(g,action){
     if(action==='enhance')return enhancePanel(g);
     if(action==='reroll')return rerollPanel(g);
-    if(action==='power')return globalThis.equipmentPowerRerollHTML(g);
     if(action==='socket')return __EMBERWILD_SKILL_SYSTEM_UI.sockets(g);
     if(action==='extract')return __EMBERWILD_SKILL_EXTRACTION.workshopHTML(g);
     return '';
@@ -224,7 +220,7 @@
     const picker=workshopPickerOpen?pickerView(wearers,selected):'';
     const body=selected?operationsView(selected):`<p class="empty workshop-empty">${categoryGear(workshopCategory).length?'點擊上方空格放入物品後，下方會列出可進行的操作。':'物品欄目前沒有這個分類的物品。'}</p>`;
     const tag=selected?`<span class="tag">${esc(CATEGORIES.find(c=>c.id===workshopCategory).label)} · 已放入</span>`:'';
-    return heading('WORKSHOP / 裝備工坊','裝備工坊',tag)+`<section class="panel forge-account-shell workshop-shell">${resourceLine()}${uiHelp('工坊說明','背包與工坊資源皆為帳號共用。先選擇分類，點擊中間空格從物品欄（含穿戴中）放入物品，下方只會顯示這件物品可以進行的操作。強化 +4 起可能失敗退級，+11 與 +12 失敗會損毀；飾品無法強化。')}${categoryTabs}${benchView(selected)}${picker}${body}</section>`;
+    return heading('WORKSHOP / 裝備工坊','裝備工坊',tag)+`<section class="panel forge-account-shell workshop-shell">${resourceLine()}${uiHelp('工坊說明','背包與工坊資源皆為帳號共用。先選擇分類，點擊中間空格從物品欄（含穿戴中）放入物品，下方只會顯示這件物品可以進行的操作。強化依強化表增加固定白值，目前上限 +'+(globalThis.__EMBERWILD_ENHANCE?.max??5)+'。')}${categoryTabs}${benchView(selected)}${picker}${body}</section>`;
   };
 
   const resetForgeSession=resetSession;

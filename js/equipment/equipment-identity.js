@@ -1,13 +1,14 @@
 
-/* Equipment identity v2.
-   Normal gear: base + internal power tier (v0.215: the prefix/suffix system was removed).
-   - Player base ratings describe only powerTier; enhancement and effect quality are separate.
+/* Equipment identity v3 (v0.266).
+   Normal gear: a fixed white base per slot plus the template's fixed effects. There is no equipment tier and no
+   strength grade (T1～T10); the former 強度重鑄石 is removed. Enhancement adds fixed values (enhancement-rules.js).
    Boss gear: one exclusive profile supplies three fixed effects alongside rerollable affixes.
 */
 (()=>{
   const clone=v=>JSON.parse(JSON.stringify(v));
-  const POWER_ITEM_TYPE='gearTierReroll';
-  const POWER_ITEM_ID='power_tier_reroll';
+  // v0.266: the strength-grade reroll item (強度重鑄石) is gone; old saves and documents drop it.
+  const LEGACY_REROLL_TYPE='gearTierReroll',LEGACY_REROLL_ID='power_tier_reroll';
+  const legacyReroll=x=>x?.id===LEGACY_REROLL_ID||x?.type===LEGACY_REROLL_TYPE||x?.key===LEGACY_REROLL_ID;
   const VALID_ELEMENTS=new Set(['physical','fire','ice','wind','light','shadow']);
   const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','speedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
   const BOSS_EFFECT_KEYS=new Set([...REGULAR_EFFECT_KEYS,'gearAtkPct','gearHpPct','gearDefPct','bossDamagePct']);
@@ -20,21 +21,7 @@
   const DEFAULT_BOSS_AFFIXES=[
     {id:'legacy_low_0',group:'legacy',family:0,high:false,name:'古木誓約',effects:[{key:'gearAtkPct',value:10},{key:'lifesteal',value:4},{key:'bossDamagePct',value:8}]}
   ];
-  const DEFAULT_POWER={
-    schemaVersion:4,
-    bossAffixes:DEFAULT_BOSS_AFFIXES,
-    strength:{
-      multipliers:[.8,.85,.9,.95,1,1.04,1.08,1.12,1.16,1.2],
-      bossMultipliers:[1.15,1.167,1.183,1.2,1.217,1.233,1.25,1.267,1.283,1.3],
-      acquisitionVersion:1,legacyMultipliers:[1,1.08,1.16,1.24,1.32,1.4,1.48,1.56,1.64,1.72],legacyBossLevelBonus:7,
-      weightsByDifficulty:[
-        [8,12,16,20,20,12,6,3,2,1],
-        [2,4,8,12,22,20,14,9,6,3],
-        [1,2,3,6,12,18,20,18,12,8]
-      ]
-    },
-    rerollItem:{id:POWER_ITEM_ID,name:'強度重鑄石',description:'',cost:0,sellPrice:80,shopEnabled:false,shopChance:.06,shopPrice:650,dropRuleInitialized:false}
-  };
+  const DEFAULT_POWER={schemaVersion:5,bossAffixes:DEFAULT_BOSS_AFFIXES};
 
   function finite(v,d,min=-Infinity,max=Infinity){v=Number(v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;}
   function normalizeEffect(src,allowed,def){
@@ -79,18 +66,9 @@
   function normalizePower(src){
     src=src&&typeof src==='object'&&!Array.isArray(src)?src:{};
     const out=clone(DEFAULT_POWER);
-    out.schemaVersion=4;
-    // v0.215: prefixes / suffixes of older documents are dropped.
+    out.schemaVersion=5;
+    // v0.215: prefixes / suffixes of older documents are dropped; v0.266: so are strength grades and the reroll item.
     out.bossAffixes=normalizeBossAffixes(src.bossAffixes,src.seriesPrefixes);
-    const st=src.strength&&typeof src.strength==='object'?src.strength:{};
-    out.strength.multipliers=Array.from({length:10},(_,i)=>finite(st.multipliers?.[i],DEFAULT_POWER.strength.multipliers[i],.01,100));
-    out.strength.acquisitionVersion=st.acquisitionVersion===1?1:0;
-    out.strength.bossMultipliers=Array.from({length:10},(_,i)=>finite(st.bossMultipliers?.[i],DEFAULT_POWER.strength.bossMultipliers[i],.01,100));
-    out.strength.legacyMultipliers=Array.from({length:10},(_,i)=>finite(st.legacyMultipliers?.[i],st.multipliers?.[i]??DEFAULT_POWER.strength.legacyMultipliers[i],.01,100));
-    out.strength.legacyBossLevelBonus=finite(st.legacyBossLevelBonus,7,0,100);
-    out.strength.weightsByDifficulty=Array.from({length:3},(_,d)=>Array.from({length:10},(_,i)=>finite(st.weightsByDifficulty?.[d]?.[i],DEFAULT_POWER.strength.weightsByDifficulty[d][i],0,1e9)));
-    const r=src.rerollItem&&typeof src.rerollItem==='object'?src.rerollItem:{};
-    out.rerollItem={id:POWER_ITEM_ID,name:typeof r.name==='string'&&r.name.trim()?r.name.trim():DEFAULT_POWER.rerollItem.name,description:typeof r.description==='string'?r.description:DEFAULT_POWER.rerollItem.description,cost:0,sellPrice:finite(r.sellPrice,80,0,1e9),shopEnabled:false,shopChance:finite(r.shopChance,.06,0,1),shopPrice:Math.round(finite(r.shopPrice,650,1,1e9)),dropRuleInitialized:!!r.dropRuleInitialized,textStyleId:typeof r.textStyleId==='string'?r.textStyleId:''};
     return out;
   }
 
@@ -104,43 +82,24 @@
   }
   normalizeBaseFormsV2();
 
-  function rerollItemData(power=EQUIPMENT_POWER){const r=power.rerollItem;return {id:POWER_ITEM_ID,type:POWER_ITEM_TYPE,cost:0,sellPrice:r.sellPrice,duration:0,name:r.name,description:r.description,desc:r.description,shopEnabled:false,textStyleId:r.textStyleId||''};}
-  function syncRerollItem(){
-    const src=rerollItemData(),i=SHOP.findIndex(x=>x.id===POWER_ITEM_ID);
-    if(i<0)SHOP.push(src);else Object.assign(SHOP[i],src);
-    if(state?.consumables&&state.consumables[POWER_ITEM_ID]===undefined)state.consumables[POWER_ITEM_ID]=0;
-    for(const h of party?.members||[])if(h?.consumables&&h.consumables[POWER_ITEM_ID]===undefined)h.consumables[POWER_ITEM_ID]=0;
+  // Remove the retired strength-grade reroll item from the shop list, the stock and a balance document.
+  function dropLegacyRerollItem(){
+    for(let i=SHOP.length-1;i>=0;i--)if(legacyReroll(SHOP[i]))SHOP.splice(i,1);
+    for(const h of [state,...(party?.members||[])])if(h?.consumables)delete h.consumables[LEGACY_REROLL_ID];
   }
-  syncRerollItem();
-
-  if(typeof validateDescriptionItems==='function'){
-    const identityValidateItemsBase=validateDescriptionItems;
-    validateDescriptionItems=function(items){
-      if(!Array.isArray(items))throw Error('道具資料無效');
-      const special=items.filter(x=>x?.type===POWER_ITEM_TYPE||x?.id===POWER_ITEM_ID),base=items.filter(x=>x?.type!==POWER_ITEM_TYPE&&x?.id!==POWER_ITEM_ID);
-      identityValidateItemsBase(base);
-      if(special.length>1)throw Error('強度重鑄石只能有 1 筆');
-      for(const x of special)if(x.id!==POWER_ITEM_ID||typeof x.name!=='string'||!x.name.trim()||typeof x.description!=='string'||!Number.isFinite(x.sellPrice)||x.sellPrice<0||Number(x.duration)!==0)throw Error('強度重鑄石資料無效');
-      return items;
-    };
+  function stripLegacyReroll(doc){
+    if(!doc||typeof doc!=='object')return doc;
+    if(Array.isArray(doc.items))doc.items=doc.items.filter(x=>!legacyReroll(x));
+    const drops=doc.balanceSettings?.drops;if(Array.isArray(drops?.entries))drops.entries=drops.entries.filter(x=>!legacyReroll(x));
+    const strip=v=>{if(Array.isArray(v))return v.filter(x=>!legacyReroll(x)).map(strip);if(v&&typeof v==='object')for(const k of Object.keys(v))v[k]=strip(v[k]);return v;};
+    if(doc.shopSettings)doc.shopSettings=strip(doc.shopSettings);
+    for(const stage of doc.shopSettings?.equipmentStages||[])delete stage.powerTier;
+    if(Array.isArray(doc.inventoryIcons))doc.inventoryIcons=doc.inventoryIcons.filter(x=>!legacyReroll(x));
+    return doc;
   }
-
-  function ensurePowerDropRule(settings=GAMEPLAY_SETTINGS){
-    const r=EQUIPMENT_POWER.rerollItem;
-    if(r.dropRuleInitialized)return;
-    const entries=settings?.drops?.entries;if(!Array.isArray(entries))return;
-    if(!entries.some(x=>x?.type==='item'&&x?.key===POWER_ITEM_ID)){
-      const cat=settings?.monsters?.catalog||[],sources=cat.filter(x=>x?.enabled!==false).map(x=>x.id).filter(Boolean);
-      entries.push({id:'power_tier_reroll_drop',name:r.name,enabled:true,type:'item',key:POWER_ITEM_ID,kinds:['elite','boss','final'],chanceByDifficulty:[.002,.01,.03],quantityMin:1,quantityMax:1,sources});
-    }
-    r.dropRuleInitialized=true;
-  }
-  ensurePowerDropRule();
+  dropLegacyRerollItem();
 
   function validatePowerInput(raw){
-    const st=raw?.strength;
-    for(const key of ['multipliers','bossMultipliers','legacyMultipliers'])if(st?.[key]!==undefined&&(!Array.isArray(st[key])||st[key].length!==10||st[key].some(v=>!Number.isFinite(v)||v<=0||v>100)))throw Error('T 級倍率無效：'+key);
-    if(st?.weightsByDifficulty!==undefined&&(!Array.isArray(st.weightsByDifficulty)||st.weightsByDifficulty.length!==3||st.weightsByDifficulty.some(row=>!Array.isArray(row)||row.length!==10||row.some(v=>!Number.isFinite(v)||v<0)||!row.some(v=>v>0))))throw Error('T 級權重無效');
     const p=normalizePower(raw);
     if(p.bossAffixes.length!==DEFAULT_BOSS_AFFIXES.length)throw Error('BOSS 專屬詞綴資料不完整');
     for(const x of p.bossAffixes){
@@ -154,13 +113,12 @@
   if(typeof exportableBalance==='function'){
     const identityExportBase=exportableBalance;
     exportableBalance=function(){
-      normalizeBaseFormsV2();syncRerollItem();
-      const out=identityExportBase();
+      normalizeBaseFormsV2();
+      const out=stripLegacyReroll(identityExportBase());
       out.equipmentPowerSystem=clone(EQUIPMENT_POWER);
-      if(Array.isArray(out.items)&&!out.items.some(x=>x.id===POWER_ITEM_ID))out.items.push(rerollItemData());
       out._reference??={};out._reference.equipmentIdentity={
         naming:'一般裝備名稱 = 基底名稱；BOSS 裝備只使用 BOSS 專屬名稱。v0.215 起沒有前綴／後綴。',
-        stats:'一般裝備 ATK/HP/DEF 只由基底、T1~T10 與既有 +N 強化計算。',
+        stats:'一般裝備 ATK/HP/DEF 由各部位固定白值、基底固定效果與 +N 強化的固定白值計算，沒有裝備階級。',
         boss:'BOSS 裝備保留三條專屬效果及兩個可洗鍊隨機詞綴。',
         effects:[...BOSS_EFFECT_KEYS]
       };
@@ -171,19 +129,16 @@
   if(typeof applyBalanceConfig==='function'){
     const identityApplyBase=applyBalanceConfig;
     applyBalanceConfig=function(input,{persist=true}={}){
-      const copy=clone(input);
+      const copy=stripLegacyReroll(clone(input));
       const nextPower=validatePowerInput(copy.equipmentPowerSystem);
-      if(!Array.isArray(copy.items))copy.items=[];
-      const item=rerollItemData(nextPower),idx=copy.items.findIndex(x=>x?.id===POWER_ITEM_ID||x?.type===POWER_ITEM_TYPE);
-      if(idx<0)copy.items.push(item);else copy.items[idx]={...copy.items[idx],...item};
       copy.equipmentPowerSystem=clone(nextPower);
       // Validate the complete candidate before changing the live equipment rules.
       validateDescriptionItems(normalizeDescriptionBalance(copy).items);validateBalanceConfig(copy);
       for(const g of allKnownGear())if(!EmberwildTokens.isToken(g)&&!g.starterPack)gearStatBreakdown(g);
       EQUIPMENT_POWER=nextPower;globalThis.__EMBERWILD_EQUIPMENT_POWER=EQUIPMENT_POWER;
-      syncRerollItem();ensurePowerDropRule(copy.balanceSettings);copy.equipmentPowerSystem=clone(EQUIPMENT_POWER);
+      copy.equipmentPowerSystem=clone(EQUIPMENT_POWER);
       const out=identityApplyBase(copy,{persist:false});
-      normalizeBaseFormsV2();syncRerollItem();normalizeAllGearIdentity();
+      normalizeBaseFormsV2();dropLegacyRerollItem();normalizeAllGearIdentity();
       if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
       if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
       return out;
@@ -191,32 +146,19 @@
   }
   if(typeof validateBalanceConfig==='function'){
     const identityValidateBalanceBase=validateBalanceConfig;
-    validateBalanceConfig=function(input){const copy=clone(input);copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);};
+    validateBalanceConfig=function(input){const copy=stripLegacyReroll(clone(input));copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);};
   }
 
   function rollWeighted(rows){const total=rows.reduce((n,x)=>n+Math.max(0,Number(x.weight)||0),0);if(total<=0)return rows[0]||null;let r=Math.random()*total;for(const x of rows){r-=Math.max(0,Number(x.weight)||0);if(r<=0)return x;}return rows.at(-1)||null;}
-  function bossProfileId(g){const group=MAPS[g?.region]?.parallel?'parallel':'legacy',family=Math.max(0,Math.min(5,Number(g?.boss)||0)),high=(Number(g?.tier)||1)>6;return group+'_'+(high?'high':'low')+'_'+family;}
+  function bossProfileId(g){const group=MAPS[g?.region]?.parallel?'parallel':'legacy',family=Math.max(0,Math.min(5,Number(g?.boss)||0));return group+'_low_'+family;}
   function bossProfileForGear(g){if(!g||g.boss===undefined)return null;const id=bossProfileId(g);return EQUIPMENT_POWER.bossAffixes.find(x=>x.id===id)||DEFAULT_BOSS_AFFIXES.find(x=>x.id===id)||null;}
-  function strengthAnchor(mode){return mode===2?10:mode===1?5:1;}
-  function rollStrengthTier(mode){mode=Math.max(0,Math.min(2,Number(mode)||0));const w=EQUIPMENT_POWER.strength.weightsByDifficulty[mode]||[],rows=Array.from({length:10},(_,i)=>({tier:i+1,weight:Number(w[i])||0})),hit=rollWeighted(rows);return hit?.tier||strengthAnchor(mode);}
-  function strengthMultiplier(g){const t=Math.max(1,Math.min(10,Number(g?.powerTier)||strengthAnchor(g?.difficulty)));if(g?.baseSnapshot)return g.baseSnapshot.mult;const rules=EQUIPMENT_POWER.strength;return Number((g?.baseRuleVersion===1?(g.boss===undefined?rules.multipliers:rules.bossMultipliers):rules.legacyMultipliers)[t-1])||1;}
-  const BASE_RATINGS=['D','D','C','C','B','B','A','S','SS','SSS'];
-  globalThis.equipmentBaseRating=function(g){
-    if(!g||g.slot===undefined||g.starterPack)return '—';
-    ensureGearIdentityMeta(g);
-    return BASE_RATINGS[g.powerTier-1];
-  };
-  globalThis.equipmentBaseRatingHTML=function(g){
-    if(!g||g.slot===undefined)return '';
-    const hint=g.starterPack?'此裝備不適用基底評級。':'僅代表裝備基底的能力層級；強化與詞綴效果另行計算。';
-    return '<span class="equipment-base-rating" title="'+esc(hint)+'">基底評級：'+globalThis.equipmentBaseRating(g)+'</span>';
-  };
-
-  function ensureGearIdentityMeta(g,{freshNames=false,freshPower=false,mode=null}={}){
+  function ensureGearIdentityMeta(g){
     if(EmberwildTokens.isToken(g))return g;
     if(!g||typeof g!=='object'||g.slot===undefined)return g;
-    const sourceMode=mode===null?Math.max(0,Math.min(2,Number(g.difficulty)||0)):Math.max(0,Math.min(2,Number(mode)||0));
-    if(freshPower||!Number.isInteger(g.powerTier)||g.powerTier<1||g.powerTier>10)g.powerTier=freshPower?rollStrengthTier(sourceMode):strengthAnchor(sourceMode);
+    // v0.266: no equipment tier and no strength grade; the base is recomputed from the current fixed rules.
+    delete g.tier;delete g.powerTier;delete g.baseSnapshot;delete g.baseRuleVersion;
+    // Gear enhanced past its cap in an old save is lowered to the cap.
+    const cap=globalThis.__EMBERWILD_ENHANCE?.itemMax?.(g);if(Number.isInteger(cap)&&(g.plus||0)>cap)g.plus=cap;
     // v0.215: the prefix/suffix system was removed; owned gear drops its old names and effects.
     delete g.prefixId;delete g.suffixId;
     if(g.boss!==undefined){
@@ -235,15 +177,10 @@
     return (form.fixedEffects||[]).map(e=>({...e,source:'base'}));
   }
   function identityEffectEntriesForGear(g){
-    if(EmberwildTokens.isToken(g))return EmberwildTokens.effectsFor(g,GS('equipment.enhance.statPerLevel',.05));
+    if(EmberwildTokens.isToken(g))return EmberwildTokens.effectsFor(g);
     ensureGearIdentityMeta(g);
-    if(g.boss!==undefined)return (bossProfileForGear(g)?.effects||[]).map(e=>{
-      const key={gearAtkPct:'atk',gearHpPct:'hp',gearDefPct:'def'}[e.key];
-      // New BOSS bases reference the matching standard shop form. Their exclusive
-      // percent effects apply once to that base, never to fixed refinement gains.
-      if(g.baseRuleVersion===1&&key)return {key:{atk:'flatAttack',hp:'flatHp',def:'flatDefense'}[key],value:Math.round((g.baseSnapshot?.base[key]||0)*e.value/100),ruleEffect:e,source:'boss'};
-      return {...e,source:'boss'};
-    });
+    // BOSS exclusive percent effects apply once to the fixed base, never to enhancement gains.
+    if(g.boss!==undefined)return (bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'}));
     return baseEffectEntries(g);
   }
   function identityEffectsForHero(h){return equipment(h).flatMap(identityEffectEntriesForGear);}
@@ -287,59 +224,46 @@
   };
   equipmentDisplayName=function(g){if(!g||g.slot===undefined)return identityEquipmentDisplayBase(g);ensureGearIdentityMeta(g);return '+'+(g.plus||0)+' '+gearName(g);};
   const identityNameHTMLBase=equipmentNameHTML;
-  equipmentNameHTML=function(g){return identityNameHTMLBase(g)+globalThis.equipmentBaseRatingHTML(g);};
+  equipmentNameHTML=function(g){return identityNameHTMLBase(g);};
 
   const identityGearFactoryBase=gear;
-  gear=function(tier=1,slot=rand(4),rar=0,job=null){const g=identityGearFactoryBase(tier,slot,rar,job);ensureGearIdentityMeta(g,{freshNames:true,freshPower:true,mode:0});g.baseRuleVersion=EQUIPMENT_POWER.strength.acquisitionVersion;delete g.baseSnapshot;g.name=gearName(g);return g;};
+  gear=function(slot=rand(4),rar=0,job=null){const g=identityGearFactoryBase(slot,rar,job);ensureGearIdentityMeta(g);g.name=gearName(g);return g;};
   const identityModeAffixesBase=modeAffixes;
-  modeAffixes=function(g,mode){const out=identityModeAffixesBase(g,mode);if(g){delete g.baseSnapshot;g.difficulty=Math.max(0,Math.min(2,Number(mode)||0));ensureGearIdentityMeta(g,{freshNames:true,freshPower:true,mode:g.difficulty});g.name=gearName(g);}return out;};
+  modeAffixes=function(g,mode){const out=identityModeAffixesBase(g,mode);if(g){g.difficulty=Math.max(0,Math.min(2,Number(mode)||0));ensureGearIdentityMeta(g);g.name=gearName(g);}return out;};
   const identityBossGearBase=bossGear;
-  bossGear=function(mi,job=state.job,mode=state.difficulty||0){const g=identityBossGearBase(mi,job,mode);delete g.baseSnapshot;ensureGearIdentityMeta(g,{freshPower:true,mode});g.affix=rollAffixes(g);delete g.affixLock;g.name=gearName(g);gearStatBreakdown(g);return g;};
+  bossGear=function(mi,job=state.job,mode=state.difficulty||0){const g=identityBossGearBase(mi,job,mode);ensureGearIdentityMeta(g);g.affix=rollAffixes(g);delete g.affixLock;g.name=gearName(g);gearStatBreakdown(g);return g;};
 
   const identityQualityBase=gearQualityRank;
   gearQualityRank=function(g){if(g?.boss!==undefined)return Math.max(2,Math.min(3,Number(g.bossQualityRank??GS('equipment.boss.affixRankByDifficulty',[2,2,3])[g.difficulty||0])||2));return identityQualityBase(g);};
   const tokenQualityBase=gearQualityRank;
   gearQualityRank=function(g){return EmberwildTokens.isToken(g)?g.rar:tokenQualityBase(g);};
 
-  /* BOSS bases (baseRuleVersion 1) used to read the base percents of the class's first standard form of the slot. v0.215
-     slimmed and changed those forms, so the percents they had then are kept here and BOSS equipment keeps its base. */
-  const BOSS_BASE_FORM_PCT=[[{"atk":5},{"hp":15,"def":25},{"atk":20},{"hp":30}],[{"atk":15},{},{"atk":15},{"hp":10}],[{"atk":15},{"def":10},{},{"atk":10}],[{"atk":10},{"hp":15},{"atk":10},{"hp":25}]];
-  function rawTierStats(g){if(g?.baseSnapshot&&!g.starterPack)return {...g.baseSnapshot.raw};const tier=(Number.isInteger(g?.equipmentLevel)?1+(g.equipmentLevel-GS('equipment.requiredLevel.base',1))/GS('equipment.requiredLevel.perTier',5):Math.max(1,Number(g?.tier)||1))+(g?.boss!==undefined&&g.baseRuleVersion!==1?EQUIPMENT_POWER.strength.legacyBossLevelBonus/GS('equipment.requiredLevel.perTier',5):0),atkPer=g.slot===2?GS('equipment.baseStats.offhandAttackPerTier',GS('equipment.baseStats.accessoryAttackPerTier',4)):GS('equipment.baseStats.accessoryAttackPerTier',4),hpPer=g.slot===2?GS('equipment.baseStats.offhandHpPerTier',GS('equipment.baseStats.accessoryHpPerTier',20)):GS('equipment.baseStats.accessoryHpPerTier',20);const raw={atk:g.slot===0?(Number.isFinite(g.starterPack?.baseAttack)?g.starterPack.baseAttack:tier*GS('equipment.baseStats.weaponAttackPerTier',11)):[2,3].includes(g.slot)?tier*atkPer:0,hp:g.slot===1?tier*GS('equipment.baseStats.armorHpPerTier',45):[2,3].includes(g.slot)?tier*hpPer:0,def:g.slot===1?tier*GS('equipment.baseStats.armorDefensePerTier',4):0};
-    // v0.215: an off-hand template with baseStat 'defense' (皮盾) has the armor defense per tier instead of attack.
-    if(g.boss===undefined&&g.slot===2&&baseFormForGear(g)?.baseStat==='defense'){raw.atk=0;raw.def=tier*GS('equipment.baseStats.armorDefensePerTier',4);}
-    if(g.boss!==undefined&&g.baseRuleVersion===1){const pct=BOSS_BASE_FORM_PCT[g.job]?.[g.slot]||{};for(const key of ['atk','hp','def'])raw[key]=Math.round(raw[key]*(1+(Number(pct[key])||0)/100));}return raw;}
+  // v0.266: every piece of gear has the same fixed white base for its slot. A defense off-hand template (皮盾) has
+  // defense only. Starter pack weapons keep their configured attack.
+  function rawTierStats(g){
+    const B=k=>Math.max(0,Number(GS('equipment.baseStats.'+k,0))||0);
+    if(g.slot===0)return {atk:Number.isFinite(g.starterPack?.baseAttack)?g.starterPack.baseAttack:B('weaponAttack'),hp:0,def:0};
+    if(g.slot===1)return {atk:0,hp:B('armorHp'),def:B('armorDefense')};
+    if(g.slot===2&&g.boss===undefined&&baseFormForGear(g)?.baseStat==='defense')return {atk:0,hp:0,def:B('offhandDefense')};
+    if(g.slot===2)return {atk:B('offhandAttack'),hp:B('offhandHp'),def:0};
+    return {atk:B('accessoryAttack'),hp:B('accessoryHp'),def:0};
+  }
   function baseStatPct(g,key){
     const effects=identityEffectEntriesForGear(g);
     return effects.filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);
   }
-  function enhancedBaseStats(g,base){
-    const defaults=EmberwildProgression.defaults.settings.equipment.enhance;
-    return EmberwildProgression.enhancedGearStats(base,g.plus||0,gearRequiredLevel(g),GS('equipment.enhance.flatStatsPerLevel',defaults.flatStatsPerLevel),GS('equipment.enhance.flatStatsPerEquipmentLevel',defaults.flatStatsPerEquipmentLevel));
-  }
   function gearStatBreakdown(g){
     const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE,rows=cache?(cache.gearStats??=new WeakMap()):null,hit=rows?.get(g);
-    if(hit&&hit.plus===g.plus&&hit.base===g.baseSnapshot&&hit.power===g.powerTier)return hit.value;
-    if(EmberwildTokens.isToken(g)){const zero={atk:0,hp:0,def:0};return {raw:{...zero},body:{...zero},grade:{...zero},enhance:{...zero},total:{...zero},mult:g.qualityMultipliers[g.rar],powerTier:1,bossProfile:null};}
+    if(hit&&hit.plus===g.plus)return hit.value;
+    if(EmberwildTokens.isToken(g)){const zero={atk:0,hp:0,def:0};return {raw:{...zero},body:{...zero},enhance:{...zero},total:{...zero},bossProfile:null};}
     ensureGearIdentityMeta(g);
-    const mult=g.starterPack?Number(EQUIPMENT_POWER.strength.legacyMultipliers[(g.powerTier||1)-1])||1:strengthMultiplier(g);
-    const raw=rawTierStats(g);
-    // Persist the generated base, before enhancement and random affixes. Changing
-    // published T rules or rerolling affixes must never rewrite an owned base.
-    let integers;
-    if(g.starterPack){integers=EmberwildProgression.gearStats(raw,{atk:baseStatPct(g,'gearAtkPct'),hp:baseStatPct(g,'gearHpPct'),def:baseStatPct(g,'gearDefPct')},mult,0);const total=enhancedBaseStats(g,integers.total);integers.enhance=Object.fromEntries(['hp','atk','def'].map(k=>[k,total[k]-integers.total[k]]));integers.total=total;}
-    else{
-      if(!g.baseSnapshot){const b=EmberwildProgression.gearStats(raw,{atk:baseStatPct(g,'gearAtkPct'),hp:baseStatPct(g,'gearHpPct'),def:baseStatPct(g,'gearDefPct')},mult,0);g.baseSnapshot={version:1,raw:b.raw,body:b.body,base:b.total,mult};}
-      const b=g.baseSnapshot,total=enhancedBaseStats(g,b.base);
-      integers={raw:{...b.raw},body:{...b.body},grade:Object.fromEntries(['hp','atk','def'].map(k=>[k,b.base[k]-b.body[k]])),enhance:Object.fromEntries(['hp','atk','def'].map(k=>[k,total[k]-b.base[k]])),total};
-    }
-    const value={...integers,mult,powerTier:g.powerTier||1,bossProfile:bossProfileForGear(g)};
-    rows?.set(g,{plus:g.plus,base:g.baseSnapshot,power:g.powerTier,value});return value;
+    const raw=rawTierStats(g),pct={atk:baseStatPct(g,'gearAtkPct'),hp:baseStatPct(g,'gearHpPct'),def:baseStatPct(g,'gearDefPct')};
+    const P=EmberwildProgression;
+    const s=P.gearStats(raw,pct,g.plus||0,P.enhanceProfile(g.slot,raw),GAMEPLAY_SETTINGS.equipment.enhance.levels);
+    const value={...s,bossProfile:bossProfileForGear(g)};
+    rows?.set(g,{plus:g.plus,value});return value;
   }
   globalThis.gearStatBreakdown=gearStatBreakdown;
-  // v0.094: take the base snapshot when a drop enters the bag, as wishing-lake rewards already do. Before, it was taken on
-  // the first stat read (usually a render), so whether a new item carried it depended on presentation timing, and a balance
-  // update before that first read would have changed the stored base of an owned item.
-  {const addBase=addGear;addGear=function(g,...args){const out=addBase.call(this,g,...args);if(g&&!EmberwildTokens.isToken(g)&&state?.bag?.includes(g))gearStatBreakdown(g);return out;};}
   gearBaseStats=function(g){return gearStatBreakdown(g).total;};
 
   function applyIdentityStatEffect(v,e,attackBox){
@@ -481,7 +405,6 @@
       const a=affixes[i]?convertLegacyManaAffix(affixes[i],g):null;
       add(affixCount===1?'附加能力':'詞綴 '+(i+1)+' 加成',a?'['+(AFFIX_RANK[a.rank??0]||'普通')+'] '+affixLabel(a,g):'',null,a);
     }
-    Object.assign(add(g.starterPack?'基底倍率加成':'基底評級加成',sourceDifficulty(g)+'來源 · 基底倍率 ×'+Number(b.mult.toFixed(3))).stats,b.grade);
     Object.assign(add('強化加成（+'+(g.plus||0)+'）').stats,b.enhance);
 
     // Allocate integer rounding in source order. The displayed contribution is
@@ -502,7 +425,7 @@
       if(k){const before=Math.round(current[k]);current[k]+=Number(a.value)||0;row.stats[k]+=Math.round(current[k])-before;}
     }
     const total=Object.fromEntries(PANEL_KEYS.map(k=>[k,Math.round(current[k])]));
-    return {rating:globalThis.equipmentBaseRating(g),total,rows};
+    return {total,rows};
   };
   const CHARACTER_EFFECT_KEYS=new Set(['attackPct','hpPct','defensePct']);
   const AFFIX_EFFECT_KEYS={3:'crit',6:'critDamage',7:'pierce',8:'lifesteal',9:'evasion',12:'elementDamagePct',13:'raceDamagePct',14:'elementResistPct',16:'allCooldownReduction',17:'dropRateBonus',18:'defenseIgnore'};
@@ -652,31 +575,10 @@
   const identityAutoRerollBase=autoReroll;
   autoReroll=function(id,targetRank){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return identityAutoRerollBase(id,targetRank);};
 
-  // The workshop shows this panel under its 重鑄 action for gear that supports it.
-  globalThis.equipmentPowerRerollHTML=function(g){
-    if(!g||g.starterPack||g.equipmentSource==='shop'||globalThis.EmberwildTokens?.isToken(g))return '';
-    ensureGearIdentityMeta(g);
-    const n=state?.consumables?.[POWER_ITEM_ID]||0,b=gearStatBreakdown(g);
-    return '<section class="forge-power-reroll"><h3>基底重鑄</h3><p><b>基底評級：'+globalThis.equipmentBaseRating(g)+'</b>（'+esc(sourceDifficulty(g))+'來源，基底倍率 ×'+Number(b.mult.toFixed(3))+'）。</p><p class="small">'+esc(EQUIPMENT_POWER.rerollItem.name)+' ×'+n+' · 依原始掉落難度重抽基底；強化與詞綴不改變基底評級。</p><div class="actions"><button onclick="rerollEquipmentPowerTier(\''+g.id+'\')" '+(n<1?'disabled':'')+'>消耗 1 個重鑄基底</button></div></section>';
-  };
-
-  globalThis.rerollEquipmentPowerTier=function(id){
-    const g=typeof findGear==='function'?findGear(id):allKnownGear().find(x=>x.id===id);if(!g)return toast('找不到裝備');if(g.equipmentSource==='shop')return toast('商店裝備的 T 級與基底固定，無法重鑄');
-    syncRerollItem();state.consumables??={};if((state.consumables[POWER_ITEM_ID]||0)<1)return toast(EQUIPMENT_POWER.rerollItem.name+'不足');
-    const old=g.powerTier||strengthAnchor(g.difficulty),weights=EQUIPMENT_POWER.strength.weightsByDifficulty[Math.max(0,Math.min(2,g.difficulty||0))]||[],choices=weights.filter(x=>x>0).length;let next=rollStrengthTier(g.difficulty||0);
-    if(choices>1)for(let n=0;n<8&&next===old;n++)next=rollStrengthTier(g.difficulty||0);
-    state.consumables[POWER_ITEM_ID]--;delete g.baseSnapshot;g.powerTier=next;gearStatBreakdown(g);g.name=gearName(g);for(const h of party?.members||[state])withHero(h,clampVitals);save();render();toast('基底重鑄完成 · 基底評級：'+BASE_RATINGS[old-1]+' → 基底評級：'+BASE_RATINGS[next-1]+'（基底倍率 ×'+Number(EQUIPMENT_POWER.strength.multipliers[old-1].toFixed(3))+' → ×'+Number(strengthMultiplier(g).toFixed(3))+'）');
-  };
-
-  if(typeof supplyDetail==='function'){const identitySupplyDetailBase=supplyDetail;supplyDetail=function(item){if(item?.id===POWER_ITEM_ID)return '基底重鑄道具 · 基底評級：D～SSS · 在裝備工坊使用 · 賣價 '+Math.round(item.sellPrice||0)+' 金幣';return identitySupplyDetailBase(item);};}
-  if(typeof globalThis.useInventoryItem==='function'){const identityInventoryUseBase=globalThis.useInventoryItem;globalThis.useInventoryItem=function(id,job){if(id===POWER_ITEM_ID){if(typeof setTab==='function')setTab('forge');toast('請選擇裝備後使用'+EQUIPMENT_POWER.rerollItem.name);return;}return identityInventoryUseBase(id,job);};}
-
-  // Reroll stone offers are configured by shopSettings alongside all other products.
-
   if(typeof update12BossMemberView==='function'){
     update12BossMemberView=function(job=state.job){
       const mode=state.difficulty||0,b=GAMEPLAY_SETTINGS.equipment.boss,needMat=Math.max(0,Math.round(b.craftMaterialCount));
-      return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；新基底依 T 級為同級標準的 115%～130%，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{if(typeof worldIsFinalMap==='function'?worldIsFinalMap(i):i===6)return '';const family=regionFamily(i),tier=regionTier(i),g={job,slot:bossEquipmentSlot(family),tier,boss:family,region:i,difficulty:mode,rar:0,plus:0,affix:[],powerTier:strengthAnchor(mode)},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(tier*b.craftGoldPerTier*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
+      return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{if(typeof worldIsFinalMap==='function'?worldIsFinalMap(i):i===6)return '';const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
     };
   }
 
@@ -685,7 +587,7 @@
     if(raw){const saved=JSON.parse(raw);if(saved?.equipmentPowerSystem)applyBalanceConfig(saved,{persist:false});}
   }catch(e){console.warn('裝備強度設定載入失敗，使用內建設定',e);}
 
-  syncRerollItem();normalizeAllGearIdentity();
+  dropLegacyRerollItem();normalizeAllGearIdentity();
   // Rehydrate the original bytes once all save validators and migrations exist.
   // Earlier passes must never overwrite the only complete copy of late fields.
   const candidates=[];

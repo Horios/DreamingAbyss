@@ -19,7 +19,7 @@ test('equipment sockets: horizontal icons, icon gem choices, stat gems and inven
   if(await receipt.count())await receipt.click();
   await settlement.waitFor({state:'hidden',timeout:30000});
   await p.evaluate(()=>{
-   const h=playerHero(),g=gear(1,3,0,h.job);
+   const h=playerHero(),g=gear(3,0,h.job);
    Object.assign(g,{id:'socket-ui',skillId:'tutorial_echo',skillSockets:{version:1,count:3,gems:[null,null,null]}});
    state.bag.push(g);h.gems=Array(15).fill(0);h.gems[0]=h.gems[1]=h.gems[12]=3;equipSharedGear(g.id,memberKey(h),3);
    moveToWorkshop(g.id);setWorkshopAction('socket');

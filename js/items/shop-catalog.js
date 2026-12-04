@@ -33,7 +33,7 @@
     else out.quantity=field(src,'quantity',1);
     return out;
   }
-  function normalize(input,{items=[],rerollItem=null}={}){
+  function normalize(input,{items=[]}={}){
     if(input!==undefined&&(!input||typeof input!=='object'||Array.isArray(input)))throw Error('商店設定格式無效');
     const src=input||{},random=field(src,'randomOffers',{}),fixed=field(src,'fixedOffers',{});
     if(own(src,'schemaVersion')&&![1,2,3].includes(src.schemaVersion))throw Error('商店設定版本不支援');
@@ -42,11 +42,6 @@
     const rawFixed=own(fixed,'entries')?fixed.entries:items.filter(x=>x.shopEnabled!==false).map(x=>({id:x.id,type:'item',key:x.id,enabled:!DEFAULT_UNLISTED_TYPES.has(x.type),quantity:1,unitPrice:null}));
     if(!Array.isArray(rawRandom)||!Array.isArray(rawFixed))throw Error('商店商品池必須是陣列');
     const entries=rawRandom.map((x,i)=>normalizeRule(x,i,true));
-    // Old reroll stones were appended outside the shop pool. Preserve their chance once during migration.
-    if((src.schemaVersion??1)<2&&rerollItem&&items.some(x=>x.id===rerollItem.id)&&Number(rerollItem.shopChance)>0&&!entries.some(x=>x.type==='item'&&x.key===rerollItem.id)){
-      const used=new Set(entries.map(x=>x.id));let id='power_tier_reroll',suffix=1;while(used.has(id))id='power_tier_reroll_'+suffix++;
-      entries.push(normalizeRule({id,type:'item',key:rerollItem.id,quantityMin:1,quantityMax:1,unitPrice:rerollItem.shopPrice??650,selection:'extra',chance:rerollItem.shopChance},entries.length,true));
-    }
     const fixedEntries=rawFixed.map((x,i)=>normalizeRule(x,i,false));
     // Delist existing resistance/amplification offers once. Later explicit editor changes stay editable.
     if((src.schemaVersion??1)<3){
@@ -94,7 +89,7 @@
     if(refs&&refs.size!==equipmentForms(forms).length)throw Error('裝備定義 ID 不可重複');
     for(const stage of stages){
       if(!stage||typeof stage.id!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(stage.id)||ids.has(stage.id))throw Error('裝備販售階段 ID 無效或重複');ids.add(stage.id);
-      if(typeof stage.name!=='string'||!stage.name.trim()||stage.name.length>80||!integer(stage.level,1,60)||!integer(stage.powerTier,1,10)||!integer(stage.order,0,10000)||typeof stage.initiallyUnlocked!=='boolean'||!Array.isArray(stage.unlockMapIds)||new Set(stage.unlockMapIds).size!==stage.unlockMapIds.length||stage.unlockMapIds.some(id=>typeof id!=='string'||mapIds&&!mapIds.has(id))||!stage.initiallyUnlocked&&!stage.unlockMapIds.length)throw Error('裝備販售階段的等級／T 級／通關條件無效：'+stage.id);
+      if(typeof stage.name!=='string'||!stage.name.trim()||stage.name.length>80||!integer(stage.level,1,60)||!integer(stage.order,0,10000)||typeof stage.initiallyUnlocked!=='boolean'||!Array.isArray(stage.unlockMapIds)||new Set(stage.unlockMapIds).size!==stage.unlockMapIds.length||stage.unlockMapIds.some(id=>typeof id!=='string'||mapIds&&!mapIds.has(id))||!stage.initiallyUnlocked&&!stage.unlockMapIds.length)throw Error('裝備販售階段的等級／T 級／通關條件無效：'+stage.id);
       if(typeof stage.mapId!=='string'||maps&&!maps.some(m=>m.id===stage.mapId))throw Error('裝備階段對應地圖無效：'+stage.id);
       if(!Array.isArray(stage.entries)||stage.entries.length>1000)throw Error('裝備階段商品最多 1000 筆');
       const offers=new Set();for(const entry of stage.entries){

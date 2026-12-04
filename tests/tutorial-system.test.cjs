@@ -88,7 +88,7 @@ test('switching to an unrelated page pauses the guide; returning continues it',(
 test('gear: the notice comes first, the guide starts on the bag page, and replaying it changes nothing',()=>{
  const r=game();r.run('render();tutorialControl("skipAll")');
  assert.equal(r.json('party.tutorials.records.equipment_basics?.notified||false'),false,'starting gear is not an acquisition');
- r.run('const h=playerHero();const x=gear(1,0,1,h.job);addGear(x);render()');
+ r.run('const h=playerHero();const x=gear(0,1,h.job);addGear(x);render()');
  assert.equal(r.json('party.tutorials.events.gearAcquired'),1);assert.equal(records(r).equipment_basics.notified,true);
  assert.match(r.run("$('tutorial-notices').innerHTML"),/新功能：裝備/);assert.equal(active(r),null,'the notice does not start the guide by itself');
  r.run('setTab("equipment")');assert.equal(step(r),'bag');

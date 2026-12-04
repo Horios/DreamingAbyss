@@ -34,7 +34,7 @@ test('Shared layout: every page fits seven viewports in all three themes, with r
 test('Long reading content and expanded rosters use the page scroll; inventory selection retains its list scroll',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await setup(p);
- await p.evaluate(()=>{for(let i=0;i<80;i++)state.bag.push(gear(1,i%4,i%4,0));save();});
+ await p.evaluate(()=>{for(let i=0;i<80;i++)state.bag.push(gear(i%4,i%4,0));save();});
  for(const [width,height]of [[1366,768],[768,1024],[320,568]]){
   await p.setViewportSize({width,height});await p.evaluate(()=>{setTab('partnerRoster');document.querySelectorAll('main details').forEach(e=>e.open=true);});
   const roster=await p.locator('.partner-owned-list').evaluate(e=>({overflow:getComputedStyle(e).overflowY,width:e.closest('.roster-page').getBoundingClientRect().width,available:document.querySelector('.companion-management-page').clientWidth}));

@@ -4,7 +4,7 @@ function game(){const r=loadRuntime(path.resolve(__dirname,'..'));r.run(`selectS
  for(const id of ['job1-core0','job1-core6','job1-core7']){
   const sk=doc.skillSystem.definitions.find(s=>s.id===id);delete sk.deleted;sk.disabled=false;sk.sources=[{type:'equipment'}];sk.requiredLevel=1;sk.weaponTypes=[];sk.unlockConditions=EmberwildSkillSystem.emptyConditions();
  }
- applyBalanceConfig(doc,{persist:false});globalThis.makeSkillGear=(id,slot,skill)=>{const g=gear(3,slot,0,1);g.id=id;g.skillId=skill;g.skillSockets={version:1,count:3,gems:[0,0,0]};addGear(g);state.equipped[slot]=id;return g;};globalThis.a=makeSkillGear('a',0,'job1-core0');globalThis.b=makeSkillGear('b',1,'job1-core6');save();`);return r;}
+ applyBalanceConfig(doc,{persist:false});globalThis.makeSkillGear=(id,slot,skill)=>{const g=gear(slot,0,1);g.id=id;g.skillId=skill;g.skillSockets={version:1,count:3,gems:[0,0,0]};addGear(g);state.equipped[slot]=id;return g;};globalThis.a=makeSkillGear('a',0,'job1-core0');globalThis.b=makeSkillGear('b',1,'job1-core6');save();`);return r;}
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 test('equipment actives use the class slots, including a full equipment-only loadout',()=>{
  const r=game();

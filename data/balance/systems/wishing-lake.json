@@ -49,8 +49,7 @@
     "rangeSource": "regionTier",
     "aheadChance": 0.1,
     "aheadLevels": 5,
-    "qualitySource": "normalDrops",
-    "tierSource": "normalDrops"
+    "qualitySource": "normalDrops"
   },
   "inputs": [
     {

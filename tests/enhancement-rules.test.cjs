@@ -10,7 +10,7 @@ function game(){
  const r=loadRuntime(root);r.prompts=[];r.ctx.confirm=m=>{r.prompts.push(m);return r.answer??true;};
  r.run(`selectSaveSlot(1);start(0);closeModal();clearInterval(timer);state.dust=1e6;state.ore=1e6;state.materials['以太鍛鐵']=1e6;
   globalThis.roll=0;Math.random=()=>roll;
-  globalThis.weapon=()=>{const g=gear(1,0,0,0);g.equipmentLevel=1;addGear(g);return g.id;};`);
+  globalThis.weapon=()=>{const g=gear(0,0,0);g.equipmentLevel=1;addGear(g);return g.id;};`);
  return r;
 }
 const E='__EMBERWILD_ENHANCE';
@@ -42,7 +42,7 @@ test('costs scale with item level; every attempt spends materials; the item stop
 });
 test('accessories cannot be enhanced; existing base stats take the larger of percentage and minimum gains',()=>{
  const r=game();
- const acc=r.run(`(()=>{const g=gear(1,3,0,0);addGear(g);return g.id;})()`);
+ const acc=r.run(`(()=>{const g=gear(3,0,0);addGear(g);return g.id;})()`);
  assert.equal(r.run(`canEnhance(findGear('${acc}'))`),false);r.run(`enhance('${acc}')`);assert.equal(r.run(`findGear('${acc}').plus`),0);
  assert.match(r.run(`${E}.controlsHTML(findGear('${acc}'))`),/飾品無法強化/);
  const id=r.run('weapon()'),base=json(r,`gearBaseStats(findGear('${id}'))`);

@@ -69,7 +69,7 @@ test('equipment skill source and skill slot remain clickable during an active en
   await p.evaluate(async()=>{
    selectSaveSlot(1);start(1);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);
    setCharacterLevel(25,playerHero());recruitCompanion(10);closeModal();
-   const g=gear(3,0,0,1);g.id='encounter-skill-test';Object.assign(__EMBERWILD_SKILLS.byId('job1-core2'),{disabled:false,deleted:false}).sources=[{type:'equipment'}];g.skillId='job1-core2';g.skillSockets={version:1,count:1,gems:[null]};
+   const g=gear(0,0,1);g.id='encounter-skill-test';Object.assign(__EMBERWILD_SKILLS.byId('job1-core2'),{disabled:false,deleted:false}).sources=[{type:'equipment'}];g.skillId='job1-core2';g.skillSockets={version:1,count:1,gems:[null]};
    addGear(g);equipSharedGear(g.id,memberKey(playerHero()),0);startSelectedExploration();selectHero(10);setTab('skills');
   });
   assert.equal(await p.evaluate(()=>EmberwildBattleConfiguration.pending()),true);

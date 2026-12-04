@@ -7,9 +7,9 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
  const r=await openRuntime(root,'index.html',{}, {clockTime:Date.parse('2026-10-27T02:00:00Z')}),p=r.page;
  try{
   await p.evaluate(async()=>{selectSaveSlot(1);start(0);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);running=false;
-   const a=gear(2,0,2,0);a.plus=5;a.skillSockets={version:1,count:3,gems:[0,null,null]};a.locked=true;addGear(a);globalThis.lockedGear=a;
-   const b=gear(2,1,1,0);addGear(b);globalThis.freeGear=b;
-   const c=gear(3,0,3,0);c.plus=7;c.skillSockets={version:1,count:2,gems:[1,2]};c.unidentified={slot:0,level:9};addGear(c);globalThis.hiddenGear=c;
+   const a=gear(0,2,0);a.plus=5;a.skillSockets={version:1,count:3,gems:[0,null,null]};a.locked=true;addGear(a);globalThis.lockedGear=a;
+   const b=gear(1,1,0);addGear(b);globalThis.freeGear=b;
+   const c=gear(0,3,0);c.plus=7;c.skillSockets={version:1,count:2,gems:[1,2]};c.unidentified={slot:0,level:9};addGear(c);globalThis.hiddenGear=c;
    state.gems[0]=5;state.gems[6]=12;state.materials['遠古碎片']=30;party.achievements.tickets={10:2};
    setTab('equipment');setInventoryCategory('equipment');});
   await p.clock.resume();
@@ -59,7 +59,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   await p.locator(`.bag-cell[data-bag-ref="g:${await p.evaluate(()=>freeGear.id)}"]`).click();
   await p.waitForFunction(()=>document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+freeGear.id);
   await p.evaluate(()=>closeModal());
-  await p.evaluate(()=>{for(let i=0;i<5;i++)addGear(gear(1,i%4,3,0));render();});
+  await p.evaluate(()=>{for(let i=0;i<5;i++)addGear(gear(i%4,3,0));render();});
   assert.equal(await p.evaluate(()=>document.querySelector('.bag-cell.is-selected')?.dataset.bagRef),'g:'+await p.evaluate(()=>freeGear.id));
   // Batch selection: protected items cannot be picked; leaving the mode clears it.
   await p.getByRole('button',{name:'批次選取'}).click();
@@ -108,7 +108,7 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
 test('grid bag survives save and reload with stacks and selection fallback',async()=>{
  const r=await openRuntime(root,'index.html',{}, {clockTime:Date.parse('2026-10-27T02:00:00Z')}),p=r.page;
  try{
-  await p.evaluate(async()=>{selectSaveSlot(1);start(0);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);running=false;state.materials['遠古碎片']=1500;addGear(gear(2,0,2,0));save();setTab('equipment');setInventoryCategory('materials');});
+  await p.evaluate(async()=>{selectSaveSlot(1);start(0);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);running=false;state.materials['遠古碎片']=1500;addGear(gear(0,2,0));save();setTab('equipment');setInventoryCategory('materials');});
   await p.clock.resume();
   const cells=await p.evaluate(()=>[...document.querySelectorAll('.bag-cell[data-bag-ref^="s:"]')].map(c=>c.getAttribute('aria-label')));
   assert(cells.some(t=>/遠古碎片 ×999/.test(t))&&cells.some(t=>/遠古碎片 ×501/.test(t)),JSON.stringify(cells));

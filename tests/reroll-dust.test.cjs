@@ -7,7 +7,7 @@ const C=require('../data/balance.json').balance.affixes.rerollCost.dustPerRoll,G
 const json=(r,code)=>JSON.parse(r.run(`JSON.stringify(${code})`));
 function game(){
   const r=loadRuntime(root);
-  r.run('selectSaveSlot(1);start(0);closeModal();globalThis.g=gear(1,0,0,0);state.bag.push(g);state.gold=10000;state.ore=0;state.dust='+C+';');
+  r.run('selectSaveSlot(1);start(0);closeModal();globalThis.g=gear(0,0,0);state.bag.push(g);state.gold=10000;state.ore=0;state.dust='+C+';');
   return r;
 }
 
@@ -25,7 +25,7 @@ test('manual reroll consumes the balance-table dust cost, regardless of tier, wi
 
 test('the reroll cost is read from the balance data',()=>{
   const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();');
-  assert.equal(r.run('rerollCostFor(gear(1,0,0,0)).dust'),require('../data/balance.json').balance.affixes.rerollCost.dustPerRoll);
+  assert.equal(r.run('rerollCostFor(gear(0,0,0)).dust'),require('../data/balance.json').balance.affixes.rerollCost.dustPerRoll);
 });
 
 test('one dust short cannot pay for reroll even with abundant ore',()=>{

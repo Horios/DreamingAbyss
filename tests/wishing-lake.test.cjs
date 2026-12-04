@@ -66,7 +66,7 @@ test('10000 shared draws respect progress, gold bands, equipment caps and do not
  r.run('c.wishingLake.future.fairyEvents.push({id:"future",enabled:true})');assert.throws(()=>r.run('EmberwildWishingLake.normalize(c.wishingLake,c)'),/停用/);
 });
 test('explicit gear inputs exclude locked, worn, socketed and protected gear; future triggers never consume',()=>{
- const r=game();r.run("recordMapClear(0);globalThis.loose=gear(1,1,0,0);state.bag.push(loose);globalThis.gearRef=__EMBERWILD_GEAR_CATALOGUE_KEY(loose);{const d=exportableBalance();d.wishingLake.allowEquipment=true;d.wishingLake.inputs.push({id:'loose',kind:gearRef.kind,key:gearRef.key,enabled:true,quantityMode:'fixed',min:1,max:1,poolId:'daily',specialTrigger:''});applyBalanceConfig(d,{persist:false});}");
+ const r=game();r.run("recordMapClear(0);globalThis.loose=gear(1,0,0);state.bag.push(loose);globalThis.gearRef=__EMBERWILD_GEAR_CATALOGUE_KEY(loose);{const d=exportableBalance();d.wishingLake.allowEquipment=true;d.wishingLake.inputs.push({id:'loose',kind:gearRef.kind,key:gearRef.key,enabled:true,quantityMode:'fixed',min:1,max:1,poolId:'daily',specialTrigger:''});applyBalanceConfig(d,{persist:false});}");
  r.run('loose=findGear(loose.id)');assert.equal(r.run('__EMBERWILD_WISHING_LAKE.choices().some(x=>x.id==="loose")'),true);
  r.run('loose.locked=true');assert.equal(r.run('__EMBERWILD_WISHING_LAKE.choices().some(x=>x.id==="loose")'),false);
  r.run('loose.locked=false;state.equipped[1]=loose.id;');assert.equal(r.run('__EMBERWILD_WISHING_LAKE.choices().some(x=>x.id==="loose")'),false);

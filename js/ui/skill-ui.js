@@ -191,7 +191,7 @@ globalThis.devLevelWeapon=function(type){
     let index=(ITEM_FORMS[state.job]?.[0]||[]).findIndex(x=>x.weaponType===type),synthetic=index<0;
     if(state.bag.length>=RULES.bagCapacity)return toast('背包已滿');
     if(index<0)index=0;
-    g=gear(1,0,0,state.job);g.formJob=state.job;g.form=index;g.weaponType=type;g.name=(synthetic?'【測試】'+weaponLabel(type)+' · ':'')+gearName(g);if(synthetic)g.devWeaponTypeOverride=true;addGear(g);
+    g=gear(0,0,state.job);g.formJob=state.job;g.form=index;g.weaponType=type;g.name=(synthetic?'【測試】'+weaponLabel(type)+' · ':'')+gearName(g);if(synthetic)g.devWeaponTypeOverride=true;addGear(g);
   }
   equipGear(g.id);save();render();toast('已切換為 '+weaponLabel(type));
 };

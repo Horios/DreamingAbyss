@@ -127,7 +127,6 @@
   function rollAffixPoolValue(entry,g){
     const lo=Math.ceil(Number(entry.min)||1),hi=Math.max(lo,Math.floor(Number(entry.max)||lo));
     let value=lo+rand(hi-lo+1);
-    if([0,1,2].includes(entry.type))value*=Math.max(1,Math.floor(Number(g?.tier)||1));
     return Math.max(1,Math.round(value));
   }
   function rollAffixFromPool(g,forcedRank){

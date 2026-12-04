@@ -58,26 +58,14 @@
   "settings": {
     "equipment": {
       "baseStats": {
-        "weaponAttackPerTier": 3,
-        "armorHpPerTier": 8,
-        "armorDefensePerTier": 2,
-        "accessoryAttackPerTier": 1,
-        "accessoryHpPerTier": 3,
-        "offhandAttackPerTier": 1,
-        "offhandHpPerTier": 3
-      },
-      "enhance": {
-        "statPerLevel": 0.05,
-        "flatStatsPerLevel": {
-          "atk": 1,
-          "hp": 1,
-          "def": 0.35
-        },
-        "flatStatsPerEquipmentLevel": {
-          "atk": 0.02,
-          "hp": 0.08,
-          "def": 0.015
-        }
+        "weaponAttack": 3,
+        "armorHp": 8,
+        "armorDefense": 2,
+        "offhandAttack": 1,
+        "offhandHp": 3,
+        "offhandDefense": 2,
+        "accessoryAttack": 1,
+        "accessoryHp": 3
       }
     },
     "monsters": {
@@ -216,24 +204,25 @@
     const difficulty=settings.difficulty.modes[mode]?.goldMultiplier??1;
     return Math.max(0,Math.floor(base*mult*difficulty));
   }
-  // Shared enhancement calculation: the percentage gain and the level-based floor
-  // compete; neither multiplies affixes, gems or the floor itself by the T grade.
-  function enhancedGearStats(base,plus,equipmentLevel,flat=defaults.settings.equipment.enhance.flatStatsPerLevel,growth=defaults.settings.equipment.enhance.flatStatsPerEquipmentLevel,baseBonus=0){
-    const n=Math.max(0,Math.floor(Number(plus)||0)),L=Math.max(1,Number(equipmentLevel)||1);
-    return Object.fromEntries(['hp','atk','def'].map(k=>{
-      const B=Math.max(0,Number(base?.[k])||0),percent=Math.round(B*Math.max(0,Number(baseBonus)||0)),floor=Math.round(n*((Number(flat?.[k])||0)+(Number(growth?.[k])||0)*(L-1)));
-      return [k,B>0?B+Math.max(percent,floor):0];
-    }));
+  /* v0.266 fixed equipment stats: an item's base is a fixed white value per slot (no tier, no strength grade) and each
+     enhancement level adds a fixed cumulative amount from the enhancement table, only to the base stats the item already
+     has. The table row holds one column per profile: weapon (attack), armor (HP / defense), attackHp (off-hands and
+     accessories with attack and HP) and defense (an off-hand whose base is defense, e.g. 皮盾). */
+  function enhanceProfile(slot,base){
+    if(slot===0)return 'weapon';if(slot===1)return 'armor';
+    if(slot===2&&(Number(base?.def)||0)>0&&!(Number(base?.atk)||0)&&!(Number(base?.hp)||0))return 'defense';
+    return 'attackHp';
   }
-  function gearStats(raw,effects,power,plus,equipmentLevel=1,flat,growth){
+  function enhancedGearStats(base,plus,profile,levels){
+    const n=Math.max(0,Math.floor(Number(plus)||0)),row=n>0&&Array.isArray(levels)?levels[n-1]:null,gain=row?.stats?.[profile]||{};
+    return Object.fromEntries(['hp','atk','def'].map(k=>{const B=Math.max(0,Number(base?.[k])||0);return [k,B>0?B+Math.max(0,Math.round(Number(gain[k])||0)):0];}));
+  }
+  function gearStats(raw,effects,plus,profile,levels){
     const rounded=v=>Object.fromEntries(['hp','atk','def'].map(k=>[k,Math.max(0,Math.round(v[k]||0))]));
     const body=rounded({hp:raw.hp*(1+(effects.hp||0)/100),atk:raw.atk*(1+(effects.atk||0)/100),def:raw.def*(1+(effects.def||0)/100)});
-    const graded=rounded(Object.fromEntries(['hp','atk','def'].map(k=>[k,body[k]*power])));
-    // The runtime supplies the current table percentage through api.enhancedGearStats.
-    const total=api.enhancedGearStats(graded,plus,equipmentLevel,flat,growth);
-    const grade=Object.fromEntries(['hp','atk','def'].map(k=>[k,graded[k]-body[k]])),enhance=Object.fromEntries(['hp','atk','def'].map(k=>[k,total[k]-graded[k]]));
-    return {raw:rounded(raw),body,grade,enhance,total};
+    const total=enhancedGearStats(body,plus,profile,levels),enhance=Object.fromEntries(['hp','atk','def'].map(k=>[k,total[k]-body[k]]));
+    return {raw:rounded(raw),body,enhance,total};
   }
-  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats};
+  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile};
   return api;
 });

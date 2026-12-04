@@ -861,7 +861,6 @@
       "skillId": "tutorial_echo",
       "socketCount": 2,
       "level": 1,
-      "powerTier": 1,
       "rarity": 0
     }
   ]

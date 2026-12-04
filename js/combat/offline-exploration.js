@@ -375,7 +375,7 @@
   'chooseMap','changeDifficulty','setEncounterMode','returnToTitle','setTimedBoostEnabled','useSupply','closeModal',
   'buyFixedShopOffer','buyMarketOffer','buyHealingPotion','buySupply','craftEtherIron','sellInventoryItem',
   'setHeroAutoPotion','setHeroAutoPotionThreshold','setHeroAutoPotionItem','potion',
-  'enhance','reroll','autoReroll','acceptAffix','resolveInlineAffix','rerollEquipmentPowerTier','socket',
+  'enhance','reroll','autoReroll','acceptAffix','resolveInlineAffix','socket',
   'salvage','salvageAll','sellGear','sellAllGearByQuality','confirmGearInventoryBatch','confirmTokenBatch','sellMaterial','sellCatalogueGem',
   'startDailyCommission','claimBoard','startSideQuest','claimQuest','completeStoryStage','claimMailboxAttachments','claimAllMailboxAttachments','useLevelScroll'
  ]){

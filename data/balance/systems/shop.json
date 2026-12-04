@@ -94,21 +94,6 @@
         "chance": 1,
         "quantityScalesWithTier": false,
         "priceScalesWithTier": false
-      },
-      {
-        "id": "power_tier_reroll",
-        "enabled": true,
-        "type": "item",
-        "key": "power_tier_reroll",
-        "name": "",
-        "unitPrice": 650,
-        "quantityMin": 1,
-        "quantityMax": 1,
-        "weight": 1,
-        "selection": "extra",
-        "chance": 0.06,
-        "quantityScalesWithTier": false,
-        "priceScalesWithTier": false
       }
     ]
   },
@@ -293,7 +278,6 @@
       "name": "Lv.1 裝備",
       "mapId": "map0",
       "level": 1,
-      "powerTier": 5,
       "initiallyUnlocked": true,
       "unlockMapIds": [],
       "order": 1,

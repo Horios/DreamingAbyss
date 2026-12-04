@@ -86,7 +86,7 @@ test('gem dust upgrade: ceil(base × 1.5), one gem of the stack, all or nothing,
  assert.deepEqual(json(r,'EmberwildItems.audit()'),[]);
 });
 test('exclusive equipment enhancement spends its bound material per attempt; general gear is unchanged; shortage blocks with no deduction',()=>{
- const r=game();r.run(`globalThis.mk=(job,slot,form)=>{const g=gear(1,slot,0,job===4?0:job);g.formJob=job;g.form=form;g.name=gearName(g);state.bag.push(g);return g;};
+ const r=game();r.run(`globalThis.mk=(job,slot,form)=>{const g=gear(slot,0,job===4?0:job);g.formJob=job;g.form=form;g.name=gearName(g);state.bag.push(g);return g;};
   globalThis.staff=mk(4,0,0);globalThis.plain=mk(0,0,0);state.dust=100;state.ore=100;state.gold=1e6;state.materials['活性樹芯']=0;`);
  assert.deepEqual(json(r,'upgradeMaterials(staff).exclusive'),{material:'活性樹芯',monster:'map0_mob2',quantity:1});assert.equal(r.run('upgradeMaterials(plain).exclusive===undefined'),true);
  assert.equal(r.run('canEnhance(staff)'),false);assert.equal(r.run('enhance(staff.id)'),false);assert.equal(r.run('state.dust'),100);

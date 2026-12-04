@@ -12,7 +12,7 @@ function instrumentBaseline(code){return code.replace('globalThis.EmberwildOffli
 function runtime(ref){const sources=new Map(ref?changed.map(f=>[f,execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8'})]):[]);const r=loadRuntime(root,'index.html',{},undefined,{transformSource:(name,code)=>sources.has(name)?name==='js/combat/offline-exploration.js'?instrumentBaseline(sources.get(name)):sources.get(name):code});r.ctx.performance.now=performance.now.bind(performance);r.ctx.setTimeout=fn=>setImmediate(fn);r.run('selectSaveSlot(1);start(0);closeModal();save()');return r;}
 /* v0.206: characters start without gear. The fixtures describe a geared player: the prologue's starter weapon plus
    ordinary white armor, off-hand and accessory (what start(job) used to hand out). */
-const WEAR_STARTER="if(!state.equipped.some(Boolean)){const w=__EMBERWILD_STARTER_PACK.rows(state.job)[0].gear;state.bag.push(w);state.equipped[0]=w.id;for(const [p,slot] of [[1,1],[2,2],[3,3]]){const g=gear(1,slot,0,state.job);state.bag.push(g);state.equipped[p]=g.id;}}";
+const WEAR_STARTER="if(!state.equipped.some(Boolean)){const w=__EMBERWILD_STARTER_PACK.rows(state.job)[0].gear;state.bag.push(w);state.equipped[0]=w.id;for(const [p,slot] of [[1,1],[2,2],[3,3]]){const g=gear(slot,0,state.job);state.bag.push(g);state.equipped[p]=g.id;}}";
 const setups={
  low:`setCharacterLevel(1);`,
  medium:`setCharacterLevel(20);`,

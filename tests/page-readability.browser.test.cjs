@@ -28,7 +28,7 @@ test('Chromium: equipment uses one compact protagonist header and keeps real equ
   try{
     await p.setViewportSize({width:1440,height:900});await start(p);
     const ids=await p.evaluate(()=>{
-      playerHero().name='唯一主角';const gearItem=gear(1,0,0,0),token=__EMBERWILD_TOKEN_TEST.makeToken('arcane');
+      playerHero().name='唯一主角';const gearItem=gear(0,0,0),token=__EMBERWILD_TOKEN_TEST.makeToken('arcane');
       state.bag.push(gearItem,token);equipCompanionToken(token.id,10);save();return {gear:gearItem.id,token:token.id};
     });
     await show(p,'worn','.worn-single-player');

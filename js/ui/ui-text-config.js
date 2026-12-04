@@ -217,8 +217,8 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     state.tutorial++;state.gold+=Math.round(t.rewardGold);state.ore+=Math.round(t.rewardOre);
     let armor=null;
     if(state.tutorial===1){
-      const tier=Math.max(1,Math.round(t.armorTier)),slot=Math.max(0,Math.min(3,Math.round(t.armorSlot))),quality=clampQualityRank(t.armorQuality);
-      armor=forceGearQuality(gear(tier,slot,0,state.job),quality);addGear(armor);
+      const slot=Math.max(0,Math.min(3,Math.round(t.armorSlot))),quality=clampQualityRank(t.armorQuality);
+      armor=forceGearQuality(gear(slot,0,state.job),quality);addGear(armor);
     }
     save();render();
     toast(armor?`獲得 ${AFFIX_RANK[gearQualityRank(armor)]} ${equipmentDisplayName(armor)}、${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`:`獲得 ${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`);
@@ -231,10 +231,10 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     const auditedGrantConfiguredDropBase=grantConfiguredDrop;
     grantConfiguredDrop=function(rule,e,rng=Math.random){
       if(rule?.type!=='gear')return auditedGrantConfiguredDropBase(rule,e,rng);
-      const qty=randomQuantity(rule,rng),mode=e.difficulty||0,mi=e.region??state.map,tier=regionTier(mi),r=GAMEPLAY_SETTINGS.rewards;
+      const qty=randomQuantity(rule,rng),mode=e.difficulty||0,r=GAMEPLAY_SETTINGS.rewards;
       for(let q=0;q<qty;q++){
         const first=rng(),quality=first<r.equipmentQuality.rareChance?2:(rng()<r.equipmentQuality.fineConditionalChance?1:0);
-        const g=gear(tier,Math.floor(rng()*4),0);
+        const g=gear(Math.floor(rng()*4),0);
         forceGearQuality(g,quality);modeAffixes(g,mode);addGear(g);
       }
       return {name:rule.name,count:qty};

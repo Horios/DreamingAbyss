@@ -74,9 +74,9 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
 
   // Add two unique skill gears (gel-charm & vine-staff) and equip them
   r.run(`
-    const g1 = gear(1, 3, 1, 0);
+    const g1 = gear(3,1,0);
     g1.formJob = 4; g1.form = 2; g1.skillId = 'gel-recovery';
-    const g2 = gear(1, 0, 1, 0);
+    const g2 = gear(0,1,0);
     g2.formJob = 4; g2.form = 0; g2.skillId = 'living-core-renewal';
     addGear(g1); addGear(g2);
     globalThis.__u1 = g1; globalThis.__u2 = g2;
@@ -171,7 +171,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   r.run(`(()=>{
     state.dust = 0;
     state.gold = 0;
-    const ord = gear(1, 1, 0, 0);
+    const ord = gear(1,0,0);
     ord.locked = false;
     delete ord.skillId;
     ord.formJob = 0;
@@ -189,7 +189,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   assert.equal(r.run('GAMEPLAY_SETTINGS.equipment.enhance.maxLevel'), 5, 'enhance cap must be +5');
   assert.equal(r.run('GAME_BALANCE.affixes.rerollCost.dustPerRoll'), 20);
   assert.equal(r.run('GAME_BALANCE.affixes.rerollCost.goldPerTier'), 120);
-  assert.equal(r.run('rollAffixes(gear(1,0,1,0)).length'), 1, 'every rolled gear should have exactly 1 reforgeable affix');
+  assert.equal(r.run('rollAffixes(gear(0,1,0)).length'), 1, 'every rolled gear should have exactly 1 reforgeable affix');
 
   // Unlock Stage 3 & Stage 4 via Map 1 clear + gem
   r.run('party.mapClears.map0 = 1; state.gems[0] = 1; state.dust = 0; state.ore = 0; state.gold = 0;');
@@ -222,7 +222,7 @@ test('UI button allocation: every feature has a single entry point with zero dup
     state.potions = 5;
     const tk = createCompanionToken(exportableBalance().companionTokens.catalog[0].id);
     addGear(tk);
-    const g1 = gear(1, 0, 1, 0);
+    const g1 = gear(0,1,0);
     addGear(g1);
     playerHero().equipped[0] = g1.id;
     render();

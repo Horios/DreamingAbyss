@@ -49,7 +49,6 @@
     const check=(obj,label)=>{if(obj?.textStyleId!==undefined&&(typeof obj.textStyleId!=='string'||obj.textStyleId!==''&&!ids.has(obj.textStyleId)))throw Error(label+' 指向不存在的文字稀有度');};
     for(const [job,slots] of (doc.equipmentForms||[]).entries())for(const [slot,forms] of (slots||[]).entries())for(const [i,form] of (forms||[]).entries())check(form,`裝備 ${job}-${slot}-${i}`);
     for(const boss of doc.equipmentPowerSystem?.bossAffixes||[])check(boss,'BOSS 裝備 '+boss.id);
-    check(doc.equipmentPowerSystem?.rerollItem,'強度重鑄石');
     for(const item of doc.items||[])check(item,'道具 '+item.id);
   }
   const baseValidate=validateBalanceConfig;
@@ -71,8 +70,8 @@
     if(!g)return null;
     let id='';
     if(g.boss!==undefined){
-      const group=MAPS[g.region]?.parallel?'parallel':'legacy',family=Math.max(0,Math.min(5,Number(g.boss)||0)),high=(Number(g.tier)||1)>6?'high':'low';
-      id=globalThis.__EMBERWILD_EQUIPMENT_POWER?.bossAffixes?.find(x=>x.id===`${group}_${high}_${family}`)?.textStyleId||'';
+      const group=MAPS[g.region]?.parallel?'parallel':'legacy',family=Math.max(0,Math.min(5,Number(g.boss)||0));
+      id=globalThis.__EMBERWILD_EQUIPMENT_POWER?.bossAffixes?.find(x=>x.id===`${group}_low_${family}`)?.textStyleId||'';
     }else id=g.starterPack?.textStyleId||itemForm(g)?.textStyleId||'';
     return textRarityStyleById(id);
   }

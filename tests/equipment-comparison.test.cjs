@@ -45,7 +45,7 @@ test('Equipment previews match actual swaps for every class and position, includ
 test('Affix deltas sum duplicates, retain lost bonuses, separate targets and include unlearned skills',()=>{
   const r=loadRuntime(root);
   const result=json(r,`
-    start(1);closeModal();const h=playerHero(),current=h.bag.find(g=>g.id===h.equipped[1]),next=gear(1,1,0,1);
+    start(1);closeModal();const h=playerHero(),current=h.bag.find(g=>g.id===h.equipped[1]),next=gear(1,0,1);
     current.affix=[{type:2,rank:1,value:8},{type:0,rank:1,value:3},{type:0,rank:1,value:3},{type:12,rank:1,value:9,element:'fire'},{type:5,rank:1,value:2,skill:0}];
     next.affix=[{type:0,rank:1,value:5},{type:4,rank:1,value:18,skill:3},{type:12,rank:1,value:6,element:'ice'},{type:5,rank:1,value:1,skill:0}];
     const proc=CLASSES[1].skills.findIndex(sk=>sk[1]==='proc');
@@ -67,7 +67,7 @@ test('Affix deltas sum duplicates, retain lost bonuses, separate targets and inc
 test('An enhanced equipped item uses live values in previews while combat retains the original snapshot',()=>{
   const r=loadRuntime(root);
   const result=json(r,`
-    start(0);closeModal();const h=playerHero(),worn=h.bag.find(g=>g.id===h.equipped[0]),next=gear(1,0,0,0);next.affix=[{type:0,rank:1,value:20}];h.bag.push(next);
+    start(0);closeModal();const h=playerHero(),worn=h.bag.find(g=>g.id===h.equipped[0]),next=gear(0,0,0);next.affix=[{type:0,rank:1,value:20}];h.bag.push(next);
     spawnGroup();running=true;EmberwildSecondsCombat.step();const frozen=EmberwildBattleConfiguration.combat(()=>stats(h));worn.plus=10;
     const idle=__EMBERWILD_TEAM_EQUIPMENT.withLiveEquipment(()=>equipmentComparison(h,next,0)),preview=equipmentComparison(h,next,0),battle=EmberwildBattleConfiguration.combat(()=>stats(h)),live=stats(h);
     return {idle,preview,frozen,battle,live,pending:EmberwildBattleConfiguration.pending()};

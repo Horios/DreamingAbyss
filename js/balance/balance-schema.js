@@ -21,8 +21,8 @@ balanceReference=function(){
     for(const path of paths)legacy['balanceSettings.'+path]={status:'deprecated',replacement,note};
   };
   add(['difficulty.modes[].equipmentChance','difficulty.modes[].gemChance','difficulty.modes[].bossGearChance','difficulty.modes[].legendaryGearChance','difficulty.materialChance','rewards.potionDropChance','rewards.radiant.normalElite','rewards.radiant.bossFinal'],'balanceSettings.drops.entries');
-  add(['equipment.difficultyAffix.baseAttackPerTier','equipment.difficultyAffix.baseHpPerTier','equipment.difficultyAffix.defenseBasePerTier','equipment.difficultyAffix.defensePerRankPerTier','equipment.difficultyAffix.critBase','equipment.difficultyAffix.critPerRank','equipment.difficultyAffix.skillChance'],'balance.affixes.poolBySlotRank');
-  add(['equipment.boss.powerByDifficulty','equipment.boss.skillEffectByDifficulty'],'equipmentPowerSystem.bossAffixes / equipmentPowerSystem.strength');
+  add(['equipment.difficultyAffix.baseAttack','equipment.difficultyAffix.baseHp','equipment.difficultyAffix.defenseBase','equipment.difficultyAffix.defensePerRank','equipment.difficultyAffix.critBase','equipment.difficultyAffix.critPerRank','equipment.difficultyAffix.skillChance'],'balance.affixes.poolBySlotRank');
+  add(['equipment.boss.powerByDifficulty','equipment.boss.skillEffectByDifficulty'],'equipmentPowerSystem.bossAffixes');
   add(['monsters.encounter.bossChance','maps.catalog[].bossChance'],'balanceSettings.monsters.bossMeter','一般地圖固定視為 0；BOSS 由進度與手動挑戰生成。終局地圖仍使用固定關卡規則。');
   out.legacySettings=legacy;
   out.balancePaths['balanceSettings.drops.entries']='所有可配置物品掉落的唯一機率來源；各規則依來源怪物、遭遇種類與難度獨立判定，並受 maxDrops 與掉寶率加成影響。';

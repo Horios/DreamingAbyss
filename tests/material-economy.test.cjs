@@ -28,7 +28,7 @@ test('immediate crafting handles one, batch, max, invalid quantity, cap, rollbac
  r.run('state.dust=100;globalThis.goldBefore=state.gold;sellMaterial("粉塵",100)');assert.equal(r.run('state.dust'),100);assert.equal(r.run('state.gold===goldBefore'),true);assert.equal(r.run('__EMBERWILD_CAN_SELL("material","粉塵")'),false);assert.deepEqual(r.errors,[]);
 });
 test('equipment salvage uses actual equipmentLevel and powerTier, ignores quality and plus; core custom rewards are rejected',()=>{
- const r=game();for(const [level,tier,dust,ore]of [[1,1,10,0],[1,2,10,1],[3,3,30,1],[5,4,50,2],[10,5,100,2],[10,6,100,3],[20,8,200,4],[30,10,300,5]]){r.ctx.params={level,tier};for(const [rar,plus]of [[0,0],[3,12]]){r.ctx.q=rar;r.ctx.p=plus;assert.deepEqual(json(r,'(()=>{const g=gear(1,0,0,0);Object.assign(g,{equipmentLevel:params.level,powerTier:params.tier,rar:q,plus:p});return update12SalvageRewards(g);})()'),{dust,ore});}}
+ const r=game();for(const [level,tier,dust,ore]of [[1,1,10,0],[1,2,10,1],[3,3,30,1],[5,4,50,2],[10,5,100,2],[10,6,100,3],[20,8,200,4],[30,10,300,5]]){r.ctx.params={level,tier};for(const [rar,plus]of [[0,0],[3,12]]){r.ctx.q=rar;r.ctx.p=plus;assert.deepEqual(json(r,'(()=>{const g=gear(0,0,0);Object.assign(g,{equipmentLevel:params.level,powerTier:params.tier,rar:q,plus:p});return update12SalvageRewards(g);})()'),{dust,ore});}}
  const bad=structuredClone(d);bad.inventoryIcons.push({kind:'equipment',key:'form:0:0:0',iconType:'auto',salvageRewards:[{type:'dust',quantity:999}]});r.ctx.bad=bad;assert.throws(()=>r.run('EmberwildBalanceDocument.validate(bad)'));
 });
 test('life runtime, navigation and old state fields are gone, while BOSS craft remains usable',()=>{

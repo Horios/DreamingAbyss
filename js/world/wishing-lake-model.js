@@ -5,7 +5,7 @@
  const DEFAULTS={version:1,enabled:true,unlock:{source:'mapClears',mapId:'map0'},dailyLimit:1,reset:{timezone:'Asia/Taipei',hour:0},allowEquipment:false,allowTokens:false,allowSpecial:false,
   typeWeights:{gold:50,item:30,equipment:20},
   gold:{min:500,max:20000,bands:[{min:500,max:1999,weight:50},{min:2000,max:4999,weight:30},{min:5000,max:9999,weight:15},{min:10000,max:20000,weight:5}]},
-  equipment:{progressSource:'mapClears',rangeSource:'regionTier',aheadChance:.1,aheadLevels:5,qualitySource:'normalDrops',tierSource:'normalDrops'},
+  equipment:{progressSource:'mapClears',rangeSource:'regionTier',aheadChance:.1,aheadLevels:5,qualitySource:'normalDrops'},
   inputs:[['gel','黏稠凝膠',50],['fang','完整狼牙',50]].map(([id,key,n])=>({id,kind:'material',key,enabled:true,quantityMode:'fixed',min:n,max:n,poolId:'daily',specialTrigger:''})),
   pools:[{id:'daily',name:'每日湖泊回贈',rewards:[{id:'gold',type:'gold',enabled:true,weight:1,minMapId:'map0',allowAhead:false},{id:'heal',type:'item',kind:'item',key:'heal_small',min:2,max:5,enabled:true,weight:50,minMapId:'map0',allowAhead:false},{id:'iron',type:'item',kind:'material',key:'鍛鐵',min:5,max:12,enabled:true,weight:30,minMapId:'map0',allowAhead:false},{id:'gear',type:'equipment',enabled:true,weight:1,minMapId:'map0',allowAhead:true}]}],
   future:{fairyEvents:[],companionQuests:[],festivals:[],stateFields:{festivalClaims:'object',fairyEvents:'object',companionTriggers:'object',questCompletions:'object'}}};
@@ -15,7 +15,7 @@
   const row=rows.find(r=>r.kind===kind&&r.key===key);if(!row)return false;
   const meta=d.inventoryIcons?.find(r=>r.kind===kind&&r.key===key),item=d.items?.find(r=>r.id===key);
   if(meta?.locked||meta?.questItem||meta?.unique||meta?.saleEnabled===false||item?.questItem||item?.unique||item?.special||item?.locked||item?.consumable===false)return false;
-  if(kind==='item'&&!['healPotion','imbue','ward','elementTonic','timedBoost','gearTierReroll'].includes(item?.type))return false;
+  if(kind==='item'&&!['healPotion','imbue','ward','elementTonic','timedBoost'].includes(item?.type))return false;
   return !['日蝕王冠','升級卷軸'].includes(key)&&!key.startsWith('companion-ticket-');
  }
  function region(d,clears){return maps(d).map((m,i)=>({...m,index:i})).filter(m=>clears?.[m.id]===true).sort((a,b)=>b.max-a.max||b.min-a.min||a.index-b.index)[0]||null;}
@@ -43,7 +43,7 @@
   if(!int(g?.min,500,20000)||!int(g?.max,g?.min,20000)||!Array.isArray(g?.bands)||!g.bands.length||!g.bands.some(b=>b.weight>0))fail('金幣範圍限 500～20000，且需設定分段權重');
   else for(const b of g.bands)if(!int(b.min,g.min,g.max)||!int(b.max,b.min,g.max)||!num(b.weight,0,1e9))fail('金幣分段無效');
   const e=c.equipment;
-  if(e?.progressSource!=='mapClears'||e?.rangeSource!=='regionTier'||e?.qualitySource!=='normalDrops'||e?.tierSource!=='normalDrops'||!num(e?.aheadChance,0,1)||!int(e?.aheadLevels,0,5))fail('裝備須沿用通關地區、普通掉落品質／T 級，超前最多 5 級');
+  if(e?.progressSource!=='mapClears'||e?.rangeSource!=='regionTier'||e?.qualitySource!=='normalDrops'||!num(e?.aheadChance,0,1)||!int(e?.aheadLevels,0,5))fail('裝備須沿用通關地區、普通掉落品質，超前最多 5 級');
   function unique(rows,label){if(!Array.isArray(rows)||rows.length>1000){fail(label+' 必須為至多 1000 筆陣列');return [];}const seen=new Set();for(const r of rows){if(!obj(r)||typeof r.id!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(r.id)||seen.has(r.id))fail(label+' ID 無效或重複');seen.add(r?.id);}return rows.filter(obj);}
   const pools=unique(c.pools,'回贈池'),poolIds=new Set(pools.map(p=>p.id));
   for(const p of pools){const rewards=unique(p.rewards,'回贈列'),weights=p.typeWeights??c.typeWeights;

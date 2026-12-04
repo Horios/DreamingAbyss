@@ -20,7 +20,7 @@
     s.skills.core.effectPerExtraLevel=.18;
     Object.assign(s.skills.gems,{effectMultiplier:1.10,hybridMultiplier:1.05,hybridActiveHealAttack:.10});
     s.equipment??={};s.equipment.baseStats??={};s.equipment.enhance??={};s.equipment.boss??={};s.equipment.difficultyAffix??={};
-    Object.assign(s.equipment.difficultyAffix,{baseAttackPerTier:.6,baseHpPerTier:2.2,defenseBasePerTier:.5,defensePerRankPerTier:.2,critBase:2,critPerRank:2});
+    Object.assign(s.equipment.difficultyAffix,{baseAttack:.6,baseHp:2.2,defenseBase:.5,defensePerRank:.2,critBase:2,critPerRank:2});
     s.combat??={};s.combat.damageFormula??={};
     Object.assign(s.combat.damageFormula,{attackCoefficient:1,defenseCoefficient:.55,minimumDamage:1});
     s.combat.defenseEffectiveness=s.combat.damageFormula.defenseCoefficient;
@@ -37,9 +37,9 @@
     if(b.affixes.extendedValues.critDamage)Object.assign(b.affixes.extendedValues.critDamage,{normal:4,fine:8,rare:12,legendary:16});
     if(b.affixes.extendedValues.attackPercent)Object.assign(b.affixes.extendedValues.attackPercent,{normal:0,fine:0,rare:2,legendary:4});
     if(b.affixes.baseValues){
-      if(b.affixes.baseValues.attackPerTier)Object.assign(b.affixes.baseValues.attackPerTier,{min:0,max:1});
-      if(b.affixes.baseValues.hpPerTier)Object.assign(b.affixes.baseValues.hpPerTier,{min:1,max:3});
-      if(b.affixes.baseValues.defensePerTier)Object.assign(b.affixes.baseValues.defensePerTier,{min:0,max:1});
+      if(b.affixes.baseValues.attack)Object.assign(b.affixes.baseValues.attack,{min:0,max:1});
+      if(b.affixes.baseValues.hp)Object.assign(b.affixes.baseValues.hp,{min:1,max:3});
+      if(b.affixes.baseValues.defense)Object.assign(b.affixes.baseValues.defense,{min:0,max:1});
       if(b.affixes.baseValues.critPercent)Object.assign(b.affixes.baseValues.critPercent,{min:2,max:4,cap:12});
     }
     return b;
@@ -78,7 +78,6 @@
         EmberwildProgression.applyClassDefaults(cls,job);
         (cls.skills||[]).forEach((sk,i)=>{if(Number.isFinite(powers[job]?.[i]))sk.power=powers[job][i];});
       });
-      if(out.equipmentPowerSystem?.strength?.multipliers)out.equipmentPowerSystem.strength.multipliers=clone(EmberwildProgression.defaults.powerMultipliers);
       for(const x of out.equipmentPowerSystem?.bossAffixes||[])for(const e of x.effects||[])if(e?.key==='pierce')e.value=Math.max(1,Number((Number(e.value||0)*.6).toFixed(2)));
     }else{
       out.balanceSettings.meta??={};out.balanceSettings.meta.numericCompressionVersion=COMPRESSION_VERSION;
@@ -196,7 +195,6 @@
 
   useSupply=function(id){
     const item=SHOP.find(x=>x.id===id);if(globalThis.isHealPotion?.(item))return toast('治療藥水僅由自動喝藥設定使用');
-    const rerollItem=globalThis.__EMBERWILD_EQUIPMENT_POWER?.rerollItem;if(rerollItem&&id===rerollItem.id)return toast('請在「裝備工坊」放入裝備後使用'+rerollItem.name);
     if(!item||(state.consumables[id]||0)<1)return;
     const previous=state[item.type],count=state.consumables[id],previousHp=state.hp;let buff;
     if(EmberwildTimedBoosts.isElementalItem(item)){

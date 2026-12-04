@@ -29,14 +29,14 @@ test('material, consumable and gear sale eligibility and individual gear price a
  // A per-material sale prohibition is enforced at transaction level.
  const r=game();apply(r,[{kind:'material',key:'光輝碎塊',iconType:'auto',saleEnabled:false},{kind:'item',key:'imbue_fire',iconType:'auto',saleEnabled:false},{kind:'equipment',key:'form:0:0:0',iconType:'auto',sellPrice:123}]);
  r.run('state.materials["光輝碎塊"]=3;state.consumables.imbue_fire=2;');const gold=r.run('state.gold');r.run('sellMaterial("光輝碎塊",1);sellInventoryItem("imbue_fire",1);');assert.equal(r.run('state.gold'),gold);assert.equal(r.run('materialCount("光輝碎塊")'),3);assert.equal(r.run('state.consumables.imbue_fire'),2);
- r.run('globalThis.fixture=gear(1,0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);');assert.equal(r.run('equipmentSellPrice(fixture)'),123);r.run('sellGear(fixture.id)');assert.equal(r.run('state.gold'),gold+123);assert(!r.run('state.bag.some(g=>g.id===fixture.id)'));assert.deepEqual(r.errors,[]);
+ r.run('globalThis.fixture=gear(0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);');assert.equal(r.run('equipmentSellPrice(fixture)'),123);r.run('sellGear(fixture.id)');assert.equal(r.run('state.gold'),gold+123);assert(!r.run('state.bag.some(g=>g.id===fixture.id)'));assert.deepEqual(r.errors,[]);
 });
 test('custom salvage preserves the shared formula and grants all products into original stores with rollback',()=>{
  const r=game();apply(r,[{kind:'equipment',key:'form:0:0:0',iconType:'auto',salvageRewards:[{type:'material',key:'合金試件',quantity:2},{type:'item',key:'heal_small',quantity:1},{type:'gem',key:'0',quantity:2}]}]);
- r.run('globalThis.fixture=gear(2,0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);');const before=plain(r.run('({ore:state.ore,dust:state.dust,gem:state.gems[0],potion:healPotionCount("heal_small")})'));
+ r.run('globalThis.fixture=gear(0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);');const before=plain(r.run('({ore:state.ore,dust:state.dust,gem:state.gems[0],potion:healPotionCount("heal_small")})'));
  r.run('salvage(fixture.id)');assert.equal(r.run('state.ore'),before.ore+Math.floor(r.run('fixture.powerTier')/2));assert.equal(r.run('state.dust'),before.dust+10*r.run('gearRequiredLevel(fixture)'));assert.equal(r.run('materialCount("合金試件")'),2);assert.equal(r.run('healPotionCount("heal_small")'),before.potion+1);assert.equal(r.run('state.gems[0]'),before.gem+2);
  assert(M.entries(plain(r.run('exportableBalance()'))).find(x=>x.key==='合金試件').sources.includes('salvage'));
- r.run('fixture=gear(2,0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);globalThis.beforeFailure=JSON.stringify(packParty());globalThis.originalSave=save;save=()=>false;salvage(fixture.id);save=originalSave;');assert.equal(r.run('JSON.stringify(packParty())'),r.run('beforeFailure'));assert.deepEqual(r.errors,[]);
+ r.run('fixture=gear(0,0,0);fixture.form=0;fixture.formJob=0;state.bag.push(fixture);globalThis.beforeFailure=JSON.stringify(packParty());globalThis.originalSave=save;save=()=>false;salvage(fixture.id);save=originalSave;');assert.equal(r.run('JSON.stringify(packParty())'),r.run('beforeFailure'));assert.deepEqual(r.errors,[]);
 });
 test('gem prices distinguish disabled sales from zero-price sales and preserve stock on save failure and overflow',()=>{
  const r=game();r.run('state.gems[0]=3;');const gold=r.run('state.gold');assert.equal(r.run('sellCatalogueGem(0,1)'),false);

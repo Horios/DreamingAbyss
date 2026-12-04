@@ -30,7 +30,7 @@ test('shared enhancement formula takes the greater gain over +0..+12 and item le
 const sure="Math.random=()=>0;";
 test('actual enhancement, preview, combat stats and an existing save at the cap use the same growth without changing base/T',()=>{
   const r=game(),out=json(r,`(()=>{${sure}
-    const g=gear(3,0,0,0);Object.assign(g,{formJob:0,form:0,affix:[],powerTier:7,plus:0});
+    const g=gear(0,0,0);Object.assign(g,{formJob:0,form:0,affix:[],powerTier:7,plus:0});
     state.bag.push(g);const zero0=gearBaseStats(g);equipSharedGear(g.id,memberKey(playerHero()),0);state.ore=100000;state.dust=100000;state.materials['以太鍛鐵']=100;
     const before=stats(playerHero()).atk,ledgerBefore=equipmentStatContributions(g).total.atk,base=JSON.stringify(g.baseSnapshot),id=g.id,cost=upgradeMaterials(g),dust=state.dust;
     const preview=equipmentTotalSummaryText({...g,plus:1});enhance(id);const first={plus:g.plus,spent:dust-state.dust,attack:gearBaseStats(g).atk};
@@ -89,7 +89,7 @@ test('every published equipment form, starter weapon and BOSS slot has matching 
       // v0.206: characters start without gear; the starter weapon is the one the prologue hands over.
       fixtures.push(structuredClone(__EMBERWILD_STARTER_PACK.rows(job)[0].gear));
       for(let slot=0;slot<3;slot++)for(let form=0;form<ITEM_FORMS[job][slot].length;form++){
-        const g=gear(2,slot,0,job);Object.assign(g,{formJob:job,form,affix:[]});delete g.baseSnapshot;fixtures.push(g);
+        const g=gear(slot,0,job);Object.assign(g,{formJob:job,form,affix:[]});delete g.baseSnapshot;fixtures.push(g);
       }
       // v0.222: the published data has fewer regions; every existing region's BOSS gear is checked.
       for(let region=0;region<MAPS.length;region++)fixtures.push(bossGear(region,job,region%3));
@@ -128,7 +128,7 @@ test('all slots and T grades stay monotonic and additive; BOSS percentages apply
     const issues=[];let checked=0;
     for(let job=0;job<4;job++)for(let slot=0;slot<4;slot++)for(const tier of [1,2,6,12]){
       let previousT;for(let t=1;t<=10;t++){
-        const g=gear(tier,slot,0,job);Object.assign(g,{powerTier:t,formJob:job,form:0,affix:[]});delete g.baseSnapshot;
+        const g=gear(slot,0,job);Object.assign(g,{powerTier:t,formJob:job,form:0,affix:[]});delete g.baseSnapshot;
         let previous;for(let plus=0;plus<=${MAX};plus++){
           g.plus=plus;const b=gearStatBreakdown(g),ledger=equipmentStatContributions(g);checked++;
           for(const k of ['atk','hp','def']){
@@ -169,7 +169,7 @@ test('runtime floors follow item levels, survive old enhanced saves, and ignore 
  const r=game(),out=json(r,`(()=>{
   const rows=[];
   for(const L of [1,5,10,30,60])for(const slot of [0,1,2]){
-   const g=gear(1,slot,0,0);Object.assign(g,{equipmentLevel:L,plus:0,powerTier:1,formJob:0,form:0,affix:[]});delete g.baseSnapshot;state.bag.push(g);
+   const g=gear(slot,0,0);Object.assign(g,{equipmentLevel:L,plus:0,powerTier:1,formJob:0,form:0,affix:[]});delete g.baseSnapshot;state.bag.push(g);
    const B=gearBaseStats(g),snapshot=JSON.stringify(g.baseSnapshot);
    for(let n=0;n<=${MAX};n++){
     g.plus=n;const total=gearBaseStats(g);globalThis.__EMBERWILD_OFFLINE_RULE_CACHE={};const cached=gearBaseStats(g);delete globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;

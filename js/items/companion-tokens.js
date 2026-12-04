@@ -115,7 +115,7 @@
   equipmentDisplayName=function(g){return M.isToken(g)?`+${g.plus} ${g.extractedPrefix?g.extractedPrefix+' ':''}${g.snapshot.name}`:baseDisplay(g);};
   equipmentNameHTML=function(g){return M.isToken(g)?`<span class="effect-quality-${g.rar}">${esc(equipmentDisplayName(g))}</span>`:baseNameHTML(g);};
   gearDesc=function(g){return M.isToken(g)?tokenStatsText(g):baseDesc(g);};
-  for(const name of ['reroll','rerollGear','rerollAffix','autoReroll','rerollEquipmentPowerTier','setAffixLock','toggleAffixLock']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);};}
+  for(const name of ['reroll','rerollGear','rerollAffix','autoReroll','setAffixLock','toggleAffixLock']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);};}
   const baseEnhance=enhance;
   enhance=function(id){const h=gearWearer(id),out=baseEnhance(id);if(h)withHero(h,clampVitals);return out;};
   try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companionTokens)config=M.normalize(saved.companionTokens);}catch(e){console.warn('信物設定載入失敗',e);}
@@ -124,7 +124,7 @@
   function tokenStatsText(g){
     // Merge identical stat targets after quality and enhancement scaling.
     const totals=new Map();
-    for(const e of M.effectsFor(g,GS('equipment.enhance.statPerLevel',.05))){
+    for(const e of M.effectsFor(g)){
       const key=JSON.stringify([e.key,e.element,e.race,e.skill]);
       if(totals.has(key)&&typeof e.value==='number')totals.get(key).value+=e.value;
       else totals.set(key,{...e});
@@ -170,7 +170,7 @@
   const tokenBound=(n,v,lower)=>v===''||Number.isFinite(Number(v))&&(lower?n>=Number(v):n<=Number(v));
   function tokenNumeric(g){
     const totals={atk:0,hp:0,def:0,speedPct:0},flat={flatAttack:'atk',flatHp:'hp',flatDefense:'def',speedPct:'speedPct'};
-    for(const e of M.effectsFor(g,GS('equipment.enhance.statPerLevel',.05))){
+    for(const e of M.effectsFor(g)){
       if(e.key==='basicElement')continue;
       const key=flat[e.key]||(['attackPct','hpPct','defensePct'].includes(e.key)?e.key:[e.key,e.element||'',e.race||'',e.skill??''].join(':'));
       totals[key]=Number(((totals[key]||0)+e.value).toFixed(6));

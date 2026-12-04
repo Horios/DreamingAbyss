@@ -38,7 +38,7 @@ const effective=f=>(f.fixedEffects||[]).filter(e=>!(e.key==='flatAttack'&&e.valu
 function game(job=0){
  const r=loadRuntime(root,'index.html',{},undefined,{bareStart:true});r.ctx.seed=structuredClone(seed);
  r.run(`applyBalanceConfig(seed,{persist:false});selectSaveSlot(1);start(${job});closeModal();
-  globalThis.make=(group,slot,index,tier=3)=>{const g=gear(tier,slot,0,group);g.formJob=group;g.form=index;g.powerTier=5;g.affix=[];delete g.baseSnapshot;if(slot===0)g.weaponType=itemForm(g).weaponType;g.name=gearName(g);return g;};
+  globalThis.make=(group,slot,index,tier=3)=>{const g=gear(slot,0,group);g.formJob=group;g.form=index;g.powerTier=5;g.affix=[];delete g.baseSnapshot;if(slot===0)g.weaponType=itemForm(g).weaponType;g.name=gearName(g);return g;};
   globalThis.wear=(group,index,slot=0)=>{const g=make(group,slot,index);addGear(g);equipGear(g.id);return g;};`);
  return r;
 }
@@ -113,7 +113,7 @@ test('runtime: bases act in combat (attack, attack speed, spell damage, cooldown
 
 test('runtime: armor and accessory wearers; classes without an armor of their own roll the armor they can wear',()=>{
  const r=game(1);
- assert.deepEqual(json(r,"[0,1,2,3].map(j=>{const g=gear(2,1,0,j);return itemForm(g).name+' '+gearWearableJobsText(g);})"),['鐵甲 戰士','布袍 法師、牧師','皮衣 弓箭手','布袍 法師、牧師']);
+ assert.deepEqual(json(r,"[0,1,2,3].map(j=>{const g=gear(1,0,j);return itemForm(g).name+' '+gearWearableJobsText(g);})"),['鐵甲 戰士','布袍 法師、牧師','皮衣 弓箭手','布袍 法師、牧師']);
  assert.deepEqual(json(r,'[0,1,2,3].map(j=>gearWearableJobsText(make(j,3,0)))'),['全職業','全職業','全職業','全職業']);
  const shop=r.run('equipmentShopView()');assert.match(shop,/全職業 · 飾品/);assert.match(shop,/法師、牧師 · 護甲/);
  assert.deepEqual(r.errors,[]);
@@ -160,7 +160,7 @@ test('saves: old templates migrate to the kept template of the same class, slot 
  assert(out.same,'idempotent');
  assert.deepEqual(out.rows,['a 長劍 sword','b 巨斧 axe','c 巨斧 axe','d 皮衣 ','e 木杖 staff','f 水晶球 grimoire','g 長弓 bow','h 權杖 holyStaff','i 凝膠護符 ','k 古木之心護腕 ','m 硬木符印 ','n 手弩 crossbow','o 布袍 ','p 鐵甲 ','q 布袍 ','w 布袍 ']);
  // A full save written with the old layout loads with every general gear on a kept template.
- r.run(`{for(const slot of [0,1,0]){const g=gear(2,slot,0,0);addGear(g);}save();
+ r.run(`{for(const slot of [0,1,0]){const g=gear(slot,0,0);addGear(g);}save();
   const data=JSON.parse(JSON.stringify(packParty())),bag=data.members[0].bag.filter(g=>g.boss===undefined&&g.tokenId===undefined).slice(-3);
   Object.assign(bag[0],{formJob:0,form:2,weaponType:'axe'});Object.assign(bag[1],{formJob:3,form:1});Object.assign(bag[2],{formJob:0,form:1,weaponType:'sword'});
   loadParty(data);}`);

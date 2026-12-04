@@ -86,11 +86,11 @@
     "balance.affixes.skillSpecialChance": "精良以上先改抽技能類詞條的機率",
     "balance.affixes.skillEffectShare": "進入技能類詞條後，抽到技能效果 % 的比例；其餘為冷卻/觸發率類",
     "balance.affixes.extendedPoolChance": "基礎詞條生成後，替換成暴傷/穿透/吸血/閃避/屬傷/種族增傷/抗性/攻擊%池的機率",
-    "balance.affixes.baseValues": "固定攻擊/生命/防禦與暴擊的基礎隨機範圍；前三者再乘裝備階級與品質倍率",
+    "balance.affixes.baseValues": "固定攻擊/生命/防禦與暴擊的基礎隨機範圍；前三者再乘品質倍率，不分裝備階級",
     "balance.affixes.skillEffectPercent": "各品質技能效果詞條 %",
     "balance.affixes.cooldownReduction": "各品質冷卻減少點數；proc 技能會把點數轉為觸發率",
     "balance.affixes.extendedValues.attackPercent": "新攻擊力 % 詞條；目前稀有 3%、傳說 5%",
-    "balance.affixes.rerollCost": "洗鍊金幣 = 裝備階級 × goldPerTier；粉塵 = dustPerRoll（固定每次，不乘階級）；自動洗鍊逐次正常扣費",
+    "balance.affixes.rerollCost": "洗鍊金幣 = gold（固定每次）；粉塵 = dustPerRoll（固定每次）；自動洗鍊逐次正常扣費",
     "balance.affixes.extendedValues.allCooldownReduction": "全技能冷卻縮減詞條；只影響有冷卻的主動技能，數值為冷卻縮減點數（換算見 balanceSettings.combat.seconds.cooldownReduction）",
     "balanceSettings.equipment.dropLevelGap": "一般與 BOSS 裝備使用 progression.xpLevelGap 相同的等級差倍率；enabled 控制啟用與否，舊 freeLevels／penaltyPerLevel／minimumMultiplier 僅保留相容，不再參與計算。",
     "balance.affixes.extendedValues.dropRateBonus": "各品質「掉寶率」詞條數值，單位為百分比",
@@ -98,8 +98,6 @@
     "balanceSettings.equipment.difficultyAffix": "hardChance / hellChance 與各品質累積門檻只決定難度品質處理；最終種類與數值由 balance.affixes.poolBySlotRank 抽取。",
     "items[].effectPercent": "抗性或屬性增幅百分比，各道具獨立設定。",
     "balance.affixes.poolBySlotRank": "實際洗鍊／隨機詞條池；第一層為裝備種類 0武器/1護甲/2副手/3飾品，第二層為詞條稀有度 0普通/1精良/2稀有/3傳說。每筆 type/chance/min/max 控制種類、百分比機率與數值；type 4/5 可用 skill 指定核心技能序號，-1 代表隨機。固定攻擊/生命/防禦的 min/max 會再乘裝備階級。",
-    "balanceSettings.equipment.enhance.flatStatsPerLevel": "LV1 裝備每 +1 的最低收益係數 atk/hp/def；round(強化等級 × (固定係數 + 裝等成長 × (需求等級 - 1))) 與 round(原始基礎能力 × 累計百分比) 取較大值，只增加原有屬性，信物維持百分比。",
-    "balanceSettings.equipment.enhance.flatStatsPerEquipmentLevel": "每多 1 裝備需求等級，最低收益每次強化的 atk/hp/def 成長係數；與 flatStatsPerLevel 相加，乘強化等級後四捨五入，和百分比收益取較大值。",
     "classes[].initialStats": "職業固定基礎能力（v0.161 起沒有角色等級成長）。",
     "balanceSettings.progression.characterLevel": "人物等級的經驗曲線（xpBase + L×xpLinear + L²×xpQuadratic，L 為目前等級減 1）與上限 maxLevel（Lv.1 起算）；達上限後不再累積。",
     "balanceSettings.rewards.gold": "金幣採獨立曲線和各怪物種類倍率，不共用 EXP。",
@@ -152,22 +150,22 @@
       "replacement": "balanceSettings.drops.entries",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
     },
-    "balanceSettings.equipment.difficultyAffix.baseAttackPerTier": {
+    "balanceSettings.equipment.difficultyAffix.baseAttack": {
       "status": "deprecated",
       "replacement": "balance.affixes.poolBySlotRank",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
     },
-    "balanceSettings.equipment.difficultyAffix.baseHpPerTier": {
+    "balanceSettings.equipment.difficultyAffix.baseHp": {
       "status": "deprecated",
       "replacement": "balance.affixes.poolBySlotRank",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
     },
-    "balanceSettings.equipment.difficultyAffix.defenseBasePerTier": {
+    "balanceSettings.equipment.difficultyAffix.defenseBase": {
       "status": "deprecated",
       "replacement": "balance.affixes.poolBySlotRank",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
     },
-    "balanceSettings.equipment.difficultyAffix.defensePerRankPerTier": {
+    "balanceSettings.equipment.difficultyAffix.defensePerRank": {
       "status": "deprecated",
       "replacement": "balance.affixes.poolBySlotRank",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
@@ -189,12 +187,12 @@
     },
     "balanceSettings.equipment.boss.powerByDifficulty": {
       "status": "deprecated",
-      "replacement": "equipmentPowerSystem.bossAffixes / equipmentPowerSystem.strength",
+      "replacement": "equipmentPowerSystem.bossAffixes",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
     },
     "balanceSettings.equipment.boss.skillEffectByDifficulty": {
       "status": "deprecated",
-      "replacement": "equipmentPowerSystem.bossAffixes / equipmentPowerSystem.strength",
+      "replacement": "equipmentPowerSystem.bossAffixes",
       "note": "僅保留舊 JSON 相容，不參與最終遊戲計算。"
     },
     "balanceSettings.monsters.encounter.bossChance": {
@@ -206,11 +204,6 @@
       "status": "deprecated",
       "replacement": "balanceSettings.monsters.bossMeter",
       "note": "一般地圖固定視為 0；BOSS 由進度與手動挑戰生成。終局地圖仍使用固定關卡規則。"
-    },
-    "balanceSettings.equipment.enhance.statPerLevel": {
-      "status": "unused",
-      "replacement": "balanceSettings.equipment.enhance.levels",
-      "note": "v0.181 起裝備與信物都依強化表的累計加成成長，不再使用每級百分比。"
     },
     "classes[].growthPerLevel": {
       "status": "removed",
@@ -287,7 +280,7 @@
   "affixPoolRule": "詞條品質仍由 qualityChance 決定；決定品質後，只會從對應裝備種類＋詞條稀有度的 poolBySlotRank 抽取。每個池的 chance 合計必須固定為 100%；舊版 weight 會在匯入時按比例轉換為 chance。",
   "equipmentIdentity": {
     "naming": "一般裝備名稱 = 基底名稱；BOSS 裝備只使用 BOSS 專屬名稱。v0.215 起沒有前綴／後綴。",
-    "stats": "一般裝備 ATK/HP/DEF 只由基底、T1~T10 與既有 +N 強化計算。",
+    "stats": "一般裝備 ATK/HP/DEF 由各部位固定白值、基底固定效果與 +N 強化的固定白值計算，沒有裝備階級。",
     "boss": "BOSS 裝備保留三條專屬效果及兩個可洗鍊隨機詞綴。",
     "effects": [
       "basicElement",

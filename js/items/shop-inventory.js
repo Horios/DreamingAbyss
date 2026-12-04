@@ -2,7 +2,7 @@
 (function installShopInventoryOverhaul(){
   const clone=v=>JSON.parse(JSON.stringify(v));
   const catalog=globalThis.EmberwildShopCatalog;
-  const catalogOptions=items=>({items:items||SHOP,rerollItem:globalThis.__EMBERWILD_EQUIPMENT_POWER?.rerollItem,equipmentForms:ITEM_FORMS,maps:GAMEPLAY_SETTINGS.maps.catalog,classes:CLASSES});
+  const catalogOptions=items=>({items:items||SHOP,equipmentForms:ITEM_FORMS,maps:GAMEPLAY_SETTINGS.maps.catalog,classes:CLASSES});
   let SHOP_SETTINGS=catalog.validate(undefined,catalogOptions());
   const publishSettings=()=>{globalThis.__EMBERWILD_SHOP_SETTINGS=SHOP_SETTINGS;};
   publishSettings();
@@ -32,7 +32,7 @@
     out.notes.push('shopSettings.schemaVersion=3；randomOffers.entries 與 fixedOffers.entries 是隨機／固定商店的有效商品池。空陣列表示不上架任何商品，移除池中商品不刪除玩家庫存。舊版抗性與屬性增幅商品會遷移為停用。',
       'randomOffers.entries 的 selection=weighted 依 weight 抽選；selection=extra 依 chance 每批額外判定一次。重鑄石也由這個商品池控制。',
       '商品 type=item 的 key 引用 items[].id；unitPrice=null 沿用 items[].cost。名稱與說明留空時沿用道具本身；實際效果由結構化能力自動產生。',
-      'items[].shopEnabled 與 equipmentPowerSystem.rerollItem.shopChance/shopPrice 僅用於舊 JSON 遷移；新版商店由 shopSettings 控制。');
+      'items[].shopEnabled 僅用於舊 JSON 遷移；新版商店由 shopSettings 控制。');
     return out;
   };
   const baseReference=balanceReference;
@@ -74,11 +74,11 @@
     const old=clone(party.market),gold=state.gold,count=party.market.refreshCount||0;state.gold-=cost;const next=generateMarket();next.refreshCount=count+1;next.dayKey=localDayKey();party.market=next;
     if(!save()){party.market=old;state.gold=gold;return;}render();toast(`商品已刷新；下次刷新 ${currentRefreshCost()} 金幣`);
   };
-  function resolvedOffer(input){const offer=input?.ruleId==='__gear_tier_reroll__'?{...input,kind:'item',key:'power_tier_reroll'}:input;return offer;}
+  function resolvedOffer(input){return input;}
   function marketRule(offer){return SHOP_SETTINGS.randomOffers.entries.find(x=>x.id===offer?.ruleId)||null;}
   function marketOfferIsListed(input){
     const offer=resolvedOffer(input),matches=rule=>rule?.enabled&&rule.type===offer.kind&&(rule.type==='item'?rule.key===offer.key:rule.type==='gem'?rule.key==='random'||rule.key===offer.key:rule.type==='material'?rule.key==='region'||rule.key===offer.key:true);
-    if(offer.ruleId&&offer.ruleId!=='__gear_tier_reroll__')return !!matches(marketRule(offer));
+    if(offer.ruleId)return !!matches(marketRule(offer));
     return SHOP_SETTINGS.randomOffers.entries.some(matches);
   }
   function offerItem(offer){return offer.kind==='item'?SHOP.find(x=>x.id===offer.key):null;}
@@ -180,7 +180,7 @@
   function setInventoryItemCount(item,n){n=Math.max(0,Math.floor(Number(n)||0));if(item.type==='levelScroll')setMaterialCount('升級卷軸',n);else if(typeof isHealPotion==='function'&&isHealPotion(item))setHealPotionCount(item.id,n);else state.consumables[item.id]=n;}
   globalThis.__EMBERWILD_INVENTORY_STOCK={item:inventoryItemById,count:id=>{const item=inventoryItemById(id);return item?inventoryItemCount(item):0;},set:(id,n)=>{const item=inventoryItemById(id);if(!item)return false;setInventoryItemCount(item,n);return true;}};
   const inventoryItemSellPrice=item=>item.type==='levelScroll'?materialSellPrice('升級卷軸'):itemSellPrice(item.id);
-  globalThis.useInventoryItem=function(id,key){const item=inventoryItemById(id);if(!item)return;if(item.type==='levelScroll')return false;/* v0.161: level scrolls have no use; old stock is refunded on load */const h=partyMember(key);if(!h)return;if(id==='power_tier_reroll'){setTab('forge');toast('請選擇裝備後使用'+item.name);return;}if(typeof isHealPotion==='function'&&isHealPotion(item)){openHealingSettings();return;}if(inventoryItemCount(item)<1)return toast('道具數量不足');pageHeroSelection.set('equipment',key);withHero(h,()=>useSupply(id));render();};
+  globalThis.useInventoryItem=function(id,key){const item=inventoryItemById(id);if(!item)return;if(item.type==='levelScroll')return false;/* v0.161: level scrolls have no use; old stock is refunded on load */const h=partyMember(key);if(!h)return;if(typeof isHealPotion==='function'&&isHealPotion(item)){openHealingSettings();return;}if(inventoryItemCount(item)<1)return toast('道具數量不足');pageHeroSelection.set('equipment',key);withHero(h,()=>useSupply(id));render();};
   globalThis.sellInventoryItem=function(id,qty){if(globalThis.__EMBERWILD_CAN_SELL?.('item',id)===false)return toast('此消耗品不可販售');const item=inventoryItemById(id);if(!item)return;const have=inventoryItemCount(item),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const price=inventoryItemSellPrice(item),gold=state.gold;if(!Number.isSafeInteger(price*n)||gold+price*n>1e12)return toast('金幣已達上限，道具已保留');setInventoryItemCount(item,have-n);state.gold+=price*n;if(!save()){setInventoryItemCount(item,have);state.gold=gold;return;}render();toast(`已販售 ${item.name} ×${n}，獲得 ${price*n} 金幣`);};
   globalThis.inventoryMaterialIcon=function(name){
     const glyphs={'鍛鐵':['anvil','#a9c98b'],'粉塵':['sparkles','#dfbe70'],'以太鍛鐵':['anvil','#9c9df2'],'光輝碎塊':['sparkles','#dfbe70'],'升級卷軸':['scroll-text','#dfbe70']};
@@ -189,14 +189,14 @@
   };
   function inventoryItemIcon(item){
     const ticket=item.type==='levelScroll'||EmberwildTimedBoosts.isItem(item),bottle=['healPotion','imbue','ward','elementTonic'].includes(item.type);
-    const key=ticket?'ticket':bottle?'flask-round':item.type==='gearTierReroll'?'sparkles':'package';
+    const key=ticket?'ticket':bottle?'flask-round':'package';
     const tone=ticket?'#dfbe70':item.type==='healPotion'?'#ed7774':({fire:'#ed7774',ice:'#87c5e7',wind:'#7acfab',light:'#dfbe70',shadow:'#b29adc'})[item.element]||'#a9c98b';
     return `<span class="inventory-item-icon" style="color:${tone}" aria-hidden="true">${globalThis.__EMBERWILD_INVENTORY_ICON?.('item',item.id||'','lucide:'+key,{size:26})||__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+key,[],{size:26})}</span>`;
   }
   globalThis.inventoryItemIcon=inventoryItemIcon;
   // Item tab: tickets, potions, other consumables and skill gems are separate blocks.
   accountItemsView=function(){
-    ensureHealingPotionState();const target=pageHero('equipment')||party.members[0],rows=[...SHOP].filter(item=>inventoryItemCount(item)>0),needsTarget=rows.some(item=>!['levelScroll','gearTierReroll'].includes(item.type)&&!isHealPotion(item)&&!EmberwildTimedBoosts.isItem(item));
+    ensureHealingPotionState();const target=pageHero('equipment')||party.members[0],rows=[...SHOP].filter(item=>inventoryItemCount(item)>0),needsTarget=rows.some(item=>!item.type==='levelScroll'&&!isHealPotion(item)&&!EmberwildTimedBoosts.isItem(item));
     const slot=item=>`<div class="account-item-row icon-only-row" data-inventory-item="${esc(item.id)}">${itemSlotHTML('item',item.id,{count:inventoryItemCount(item),context:'inventory'})}</div>`;
     const isPotion=item=>isHealPotion(item)||['imbue','ward','elementTonic'].includes(item.type),isTicket=item=>EmberwildTimedBoosts.isItem(item);
     const potions=rows.filter(isPotion),tickets=rows.filter(item=>!isPotion(item)&&isTicket(item)),others=rows.filter(item=>!isPotion(item)&&!isTicket(item));
