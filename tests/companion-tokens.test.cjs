@@ -46,7 +46,7 @@ test('JSON changes affect equipped stats/abilities, deleted definitions retain o
 });
 // Captured from the untouched 175fd57 (v0.207) checkout: inventory fixes must not change the current balance.
 // v0.215 recaptured the LV1 rows: the general equipment templates lost their fixed effects on purpose.
-test('LV1 equipment and player stats retain the untouched v0.207 checkpoint',()=>{
+test('LV1 equipment and player stats match the v0.266 fixed-value checkpoint',()=>{
  const r=loadRuntime(root,'index.html',{},undefined,{bareStart:true});r.run('Math.random=()=>.5;start(0);');
  const out=json(r,`(()=>{const out=[];for(const job of [0,1,2,3])for(const lv of [1]){const h=initial(job);h.stats=[5,6,7];h.advanced=false;for(const slot of [1,2,3,3]){const g=gear(slot,2,job);g.plus=2;g.affix=[{type:0,value:2,rank:1}];h.bag.push(g);h.equipped.push(g.id);}out.push({job,lv,v:stats(h)});}return out;})()`);
  assert.deepEqual(out,JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/player-v0207.json'),'utf8')).filter(x=>x.lv===1));

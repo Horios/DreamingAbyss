@@ -12,7 +12,7 @@ test('Equipment previews match actual swaps for every class and position, includ
     for(let job=0;job<4;job++){
       start(job);closeModal();const h=playerHero();h.lv=30;save();
       for(let position=0;position<5;position++){
-        const g=gear(1,Math.min(position,3),0,job);
+        const g=gear(Math.min(position,3),0,job);
         g.affix=[{type:0,rank:1,value:7},{type:2,rank:1,value:8},{type:9,rank:1,value:5}];
         h.bag.push(g);
         const idle=equipmentComparison(h,g,position),equipped=JSON.stringify(h.equipped),plan=JSON.stringify(__EMBERWILD_TEAMS.plan());

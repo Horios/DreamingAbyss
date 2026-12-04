@@ -22,10 +22,9 @@
  function range(d,m){
   if(!m)throw Error('尚無通關地區');
   const e=d.balanceSettings.equipment,cap=Math.max(1,Math.floor(Number(e.maxLevel)||60));
-  // Ordinary drops use regionTier and have one required level per region.
-  const tier=m.index===6?6:Math.ceil(m.min/5);
-  const level=Math.min(cap,Math.max(1,Math.round(e.requiredLevel.base+(tier-1)*e.requiredLevel.perTier)));
-  return {min:level,max:level,cap,tier};
+  // v0.266: ordinary drops have no equipment tier; every region gives the base required level.
+  const level=Math.min(cap,Math.max(1,Math.round(e.requiredLevel.base)));
+  return {min:level,max:level,cap};
  }
  function issues(c,d){
   const out=[],fail=s=>out.push(s),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),num=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b,int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -83,8 +82,8 @@
   if(type==='gold'){const b=pick(c.gold.bands,rng);return {...result,amount:integer(b.min,b.max,rng)};}
   if(type==='item')return {...result,kind:r.kind,key:r.key,quantity:integer(r.min,r.max,rng)};
   const m=region(d,clears),limits=range(d,m),top=Math.min(limits.cap,limits.max+c.equipment.aheadLevels),ahead=r.allowAhead&&top>limits.max&&rng()<c.equipment.aheadChance;
-  const level=ahead?integer(limits.max+1,top,rng):integer(limits.min,limits.max,rng),e=d.balanceSettings.equipment.requiredLevel;
-  return {...result,mapId:m.id,mapIndex:m.index,level,ahead:!!ahead,tier:Math.max(1,Math.min(12,1+Math.floor((level-e.base)/e.perTier)))};
+  const level=ahead?integer(limits.max+1,top,rng):integer(limits.min,limits.max,rng);
+  return {...result,mapId:m.id,mapIndex:m.index,level,ahead:!!ahead};
  }
  function simulate(c,d,{mapId,inputId,quantity,count=1000},rng=Math.random){
   normalize(c,d);const m=maps(d).find(m=>m.id===mapId),input=c.inputs.find(r=>r.id===inputId&&r.enabled&&!r.specialTrigger);
