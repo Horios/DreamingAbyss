@@ -184,7 +184,7 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
  const wide=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return {zoom:getComputedStyle(document.documentElement).zoom,font:b('.layout>main .bag-tabs').height,layoutBottom:b('.layout').bottom,mainWidth:Math.round(b('.layout>main').width),journalRight:b('#globalBattleJournal').right,doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};});
  // v0.160: no page zoom (it shifted tooltips and spotlights placed from viewport coordinates).
  assert.equal(wide.zoom,'1');assert(wide.layoutBottom<=1081&&wide.journalRight<=1921,'the layout fits the screen '+JSON.stringify(wide));
- assert.equal(wide.mainWidth,1360,'v0.274: desktop info area grows with the window up to 1360px');
+ assert.equal(wide.mainWidth,1040,'desktop info area keeps a fixed width on wide screens');
  const slot=p.locator('.bag-cell[data-bag-ref]').nth(1);await slot.hover();await p.waitForSelector('#item-hover-tooltip:not([hidden])');
  const tip=await p.evaluate(()=>{const t=document.getElementById('item-hover-tooltip').getBoundingClientRect(),s=document.querySelectorAll('.bag-cell[data-bag-ref]')[1].getBoundingClientRect();return {gap:t.left>=s.right?t.left-s.right:s.left-t.right,dy:Math.abs(t.top-s.top)};});
  assert(tip.gap>=0&&tip.gap<=16&&tip.dy<=4,'the hover card sits right beside the item '+JSON.stringify(tip));
