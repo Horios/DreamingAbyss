@@ -56,7 +56,7 @@ test('token chance tracks ordinary equipment for normal/elite/boss in all diffic
 });
 test('token backpack uses three columns and selects persistent details without opening an item dialog',()=>{
  const r=inventory();r.run(`globalThis.a=fixture('detail-a','berserk'),b=fixture('detail-b','guardian');setInventoryCategory('tokens');selectInventoryToken(b.id);`);const html=r.run('equipmentView()');
- // v0.211 grid bag: tokens are grid slots; the selected token's detail stays in the bag's detail pane.
- assert.match(html,/class="bag-grid"/);assert.match(html,/aria-label="道具詳細資訊"/);assert.match(html,/bag-detail[^]*?守護信物/);assert.match(html,/data-bag-ref="g:detail-b"[^>]*aria-pressed="true"/);assert.doesNotMatch(html,/openItemSlotDetails/);assert.notEqual(r.elements.get('item-detail-dialog')?.open,true);
+ // v0.211 grid bag: tokens are grid slots; the selection is kept on the slot.
+ assert.match(html,/class="bag-grid"/);/* v0.276: no fixed detail pane; details are the hover card and the gear window */assert.doesNotMatch(html,/aria-label="道具詳細資訊"/);assert.match(html,/bag-layout[^"]*is-full/);assert.match(html,/data-bag-ref="g:detail-b"[^>]*aria-pressed="true"/);assert.doesNotMatch(html,/openItemSlotDetails/);assert.notEqual(r.elements.get('item-detail-dialog')?.open,true);
  assert.deepEqual(r.errors,[]);
 });

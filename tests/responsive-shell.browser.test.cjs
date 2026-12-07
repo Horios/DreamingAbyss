@@ -54,31 +54,22 @@ test('Exploration: a phone shows both sides without scrolling and keeps the cont
  }finally{await r.browser.close();}
 });
 
-test('Phone detail sheets: inventory, worn slots and mail open on a tap and close again; desktop keeps both panes',async()=>{
+test('Phone detail sheets: equipment opens the gear window; materials, worn slots and mail open on a tap and close again; desktop has no sheet',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:390,height:844});await setup(p);
  const idle=()=>p.waitForFunction(()=>!isEmberwildUIInteracting());
- // Inventory
+ // Inventory (v0.276): equipment has no detail sheet; a tap opens the gear window with the actions.
  await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
- assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),false,'detail waits for a tap');
- // v0.211 grid bag: the grid uses the page scroll; a tap on a slot opens the detail sheet.
+ assert.equal(await p.locator('.inventory-detail-wrap').count(),0,'no fixed equipment detail pane');
  assert.equal(await p.locator('.bag-grid-pane').evaluate(e=>getComputedStyle(e).overflowY),'visible','the grid uses the page scroll');
  const cells=p.locator('.bag-cell[data-bag-ref]');assert(await cells.count()>=2,'the setup has bag gear');
  await cells.nth(1).click();await idle();
- // v0.248: a tap also opens the unified gear modal above the sheet; close it to use the sheet.
- await p.evaluate(()=>closeModal());
- assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
- const sheet=await p.evaluate(()=>{const b=document.querySelector('.inventory-detail-wrap').getBoundingClientRect(),nav=document.querySelector('.layout>aside').getBoundingClientRect();return {top:b.top,bottom:b.bottom,nav:nav.top,width:b.width};});
- assert(Math.abs(sheet.bottom-sheet.nav)<=1&&sheet.width===390&&sheet.top>100,'the sheet rises from the navigation '+JSON.stringify(sheet));
- await p.evaluate(()=>render());assert.equal(await p.locator('.inventory-detail-wrap .sheet-head').isVisible(),true,'the sheet survives a redraw');
+ assert.equal(await p.evaluate(()=>$('modal').dataset.view),'unified-gear');
+ assert.equal(await p.evaluate(()=>currentDetailSheet()),'','no sheet under the gear window');
  const id=await p.evaluate(()=>inventorySelectedGearId);
- await p.locator('.inventory-detail-wrap button',{hasText:/^(鎖定|已鎖定|解除鎖定)/}).first().click();await idle();
- assert.equal(await p.evaluate(id=>!!findGear(id).locked,id),true,'locking works from the sheet');
- assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
- await p.locator('.sheet-close').click();assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),false);
- await cells.nth(0).click();await idle();
+ await p.locator('#modal button',{hasText:/^(鎖定|解除鎖定)/}).first().click();await idle();
+ assert.equal(await p.evaluate(id=>!!findGear(id).locked,id),true,'locking works from the gear window');
  await p.evaluate(()=>closeModal());
- await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>currentDetailSheet()),'');
  // Other tabs use the same sheet.
  await p.evaluate(()=>setInventoryCategory('materials'));await idle();
  await p.locator('.bag-cell[data-bag-ref]').first().click();await idle();
@@ -111,9 +102,9 @@ test('Phone detail sheets: inventory, worn slots and mail open on a tap and clos
  await p.locator('#modal .mailbox-detail .sheet-close').click();
  assert.equal(await p.locator('#modal .mailbox-list').isVisible(),true);assert.equal(await p.locator('#modal .mailbox-detail').isVisible(),false);
  await p.evaluate(()=>closeModal());
- // Desktop: both panes, no sheet
+ // Desktop: the grid fills the bag (v0.276: no fixed equipment pane), no sheet
  await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
- assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),true);assert.equal(await p.locator('.bag-cell[data-bag-ref]').first().isVisible(),true);
+ assert.equal(await p.locator('.inventory-detail-wrap').count(),0);assert.equal(await p.locator('.bag-cell[data-bag-ref]').first().isVisible(),true);
  assert.equal(await p.locator('.sheet-head:visible').count(),0);
  await p.locator('.bag-cell[data-bag-ref]').nth(1).click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'');await p.evaluate(()=>closeModal());
  assert.deepEqual(r.errors,[]);
@@ -257,7 +248,7 @@ test('Desktop utility dialogs put 關閉 on the title row',async()=>{
  }finally{await r.browser.close();}
 });
 
-test('Desktop remaining items: the report log starts at the top, quests are one row each, wide screens compare with the worn item',async()=>{
+test('Desktop remaining items: the report log starts at the top, quests are one row each, the comparison opens when 穿戴 is chosen',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
  await p.evaluate(()=>{setTab('battle');render();});
@@ -271,17 +262,21 @@ test('Desktop remaining items: the report log starts at the top, quests are one 
  await p.evaluate(()=>setStoryCategory('side'));
  assert(await p.locator('.quest-design-card').first().evaluate(e=>e.getBoundingClientRect().height<=110),'side quests use the same row');
  await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
- assert.equal(await p.locator('.inventory-compare-pane').count(),0,'no comparison column below 1600px');
- await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>render());
- const pane=p.locator('.inventory-compare-pane');assert.equal(await pane.isVisible(),true);
- const cols=await p.evaluate(()=>['.bag-grid-pane','.inventory-detail-wrap','.inventory-compare-pane'].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return {l:b.left,r:b.right,t:Math.round(b.top)};}));
- assert(cols[0].r<=cols[1].l+1&&cols[1].r<=cols[2].l+1&&new Set(cols.map(c=>c.t)).size===1,'three columns side by side '+JSON.stringify(cols));
- assert.match(await pane.innerText(),/與目前穿戴比較[\s\S]*能力/);
- const before=await pane.getAttribute('data-key');
- await p.locator('.bag-cell[data-bag-ref]').nth(2).click();await p.waitForFunction(()=>!isEmberwildUIInteracting());
- assert.notEqual(await p.locator('.inventory-compare-pane').getAttribute('data-key'),before,'the comparison follows the selection');
- const snapshot=await p.evaluate(()=>JSON.stringify(party.members[0].equipped));await p.evaluate(()=>render());
+ // v0.276: no fixed comparison column at any width; the grid fills the bag and the comparison opens when 穿戴 is chosen.
+ for(const [width,height] of [[1366,768],[1920,1080]]){
+  await p.setViewportSize({width,height});await p.evaluate(()=>render());
+  assert.equal(await p.locator('.inventory-compare-pane,.inventory-detail-wrap').count(),0,'no fixed detail or comparison column at '+width);
+  const fill=await p.evaluate(()=>{const g=document.querySelector('.bag-grid-pane').getBoundingClientRect(),l=document.querySelector('.bag-layout').getBoundingClientRect();return g.width/l.width;});
+  assert(fill>0.97,'the grid fills the bag '+fill);
+ }
+ const cand=await p.evaluate(()=>{const h=playerHero(),w=gear(0,0,h.job);addGear(w);equipSharedGear(w.id,memberKey(h));const c=gear(0,1,h.job);addGear(c);render();return c.id;});
+ await p.locator(`.bag-cell[data-bag-ref="g:${cand}"]`).click();await p.waitForFunction(()=>!isEmberwildUIInteracting());
+ const snapshot=await p.evaluate(()=>JSON.stringify(party.members[0].equipped));
+ await p.locator('#modal [onclick*="unifiedGearWear("]').click();
+ await p.locator('#modal[open] [onclick^="confirmEquipComparison("]').waitFor();
+ assert.match(await p.locator('#modal').innerText(),/換裝比較[\s\S]*能力/);
  assert.equal(await p.evaluate(()=>JSON.stringify(party.members[0].equipped)),snapshot,'comparing changes nothing');
+ await p.evaluate(()=>closeModal());
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });

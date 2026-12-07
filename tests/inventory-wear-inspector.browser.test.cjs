@@ -22,15 +22,16 @@ test('backpack sort, modal filters and guided wear work on desktop and mobile; b
    await p.evaluate(()=>selectInventoryGear(charm.id));
    if(width===1440)await p.screenshot({path:'/tmp/emberwild-inventory-desktop.png'});
   }
-  await p.locator('.inventory-detail-actions').getByRole('button',{name:'穿戴',exact:true}).click();
-  assert.equal(await p.evaluate(()=>tab),'worn');
-  if(await p.locator('#modal').isVisible()){
+  // v0.276: the bag slot opens the gear window; 穿戴 there opens the comparison with the worn item (an empty slot equips at once).
+  await p.evaluate(()=>bagCellClick('g:'+charm.id));
+  await p.locator('#modal [onclick*="unifiedGearWear("]').click();
+  if(await p.locator('#modal[open] [onclick^="confirmEquipComparison("],#modal[open] [onclick^="previewEquip("]').count()){
    const replaceBtn=p.locator('#modal button',{hasText:/替換 飾品/}).first();
    if(await replaceBtn.count())await replaceBtn.click();
    if(await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).count())await p.locator('#modal').getByRole('button',{name:'確認穿戴',exact:true}).click();
   }
   assert.equal(await p.evaluate(()=>state.equipped.includes(charm.id)),true);
-  await p.getByRole('button',{name:'穿戴流程說明'}).click();await p.locator('#modal').getByRole('heading',{name:'穿戴流程說明'}).waitFor({state:'visible'});assert.match(await p.locator('#modal').innerText(),/點已穿戴裝備的「詳情」即可在統一裝備視窗完成強化、單條洗鍊、鑲嵌與夥伴信物萃取/);await p.locator('#modal').getByRole('button',{name:'關閉說明'}).click();
+  await p.evaluate(()=>{closeModal();setTab('worn');});await p.getByRole('button',{name:'穿戴流程說明'}).click();await p.locator('#modal').getByRole('heading',{name:'穿戴流程說明'}).waitFor({state:'visible'});assert.match(await p.locator('#modal').innerText(),/點已穿戴裝備的「詳情」即可在統一裝備視窗完成強化、單條洗鍊、鑲嵌與夥伴信物萃取/);await p.locator('#modal').getByRole('button',{name:'關閉說明'}).click();
   await p.evaluate(()=>setTab('skills'));// v0.248: the worn page no longer links each skill; the skills page configures it
   await p.locator('[data-skill-slot="proc:0"]').click();await p.locator('[data-skill-id="tutorial_echo"]').getByRole('button',{name:'裝入',exact:true}).click();
   assert.equal(await p.evaluate(()=>state.skillLoadout.proc.includes('tutorial_echo')),true);

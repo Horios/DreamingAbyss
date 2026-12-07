@@ -211,8 +211,9 @@ test('Equipment source contributions and existing equipment flows',async t=>{
       const cell=r.page.locator('.bag-cell[data-bag-ref="g:equipment-test"]');
       assert.equal(await cell.locator('.bag-cell-tl').innerText(),'+4');
       assert.ok(await cell.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1));
-      await r.page.evaluate(()=>bagCellClick('g:equipment-test'));
-      assert.doesNotMatch(await r.page.locator('.bag-detail').innerText(),/(^|\s|·)T\d+(\s|$)/);
+      // v0.276: the bag shows details in the hover card.
+      await cell.hover();await r.page.locator('#item-hover-tooltip').waitFor();
+      assert.doesNotMatch(await r.page.locator('#item-hover-tooltip').innerText(),/(^|\s|·)T\d+(\s|$)/);
       await r.page.evaluate(()=>{openForge(state.bag[0].id);toggleWorkshopPicker(true);});
       assert.ok(await r.page.locator('.forge-gear-item .item-slot-name').first().evaluate(el=>el.scrollHeight<=el.clientHeight+1));
     });

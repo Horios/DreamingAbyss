@@ -290,7 +290,9 @@ test('UI button allocation: every feature has a single entry point with zero dup
   const navLabels = json(r, 'EmberwildNavigation.design.groups.flatMap(g=>[g.label,...g.pages.map(p=>p.label)])');
   assert.ok(navLabels.every(label => !/[\/／]/.test(label)), 'navigation buttons should not use compound slash names: ' + navLabels.join(', '));
   assert.doesNotMatch(invEquipHtml, /強化／洗鍊/, 'gear modal action button should use a single concise name');
-  assert.match(invEquipHtml, /裝備改造/);
+  // v0.276: gear details and 裝備改造 live in the gear window opened from the bag slot; the bag has no fixed detail pane.
+  assert.match(invEquipHtml, /bagCellClick\(/);
+  assert.doesNotMatch(invEquipHtml, /bag-detail/);
 
   // 9. Active team plan is highlighted with ★ star marker and active badge
   assert.match(rosterHtml, /team-plan-card current"[^>]*data-team-plan-active="true"/);

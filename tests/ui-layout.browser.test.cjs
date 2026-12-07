@@ -53,8 +53,9 @@ test('Long reading content and expanded rosters use the page scroll; inventory s
   const after=[await pane.evaluate(e=>e.scrollTop),await main.evaluate(e=>e.scrollTop)];
   assert(Math.abs(after[0]-before[0])<=1&&Math.abs(after[1]-before[1])<=1,'selecting gear keeps the scroll position at '+width+' '+JSON.stringify({before,after}));
   if(width<=700)await p.evaluate(()=>closeDetailSheet());
-  const panes=await p.locator('.bag-layout').evaluate(e=>({stack:getComputedStyle(e).display,list:e.querySelector('.bag-grid-pane').getBoundingClientRect().right,detail:e.querySelector('.inventory-detail-wrap').getBoundingClientRect().left}));
-  if(width<=700)assert.equal(panes.stack,'block');else assert(panes.detail>=panes.list);
+  // v0.276: equipment has no fixed detail pane; the grid fills the bag at every width.
+  const panes=await p.locator('.bag-layout').evaluate(e=>({detail:!!e.querySelector('.inventory-detail-wrap'),fill:e.querySelector('.bag-grid-pane').getBoundingClientRect().width/e.getBoundingClientRect().width}));
+  assert.equal(panes.detail,false);assert(panes.fill>0.97,'the grid fills the bag '+panes.fill);
  }
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}

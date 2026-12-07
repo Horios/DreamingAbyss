@@ -74,3 +74,7 @@
   #app .bag-cell-tl,#app .bag-count,#app .bag-usage-note,#app .bag-gold,#app .bag-field{font-size:12px}
   #app .bag-batch{position:sticky;top:0;z-index:3;padding:6px 0;background:var(--panel)}
 }
+
+/* v0.276: equipment and tokens open their details in the floating gear window; the grid uses the full width. */
+#app .bag-panel .bag-layout.is-full{display:block}
+#app .bag-cell[data-item-kind]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

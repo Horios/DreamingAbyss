@@ -45,10 +45,12 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   assert.doesNotMatch(await hidden.getAttribute('aria-label'),new RegExp(await p.evaluate(()=>equipmentDisplayName({...hiddenGear,unidentified:undefined}).replace(/[+]/g,'\\+'))));
   await hidden.click();
   await p.waitForFunction(()=>document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+hiddenGear.id);
-  // v0.248: tapping gear also opens the unified gear modal; close it to use the page.
+  // v0.276: tapping gear opens the gear window; there is no fixed detail pane. Unidentified gear offers no 穿戴.
+  assert.equal(await p.locator('#modal[open] [onclick*="unifiedGearWear("]').count(),0);
   await p.evaluate(()=>closeModal());
-  assert.match(await p.locator('.bag-detail').innerText(),/未鑑定/);
-  assert.equal(await p.locator('.bag-detail').getByRole('button',{name:'穿戴'}).count(),0);
+  assert.equal(await p.locator('.bag-detail').count(),0,'no fixed detail pane');
+  // Unidentified gear has no hover card (nothing to reveal); its slot names it as unidentified.
+  assert.match(await hidden.getAttribute('aria-label'),/^未鑑定/);
   // Identify all: the button count and the cell change, the slot count stays.
   const before=await p.evaluate(()=>EmberwildItems.slots().tabs.equipment.used);
   await p.getByRole('button',{name:/^全部鑑定/}).click();
@@ -84,16 +86,16 @@ test('grid bag shows six tabs, badges, hides unidentified gear and keeps selecti
   assert.equal(await p.locator('.bag-cell.is-empty').count(),0);
   assert.equal(await p.evaluate(()=>EmberwildItems.slots().tabs.equipment.used),total);
   await p.getByRole('button',{name:'清除篩選'}).click();
-  // Phone: no horizontal scroll, a tap opens the detail sheet with the actions.
+  // Phone: no horizontal scroll, a tap opens the gear window with the actions.
   for(const width of [390,320]){
    await p.setViewportSize({width,height:860});
    for(const id of ['equipment','materials','gems','items','tokens','special']){await p.evaluate(id=>setInventoryCategory(id),id);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' '+width);}
   }
   await p.evaluate(()=>setInventoryCategory('equipment'));
   await locked.click();
-  await p.waitForFunction(()=>document.body.dataset.sheet==='gear'&&document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+lockedGear.id);
-  await p.evaluate(()=>closeModal());
-  await p.locator('.inventory-detail-wrap').getByRole('button',{name:'解除鎖定'}).click();
+  // v0.276: a tap opens the gear window with the actions (no fixed detail sheet).
+  await p.waitForFunction(()=>document.getElementById('modal').open&&document.querySelector('.bag-cell.is-selected')?.dataset.bagRef==='g:'+lockedGear.id);
+  await p.locator('#modal').getByRole('button',{name:'解除鎖定'}).click();
   await p.waitForFunction(()=>!lockedGear.locked);
   assert.equal(await p.evaluate(()=>lockedGear.locked),false);
   await p.evaluate(()=>closeDetailSheet());

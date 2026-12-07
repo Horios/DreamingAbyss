@@ -597,6 +597,4 @@
   body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{position:fixed!important;inset:auto!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:30;width:30px!important;min-height:0!important;height:auto!important;padding:10px 7px!important;box-sizing:border-box!important;display:block!important;border-radius:8px 0 0 8px!important;border-right:0!important;background:var(--panel,#1e1c26)!important;font-size:13px!important;line-height:1.35!important;white-space:normal!important;word-break:break-all!important;text-align:center!important}
   /* Backpack: the grid, the detail and the comparison share the width; the detail keeps room for a one-line title. */
   #app .bag-panel .bag-layout{grid-template-columns:minmax(0,1fr) minmax(320px,40%)}
-  #app .bag-panel .bag-layout.has-compare{grid-template-columns:minmax(0,1fr) minmax(320px,34%) minmax(260px,28%)}
-  #app .bag-detail .gear-extract-badge{white-space:nowrap;writing-mode:horizontal-tb}
 }

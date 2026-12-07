@@ -60,8 +60,8 @@ test('a step inside a dialog marks its control with a ring and the card joins th
   await page.click('#tutorial-card button:has-text("下一步")');
   const id=await page.evaluate(()=>playerHero().bag.find(g=>g.acquiredAt).id);
   await page.click(`.bag-grid .bag-cell[data-bag-ref="g:${id}"]`);/* v0.211 grid bag */
-  await page.evaluate(()=>{if($('modal').dataset.view==='unified-gear')closeModal();});/* v0.248: a tap also opens the unified gear modal */
-  await page.click(`main [onclick*="openInventoryWear('${id}')"]`);
+  /* v0.276: the tap opens the gear window; its 穿戴 opens the comparison because the slot is taken */
+  await page.click('#modal[open] [onclick*="unifiedGearWear("]');
   assert.equal(await page.evaluate(()=>document.getElementById('modal').open),true,'the comparison dialog opened');
   await page.waitForFunction(()=>document.querySelector('#modal .tutorial-ring'));
   assert.equal(await page.evaluate(()=>document.getElementById('tutorial-card').parentElement.id),'modal','the card is shown above the dialog');

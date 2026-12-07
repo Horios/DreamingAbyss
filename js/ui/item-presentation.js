@@ -216,6 +216,22 @@
     if(node&&node!==hovered)showTooltip(node,false);
   });
   document.addEventListener('focusout',()=>{if(!pointerHover)hideTooltip();});
+  // v0.276 touch: a long press (0.45 s) shows the same details card; the tap that ends it does not open the item.
+  let pressTimer=null,pressStart=null,swallowClick=false;
+  const cancelPress=()=>{clearTimeout(pressTimer);pressTimer=null;};
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch')return;
+    const node=e.target.closest?.('[data-item-kind]');
+    if(hovered&&!tooltip?.contains(e.target)&&node!==hovered)hideTooltip();
+    cancelPress();if(!node)return;
+    pressStart={x:e.clientX,y:e.clientY};
+    pressTimer=setTimeout(()=>{pressTimer=null;swallowClick=true;showTooltip(node,false);},450);
+  },true);
+  document.addEventListener('pointermove',e=>{if(pressTimer&&pressStart&&Math.hypot(e.clientX-pressStart.x,e.clientY-pressStart.y)>10)cancelPress();},true);
+  for(const type of ['pointerup','pointercancel'])document.addEventListener(type,cancelPress,true);
+  document.addEventListener('click',e=>{if(swallowClick){swallowClick=false;e.preventDefault();e.stopPropagation();}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.bag-cell[data-item-kind]'))e.preventDefault();});
+
   // Battle journal auto-scroll and unrelated panel scrolls must not close an item tooltip.
   document.addEventListener('scroll',queuePointerCheck,true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTooltip();});
