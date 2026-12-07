@@ -142,7 +142,7 @@
       const got=S().learned(h,sk);
       return `<article class="gear-skill-slot-card ${got?'is-active':''}"><b>${attr(sk.name)}</b><span class="small">人物 Lv.${reqLv} 解鎖 · ${got?'已學會':'尚未達標'}</span><p class="small" style="margin:0">${attr(sk.description||'')}</p></article>`;
     }).join('');
-    return `${panel}<section class="panel" style="margin-top:12px"><h3>${attr(CLASSES[h.job]?.name||'')}精簡原生技能</h3><p class="small">職業僅保留最具代表性的 2 項核心技能，其餘戰鬥構築由各區域怪物專屬裝備與夥伴信物驅動。</p><div class="gear-skill-slot-list">${nativeRows}</div></section>`;
+    return `${panel}<section class="panel" style="margin-top:12px"><h3>${attr(CLASSES[h.job]?.name||'')}精簡原生技能</h3><p class="small">職業僅保留最具代表性的 ${(rule?.initial||[]).filter(row=>S().byId(row.skillId)).length} 項核心技能，其餘戰鬥構築由各區域怪物專屬裝備與夥伴信物驅動。</p><div class="gear-skill-slot-list">${nativeRows}</div></section>`;
   }
 
   const base=skillsView;
