@@ -43,7 +43,9 @@ test('six cycles: 30 modified balance fields survive editor file import, game fi
   for(const [p,value] of fields)set(d,p,value(cycle));
   // The companion's first core skill, edited on its canonical definition (partner10-core7).
   const skill=d.skillSystem.definitions.find(x=>x.adapter?.job===0&&x.adapter.kind==='core'&&x.adapter.index===d.companions[0].core[0]);
-  skill.requiredLevel=cycle+1;skill.power=3+cycle/10;
+  // v0.262: 洛恩's only core skill is 嘲諷, a special effect whose power must stay within 0～1.
+  const power=skill.systemEffect?cycle/10:3+cycle/10;
+  skill.requiredLevel=cycle+1;skill.power=power;
   e.ctx.importText=JSON.stringify(d);
   await e.elements.get('fileInput').onchange({target:{files:[{name:'audit-'+cycle+'.json',text:async()=>e.ctx.importText}],value:'test'}});
   assert.deepEqual(json(e,'validateData()'),[]);
@@ -53,7 +55,7 @@ test('six cycles: 30 modified balance fields survive editor file import, game fi
   const effective=json(g,'exportableBalance()');
   for(const [p,value] of fields)assert.deepEqual(get(effective,p),value(cycle),p);
   assert.equal(effective.classes[0].skills[effective.companions[0].core[0]].requiredLevel,cycle+1);
-  assert.equal(effective.classes[0].skills[effective.companions[0].core[0]].power,3+cycle/10);
+  assert.equal(effective.classes[0].skills[effective.companions[0].core[0]].power,power);
   g.run('save();');
   g=loadRuntime(root,'index.html',Object.fromEntries(g.values));
   const reloaded=json(g,'exportableBalance()');

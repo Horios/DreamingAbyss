@@ -2191,3 +2191,12 @@ v0.264 行動條改制後的回歸：
 ## v0.271 商店列數斷言
 
 `shop-options` 的商品列數下限從 11 改為 10：v0.266 刪除強度重鑄石後，商店少了一列。平衡編輯器已同步到 v0.270（DreamingAbyss-BalanceEditor `claude/busy-mayer-wmxlsc`），與編輯器相依的遊戲測試中 `shop-options` 全數通過。只改測試。
+
+## v0.272 與平衡編輯器相依的遊戲測試改依現行規則
+
+只改測試。這些測試在編輯器同步前就失敗，原因是仍沿用 v0.258～v0.266 已移除的內容：
+- `balance-roundtrip`、`named-companions`：洛恩唯一的核心技能自 v0.262 起是嘲諷（特殊效果），倍率只能 0～1。原本把倍率設成 3 以上，編輯器匯入被拒（錯誤只用 alert 顯示），整份修改沒有進到遊戲。改成特殊效果技能用 0～1 的倍率。
+- `companion-passives`：洛恩只剩一個核心技能，改查 `core[0]`。艾琳的持續治療、觸發治療和內建治療被動都已刪除，治療被動改為測試自行加入 `healingPct` 被動，驗證主動治療 ×1.5，護盾不受影響。
+- `companion-skill-toggles`：夥伴技能需求等級改為現行資料（洛恩 嘲諷 Lv.1、被動 Lv.8；艾琳 治癒禱言 Lv.1、復活 Lv.8、神聖庇護 Lv.10，沒有被動）。
+- `companions-roster`：換裝比較改為確認不再出現「基底評級」。
+- `timed-boosts-journal`：經驗加成改用人物經驗（`gainCharacterXp(playerHero(),…)` 的實得值）。測試前段把隊伍升到等級上限 Lv.10，所以量經驗前先降回 Lv.1。道具名稱改為「人物經驗」。

@@ -18,13 +18,14 @@ function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);clos
 // v0.228: each companion's skills and passive unlock at the class mastery levels in the data (v0.226: 洛恩 0/0/2 + passive 7, 艾琳 0/0/7 + passive 4).
 test('Built-in companions unlock their own skills and passive exactly at their character levels',()=>{
  const r=game(),doc=json(r,'__initialCatalog');assert.deepEqual(doc.companions.map(p=>p.id),[10,13]);
- const levels={10:{core:[1,1,3],passive:8},13:{core:[1,1,8],passive:5}};
- for(const p of doc.companions){assert.deepEqual(p.core.map(i=>doc.classes[p.job].skills[i].requiredLevel),levels[p.id].core);assert.equal(p.passives.length,1);assert.equal(doc.passiveDefinitions.find(d=>d.id===p.passives[0]).requiredLevel,levels[p.id].passive);assert.equal(doc.classes[p.job].skills[p.core[0]].activation,'active');}
- for(const lv of [1,2,3,5,7,8,3,1]){
+ // v0.262: 洛恩 keeps 嘲諷 and one passive (Lv.8); 艾琳 keeps 治癒禱言, 復活 (Lv.8) and 神聖庇護 (Lv.10) and has no passive.
+ const levels={10:{core:[1],passive:8},13:{core:[1,8,10],passive:null}};
+ for(const p of doc.companions){assert.deepEqual(p.core.map(i=>doc.classes[p.job].skills[i].requiredLevel),levels[p.id].core);assert.equal(p.passives.length,levels[p.id].passive===null?0:1);if(p.passives.length)assert.equal(doc.passiveDefinitions.find(d=>d.id===p.passives[0]).requiredLevel,levels[p.id].passive);assert.equal(doc.classes[p.job].skills[p.core[0]].activation,'active');}
+ for(const lv of [1,2,3,5,7,8,10,8,3,1]){
   r.run(`setPartyCharacterLevel(${lv});`);
-  for(const row of json(r,'party.members.slice(1).map(h=>{const p=__EMBERWILD_COMPANION_TEST_API.companionPlan(h);return {id:memberKey(h),skills:p.core.map(i=>h.skills[i]),passives:__EMBERWILD_COMPANION_TEST_API.passivesFor(h).length};})')){const want=levels[row.id];assert.deepEqual(row.skills,want.core.map(x=>Number(lv>=x)),row.id+' @'+lv);assert.equal(row.passives,Number(lv>=want.passive),row.id+' passive @'+lv);}
+  for(const row of json(r,'party.members.slice(1).map(h=>{const p=__EMBERWILD_COMPANION_TEST_API.companionPlan(h);return {id:memberKey(h),skills:p.core.map(i=>h.skills[i]),passives:__EMBERWILD_COMPANION_TEST_API.passivesFor(h).length};})')){const want=levels[row.id];assert.deepEqual(row.skills,want.core.map(x=>Number(lv>=x)),row.id+' @'+lv);assert.equal(row.passives,want.passive===null?0:Number(lv>=want.passive),row.id+' passive @'+lv);}
  }
- const tank=doc.companions.find(p=>p.id===10),priest=doc.companions.find(p=>p.id===13);assert.deepEqual(tank.core.map(i=>doc.classes[0].skills[i].effect),['damage','tauntRage','damage']);assert.deepEqual(priest.core.map(i=>doc.classes[3].skills[i].effect),['heal','heal','revive']);
+ const tank=doc.companions.find(p=>p.id===10),priest=doc.companions.find(p=>p.id===13);assert.deepEqual(tank.core.map(i=>doc.classes[0].skills[i].effect),['tauntRage']);assert.deepEqual(priest.core.map(i=>doc.classes[3].skills[i].effect),['heal','revive','shield']);
  const e=loadRuntime(editorRoot,'balance-editor.html'),editor=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');assert.deepEqual(json(e,'validateData()'),[]);
  for(const p of doc.companions){const other=editor.companions.find(x=>x.id===p.id);for(const k of ['name','description','core','active','proc','support','passives','availability'])assert.deepEqual(other[k],p[k]);}
  assert.deepEqual(r.errors,[]);assert.deepEqual(e.errors,[]);
@@ -34,10 +35,10 @@ test('Built-in companions unlock their own skills and passive exactly at their c
 // The three earlier toggle tests (casts, save validation, imported support/aura/induction toggles) covered that retired feature.
 test('Companion skill toggles are retired: calls are refused, the save is unchanged and unlocked skills stay in use',()=>{
  const r=game();r.run('setPartyCharacterLevel(8);globalThis.h=partyMember(10);globalThis.p=__EMBERWILD_COMPANION_TEST_API.companionPlan(h);');
- const before=r.run('JSON.stringify(packParty())'),learned=json(r,'p.core.map(i=>h.skills[i])');assert.deepEqual(learned,[1,1,1]);
+ const before=r.run('JSON.stringify(packParty())'),learned=json(r,'p.core.map(i=>h.skills[i])');assert.deepEqual(learned,[1]);
  for(const code of ["setCompanionSkillEnabled(10,'core',p.core[0],false)","setCompanionSkillEnabled(10,'core',p.core[1],false)","setCompanionSkillEnabled(10,'passive',p.passives[0],false)","setCompanionSkillEnabled(10,'support',0,false)","setCompanionSkillEnabled(0,'core',0,false)","setCompanionSkillEnabled(10,'wrong',1,false)"]){
   assert.equal(r.run(code),false,code);assert.equal(r.run('JSON.stringify(packParty())'),before,code);
  }
- assert.equal(r.run('__EMBERWILD_COMPANION_TEST_API.passivesFor(h).length'),1,'the passive (class mastery 7) stays active');
+ assert.equal(r.run('__EMBERWILD_COMPANION_TEST_API.passivesFor(h).length'),1,'the passive (character level 8) stays active');
  assert.deepEqual(r.errors,[]);
 });
