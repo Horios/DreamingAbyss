@@ -7,7 +7,7 @@
  const TYPES={guide:'操作引導',intro:'功能介紹',tip:'簡短提示',notice:'說明彈窗'};
  const CATEGORIES={battle:'探索',equipment:'裝備',skills:'技能',companions:'夥伴',wishingLake:'許願湖',shop:'商店',catalog:'圖鑑',quests:'任務',character:'角色',other:'其他'};
  // Page identities are the game's fixed navigation ids (js/ui/navigation-tree.js); 'story' is the quest page.
- const PAGES={battle:'荒野探索',statistics:'戰鬥統計',shop:'商店',roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',equipment:'背包',worn:'裝備與信物',forge:'裝備工坊',crafting:'製作',story:'任務',quests:'委託',wishingLake:'許願湖'};
+ const PAGES={battle:'荒野探索',statistics:'戰鬥統計',shop:'商店',roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',equipment:'背包',worn:'裝備與信物',crafting:'製作',story:'任務',quests:'委託',wishingLake:'許願湖'};
  // Condition types the game can evaluate. key: what `key` names; count: whether `count` is used.
  const CONDITIONS={
   prologueDone:{label:'序幕已完成'},
@@ -95,10 +95,6 @@
   'worn.gemChoices':{label:'可鑲嵌的寶石',page:'worn'},
   'worn.socketBadge':{label:'裝備名稱旁的孔位',page:'worn'},
   'worn.skillLink':{label:'「前往技能配置」',page:'worn'},
-  'forge.list':{label:'工坊分類',page:'forge'},
-  'forge.detail':{label:'工坊中間的放入格',page:'forge'},
-  'forge.actions':{label:'目前裝備操作',page:'forge'},
-  'forge.extraction':{label:'信物萃取',page:'forge'},
   'boss.classTabs':{label:'BOSS 製作職業分頁',page:'crafting'},
   'boss.recipe':{label:'第一張 BOSS 配方',page:'crafting'},
   'story.tabs':{label:'任務分類分頁',page:'story'},
@@ -108,9 +104,6 @@
   'bag.storyGear':{label:'尚未穿戴的任務裝備（啟程護符）',page:'equipment'},
   'skills.firstProcSlot':{label:'第一個觸發槽',page:'skills'},
   'skills.echoChoice':{label:'技能槽視窗中的「追擊」',page:'skills'},
-  'forge.socketAction':{label:'工坊的「鑲嵌」',page:'forge'},
-  'forge.socketSlot':{label:'工坊鑲嵌的第一孔',page:'forge'},
-  'forge.gemChoice':{label:'工坊鑲嵌可放入的寶石',page:'forge'},
   'story.begin':{label:'商隊事件的「閱讀劇情」',page:'story'},
   'lake.panel':{label:'許願湖說明',page:'wishingLake'},
   'lake.offerings':{label:'許願湖投入物品',page:'wishingLake'},
@@ -125,7 +118,7 @@
 
  // v0.176: only the key systems (exploring, wearing gear, the party) keep the spotlight. The other guides are a popup that
  // lists their steps, never takes focus and has one 「關閉」 button.
- const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','forge_basics','extraction_basics','boss_basics','story_basics','wishing_basics'];
+ const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics'];
  const asNotice=m=>NOTICE_GUIDES.includes(m.id)?{...m,type:'notice',steps:m.steps.map(x=>({...x,advance:{type:'next'},optional:false,onReplay:'same'}))}:m;
  function defaults(){return {version:VERSION,modules:[
   makeModule({id:'explore_basics',title:'探索',category:'battle',description:'選擇探索地圖、開始自動探索，以及看懂自動戰鬥的狀態。基礎引導已透過首次實戰介紹，可在此回顧。',
@@ -247,18 +240,6 @@
    step('badge','鑲嵌孔','裝備名稱旁的圓圈是鑲嵌孔。空心是空孔，有顏色的圓圈代表已放入的寶石。',{page:'worn',target:'worn.socketBadge'}),
    step('move','裝備詳情鑲嵌','按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。',{page:'worn',target:'worn.socketButton'}),
    step('gem','放入寶石','在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketButton'})
-  ]}),
-  makeModule({id:'forge_basics',title:'裝備工坊',category:'equipment',description:'強化、洗鍊、重鑄、鑲嵌與信物萃取。第一次進入裝備工坊時開始。',
-   trigger:{type:'pageEnter',page:'forge'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('list','選擇分類','裝備工坊分成武器、防具、飾品、信物四類。先選擇要處理的分類。',{page:'forge',target:'forge.list'}),
-   step('detail','放入物品','點擊中間的格子，從物品欄選擇要放入的物品，穿戴中的裝備也可以選。',{page:'forge',target:'forge.detail'}),
-   step('actions','可進行的操作','物品放入後，下方只會列出它可以進行的操作，例如強化、洗鍊、重鑄、鑲嵌或信物萃取。強化與洗鍊會消耗金幣與材料。',{page:'forge',target:'forge.actions'})
-  ]}),
-  makeModule({id:'extraction_basics',title:'信物萃取',category:'equipment',description:'把技能裝備的技能轉移到夥伴信物。第一次進入裝備工坊、看完工坊教學後開始。',
-   trigger:{type:'pageEnter',page:'forge'},prerequisites:group([condition('prologueDone'),condition('tutorialDone','forge_basics')]),steps:[
-   step('panel','信物萃取','在「信物」分類放入夥伴信物，或放入帶有技能的裝備，下方會出現「信物萃取」。',{page:'forge',target:'forge.extraction'}),
-   step('extract','萃取方式','在「信物萃取」選擇要搭配的技能裝備或信物後按「萃取」。萃取後該裝備會消失；信物原本有技能時會被新技能覆蓋。',{page:'forge',target:'forge.extraction'}),
-   step('use','使用技能','夥伴穿戴這件信物就能使用該技能，不受職業限制，冷卻與 MP 消耗不變。',{page:'forge',target:'forge.extraction'})
   ]}),
   makeModule({id:'boss_basics',title:'BOSS 製作',category:'equipment',description:'用首領材料製作職業專屬裝備。第一次進入 BOSS 製作時開始。',
    trigger:{type:'pageEnter',page:'crafting'},prerequisites:group([condition('prologueDone')]),steps:[

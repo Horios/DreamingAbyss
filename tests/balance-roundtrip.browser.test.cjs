@@ -24,10 +24,10 @@ test('three real form/download/file-import/reload cycles retain material prices 
    await g.page.evaluate(()=>{closeModal();setTab('options');});
    await require('./runtime.cjs').importBalanceFile(g.page,'audit-balance-'+cycle+'.json',buffer);
    await g.page.waitForFunction(price=>materialSellPrice('光輝碎塊')===price,price);
-   // v0.211: materials are sold from the bag's detail pane (全部賣出) after selecting the grid slot.
+   // v0.277: clicking a material slot opens its dialog, which holds 全部賣出.
    const before=await g.page.evaluate(()=>{closeModal();state.materials['光輝碎塊']=2;setTab('equipment');setInventoryCategory('materials');render();return state.gold;});
    await g.page.locator('.bag-cell[aria-label^="光輝碎塊 ×"]').first().click();
-   await g.page.locator('.bag-detail').getByRole('button',{name:'全部賣出',exact:true}).click();
+   await g.page.locator('#modal').getByRole('button',{name:'全部賣出',exact:true}).click();
    await g.page.waitForFunction(gold=>state.gold===gold,before+2*price);assert.equal(await g.page.evaluate(()=>materialCount('光輝碎塊')),0);
    await g.page.reload();await g.page.evaluate(()=>{continueFromTitle();closeModal();clearInterval(timer);});
    assert.equal(await g.page.evaluate(()=>materialSellPrice('光輝碎塊')),price);

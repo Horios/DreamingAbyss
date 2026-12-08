@@ -3,7 +3,9 @@
  'use strict';
  const lifetimeMs=1500;
  let layer=null,currentGear=null;
- const visible=()=>!!party&&tab==='forge'&&!document.hidden&&!globalThis.isEmberwildTitleOpen?.();
+ // v0.277: enhancing happens in the floating enhancement window (the workshop page was removed); the text shows over it.
+ const gearWindow=()=>{const w=document.getElementById('enhance-window');if(w?.open)return w;const m=document.getElementById('modal');return m?.open&&m.dataset.view==='unified-gear'?m:null;};
+ const visible=()=>!!party&&!!gearWindow()&&!document.hidden&&!globalThis.isEmberwildTitleOpen?.();
  function clear(){layer?.remove();layer=null;currentGear=null;}
  function present(result){
   if(!result||!['success','failure','destroyed'].includes(result.outcome)||!visible())return false;
@@ -13,7 +15,8 @@
   layer.textContent=success?'強化成功！':'失敗 ...';
   layer.style.setProperty('--enhance-lifetime',lifetimeMs+'ms');
   layer.addEventListener('animationend',event=>{if(event.target===layer)clear();});layer.addEventListener('animationcancel',event=>{if(event.target===layer)clear();});
-  document.body.appendChild(layer);return true;
+  // A manual popover sits in the top layer above the open gear window and survives its redraws.
+  layer.setAttribute('popover','manual');document.body.appendChild(layer);layer.showPopover?.();return true;
  }
  function safePresent(result){try{return present(result);}catch(error){clear();console.warn('強化演出已清理',error);return false;}}
  const enhanceBase=enhance;
@@ -29,8 +32,9 @@
  const tabBase=setTab;setTab=function(...args){clear();return tabBase.apply(this,args);};
  const chooseBase=chooseForge;chooseForge=function(...args){clear();return chooseBase.apply(this,args);};
  for(const name of ['resetSession','loadParty','returnToTitle']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
- const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);// A destroyed item leaves the forge selection; keep its result visible.
- if(layer&&(!visible()||(layer.dataset.outcome!=='destroyed'&&String(forgeSelection)!==currentGear)))clear();return out;};
+ // The gear window redraws its content; keep the text on it while it stays open, clear it once the window closes.
+ const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);if(layer&&!gearWindow()&&layer.dataset.outcome!=='destroyed')clear();return out;};/* a destroyed item closes the window; its result stays visible */
+ const closeBase=closeModal;closeModal=function(...args){if(layer?.dataset.outcome!=='destroyed')clear();return closeBase.apply(this,args);};
  for(const event of ['pagehide','visibilitychange','resize'])addEventListener(event,clear);
  globalThis.EmberwildEnhancementEffects={present:safePresent,clear,get activeCount(){return layer?1:0;}};
 })();

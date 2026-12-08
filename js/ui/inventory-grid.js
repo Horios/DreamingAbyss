@@ -160,8 +160,21 @@
     if(t.id==='gems'&&gemMulti){if(!entries(t).some(x=>x.ref===ref))return false;if(gemPicked.has(ref))gemPicked.delete(ref);else gemPicked.add(ref);render();return true;}
     setSelected(t,ref);
     const e=entries(t).find(x=>x.ref===ref);if(e?.id)selection.set(t.id+':item',e.id);
-    render();return true;
+    render();
+    // v0.277: materials and gems open their details and actions in a dialog (the bag has no fixed detail pane).
+    if(STACK_DIALOG.has(t.id))openBagItemDialog();
+    return true;
   };
+  const STACK_DIALOG=new Set(['materials','gems']);
+  function bagItemDialogHTML(){
+    const t=current(),e=STACK_DIALOG.has(t.id)?resolve(t,entries(t)):null;if(!e||e.g)return '';
+    return `<div class="bag-item-dialog-top"><button type="button" onclick="closeModal()" aria-label="關閉道具視窗">關閉</button></div>${stackDetail(t,e)}`;
+  }
+  function openBagItemDialog(){
+    const html=bagItemDialogHTML(),m=$('modal');if(!html||!m)return false;
+    m.innerHTML=html;if(!m.open)m.showModal();return true;
+  }
+  globalThis.openBagItemDialog=openBagItemDialog;
 
   /* ---------- detail ---------- */
   function emptyDetail(t){return `<div class="inventory-detail-empty bag-detail-empty">${t.id==='equipment'||t.id==='tokens'?'點擊格子查看裝備詳細資訊與操作。':'點擊格子查看道具詳細資訊與操作。'}</div>`;}
@@ -272,8 +285,8 @@
     const tools=t.id==='equipment'?equipmentTools():t.id==='tokens'?tokenTools():stackTools(t);
     const full=t.id==='equipment'&&state.bag.length>=RULES.bagCapacity?'<p class="gear-overflow-note" role="status">裝備已達保存上限，後續掉落的裝備會自動分解。</p>':'';
     const cmp='';/* v0.276: the comparison opens when 穿戴 is chosen */
-    // v0.276: equipment and tokens show their details in the floating gear window, so the grid takes the full width.
-    const floating=t.id==='equipment'||t.id==='tokens';
+    // v0.276/v0.277: equipment, tokens, materials and gems show details in a hover card and a dialog; the grid takes the full width.
+    const floating=t.id==='equipment'||t.id==='tokens'||STACK_DIALOG.has(t.id);
     const side=cmp?`<section class="inventory-compare-pane bag-compare-pane" aria-label="與目前穿戴比較" data-key="${attr([e.g.id,e.g.plus||0,party.members[0].equipped.join(',')].join('|'))}"><h3>與目前穿戴比較</h3>${cmp}</section>`:'';
     const note=filtered?`<p class="small bag-filter-note">篩選中：顯示 ${list.length} 格</p>`:'';
     return `<section class="panel bag-panel gear-management-panel" data-bag-category="${t.id}">${tabsHTML(usage)}<div class="bag-toolbar"><div class="bag-meta">${usageHTML(t,usage)}<span class="bag-gold">◈ ${num(state.gold)} 金幣</span></div>${tools}</div>${full}${note}<div class="bag-layout${side?' has-compare':''}${floating?' is-full':''}"><div class="bag-grid-pane"><div class="bag-grid${batch?' is-batch':''}" role="group" aria-label="${t.label}格子">${cells}${empty(pad)}</div>${!list.length&&filtered?'<p class="empty">沒有符合條件的道具。</p>':''}</div>${floating?'':`<section class="inventory-detail-wrap bag-detail" aria-label="道具詳細資訊">${detailHTML(t,e)}</section>`}${side}</div></section>`;
@@ -294,7 +307,7 @@
   globalThis.setInventoryCategory=setInventoryCategory;
   /* Tab switches restore each tab's own grid scroll; ordinary redraws keep the current one (SCROLL_REGIONS). */
   const after=globalThis.__EMBERWILD_AFTER_RENDER;
-  globalThis.__EMBERWILD_AFTER_RENDER=function(...args){const out=after?.apply(this,args);if(restoreScroll){const pane=document.querySelector('#app .bag-grid-pane');if(pane){pane.scrollTop=scrolls.get(restoreScroll)||0;restoreScroll=null;}}return out;};
+  globalThis.__EMBERWILD_AFTER_RENDER=function(...args){const out=after?.apply(this,args);{/* keep an open bag item dialog in step with the bag; another dialog that replaced it has no .bag-item-dialog-top */const m=$('modal');if(m?.open&&m.querySelector(':scope>.bag-item-dialog-top')){const html=bagItemDialogHTML();if(html){if(m.innerHTML!==html)m.innerHTML=html;}else closeModal();}}if(restoreScroll){const pane=document.querySelector('#app .bag-grid-pane');if(pane){pane.scrollTop=scrolls.get(restoreScroll)||0;restoreScroll=null;}}return out;};
   const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);selection.clear();lastIndex.clear();scrolls.clear();identifyFilter='all';tokenQuality='all';filtersOpen=false;gemMulti=false;gemPicked.clear();gearKindSort=false;tokenKindSort=false;pickSlot='all';pickQuality='all';return out;};
   globalThis.resetSession=resetSession;
 })();

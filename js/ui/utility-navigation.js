@@ -23,7 +23,7 @@
   for(const [selector,name] of [['header>label.button','upload']])document.querySelector(selector)?.insertAdjacentHTML('afterbegin',svg(name));
   const container=$('utilityNavigation');
   const headerUtilityIds=['achievements','options'];
-  // Header keeps strictly 4 global tools (成就／設定／儲存／冒險指南); 信箱 lives exclusively in 【城鎮／工坊】.
+  // Header keeps strictly 4 global tools (成就／設定／儲存／冒險指南); 信箱 lives exclusively in 【城鎮】.
   container.innerHTML=headerUtilityIds.map(id=>`<button id="utilityButton-${id}" type="button" class="utility-icon-button" data-utility="${id}" title="${labels[id]||'設定'}" aria-label="${labels[id]||'設定'}" onclick="openUtilityPanel('${id}')">${svg({achievements:'medal',options:'settings'}[id])}<span class="utility-label">${labels[id]||'設定'}</span><span id="utilityReminder-${id}" class="number-badge" hidden></span></button>`).join('')
     +`<button id="utilityButton-save" type="button" class="utility-icon-button" title="儲存" aria-label="儲存" onclick="save(true)">${svg('save')}<span class="utility-label">儲存</span></button>`
     +`<button id="utilityButton-guide" type="button" class="utility-icon-button" data-utility="guide" title="冒險指南" aria-label="冒險指南" onclick="openUtilityPanel('guide')">${svg('book-open')}<span class="utility-label">冒險指南</span></button>`;

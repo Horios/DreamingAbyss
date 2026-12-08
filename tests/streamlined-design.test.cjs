@@ -201,7 +201,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   assert.equal(r.run('openUnifiedGearModal(__u2.id)'), true);
   const modalZeroMat = r.run('$("modal").innerHTML');
   assert.match(modalZeroMat, /gear-op-drawer is-muted/);
-  assert.match(modalZeroMat, /裝備強化（\+0 \/ \+5）/);
+  assert.match(modalZeroMat, /gear-open-enhance[^>]*>[^<]*裝備強化/);
   assert.match(modalZeroMat, /單條屬性洗鍊/);
   assert.match(modalZeroMat, /夥伴信物萃取（跨職業）/);
 

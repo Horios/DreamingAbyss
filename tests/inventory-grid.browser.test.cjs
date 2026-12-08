@@ -161,7 +161,7 @@ test('v0.213: 種類 sorts gear by part; batch pick selects listed, actionable i
   assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
-test('v0.213: gems salvage into dust by tier from the detail pane and in batch, with confirmation and rollback',async()=>{
+test('v0.213: gems salvage into dust by tier from the gem dialog and in batch, with confirmation and rollback',async()=>{
  const r=await openRuntime(root,'index.html',{}, {clockTime:Date.parse('2026-10-27T02:00:00Z')}),p=r.page;
  try{
   await p.evaluate(async()=>{selectSaveSlot(1);start(0);closeModal();continueFromTitle();clearInterval(timer);await EmberwildOffline.settle(undefined,false);running=false;
@@ -171,12 +171,12 @@ test('v0.213: gems salvage into dust by tier from the detail pane and in batch, 
   assert.deepEqual(each,[10,50,300]);
   // Single: select the tier-1 stack, salvage one with confirmation.
   await p.locator('.bag-cell[aria-label^="'+await p.evaluate(()=>GEMS[0].name)+'"]').click();
-  await p.locator('.bag-detail').getByRole('button',{name:/^分解 1 顆/}).click();
+  await p.locator('#modal').getByRole('button',{name:/^分解 1 顆/}).click();
   assert.match(await p.locator('#modal').innerText(),/共分解 1 顆寶石，獲得 10 寶石粉塵/);
   await p.locator('#modal').getByRole('button',{name:'確認分解'}).click();
   await p.waitForFunction(()=>state.gems[0]===2&&state.materials.寶石粉塵===10);
   // A failed save rolls everything back.
-  await p.evaluate(()=>{globalThis.realSave=save;save=()=>false;salvageGems({0:2});save=realSave;});
+  await p.evaluate(()=>{closeModal();globalThis.realSave=save;save=()=>false;salvageGems({0:2});save=realSave;});
   assert.deepEqual(await p.evaluate(()=>[state.gems[0],state.materials.寶石粉塵]),[2,10]);
   // Batch by tier: tier 2 only, then everything.
   await p.getByRole('button',{name:'批次分解'}).click();await p.locator('.bag-grid.is-batch').waitFor();

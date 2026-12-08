@@ -19,7 +19,7 @@
  // v0.173 added a guide for every system page. A save from before then has already used the pages it visited, so those
  // guides count as done (legacy) once; pages it never opened still get theirs. The marker record keeps this to one pass.
  const TOURS_MARK='system_tours_v173';
- const TOUR_IDS=['statistics_basics','roster_basics','partner_basics','character_basics','worn_basics','forge_basics','boss_basics','story_basics','wishing_basics'];
+ const TOUR_IDS=['statistics_basics','roster_basics','partner_basics','character_basics','worn_basics','boss_basics','story_basics','wishing_basics'];
  function migrateTours(t){
   if(!t||t.records[TOURS_MARK])return false;
   for(const id of TOUR_IDS){const m=design.modules.find(x=>x.id===id);if(m&&!t.records[id]&&t.pages[m.trigger.page])t.records[id]={triggered:true,completed:true,skipped:false,step:-1,revision:m.revision,legacy:true};}
@@ -193,10 +193,6 @@
   'worn.socketBadge':()=>$q('main .worn-socket-badge')?.closest('.worn-slot-choice')||null,
   'worn.tokens':()=>$q('main .companion-token-panel'),
   'worn.skillLink':()=>$q('main .inventory-wear-skill-link button')||$q('main [onclick="setTab(\'skills\')"]'),
-  'forge.list':()=>$q('main .workshop-categories'),
-  'forge.detail':()=>$q('main .workshop-bench'),
-  'forge.actions':()=>$q('main .workshop-operations')||$q('main .workshop-bench'),
-  'forge.extraction':()=>$q('main [data-workshop-panel="extract"]:not([hidden]) .forge-extraction')||$q('main [data-workshop-action="extract"]')||$q('main [data-workshop-category="token"]'),
   'boss.classTabs':()=>$q('main .boss-class-tabs'),
   'boss.recipe':()=>$q('main .boss-recipe'),
   'story.tabs':()=>$q('main .game-subtabs'),
@@ -206,9 +202,6 @@
   'bag.storyGear':()=>{const h=hero(),g=(h?.bag||[]).find(x=>x.storyRewardKey&&!(h.equipped||[]).includes(x.id));return g?$q(`main .bag-cell[data-bag-ref="g:${g.id}"]`)||$q(`main [onclick*="selectInventoryGear('${g.id}')"]`):null;},
   'skills.firstProcSlot':()=>$q('main [onclick="openSkillSlot(\'proc\',0)"]'),
   'skills.echoChoice':()=>{const m=modal();return m?$q('[onclick^="chooseSkillSlot(\'proc\',"][onclick*="\'tutorial_echo\'"]',m):null;},
-  'forge.socketAction':()=>$q('main [data-workshop-action="socket"]'),
-  'forge.socketSlot':()=>$q('main [data-workshop-panel="socket"] .equipment-socket-slot'),
-  'forge.gemChoice':()=>$q('main [data-workshop-panel="socket"] .equipment-gem-choice:not([disabled])'),
   'lake.panel':()=>$q('#modal .lake-panel h1')||$q('#modal .lake-panel'),
   'lake.offerings':()=>shown('#modal .lake-offerings','#modal .lake-panel'),
   'lake.confirm':()=>shown('#modal .lake-confirm','#modal .lake-result','#modal .lake-panel'),

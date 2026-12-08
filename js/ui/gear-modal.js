@@ -59,6 +59,10 @@
       }
     }
 
+    // v0.277: enhancing moved to the shared floating enhancement window (enhance-window.js).
+    if (!g.unidentified && (token || g.canEnhance !== false) && typeof openEnhanceWindow === 'function') {
+      actions.push(`<button type="button" class="gear-open-enhance" onclick="openEnhanceWindow('${esc(g.id)}')">裝備強化 +${g.plus || 0}</button>`);
+    }
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
 
     const canDispose = !wearer && !g.locked && !g.lock && !globalThis.__EMBERWILD_STORY?.protectedGear?.(g);
@@ -104,38 +108,6 @@
         ${slotControl}
       </div>
     </section>`;
-  }
-
-  function enhanceDrawerHTML(g) {
-    if (g.unidentified) return '';
-    const E = globalThis.__EMBERWILD_ENHANCE;
-    if (!E) return '';
-    if (!isToken(g) && g.canEnhance === false) return '';
-    const unlocked = stageUnlocked('enhance');
-    const plus = g.plus || 0;
-    const max = E.max;
-    const ready = unlocked && plus < max && (typeof canEnhance === 'function' ? canEnhance(g) : false);
-    const statusText = !unlocked ? '未解鎖' : plus >= max ? `已達上限 +${max}` : ready ? `可強化至 +${plus + 1}` : '材料不足';
-    const cls = !unlocked ? 'is-locked' : ready ? 'is-ready' : 'is-muted';
-
-    let body = '';
-    if (!unlocked) {
-      body = `<p class="small">${lockBadge('enhance')}</p>`;
-    } else if (plus >= max) {
-      body = `<p class="gold">已達 +${max} 強化上限（100% 確定性強化，基礎能力 +${Math.round(E.bonusAt(plus) * 100)}%）。</p>`;
-    } else {
-      const target = plus + 1;
-      const r = E.row(target);
-      const costStr = typeof itemCostHTML === 'function' ? itemCostHTML(g) : (typeof upgradeCostText === 'function' ? upgradeCostText(g) : '');
-      body = `<p class="small">目標：+${plus} → <b>+${target}</b>（上限 +${max} · 成功率 ${Math.round((r?.rate ?? 1) * 100)}%，無降級損毀）</p>
-        <p class="small">消耗：${costStr}</p>
-        <div><button type="button" class="${ready ? 'primary' : ''}" onclick="unifiedGearAction(()=>enhance('${esc(g.id)}'))" ${ready ? '' : 'disabled'}>強化至 +${target}</button></div>`;
-    }
-
-    return `<details class="gear-op-drawer ${cls}" data-gear-drawer="enhance" ${ready ? 'open' : ''}>
-      <summary><span>裝備強化（+${plus} / +${max}）</span><span class="gear-op-status">${esc(statusText)}</span></summary>
-      <div class="gear-op-body">${body}</div>
-    </details>`;
   }
 
   function reforgeDrawerHTML(g) {
@@ -313,7 +285,6 @@
         ${summaryHTML}
       </section>
       ${[
-        { html: enhanceDrawerHTML(g), locked: !stageUnlocked('enhance') },
         { html: reforgeDrawerHTML(g), locked: !stageUnlocked('reforge') },
         { html: socketDrawerHTML(g), locked: !stageUnlocked('socket') },
         { html: extractDrawerHTML(g), locked: !stageUnlocked('tokenExtraction') }

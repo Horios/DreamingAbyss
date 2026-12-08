@@ -25,11 +25,11 @@ test('a token costs and grows by the enhancement table up to the cap; every atte
  r.run(`enhance('${id}')`);assert.equal(r.run(`findGear('${id}').plus`),MAX,'stops at the cap');assert.equal(r.prompts.length,0,'no destruction warning');
  assert.deepEqual(r.errors,[]);
 });
-test('the token forge tab shows the table rules and refreshes after an attempt',()=>{
- const r=game();const id='tok';
- r.run(`openForge('${id}');render()`);const html=r.elements.get('app').innerHTML;
- assert.match(html,/信物強化/);assert.match(html,/強化至 \+1/);assert.match(html,/成功率 100%/);assert.match(html,new RegExp('信物屬性 \\+0% → \\+'+Math.round(ROWS[0].tokenBonus*100)+'%'));assert.match(html,/強化表/);
- assert.doesNotMatch(html,/每級屬性 \+5%/);
- r.run(`roll=0;enhance('${id}');openForge('${id}');render()`);assert.match(r.elements.get('app').innerHTML,/強化至 \+2/);
+test('the enhance window shows the token table step and refreshes after an attempt',()=>{
+ const r=game();const id='tok',win=()=>r.run('document.getElementById("enhance-window").innerHTML');
+ r.run(`party.mapClears={map0:true};openEnhanceWindow('${id}')`);const html=win();
+ assert.match(html,/夥伴信物/);assert.match(html,/★ \+0<\/span><span class="enhance-arrow">›››<\/span><span>★ \+1/);assert.match(html,/成功<\/span><b>100\.00%/);
+ assert.match(html,new RegExp('信物加成</span><b>\\+'+Math.round(ROWS[0].tokenBonus*100)+'%'));
+ r.run('roll=0;enhanceWindowEnhance()');assert.match(win(),/★ \+1<\/span><span class="enhance-arrow">›››<\/span><span>★ \+2/);
  assert.deepEqual(r.errors,[]);
 });

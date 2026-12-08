@@ -70,11 +70,13 @@ test('Phone detail sheets: equipment opens the gear window; materials, worn slot
  await p.locator('#modal button',{hasText:/^(鎖定|解除鎖定)/}).first().click();await idle();
  assert.equal(await p.evaluate(id=>!!findGear(id).locked,id),true,'locking works from the gear window');
  await p.evaluate(()=>closeModal());
- // Other tabs use the same sheet.
+ // v0.277: material slots open a floating item dialog.
  await p.evaluate(()=>setInventoryCategory('materials'));await idle();
  await p.locator('.bag-cell[data-bag-ref]').first().click();await idle();
- assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
- await p.locator('.sheet-close').click();
+ assert.equal(await p.locator('#modal>.bag-item-dialog-top').isVisible(),true);
+ assert.equal(await p.evaluate(()=>currentDetailSheet()),'','no sheet under the item dialog');
+ await p.locator('#modal>.bag-item-dialog-top button').click();await idle();
+ assert.equal(await p.evaluate(()=>$('modal').open),false);
  // Worn slots
  await p.evaluate(()=>setTab('worn'));
  // The filter click above can defer the next redraw (interaction guard); wait for the worn page itself.
@@ -371,10 +373,11 @@ test('Desktop: story NEW! follows the title; long action labels keep one line; w
  await p.evaluate(()=>setStoryCategory('npc'));/* v0.226: the main story starts empty for a direct start */
  const story=await p.locator('.story-card>.row:first-child').first().evaluate(e=>{const h=e.querySelector('h2').getBoundingClientRect(),n=e.querySelector('.quest-new')?.getBoundingClientRect(),t=e.querySelector('.tag').getBoundingClientRect();return {gap:n?n.left-h.right:0,tagRight:Math.abs(t.right-e.getBoundingClientRect().right)};});
  assert(story.gap>=0&&story.gap<=16&&story.tagRight<=2,'NEW! next to the title, tag at the right '+JSON.stringify(story));
- await p.evaluate(()=>{setTab('equipment');setInventoryCategory('gems');});
- const gem=await p.locator('button[onclick^="openGemUpgrade("]').evaluate(e=>{const range=document.createRange();range.selectNodeContents(e);return new Set([...range.getClientRects()].filter(x=>x.width>2).map(x=>Math.round(x.top))).size;});
+ await p.evaluate(()=>{state.gems[0]=Math.max(state.gems[0]||0,3);setTab('equipment');setInventoryCategory('gems');render();});
+ await p.locator('.bag-cell[data-bag-ref]').first().click();/* v0.277: gem actions live in the gem dialog */
+ const gem=await p.locator('#modal button[onclick^="openGemUpgrade("]').evaluate(e=>{const range=document.createRange();range.selectNodeContents(e);return new Set([...range.getClientRects()].filter(x=>x.width>2).map(x=>Math.round(x.top))).size;});
  assert.equal(gem,1,'粉塵升級 stays on one line');
- await p.evaluate(()=>setTab('worn'));
+ await p.evaluate(()=>{closeModal();setTab('worn');});
  const fill=await p.locator('.worn-slot-choice').first().evaluate(e=>{const c=e.getBoundingClientRect(),s=e.querySelector('.item-slot').getBoundingClientRect();return c.right-s.right;});
  assert(fill<=24,'the item fills its slot box '+fill);
  await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{setTab('battle');render();});

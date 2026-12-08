@@ -193,7 +193,7 @@
     for(const [key,config] of Object.entries(SHEETS))if(target.closest(config.trigger)){setSheet(key);return;}
     if(!sheet)return;
     const panel=document.querySelector(SHEETS[sheet].panel);
-    // v0.194: 移到工坊 leaves the worn page; the workshop is a single column on phones and uses no sheet.
+    // The worn sheet closes when its 詳情 opens the gear window.
     if(sheet==='worn'&&target.closest('.sheet-actions button[onclick*="moveToWorkshop"]')){queueMicrotask(()=>setSheet(''));return;}
     if(panel?.contains(target)||target.closest('#modal,#toast,.sheet-head'))return;
     if(sheet!=='mail')setSheet('');

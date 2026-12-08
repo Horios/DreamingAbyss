@@ -7,10 +7,10 @@ function open(){const r=loadRuntime(root);r.json=s=>JSON.parse(r.run('JSON.strin
 
 test('an older save keeps using the pages it visited; unvisited system pages still get their guide',()=>{
  const r=open();r.run('selectSaveSlot(1);start(0);closeModal();clearInterval(timer);');
- const pack=r.json(`(()=>{const p=packParty();p.tutorials.auto=true;delete p.tutorials.records.system_tours_v173;p.tutorials.pages={battle:1,forge:1,shop:1};return p;})()`);
+ const pack=r.json(`(()=>{const p=packParty();p.tutorials.auto=true;delete p.tutorials.records.system_tours_v173;p.tutorials.pages={battle:1,worn:1,shop:1};/* v0.277: the workshop page was removed */return p;})()`);
  const r2=open();r2.run('selectSaveSlot(1);loadParty('+JSON.stringify(pack)+');clearInterval(timer);render()');
  const rec=r2.json('party.tutorials.records');
- assert.equal(rec.forge_basics?.completed,true);assert.equal(rec.forge_basics.legacy,true);
+ assert.equal(rec.worn_basics?.completed,true);assert.equal(rec.worn_basics.legacy,true);
  assert.equal(rec.boss_basics,undefined,'never opened: its guide stays available');
  assert.equal(rec.system_tours_v173?.completed,true);
  // The marker keeps it to one pass: a page visited later is not marked done by a reload.

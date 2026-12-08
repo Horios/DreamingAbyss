@@ -17,8 +17,8 @@ test('mail fixtures for all classes retain a starter weapon; claiming never equi
  }
 });
 test('mailed weapon can be opened and enhanced, while manual/auto affixes do not charge',()=>{
- const r=game();r.run('claimMailboxAttachments(1);globalThis.g=state.bag.find(g=>g.starterPack);state.ore=1000;state.dust=1000;state.gold=10000;openForge(g.id)');
- assert.match(r.run('forgeView()'),/onclick="enhance\(/);assert.equal(r.run('canEnhance(g)'),true);
+ const r=game();r.run('claimMailboxAttachments(1);globalThis.g=state.bag.find(g=>g.starterPack);state.ore=1000;state.dust=1000;state.gold=10000;party.mapClears={map0:true};openEnhanceWindow(g.id)');
+ assert.match(r.run('document.getElementById("enhance-window").innerHTML'),/onclick="enhanceWindowEnhance\(/);assert.equal(r.run('canEnhance(g)'),true);
  const before=r.run('gearStatBreakdown(g).raw.atk');assert.equal(before,4);r.run('enhance(g.id)');assert.equal(r.run('g.plus'),1);
  const inventory=r.run('JSON.stringify({gold:state.gold,ore:state.ore,dust:state.dust,consumables:state.consumables,gear:g})');
  r.run('reroll(g.id);autoReroll(g.id,3)');assert.equal(r.run('JSON.stringify({gold:state.gold,ore:state.ore,dust:state.dust,consumables:state.consumables,gear:g})'),inventory);

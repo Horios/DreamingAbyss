@@ -3,3 +3,5 @@
 .forge-enhance-success{color:#65e891}
 .forge-enhance-failure{color:#ff6b6b}
 @keyframes forge-enhance-lifetime{from,to{opacity:1}}
+/* v0.277: shown as a manual popover above the gear window; drop the UA popover box. */
+.forge-enhance-layer[popover]{inset:auto;left:50%;top:50%;margin:0;padding:0;border:0;background:transparent;overflow:visible}

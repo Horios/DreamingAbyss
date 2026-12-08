@@ -69,7 +69,7 @@ test('forge shows the next fixed gains for every slot, including accessories, an
     const rows=[];state.ore=100000;state.dust=100000;state.materials['以太鍛鐵']=10000;
     for(let slot=0;slot<4;slot++)for(const plus of [0,2,${MAX-1}]){
       const g=gear(slot,0,0);Object.assign(g,{formJob:0,form:0,plus,affix:[{type:0,value:999,rank:3}]});state.bag.push(g);
-      const html=__EMBERWILD_ENHANCE.controlsHTML(g),offered=__EMBERWILD_WORKSHOP.actions(g).includes('enhance'),before=gearBaseStats(g);
+      const html=__EMBERWILD_ENHANCE.controlsHTML(g),offered=canEnhance(g),before=gearBaseStats(g);
       enhance(g.id);rows.push({slot,plus,html,offered,before,after:gearBaseStats(g),actual:g.plus});
     }
     return rows;

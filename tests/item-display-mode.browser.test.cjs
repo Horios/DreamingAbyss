@@ -14,7 +14,6 @@ test('Item interfaces share one persisted icon-name or name-only list mode',asyn
     assert.equal(await p.locator('html').getAttribute('data-item-display'),'icon-name');
     for(const setup of [
       /* v0.211: the bag is an icon grid and keeps its slots in both modes. */
-      ()=>{setTab('forge');toggleWorkshopPicker(true);},/* v0.194: the workshop lists items in its picker */
       ()=>setTab('shop'),
       ()=>setTab('crafting')
     ]){

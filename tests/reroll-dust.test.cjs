@@ -19,7 +19,7 @@ test('manual reroll consumes the balance-table dust cost, with a fixed gold cost
   assert.equal(r.run('state.dust'),0);assert.equal(r.run('state.ore'),before.ore);
   assert.equal(before.gold-r.run('state.gold'),r.run('rerollCostFor(g).gold'));
   assert.equal(r.run('inlineAffixDrafts.has(affixDraftKey(g))'),true);
-  assert.match(r.run('openForge(g.id),forgeView()'),/data-item-key="粉塵"/);
+  r.run('openUnifiedGearModal(g.id)');assert.match(r.run('document.getElementById("modal").innerHTML'),/data-gear-drawer="reforge" open>/);
   assert.deepEqual(r.errors,[]);
 });
 

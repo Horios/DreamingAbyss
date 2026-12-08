@@ -1,4 +1,4 @@
-/* Unified Town / Workshop Hub (【城鎮／工坊】) & Battlefield Top-Right Statistics Modal. */
+/* Unified Town Hub (【城鎮】) & Battlefield Top-Right Statistics Modal. */
 (() => {
   'use strict';
 

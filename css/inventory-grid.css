@@ -78,3 +78,12 @@
 /* v0.276: equipment and tokens open their details in the floating gear window; the grid uses the full width. */
 #app .bag-panel .bag-layout.is-full{display:block}
 #app .bag-cell[data-item-kind]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* v0.277: the material and gem dialog. */
+#modal>.bag-item-dialog-top{display:flex;justify-content:flex-end;margin-bottom:4px}
+#modal .bag-item-detail .bag-detail-art svg{width:40px;height:40px}
+#modal .bag-item-detail .actions{flex-wrap:wrap}
+#modal:has(>.bag-item-dialog-top){height:fit-content!important;min-height:0!important;width:min(440px,calc(100vw - 24px))!important}
+#modal .bag-item-detail{min-height:0!important;padding:4px 2px}
+/* v0.277: bag item dialog actions keep each label on one line and wrap as whole buttons */
+#modal .bag-item-detail .actions{display:flex;flex-wrap:wrap;gap:6px}
+#modal .bag-item-detail .actions>button{width:auto!important;min-width:112px;white-space:nowrap!important;flex:0 0 auto!important}

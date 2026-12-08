@@ -398,8 +398,7 @@
           "branches": [],
           "choices": [],
           "guides": [
-            "worn",
-            "forge"
+            "worn"
           ],
           "prologue": {
             "scene": 1,
