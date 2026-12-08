@@ -39,13 +39,14 @@ app.use((_req, res) => {
   res.status(404).type('text/plain; charset=utf-8').send('Not Found');
 });
 
-const server = app.listen(PORT, HOST, () => {
-  console.log(`Dreaming Abyss server running at http://${HOST}:${PORT}`);
-});
-
-function shutdown() {
-  server.close(() => process.exit(0));
+// Vercel imports the exported app; `npm start` runs this file directly and listens.
+if (require.main === module) {
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`Dreaming Abyss server running at http://${HOST}:${PORT}`);
+  });
+  const shutdown = () => server.close(() => process.exit(0));
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+module.exports = app;
