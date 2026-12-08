@@ -58,6 +58,7 @@
         <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowEnhance()" ${ready?'':'disabled'}>強化</button>${ready?'':'<p class="small">材料不足</p>'}</div>`;
     }
     return `<section class="enhance-main"><div class="enhance-window-title"><span>STAR ENHANCE</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">×</button></div>
+      ${pickerHTML(g)}
       <div class="enhance-item"><div class="enhance-item-frame item-quality-${q}">${icon(g)}</div><div class="enhance-item-name">${name}</div></div>
       <div class="enhance-quality effect-quality-${q}">${esc(quality)}</div>
       ${stars(plus,max)}
@@ -71,7 +72,12 @@
     if(d.dataset.html!==html){d.innerHTML=html;d.dataset.html=html;}
     return true;
   }
+  const enhanceable=g=>g&&!g.unidentified&&(isToken(g)||g.canEnhance!==false);
+  function candidates(){const h=typeof playerHero==='function'?playerHero():null,worn=h?(h.equipped||[]).map(id=>findGear(id)):[];const seen=new Set();return [...worn,...(state?.bag||[])].filter(g=>enhanceable(g)&&!seen.has(g.id)&&seen.add(g.id));}
+  function pickerHTML(g){const list=candidates();if(list.length<2)return '';return `<label class="enhance-picker"><span>選擇道具</span><select aria-label="強化目標" onchange="openEnhanceWindow(this.value)">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?'selected':''}>${esc(equipmentDisplayName(x))} +${x.plus||0}</option>`).join('')}</select></label>`;}
+  // Opened from the bag toolbar: without an id it starts on the first item that can be enhanced.
   globalThis.openEnhanceWindow=function(id){
+    if(id==null||!enhanceable(findGear(id)))id=candidates()[0]?.id;
     const g=findGear(id);if(!g||g.unidentified||(!isToken(g)&&g.canEnhance===false))return false;
     gearId=String(id);const d=dialog();if(!draw())return false;
     if(!d.open)d.showModal();return true;
