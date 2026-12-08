@@ -2256,3 +2256,12 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
 - `css/enhance-window.css`、`js/ui/enhance-window.js`、`js/ui/inventory-grid.js`、`css/mobile-layout.css`：強化視窗分頁在手機改為全寬一列；強化入口移到背包工具列（`b9b165e`）。
 - `js/ui/ui-text-config.js`、`js/core/core-game.js` 等：移除舊的裝備強化頁面渲染程式（`8ee9f07`）。
 - 相關測試同步更新斷言。
+
+## v0.279 合併戰報按鈕移到冒險配置旁
+
+合併 `claude/awesome-edison-42yk3r` 的 `660a094`（戰報展開按鈕移到冒險配置旁，預設收合並加入一次性提示）。
+
+- `js/ui/responsive-shell.js`：戰報欄在所有桌面寬度預設收合，收合時整欄隱藏；工具列「展開戰報／收合戰報」按鈕與一次性提示（`dreamingAbyss.journalTipSeen`）。
+- `js/ui/seconds-battle.js`：按鈕放在「冒險配置」旁。
+- `css/responsive.css`：移除左側直條樣式；提示氣泡樣式；901–1100px 戰報展開時按鈕只顯示圖示；手機版不顯示。
+- 測試：`tests/runtime.cjs` 預設以戰報展開啟動（`journalFolded` 選項可關閉）；`responsive-shell`、`battle-summary` 更新斷言並新增預設收合與提示測試。
