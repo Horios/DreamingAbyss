@@ -55,14 +55,10 @@
       ]
     },
     {
-      "id": "codex",
-      "label": "圖鑑",
+      "id": "missions",
+      "label": "任務",
       "expanded": false,
       "pages": [
-        {
-          "id": "bestiary",
-          "label": "怪物圖鑑"
-        },
         {
           "id": "story-main",
           "label": "主線"
@@ -78,6 +74,17 @@
         {
           "id": "quests",
           "label": "委託"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "label": "圖鑑",
+      "expanded": false,
+      "pages": [
+        {
+          "id": "bestiary",
+          "label": "怪物圖鑑"
         }
       ]
     }
