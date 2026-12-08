@@ -334,18 +334,6 @@
       return starterAutoRerollBase(id,targetRank);
     };
   }
-  if(typeof forgeView==='function'){
-    const starterForgeViewBase=forgeView;
-    forgeView=function(){
-      let html=starterForgeViewBase();
-      const g=typeof findGear==='function'?findGear(forgeSelection):null;
-      if(!g?.starterPack)return html;
-      const locked='<button disabled>新手武器不可洗鍊</button>';
-      html=html.replace(/<button[^>]*onclick="reroll\('[^']+'\)"[^>]*>[\s\S]*?<\/button>/g,locked);
-      html=html.replace(/<button[^>]*onclick="autoReroll\('[^']+',\s*[23]\)"[^>]*>[\s\S]*?<\/button>/g,locked);
-      return html;
-    };
-  }
 
   function createStarterGear(job,position,entry){
     const g=gear(entry.slot,0,job);

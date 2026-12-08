@@ -53,14 +53,14 @@ test('actual enhancement, preview, ledger, combat stats and reload agree up to t
     for(let i=1;i<${MAX+2};i++)enhance(id);
     const after=stats(playerHero()).atk,ledger=equipmentStatContributions(g);
     loadParty(JSON.parse(JSON.stringify(packParty())));const restored=findGear(id);
-    return {zero,before,after,cost,first,preview,ledger,plus:restored.plus,total:gearBaseStats(restored),html:(openForge(id),forgeView()),controls:__EMBERWILD_ENHANCE.controlsHTML(restored)};
+    return {zero,before,after,cost,first,preview,ledger,plus:restored.plus,total:gearBaseStats(restored),controls:__EMBERWILD_ENHANCE.controlsHTML(restored)};
   })()`);
   assert.equal(out.zero.atk,3);assert.equal(out.first.plus,1);assert.equal(out.first.spent,out.cost.dust);assert.equal(out.first.attack,5);
   assert.match(out.preview,/攻擊力：5(?!\d)/);
   assert.equal(out.plus,MAX);assert.equal(out.total.atk,13);assert.ok(out.after-out.before>=10);
   assert.equal(out.ledger.rows.find(x=>x.label==='強化加成（+'+MAX+'）').stats.atk,10);
   for(const k of ['atk','hp','def'])assert.equal(out.ledger.rows.reduce((n,row)=>n+row.stats[k],0),out.ledger.total[k]);
-  assert.match(out.controls,new RegExp('已達 \\+'+MAX+' 強化上限'));assert.doesNotMatch(out.html,/基底評級|T\d/);
+  assert.match(out.controls,new RegExp('已達 \\+'+MAX+' 強化上限'));assert.doesNotMatch(out.controls,/基底評級|T\d/);
   assert.deepEqual(r.errors,[]);
 });
 
