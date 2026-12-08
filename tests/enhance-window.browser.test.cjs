@@ -9,7 +9,10 @@ test('the gear window opens the shared enhancement window: stars, next stat, rat
   const id=await p.evaluate(()=>{selectSaveSlot(1);start(0);closeModal();clearInterval(timer);const h=playerHero(),x=gear(0,0,h.job);addGear(x);equipSharedGear(x.id,memberKey(h));x.plus=2;state.ore=0;state.dust=0;return x.id;});
   await p.evaluate(id=>openUnifiedGearModal(id),id);
   assert.equal(await p.locator('#modal [data-gear-drawer="enhance"]').count(),0,'the old enhance section is gone');
-  await p.locator('#modal .gear-open-enhance').click();
+  assert.equal(await p.locator('#modal .gear-open-enhance').count(),0,'item details carry no enhance button');
+  await p.evaluate(()=>{closeModal();setTab('equipment');});
+  const open=p.locator('.bag-enhance-open');assert.equal(await open.count(),1,'the bag has one 強化 button');
+  await open.click();await p.evaluate(id=>openEnhanceWindow(id),id);
   const w=p.locator('#enhance-window');await w.waitFor();
   // Before map one is cleared the window explains the lock and offers no 強化.
   assert.match(await w.innerText(),/通關地圖一/);assert.equal(await w.locator('.enhance-go button').count(),0);
@@ -31,6 +34,11 @@ test('the gear window opens the shared enhancement window: stars, next stat, rat
   // Phones: the window fits the screen.
   await p.evaluate(id=>{closeModal();openEnhanceWindow(id);},id);await p.setViewportSize({width:320,height:640});
   assert(await w.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1;}));
+  // Phones: the four operation tabs share one full-width row and each label stays on one line.
+  const tabs=await w.locator('.enhance-menu button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {top:Math.round(r.top),h:r.height,lh:parseFloat(getComputedStyle(b).lineHeight)||16};}));
+  assert.equal(new Set(tabs.map(t=>t.top)).size,1,'one row');assert(tabs.every(t=>t.h<t.lh*2+14),'labels do not wrap');
+  // Without an id the window starts on an item that can be enhanced.
+  await p.evaluate(()=>closeEnhanceWindow());assert.equal(await p.evaluate(()=>openEnhanceWindow()),true);
   assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });

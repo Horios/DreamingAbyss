@@ -14,12 +14,12 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   const navGroups = json(r, 'EmberwildNavigation.design.groups.map(g=>({id:g.id,label:g.label,pages:g.pages}))');
   assert.deepEqual(
     navGroups.map(g => g.id),
-    ['explore', 'team', 'town', 'codex'],
-    'top navigation should have exactly 4 primary groups'
+    ['explore', 'team', 'town', 'missions', 'codex'],
+    'top navigation should have exactly 5 primary groups'
   );
   assert.deepEqual(
     navGroups.map(g => g.label),
-    ['探索', '整備', '城鎮', '圖鑑']
+    ['探索', '整備', '城鎮', '任務', '圖鑑']
   );
 
   // Stage 1 initial state: Stage 2, 3, 4 locked
@@ -201,7 +201,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   assert.equal(r.run('openUnifiedGearModal(__u2.id)'), true);
   const modalZeroMat = r.run('$("modal").innerHTML');
   assert.match(modalZeroMat, /gear-op-drawer is-muted/);
-  assert.match(modalZeroMat, /gear-open-enhance[^>]*>[^<]*裝備強化/);
+  assert.doesNotMatch(modalZeroMat, /gear-open-enhance/, 'item details carry no enhance button');
   assert.match(modalZeroMat, /單條屬性洗鍊/);
   assert.match(modalZeroMat, /夥伴信物萃取（跨職業）/);
 

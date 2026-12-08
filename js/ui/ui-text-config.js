@@ -241,24 +241,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     };
   }
 
-  // The forge member renderer was captured before the affix-quality migration,
-  // leaving the detail badge stuck on legacy rarity. Correct only that badge.
-  if(typeof forgeView==='function'){
-    const auditedForgeViewBase=forgeView;
-    forgeView=function(){
-      let html=auditedForgeViewBase();
-      const h=typeof pageHero==='function'?pageHero('forge'):state;
-      const selectedId=typeof teamForgeSelection!=='undefined'?teamForgeSelection.get(memberKey(h)):null;
-      const g=h?.bag?.find(x=>x.id===selectedId)||(h?equipment(h)[0]:null)||h?.bag?.[0];
-      if(g){
-        const boss=g.boss!==undefined?' · BOSS 專屬':'';
-        const legacy=`<span class="tag">${RARITY[g.rar]}${boss}</span>`;
-        const current=`<span class="tag">${AFFIX_RANK[gearQualityRank(g)]}${boss}</span>`;
-        html=html.replace(legacy,current);
-      }
-      return html;
-    };
-  }
 
   // Battle descriptions must report the same configurable group size and pacing
   // that spawnGroup()/tick() actually use.

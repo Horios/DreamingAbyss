@@ -10,7 +10,7 @@ test('legacy rendering functions are owned only by the extracted UI scripts',()=
   const core=fs.readFileSync(path.join(root,'js/core/core-game.js'),'utf8');
   const expected={
     'js/ui/core-screen-views.js':['meter','battleShieldValue','battleHealthMeter','pixel','creationSkillPreview','render','setTab','heading','tutorial','characterView','skillsView','questView','guideView','battleView','modePicker','playerProgressView','shopView','rosterView','showRegionBestiary','uiHelp'],
-    'js/ui/core-equipment-views.js':['resourceLine','materialView','equipmentView','showGearDetail','forgeView']
+    'js/ui/core-equipment-views.js':['resourceLine','materialView','equipmentView','showGearDetail']
   };
   for(const [file,names] of Object.entries(expected)){
     const src=fs.readFileSync(path.join(root,file),'utf8');

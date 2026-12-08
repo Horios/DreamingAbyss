@@ -862,9 +862,8 @@ function unifiedMemberPage(title,view,kind){return heading('PARTY / 全隊管理
  content=content.replace(/id="supply-status"/g,`class="supply-countdown" data-job="${memberKey(h)}"`);
  return `<details class="team-member" open><summary><b>${memberMenuTitle(h)}</b><span>金幣 ${h.gold}</span></summary><div class="member-content">${ownerControls(content,memberKey(h))}</div></details>`;
 })).join('')}</div>`;}
-const memberCharacterView=characterView,memberForgeView=forgeView,memberQuestView=questView,memberShopView=shopView;
+const memberCharacterView=characterView,memberQuestView=questView,memberShopView=shopView;
 characterView=function(){return unifiedMemberPage('全隊角色能力',memberCharacterView,'character');};
-forgeView=function(){return unifiedMemberPage('全隊裝備強化與洗鍊',memberForgeView,'forge');};
 questView=function(){return unifiedMemberPage('全隊委託',memberQuestView,'quests');};
 shopView=function(){return unifiedMemberPage('商店',memberShopView,'shop');};
 const beforeSharedSupplies=battleView;
@@ -901,7 +900,6 @@ characterView=function(){return singlePagePanel('character','角色能力',membe
 skillsView=function(){return singlePagePanel('skills','主動技能、普攻觸發技能',individualSkillsView);};
 // The original inventory renderer already supplies filters, worn markers and detail actions.
 equipmentView=function(){return singlePagePanel('equipment','裝備背包',singleOwnerInventoryView);};
-forgeView=function(){return singlePagePanel('forge','裝備強化與洗鍊',memberForgeView);};
 questView=function(){return singlePagePanel('quests','委託',memberQuestView);};
 heroMenuAction=function(job,action){const h=partyMember(job);if(!h||h!==playerHero()&&typeof isPartnerEnlisted==='function'&&!isPartnerEnlisted(h))return;const before=tab;withHero(h,action);if(tab!==before)pageHeroSelection.set(tab,memberKey(h));if($('modal').open)$('modal').innerHTML=ownerControls($('modal').innerHTML,job);render();};
 // Runtime shared storage; saves write the inventory once to preserve old-save validation.
@@ -999,7 +997,6 @@ reroll=function(id){
 function resolveInlineAffix(id,accept){const g=findGear(id);if(!g)return;const key=affixDraftKey(g),draft=inlineAffixDrafts.get(key);if(!draft)return;const old=g.affix;const vitals=party.members.map(h=>[h,h.hp,h.shield]);if(accept)g.affix=draft;inlineAffixDrafts.delete(key);autoRerollMeta.delete(key);for(const h of party.members)withHero(h,clampVitals);if(!save()){g.affix=old;inlineAffixDrafts.set(key,draft);for(const [h,hp,shield] of vitals)Object.assign(h,{hp,shield});}render();}
 var inlineInventoryView;
 equipmentView=function(){return singlePagePanel('equipment','裝備背包',inlineInventoryView);};
-forgeView=function(){return singlePagePanel('forge','裝備強化與洗鍊',()=>{const html=memberForgeView();const g=findGear(forgeSelection);return html+(g?inlineAffixComparison(g):'');});};
 
 function ensureSharedGear(){if(!party)return;if(!party.sharedGear)Object.defineProperty(party,'sharedGear',{value:{items:[],linked:new Set()},enumerable:false});const shared=party.sharedGear;for(const h of party.members){if(shared.linked.has(h))continue;const ids=new Set(shared.items.map(g=>g.id));for(const g of h.bag){if(!ids.has(g.id)){shared.items.push(g);ids.add(g.id);}}Object.defineProperty(h,'bag',{enumerable:true,configurable:true,get:()=>shared.items,set:v=>{shared.items=v;}});shared.linked.add(h);}}
 function gearWearer(id){return party.members.find(h=>h.equipped.includes(id)||h.tokenId===id);}

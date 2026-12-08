@@ -55,7 +55,7 @@ test('Mobile: all existing navigation works through shortcuts and the More menu 
  const g=await openRuntime(root),p=g.page;
  try{
   await p.setViewportSize({width:390,height:844});await start(p);
-  assert.equal(await p.locator('aside nav>button:visible').count(),5);
+  assert.equal(await p.locator('aside nav>button:visible').count(),6);/* five categories and More */
   for(const [id,target] of navPages){
    // A category remembers its last sub-page. Opening More redraws navigation,
    // so data-page can change between locating and clicking the category.
@@ -69,7 +69,7 @@ test('Mobile: all existing navigation works through shortcuts and the More menu 
    if(await subpage.count())await subpage.click();
    await p.waitForFunction(t=>tab===t,target);
    assert.equal(await p.locator('.mobile-more-pages').isVisible(),false);
-   assert.equal(await p.locator('aside nav>button:visible').count(),5);
+   assert.equal(await p.locator('aside nav>button:visible').count(),6);/* five categories and More */
   }
   // The adventure guide lives in the header beside Save on phones too.
   // v0.119: the adventure guide sits in the header's ⋯ menu on phones.

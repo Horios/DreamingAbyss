@@ -59,10 +59,7 @@
       }
     }
 
-    // v0.277: enhancing moved to the shared floating enhancement window (enhance-window.js).
-    if (!g.unidentified && (token || g.canEnhance !== false) && typeof openEnhanceWindow === 'function') {
-      actions.push(`<button type="button" class="gear-open-enhance" onclick="openEnhanceWindow('${esc(g.id)}')">裝備強化 +${g.plus || 0}</button>`);
-    }
+    // Enhancing opens from the bag toolbar's 強化 button (enhance-window.js), not from item details.
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
 
     const canDispose = !wearer && !g.locked && !g.lock && !globalThis.__EMBERWILD_STORY?.protectedGear?.(g);

@@ -2245,3 +2245,14 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
 - 道具視窗的操作按鈕維持單行文字，放不下時整顆按鈕換行。
 - 劇情導引移除「前往強化」（`forge`），女神引導階段只保留「前往裝備」。
 - 測試：刪除只測工坊頁的 `forge-quality-performance`；`forge-equipped-runtime` 改為只檢查強化與洗鍊規則；`enhancement-effects` 改用強化視窗；新增 `enhance-window`；其餘引用工坊頁、工坊選單或固定詳細欄的測試改為檢查裝備視窗、強化視窗或道具視窗；render 覆寫基準 32 → 33（新增強化視窗）。
+
+## v0.278 合併 Vercel 部署修正、任務獨立分類、強化入口調整
+
+合併 `claude/elegant-ramanujan-fvtl3k` 的 `b9b165e`..`a79967a`。
+
+- `vercel.json`、`server.js`：Vercel 輸出目錄改為專案根目錄；`server.js` 匯出 Express app，只有直接執行時才監聽連接埠（`5c9e4d7`）。
+- `.gitignore`：從 repo 移除 `node_modules` 連結並忽略它（`b04df31`、`fee923c`）。
+- `js/ui/navigation-tree.js`、`data/balance/interface/navigation.json`：任務從圖鑑拆出成獨立分類，放在城鎮下方；城鎮改用多棟房子圖示（`a79967a`）。
+- `css/enhance-window.css`、`js/ui/enhance-window.js`、`js/ui/inventory-grid.js`、`css/mobile-layout.css`：強化視窗分頁在手機改為全寬一列；強化入口移到背包工具列（`b9b165e`）。
+- `js/ui/ui-text-config.js`、`js/core/core-game.js` 等：移除舊的裝備強化頁面渲染程式（`8ee9f07`）。
+- 相關測試同步更新斷言。

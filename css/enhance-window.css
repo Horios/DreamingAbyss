@@ -42,11 +42,12 @@
 .enhance-go .small{margin:0;color:var(--muted,#a49eb0)}
 .enhance-note{text-align:center}
 @media(max-width:560px){
-  /* Phones keep the operation tabs in a narrow left column so the window does not grow downwards. */
-  .enhance-window-body{grid-template-columns:76px minmax(0,1fr)}
-  .enhance-side>.enhance-window-title{padding:8px 4px;font-size:10px;letter-spacing:.06em;justify-content:center}
-  .enhance-menu{padding:0 4px}
-  .enhance-menu button{width:100%!important;max-width:none!important;min-height:44px;padding:6px 2px!important;font-size:12px;text-align:center;line-height:1.25;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all}
+  /* Phones put the operation tabs in one full-width row above the window so each label stays on one line. */
+  .enhance-window-body{grid-template-columns:minmax(0,1fr)}
+  .enhance-side{padding-bottom:8px;border-right:0;border-bottom:1px solid var(--line,#3a3546);gap:8px}
+  .enhance-side>.enhance-window-title{display:none}
+  .enhance-menu{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 8px 0}
+  .enhance-menu button{width:100%!important;max-width:none!important;min-width:0!important;min-height:40px;padding:6px 2px!important;font-size:13px;text-align:center;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
   .enhance-side-block{display:none}
   .enhance-main{gap:8px}
   .enhance-main>:not(.enhance-window-title){margin-inline:8px}
@@ -57,3 +58,5 @@
   .enhance-delta li,.enhance-rate li{grid-template-columns:48px 70px}
 }
 .enhance-worn button{width:100%!important;min-width:0!important}
+.enhance-picker{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted,#a49eb0)}
+.enhance-picker select{flex:1;min-width:0}
