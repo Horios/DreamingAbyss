@@ -117,23 +117,28 @@
   globalThis.setCreationClass=function(index){creationClass=Math.max(0,Number(index)||0);syncCreationTabs();document.querySelector('#app>.start')?.scrollTo?.(0,0);return creationClass;};
   // Desktop: the battle report column folds to a strip; the choice is kept for this browser.
   const JOURNAL_KEY='dreamingAbyss.journalCollapsed';
-  // No stored choice: the column folds by default on narrow desktop windows (901–1100px) and stays open on wider ones.
-  // Once the player folds or opens it, that choice is kept for every width.
-  const narrowDesk=matchMedia('(min-width:901px) and (max-width:1100px)');
+  // v0.2xx: the report column starts folded; it is opened from the 戰報 button beside 冒險配置 (the choice is kept).
   let journalChoice=null;try{const v=localStorage.getItem(JOURNAL_KEY);if(v==='1'||v==='0')journalChoice=v==='1';}catch{}
-  const journalIsCollapsed=()=>journalChoice??narrowDesk.matches;
-  let journalCollapsed=journalIsCollapsed();
-  narrowDesk.addEventListener('change',()=>{journalCollapsed=journalIsCollapsed();syncJournalToggle();});
+  let journalCollapsed=journalChoice??true;
+  const TIP_KEY='dreamingAbyss.journalTipSeen';
+  let tipSeen=false;try{tipSeen=localStorage.getItem(TIP_KEY)==='1';}catch{}
+  globalThis.dismissJournalTip=function(){tipSeen=true;try{localStorage.setItem(TIP_KEY,'1');}catch{}document.querySelectorAll?.('.journal-toolbar-tip').forEach(e=>e.remove());};
+  globalThis.journalToolbarButtonHTML=function(icon=''){
+    const label=journalCollapsed?'展開戰報':'收合戰報';
+    const tip=!tipSeen&&journalCollapsed?`<span class="journal-toolbar-tip" role="note">戰鬥紀錄收在這裡，點「展開戰報」可隨時查看。<button type="button" aria-label="知道了" onclick="event.stopPropagation();dismissJournalTip()">知道了</button></span>`:'';
+    return `<span class="journal-toolbar-wrap"><button type="button" data-journal-toggle aria-expanded="${!journalCollapsed}" aria-label="${label}" title="${label}" onclick="toggleJournalCollapsed()">${icon}<span class="journal-toggle-label">${label}</span></button>${tip}</span>`;
+  };
   function syncJournalToggle(){
     document.body.classList.toggle('journal-collapsed',journalCollapsed);
+    for(const b of document.querySelectorAll?.('[data-journal-toggle]')||[]){const label=journalCollapsed?'展開戰報':'收合戰報';const span=b.querySelector('.journal-toggle-label');if(span&&span.textContent!==label)span.textContent=label;b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-expanded',String(!journalCollapsed));}
     const journal=document.getElementById('globalBattleJournal');if(!journal||typeof journal.prepend!=='function')return;
     let button=journal.querySelector(':scope>.journal-collapse-toggle');
     if(!button){button=document.createElement('button');button.type='button';button.className='journal-collapse-toggle';button.onclick=()=>toggleJournalCollapsed();journal.prepend(button);}
-    const label=journalCollapsed?'展開戰報':'收合 ›';
+    const label='收合 ›';
     if(button.textContent!==label)button.textContent=label;
-    button.setAttribute('aria-expanded',String(!journalCollapsed));button.setAttribute('aria-label',journalCollapsed?'展開戰報欄':'收合戰報欄');
+    button.setAttribute('aria-expanded',String(!journalCollapsed));button.setAttribute('aria-label','收合戰報欄');
   }
-  globalThis.toggleJournalCollapsed=function(value){journalCollapsed=value===undefined?!journalCollapsed:!!value;journalChoice=journalCollapsed;try{localStorage.setItem(JOURNAL_KEY,journalCollapsed?'1':'0');}catch{}syncJournalToggle();return journalCollapsed;};
+  globalThis.toggleJournalCollapsed=function(value){journalCollapsed=value===undefined?!journalCollapsed:!!value;journalChoice=journalCollapsed;try{localStorage.setItem(JOURNAL_KEY,journalCollapsed?'1':'0');}catch{}if(!journalCollapsed)dismissJournalTip();syncJournalToggle();return journalCollapsed;};
   if(typeof refreshGlobalJournal==='function'){const journalBase=refreshGlobalJournal;refreshGlobalJournal=function(...args){const out=journalBase(...args);syncJournalToggle();return out;};}
   // Phones: long explanations are clamped to two lines and remember what was opened
   // for this visit (by text, so a redraw keeps it).

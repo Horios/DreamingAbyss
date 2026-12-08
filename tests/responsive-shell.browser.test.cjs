@@ -167,11 +167,11 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
  assert(before.journal<=321,'report column is at most 320px '+before.journal);
  await p.locator('.journal-collapse-toggle').click();
  const folded=await p.evaluate(()=>({main:document.querySelector('.layout>main').getBoundingClientRect().width,journal:document.querySelector('#globalBattleJournal').getBoundingClientRect().width,log:!!document.querySelector('#liveLog')?.getBoundingClientRect().width}));
- assert(folded.journal<=45&&folded.main>before.main+200&&!folded.log,'folded report '+JSON.stringify(folded));
- await p.evaluate(()=>{refreshGlobalJournal();render();});assert.equal(await p.locator('.journal-collapse-toggle').innerText(),'展開戰報','the strip survives redraws');
- await p.reload();await p.evaluate(()=>{selectSaveSlot(1);});await p.waitForFunction(()=>!!state&&!!document.querySelector('.journal-collapse-toggle'));
+ assert(folded.journal===0&&folded.main>before.main+200&&!folded.log,'folded report '+JSON.stringify(folded));
+ await p.evaluate(()=>{setTab('battle');refreshGlobalJournal();render();});assert.equal((await p.locator('[data-journal-toggle]').innerText()).trim(),'展開戰報','the toolbar button survives redraws');
+ await p.reload();await p.evaluate(()=>{selectSaveSlot(1);setTab('battle');render();});await p.waitForFunction(()=>!!state&&!!document.querySelector('[data-journal-toggle]'));
  assert.equal(await p.evaluate(()=>document.body.classList.contains('journal-collapsed')),true,'the choice is kept for this browser');
- await p.locator('.journal-collapse-toggle').click();assert.equal(await p.locator('#liveLog').isVisible(),true);
+ await p.locator('[data-journal-toggle]').click();assert.equal(await p.locator('#liveLog').isVisible(),true);
  // Wide screens
  await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{closeModal();setTab('equipment');render();});
  const wide=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return {zoom:getComputedStyle(document.documentElement).zoom,font:b('.layout>main .bag-tabs').height,layoutBottom:b('.layout').bottom,mainWidth:Math.round(b('.layout>main').width),journalRight:b('#globalBattleJournal').right,doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};});
@@ -314,21 +314,18 @@ test('Narrow desktop (1024px): three allies share one row and five narrow enemy 
  }finally{await r.browser.close();}
 });
 
-test('Narrow desktop folds the report column by default until the player chooses; backpack list widens',async()=>{
- const r=await openRuntime(root),p=r.page;
- try{await p.setViewportSize({width:1024,height:768});await setup(p);
- await p.evaluate(()=>{try{localStorage.removeItem('dreamingAbyss.journalCollapsed');}catch{}});await p.reload();await p.evaluate(()=>selectSaveSlot(1));await p.waitForFunction(()=>!!state&&!!document.querySelector('.journal-collapse-toggle'));
+test('The report column starts folded and opens from the button beside 冒險配置; a tip shows once',async()=>{
+ const r=await openRuntime(root,'index.html',{},{journalFolded:true}),p=r.page;
+ try{await p.setViewportSize({width:1366,height:768});await setup(p);
+ await p.evaluate(()=>{try{localStorage.removeItem('dreamingAbyss.journalCollapsed');localStorage.removeItem('dreamingAbyss.journalTipSeen');}catch{}});await p.reload();await p.evaluate(()=>{selectSaveSlot(1);setTab('battle');render();});await p.waitForFunction(()=>!!state&&!!document.querySelector('[data-journal-toggle]'));
  const folded=()=>p.evaluate(()=>document.body.classList.contains('journal-collapsed'));
- assert.equal(await folded(),true,'1024px folds by default');
- const strip=await p.locator('.journal-collapse-toggle').evaluate(e=>{const chars=[...e.textContent].length,b=e.getBoundingClientRect();const range=document.createRange();range.selectNodeContents(e);const rects=[...range.getClientRects()];return {text:e.textContent,width:b.width,tall:range.getBoundingClientRect().height>range.getBoundingClientRect().width,chars};});
- assert.equal(strip.text,'展開戰報');assert(strip.tall&&strip.width<=45,'the strip reads top to bottom '+JSON.stringify(strip));
- await p.setViewportSize({width:1366,height:768});await p.waitForFunction(()=>!document.body.classList.contains('journal-collapsed'));
- await p.setViewportSize({width:1024,height:768});await p.waitForFunction(()=>document.body.classList.contains('journal-collapsed'));
- await p.locator('.journal-collapse-toggle').click();assert.equal(await folded(),false,'the player opens it');
- await p.setViewportSize({width:1366,height:768});await p.setViewportSize({width:1024,height:768});await p.evaluate(()=>render());
- assert.equal(await folded(),false,'the player choice wins over the width default');
- await p.locator('.journal-collapse-toggle').click();
- await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
+ assert.equal(await folded(),true,'folded by default');
+ assert.equal(await p.evaluate(()=>!!document.querySelector('[data-adventure-config]+.journal-toolbar-wrap [data-journal-toggle]')),true,'button sits beside 冒險配置');
+ assert.equal(await p.locator('.journal-toolbar-tip').isVisible(),true,'tip shows');
+ await p.locator('[data-journal-toggle]').click();assert.equal(await folded(),false,'the player opens it');
+ await p.evaluate(()=>{toggleJournalCollapsed(true);render();});assert.equal(await p.locator('.journal-toolbar-tip').count(),0,'tip shows once');
+ await p.setViewportSize({width:1024,height:768});await p.evaluate(()=>toggleJournalCollapsed(false));
+  await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
  // The strip click can defer the redraw (interaction guard); wait for the backpack list.
  await p.waitForFunction(()=>!isEmberwildUIInteracting()&&!!document.querySelector('.bag-grid-pane .bag-cell[data-bag-ref]'));
  const list=await p.evaluate(()=>{const m=document.querySelector('.bag-grid-pane').getBoundingClientRect(),g=document.querySelector('.bag-layout').getBoundingClientRect(),c=document.querySelector('.bag-cell[data-bag-ref]').getBoundingClientRect();return {share:m.width/g.width,cell:c.width};});
