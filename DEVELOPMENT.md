@@ -1724,3 +1724,535 @@ v0.211～v0.214 是手動觸發部署，沒有通過 CI；v0.215 合併後 CI �
 - 瀏覽器測試（`*.browser.test.cjs`）配合目前資料：新遊戲不再有裝備（需要時測試先加入）、v0.225 技能頁分頁（職業技能在「職業成長」）、v0.226 戰士開局技能為重擊（`class0-initial2`）、序章 8 階段與可編輯提示、格子背包不列出穿戴中裝備、穿到空欄位不跳換裝比較、每日／支線任務目標預設素材、只剩一張地圖與兩位夥伴、`gearLegendary` 掉落類型已移除。
   - `balance-publisher` 從本專案的 `main` 分支讀正式版資料（或 `EMBERWILD_MAIN_BALANCE`）；`balance-published-source` 的正式版程式改由 `EMBERWILD_MAIN_ROOT`、`../Emberwild-main` 或 `../DreamingAbyss-main` 提供，都沒有時跳過。
 - 平衡器修正（`Horios/DreamingAbyss-BalanceEditor`）：夥伴技能頁的修改（威力、共用效果、命中附加狀態等）在切換頁面或匯出後遺失。`skill-row-sync` 呼叫的 `__EMBERWILD_SKILL_ROW_SYNC.writeRow` 從未實作，且重建職業技能清單時換掉了頁面正在編輯的物件。
+
+## v0.230 教學改為高亮提醒
+- 教學不再用聚光燈遮暗畫面，目標按鈕本身亮起閃爍的金框（減少動畫設定下不閃）。
+- 每一步都有「下一步」，等待操作的步驟不必先完成也能前進；照原方式操作仍會自動前進。
+- 每一步（含暫停、重播、測試）都有「跳過教學」結束目前教學；首次教學記為已跳過，重播與測試不留紀錄。原本的「結束」併入這顆按鈕，不可跳過的模組也能跳過。
+- `tools/override-baseline.json`：v0.229 的 `js/items/inventory-overflow.js` 在讀檔後清除過期郵件，多一層 `loadParty` 包裝，基準由 20 改為 21。
+- 測試：`tutorial-system`、`tutorial.browser`、`onboarding-spotlight.browser` 改為新行為。
+
+## v0.231 清除遊戲內用不到的程式與技能機制
+
+這一版只刪除程式，沒有修改數值。被刪除的機制在正式資料中沒有任何技能使用；畫面上只有自訂共用效果的技能說明不再顯示「基準 施放者攻擊力」。
+
+- 未使用的技能機制（之後需要時再重新實作）：
+  - 誘發技能：`js/skills/induction-schema.js`、`js/skills/induction-runtime.js`，技能的 `tags`／`induction` 欄位與主要效果 `induceSkill` 不再被讀取。`SKILL_INDUCTION.md` 一併刪除。
+  - 共用技能效果只保留 `target`、`hitCount`、`reviveHpRatio`；刪除主要效果 `cleanse`／`dispel`，以及 `powerBasis`、`damageResolution`、`healResolution`、`drainRate`、`onHitStatusId`、`onHitStatusChance`、`dispelCount`。吸血固定為實際傷害的 100%。
+  - 觸發專屬效果 `nextActiveDamage`、`advanceNextRound`、`shieldLowest`（角色與怪物）及其行動提前、下次主動增傷的暫存欄位；秒數時間軸的 `advanceBasic` 與設定 `combat.seconds.advanceStepSeconds`。
+  - 輔助技能的 `dotAttack`、`dotMaxHp`，舊 `vulnerable` 別名與承傷增加效果，狀態增減益種類 `mpRegen`、`mpCostReduction`，以及單獨施放的 `rage` 控制效果（嘲諷狂暴 `tauntRage` 保留）。
+  - 狀態的「允許解除」（`dispellable`）與解除狀態的處理（`__EMBERWILD_STATUS_TEST_API.remove`）。`polarity` 仍用於戰鬥畫面的狀態圖示，保留。
+  - 劇情：沒有入口的「跳過劇情」（`skipStoryDialogue`、`storyWindowSkip`、任務的 `skippable`）與劇情提示的關閉（`dismissStoryHint`）。「跳過整段劇情」（摘要）不變。
+- 被後面模組整段覆寫、且覆寫前沒有被任何模組保存或呼叫的舊定義（core-game.js 為主，共約 180 處），以及刪除後失去呼叫者的輔助函式、變數。判定方式：依實際載入順序（一般 script 先、`data-balance-src` 後）以語法樹分析，並以實際載入時的程式覆蓋率確認覆寫敘述在載入時執行、且之間沒有任何讀取。之後仍被重新指派的名稱在 core-game.js 開頭以 `var` 保留宣告（平衡器把全部遊戲程式編成同一個嚴格模式模組，沒有宣告會出錯）。
+- 沒有任何遊戲程式呼叫的全域函式，例如 `companionUnlockText`、`mailboxLabel`、`hitFoe`、`equipFromDetail`、`equipmentWearableJobsDetailsHTML`、`sellInventoryItemFromButton`、`inventoryShopOfferIcon`、`inventoryGearListItem`、`textRarityItemHTML`、`inventoryMaterialDescription`、`toggleJournalLoot`、`startJournalResize`、`setSkillTurn`、`toggleUtilityMore`、`openDetailSheet`、`selectSkillTreeNode`、`worldMapType`，及舊背包排序（`setInventorySort` 等）。只供測試檢查狀態用的函式（如 `sortedFilteredGear`、`currentDetailSheet`、`setPartyClassMasteryLevel`）保留。
+- `tools/override-baseline.json`：`tick` 由 5 改為 3、`pacedRound` 由 10 改為 8（刪除的是被覆寫的舊版本）。`tick` 與 `pacedRound` 的第一個定義改為 `equipment-stat-source.js`、`action-turn-cooldown.js` 的函式宣告。
+- 測試：刪除誘發技能測試；`skill-effects`、`skill-effects-editor`、`skill-effects.browser`、`story-window`、`attack-speed`、`battle-effects`、`companion-tokens`、`companion-skill-ownership`、`initial-clearing-skills`、`inventory-icons`、`item-descriptions`、`text-rarity-runtime`、`starter-mail-items`、`responsive-shell.browser`、`core-ui-split` 配合刪除調整。
+- 平衡器同步刪除對應的編輯介面（誘發、已刪除的共用效果欄位、觸發專屬效果、允許解除、行動提前秒數）。
+
+## v0.232 狀態系統與其他未上線內容清理
+
+延續 v0.231，只刪除正式遊戲不會使用的程式與資料欄位，沒有修改數值。
+
+- 自訂狀態只保留正式資料使用的部分：`damageSpread`（苦痛蔓延）與事件觸發 `targetTurnEnd`／`targetDeath`（神聖光牢）。刪除持續傷害／恢復（`periodic`）、`instant`、狀態內嵌控制（`control`），`targetActionEnd` 事件，以及其他增減益種類（攻擊、暴擊、減傷、破甲、技能效果、攻擊降低、承傷增加、再生、追打）。相關的計算基準、傷害結算方式、自訂狀態追打、狀態減速與秒數時間軸的狀態持續傷害計時一併刪除。輔助技能本身的同名效果（例如輔助技能的追打、再生）不受影響。
+- 修正 v0.231 的遺漏：`effectTotal(id)` 少了種類參數的兩處（`status-maker.js`、`numeric-compression-formula.js`）。
+- 全域物件上沒有任何程式或測試讀取的屬性（例如 `__EMBERWILD_MASTERY.iconTypes`、`EmberwildBattleEffects.resolveTemplate`）。
+- CSS：刪除 375 個沒有任何程式或 HTML 產生的選擇器（309 條規則）；同一規則中仍在使用的選擇器保留，以字串組合產生的 class 前綴視為使用中。
+- 資料：技能的 `tags`（誘發移除後無用途）與 `requiredWeaponType`（遊戲不讀取，武器限制使用 `weaponTypes`）；狀態定義的 `control`、`periodic` 欄位。
+- 測試：`battle-effects`、`battle-effects.browser`、`companion-passives`、`seconds-runtime`、`timed-boosts-journal`、`skill-effects-editor`、`skill-effects.browser` 刪除或改寫對應被刪機制的檢查。
+- 平衡器同步刪除狀態編輯頁的持續效果、控制、立即結算與其他增減益選項，以及單獨的 `rage` 控制選項。
+- 尚未處理：秒數戰鬥固定啟用（`EmberwildSecondsCombat.active` 恆為 true），舊回合制流程（`pacedRound`、`initiativeOrder` 等覆寫鏈）在正式遊戲不會執行，但它受覆寫鏈守門測試保護，且多個測試直接呼叫，需要另外整理。
+
+## v0.233 刪除舊回合制戰鬥流程
+
+秒數戰鬥固定啟用（`EmberwildSecondsCombat.active` 恆為 true），舊回合制流程在正式遊戲不會執行，這一版刪除它。沒有修改數值。
+
+- 以語法樹把 `EmberwildSecondsCombat.active` 當成常數 true，摺疊所有條件，刪除回合制分支（藥水回合冷卻、回合計時文字、存檔時刪除 MP 等）。
+- 刪除 `pacedRound` 與它的 8 層包裝、`initiativeOrder` 與包裝、`roundIterator`、`combatRoundProgress`、`roundStartedAt`、`round` 計數器，以及只被回合流程呼叫的 `tickCustomStatuses`、`tickStatusActorTurns`、`tickEnemyControlTurns`、`tickHeroCooldowns`、`allSkillCooldownReduction`、`runCombatEventAction`、`heroInitiativeSpeed` 等。`equipment-stat-source.js` 的舊 `tick` 本體刪除，`tick` 改由 core-game.js 的 `var` 宣告，實際定義在 `offline-exploration.js`。
+- 離線推進的「快速推進」（`tryFast`、每小時抽樣分析）：`simpleCombat()` 固定回傳原因，從未啟用，整段刪除；`metrics` 只保留實際計時欄位。存檔不再寫入 `roundAt` 與回合游標；舊存檔的這兩個欄位會被忽略。
+- 沒有入口的批次分解確認（`requestMassSalvage`、`confirmMassSalvage`）與 `bulkSalvageControls`、`gearInfoDetailHTML` 包裝鏈。
+- `tools/override-map.cjs` 把 core-game.js 頂層的 `var a,b;` 視為宣告；`tools/override-baseline.json` 刪除 `pacedRound`。
+- 測試：原本用 `pacedRound()` 推進戰鬥的測試與模擬腳本改用 `EmberwildSecondsCombat.step()`；無頭執行環境的 `queueMicrotask` 改為在每次 `run` 結束後執行（序章練習戰的完成在微任務中判定）；刪除只驗證回合制勝敗掛勾的 `battle-summary` 測試。
+
+## v0.234 v0.233 後續測試修正
+
+只修改測試，遊戲程式不變。
+
+- 無頭執行環境的 `queueMicrotask` 改為排入佇列，只在測試呼叫 `r.flushMicrotasks()` 時執行；v0.233 讓每次 `run` 自動執行，會改變其他測試的時序。序章練習戰的輔助函式（`tests/opening-helpers.cjs`）每一步後呼叫它。
+- `exploration-controls`：秒數戰鬥只在受到傷害時判定全滅，任務失敗改為讓敵人實際擊倒隊伍。
+- `timed-boosts-journal`：移除已刪除的 `round` 變數。
+- 刪除 `gameplay-lifecycle-audit` 中驗證回合游標存檔欄位的測試（欄位已不再讀取）。
+
+## v0.235 計時文字改為秒數制
+
+戰鬥只使用秒數制。這一版把仍寫成「回合」的文字改為秒數，並刪除已無作用的回合制設定；數值不變。
+
+- `turn-duration.js`：附魔藥水的狀態、說明與剩餘時間直接顯示戰鬥秒數（`timing.durationSeconds`）；戰鬥效果視窗、指南的計時說明直接寫秒數版本；`EFFECT_NAMES.regen` 改為「持續回復生命」；匯出註記與參考說明改為秒數，舊 `duration` 欄位標示為舊格式。原本把秒數改回「回合」的 `battleView`、`shopView` 包裝刪除，`seconds-runtime.js`／`seconds-battle.js` 中把回合文字再改成秒數的替換層同時刪除。
+- `action-turn-cooldown.js`：指南的冷卻說明直接寫秒數版本（原本由 `seconds-battle.js` 整段替換）；詞條 16 名稱改為「全主動技能冷卻縮減」，指定技能冷卻詞條顯示秒數縮減。
+- 刪除回合制的 `balance.combat.minimumActiveCooldown`（秒數戰鬥不使用）與其遷移（`activeCooldownFloorVersion`）、預設值、驗證及參考說明。
+- 商店說明改為「附魔藥水依角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水依現實時間計時」。控制效果註記改為依戰鬥秒數計時。
+- 連帶刪除被後續版本整段取代、從未執行的 `useSupply`（core-game、turn-duration、healing-potions、equipment-identity 版本）、`recruitHero`、`buildBoard`、`battleBuffRows` 舊版本。分析工具現在會以載入覆蓋率判斷 `if(typeof X==='function'){…}` 包裝是否實際執行。
+- 玩家可見文字經實際渲染檢查，已無「回合」；剩下的只出現在說明舊格式欄位的參考文字中。
+
+## v0.236 治療藥水限制補回生效的 useSupply
+
+- `numeric-compression-formula.js` 的 `useSupply` 整段取代先前所有版本，原本 `healing-potions.js` 的限制從未生效。現在在最前面判斷：治療藥水提示「治療藥水僅由自動喝藥設定使用」並返回，與原本的限制相同。治療藥水存在 `state.healingPotions` 而非 `consumables`，修正前會在數量檢查靜默返回，不會產生錯誤狀態。
+
+## v0.237 強度重鑄石限制補回生效的 useSupply
+
+- v0.235 刪除的 `equipment-identity.js` 包裝原本會擋下強度重鑄石（`equipmentPowerSystem.rerollItem`），但它被 `numeric-compression-formula.js` 的 `useSupply` 整段取代，從未生效。現在在生效的 `useSupply` 最前面判斷，提示「請在「裝備工坊」放入裝備後使用＋道具名稱」並返回，不消耗道具。道具名稱讀 `__EMBERWILD_EQUIPMENT_POWER`，套用平衡資料後仍是最新名稱。
+
+## v0.238 修正過時的 BOSS 裝備強化測試
+
+只修改測試。`forge-equipped-runtime` 的「BOSS gear remains enhanceable…」只準備鍛鐵、粉塵與以太鍛鐵；v0.206 起 BOSS 裝備強化另需綁定的專屬素材（`equipment.exclusiveEnhance.bindings`，例如 map0 BOSS 的「古木年輪」），所以 `canEnhance` 為 false。測試改為依 `upgradeMaterials(g).exclusive` 補足專屬素材。
+
+## v0.239 測試整理
+
+逐一檢查原本就失敗的測試，全部屬於過時的測試或測試工具，遊戲行為不變。
+
+- `equipment-comparison`：比較結果多了技能冷卻等列，改為比對實際能力值並檢查其他列都是有限數值。
+- `equipment-enhancement`：攻擊力文字格式改變、只剩一張地圖、前後綴已移除，測試配合修正，不再設定 `prefixId`／`suffixId`。
+- `level-removal`：v0.212 起輔助技能併入主動欄位，預期值改為 `support` 與 `active` 相同。
+- `skill-page`：v0.214 起技能欄預設顯示未習得技能。測試改為確認預設顯示，關閉切換後只剩已習得技能。
+- `token-enhancement`：鍛造改為分頁，測試改讀主畫面而非彈窗。
+- `boss-map0-skills`：纏藤在 10 秒時施放，原本從第 10 秒才開始監聽會漏掉第一次。改為從開戰監聽 29 秒，預期兩次施放。
+- 多個測試與模擬腳本刪除對已移除的 `prefixId`／`suffixId` 的設定。
+- `skill-system-ui.js` 刪除被 `skill-page.js` 整段取代的技能欄、技能目錄與新技能標記實作，以及無作用的 `inventoryGearDetail` 包裝。
+- `core-game.js` 的 `var` 宣告補上 `salvage`，平衡器把遊戲腳本編成嚴格模式模組時不會報錯。
+- `equipment-identity.js` 的 BOSS 詞綴預設從 24 組（6 系列 × 低／高階 × 舊／平行地圖）縮成地圖 0 BOSS 裝備實際讀取的 `legacy_low_0`。資料早已只保留這一組，但程式會補回其餘 23 組，平衡器匯出因此多出含文字值的詞綴，被發布檢查擋下。
+- 資料：`combat/statuses.json` 刪除遊戲不再讀取的 `damageSpread.element`。技能定義與對應的職業／輔助技能列補齊相同的控制參數與 `effectPerLevel`（數值與遊戲正規化後相同），平衡器匯入匯出不再產生差異。
+- 刪除依賴已移除等級與屬性點分配的模擬腳本：`collect-progression`、`progression-simulation`、`equipment-acquisition-simulation`，以及 `package.json`、`full-test.cjs`、`tests/README.md` 的引用。
+- `offline-performance` 的掉落情境改為開啟隊員自動喝藥並把門檻設為 99%，確保補給消耗有資料可比對。
+
+## v0.240 合併 ai-studio 桌面版寬度調整
+
+合併 `ai-studio` 的 `2dfa8db`（feat(ui): standardize desktop layout width）。
+
+- `css/responsive.css`：螢幕寬度 901px 以上時，主要資訊區固定最大寬度 1040px，導覽列、資訊區與戰報欄置中排列，寬螢幕不再留下大片空白。
+- `index.html`：加入頁面說明與 og 標籤，`responsive.css` 快取參數更新。
+- `metadata.json`：說明文字改為「即時戰鬥的掛機角色扮演網頁遊戲。」
+- `tests/responsive-shell.browser.test.cjs`：戰報欄測試改用 1024px 寬並先展開戰報欄，寬螢幕測試確認資訊區寬度為 1040px。
+
+## v0.241 批次選取測試改用固定稀有度
+
+只修改測試，遊戲行為不變。
+
+- `tests/inventory-grid.browser.test.cjs` 的「v0.213: 種類 sorts gear…」：裝備稀有度取詞綴等級最高值，詞綴由 `rollAffixes` 隨機產生，原本可能沒有任何可選的稀有度 1 裝備，選取結果為空，「批次出售」停用而逾時失敗（v0.240 的 CI 連續兩次）。另外原本部位 0 的裝備都沒有詞綴，「部位 0 + 稀有度 1」每次都選到 0 件，沒有驗證到內容。
+- 改為 16 件都帶詞綴，詞綴等級固定為 `floor(i/4)`，每個稀有度各有四個部位各一件。測試明確要求「部位 0 + 稀有度 1」只選到 `pick-4`，「稀有度 1」只選到 `pick-4` 與 `pick-7`（`pick-5` 鎖定、`pick-6` 未鑑定）。
+
+## v0.242 合併 ai-studio 精通加成面板溢出修正
+
+合併 `ai-studio` 的 `9018818`（fix: resolve layout overflow for mastery bonus panel）。
+
+- `js/ui/class-mastery-bonus-ui.js`：角色頁是 `character-reading-page` 容器時，精通加成面板插入容器內部，不再接在容器外造成捲動與溢出；沒有面板內容時直接回傳原頁面。
+- `css/skill-system.css`：調整面板樣式配合容器內排版。
+- `index.html`：`class-mastery-bonus-ui.js` 與 `skill-system.css` 快取參數更新。
+- `tests/character-page-layout.test.cjs`：新增面板位於容器內的檢查。
+
+## v0.243 合併 ai-studio 裝備穿戴流程調整
+
+合併 `ai-studio` 的 `873fbfe`（feat: streamline equipment wearing process）。
+
+- `js/equipment/gear-inventory.js`：開啟背包穿戴介面時直接預覽裝備。
+- `js/story/tutorial-runtime.js`：教學選擇器改用彈窗內的候選裝備判定。
+- `index.html`：相關腳本快取參數更新。
+- `tests/inventory-wear-inspector*.cjs`、`tests/onboarding-spotlight.browser.test.cjs`、`tests/tutorial.browser.test.cjs`：配合新的穿戴流程調整。
+- `tests/inventory-wear-inspector.browser.test.cjs`：移除「按穿戴後尚未穿上」的過時斷言；空欄位時新流程會直接穿上，原斷言使 ai-studio 的提交本身測試失敗。
+
+## v0.244 合併 ai-studio 選單位置設定
+
+合併 `ai-studio` 的 `4203d72`（feat: add configurable game menu position）。
+
+- `js/ui/options.js`、`css/options.css`：設定新增選單列位置（上、下、左），以 localStorage 保存。
+- `css/responsive.css`：水平選單列的版面樣式。
+- `index.html`：相關樣式與腳本快取參數更新。
+- `tests/menu-position-options.test.cjs`：新增選單位置設定測試。
+
+## v0.245 補上版號
+
+`cceda79`、`51597f1`（技能說明改以取得方式呈現、套用平衡資料匯出）與 `merge-ai-studio` skill 推送時未更新 Preview 版號，CI 版號檢查失敗。本版只更新版號，讓這些提交可以部署。
+
+- `.claude/skills/merge-ai-studio/SKILL.md`：合併 ai-studio 到測試版的固定流程。
+
+## v0.246 merge-ai-studio skill 補上版號規則
+
+- `.claude/skills/merge-ai-studio/SKILL.md`：註明每個推到 `chatgpt-dev` 的提交都要升版（含只改文件或 skill 的提交），以及推送被拒、合併遠端提交後重新確認版號的步驟。
+
+## v0.247 合併 ai-studio 普通攻擊視覺權重
+
+合併 `ai-studio` 的 `173eb5c`（feat(battle): introduce basic attack visual weight）。
+
+- `js/ui/battle-effects.js`：特效與傷害數字依來源標記權重（basic、skill、passive），普通攻擊與被動效果顯示較輕。
+- `css/battle-effects.css`：新增 `data-fx-weight` 與 `data-weight` 樣式、輕量受擊晃動動畫、被動數字動畫，調整數字浮起節奏並加入水平偏移變數。
+- `css/battle-summary.css`：血條與護盾條寬度變化改為 0.25 秒過渡。
+- `js/ui/battle-summary.js`：清除戰鬥摘要時一併清除戰鬥特效（保留畫面）。
+
+## v0.248 合併 ai-studio 減負重構（進度、技能系統、介面）
+
+合併 `ai-studio` 的 `b551f6a`（refactor: rebalance progression, skill systems, and UI）。
+
+- `js/core/progression-stages.js`（新增）：進度階段設定與判定。
+- `js/ui/gear-modal.js`（新增）：單件裝備的統一詳情視窗。
+- `js/ui/town-hub.js`（新增）：城鎮／工坊分頁入口。
+- `css/streamlined-ui.css`（新增）：上述新介面的樣式。
+- `data/balance.json`、`data/balance/combat/skill-system.json`、`data/balance/combat/skill-settings.json`、`data/balance/interface/navigation.json`、`data/balance/equipment/settings.json`、`data/balance/manifest.json`：精簡技能系統與導覽設定、調整裝備設定。
+- `js/skills/skill-system-runtime.js`、`js/ui/class-mastery-bonus-ui.js`、`js/ui/skill-page.js`、`js/ui/mastery-bars.js`、`js/ui/navigation-tree.js` 等：配合新設定調整技能、專精與導覽介面。
+- `js/items/inventory-overflow.js`、`js/ui/bestiary.js`、`js/ui/inventory-grid.js` 等：背包、圖鑑與物品顯示調整。
+- `index.html`：載入新增的三個腳本與一個樣式表。
+- `public/assets/aistudio/code_artifact_2cac60c4.md`（新增）：減負設計規則文件。
+- `tests/streamlined-design.test.cjs`（新增）：減負設計的測試。
+
+## v0.249 修正 v0.248 合併後的測試與手機捷徑
+
+v0.248 合併的減負重構讓 CI 失敗、部署中止。這一版修正程式與過時的測試斷言。
+
+- `index.html`：`streamlined-ui.css` 移到 `visual-standard.css` 之前，維持 visual-standard 為最後一個樣式表；`mobile-layout.js` 更新快取參數。
+- `js/ui/mobile-layout.js`：手機底部捷徑改為四個頂層分類（探索、整備、城鎮、圖鑑）各一個；原本三個捷徑頁面都在「整備」，城鎮與圖鑑只能從「更多」進入。
+- `tools/override-baseline.json`：`render` 覆寫數改為 32（城鎮頁的 render 包裝）。
+- `tests/legacy-class-skills.cjs`（新增）：保留舊職業技能規則，讓測試槽位、配置與施放機制的測試先透過平衡文件還原舊技能。
+- 技能相關測試（`skill-system-*`、`skill-board`、`skill-new-badge`、`battle-configuration`、`initial-clearing-skills`、`status-advanced`、`seconds-runtime`、`recovery-healing`、`skill-fallback-icons`、`realtime-combat.browser` 等）：需要舊職業技能的測試改用上述輔助；檢查職業技能數量的斷言改為每職業 2 招原生技。
+- 導覽相關測試（`navigation-tree`、`utility-navigation`、`mobile-layout.browser`、`responsive-shell.browser`、`cleanup.browser`、`wishing-lake`、`tutorial-system`、`text-overrides.browser`）：改為四個分類；信箱從城鎮開啟；戰鬥統計改為戰場對話框；許願湖提醒在「城鎮」。
+- 裝備相關測試（`inventory-wear-inspector`、`inventory-grid.browser`、`ui-layout.browser`、`tutorial.browser`、`equipment-skill-system`）：工坊改為統一裝備視窗；點背包格會開裝備視窗；怪物專屬裝備取得時自動鎖定，出售前先解鎖；裝備技能需技能格（森林測試以人物 Lv.20 開三格）。
+- BOSS 鍛造測試（`material-economy.browser`、`page-readability.browser`、`responsive-shell.browser`）：先通關第一張地圖解鎖第三階段。
+- 數值相關測試：專精經驗曲線（`companion-battle-mastery` 1 / 120）、強化上限 +5（`material-economy`）、閒置統計測試從精通 2 開始以免中途學會被動造成配置變更（`idle-statistics`）。
+- 介面測試：頁首改顯示人物等級（`skill-slot-dialog`）、角色頁人物等級面板（`character-page-layout`）、補給摘要改名「藥水庫存摘要」、戰場移除自動治療面板。
+
+## v0.250 合併 ai-studio 精通系統重整與介面更新
+
+合併 `ai-studio` 的 `288a871`（feat: rework mastery system and update UI）。
+
+- `js/skills/mastery-core.js`、`js/ui/mastery-ui.js`、`js/ui/class-mastery-tree.js`、`js/ui/class-mastery-bonus-ui.js`：精通系統重整。
+- `js/ui/bestiary.js`、`css/bestiary.css`：圖鑑介面更新。
+- `data/balance.json`、`data/balance/**`：被動、技能設定、教學與清單資料調整。
+- 其餘 `js/` 模組：配合精通改動的小幅修改。
+- `public/assets/aistudio/`：新增 4 張圖片。
+- `tests/streamlined-design.test.cjs`：新增 122 行測試；`tests/companion-tokens.test.cjs` 調整斷言。
+
+## v0.251 修正精通與圖鑑的過時測試
+
+`ai-studio` 的 `288a871` 和更早的 v0.248 改了精通與導覽的設計，以下測試的斷言還停在舊版，這一版改成符合現行設計。
+
+- `tests/battle-log-mastery.test.cjs`：篩選名稱改為「獲得經驗」，每位成員一行「名稱・獲得經驗 +N」。
+- `tests/bestiary.test.cjs`：怪物圖鑑改在「圖鑑」分類的分頁中檢查。
+- `tests/companion-battle-mastery.test.cjs`：夥伴經驗改為每次擊殺取得（一般 1、菁英 3、BOSS 10），結束遭遇不給經驗，後備成員不給經驗；技能使用經驗為 0。
+- `tests/mastery-damage.test.cjs`：職業加成改用現行數值（戰士每級 生命 6／攻擊 1.2／防禦 1.2、法師 4／1.8、牧師 7）；精通上限 Lv9，武器與屬性加成改用 Lv5、Lv8 驗證；角色頁改檢查「人物等級與裝備構築上限」面板。
+- `tests/balance-roundtrip.test.cjs` 需要平衡器倉庫，這個環境沒有，未處理。
+
+## v0.252 合併 ai-studio 戰鬥外恢復治療
+
+合併 `ai-studio` 的 `5e90873`（feat: expand out-of-combat recovery healing logic）。
+
+- `js/items/healing-potions.js`：恢復治療會偵測主動、輔助與代幣來源的技能。
+- `js/ui/seconds-battle.js`、`css/seconds-battle.css`：冒險工具列可逐一切換每位英雄的恢復技能。
+- `tests/recovery-healing.test.cjs`：新增測試；衝突處保留 `chatgpt-dev` 的 `restoreClassSkills` 初始化寫法。
+
+## v0.253 合併 ai-studio 關閉過場動畫與調整特效時間
+
+合併 `ai-studio` 的 `1704ad5`（refactor(css): disable transitions and adjust effect timing）。
+
+- `css/base.css`、`css/battle-summary.css`：血條、護盾條與摘要量表的寬度過場改為 `transition:none`；敵方圖示的受擊、治療、加入動畫延長為 0.85～1.15 秒，改為淡入再淡出。
+- `css/battle-effects.css`、`js/ui/battle-effects.js`：特效基礎時長拉長（施放 950～1200ms、治療 1150ms、攻擊類 950ms），不再依戰鬥速度縮放；狀態變化不再額外排入增減益特效，`regen` 不播治療特效。
+- `js/ui/battle-summary.js`：狀態分為純數值增減益與特殊狀態，各自對應色調。
+- `js/ui/seconds-battle.js`、`css/seconds-battle.css`：戰鬥卡片新增狀態圖示列，點擊開啟狀態詳情視窗；手機版圖示放大為 28px。
+
+測試依 ai-studio 的新設計更新：
+
+- `tests/battle-effects.browser.test.cjs`：特效時長改用新數值（攻擊 950×1.45、屬性傷害 1000×1.45 毫秒），等待時間拉長到 2400 毫秒；護盾、吸收、破盾、消散、DOT、再生、增減益不再檢查卡片特效，改檢查數字或確認沒有特效；持續狀態層的測試改為檢查狀態圖示列；同一目標的數字上限改為 4；數字飄動只檢查上移與淡出。
+- `tests/battle-effects.test.cjs`：護盾、增益、減益類技能不再有施放光效；吸收、破盾、消散、再生、狀態增減不再排入特效。
+- `tests/battle-summary.browser.test.cjs`：戰場說明文字改為「點擊敵我資訊卡可切換查看冷卻與狀態」「點擊頭像可查看完整數據」。
+- `tests/visual-standard.test.cjs`：狀態徽章的懸停提示改為檢查狀態圖示按鈕與詳情視窗。
+
+## v0.254 修正背包座標測試
+
+- `tests/loot-effects.browser.test.cjs`：背包頁已經併進「整備」分類，導覽沒有 `bag` 分類，測試一直找不到按鈕而逾時。改成用 `EmberwildNavigation` 找出包含背包頁的分類，再取畫面上可見的那個按鈕，和 `js/ui/loot-effects.js` 找飛行終點的方式相同。
+
+## v0.255 背包座標測試改為等待飛行節點
+
+- `tests/loot-effects.browser.test.cjs`：原本固定等 600 毫秒再讀戰利品飛行節點，整檔執行時曾偶發失敗。改成等到 `.loot-fx-flight` 出現（最多 5 秒）再量座標。
+
+## v0.256 補修合併 ai-studio 後的狀態與再生測試
+
+v0.253 合併後 CI 多出 3 項失敗，依 ai-studio 的新設計更新斷言。
+
+- `tests/realtime-combat.browser.test.cjs`：全隊經驗加成改從狀態群組讀名稱，並確認每張我方卡片都有「數值增益」圖示；剩餘時間改從點擊圖示後的詳情視窗讀取；狀態面改檢查圖示。
+- `tests/recovery-effects.browser.test.cjs`：再生不再排入 `regen` 特效，改檢查治療數字（+3、+4），靜默變化不產生數字。
+
+## v0.257 修正合併前就失敗的 CI 測試
+
+v0.250 的精通改制（經驗改由擊殺取得、精通上限 9＝人物等級 10、需求文字改為「人物等級 Lv.N+1」）之後，有一批測試沒跟上，這一版改成符合現行設計。遊戲程式與平衡資料都沒有改。
+
+- `tests/region-vouchers.test.cjs`、`tests/voucher-average.test.cjs`：精通 0 的單人戰士在現行數值下每 15～25 分鐘全滅一次，湊不到 30 分鐘不中斷的收益樣本。測試角色改從精通 5 開始。
+- `tests/status-advanced.test.cjs`、`tests/equipment-skill-system.test.cjs`：需要 11 級以上的技能與第三個裝備技能格，在測試資料裡把精通上限調回 30 再驗證。
+- `tests/balance-effects-systems.test.cjs`：精通經驗倍率改用擊殺經驗（一般、菁英、BOSS）驗證，技能與普攻經驗已經是 0。
+- `tests/live-battle-journal.test.cjs`：經驗紀錄改為「獲得經驗」。
+- `tests/navigation-tree.test.cjs`：冒險指南章節改為「角色成長與隊伍」「人物經驗與戰利品」。
+- `tests/skill-effects.test.cjs`：觸發技能說明改為「需求人物等級 Lv.4」。
+- `tests/battle-configuration.test.cjs`、`tests/battle-configuration.browser.test.cjs`：缺少條件改為「人物等級 Lv.3」。
+- `tests/skill-slot-dialog.test.cjs`：角色頁改檢查「人物等級與裝備構築上限」面板。
+- `tests/page-boundaries.browser.test.cjs`：切到技能圖鑑後先等技能出現再讀清單，修正 CI 上的偶發失敗。
+
+精通上限 9 之下，需求 11、14、19 級的技能與人物等級 20 的裝備技能格目前玩家解不開。
+
+## v0.258 精通改為人物等級
+
+精通相關的變數、資料欄位、存檔欄位與畫面文字全部移除，統一使用人物等級。武器精通與屬性精通連同它們的經驗與傷害加成整個移除。
+
+等級規則：
+- 人物等級從 Lv.1 起算，Lv.1 代表沒有需求。內部不再有「精通 L＝人物等級 L+1」的換算。
+- 經驗曲線與上限移到 `balanceSettings.progression.characterLevel`（原 `balanceSettings.skills.mastery`）。`maxLevel` 改為人物等級上限，原本的 9 變成 10。`skillUseXp`、`basicAttackXp` 刪除，經驗只來自擊殺。
+- 升級加成為 `classBonus` ×（等級 − 1），數值與改版前相同。
+
+平衡資料：
+- `classes[].skills[].requiredLevel`、`supportSkills[][].level`、`passiveDefinitions[].requiredLevel` 都是人物等級，比原本的值多 1。
+- `unlockConditions.classMasteryLevel` 改名為 `unlockConditions.characterLevel`，0 代表沒有需求，其他值是人物等級。
+- 技能系統 `classRules` 的 `masteryLevel` 與來源的 `masteryLevel` 改為 `level`，`masteryGateVersion` 改為 `levelGateVersion: 2`。
+- 刪除 `mastery`、`requiredMastery`、`requiredMasteryLevel`、`masteryTypes` 與 `meta.masteryOverhaulVersion`，新增 `meta.characterLevelVersion: 1`。
+- 劇情與教學條件 `classMastery` 改為 `characterLevel`，教學目標 `character.mastery` 改為 `character.level`。
+- 舊文件（有 `masteryOverhaulVersion` 而沒有 `characterLevelVersion`）載入時自動換算一次。
+
+存檔：
+- 夥伴的 `companionMastery` 改為 `companionLevel`，副職業 `masterySubClass` 改為 `subClass`。
+- 角色身上的 `mastery` 與 `buildSystem.permanent.masteries` 載入時刪除；各職業的 `permanent.classes[].xp` 保留為人物經驗。
+
+程式：
+- `js/skills/mastery-core.js` 改為 `js/character/character-level-core.js`，全域物件為 `__EMBERWILD_CHARACTER_LEVEL`；`characterLevel(h)`、`characterXp(h)`、`levelRequirementMet(h,level)`、`characterLevelBonus(h)`、`setCharacterLevel(level,h)`、`setSubClass(job)` 取代舊的精通函式。
+- `js/ui/mastery-ui.js` 改為 `js/ui/skill-ui.js`（`__EMBERWILD_SKILL_UI`），`class-mastery-tree.js` 改為 `class-skill-tree.js`，`class-mastery-bonus-ui.js` 改為 `character-level-ui.js`。
+- `js/skills/mastery-damage.js` 只留下武器基礎技能傷害，改為 `js/skills/skill-damage.js`（`__EMBERWILD_SKILL_DAMAGE`）。`mastery-bars.js` 刪除。
+- 開發工具改為設定人物經驗（`devCharacterXpSet`），移除精通 XP 調整。
+- CSS 的 `mastery-*` 類別改名為 `level-*`／`lv-*`。
+
+平衡器同步改名，編輯器的精通卡片改為只保留武器條件。
+
+畫面修正：技能說明、輔助技能卡、夥伴技能卡與技能系統說明原本把等級再加 1 顯示，改為直接顯示人物等級。
+
+測試：
+- 測試裡的等級全部改為 1 起算，`tests/legacy-class-skills.cjs` 的舊職業技能表改用 `level`。
+- `skill-page` 測試配合 ai-studio 移除「職業成長」頁籤；`level-removal` 的技能樹測試改用舊職業技能表，因為 v0.248 後職業只剩兩個節點。
+- `companion-passives` 的護盾檢查把祭司夥伴護盾技能的需求改為 Lv.1，因為資料設定為 Lv.20，超過等級上限。
+- `battle-configuration` 匯入測試改用 `unlockConditions.characterLevel` 作為可被永久解鎖略過的門檻。
+- Extended 測試組在 v0.257 就有的失敗（equipment-acquisition、companions-roster、exploration-controls、team-runtime 3／5／14、timed-boosts-journal、class-skill-list 瀏覽器測試）維持原狀。
+
+## v0.259 balance-roundtrip 測試修正
+
+- 經驗設定改讀 `progression.characterLevel.xpLinear`。
+- 新手禮包強化值上限為 5，第 6 輪改用 0～5 的值。
+
+## v0.260 祭司夥伴護盾技能需求改為 Lv.10
+
+艾琳（夥伴 13）的「神聖庇護」（`partner13-core10`）需求從 Lv.20 改為 Lv.10。原本的需求超過人物等級上限 10，玩家學不到。`companion-passives` 測試拿掉原本把需求暫改為 Lv.1 的寫法，直接用資料驗證護盾。
+
+## v0.261 職業與夥伴各保留三個技能
+
+每個職業與夥伴只保留三個技能，第三個技能在 Lv.10 學會。裝備附帶的技能與 BOSS 技能不變。之後新增的夥伴也以三個技能為主設計。
+
+| 角色 | 技能 |
+|---|---|
+| 戰士 | 重擊 Lv.1、嘲諷 Lv.5、不屈戰意 Lv.10 |
+| 法師 | 魔爆 Lv.1、變形 Lv.3、隕星墜落 Lv.10 |
+| 弓箭手 | 連射 Lv.1、箭雨 Lv.3、冰凍陷阱 Lv.10 |
+| 牧師 | 聖光 Lv.1、治癒禱言 Lv.3、神聖光牢 Lv.10 |
+| 洛恩 | 嘲諷 Lv.1、攻擊強化 Lv.8、破甲怒吼 Lv.10 |
+| 艾琳 | 治癒禱言 Lv.1、復活 Lv.8、神聖庇護 Lv.10 |
+
+資料：
+- 職業的三個技能都寫在 `skillSystem.classRules[].initial`，取得來源改為職業（`sources: [{type:'class', level}]`），`requiresAdvanced` 改為 false。治癒禱言原本是任務來源，不死鳥戰意、隕星墜落原本是二轉來源。
+- 刪除的主動、觸發與輔助技能標記 `disabled` 與 `deleted`，保留在原位置，存檔裡的技能位置編號不會錯位。
+- 刪除的被動技能（順勢斬、魔力循環、治療強化）從 `passiveDefinitions` 移除，其餘被動的索引重排。被動以 ID 引用，存檔不受影響。
+- 序章「鑲嵌寶石」階段原本送各職業的輔助技能（戰吼、奧術共鳴、鷹眼指引、晨光祝福），這些技能已刪除，獎勵一併移除。
+- 夥伴介紹與招募教學的技能說明改為新的三個技能。
+
+遊戲修正：嘲諷、減傷、緩速這類系統效果技能原本不會觸發夥伴信物的「施放技能後」效果（迴響信物）。`skill-system-runtime` 施放成功後改為通知 `EmberwildTokenRuntime.skillCast`。
+
+測試：
+- 用舊技能驗證戰鬥機制的測試，透過 `tests/legacy-class-skills.cjs` 在測試資料裡恢復那些技能；順勢斬與魔力循環由舊文件遷移（`addClearingSkills`）補回。
+- 魔導信物只加成傷害型主動技能，目前沒有夥伴有傷害型主動技能，信物測試只在測試資料裡給洛恩裂地斬。迴響信物改用洛恩的嘲諷驗證。
+- `team-save-compatibility` 瀏覽器測試改為確認舊存檔的武器／屬性精通在載入時刪除（v0.258 漏改）。
+
+## v0.262 夥伴名冊測試改用艾琳
+
+洛恩刪除技能後沒有觸發型技能，`companions-roster` 的專屬技能測試改用艾琳（神聖庇護為觸發型）當擁有者，主角選牧師當同職業的非擁有者。名冊頁的需求文字斷言改為「需求人物等級」（v0.258 漏改）。只改測試。
+
+## v0.263 取消技能武器限制、鑲嵌寶石再送赤焰石、修正新手引導
+
+- 所有職業與輔助技能的 `weaponTypes` 清空，`character-level-core` 的預設技能表不再指定武器。武器只差在基礎數值。
+- 序章「鑲嵌寶石」階段完成後再送一顆赤焰石（寶石 0）。
+- 新手引導配合 ai-studio 的裝備視窗：
+  - 背包點裝備會開裝備視窗，引導的「穿戴」改框視窗裡的「穿戴裝備」，按下後同時算開啟穿戴與完成穿戴。
+  - 鑲嵌寶石引導改為：按護符的「詳情」→ 選第一孔 → 放入赤焰石，不再經過工坊頁。`socket_basics` 說明同步修改。
+  - 裝備視窗的鑲嵌區塊在有空孔又有寶石時預設展開。
+  - 戰鬥統計改成視窗後，打開視窗也算進入統計頁，統計導覽可以觸發。
+- 修正 v0.260 起失敗的測試：`team-runtime`（改用現存技能、清掉新存檔預設的永久解鎖、等級上限 Lv.10）、`onboarding-spotlight`、`onboarding-lessons`。
+
+## v0.264 行動間隔讀條與速度屬性
+
+戰鬥排程改為「個人行動間隔讀條＋單次單動作」。普攻不再有獨立計時，技能也不再在同一時間點齊發。
+
+規則：
+- 每個單位（四職業、洛恩、艾琳、怪物）有一條行動間隔讀條。讀條結束時只做一個動作，做完讀條重新開始：
+  1. 條件型救援技能：復活（有隊友陣亡時）、條件為 `injured` 的治療（有人低於治療門檻時）。條件不符時跳過，不空放。
+  2. 冷卻完成、MP 足夠、條件符合的主動技能，冷卻長的優先，冷卻相同依技能槽順序。
+  3. 都沒有時普攻。
+- 技能冷卻在背景倒數，不受速度影響。詠唱與動作時間是固定鎖定：讀條至少持續該秒數，速度改變也不會縮短。
+- 判斷寫在 `seconds-timeline.js` 的 `decide()`，讀條到點執行與 `previewNextAction()` 預覽共用同一函式。觸發技能（含誘導）在原事件內結算，不動讀條。
+- 戰鬥卡片主頁與冷卻頁的讀條列顯示「行動 → 下一個動作」。每次畫面同步都重新判斷，並用畫面時間推算冷卻與 MP，所以受擊掉血、陣亡、狀態增減、技能讀條中途冷卻完成時，標籤會立刻換。讀條歸零時實際動作與標籤一致（`tests/action-bar.test.cjs` 逐次比對）。
+- 怪物也照同一規則選技能，技能時間點會落在怪物讀條結束時。
+
+速度：
+- 「普通攻擊速度」改名為「速度」，鍵名 `attackSpeedPct` 改為 `speedPct`（裝備固定效果、寶石、信物、被動、野狼怒吼、狀態）。畫面文字「攻擊速度／攻速／普攻間隔／普攻頻率」改為「速度／行動間隔／行動頻率」。
+- 刪除普攻速度上限 `combat.seconds.attackSpeed.maxAttacksPerSecond`。改為每個單位自己的最小行動間隔：職業在 `combat.seconds.classes[].minIntervalSeconds`，夥伴可用 `companions[].actionTiming` 覆寫，怪物可用 `monsters.catalog[].timing.minIntervalSeconds`（未設定時沿用 `minimumActionIntervalSeconds`）。剩下的 `minimumBonusPct` 搬到 `combat.seconds.speedRule`。
+- 公式：`行動間隔 = max(最小行動間隔, 基礎間隔 ÷ (1 + 速度%))`。怪物仍是 `基礎間隔 × referenceSpeed ÷ speed`，下限改為自己的最小間隔。
+- 數值不變：四職業最小間隔 2/3 秒，等於原本每秒 1.5 次的上限；洛恩、艾琳的 `actionTiming` 與所屬職業相同。
+- `js/combat/attack-speed.js` 改名為 `action-speed.js`，全域物件 `EmberwildAttackSpeed` 改為 `EmberwildActionSpeed`。角色面板與單位資訊多顯示「最小行動間隔」。
+
+舊資料相容：
+- 存檔與平衡文件中的 `attackSpeedPct` 在讀取時轉為 `speedPct`（同值，已有 `speedPct` 時相加）並刪掉舊鍵：開機讀檔（`core-game`）、`validateParty`／`validateBalanceConfig`／`applyBalanceConfig`（`apply-guard`）以及各模型的正規化（裝備效果、寶石、信物、被動、技能）。
+- 舊文件的 `attackSpeed.maxAttacksPerSecond` 轉成每個職業的 `minIntervalSeconds = 1 / maxAttacksPerSecond`。直接驗證仍帶 `attackSpeed` 的文件會報錯。
+- 戰鬥快照版本 3 → 4。舊快照的普攻期限與動作鎖定合併為讀條結束時間，`attackSpeedPct` 轉為 `speedPct`。
+
+v0.261 技能收斂的殘留：
+- 技能槽本來就只保留已學會的技能（`refreshHero`），未改。
+- 新增 `purgeRetiredSkills()`：讀檔與重建戰鬥名單時，刪除主角與夥伴 `actorCooldowns`／`supportCooldowns` 中指向 `deleted` 技能的冷卻紀錄，以及時間軸裡這些技能的封存冷卻。只認 `deleted: true`；怪物技能、裝備附帶技能、信物萃取技能從未標記 `deleted`，定義與引用都不動。被刪除的技能定義仍留在技能資料庫。
+
+測試：
+- `attack-speed.test.cjs` 改名為 `action-speed.test.cjs`，改測每單位最小間隔、讀條、舊鍵與舊設定遷移。
+- `seconds-timeline`、`seconds-runtime`、`seconds-encounter-cooldowns`、`boss-map0-skills`、`continuous-exploration`、`realtime-combat.browser`、`general-equipment-slim`、`equipment-details` 改為新規則與新文字。
+- 新增 `action-bar.test.cjs`：預覽與實際動作逐次一致、救援技能優先與預覽即時切換、殘留清理不動怪物技能、舊存檔與舊文件遷移。
+
+平衡器（`DreamingAbyss-BalanceEditor`）目前同步到遊戲 v0.239，這一版沒有改它。之後同步時要一起換掉 `attack-speed.cjs`、`attackSpeedPct` 與 `maxAttacksPerSecond`。
+
+## v0.265 修正部署測試
+
+遊戲規則沒有變，這一版讓部署閘門（`test-skill-gems.yml`）全部通過。
+
+v0.264 行動條改制後的回歸：
+- 戰鬥卡片主頁的「行動 → 下一個動作」改為單行，讀條改成底線。1024px 寬的畫面上隊伍卡片不再超出畫面（`css/seconds-battle.css`）。
+- 強化演出改讀強化上限 `RULES.enhanceMax`，原本寫死 +12（`js/ui/enhancement-effects.js`）。
+- 重洗時存檔失敗，回復時一併還原潛能鎖定（`affixLock`）。
+- `tools/override-baseline.json`：`validateParty` 覆寫數 24 → 25，是 v0.264 為了遷移舊速度欄位加的包裝。
+- 測試改成等行動條：`initial-clearing-skills`（首次行動）、`recovery-healing`（戰鬥外治療等讀條 4 秒）、`live-battle-journal`（離線後先回血再開戰）。
+
+不符現行規則的測試，改寫或刪除：
+- 強化：`enhancement-rules`、`equipment-enhancement`、`token-enhancement`、`enhancement-effects` 改依現行強化表（上限 +5、每級必定成功）。刪除 +4 起失敗退級與 +11/+12 損毀的測試。
+- 洗鍊：`reroll-dust`、`equipment-acquisition` 費用改讀平衡表，每次 1 條潛能。舊板甲 +4 依現行 +30% 重算。
+- BOSS 挑戰次數在勝利時扣除：`monster-design`、`exploration-controls`。
+- 導覽四分類：`daily-commissions` 的任務提醒在「圖鑑」。
+- 人物等級上限 10：`exploration-controls` 的角色從 Lv.9 開始驗證經驗加成。
+- 技能：`support-merged-into-active` 改用洛恩的 破甲怒吼，`streamlined-design` 改為每職業三招。
+
+需要平衡編輯器的測試（balance-*、companion-* 等）在編輯器同步前仍會失敗，不在部署閘門內。
+
+## v0.266 裝備改為固定白值，移除 T 級與強度等級
+
+依《夢淵》裝備系統改版指令修改。裝備不再有階級（`tier`）與強度等級（`powerTier`，T1～T10）。
+
+固定白值（`balanceSettings.equipment.baseStats`）：
+- 武器攻擊 3；護甲生命 8、防禦 2；副手攻擊 1、生命 3；防禦型副手（皮盾，`baseStat: defense`）只有防禦 2；飾品攻擊 1、生命 3。
+- 基底模板的百分比效果加在固定白值上再四捨五入。BOSS 裝備的基底與一般裝備相同，專屬效果另外計算。新手武器仍用禮包設定的 `baseAttack`。
+
+強化（`balanceSettings.equipment.enhance.levels[].stats`）：
+- 上限 +5（`maxLevel`），模板可再以 `maxEnhanceLevel` 降低。
+- +n 累計：武器攻擊 +2n；護甲生命 +5n、防禦 +n；副手與飾品攻擊 +n、生命 +3n；防禦型副手防禦 +n。只加在原本大於 0 的白值上。
+- +6～+12 保留費用、成功率與失敗設定，`stats` 與 `tokenBonus` 為 null。信物改讀 `tokenBonus`（數值同舊的 `baseBonus`）。
+- 刪除 `baseBonus`、`statPerLevel`、`flatStatsPerLevel`、`flatStatsPerEquipmentLevel`、`orePerTierPerLevel`、`dustPerTierPerLevelAboveStart`。
+- 飾品現在可以強化。
+
+刪除的系統：
+- 強度倍率、BOSS 倍率、T 級掉落權重、基底評級（D～SSS）、強度重鑄石（`power_tier_reroll`）與工坊的重鑄面板。
+- 背包與工坊的 T 級篩選、排序與標籤；商店階段的 `powerTier`；許願湖的 `tierSource`。
+
+欄位改名：`boss.craftGoldPerTier` → `craftGold`（250，乘難度倍數）；`difficultyAffix` 的 `*PerTier` 改為固定值；詞綴 `baseValues` 不再乘階級；洗鍊 `rerollCost.goldPerTier` → `gold`（120）。
+
+其他數值變動：
+- 一般裝備分解固定得 2 鍛鐵（原為 floor(強度等級 / 2)）。
+- BOSS 武器攻擊從 4 降為 3。
+
+舊存檔：載入時刪除 `tier`、`powerTier`、`baseSnapshot`、`baseRuleVersion`，強化值高於上限的降回 +5，數值依現行規則重新計算。舊存檔或平衡文件裡的強度重鑄石會被移除。
+
+未改：任務與地區的 `perTier`（每地區階層增加的需求與獎勵）跟裝備階級無關，保留不動。平衡編輯器（DreamingAbyss-BalanceEditor）還沒同步；`shop-options` 等需要編輯器的測試仍引用強度重鑄石，要等編輯器同步時一起改。
+
+測試：強化、取得、詳情、背包排序、工坊、BOSS 基底、分解、洗鍊費用等測試改依固定白值重寫。
+
+## v0.267 v0.266 改版的測試與介面收尾
+
+延續 v0.266（v0.266 推送時是進行中的版本）。背包與詳情移除 T 級標籤和樣式，工坊說明改為「無法洗鍊」，洗鍊粉塵的程式預設值維持 10。其餘不符固定白值的測試依現行規則重寫，index.html 更新改過的 JS／CSS 快取參數。
+
+## v0.268 許願湖裝等與其餘測試
+
+許願湖的裝備等級改用 `requiredLevel.base`（原本讀已刪除的 `requiredLevel.perTier`）。背包、分解、目錄、裝備比較與 LV1 能力檢查點等測試改依固定白值。
+
+## v0.269 背包篩選判斷
+
+背包的「篩選中」判斷還讀已刪除的 T 級篩選欄位，導致裝備頁永遠視為篩選中、不畫空格（`js/ui/inventory-grid.js`）。瀏覽器測試的舊 `gear(tier,…)` 呼叫一併更新。
+
+## v0.270 BOSS 製作金幣與平衡編輯器同步
+
+- BOSS 製作預覽（世界頁 BOSS 卡、道具目錄的製作方式）還讀已刪除的 `equipment.boss.craftGoldPerTier` 並乘上地區階，與實際製作扣款（`craftGold ×（難度＋1）`）不一致。兩處改讀 `craftGold`，不再乘地區階。BOSS 卡的預覽裝備不再帶 `tier`。
+- 平衡編輯器（DreamingAbyss-BalanceEditor）同步到本版。`shop-options` 測試移除強度重鑄石：固定商品改測 6 種資源，編輯器新增商品改用 `heal_small`，並確認商店不再出現 `power_tier_reroll`。
+
+## v0.271 商店列數斷言
+
+`shop-options` 的商品列數下限從 11 改為 10：v0.266 刪除強度重鑄石後，商店少了一列。平衡編輯器已同步到 v0.270（DreamingAbyss-BalanceEditor `claude/busy-mayer-wmxlsc`），與編輯器相依的遊戲測試中 `shop-options` 全數通過。只改測試。
+
+## v0.272 與平衡編輯器相依的遊戲測試改依現行規則
+
+只改測試。這些測試在編輯器同步前就失敗，原因是仍沿用 v0.258～v0.266 已移除的內容：
+- `balance-roundtrip`、`named-companions`：洛恩唯一的核心技能自 v0.262 起是嘲諷（特殊效果），倍率只能 0～1。原本把倍率設成 3 以上，編輯器匯入被拒（錯誤只用 alert 顯示），整份修改沒有進到遊戲。改成特殊效果技能用 0～1 的倍率。
+- `companion-passives`：洛恩只剩一個核心技能，改查 `core[0]`。艾琳的持續治療、觸發治療和內建治療被動都已刪除，治療被動改為測試自行加入 `healingPct` 被動，驗證主動治療 ×1.5，護盾不受影響。
+- `companion-skill-toggles`：夥伴技能需求等級改為現行資料（洛恩 嘲諷 Lv.1、被動 Lv.8；艾琳 治癒禱言 Lv.1、復活 Lv.8、神聖庇護 Lv.10，沒有被動）。
+- `companions-roster`：換裝比較改為確認不再出現「基底評級」。
+- `timed-boosts-journal`：經驗加成改用人物經驗（`gainCharacterXp(playerHero(),…)` 的實得值）。測試前段把隊伍升到等級上限 Lv.10，所以量經驗前先降回 Lv.1。道具名稱改為「人物經驗」。
+
+## v0.273 其餘失敗測試改依現行規則
+
+這批測試在 v0.265 就已失敗，原因是沿用已移除的介面或資料：
+- `enhancement-effects`：目前強化只到 +5，且各級成功率都是 100%。成功測試改用 +1/+3/+5，失敗與損毀測試先用 `applyBalanceConfig` 把 +4、+5 設成可失敗，再驗證紅字與物品結果。
+- `skill-extraction`：v0.264 起技能依施放者自己的行動條發動，模擬時間加長到 20 秒。
+- `class-skill-list`：技能清單對話框在介面改版時移除。改為檢查成長頁的 3 張核心技能卡（名稱、解鎖等級、已學會／尚未達標、在畫面內）。`skill-page.js` 的「2 項核心技能」改成依資料計算的數量。
+- `socket-guide`、`equipment-sockets`：v0.263 起鑲嵌在裝備視窗的寶石鑲嵌抽屜進行，不再經過工坊。教學文字與操作流程改為裝備視窗。
+- `companion-tickets`：信物萃取改在裝備視窗的「夥伴信物萃取」抽屜。
+- `team-builds`：編輯器測試原本選職業第 2 個技能，v0.262 已刪除，改選第一個保留的技能。
+
+## v0.274 桌面版欄寬與戰報完全收合
+
+- 桌面版主要資訊區維持固定 1040px（過大的螢幕上部分頁面會顯得空白過多）。
+- 戰報欄按「收合」後完全收起，不再保留 44px 窄條，也不佔用主頁面空間。畫面右緣中間留一個小分頁「展開戰報」，按下即展開。收合選擇仍記在此瀏覽器。
+- 背包：格子、詳情、比較三欄改為依比例分配（詳情至少 320px、比較至少 260px），詳情標題不再被擠到換行；未萃取標記維持橫排。
+
+## v0.275 主欄寬度恢復固定 1040px
+
+v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的設計。戰報完全收合與背包欄位比例保留。
+
+## v0.276 背包裝備詳情改為懸浮視窗，格子佔滿版面
+
+- 背包的「裝備」與「信物」分頁不再固定佔一欄詳細資訊與比較欄，格子佔滿整個背包寬度。
+- 詳細資訊：桌面版滑鼠停在格子上顯示懸浮視窗；手機版長按格子（約 0.45 秒）顯示同一個視窗，長按放開不會開啟物品，點其他地方關閉。
+- 點一下格子開啟裝備視窗（穿戴、鎖定、出售、分解、改造）。
+- 比較：在裝備視窗按「穿戴裝備」時，該部位已有裝備就跳出換裝比較，確認後才穿上；空欄位直接穿上。
+- 素材、寶石、消耗品等其他分頁維持原本的詳細資訊欄。
+- 測試改寫：`inventory-grid`、`equipment-details`、`companions-roster`、`companion-token-management`、`streamlined-design`、`inventory-wear-inspector`、`tutorial`、`token-wear-jump`、`responsive-shell`、`ui-layout` 改依新流程（懸浮視窗、裝備視窗、按穿戴才比較）。
+
+## v0.277 刪除裝備工坊頁、新增共用懸浮強化視窗、素材與寶石改為懸浮視窗
+
+- 刪除裝備工坊頁：頁面路由、導覽清單中的「裝備工坊」、`forge_basics` 與 `extraction_basics` 兩個工坊教學（含平衡資料 `tutorials.json`）、工坊引導目標都已移除。舊的工坊入口（`moveToWorkshop`、`openForge`、`chooseForge`）改為開啟裝備視窗；開啟 `forge` 分頁會轉到背包。任務文字「前往『裝備工坊』」改為「在裝備視窗開啟『裝備強化』」。
+- 新增共用懸浮強化視窗（`js/ui/enhance-window.js`、`css/enhance-window.css`），版面參考常見 MMORPG 的星級強化介面，使用本遊戲的配色與圖示：
+  - 左側：功能選單（裝備強化／單條洗鍊／寶石鑲嵌／信物萃取，後三者開啟裝備視窗的對應區塊）、角色屬性、目前穿戴裝備（可直接切換要強化的裝備）。
+  - 右側：物品框與名稱、品質、星級進度（目前 +N）、「+N ››› +N+1」、上升數值、成功與失敗機率（含失敗後果）、使用材料、強化按鈕。
+  - 可拖曳標題列移動；手機上強化類型分頁固定在左側窄欄，屬性與穿戴區塊隱藏，視窗不再往下延伸。
+  - 只讀取既有強化規則並呼叫 `enhance()`，不改數值。
+- 裝備視窗移除舊的「裝備強化」區塊，改為「裝備強化 +N」按鈕開啟新視窗。
+- 強化成功／失敗文字改顯示在強化視窗上方（最上層 popover）；裝備損毀時視窗關閉，結果文字仍保留到演出結束。
+- 背包「素材」「寶石」分頁也改為懸浮視窗：格子佔滿版面，滑鼠停留（手機長按）顯示資訊，點擊開啟道具視窗（原本的說明與操作）。
+- 粉塵不可販售：道具視窗不再顯示賣出按鈕與售價，改寫「不可販售」。
+- 道具視窗的操作按鈕維持單行文字，放不下時整顆按鈕換行。
+- 劇情導引移除「前往強化」（`forge`），女神引導階段只保留「前往裝備」。
+- 測試：刪除只測工坊頁的 `forge-quality-performance`；`forge-equipped-runtime` 改為只檢查強化與洗鍊規則；`enhancement-effects` 改用強化視窗；新增 `enhance-window`；其餘引用工坊頁、工坊選單或固定詳細欄的測試改為檢查裝備視窗、強化視窗或道具視窗；render 覆寫基準 32 → 33（新增強化視窗）。
+
+## v0.278 合併 Vercel 部署修正、任務獨立分類、強化入口調整
+
+合併 `claude/elegant-ramanujan-fvtl3k` 的 `b9b165e`..`a79967a`。
+
+- `vercel.json`、`server.js`：Vercel 輸出目錄改為專案根目錄；`server.js` 匯出 Express app，只有直接執行時才監聽連接埠（`5c9e4d7`）。
+- `.gitignore`：從 repo 移除 `node_modules` 連結並忽略它（`b04df31`、`fee923c`）。
+- `js/ui/navigation-tree.js`、`data/balance/interface/navigation.json`：任務從圖鑑拆出成獨立分類，放在城鎮下方；城鎮改用多棟房子圖示（`a79967a`）。
+- `css/enhance-window.css`、`js/ui/enhance-window.js`、`js/ui/inventory-grid.js`、`css/mobile-layout.css`：強化視窗分頁在手機改為全寬一列；強化入口移到背包工具列（`b9b165e`）。
+- `js/ui/ui-text-config.js`、`js/core/core-game.js` 等：移除舊的裝備強化頁面渲染程式（`8ee9f07`）。
+- 相關測試同步更新斷言。

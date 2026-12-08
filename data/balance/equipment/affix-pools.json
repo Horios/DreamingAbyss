@@ -12,8 +12,7 @@
       "evasion": 0.35,
       "lifesteal": 0.2,
       "defenseIgnore": 0.75
-    },
-    "minimumActiveCooldown": 1
+    }
   },
   "affixes": {
     "qualityChance": {
@@ -33,15 +32,15 @@
     "extendedPoolChance": 0.55,
     "procChancePerPointPercent": 6,
     "baseValues": {
-      "attackPerTier": {
+      "attack": {
         "min": 0,
         "max": 1
       },
-      "hpPerTier": {
+      "hp": {
         "min": 1,
         "max": 3
       },
-      "defensePerTier": {
+      "defense": {
         "min": 0,
         "max": 1
       },
@@ -132,8 +131,8 @@
       }
     },
     "rerollCost": {
-      "goldPerTier": 80,
-      "dustPerRoll": 10
+      "gold": 120,
+      "dustPerRoll": 20
     },
     "poolBySlotRank": [
       [

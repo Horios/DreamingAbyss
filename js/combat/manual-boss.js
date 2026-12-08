@@ -77,9 +77,11 @@
     return {active:true,mapIndex:mi,mapId:mapKey(mi),stagePaid:raw.stagePaid===true};
   }
 
-  if(typeof createParty==='function'){const base=createParty;createParty=function(hero){const p=base(hero);p.bossProgress={};p.bossChallenge=null;return p;};}
-  if(typeof validateParty==='function'){const base=validateParty;validateParty=function(data){const p=base(data);p.bossProgress=normalizeBossProgress(data?.bossProgress);p.bossChallenge=normalizeChallenge(data?.bossChallenge);return p;};}
-  if(typeof packParty==='function'){const base=packParty;packParty=function(){const out=base();if(party){out.bossProgress=normalizeBossProgress(party.bossProgress);out.bossChallenge=normalizeChallenge(party.bossChallenge);}return out;};}
+  const normalizeDefeatAction=v=>v==='retry'?'retry':'explore';
+  if(typeof createParty==='function'){const base=createParty;createParty=function(hero){const p=base(hero);p.bossProgress={};p.bossChallenge=null;p.bossDefeatAction='explore';return p;};}
+  if(typeof validateParty==='function'){const base=validateParty;validateParty=function(data){const p=base(data);p.bossProgress=normalizeBossProgress(data?.bossProgress);p.bossChallenge=normalizeChallenge(data?.bossChallenge);p.bossDefeatAction=normalizeDefeatAction(data?.bossDefeatAction);return p;};}
+  if(typeof packParty==='function'){const base=packParty;packParty=function(){const out=base();if(party){out.bossProgress=normalizeBossProgress(party.bossProgress);out.bossChallenge=normalizeChallenge(party.bossChallenge);out.bossDefeatAction=normalizeDefeatAction(party.bossDefeatAction);}return out;};}
+  globalThis.setBossDefeatAction=function(mode){if(!party)return false;party.bossDefeatAction=normalizeDefeatAction(mode);save();render();return true;};
 
   function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
   if(typeof makeBaseEnemy==='function'){
@@ -117,10 +119,10 @@
   }
   globalThis.configuredBossStageRows=configuredBossStageRows;
 
-  function clearEncounter(){foes=[];enemy=null;effects=[];actorCooldowns={};supportCooldowns={};round=0;for(const h of heroes())h.shield=0;}
+  function clearEncounter(){foes=[];enemy=null;effects=[];actorCooldowns={};supportCooldowns={};for(const h of heroes())h.shield=0;}
   function spawnBossStage(){
     const ch=party?.bossChallenge;if(!ch?.active)return false;const mi=ch.mapIndex,entry=bossProgressEntry(mi);
-    if(!ch.stagePaid){if(entry.charges<1){party.bossChallenge=null;clearEncounter();return false;}entry.charges--;ch.stagePaid=true;note(`進入 ${MAPS[mi].name} BOSS 關卡，消耗 1 次挑戰（剩餘 ${entry.charges}）。`);}
+    if(!ch.stagePaid){if(entry.charges<1){party.bossChallenge=null;clearEncounter();return false;}ch.stagePaid=true;note(`進入 ${MAPS[mi].name} BOSS 關卡（零懲罰：僅在勝利時消耗 1 次，目前持有 ${entry.charges} 次）。`);}
     const weak=heroes()[0],rows=configuredBossStageRows(mi);refillParty();clearEncounter();
     for(const spec of rows)for(let i=0;i<spec.count;i++){const e=enemyFromStageRow(spec.row,mi,weak,spec.kind,spec.order);e.id='foe-'+uid();e.rewarded=false;foes.push(e);}
     enemy=foes.find(e=>e.hp>0)||null;if(typeof beginBattleStatistics==='function')beginBattleStatistics();note(`BOSS 關卡開始：${foes.length} 隻敵人。`);return true;
@@ -133,22 +135,23 @@
     resetEncounter();running=true;party.bossChallenge={active:true,mapIndex:party.map,mapId:mapKey(party.map),stagePaid:false};spawnBossStage();save();render();
   };
   globalThis.leaveBossChallenge=function(){
-    if(!party?.bossChallenge?.active)return;const mi=party.bossChallenge.mapIndex;party.bossChallenge=null;resetEncounter();refillParty();running=true;note(`已離開 ${MAPS[mi]?.name||'目前地圖'} 的 BOSS 關卡，返回一般探索。`);save();render();
+    if(!party?.bossChallenge?.active)return;const mi=party.bossChallenge.mapIndex;party.bossChallenge=null;resetEncounter();refillParty();running=true;note(`已離開 ${MAPS[mi]?.name||'目前地圖'} 的 BOSS 關卡，保留全部挑戰次數並返回一般探索。`);save();render();
   };
   if(typeof chooseMap==='function'){const base=chooseMap;chooseMap=function(mi){if(party?.bossChallenge?.active&&mi!==party.map)party.bossChallenge=null;return base(mi);};}
 
   function completeAttempt(){
-    const ch=party?.bossChallenge;if(!ch?.active||!ch.stagePaid)return;const mi=ch.mapIndex,entry=bossProgressEntry(mi);globalThis.recordMapClear?.(mi);ch.stagePaid=false;refillParty();clearEncounter();
-    if(entry.charges>0){running=true;note(`BOSS 關卡完成。仍有 ${entry.charges} 次挑戰，將自動進入下一場。`);}else{party.bossChallenge=null;running=true;note('BOSS 挑戰次數已用完，返回目前地圖繼續一般探索。');}
+    const ch=party?.bossChallenge;if(!ch?.active||!ch.stagePaid)return;const mi=ch.mapIndex,entry=bossProgressEntry(mi);
+    if(entry.charges>0)entry.charges--;
+    globalThis.recordMapClear?.(mi);ch.stagePaid=false;refillParty();clearEncounter();
+    if(entry.charges>0){running=true;note(`BOSS 關卡勝利！扣除 1 次挑戰（剩餘 ${entry.charges} 次），將自動進入下一場。`);}else{party.bossChallenge=null;running=true;note('BOSS 關卡勝利！挑戰次數已用完，返回目前地圖繼續一般探索。');}
     save();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();
   }
   globalThis.EmberwildBossEncounter={complete:completeAttempt};
-  if(typeof pacedRound==='function'){const base=pacedRound;pacedRound=function*(){const was=!!party?.bossChallenge?.active;yield* base();if(was&&party?.bossChallenge?.active&&party.bossChallenge.stagePaid&&foes.length&&foes.every(e=>e.hp<=0)&&foes.some(e=>e.bossChallenge))completeAttempt();};}
 
   function panel(mi){
     const mc=mapConfig(mi);if(!mc||mc.mapType==='final')return '';const bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=bossProgressEntry(mi),active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,entry.progress/bm.progressPerCharge*100)),enabled=mc.bossEnabled!==false;
     const total=enabled?(mc.bossStageMode==='random'?mc.bossStageRandomCount:configuredBossStageRows(mi,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0)):0;
-    return `<section class="panel boss-meter-panel"><div class="row"><div><span class="eyebrow">BOSS CHALLENGE</span><h3>${active?'BOSS 關卡進行中':'區域 BOSS 進度'}</h3></div><span class="tag">挑戰次數 ${entry.charges}/${bm.maxCharges}</span></div><div style="height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:8px 0"><div style="height:100%;width:${pct}%;background:currentColor;opacity:.7"></div></div><p class="small">${enabled?`進度 ${Math.round(entry.progress*100)/100}/${bm.progressPerCharge}% · 普通怪 +${bm.normalProgress}% · 菁英 ×${bm.eliteMultiplier} · 關卡 ${total} 隻`:'此地圖的 BOSS 挑戰已停用。'}</p><div class="actions">${active?`<button class="danger" onclick="leaveBossChallenge()">離開 BOSS 關卡</button><span class="small">離開會放棄目前已消耗的一次；尚未消耗的次數保留。</span>`:`<button class="primary" onclick="startBossChallenge()" ${!enabled||entry.charges<1?'disabled':''}>挑戰 BOSS</button><span class="small">會連續消耗已累積次數；次數用完自動回到一般探索。</span>`}</div></section>`;
+    return `<section class="panel boss-meter-panel"><div class="row"><div><span class="eyebrow">BOSS CHALLENGE</span><h3>${active?'BOSS 關卡進行中':'區域 BOSS 進度'}</h3></div><span class="tag">挑戰次數 ${entry.charges}/${bm.maxCharges}</span></div><div style="height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:8px 0"><div style="height:100%;width:${pct}%;background:currentColor;opacity:.7"></div></div><p class="small">${enabled?`進度 ${Math.round(entry.progress*100)/100}/${bm.progressPerCharge}% · 普通怪 +${bm.normalProgress}% · 菁英 ×${bm.eliteMultiplier} · 關卡 ${total} 隻 · 戰敗／撤退不消耗次數`:'此地圖的 BOSS 挑戰已停用。'}</p><div class="actions">${active?`<button class="danger" onclick="leaveBossChallenge()">離開 BOSS 關卡</button><span class="small">零懲罰撤退：保留全部挑戰次數。</span>`:`<button class="primary" onclick="startBossChallenge()" ${!enabled||entry.charges<1?'disabled':''}>挑戰 BOSS</button><span class="small">僅於勝利時消耗 1 次挑戰，鼓勵自由測試配裝。</span>`}</div></section>`;
   }
   if(typeof battleView==='function'){const base=battleView;battleView=function(){let html=base();if(!party||isFinalMapIndex(party.map))return html;const active=party.bossChallenge?.active&&party.bossChallenge.mapIndex===party.map;if(active){const total=(mapConfig(party.map).bossStageMode==='random'?mapConfig(party.map).bossStageRandomCount:configuredBossStageRows(party.map,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0));html=html.replace(/群怪 · [^<]+/,`BOSS 關卡 · ${total} 隻`);}const p=panel(party.map),mark='<div class="text-battle-layout">';return html.includes(mark)?html.replace(mark,p+mark):p+html;};}
 
@@ -167,7 +170,7 @@
     const bossMeterGuideBase=guideView;
     guideView=function(){
       const b=GAMEPLAY_SETTINGS.monsters.bossMeter;
-      return `<section class="panel"><h2>BOSS 挑戰進度</h2><p>一般地圖不會隨機遭遇 BOSS。擊敗普通怪增加 ${b.normalProgress}% 進度，菁英怪為 ×${b.eliteMultiplier}；每累積 ${b.progressPerCharge}% 會存入 1 次 BOSS 挑戰，最多可保留 ${b.maxCharges} 次。</p><p>可在探索頁手動進入目前地圖的 BOSS 關卡。每個地區的 BOSS 關卡有各自的敵人編成；若還有累積次數，完成後會自動進入下一場。次數用完會返回原地圖繼續一般探索，也可隨時手動離開；離開會放棄目前已消耗的一次挑戰。</p></section>`+bossMeterGuideBase();
+      return `<section class="panel"><h2>BOSS 挑戰進度</h2><p>一般地圖不會隨機遭遇 BOSS。擊敗普通怪增加 ${b.normalProgress}% 進度，菁英怪為 ×${b.eliteMultiplier}；每累積 ${b.progressPerCharge}% 會存入 1 次 BOSS 挑戰，最多可保留 ${b.maxCharges} 次。</p><p>可在探索頁手動進入目前地圖的 BOSS 關卡。採零懲罰設計：僅在成功擊敗 BOSS 時扣除 1 次挑戰，戰敗或手動撤退皆完整保留次數，並可設定戰敗後「自動退回一般探索」或「自動重試 BOSS」。</p></section>`+bossMeterGuideBase();
     };
   }
 

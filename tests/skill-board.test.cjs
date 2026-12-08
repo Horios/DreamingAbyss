@@ -1,8 +1,9 @@
+const {restoreClassSkills}=require('./legacy-class-skills.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 // The skills page is the canonical slot loadout (js/ui/skill-system-ui.js); the old level-group board and
 // per-skill gem sockets were replaced by it, and gems now live only in equipment sockets.
-function game(){const r=loadRuntime(root);r.run("selectSaveSlot(1);start(0);closeModal();setTab('skills')");return r;}
+function game(){const r=loadRuntime(root);r.run("selectSaveSlot(1);start(0);closeModal();");r.run(restoreClassSkills);r.run("setTab('skills')");return r;}
 const html=r=>r.elements.get('app').innerHTML,modal=r=>r.elements.get('modal').innerHTML;
 const slot=(r,key)=>html(r).match(new RegExp(`data-skill-slot="${key}"[\\s\\S]*?</button>`))[0];
 test('Player skills show canonical slots with SVG icons; the catalog sorts learned first then by level and details show one skill',()=>{
@@ -23,7 +24,7 @@ test('Player skills show canonical slots with SVG icons; the catalog sorts learn
 test('Learning by level and equipping refresh the slot view while keeping real team state',()=>{
  const r=game();assert.equal(r.run("__EMBERWILD_SKILLS.learned(playerHero(),__EMBERWILD_SKILLS.byId('class0-initial1'))"),false);
  r.run("openSkillSlot('active',1)");/* v0.214 slot dialog: an unlearned skill is listed as 未解鎖 without a slot button. */assert.match(modal(r),/data-skill-id="class0-initial1"[^]*?<span class="small">未解鎖<\/span>/);assert.doesNotMatch(modal(r),/chooseSkillSlot\('active',1,'class0-initial1'\)/);
- r.run("closeModal();setClassMasteryLevel(2,playerHero());save();openSkillSlot('active',1)");assert.match(modal(r),/chooseSkillSlot\('active',1,'class0-initial1'\)"(?! disabled)/);
+ r.run("closeModal();setCharacterLevel(3,playerHero());save();openSkillSlot('active',1)");assert.match(modal(r),/chooseSkillSlot\('active',1,'class0-initial1'\)"(?! disabled)/);
  assert.equal(r.run("chooseSkillSlot('active',1,'class0-initial1')"),true);assert.equal(r.run("$('modal').open"),false);
  assert.deepEqual(JSON.parse(r.run('JSON.stringify(playerHero().skillLoadout.active)')),['class0-initial2','class0-initial1',null]);
  assert.deepEqual(JSON.parse(r.run('JSON.stringify(__EMBERWILD_TEAMS.plan().skillLoadout.active)')),['class0-initial2','class0-initial1',null]);
@@ -37,7 +38,7 @@ test('Learning by level and equipping refresh the slot view while keeping real t
 test('Locked slot choices have no equip action and switching plans redraws that plan loadout',()=>{
  const r=game(),before=r.run('JSON.stringify(party.buildSystem)');
  r.run("openSkillSlot('active',1)");assert.equal(r.run("chooseSkillSlot('active',1,'class0-initial0')"),false);assert.equal(r.run('JSON.stringify(party.buildSystem)'),before);
- r.run("closeModal();setClassMasteryLevel(2,playerHero());save();chooseSkillSlot('active',1,'class0-initial1');copyTeamPlan();switchTeamPlan('team-2')");
+ r.run("closeModal();setCharacterLevel(3,playerHero());save();chooseSkillSlot('active',1,'class0-initial1');copyTeamPlan();switchTeamPlan('team-2')");
  assert.equal(r.run('__EMBERWILD_TEAMS.plan().id'),'team-2');
  assert.deepEqual(JSON.parse(r.run('JSON.stringify(playerHero().skillLoadout.active)')),['class0-initial2','class0-initial1',null]);
  assert.match(slot(r,'active:1'),new RegExp(r.run("__EMBERWILD_SKILLS.byId('class0-initial1').name")));assert.deepEqual(r.errors,[]);
@@ -48,7 +49,7 @@ test('Redraws replace the skills scroll region but restore its position through 
  const app=document.getElementById('app');let appHTML=app.innerHTML;
  Object.defineProperty(app,'innerHTML',{get:()=>appHTML,set:value=>{appHTML=value;skillScroll={scrollTop:0,scrollLeft:0};}});
  document.querySelectorAll=selector=>selector.split(',').includes('.layout>main')?[skillScroll]:[];
- render();setClassMasteryLevel(2,playerHero());save();skillScroll.scrollTop=186;skillScroll.scrollLeft=7;
+ render();setCharacterLevel(3,playerHero());save();skillScroll.scrollTop=186;skillScroll.scrollLeft=7;
  `);
  for(const action of ["chooseSkillSlot('active',1,'class0-initial1')","chooseSkillSlot('active',1,null)","configureSkill('active',2,'class0-initial1')",'render()']){
   r.run(`heroMenuAction(memberKey(playerHero()),()=>{${action}})`);assert.equal(r.run('skillScroll.scrollTop'),186,action);assert.equal(r.run('skillScroll.scrollLeft'),7,action);

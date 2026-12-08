@@ -4,12 +4,11 @@ const {loadRuntime}=require('./headless-runtime.cjs');
 const root=path.resolve(__dirname,'..'),published=require('../data/balance.json');
 const snapshot=(r,expression)=>JSON.parse(r.run('JSON.stringify('+expression+')'));
 function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal()');return r;}
-test('T and level inputs clamp at real equipment caps',()=>{
+test('level inputs clamp at real equipment caps and there is no T filter',()=>{
  const r=game();
- r.run("setGearInventoryFold('filters',true);setGearInventoryFilter('tMin','999');setGearInventoryFilter('tMax','-4');setGearInventoryFilter('levelMin','9999');setGearInventoryFilter('levelMax','-100')");
+ r.run("setGearInventoryFold('filters',true);setGearInventoryFilter('levelMin','9999');setGearInventoryFilter('levelMax','-100')");
  const f=snapshot(r,'__EMBERWILD_GEAR_INVENTORY.filters()');
- assert.equal(Number(f.tMin),r.run('__EMBERWILD_EQUIPMENT_POWER.strength.multipliers.length'));
- assert.equal(f.tMax,'1');
+ assert.equal('tMin' in f,false);assert.equal('tMax' in f,false);
  assert.equal(Number(f.levelMin),r.run('RULES.maxLevel'));
  assert.equal(f.levelMax,'1');
  assert.deepEqual(r.errors,[]);

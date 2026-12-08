@@ -11,12 +11,12 @@ test('full shared backpack salvages only the incoming gear, preserving owned ite
  const capacity=before.gear.length+1;
  r.run('GAMEPLAY_SETTINGS.equipment.bagCapacity='+capacity+';globalThis.__EMBERWILD_GAMEPLAY_SETTINGS.equipment.bagCapacity='+capacity);
  assert.equal(r.run('RULES.bagCapacity'),capacity);
- r.run('addGear(gear(1,0,0,state.job))');
+ r.run('addGear(gear(0,0,state.job))');
  const full=inspect(r,'({gear:state.bag.map(g=>g.id),ore:state.ore,dust:state.dust})');
  assert.equal(full.gear.length,capacity,'one available slot accepts exactly one item');
  assert(full.gear.every(id=>typeof id==='string'));
  assert(before.gear.every(id=>full.gear.includes(id)),'existing gear is preserved');
- r.run('addGear(gear(1,0,0,state.job))');
+ r.run('addGear(gear(0,0,state.job))');
  const after=inspect(r,'({gear:state.bag.map(g=>g.id),ore:state.ore,dust:state.dust,running})');
  assert.deepEqual(after.gear,full.gear,'overflow neither appends nor replaces an owned item');
  // v0.180: 鍛鐵 and 粉塵 salvage amounts swapped.

@@ -42,8 +42,7 @@
     if(!refs.length)throw Error(`職業 ${job} 的${POSITION_NAMES[position]}沒有可用的新手禮包裝備`);
     return {
       ...clone(position===4?(refs[1]||refs[0]):refs[0]),
-      baseAttack:GS('equipment.baseStats.weaponAttackPerTier',3)+1,
-      powerTier:1,
+      baseAttack:GS('equipment.baseStats.weaponAttack',3)+1,
       plus:0,
       fixedEffects:null,
       affixes:[null,null],
@@ -134,16 +133,13 @@
       throw Error(`starterPacks[${job}][${position}] 的${POSITION_NAMES[position]}設定無效`);
     }
     const enhanceMax=Math.max(0,Math.floor(Number(typeof RULES!=='undefined'?RULES.enhanceMax:10)));
-    const powerTier=raw?.powerTier===undefined?1:Number(raw.powerTier);
     const plus=raw?.plus===undefined?0:Number(raw.plus);
-    if(!Number.isInteger(powerTier)||powerTier<1||powerTier>10)throw Error(`starterPacks[${job}][${position}] 的初始 T 階無效`);
     if(!Number.isInteger(plus)||plus<0||plus>enhanceMax)throw Error(`starterPacks[${job}][${position}] 的初始強化值無效`);
-    const baseAttack=raw?.baseAttack===undefined?GS('equipment.baseStats.weaponAttackPerTier',3)+1:Number(raw.baseAttack);
+    const baseAttack=raw?.baseAttack===undefined?GS('equipment.baseStats.weaponAttack',3)+1:Number(raw.baseAttack);
     if(!Number.isFinite(baseAttack)||baseAttack<0||baseAttack>10000)throw Error('新手武器基礎攻擊無效');
     return {
       ...ref,
       baseAttack,
-      powerTier,
       plus,
       fixedEffects:normalizeStarterEffects(raw?.fixedEffects,job,{allowNull:true}),
       affixes:normalizeStarterAffixes(raw?.affixes,job,slot,data?.balance||GAME_BALANCE),
@@ -206,8 +202,8 @@
     data.starterPackItems=clone(starterPackItems);
     data.notes=[...(data.notes||[]),
       'starterPacks 是序章中女神交付的新手武器（每職業 1 件），連同 starterPackItems 直接放入背包；建立角色時不另外給予裝備或禮包。',
-      'starterPacks 每件可設定固定 T 階、初始 plus、fixedEffects 與兩條固定 affixes（v0.215 起沒有前綴／後綴，舊文件的 prefixId、suffixId 會被忽略）。',
-      '新手武器可強化，不可洗鍊或重鑄 T 階；growth 只允許依角色等級增加固定屬性。'
+      'starterPacks 每件可設定初始 plus、fixedEffects 與兩條固定 affixes（v0.215 起沒有前綴／後綴，舊文件的 prefixId、suffixId 會被忽略）。',
+      '新手武器可強化，不可洗鍊；growth 只允許依角色等級增加固定屬性。'
     ];
     return data;
   };
@@ -253,7 +249,7 @@
     if(!g?.starterPack)return null;
     const meta=g.starterPack;
     meta.version=3;
-    meta.basePowerTier=Number.isInteger(meta.basePowerTier)?meta.basePowerTier:(Number.isInteger(g.powerTier)?g.powerTier:1);
+    delete meta.basePowerTier;
     if(!meta.growth||typeof meta.growth!=='object')meta.growth=defaultGrowth();
     meta.growth={
       enabled:!!meta.growth.enabled,
@@ -338,30 +334,9 @@
       return starterAutoRerollBase(id,targetRank);
     };
   }
-  if(typeof globalThis.rerollEquipmentPowerTier==='function'){
-    const starterPowerRerollBase=globalThis.rerollEquipmentPowerTier;
-    globalThis.rerollEquipmentPowerTier=function(id){
-      const g=typeof findGear==='function'?findGear(id):null;
-      if(g?.starterPack)return toast(starterLockedMessage());
-      return starterPowerRerollBase(id);
-    };
-  }
-  if(typeof forgeView==='function'){
-    const starterForgeViewBase=forgeView;
-    forgeView=function(){
-      let html=starterForgeViewBase();
-      const g=typeof findGear==='function'?findGear(forgeSelection):null;
-      if(!g?.starterPack)return html;
-      const locked='<button disabled>新手武器不可洗鍊或重鑄</button>';
-      html=html.replace(/<button[^>]*onclick="reroll\('[^']+'\)"[^>]*>[\s\S]*?<\/button>/g,locked);
-      html=html.replace(/<button[^>]*onclick="autoReroll\('[^']+',\s*[23]\)"[^>]*>[\s\S]*?<\/button>/g,locked);
-      html=html.replace(/<button[^>]*onclick="rerollEquipmentPowerTier\('[^']+'\)"[^>]*>[\s\S]*?<\/button>/g,locked);
-      return html;
-    };
-  }
 
   function createStarterGear(job,position,entry){
-    const g=gear(1,entry.slot,0,job);
+    const g=gear(entry.slot,0,job);
     if(globalThis.__EMBERWILD_EQUIPMENT_SKILLS)globalThis.__EMBERWILD_EQUIPMENT_SKILLS.generate(g,{source:'starter',force:true});
     g.job=job;
     g.formJob=entry.group;
@@ -372,12 +347,10 @@
     g.plus=entry.plus;
     g.affix=(entry.affixes||[]).filter(Boolean).map(clone);
     g.difficulty=0;
-    g.powerTier=entry.powerTier;
     g.starterPack={
       version:3,
       job,
       position,
-      basePowerTier:entry.powerTier,
       baseAttack:entry.baseAttack,
       fixedEffects:entry.fixedEffects===null?null:clone(entry.fixedEffects),
       growth:clone(entry.growth)

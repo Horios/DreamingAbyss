@@ -48,6 +48,6 @@ test('shop, inventory, life stock, gems, scrolls and old token snapshots use cur
  assert.match(r.run('equipmentAttributeDetailsHTML(state.bag.find(g=>g.slot===0))'),/管理器的武器/);
  const reload=loadRuntime(root,'index.html',Object.fromEntries(r.values));assert.equal(reload.run('__EMBERWILD_ITEM_DESCRIPTION("material","以太鍛鐵")'),'管理器的草');
  const blank=JSON.parse(r.run('JSON.stringify(exportableBalance())'));for(const row of blank.inventoryIcons)if(texts[row.kind+':'+row.key])row.description='';
- r.ctx.blank=blank;r.run('applyBalanceConfig(blank)');assert.equal(r.run('inventoryMaterialDescription("以太鍛鐵")'),'');assert.equal(r.run('companionTokenDescription({tokenId:"berserk",snapshot:{description:"舊快照"}})'),'');assert(!r.run('accountItemsView()').includes('管理器的藥'));
+ r.ctx.blank=blank;r.run('applyBalanceConfig(blank)');assert.equal(r.run('__EMBERWILD_ITEM_DESCRIPTION("material","以太鍛鐵")'),'');assert.equal(r.run('companionTokenDescription({tokenId:"berserk",snapshot:{description:"舊快照"}})'),'');assert(!r.run('accountItemsView()').includes('管理器的藥'));
  const exported=JSON.parse(r.run('JSON.stringify(exportableBalance())'));assert.equal(exported.inventoryIcons.find(x=>x.key==='imbue_fire').description,'');assert(!Object.hasOwn(exported.items[0],'description'));assert.deepEqual(r.errors,[]);assert.deepEqual(reload.errors,[]);
 });

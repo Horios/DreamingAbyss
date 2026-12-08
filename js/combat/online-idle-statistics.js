@@ -74,7 +74,7 @@
  // One key per distinct gear outcome: kind | slot | tier | quality rank | power tier | job | boss item | skill | sockets.
  function gearKey(g){
   const token=!!globalThis.EmberwildTokens?.isToken(g);
-  return [token?'token':'gear',g.slot??'',g.tier??'',token?(g.rar??0):gearQualityRank(g),g.powerTier??'',g.job??'',g.boss!==undefined?'boss':'',g.skillId?'skill':'',g.skillSockets?.count||0].join('|');
+  return [token?'token':'gear',g.slot??'',token?(g.rar??0):gearQualityRank(g),g.job??'',g.boss!==undefined?'boss':'',g.skillId?'skill':'',g.skillSockets?.count||0].join('|');
  }
  // Enough of a defeated enemy to roll its item loot again: catalog id | kind | level | source material.
  const enemyKey=e=>[String(e.monsterId??''),e.kind||'normal',Math.round(Number(e.lv)||1),String(e.mat??'')].join('|');
@@ -99,7 +99,7 @@
   else if(p.pending)p.run=keepAverage(p);
   p.pending=null;p.current=null;
   if(!m||!running||!foes.length||challenge()){p.run=keepAverage(p);return;}
-  p.current={region:key,mode:m,window,config:configuration(),start:at,end:0,levels:heroes().map(h=>classMasteryLevel(h)),boosts:boosts(),stock:stock(),goldAfter:null,...empty()};
+  p.current={region:key,mode:m,window,config:configuration(),start:at,end:0,levels:heroes().map(h=>characterLevel(h)),boosts:boosts(),stock:stock(),goldAfter:null,...empty()};
  }
  function finish(result){
   const p=P(),e=p.current;p.current=null;if(!e)return;

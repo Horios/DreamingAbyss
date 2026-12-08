@@ -8,7 +8,7 @@
     if(kind==='equipment')return 'lucide:'+({sword:'sword',axe:'axe',hammer:'hammer',bow:'bow-arrow',crossbow:'crosshair',staff:'wand-sparkles',grimoire:'book-open',prayerBook:'book-heart',holyStaff:'wand-sparkles'}[item?.weaponType]||['sword','shirt','shield','gem'][item?.slot??0]);
     if(kind==='gem')return 'lucide:gem';if(kind==='token')return 'lucide:'+(tokenGlyphs[key]||'medal');
     const type=item?.type||'',ticket=key==='level_scroll'||key.startsWith('companion-ticket-')||type==='levelScroll'||type==='timedBoost';
-    return 'lucide:'+(ticket?'ticket':['healPotion','imbue','ward','elementTonic'].includes(type)?'flask-round':type==='gearTierReroll'?'sparkles':'package');
+    return 'lucide:'+(ticket?'ticket':['healPotion','imbue','ward','elementTonic'].includes(type)?'flask-round':'package');
   }
   function entries(doc){
     const out=[],seen=new Set(),add=(kind,key,name,item)=>{key=String(key);const id=kind+':'+key;if(!key||seen.has(id))return;seen.add(id);out.push({id,kind,key,name:name||key,fallback:fallback(kind,key,item)});};
@@ -59,7 +59,7 @@
   }
 
   // The workbench owns description text. Legacy fields are import-only adapters.
-  const descriptionDefaults={"item:imbue_fire": "讓武器暫時附著火之力，調整普通攻擊的屬性。", "item:ward_fire": "以火之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_fire": "強化對火之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_ice": "讓武器暫時附著冰之力，調整普通攻擊的屬性。", "item:ward_ice": "以冰之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_ice": "強化對冰之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_wind": "讓武器暫時附著風之力，調整普通攻擊的屬性。", "item:ward_wind": "以風之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_wind": "強化對風之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_light": "讓武器暫時附著光之力，調整普通攻擊的屬性。", "item:ward_light": "以光之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_light": "強化對光之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_shadow": "讓武器暫時附著暗之力，調整普通攻擊的屬性。", "item:ward_shadow": "以暗之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_shadow": "強化對暗之力的運用，使對應屬性的攻勢更加集中。", "item:exp_100_30m": "暫時增加取得的職業精通經驗。", "item:drop_50_30m": "暫時提高物品掉落機率。", "item:heal_small": "恢復少量固定生命值，供戰鬥中緊急補血使用。", "item:heal_standard": "恢復固定生命值，可作為戰鬥中的備用補給。", "item:heal_greater": "恢復較多固定生命值，適合生命偏低時救急。", "item:heal_supreme": "提供大量固定生命值恢復，供危急戰況使用。", "item:power_tier_reroll": "重新抽選一件裝備的 T1～T10 強度階級；抽選分布依該裝備原始掉落難度決定。", "material:鍛鐵": "裝備強化材料。", "material:粉塵": "裝備強化、洗鍊與寶石合成材料。", "material:以太鍛鐵": "高階裝備強化材料。", "material:光輝碎塊": "洗鍊時用於保留指定詞條。",     "gem:0": "攻擊 +2", "gem:1": "速度 +1", "gem:2": "暴擊率 +1%", "gem:3": "生命 +10", "gem:4": "防禦 +1", "item:level_scroll": "舊版道具，角色等級移除後已無用途；載入存檔時會依賣價換成金幣。"};
+  const descriptionDefaults={"item:imbue_fire": "讓武器暫時附著火之力，調整普通攻擊的屬性。", "item:ward_fire": "以火之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_fire": "強化對火之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_ice": "讓武器暫時附著冰之力，調整普通攻擊的屬性。", "item:ward_ice": "以冰之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_ice": "強化對冰之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_wind": "讓武器暫時附著風之力，調整普通攻擊的屬性。", "item:ward_wind": "以風之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_wind": "強化對風之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_light": "讓武器暫時附著光之力，調整普通攻擊的屬性。", "item:ward_light": "以光之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_light": "強化對光之力的運用，使對應屬性的攻勢更加集中。", "item:imbue_shadow": "讓武器暫時附著暗之力，調整普通攻擊的屬性。", "item:ward_shadow": "以暗之力形成短暫防護，降低對應屬性的威脅。", "item:elementTonic_shadow": "強化對暗之力的運用，使對應屬性的攻勢更加集中。", "item:exp_100_30m": "暫時增加取得的人物經驗。", "item:drop_50_30m": "暫時提高物品掉落機率。", "item:heal_small": "恢復少量固定生命值，供戰鬥中緊急補血使用。", "item:heal_standard": "恢復固定生命值，可作為戰鬥中的備用補給。", "item:heal_greater": "恢復較多固定生命值，適合生命偏低時救急。", "item:heal_supreme": "提供大量固定生命值恢復，供危急戰況使用。", "material:鍛鐵": "裝備強化材料。", "material:粉塵": "裝備強化、洗鍊與寶石合成材料。", "material:以太鍛鐵": "高階裝備強化材料。", "material:光輝碎塊": "洗鍊時用於保留指定詞條。",     "gem:0": "攻擊 +2", "gem:1": "速度 +1", "gem:2": "暴擊率 +1%", "gem:3": "生命 +10", "gem:4": "防禦 +1", "item:level_scroll": "舊版道具，角色等級移除後已無用途；載入存檔時會依賣價換成金幣。"};
   const descriptionRecord=(doc,kind,key)=>(doc.inventoryIcons||[]).find(r=>r.kind===kind&&String(r.key)===String(key));
   function itemDescription(doc,kind,key){return descriptionRecord(doc,kind,key)?.description??'';}
   function migrateDescriptions(input,{hydrate=false}={}){
@@ -72,14 +72,13 @@
         const native=object(doc,row),rules=[...(doc.shopSettings?.fixedOffers?.entries||[]),...(doc.shopSettings?.randomOffers?.entries||[])];
         const rule=rules.find(r=>r.description&&((row.kind==='item'&&r.type==='item'&&r.key===row.key)||(row.kind==='gem'&&r.type==='gem'&&(r.key===row.key||r.key==='random'))||(row.kind==='material'&&((r.type==='material'&&(r.key===row.key||r.key==='region'))||(r.type==='ore'&&row.key==='鍛鐵')||(r.type==='dust'&&row.key==='粉塵')))));
         const bossSource=(doc.balanceSettings?.monsters?.catalog||[]).find(m=>m.material===row.key);
-        record.description=(native?.description||native?.desc||undefined)??(row.kind==='item'&&row.key==='power_tier_reroll'?(doc.equipmentPowerSystem?.rerollItem?.description||undefined):undefined)??descriptionDefaults[row.id]??rule?.description??(row.key.startsWith('companion-ticket-')?'讓指定夥伴加入隊伍的招募券。':bossSource?'取自'+bossSource.name+'的探索素材。':row.kind==='material'?'共用材料。':'');
+        record.description=(native?.description||native?.desc||undefined)??descriptionDefaults[row.id]??rule?.description??(row.key.startsWith('companion-ticket-')?'讓指定夥伴加入隊伍的招募券。':bossSource?'取自'+bossSource.name+'的探索素材。':row.kind==='material'?'共用材料。':'');
       }
       if(typeof record.description!=='string'||record.description.length>2000)throw Error('物品說明必須是最多 2000 字的文字：'+row.id);
 
     }
     doc.inventoryIcons=list;
     for(const row of rows){if(row.kind==='equipment'&&row.region!==undefined)continue;const native=object(doc,row);if(native){delete native.desc;delete native.description;if(hydrate&&row.kind!=='equipment')native.description=meta.get(row.id).description;}}
-    if(doc.equipmentPowerSystem?.rerollItem){delete doc.equipmentPowerSystem.rerollItem.description;if(hydrate)doc.equipmentPowerSystem.rerollItem.description=meta.get('item:power_tier_reroll')?.description??'';}
     for(const pool of [doc.shopSettings?.fixedOffers,doc.shopSettings?.randomOffers])for(const r of pool?.entries||[]){delete r.description;if(hydrate)r.description='';}
     return doc;
   }
@@ -102,7 +101,6 @@
       if(key==='光輝碎塊')return ['素材','裝備成長素材','詞條保留材料'];
       const plain=key.replace(/^【(?:困難|地獄)】/,'');
       if((doc.balanceSettings?.monsters?.catalog||[]).some(m=>m.kind==='boss'&&m.material===plain))return ['素材','製作材料','BOSS 裝備製作材料',key.startsWith('【困難】')?'困難材料':key.startsWith('【地獄】')?'地獄材料':'普通材料'];
-      const shape=undefined;
 
       if(row.sources.includes('craft'))return ['素材','製作材料','製作材料','強化材料'];
       return ['素材','通用素材','區域通用素材'];
@@ -113,7 +111,6 @@
     if(item?.type==='timedBoost')return ['消耗品','卷軸與票券','限時增益',({exp:'經驗增益券',drop:'掉寶增益券'})[item.boostType]||'其他增益券'];
     if(item?.type==='healPotion')return ['消耗品','藥水','治療藥水'];
     if(['imbue','ward','elementTonic'].includes(item?.type))return ['消耗品','藥水','元素補給',({imbue:'附魔藥水',ward:'抗性藥水',elementTonic:'屬性增幅藥水'})[item.type]];
-    if(item?.type==='gearTierReroll')return ['消耗品','裝備調整道具','強度重鑄石'];
     return ['消耗品','其他'];
   }
   const sourceLabels={shop:'商店',monster:'怪物',salvage:'分解',craft:'鍛造',quest:'任務／成就',mail:'信箱',initial:'初始配發'};
@@ -153,11 +150,11 @@
       if(row.kind==='equipment'&&row.region!==undefined){
         const map=maps[row.region],tier=Math.max(1,Math.ceil(map.min/(doc.balanceSettings?.progression?.regionTierLevels||5))),id=(map.parallel?'parallel':'legacy')+'_'+(tier>6?'high':'low')+'_'+map.family,profile=doc.equipmentPowerSystem?.bossAffixes?.find(x=>x.id===id);
         row.profileId=id;row.profileIndex=doc.equipmentPowerSystem?.bossAffixes?.findIndex(x=>x.id===id);row.name=(profile?.name||map.name)+(classGear[row.job]?.[row.slot]||doc.classes?.[row.job]?.name||'裝備');row.weaponTypes=row.slot===0?[...new Set((doc.equipmentForms?.[row.job]?.[0]||[]).map(f=>f.weaponType).filter(Boolean))]:[];
-        row.craftModes=[];for(let mode=0;mode<3;mode++){const m=monsters.find(x=>x.mapIndex===row.region&&x.kind==='boss');if(!m)continue;const material=(mode?'【'+modes[mode]+'】':'')+m.material,quantity=doc.balanceSettings?.equipment?.boss?.craftMaterialCount??5,price=Math.round(tier*(doc.balanceSettings?.equipment?.boss?.craftGoldPerTier??250)*(mode+1));row.craftModes.push({mode,material,quantity,price});add('equipment',row.key,'craft',map.name+' · '+modes[mode]+' BOSS 製作','equipmentPower','equipmentPowerSystem.bossAffixes.'+row.profileIndex,{quantity:1,price,difficulty:mode},map.bossEnabled!==false);use('material',material,'craft',row.name+'（'+modes[mode]+'）','balanceSettings:equipment','balanceSettings.equipment.boss',{quantity,price,region:row.region});}
+        row.craftModes=[];for(let mode=0;mode<3;mode++){const m=monsters.find(x=>x.mapIndex===row.region&&x.kind==='boss');if(!m)continue;const material=(mode?'【'+modes[mode]+'】':'')+m.material,quantity=doc.balanceSettings?.equipment?.boss?.craftMaterialCount??5,price=Math.round((doc.balanceSettings?.equipment?.boss?.craftGold??250)*(mode+1));row.craftModes.push({mode,material,quantity,price});add('equipment',row.key,'craft',map.name+' · '+modes[mode]+' BOSS 製作','equipmentPower','equipmentPowerSystem.bossAffixes.'+row.profileIndex,{quantity:1,price,difficulty:mode},map.bossEnabled!==false);use('material',material,'craft',row.name+'（'+modes[mode]+'）','balanceSettings:equipment','balanceSettings.equipment.boss',{quantity,price,region:row.region});}
       }
       if(row.kind==='token'){row.slot=4;const index=doc.companionTokens?.catalog?.findIndex(x=>x.id===row.key),t=doc.companionTokens?.catalog?.[index];add('token',row.key,'monster','信物掉落','companionTokens','companionTokens.catalog.'+index+'.drop',{chanceByDifficulty:doc.companionTokens?.drop?.chanceByDifficulty,refId:row.key},doc.companionTokens?.drop?.enabled!==false&&t?.drop?.enabled!==false);row.jobs=t?.job===undefined||t.job==='all'?(doc.classes||[]).map((_,i)=>i):[Number(t.job)];use('token',row.key,'equip','夥伴穿戴','companionTokens','companionTokens.catalog.'+index);}
       if(row.kind==='gem'){add('gem',row.key,'craft','粉塵合成隨機寶石','balanceSettings:skills','balanceSettings.skills.gems',{quantity:1});use('gem',row.key,'socket','裝備鑲嵌／卸除','balanceSettings:skills','balanceSettings.skills.gems');}
-      if(row.kind==='item'){const item=doc.items?.find(x=>x.id===row.key);if(item){row.elements=item.element?[item.element]:[];row.storage=item.type==='healPotion'?'共用治療藥水庫':'共用消耗品庫';use('item',row.key,'consume',item.type==='healPotion'?'自動喝水':'使用消耗品',item.type==='healPotion'?'potions':item.type==='gearTierReroll'?'equipmentPower':'items','items.'+doc.items.indexOf(item),{quantity:1});}else if(row.key==='level_scroll'){row.storage='共用材料庫（升級卷軸）';use('item',row.key,'consume','已停用（角色等級已移除）','balanceSettings:progression','balanceSettings.progression');}else if(row.key.startsWith('companion-ticket-')){const p=doc.companions?.find(x=>'companion-ticket-'+x.id===row.key);row.storage='夥伴招募券庫';if(p){if(p.unlockCondition?.type==='achievement'){add('item',row.key,'quest','夥伴解鎖成就','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');add('item',row.key,'mail','成就信箱附件','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}else add('item',row.key,'shop','指定夥伴招募券','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition',{price:p.unlockCondition?.price});use('item',row.key,'consume','解鎖 '+p.name+'／重複券轉換','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}}}
+      if(row.kind==='item'){const item=doc.items?.find(x=>x.id===row.key);if(item){row.elements=item.element?[item.element]:[];row.storage=item.type==='healPotion'?'共用治療藥水庫':'共用消耗品庫';use('item',row.key,'consume',item.type==='healPotion'?'自動喝水':'使用消耗品',item.type==='healPotion'?'potions':'items','items.'+doc.items.indexOf(item),{quantity:1});}else if(row.key==='level_scroll'){row.storage='共用材料庫（升級卷軸）';use('item',row.key,'consume','已停用（角色等級已移除）','balanceSettings:progression','balanceSettings.progression');}else if(row.key.startsWith('companion-ticket-')){const p=doc.companions?.find(x=>'companion-ticket-'+x.id===row.key);row.storage='夥伴招募券庫';if(p){if(p.unlockCondition?.type==='achievement'){add('item',row.key,'quest','夥伴解鎖成就','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');add('item',row.key,'mail','成就信箱附件','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}else add('item',row.key,'shop','指定夥伴招募券','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition',{price:p.unlockCondition?.price});use('item',row.key,'consume','解鎖 '+p.name+'／重複券轉換','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}}}
       if(row.kind==='equipment'&&row.index!==undefined){const form=doc.equipmentForms?.[row.job]?.[row.slot]?.[row.index];row.jobs=form?.wearableJobs||[row.job];row.elements=(form?.fixedEffects||[]).filter(e=>e.key==='basicElement').map(e=>e.value);use('equipment',row.key,'equip','主角穿戴','equipment','equipmentForms.'+row.job+'.'+row.slot+'.'+row.index);}
     }
     for(const [job,pack]of (doc.starterPacks||[]).entries())for(const [i,g]of pack.entries())add('equipment','form:'+g.group+':'+g.slot+':'+g.form,'initial',(doc.classes?.[job]?.name||job)+' 初始裝備','starterPacks','starterPacks.'+job+'.'+i);
@@ -194,14 +191,14 @@
     const compare=(a,b)=>{let n=0;switch(options.sort){case 'buyPrice':n=Math.min(...a.sourceDetails.filter(r=>r.type==='shop'&&r.price!==undefined).map(r=>r.price),Number.MAX_SAFE_INTEGER)-Math.min(...b.sourceDetails.filter(r=>r.type==='shop'&&r.price!==undefined).map(r=>r.price),Number.MAX_SAFE_INTEGER);break;case 'slot':n=(a.slot??99)-(b.slot??99);break;case 'region':n=Math.min(...a.regions,999)-Math.min(...b.regions,999);break;case 'price':n=(a.price??economics(doc,a).sellPrice)-(b.price??economics(doc,b).sellPrice);break;case 'sources':n=a.sourceDetails.length-b.sourceDetails.length;break;case 'uses':n=a.uses.length-b.uses.length;break;case 'name':n=a.name.localeCompare(b.name,'zh-Hant',{numeric:true});break;case 'id':n=a.id.localeCompare(b.id,undefined,{numeric:true});break;default:n=a.categoryPath.join('/').localeCompare(b.categoryPath.join('/'),'zh-Hant',{numeric:true});}return (options.direction==='desc'?-1:1)*(n||a.name.localeCompare(b.name,'zh-Hant',{numeric:true})||a.id.localeCompare(b.id));};
     return filtered.sort(compare);
   }
-  function economics(doc,row,{quality=0,tier=1,enhance=0,equipmentLevel=1,powerTier=1}={}){if(row.kind==='token')tier=1;
+  function economics(doc,row,{quality=0,tier=1,enhance=0,equipmentLevel=1}={}){if(row.kind==='token')tier=1;
     const override=(doc.inventoryIcons||[]).find(x=>x.kind===row.kind&&String(x.key)===row.key),economy=doc.balanceSettings?.economy||{};
     const item=(doc.items||[]).find(x=>x.id===row.key),materialKey=row.key==='level_scroll'?'升級卷軸':row.key;
     const materialPrice=economy.materialPrices?.find(x=>x.key===materialKey)?.sellPrice??economy.materialDefaultSellPrice??0;
     const equipment=row.kind==='equipment'||row.kind==='token';
     const sellPrice=override?.sellPrice??(equipment?economy.equipmentSellPriceByQuality?.[quality]??0:row.kind==='material'||row.key==='level_scroll'?materialPrice:item?.sellPrice??0);
     const salvage=[];
-    if(row.kind==='equipment')salvage.push({type:'ore',key:'鍛鐵',quantity:Math.floor(powerTier/2)},{type:'dust',key:'粉塵',quantity:10*equipmentLevel});
+    if(row.kind==='equipment')salvage.push({type:'ore',key:'鍛鐵',quantity:2},{type:'dust',key:'粉塵',quantity:10*equipmentLevel});
     if(row.kind==='token')salvage.push({type:'ore',key:'鍛鐵',quantity:1+quality},{type:'dust',key:'粉塵',quantity:3+quality*2+enhance});
     const other=(override?.salvageRewards||[]).filter(x=>!['ore','dust'].includes(x.type)&&!(x.type==='material'&&['粉塵','鍛鐵'].includes(x.key)));const rewards=row.kind==='equipment'?[...salvage,...other]:override?.salvageRewards??salvage;return {sellPrice,salvage:rewards,canSell:row.kind==='material'&&row.key==='粉塵'?false:override?.saleEnabled??(!['gem','skill'].includes(row.kind)&&!row.key.startsWith('companion-ticket-'))};
   }

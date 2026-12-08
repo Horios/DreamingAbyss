@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime,ADD_TEST_MAP}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
-function game(level=14){const r=loadRuntime(root);r.run(`selectSaveSlot(1);start(0);closeModal();setClassMasteryLevel(${level}-1,playerHero());for(const id of [10,11,12,13,14]){recruitCompanion(id);closeModal();}setPartnerEnlisted(14,false);save();state.materials['升級卷軸']=1;`);return r;}
+function game(level=14){const r=loadRuntime(root);r.run(`selectSaveSlot(1);start(0);closeModal();setCharacterLevel(${level},playerHero());for(const id of [10,11,12,13,14]){recruitCompanion(id);closeModal();}setPartnerEnlisted(14,false);save();state.materials['升級卷軸']=1;`);return r;}
 function snapshot(r){return json(r,'({members:packParty().members,build:party.buildSystem,scrolls:materialCount("升級卷軸")})');}
 // v0.161: level scrolls no longer level anyone; stock left in a save is refunded at its sell price once (level-removal.test.cjs).
 test('Level scrolls cannot be used and are not listed as items',()=>{

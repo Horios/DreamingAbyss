@@ -3,7 +3,7 @@
     "id": "job0-core0",
     "name": "裂地斬",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 3,
     "power": 1.35,
     "effect": "damage",
@@ -15,18 +15,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "sword",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -54,13 +48,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core1",
     "name": "堅毅壁壘",
     "activation": "active",
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "cooldown": 6,
     "power": 0.9,
     "effect": "shield",
@@ -72,18 +68,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "sword",
-    "requiredMastery": "sword",
-    "requiredMasteryLevel": 1,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -115,13 +105,15 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core2",
     "name": "反擊之刃",
     "activation": "proc",
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "cooldown": 0,
     "power": 0.65,
     "effect": "damage",
@@ -134,18 +126,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "sword",
-    "requiredMastery": "sword",
-    "requiredMasteryLevel": 2,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -172,13 +158,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core3",
     "name": "浴血重擊",
     "activation": "proc",
-    "requiredLevel": 6,
+    "requiredLevel": 7,
     "cooldown": 0,
     "power": 0.4,
     "effect": "drain",
@@ -191,18 +179,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "axe",
-    "requiredMastery": "axe",
-    "requiredMasteryLevel": 2,
-    "weaponTypes": [
-      "axe"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -229,13 +211,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core4",
     "name": "聖鋼裁決",
     "activation": "active",
-    "requiredLevel": 14,
+    "requiredLevel": 15,
     "cooldown": 4,
     "power": 2.05,
     "effect": "damage",
@@ -247,18 +231,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "sword",
-    "requiredMastery": "sword",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -290,37 +268,33 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-core5",
     "name": "不屈戰意",
     "activation": "proc",
-    "requiredLevel": 19,
+    "requiredLevel": 10,
     "cooldown": 0,
     "power": 0.8,
     "effect": "shield",
     "element": "light",
     "maxTargets": 1,
-    "requiresAdvanced": true,
+    "requiresAdvanced": false,
     "procBaseChance": 0.245,
     "description": "在持續作戰中激發意志，為自身形成護盾。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "axe",
-    "requiredMastery": "axe",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "axe"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -338,7 +312,8 @@
     },
     "sources": [
       {
-        "type": "advanced"
+        "type": "class",
+        "level": 10
       }
     ],
     "timing": {
@@ -357,7 +332,7 @@
     "id": "job0-core6",
     "name": "狂亂嘲諷",
     "activation": "active",
-    "requiredLevel": 8,
+    "requiredLevel": 9,
     "cooldown": 6,
     "power": 0,
     "effect": "tauntRage",
@@ -369,9 +344,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "warrior-taunt",
@@ -385,9 +357,8 @@
     "trapHp": 1,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -416,13 +387,14 @@
       "condition": "always",
       "initialCooldownSeconds": 2
     },
-    "disabled": false
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-core7",
     "name": "裂地斬",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 3,
     "power": 1.35,
     "effect": "damage",
@@ -434,18 +406,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 10,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -478,13 +444,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-core8",
     "name": "反擊之刃",
     "activation": "proc",
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "cooldown": 0,
     "power": 0.65,
     "effect": "damage",
@@ -497,18 +465,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 10,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -540,13 +502,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-core9",
     "name": "聖鋼裁決",
     "activation": "active",
-    "requiredLevel": 14,
+    "requiredLevel": 15,
     "cooldown": 4,
     "power": 2.05,
     "effect": "damage",
@@ -558,18 +522,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "sword"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 10,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -602,7 +560,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support0",
@@ -612,20 +572,17 @@
     "value": 0.18,
     "duration": 10,
     "cooldown": 16,
-    "level": 0,
+    "level": 1,
     "element": "physical",
     "description": "以戰吼鼓舞隊伍，讓全員更積極地發動攻勢。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -662,7 +619,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support1",
@@ -672,20 +632,17 @@
     "value": 0.3,
     "duration": 8,
     "cooldown": 14,
-    "level": 3,
+    "level": 4,
     "element": "light",
     "description": "將守護誓言施加在最危急的隊友身上，替其承受壓力。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -714,7 +671,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support2",
@@ -724,19 +684,16 @@
     "value": 0.2,
     "duration": 8,
     "cooldown": 15,
-    "level": 14,
+    "level": 15,
     "element": "physical",
     "description": "以怒吼動搖敵方防線，讓整個敵群更容易受到傷害。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -775,7 +732,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support3",
@@ -785,21 +745,18 @@
     "value": 0.18,
     "duration": 10,
     "cooldown": 16,
-    "level": 0,
+    "level": 1,
     "element": "physical",
     "description": "以戰吼鼓舞隊伍，讓全員更積極地發動攻勢。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "partnerId": 10,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -832,7 +789,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job0-support4",
@@ -842,19 +802,16 @@
     "value": 0.2,
     "duration": 8,
     "cooldown": 15,
-    "level": 14,
+    "level": 10,
     "element": "physical",
     "description": "以怒吼動搖敵方防線，讓整個敵群更容易受到傷害。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -894,13 +851,15 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "requiredLevel": 10
   },
   {
     "id": "job1-core0",
     "name": "火焰箭",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 3,
     "power": 1.55,
     "effect": "damage",
@@ -912,19 +871,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "fire",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "staff",
-      "grimoire"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -952,13 +904,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core1",
     "name": "冰霜護幕",
     "activation": "active",
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "cooldown": 5,
     "power": 0.9,
     "effect": "shield",
@@ -970,19 +924,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "ice",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "staff",
-      "grimoire"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1014,13 +961,15 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core2",
     "name": "餘燼爆發",
     "activation": "proc",
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "cooldown": 0,
     "power": 0.8,
     "effect": "damage",
@@ -1033,19 +982,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "fire",
-    "requiredMastery": "fire",
-    "requiredMasteryLevel": 2,
-    "weaponTypes": [
-      "staff",
-      "grimoire"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1072,13 +1014,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core3",
     "name": "奧術汲取",
     "activation": "proc",
-    "requiredLevel": 6,
+    "requiredLevel": 7,
     "cooldown": 0,
     "power": 0.45,
     "effect": "drain",
@@ -1091,19 +1035,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "shadow",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "staff",
-      "grimoire"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1130,37 +1067,32 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core4",
     "name": "隕星墜落",
     "activation": "active",
-    "requiredLevel": 14,
+    "requiredLevel": 10,
     "cooldown": 5,
     "power": 2.6,
     "effect": "damage",
     "element": "fire",
     "maxTargets": 1,
-    "requiresAdvanced": true,
+    "requiresAdvanced": false,
     "description": "召來高空隕星，以龐大魔力轟擊戰場。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "fire",
-    "requiredMastery": "fire",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "staff",
-      "grimoire"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1178,7 +1110,8 @@
     },
     "sources": [
       {
-        "type": "advanced"
+        "type": "class",
+        "level": 10
       }
     ],
     "timing": {
@@ -1198,7 +1131,7 @@
     "id": "job1-core5",
     "name": "魔力迴響",
     "activation": "proc",
-    "requiredLevel": 19,
+    "requiredLevel": 20,
     "cooldown": 0,
     "power": 1.15,
     "effect": "damage",
@@ -1211,19 +1144,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "wind",
-    "requiredMastery": "wind",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "staff",
-      "grimoire"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1254,13 +1180,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core6",
     "name": "變形術",
     "activation": "active",
-    "requiredLevel": 11,
+    "requiredLevel": 12,
     "cooldown": 7,
     "power": 1,
     "effect": "polymorph",
@@ -1272,9 +1200,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "mage-polymorph",
@@ -1288,9 +1213,8 @@
     "trapHp": 1,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1318,13 +1242,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core7",
     "name": "冰霜新星",
     "activation": "active",
-    "requiredLevel": 7,
+    "requiredLevel": 8,
     "cooldown": 6,
     "power": 0,
     "effect": "frost",
@@ -1336,9 +1262,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "mage-frost-nova",
@@ -1352,9 +1275,8 @@
     "trapHp": 1,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1382,13 +1304,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-core8",
     "name": "寒冰箭",
     "activation": "active",
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "cooldown": 5,
     "power": 0,
     "effect": "freeze",
@@ -1400,9 +1324,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "mage-ice-arrow",
@@ -1416,9 +1337,8 @@
     "trapHp": 1,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1446,7 +1366,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 5.5
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-support0",
@@ -1456,20 +1378,17 @@
     "value": 0.2,
     "duration": 10,
     "cooldown": 17,
-    "level": 0,
+    "level": 1,
     "element": "wind",
     "description": "讓奧術能量在隊伍間共鳴，強化技能的發揮。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "wind",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1506,7 +1425,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-support1",
@@ -1516,20 +1438,17 @@
     "value": 0.18,
     "duration": 7,
     "cooldown": 14,
-    "level": 3,
+    "level": 4,
     "element": "ice",
     "description": "干擾敵人的時間感，使整個敵群的攻勢變得遲滯。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "ice",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1558,7 +1477,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job1-support2",
@@ -1569,18 +1491,15 @@
     "value": 0.25,
     "duration": 10,
     "cooldown": 16,
-    "level": 14,
+    "level": 15,
     "description": "在集火目標上留下元素印記，放大後續攻擊的效果。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "fire",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1619,13 +1538,16 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core0",
     "name": "穿透箭",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 3,
     "power": 1.45,
     "effect": "damage",
@@ -1637,18 +1559,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "bow",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "bow"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1676,13 +1592,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core1",
     "name": "林間休憩",
     "activation": "active",
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "cooldown": 5,
     "power": 0.8,
     "effect": "heal",
@@ -1694,18 +1612,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "bow",
-    "requiredMastery": "bow",
-    "requiredMasteryLevel": 1,
-    "weaponTypes": [
-      "bow"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1737,13 +1649,15 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core2",
     "name": "連射",
     "activation": "proc",
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "cooldown": 0,
     "power": 0.75,
     "effect": "damage",
@@ -1756,18 +1670,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "bow",
-    "requiredMastery": "bow",
-    "requiredMasteryLevel": 2,
-    "weaponTypes": [
-      "bow"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1794,13 +1702,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core3",
     "name": "獵手印記",
     "activation": "proc",
-    "requiredLevel": 6,
+    "requiredLevel": 7,
     "cooldown": 0,
     "power": 0.95,
     "effect": "damage",
@@ -1813,18 +1723,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "crossbow",
-    "requiredMastery": "crossbow",
-    "requiredMasteryLevel": 2,
-    "weaponTypes": [
-      "crossbow"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1851,13 +1755,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core4",
     "name": "疾風箭雨",
     "activation": "active",
-    "requiredLevel": 14,
+    "requiredLevel": 15,
     "cooldown": 4,
     "power": 2.15,
     "effect": "damage",
@@ -1869,18 +1775,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "bow",
-    "requiredMastery": "bow",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "bow"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1912,13 +1812,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core5",
     "name": "生命之箭",
     "activation": "proc",
-    "requiredLevel": 19,
+    "requiredLevel": 20,
     "cooldown": 0,
     "power": 0.55,
     "effect": "drain",
@@ -1931,18 +1833,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "crossbow",
-    "requiredMastery": "crossbow",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "crossbow"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -1973,13 +1869,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-core6",
     "name": "冰凍陷阱",
     "activation": "active",
-    "requiredLevel": 7,
+    "requiredLevel": 10,
     "cooldown": 6,
     "power": 0,
     "effect": "summonFreezeTrap",
@@ -1991,9 +1889,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "archer-freeze-trap",
@@ -2007,9 +1902,8 @@
     "trapHp": 2,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2025,7 +1919,12 @@
       "index": 6,
       "kind": "core"
     },
-    "sources": [],
+    "sources": [
+      {
+        "type": "class",
+        "level": 10
+      }
+    ],
     "timing": {
       "cooldownSeconds": 21,
       "mpCost": 12,
@@ -2043,7 +1942,7 @@
     "id": "job2-core7",
     "name": "變形陷阱",
     "activation": "active",
-    "requiredLevel": 11,
+    "requiredLevel": 12,
     "cooldown": 7,
     "power": 1,
     "effect": "summonMorphTrap",
@@ -2055,9 +1954,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "archer-morph-trap",
@@ -2071,9 +1967,8 @@
     "trapHp": 1,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2101,7 +1996,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-support0",
@@ -2111,20 +2008,17 @@
     "value": 0.1,
     "duration": 12,
     "cooldown": 18,
-    "level": 0,
+    "level": 1,
     "element": "wind",
     "description": "以鷹眼般的視野指引隊伍，提高抓住致命破綻的機會。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2161,7 +2055,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-support1",
@@ -2172,19 +2069,16 @@
     "value": 0.2,
     "duration": 10,
     "cooldown": 15,
-    "level": 3,
+    "level": 4,
     "description": "標記目前鎖定的獵物，使隊伍更容易對其造成有效傷害。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2213,7 +2107,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job2-support2",
@@ -2223,19 +2120,16 @@
     "value": 0.15,
     "duration": 8,
     "cooldown": 16,
-    "level": 14,
+    "level": 15,
     "element": "wind",
     "description": "以流動氣流環繞隊伍，減輕敵方攻擊造成的壓力。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2274,13 +2168,16 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core0",
     "name": "聖光審判",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 3,
     "power": 1.4,
     "effect": "damage",
@@ -2292,19 +2189,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "light",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2332,13 +2222,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core1",
     "name": "治癒禱言",
     "activation": "active",
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "cooldown": 4,
     "power": 1,
     "effect": "heal",
@@ -2350,19 +2242,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "light",
-    "requiredMastery": "light",
-    "requiredMasteryLevel": 1,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2380,7 +2265,8 @@
     },
     "sources": [
       {
-        "type": "quest"
+        "type": "class",
+        "level": 3
       }
     ],
     "timing": {
@@ -2400,7 +2286,7 @@
     "id": "job3-core2",
     "name": "懲戒",
     "activation": "proc",
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "cooldown": 0,
     "power": 0.7,
     "effect": "damage",
@@ -2413,19 +2299,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "shadow",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2452,13 +2331,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core3",
     "name": "生命泉源",
     "activation": "proc",
-    "requiredLevel": 6,
+    "requiredLevel": 7,
     "cooldown": 0,
     "power": 0.65,
     "effect": "heal",
@@ -2471,19 +2352,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "shadow",
-    "requiredMastery": "shadow",
-    "requiredMasteryLevel": 2,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2510,13 +2384,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "injured"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core4",
     "name": "黎明聖印",
     "activation": "active",
-    "requiredLevel": 14,
+    "requiredLevel": 15,
     "cooldown": 4,
     "power": 2,
     "effect": "damage",
@@ -2528,19 +2404,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "light",
-    "requiredMastery": "light",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2572,13 +2441,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core5",
     "name": "神聖庇護",
     "activation": "proc",
-    "requiredLevel": 19,
+    "requiredLevel": 20,
     "cooldown": 0,
     "power": 0.9,
     "effect": "shield",
@@ -2591,19 +2462,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "shadow",
-    "requiredMastery": "shadow",
-    "requiredMasteryLevel": 4,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2634,13 +2498,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "missingEffect"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-core6",
     "name": "植入恐怖",
     "activation": "active",
-    "requiredLevel": 9,
+    "requiredLevel": 10,
     "cooldown": 6,
     "power": 0,
     "effect": "fear",
@@ -2652,9 +2518,6 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "controlId": "priest-implant-fear",
@@ -2668,9 +2531,8 @@
     "trapHp": 1,
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2698,13 +2560,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner13-core7",
     "name": "聖光審判",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 3,
     "power": 1.4,
     "effect": "damage",
@@ -2716,19 +2580,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 13,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2761,13 +2618,15 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 3
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner13-core8",
     "name": "治癒禱言",
     "activation": "active",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 4,
     "power": 1,
     "effect": "heal",
@@ -2779,19 +2638,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 13,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2830,7 +2682,7 @@
     "id": "partner13-core9",
     "name": "生命泉源",
     "activation": "proc",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 0,
     "power": 0.65,
     "effect": "heal",
@@ -2843,19 +2695,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 13,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2887,13 +2732,15 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "injured"
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner13-core10",
     "name": "神聖庇護",
     "activation": "proc",
-    "requiredLevel": 19,
+    "requiredLevel": 10,
     "cooldown": 0,
     "power": 0.9,
     "effect": "shield",
@@ -2906,19 +2753,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 13,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -2960,20 +2800,17 @@
     "value": 0.025,
     "duration": 10,
     "cooldown": 16,
-    "level": 0,
+    "level": 1,
     "element": "light",
     "description": "以晨光祝福全隊，讓生命力在戰鬥中持續回流。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "light",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3010,7 +2847,10 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support1",
@@ -3020,20 +2860,17 @@
     "value": 0.35,
     "duration": 8,
     "cooldown": 14,
-    "level": 3,
+    "level": 4,
     "element": "light",
     "description": "將聖光集中在最危急的隊友身上，形成強力庇護。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "light",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3062,7 +2899,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support2",
@@ -3072,19 +2912,16 @@
     "value": 0.22,
     "duration": 10,
     "cooldown": 18,
-    "level": 14,
+    "level": 15,
     "element": "light",
     "description": "向全隊獻上祈願，鼓舞眾人的攻擊意志。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": "light",
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3123,7 +2960,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support3",
@@ -3140,18 +2980,15 @@
     "value": 0,
     "duration": 99,
     "cooldown": 16,
-    "level": 0,
+    "level": 1,
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3184,7 +3021,10 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 4
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support4",
@@ -3194,21 +3034,18 @@
     "value": 0.025,
     "duration": 10,
     "cooldown": 16,
-    "level": 0,
+    "level": 1,
     "element": "light",
     "description": "以晨光祝福全隊，讓生命力在戰鬥中持續回流。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "partnerId": 13,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3241,7 +3078,10 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "job3-support5",
@@ -3251,21 +3091,18 @@
     "value": 0.35,
     "duration": 8,
     "cooldown": 14,
-    "level": 3,
+    "level": 4,
     "element": "light",
     "description": "將聖光集中在最危急的隊友身上，形成強力庇護。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "partnerId": 13,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3298,12 +3135,15 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "effectPerLevel": 0,
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "partner10-passive1",
     "name": "攻擊強化",
-    "description": "達到解鎖的精通等級且啟用時常駐生效，不占技能槽。",
+    "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
     "kind": "buff",
     "target": "self",
     "effects": [
@@ -3312,7 +3152,7 @@
         "value": 10
       }
     ],
-    "requiredLevel": 7,
+    "requiredLevel": 8,
     "partnerId": 10,
     "type": "passive",
     "jobs": [
@@ -3327,47 +3167,6 @@
       {
         "type": "companion",
         "companionId": 10
-      }
-    ],
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "partner13-passive1",
-    "name": "治療強化",
-    "description": "達到解鎖的精通等級且啟用時常駐生效，不占技能槽。",
-    "kind": "buff",
-    "target": "self",
-    "effects": [
-      {
-        "key": "healingPct",
-        "value": 15
-      }
-    ],
-    "requiredLevel": 4,
-    "partnerId": 13,
-    "type": "passive",
-    "jobs": [
-      3
-    ],
-    "adapter": {
-      "job": 3,
-      "index": 1,
-      "kind": "passive"
-    },
-    "sources": [
-      {
-        "type": "companion",
-        "companionId": 13
       }
     ],
     "timing": {
@@ -3399,19 +3198,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 4
+        "level": 5
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "sword",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3448,7 +3244,14 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 2
-    }
+    },
+    "bossDuration": 1,
+    "slowPct": 0.3,
+    "basicAttackBonus": 0.2,
+    "skipChance": 0.3,
+    "bossSkipChance": 0.15,
+    "damageReduction": 0.2,
+    "trapHp": 1
   },
   {
     "id": "class0-initial1",
@@ -3467,19 +3270,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 2
+        "level": 3
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "sword",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3516,7 +3316,9 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 0
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class0-initial2",
@@ -3535,19 +3337,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 0
+        "level": 1
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "sword",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3601,19 +3400,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 0
+        "level": 1
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "fire",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3667,19 +3463,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 2
+        "level": 3
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "fire",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3715,7 +3508,14 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "bossDuration": 0,
+    "slowPct": 0.3,
+    "basicAttackBonus": 0.2,
+    "skipChance": 0.3,
+    "bossSkipChance": 0.15,
+    "damageReduction": 0.2,
+    "trapHp": 1
   },
   {
     "id": "class1-initial2",
@@ -3734,19 +3534,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 4
+        "level": 5
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "fire",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3781,7 +3578,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class2-initial0",
@@ -3800,19 +3599,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 0
+        "level": 1
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "bow",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3867,19 +3663,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 2
+        "level": 3
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "bow",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3914,7 +3707,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 4
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class2-initial2",
@@ -3933,19 +3728,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 4
+        "level": 5
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "bow",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -3982,7 +3774,9 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 6
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class3-initial0",
@@ -4001,19 +3795,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 0
+        "level": 1
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "light",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4067,19 +3858,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 2
+        "level": 3
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "light",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4114,7 +3902,9 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "class3-initial2",
@@ -4133,19 +3923,16 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 4
+        "level": 5
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 4,
+    "requiredLevel": 5,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": "light",
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4182,13 +3969,15 @@
       "tickIntervalSeconds": 6,
       "condition": "injured",
       "initialCooldownSeconds": 2
-    }
+    },
+    "disabled": true,
+    "deleted": true
   },
   {
     "id": "tutorial_echo",
     "name": "追擊",
     "activation": "proc",
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "cooldown": 0,
     "power": 0.5,
     "effect": "damage",
@@ -4201,16 +3990,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
     "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": null,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4261,141 +4046,6 @@
         "kind": "core"
       }
     ],
-    "requiredWeaponType": null,
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "warrior-cleave-chain",
-    "name": "順勢斬",
-    "description": "普攻或技能擊殺後，以 80% 攻擊追擊目前生命最低敵人；擊殺可連續追擊，最多 3 次。常駐生效、不占槽。",
-    "type": "passive",
-    "jobs": [
-      0
-    ],
-    "adapter": {
-      "job": 0,
-      "index": 2,
-      "kind": "passive"
-    },
-    "sources": [
-      {
-        "type": "class",
-        "masteryLevel": 2
-      }
-    ],
-    "usageScope": "character",
-    "partnerId": null,
-    "requiredLevel": 2,
-    "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
-    "unlockConditions": {
-      "classMasteryLevel": 0,
-      "quests": [],
-      "materials": [],
-      "bossKills": [],
-      "eliteKills": [],
-      "bossEquipment": []
-    },
-    "iconType": "auto",
-    "powerPerLevel": 0,
-    "power": 0,
-    "cooldown": 0,
-    "element": "physical",
-    "target": "self",
-    "maxTargets": 99,
-    "hitCount": 1,
-    "baseCritRate": 0,
-    "baseCritDamage": 1.5,
-    "defensePenetration": 0,
-    "defenseIgnore": 0,
-    "effect": "damage",
-    "kind": "buff",
-    "effects": [],
-    "eventPassive": {
-      "event": "kill",
-      "power": 0.8,
-      "maxAttacks": 3
-    },
-    "weaponTypes": [],
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "mage-mana-cycle",
-    "name": "魔力循環",
-    "description": "敵人死亡事件群組使自身所有技能冷卻縮減；縮減秒數與獨立內部冷卻依秒數設定換算。常駐生效、不占槽。",
-    "type": "passive",
-    "jobs": [
-      1
-    ],
-    "adapter": {
-      "job": 1,
-      "index": 3,
-      "kind": "passive"
-    },
-    "sources": [
-      {
-        "type": "class",
-        "masteryLevel": 2
-      }
-    ],
-    "usageScope": "character",
-    "partnerId": null,
-    "requiredLevel": 2,
-    "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
-    "unlockConditions": {
-      "classMasteryLevel": 0,
-      "quests": [],
-      "materials": [],
-      "bossKills": [],
-      "eliteKills": [],
-      "bossEquipment": []
-    },
-    "iconType": "auto",
-    "powerPerLevel": 0,
-    "power": 0,
-    "cooldown": 0,
-    "element": "physical",
-    "target": "self",
-    "maxTargets": 99,
-    "hitCount": 1,
-    "baseCritRate": 0,
-    "baseCritDamage": 1.5,
-    "defensePenetration": 0,
-    "defenseIgnore": 0,
-    "effect": "damage",
-    "kind": "buff",
-    "effects": [],
-    "eventPassive": {
-      "event": "enemyDeath",
-      "reduction": 1,
-      "cooldown": 2
-    },
-    "weaponTypes": [],
     "timing": {
       "cooldownSeconds": 0,
       "mpCost": 0,
@@ -4425,18 +4075,15 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 2
+        "level": 3
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 3,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4491,18 +4138,15 @@
     "sources": [
       {
         "type": "class",
-        "masteryLevel": 2
+        "level": 10
       }
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 2,
+    "requiredLevel": 10,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4537,7 +4181,10 @@
       "tickIntervalSeconds": 6,
       "condition": "always",
       "initialCooldownSeconds": 2.5
-    }
+    },
+    "statusTargetStat": "attack",
+    "statusTargetOrder": "highest",
+    "statusTargetIncludeSelf": false
   },
   {
     "id": "gel-guard",
@@ -4563,14 +4210,11 @@
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4635,7 +4279,7 @@
   {
     "id": "wolf-double-bite",
     "name": "野狼怒吼",
-    "description": "開場 3 秒後施放：獲得「狼奔」，自身攻擊速度 +18%，持續 10 秒。",
+    "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
     "type": "active",
     "activation": "active",
     "jobs": [
@@ -4656,14 +4300,11 @@
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4685,7 +4326,7 @@
     "targetLimit": true,
     "effect": "shield",
     "power": 0,
-    "attackSpeedPct": 18,
+    "speedPct": 18,
     "cooldown": 30,
     "target": "self",
     "timing": {
@@ -4749,14 +4390,11 @@
     ],
     "usageScope": "character",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4829,7 +4467,7 @@
         "value": 1
       }
     ],
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "partnerId": null,
     "type": "passive",
     "jobs": [
@@ -4840,7 +4478,7 @@
     ],
     "adapter": {
       "job": 0,
-      "index": 4,
+      "index": 1,
       "kind": "passive"
     },
     "sources": [
@@ -4872,7 +4510,7 @@
         "value": 30
       }
     ],
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "partnerId": null,
     "type": "passive",
     "jobs": [
@@ -4883,7 +4521,7 @@
     ],
     "adapter": {
       "job": 0,
-      "index": 5,
+      "index": 2,
       "kind": "passive"
     },
     "sources": [
@@ -4925,14 +4563,11 @@
     ],
     "usageScope": "character",
     "partnerId": 10,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -4969,13 +4604,20 @@
       "tickIntervalSeconds": 6,
       "condition": "missingEffect",
       "initialCooldownSeconds": 2
-    }
+    },
+    "bossDuration": 1,
+    "slowPct": 0.3,
+    "basicAttackBonus": 0.2,
+    "skipChance": 0.3,
+    "bossSkipChance": 0.15,
+    "damageReduction": 0.2,
+    "trapHp": 1
   },
   {
     "id": "partner13-core19",
     "name": "復活",
     "activation": "active",
-    "requiredLevel": 7,
+    "requiredLevel": 8,
     "cooldown": 15,
     "power": 0,
     "effect": "revive",
@@ -4987,19 +4629,12 @@
     "baseCritDamage": 1.5,
     "defensePenetration": 0,
     "defenseIgnore": 0,
-    "mastery": null,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "weaponTypes": [
-      "prayerBook",
-      "holyStaff"
-    ],
+    "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
     "partnerId": 13,
-    "tags": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -5051,14 +4686,11 @@
     "sources": [],
     "usageScope": "boss",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],
@@ -5109,14 +4741,11 @@
     "sources": [],
     "usageScope": "boss",
     "partnerId": null,
-    "requiredLevel": 0,
+    "requiredLevel": 1,
     "requiresAdvanced": false,
-    "requiredMastery": null,
-    "requiredMasteryLevel": 0,
-    "mastery": null,
     "weaponTypes": [],
     "unlockConditions": {
-      "classMasteryLevel": 0,
+      "characterLevel": 0,
       "quests": [],
       "materials": [],
       "bossKills": [],

@@ -9,8 +9,8 @@
   function rules(raw){
     const r=raw||{},out={unlockConditions:copy(r.unlockConditions??{})},u=out.unlockConditions;
     if(!object(u))throw Error('技能永久解鎖設定無效');
-    u.classMasteryLevel??=0;u.quests??=[];u.materials??=[];u.bossKills??=[];u.eliteKills??=[];u.bossEquipment??=[];
-    if(!int(u.classMasteryLevel,0,100)||!Array.isArray(u.quests)||!Array.isArray(u.materials)||!Array.isArray(u.bossKills)||!Array.isArray(u.eliteKills)||!Array.isArray(u.bossEquipment))throw Error('技能永久解鎖設定無效');
+    if(u.classMasteryLevel!==undefined){if(u.characterLevel===undefined)u.characterLevel=u.classMasteryLevel?Number(u.classMasteryLevel)+1:0;delete u.classMasteryLevel;}u.characterLevel??=0;u.quests??=[];u.materials??=[];u.bossKills??=[];u.eliteKills??=[];u.bossEquipment??=[];
+    if(!int(u.characterLevel,0,101)||!Array.isArray(u.quests)||!Array.isArray(u.materials)||!Array.isArray(u.bossKills)||!Array.isArray(u.eliteKills)||!Array.isArray(u.bossEquipment))throw Error('技能永久解鎖設定無效');
     const safe=s=>typeof s==='string'&&s.length>0&&s.length<=80&&!/[<>\u0000-\u001f]/.test(s)&&!['__proto__','constructor','prototype'].includes(s);
     const killRow=x=>object(x)&&int(x.mapIndex,-1,999)&&int(x.count,1,1e9),gearRow=x=>object(x)&&int(x.mapIndex,-1,999)&&int(x.quantity,1,100);
     if(u.quests.length>32||new Set(u.quests).size!==u.quests.length||u.quests.some(s=>!safe(s))||u.materials.length>32||u.materials.some(m=>!object(m)||!safe(m.name)||!int(m.quantity,1,1e9))||new Set(u.materials.map(m=>m.name)).size!==u.materials.length||u.bossKills.length>32||u.bossKills.some(x=>!killRow(x))||new Set(u.bossKills.map(x=>x.mapIndex)).size!==u.bossKills.length||u.eliteKills.length>32||u.eliteKills.some(x=>!killRow(x))||new Set(u.eliteKills.map(x=>x.mapIndex)).size!==u.eliteKills.length||u.bossEquipment.length>32||u.bossEquipment.some(x=>!gearRow(x))||new Set(u.bossEquipment.map(x=>x.mapIndex)).size!==u.bossEquipment.length)throw Error('技能永久任務、戰鬥或裝備條件無效');
@@ -38,12 +38,12 @@
   }
   function validate(build,{classes,supports,members,items,progression,config=defaults,wearable=()=>true}){
     const b=copy(build),cfg=settings(config),fail=message=>{throw Error(message);},perm=b?.permanent;
-    if(b?.version!==VERSION||!int(b.serial,2,1e9)||!Array.isArray(b.plans)||!b.plans.length||b.plans.length>12||!object(perm)||!int(perm.playerKey,0,1e9)||!object(perm.classes)||!object(perm.masteries)||!object(perm.unlocks)||!object(perm.payments)||!object(perm.gemInstances)||!int(perm.gemSerial,1,1e9))fail('永久養成或隊伍資料無效');
+    if(perm&&typeof perm==='object')delete perm.masteries;
+    if(b?.version!==VERSION||!int(b.serial,2,1e9)||!Array.isArray(b.plans)||!b.plans.length||b.plans.length>12||!object(perm)||!int(perm.playerKey,0,1e9)||!object(perm.classes)||!object(perm.unlocks)||!object(perm.payments)||!object(perm.gemInstances)||!int(perm.gemSerial,1,1e9))fail('永久養成或隊伍資料無效');
     const skillKeys=new Set();classes.forEach((c,j)=>{c.skills.forEach((_,i)=>skillKeys.add(key(j,'core',i)));(supports[j]||[]).forEach((_,i)=>skillKeys.add(key(j,'support',i)));});
     for(const [k,v] of Object.entries(perm.unlocks))if(!skillKeys.has(k)||v!==true)fail('永久技能解鎖無效');
     for(const [k,v] of Object.entries(perm.payments))if(!skillKeys.has(k)||v!==true||!perm.unlocks[k])fail('技能材料消耗成果無效');
     for(const [k,v] of Object.entries(perm.classes))if(!/^\d+$/.test(k)||!classes[Number(k)]||!object(v)||typeof v.activated!=='boolean'||typeof v.advanced!=='boolean'||!int(v.xp)||!v.activated&&(v.xp||v.advanced))fail('職業永久成長無效');
-    for(const [k,v] of Object.entries(perm.masteries))if(!/^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/.test(k)||!int(v))fail('武器／元素精通無效');
     for(const [k,v] of Object.entries(perm.gemInstances))if(!/^gem-\d+$/.test(k)||!int(v,0,14))fail('技能寶石實體無效');
     if(Object.keys(perm.gemInstances).some(k=>Number(k.slice(4))>=perm.gemSerial))fail('技能寶石序號無效');
     if(perm.playerKey!==(members[0].playerId??members[0].job))fail('主角永久識別不符');

@@ -16,7 +16,7 @@ test('runtime excludes BOSS variants from roaming, spawns real randomized stage 
  assert.equal(r.run('makeBaseEnemy(0,{lv:5},()=>.999).kind'),'normal');assert.equal(r.run('makeBaseEnemy(0,{lv:5},()=>0).kind'),'elite');
  assert(!r.run('Array.from({length:20},()=>makeBaseEnemy(0,{lv:5}).kind)').includes('boss'));
  r.run('start(0);closeModal();party.map=0;state.map=0;bossProgressEntry(0).charges=1;Math.random=()=>.999;startBossChallenge();');
- assert.equal(r.run('foes.length'),1);assert.equal(r.run('foes[0].monsterId'),'variant_boss');assert.equal(r.run('bossProgressEntry(0).charges'),0);assert.equal(r.run('foes[0].kind'),'boss');
+ assert.equal(r.run('foes.length'),1);assert.equal(r.run('foes[0].monsterId'),'variant_boss');assert.equal(r.run('bossProgressEntry(0).charges'),1,'the charge is spent on victory, not at the start');assert.equal(r.run('foes[0].kind'),'boss');
  assert.deepEqual(r.errors,[]);
 });
 test('explicit equipment and token drops grant the selected definition and variant materials use their own keys',()=>{

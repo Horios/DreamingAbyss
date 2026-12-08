@@ -31,9 +31,10 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
       const embedded=fs.readFileSync(path.join(balanceRoot,'balance-editor.html'),'utf8').split('<script id="shop-catalog-v2">\n')[1].split('\n</script>')[0];
       // The script tag's closing newline belongs to the HTML; the module file ends with its own newline.
       assert.equal(embedded.trimEnd(),fs.readFileSync(path.join(root,'js/items/shop-catalog.js'),'utf8').trimEnd());
-      const actual=await game.page.evaluate(()=>exportableBalance().shopSettings),expected=await editor.page.evaluate(()=>({shop:__EMBERWILD_MASTERY_EDITOR.cleanExport().shopSettings,issues:validateData()}));
+      const actual=await game.page.evaluate(()=>exportableBalance().shopSettings),expected=await editor.page.evaluate(()=>({shop:__EMBERWILD_LEVEL_EDITOR.cleanExport().shopSettings,issues:validateData()}));
       assert.deepEqual(expected.issues,[]);assert.deepEqual(actual,expected.shop);
-      assert.equal(actual.randomOffers.entries.find(x=>x.key==='power_tier_reroll').chance,.06);
+      // v0.266: the strength reroll stone is gone, so no offer may sell it.
+      assert.equal([...actual.randomOffers.entries,...actual.fixedOffers.entries].some(x=>x.key==='power_tier_reroll'),false);
       assert.equal(actual.fixedOffers.entries.length,19);
       assert.equal(actual.schemaVersion,3);
       assert.equal(actual.fixedOffers.entries.filter(x=>x.enabled&&/^(ward|elementTonic)_/.test(x.key)).length,0);
@@ -54,11 +55,8 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
         assert.equal(await runtime.page.locator('main [onclick="showBalanceToolsAccess()"] ').count(),0);
       }
     });
-    await t.test('Every product has useful description/effect text and compact rows, including reroll stones',async()=>{
-      await game.page.evaluate(()=>{
-        const stone=EmberwildShopCatalog.normalizeRule({id:'stone',type:'item',key:'power_tier_reroll',selection:'extra',chance:1,unitPrice:650,description:'重新抽選 T1～T10 強度階級。'},0,true);
-        const cfg=exportableBalance();cfg.shopSettings.randomOffers.entries.push(stone);applyBalanceConfig(cfg,{persist:false});closeModal();setTab('shop');
-      });
+    await t.test('Every product has useful description/effect text and compact rows',async()=>{
+      await game.page.evaluate(()=>{closeModal();setTab('shop');});
       // Shop rows are item slots: the name sits under the slot and the description and effect show in the hover tooltip.
       const rows=[];
       for(const category of ['random','fixed']){
@@ -71,9 +69,9 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
           await game.page.mouse.move(0,0);
         }
       }
-      assert(rows.length>=11,'v0.179: the five elemental potions are off the shop: '+rows.length);
+      assert(rows.length>=10,'v0.179: the five elemental potions are off the shop; v0.266: the reroll stone is gone: '+rows.length);
       for(const row of rows){const lines=row.tooltip.split('\n').map(x=>x.trim()).filter(Boolean);assert(lines[0].includes(row.name.trim()),JSON.stringify(row));assert(lines.length>=3&&lines[1].length>4,'every product has a description: '+JSON.stringify(row));assert(!/隨機出現|隨機挑選|本批隨機商品/.test(row.tooltip));assert(!/回合/.test(row.tooltip),'durations use seconds: '+row.tooltip);assert(row.height<140,JSON.stringify(row));assert(row.scrollWidth<=row.width+1,JSON.stringify(row));}
-      const stone=rows.find(x=>x.name.includes('重鑄'));assert(stone);assert(stone.tooltip.includes('基底'));assert(stone.tooltip.includes('基底評級'));
+      assert.equal(rows.some(x=>/重鑄|基底評級/.test(x.tooltip)),false);
       assert.equal(await game.page.locator('main button[onclick="showTestCodes()"] ').count(),0);
       await game.page.setViewportSize({width:680,height:850});
       for(const category of ['random','fixed']){
@@ -86,18 +84,18 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
     await t.test('Fixed and random products credit every resource type and retain item offers after save validation',async()=>{
       const result=await game.page.evaluate(()=>{
         const cfg=exportableBalance();cfg.shopSettings.randomOffers.entries=[];
-        cfg.shopSettings.fixedOffers.entries=[['ore','',2],['dust','',3],['gem','0',2],['material','試驗素材',4],['item','ward_fire',2],['item','heal_small',3],['item','power_tier_reroll',1]].map(([type,key,quantity],i)=>({id:'fixed_'+i,enabled:true,type,key,quantity,unitPrice:7,name:'',description:''}));
+        cfg.shopSettings.fixedOffers.entries=[['ore','',2],['dust','',3],['gem','0',2],['material','試驗素材',4],['item','ward_fire',2],['item','heal_small',3]].map(([type,key,quantity],i)=>({id:'fixed_'+i,enabled:true,type,key,quantity,unitPrice:7,name:'',description:''}));
         applyBalanceConfig(cfg,{persist:false});
-        const read=()=>({gold:state.gold,ore:state.ore,dust:state.dust,gem:state.gems[0],material:state.materials['試驗素材']||0,ward:state.consumables.ward_fire||0,heal:healPotionCount('heal_small'),stone:state.consumables.power_tier_reroll||0});
-        const before=read(),charges=[];for(let i=0;i<7;i++){const g0=state.gold;buyFixedShopOffer('fixed_'+i);charges.push(g0-state.gold);}const after=read(),healCost=SHOP.find(x=>x.id==='heal_small').cost;
+        const read=()=>({gold:state.gold,ore:state.ore,dust:state.dust,gem:state.gems[0],material:state.materials['試驗素材']||0,ward:state.consumables.ward_fire||0,heal:healPotionCount('heal_small')});
+        const before=read(),charges=[];for(let i=0;i<6;i++){const g0=state.gold;buyFixedShopOffer('fixed_'+i);charges.push(g0-state.gold);}const after=read(),healCost=SHOP.find(x=>x.id==='heal_small').cost;
         cfg.shopSettings.randomOffers.offerCount=1;cfg.shopSettings.randomOffers.entries=[{id:'healing',enabled:true,type:'item',key:'heal_small',quantityMin:2,quantityMax:2,unitPrice:5,weight:1}];applyBalanceConfig(cfg,{persist:false});
         const marketHealCost=SHOP.find(x=>x.id==='heal_small').cost,offer=party.market.offers[0],healBefore=healPotionCount('heal_small'),goldBefore=state.gold;buyMarketOffer(offer.id);buyMarketOffer(offer.id);
         const saved=JSON.parse(localStorage.getItem(KEY)),validated=validateParty(saved);
         return {charges,healCost,marketHealCost,before,after,offer,healGain:healPotionCount('heal_small')-healBefore,goldSpent:goldBefore-state.gold,savedOffer:validated.market.offers[0]};
       });
-      for(const [key,amount] of Object.entries({ore:2,dust:3,gem:2,material:4,ward:2,heal:3,stone:1}))assert.equal(result.after[key]-result.before[key],amount,key);
+      for(const [key,amount] of Object.entries({ore:2,dust:3,gem:2,material:4,ward:2,heal:3}))assert.equal(result.after[key]-result.before[key],amount,key);
       // heal_standard needs VIP 1; healing potions use the rule's unit price like every other offer.
-      assert.deepEqual(result.charges,[2*7,3*7,2*7,4*7,2*7,3*7,1*7]);assert.equal(result.before.gold-result.after.gold,result.charges.reduce((a,b)=>a+b,0));assert.equal(result.healGain,2);assert.equal(result.goldSpent,2*5);assert.equal(result.offer.sold,true);assert.equal(result.savedOffer.kind,'item');assert.equal(result.savedOffer.key,'heal_small');assert.equal(result.savedOffer.ruleId,'healing');assert.equal(result.savedOffer.sold,true);
+      assert.deepEqual(result.charges,[2*7,3*7,2*7,4*7,2*7,3*7]);assert.equal(result.before.gold-result.after.gold,result.charges.reduce((a,b)=>a+b,0));assert.equal(result.healGain,2);assert.equal(result.goldSpent,2*5);assert.equal(result.offer.sold,true);assert.equal(result.savedOffer.kind,'item');assert.equal(result.savedOffer.key,'heal_small');assert.equal(result.savedOffer.ruleId,'healing');assert.equal(result.savedOffer.sold,true);
     });
     await t.test('Failed saves roll back gold, inventory and sold flags; stock limits also prevent charges',async()=>{
       // v0.228: the random market sells no potions any more and fixed offers use item ids (heal_small). The stack-based
@@ -119,9 +117,9 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
       const after=await preview.page.evaluate(()=>({stock:state.consumables.ward_fire,shop:exportableBalance().shopSettings,offers:party.market.offers.length,rows:document.querySelectorAll('.shop-product-row').length}));
       assert.equal(after.stock,before.stock);assert.deepEqual(after.shop.randomOffers.entries,[]);assert.deepEqual(after.shop.fixedOffers.entries,[]);assert.equal(after.offers,0);assert.equal(after.rows,0);
     });
-    await t.test('Refresh costs increase per purchase, reset at a new local day, and ignore legacy reroll sources',async()=>{
+    await t.test('Refresh costs increase per purchase and reset at a new local day',async()=>{
       const result=await game.page.evaluate(()=>{
-        const cfg=exportableBalance();cfg.shopSettings.randomOffers.entries=[{id:'ore_test',type:'ore',key:'',quantityMin:1,quantityMax:1,unitPrice:5}];cfg.shopSettings.randomOffers.refreshBaseCost=20;cfg.shopSettings.randomOffers.refreshCostStep=10;cfg.equipmentPowerSystem.rerollItem.shopChance=1;cfg.equipmentPowerSystem.rerollItem.shopPrice=1;
+        const cfg=exportableBalance();cfg.shopSettings.randomOffers.entries=[{id:'ore_test',type:'ore',key:'',quantityMin:1,quantityMax:1,unitPrice:5}];cfg.shopSettings.randomOffers.refreshBaseCost=20;cfg.shopSettings.randomOffers.refreshCostStep=10;
         applyBalanceConfig(cfg,{persist:false});party.market.refreshCount=0;const gold=state.gold,costs=[currentRefreshCost()];refreshMarket();costs.push(currentRefreshCost());refreshMarket();costs.push(currentRefreshCost());const spent=gold-state.gold;party.market.dayKey='2000-01-01';const reset=currentRefreshCost();
         return {costs,spent,reset,refreshCount:party.market.refreshCount,keys:party.market.offers.map(x=>x.ruleId)};
       });assert.deepEqual(result.costs,[20,30,40]);assert.equal(result.spent,50);assert.equal(result.reset,20);assert.equal(result.refreshCount,0);assert(result.keys.every(x=>x==='ore_test'));
@@ -138,15 +136,15 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
       await editor.page.evaluate(()=>{data.shopSettings.randomOffers.entries=[];data.shopSettings.fixedOffers.entries=[];render();});
       await editor.page.getByRole('button',{name:'新增固定商品',exact:true}).click();
       // Shop rules no longer carry descriptions (the item manager owns item text); the rule's 商店顯示名稱 names the offer.
-      await editor.page.locator('[data-shop-field="key"]').selectOption('power_tier_reroll');
+      await editor.page.locator('[data-shop-field="key"]').selectOption('heal_small');
       await editor.page.locator('[data-shop-field="quantity"]').fill('3');await editor.page.locator('[data-shop-field="quantity"]').blur();
       await editor.page.locator('[data-shop-field="unitPrice"]').fill('9');await editor.page.locator('[data-shop-field="unitPrice"]').blur();
-      await editor.page.locator('[data-shop-field="name"]').fill('測試重鑄石');await editor.page.locator('[data-shop-field="name"]').blur();
+      await editor.page.locator('[data-shop-field="name"]').fill('測試藥水');await editor.page.locator('[data-shop-field="name"]').blur();
       await editor.page.getByRole('button',{name:'新增隨機商品',exact:true}).click();
       await editor.page.locator('[data-shop-field="type"]').selectOption('dust');
       await editor.page.locator('[data-shop-field="unitPrice"]').fill('4');await editor.page.locator('[data-shop-field="unitPrice"]').blur();
-      const doc=await editor.page.evaluate(()=>__EMBERWILD_MASTERY_EDITOR.cleanExport());
-      assert.equal(doc.shopSettings.fixedOffers.entries[0].key,'power_tier_reroll');assert.equal(doc.shopSettings.fixedOffers.entries[0].quantity,3);assert.equal(doc.shopSettings.fixedOffers.entries[0].unitPrice,9);assert.equal(doc.shopSettings.fixedOffers.entries[0].name,'測試重鑄石');assert.equal(doc.shopSettings.randomOffers.entries[0].type,'dust');assert.equal(doc.shopSettings.randomOffers.entries[0].unitPrice,4);
+      const doc=await editor.page.evaluate(()=>__EMBERWILD_LEVEL_EDITOR.cleanExport());
+      assert.equal(doc.shopSettings.fixedOffers.entries[0].key,'heal_small');assert.equal(doc.shopSettings.fixedOffers.entries[0].quantity,3);assert.equal(doc.shopSettings.fixedOffers.entries[0].unitPrice,9);assert.equal(doc.shopSettings.fixedOffers.entries[0].name,'測試藥水');assert.equal(doc.shopSettings.randomOffers.entries[0].type,'dust');assert.equal(doc.shopSettings.randomOffers.entries[0].unitPrice,4);
       assert.deepEqual(await editor.page.evaluate(()=>validateData()),[]);
       const downloadPromise=editor.page.waitForEvent('download');await editor.page.getByRole('button',{name:'匯出測試 JSON',exact:true}).click();const download=await downloadPromise;const exported=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
       assert.deepEqual(exported.shopSettings,doc.shopSettings);
@@ -155,7 +153,7 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
       await preview.page.waitForFunction(()=>exportableBalance().shopSettings.fixedOffers.entries[0]?.quantity===3);
       assert.deepEqual(await preview.page.evaluate(()=>exportableBalance().shopSettings),exported.shopSettings);
       await preview.page.evaluate(()=>{setShopCategory('fixed');setTab('shop');});assert.equal(await preview.page.locator('.fixed-shop-row').count(),1);// The rule's 商店顯示名稱 replaces the item name on the slot.
-      assert.equal(await preview.page.locator('.fixed-shop-row .item-slot-name').first().innerText(),'測試重鑄石');assert((await preview.page.locator('.fixed-shop-row').innerText()).includes('27 金幣'));
+      assert.equal(await preview.page.locator('.fixed-shop-row .item-slot-name').first().innerText(),'測試藥水');assert((await preview.page.locator('.fixed-shop-row').innerText()).includes('27 金幣'));
       await editor.page.evaluate(()=>{globalThis.confirmDelete=()=>true;deleteShopRule('random',0);deleteShopRule('fixed',0);});
       const removed=await editor.page.evaluate(()=>({random:data.shopSettings.randomOffers.entries.length,fixed:data.shopSettings.fixedOffers.entries.length,items:data.items.length,issues:validateData()}));assert.deepEqual(removed,{random:0,fixed:0,items:itemCount,issues:[]});
     });

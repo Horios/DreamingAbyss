@@ -47,6 +47,8 @@ function scan(){
    if(depth===0)push(m[1],{file,order,line:lineOf(text,m.index),kind:'define'});
    else declaredLocally.add(m[1]);
   }
+  // Top-level `var a,b;` (core-game.js) declares globals whose first body is assigned by a later module.
+  for(const m of text.matchAll(/^var ([A-Za-z_$][\w$]*(?:,[A-Za-z_$][\w$]*)*);/gm))for(const name of m[1].split(','))push(name,{file,order,line:lineOf(text,m.index),kind:'define'});
   for(const m of text.matchAll(ASSIGN)){
    const name=m[2],prefix=text.slice(Math.max(0,m.index-6),m.index+1);
    if(/(?:const|let|var)\s*$/.test(text.slice(Math.max(0,m.index-6),m.index+1+(m[0].length-m[0].trimStart().length))))continue;

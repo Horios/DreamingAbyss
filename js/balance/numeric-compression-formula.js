@@ -8,7 +8,7 @@
 (()=>{
   const COMPRESSION_VERSION=1;
   const SKILL_META_DEFAULTS={baseCritRate:0,baseCritDamage:1.5,defensePenetration:0,defenseIgnore:0};
-  const ITEM_STAT_KEYS=['hp','attack','defense','attackPct','critRate','critDamage','defensePenetration','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage','attackSpeedPct'];
+  const ITEM_STAT_KEYS=['hp','attack','defense','attackPct','critRate','critDamage','defensePenetration','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage','speedPct'];
   const clone=v=>JSON.parse(JSON.stringify(v));
 
   function ensureCompressionSettings(s){
@@ -20,7 +20,7 @@
     s.skills.core.effectPerExtraLevel=.18;
     Object.assign(s.skills.gems,{effectMultiplier:1.10,hybridMultiplier:1.05,hybridActiveHealAttack:.10});
     s.equipment??={};s.equipment.baseStats??={};s.equipment.enhance??={};s.equipment.boss??={};s.equipment.difficultyAffix??={};
-    Object.assign(s.equipment.difficultyAffix,{baseAttackPerTier:.6,baseHpPerTier:2.2,defenseBasePerTier:.5,defensePerRankPerTier:.2,critBase:2,critPerRank:2});
+    Object.assign(s.equipment.difficultyAffix,{baseAttack:.6,baseHp:2.2,defenseBase:.5,defensePerRank:.2,critBase:2,critPerRank:2});
     s.combat??={};s.combat.damageFormula??={};
     Object.assign(s.combat.damageFormula,{attackCoefficient:1,defenseCoefficient:.55,minimumDamage:1});
     s.combat.defenseEffectiveness=s.combat.damageFormula.defenseCoefficient;
@@ -37,9 +37,9 @@
     if(b.affixes.extendedValues.critDamage)Object.assign(b.affixes.extendedValues.critDamage,{normal:4,fine:8,rare:12,legendary:16});
     if(b.affixes.extendedValues.attackPercent)Object.assign(b.affixes.extendedValues.attackPercent,{normal:0,fine:0,rare:2,legendary:4});
     if(b.affixes.baseValues){
-      if(b.affixes.baseValues.attackPerTier)Object.assign(b.affixes.baseValues.attackPerTier,{min:0,max:1});
-      if(b.affixes.baseValues.hpPerTier)Object.assign(b.affixes.baseValues.hpPerTier,{min:1,max:3});
-      if(b.affixes.baseValues.defensePerTier)Object.assign(b.affixes.baseValues.defensePerTier,{min:0,max:1});
+      if(b.affixes.baseValues.attack)Object.assign(b.affixes.baseValues.attack,{min:0,max:1});
+      if(b.affixes.baseValues.hp)Object.assign(b.affixes.baseValues.hp,{min:1,max:3});
+      if(b.affixes.baseValues.defense)Object.assign(b.affixes.baseValues.defense,{min:0,max:1});
       if(b.affixes.baseValues.critPercent)Object.assign(b.affixes.baseValues.critPercent,{min:2,max:4,cap:12});
     }
     return b;
@@ -59,7 +59,8 @@
     const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
     for(const key of ITEM_STAT_KEYS){const n=Number(raw[key]);if(Number.isFinite(n)&&n!==0)out[key]=n;}
     // v0.196: a legacy fixed speed bonus on a consumable is read as attack speed percent points.
-    if(out.attackSpeedPct===undefined&&Number.isFinite(Number(raw.speed))&&Number(raw.speed)!==0)out.attackSpeedPct=Number(raw.speed);
+    if(out.speedPct===undefined&&Number.isFinite(Number(raw.speed))&&Number(raw.speed)!==0)out.speedPct=Number(raw.speed);
+    if(out.speedPct===undefined&&Number.isFinite(Number(raw.attackSpeedPct))&&Number(raw.attackSpeedPct)!==0)out.speedPct=Number(raw.attackSpeedPct);
     return out;
   }
   function compressDocument(doc){
@@ -77,7 +78,6 @@
         EmberwildProgression.applyClassDefaults(cls,job);
         (cls.skills||[]).forEach((sk,i)=>{if(Number.isFinite(powers[job]?.[i]))sk.power=powers[job][i];});
       });
-      if(out.equipmentPowerSystem?.strength?.multipliers)out.equipmentPowerSystem.strength.multipliers=clone(EmberwildProgression.defaults.powerMultipliers);
       for(const x of out.equipmentPowerSystem?.bossAffixes||[])for(const e of x.effects||[])if(e?.key==='pierce')e.value=Math.max(1,Number((Number(e.value||0)*.6).toFixed(2)));
     }else{
       out.balanceSettings.meta??={};out.balanceSettings.meta.numericCompressionVersion=COMPRESSION_VERSION;
@@ -97,19 +97,6 @@
   ensureCompressionBalance(GAME_BALANCE_DEFAULTS);
 
   // Random affix type 7 is now flat penetration; type 18 is percentage defense ignore.
-  const compressionRollAffixesBase=rollAffixes;
-  rollAffixes=function(g){
-    return compressionRollAffixesBase(g).map(a=>{
-      if(a?.type===7)a.value=Math.max(1,Math.round(Number(a.value)||0));
-      return a;
-    }).map(a=>{
-      const cfg=GAME_BALANCE.affixes,key=balanceQualityKey(a.rank),ignore=Number(cfg.extendedValues?.defenseIgnore?.[key])||0;
-      if(ignore>0&&Math.random()<Math.max(0,Math.min(1,Number(cfg.extendedPoolChance)||0))*.16){
-        return {type:18,rank:a.rank,value:ignore};
-      }
-      return a;
-    });
-  };
   const compressionAffixLabelBase=affixLabel;
   affixLabel=function(a,g){
     if(a?.type===7)return '防禦穿透 +'+Number(a.value||0);
@@ -120,7 +107,7 @@
   // Temporary item stats are applied after the permanent character/equipment calculation.
   const compressionStatsBase=stats;
   stats=function(h=state){
-    const v=compressionStatsBase(h),effects={};let attackPct=0,attackSpeedPct=0;
+    const v=compressionStatsBase(h),effects={};let attackPct=0,speedPct=0;
     for(const key of ['imbue','ward','elementTonic'])for(const buff of activeSupplies(h,key)){
       const src=normalizeStatEffects(buff.statEffects);
       for(const [k,n] of Object.entries(src))effects[k]=(effects[k]||0)+n;
@@ -128,14 +115,14 @@
     v.hp+=(effects.hp||0);v.atk+=(effects.attack||0);v.def+=(effects.defense||0);attackPct+=effects.attackPct||0;
     v.crit+=(effects.critRate||0)/100;v.critDamage+=(effects.critDamage||0)/100;
     v.pierce+=(effects.defensePenetration||0);v.defenseIgnore+=(effects.defenseIgnore||0)/100;
-    v.lifesteal+=(effects.lifesteal||0)/100;v.evasion+=(effects.evasion||0)/100;v.elementBonus+=(effects.elementBonus||0)/100;v.bossDamage+=(effects.bossDamage||0)/100;attackSpeedPct+=effects.attackSpeedPct||0;
+    v.lifesteal+=(effects.lifesteal||0)/100;v.evasion+=(effects.evasion||0)/100;v.elementBonus+=(effects.elementBonus||0)/100;v.bossDamage+=(effects.bossDamage||0)/100;speedPct+=effects.speedPct||0;
     if(attackPct)v.atk*=1+attackPct/100;
     v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,Math.max(0,v.crit));
     v.pierce=Math.min(GAME_BALANCE.combat.statCaps.pierce,Math.max(0,v.pierce));
     v.defenseIgnore=Math.min(GAME_BALANCE.combat.statCaps.defenseIgnore??.75,Math.max(0,v.defenseIgnore||0));
     v.lifesteal=Math.min(GAME_BALANCE.combat.statCaps.lifesteal,Math.max(0,v.lifesteal));
     v.evasion=Math.min(GAME_BALANCE.combat.statCaps.evasion,Math.max(0,v.evasion));
-    v.attackSpeedPct=(Number(v.attackSpeedPct)||0)+attackSpeedPct;
+    v.speedPct=(Number(v.speedPct)||0)+speedPct;
     for(const k of ['hp','atk','def'])v[k]=Math.max(0,Math.round(v[k]));
     return v;
   };
@@ -179,7 +166,7 @@
     let d=Math.max(minimumDamage,Math.round(rawAmount*attackCoefficient-effectiveDefense*defenseCoefficient));
     if(crit)d=Math.round(d*Math.max(1,Number.isFinite(options.critDamage)?options.critDamage:v.critDamage));
     const bonus=(v.elementDamage[element]||0)+(element==='physical'?0:v.elementBonus)+supplyEffect(h,'elementTonic',element);
-    const amp=effectTotal(e.id,'damageAmp')+effectTotal(e.id,'vulnerable');
+    const amp=effectTotal(e.id,'damageAmp');
     d=Math.max(minimumDamage,Math.round(d*elementFactor(element,e.element)*(1+bonus)*(1+(v.raceDamage[e.race]||0))*(1+amp)));
     const guard=Math.min(GAMEPLAY_SETTINGS.combat.caps.guard,effectTotal(e.id,'guard'));
     if(guard)d=Math.max(minimumDamage,Math.round(d*(1-guard)));
@@ -198,34 +185,29 @@
   // Skills use character crit/crit-damage plus their own editable baseline.
   castPartySkill=function(h,i,v){
     const sk=CLASSES[h.job].skills[i];if(!sk)return false;
-    if(sk[1]==='proc'&&PROC_ONLY_EFFECTS.has(sk[5])){
-      if(sk[5]==='nextActiveDamage'){const bonus=Math.max(0,skillPower(i,h));h.nextActiveDamageBonus=Math.max(0,Number(h.nextActiveDamageBonus)||0)+bonus;note(characterName(h)+'・'+sk[0]+' → 下次主動技能傷害 +'+Number((bonus*100).toFixed(1))+'%');return true;}
-      if(sk[5]==='advanceNextRound'){h.procAdvanceRound=round+1;h.procAdvanceSteps=Math.min(5,Math.max(0,Number(h.procAdvanceSteps)||0)+1);note(characterName(h)+'・'+sk[0]+' → 下回合行動提前 1 格');return true;}
-      if(sk[5]==='shieldLowest'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const amount=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),r=applyPureShield(ally,amount);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 護盾 '+r.generated+(r.upgraded?'':'（現有護盾較高，維持不變）'));return true;}
-    }
-    const storedBonus=sk[1]==='active'?Math.max(0,Number(h.nextActiveDamageBonus)||0):0,basePower=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),power=basePower*((storedBonus>0&&['damage','drain'].includes(sk[5]))?1+storedBonus:1),element=coreSkillElement(h.job,i),profile=skillCombatProfile(h,i,v);let success=false;
+    const basePower=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),power=basePower,element=coreSkillElement(h.job,i),profile=skillCombatProfile(h,i,v);let success=false;
     if(sk[5]==='heal'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const maxHp=stats(ally).hp,beforeHp=ally.hp;ally.hp=Math.min(maxHp,beforeHp+Math.round(healingAmount(h,basePower)));const recovered=Math.max(0,ally.hp-beforeHp);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 恢復 '+Math.round(recovered)+' 生命');success=true;}
     else if(sk[5]==='shield'){const shieldResult=applyPureShield(h,basePower);note(pureShieldCastLog(h,sk[0],shieldResult));success=true;}
     else{const targets=coreSkillTargets(sk);if(!targets.length)return false;let total=0;const results=[];for(const e of targets){const crit=Math.random()<profile.critChance,d=resolveHit(e,power,h,element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore});total+=d;results.push(combatEnemyName(e)+' '+d+(crit?'（暴擊）':''));}if(sk[5]==='drain'){const beforeDrain=h.hp;h.hp=Math.min(v.hp,h.hp+healingAmount(h,total));const recovered=Math.max(0,h.hp-beforeDrain);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}note(characterName(h)+'・'+sk[0]+' ['+ELEMENTS[element]+'] → '+results.join('、')+' 傷害','playerDamage');success=true;}
-    if(success&&sk[1]==='active'&&storedBonus>0)delete h.nextActiveDamageBonus;
     if(success&&h.sockets[i]===2&&sk[1]==='active'){const beforeGem=h.hp;h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.atk*GS('skills.gems.hybridActiveHealAttack',.10))));const recovered=Math.max(0,h.hp-beforeGem);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}
     return success;
   };
 
   useSupply=function(id){
-    const item=SHOP.find(x=>x.id===id);if(!item||(state.consumables[id]||0)<1)return;
+    const item=SHOP.find(x=>x.id===id);if(globalThis.isHealPotion?.(item))return toast('治療藥水僅由自動喝藥設定使用');
+    if(!item||(state.consumables[id]||0)<1)return;
     const previous=state[item.type],count=state.consumables[id],previousHp=state.hp;let buff;
     if(EmberwildTimedBoosts.isElementalItem(item)){
       const api=EmberwildTimedBoosts;
       try{buff=api.compactBuffs(api.stackBuff(api.buffRows(previous),api.createElementalBuff({...item,statEffects:normalizeStatEffects(item.statEffects)})));}
       catch(e){toast(e.message);return false;}
-    }else{const seconds=globalThis.EmberwildSecondsCombat?.active&&item.timing?.durationSeconds,turns=seconds||Math.max(1,Math.round(Number(item.duration)||1));buff={element:item.element,remainingTurns:turns,totalTurns:turns,clock:seconds?'battleSeconds':'battleRounds',until:0,statEffects:normalizeStatEffects(item.statEffects)};}
+    }else{const seconds=item.timing?.durationSeconds,turns=seconds||Math.max(1,Math.round(Number(item.duration)||1));buff={element:item.element,remainingTurns:turns,totalTurns:turns,clock:seconds?'battleSeconds':'battleRounds',until:0,statEffects:normalizeStatEffects(item.statEffects)};}
     state.consumables[id]--;state[item.type]=buff;withHero(state,clampVitals);
     if(save()===false){state.consumables[id]=count;state[item.type]=previous;state.hp=previousHp;return false;}
     render();toast('已使用'+item.name);return true;
   };
   function itemStatText(item){
-    const s=normalizeStatEffects(item?.statEffects),labels={hp:'生命',attack:'攻擊',defense:'防禦',attackPct:'總攻擊',critRate:'暴擊率',critDamage:'暴擊傷害',defensePenetration:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避',elementBonus:'全屬性增傷',bossDamage:'BOSS 傷害',attackSpeedPct:'攻擊速度'},percent=new Set(['attackPct','critRate','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage','attackSpeedPct']);
+    const s=normalizeStatEffects(item?.statEffects),labels={hp:'生命',attack:'攻擊',defense:'防禦',attackPct:'總攻擊',critRate:'暴擊率',critDamage:'暴擊傷害',defensePenetration:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避',elementBonus:'全屬性增傷',bossDamage:'BOSS 傷害',speedPct:'速度'},percent=new Set(['attackPct','critRate','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage','speedPct']);
     return Object.entries(s).map(([k,n])=>labels[k]+' '+(n>=0?'+':'')+n+(percent.has(k)?'%':'')).join('、');
   }
   const compressionSupplyDetailBase=supplyDetail;
@@ -275,9 +257,6 @@
   // Make the first-level promise explicit even if future catalog multipliers are edited.
   globalThis.__EMBERWILD_NUMERIC_COMPRESSION_TEST={
     version:COMPRESSION_VERSION,
-    damageFormula:()=>clone(GAMEPLAY_SETTINGS.combat.damageFormula),
-    level1ClassHp:()=>CLASSES.map(x=>x.hp),
-    level1MonsterHp:()=>Math.round(GAMEPLAY_SETTINGS.monsters.normal.hpBase+GAMEPLAY_SETTINGS.monsters.normal.hpPerLevel+GAMEPLAY_SETTINGS.monsters.normal.hpQuadratic),
-    skillProfile:(job,i)=>clone(runtimeSkillMeta(job,i))
+    damageFormula:()=>clone(GAMEPLAY_SETTINGS.combat.damageFormula)
   };
 })();

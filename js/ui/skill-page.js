@@ -1,11 +1,11 @@
 /* v0.214 Skill page split: 技能配置 (default), 技能圖鑑 and 職業成長.
    Data, learning, slot rules and combat are untouched: slots change through configureSkill(), passives through
    setPassiveSkillEnabled(), details come from skill-system-ui.js (detailSections / card, read from the battle data),
-   and the class growth page is the existing class mastery list (class-mastery-tree.js). */
+   and the class growth page is the class skill list (class-skill-tree.js). */
 (()=>{
   'use strict';
   const S=()=>globalThis.__EMBERWILD_SKILLS,U=()=>globalThis.__EMBERWILD_SKILL_SYSTEM_UI;
-  const PAGES=[{id:'loadout',label:'技能配置'},{id:'catalog',label:'技能圖鑑'},{id:'growth',label:'職業成長'}];
+  const PAGES=[{id:'loadout',label:'技能配置'},{id:'catalog',label:'技能圖鑑'}];
   const TYPE={active:'主動',proc:'觸發',passive:'被動'};
   const SOURCE={class:'職業',advanced:'職業',quest:'任務',equipment:'裝備',companion:'夥伴'};
   let page='loadout',catalogSelected=null,catalogFilter={state:'all',type:'all',source:'all'};
@@ -20,15 +20,15 @@
   const oneLine=sk=>String(sk.description||'').split(/[。\n]/)[0];
   const pending=()=>!!globalThis.EmberwildBattleConfiguration?.pending?.();
 
-  globalThis.setSkillPage=function(id){if(!PAGES.some(p=>p.id===id))return false;page=id;render();return true;};
-  globalThis.currentSkillPage=()=>page;
+  globalThis.setSkillPage=function(id){if(!PAGES.some(p=>p.id===id)&&id!=='growth')return false;page=id;render();return true;};
   function tabs(){
     // The catalog tab keeps the old 技能圖鑑 button's handler, which tutorials point at.
     return `<div class="skill-page-tabs" role="tablist" aria-label="技能頁">${PAGES.map(p=>`<button type="button" role="tab" class="skill-page-tab${p.id===page?' is-active':''}" aria-selected="${p.id===page}" data-skill-page="${p.id}" onclick="${p.id==='catalog'?'openSkillCatalog()':`setSkillPage('${p.id}')`}">${p.label}</button>`).join('')}</div>`;
   }
   function header(h){
-    const level=typeof classMasteryLevel==='function'?classMasteryLevel(h):0;
-    return `<div class="skill-page-head"><div><b>${attr(CLASSES[h.job]?.name||'')}</b><span class="small">${attr(characterName(h))}</span></div><span class="small">${attr(CLASSES[h.job]?.name||'')}精通 Lv.${level}</span></div>`;
+    const lv=globalThis.EmberwildStages?.characterLevel?.(h)??(typeof characterLevel==='function'?characterLevel(h):1);
+    const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)??1;
+    return `<div class="skill-page-head"><div><b>${attr(CLASSES[h.job]?.name||'')}</b><span class="small">${attr(characterName(h))}</span></div><span class="small">人物等級 Lv.${lv} · 裝備技能格上限 ${cap}</span></div>`;
   }
 
   /* ---------- 技能配置 ---------- */
@@ -48,17 +48,30 @@
     const fresh=U().newSkillIds(h);if(!fresh.length)return '';
     return `<section class="skill-new-guide" role="status"><b>學會新技能 <span class="quest-new" aria-hidden="true">N</span></b><ul>${fresh.map(id=>{const sk=S().byId(id);return `<li>${U().icon(sk)}<b>${attr(sk.name)}</b> <span class="tag">${TYPE[slotType(sk)]||''}</span> <button type="button" onclick="equipNewSkill('${attr(id)}')">裝配</button></li>`;}).join('')}</ul><button type="button" onclick="dismissNewSkills()">知道了</button></section>`;
   }
+  function gearSkillSlotsPanel(h){
+    const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)??1;
+    const slotted=S().gearSkillSlots?.(h)||[];
+    const wornIds=S().wornGearSkillIds?.(h)||[];
+    const unlocked=!globalThis.EmberwildStages||EmberwildStages.isUnlocked('gearSkillSlot');
+    const lockHTML=!unlocked&&globalThis.EmberwildStages?EmberwildStages.lockBadgeHTML('gearSkillSlot'):'';
+    const cards=wornIds.map(id=>{
+      const sk=S().byId(id);if(!sk)return '';
+      const active=slotted.includes(id);
+      return `<article class="gear-skill-slot-card ${active?'is-active':''}" data-gear-skill-id="${attr(id)}"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><b>${attr(sk.name)}</b><span class="tag">${TYPE[slotType(sk)]||sk.type}</span></div><p class="small" style="margin:0">${attr(oneLine(sk))}</p><button type="button" class="${active?'':'primary'}" onclick="toggleGearSkillSlot('${attr(id)}')" ${!unlocked?'disabled':''}>${active?'已裝載（點擊卸下）':'裝載至裝備技能格'}</button></article>`;
+    }).join('');
+    return `<section class="gear-skill-slot-panel" aria-label="裝備技能格"><div class="gear-skill-slot-head"><div><b>裝備技能格（${slotted.length} / ${cap}）</b><p class="small" style="margin:2px 0 0">穿戴多件怪物專屬裝備時白字屬性全部疊加；附帶技能須裝載至裝備技能格才會生效（Lv.1→1格、Lv.10→2格、Lv.20→3格）。</p></div>${lockHTML}</div>${cards?`<div class="gear-skill-slot-list">${cards}</div>`:'<p class="small" style="margin:0">目前未穿戴附帶專屬技能的怪物裝備。可至「圖鑑 → 怪物圖鑑」查看各地怪物專屬裝備與技能。</p>'}</section>`;
+  }
   function loadout(h){
     const l=h.skillLoadout;
     const count=t=>`${(l[t]||[]).filter(Boolean).length} / ${(l[t]||[]).length}`;
-    return `${newSkillNotice(h)}<div class="skill-loadout">${row('active',`主動 <small>${count('active')}</small>`,l.active.map((id,n)=>cell('active',n,id)).join(''),'<span class="small skill-row-note">戰鬥中依冷卻自動施放</span>')}${l.proc.length?row('proc',`觸發 <small>${count('proc')}</small>`,l.proc.map((id,n)=>cell('proc',n,id)).join(''),'<span class="small skill-row-note">普攻時依機率觸發，不占行動</span>'):''}${passiveRow(h)}</div>${pending()?'<p class="small skill-pending" role="status">目前在戰鬥中：配置變更於下一場戰鬥生效。</p>':''}${available(h)}<p class="small skill-page-hint">點技能欄位可更換或查看完整數值；欄位右上角 × 可卸下。</p>`;
+    return `${newSkillNotice(h)}${gearSkillSlotsPanel(h)}<div class="skill-loadout">${row('active',`主動 <small>${count('active')}</small>`,l.active.map((id,n)=>cell('active',n,id)).join(''),'<span class="small skill-row-note">戰鬥中依冷卻自動施放（含 1～2 個職業原生技＋裝備技能）</span>')}${l.proc.length?row('proc',`觸發 <small>${count('proc')}</small>`,l.proc.map((id,n)=>cell('proc',n,id)).join(''),'<span class="small skill-row-note">普攻時依機率觸發，不占行動</span>'):''}${passiveRow(h)}</div>${pending()?'<p class="small skill-pending" role="status">目前在戰鬥中：配置變更於下一場戰鬥生效。</p>':''}${available(h)}<p class="small skill-page-hint">點技能欄位可更換或查看完整數值；欄位右上角 × 可卸下。</p>`;
   }
 
   /* v0.225: learned skills that are not slotted, with one-tap equip into the first empty slot of their type. */
   function available(h){
     const l=h.skillLoadout,slotted=new Set([...(l.active||[]),...(l.proc||[])].filter(Boolean));
     const list=U().sortedSkills(S().system().definitions.filter(sk=>['active','proc'].includes(slotType(sk))&&(l[slotType(sk)]||[]).length&&!sk.disabled&&sk.partnerId==null&&S().learned(h,sk)&&!slotted.has(sk.id)),h);
-    if(!list.length)return '<section class="skill-available"><h3>可配置的技能</h3><p class="small">已學會的技能都已配置。到「技能圖鑑」查看還沒學會的技能與解鎖條件。</p></section>';
+    if(!list.length)return '<section class="skill-available"><h3>可配置的技能</h3><p class="small">已學會的技能都已配置。到「技能圖鑑」查看還沒學會的技能與取得方式。</p></section>';
     return `<section class="skill-available"><h3>可配置的技能 <small>${list.length}</small></h3><div class="skill-available-list">${list.map(sk=>{const t=slotType(sk),free=(l[t]||[]).indexOf(null);return `<div class="skill-available-item" data-available-skill="${attr(sk.id)}"><span class="skill-pick-art">${U().icon(sk)}</span><span class="skill-pick-text"><b>${attr(sk.name)}</b><small>${TYPE[t]} · ${attr(oneLine(sk))}</small></span><button type="button" onclick="quickEquipSkill('${attr(sk.id)}')">${free>=0?'裝入'+TYPE[t]+'槽 '+(free+1):'替換…'}</button></div>`;}).join('')}</div></section>`;
   }
   globalThis.quickEquipSkill=function(id){const h=hero(),sk=S().byId(id);if(!sk)return false;const t=slotType(sk),slots=h.skillLoadout?.[t];if(!slots)return false;const free=slots.indexOf(null);if(free<0){slotPreview=id;return openSkillSlot(t,0);}const ok=chooseSkillSlot(t,free,id);render();return ok;};
@@ -84,7 +97,7 @@
     const sel=slotPreview&&S().byId(slotPreview),reasons=sel?U().missing(sel,h):[];
     const detail=sel?`${U().card(sel,h)}${reasons.length?`<p class="small skill-missing">尚缺：${attr(reasons.join('、'))}</p>`:''}`:'<p class="small">沒有可配置的技能。</p>';
     const modal=$('modal');modal.classList.add('skill-system-dialog','skill-slot-dialog');
-    modal.innerHTML=`<h2>技能配置 · ${TYPE[type]}槽 ${n+1}</h2><div class="skill-slot-panes skill-slot-panes-v2"><nav class="skill-slot-tabs" aria-label="技能槽">${tabsHTML}</nav><section class="skill-slot-choices"><div class="skill-slot-toolbar"><label><input type="checkbox" ${slotShowLocked?'checked':''} onchange="toggleSkillSlotLocked('${type}',${n},this.checked)">顯示未學技能</label>${!slotShowLocked&&hidden?`<small>已隱藏 ${hidden} 個未學技能</small>`:''}</div><div class="skill-candidate-list">${rows||(all.length?'<p>目前沒有已學會的此類技能，可勾選「顯示未學技能」查看解鎖條件。</p>':'<p>目前階段沒有符合此類型的技能。</p>')}</div></section><section class="skill-slot-detail" aria-label="技能資訊">${detail}</section></div><div class="actions"><button type="button" onclick="chooseSkillSlot('${type}',${n},null)">清空此技能槽</button><button type="button" onclick="closeModal()">關閉</button></div>`;
+    modal.innerHTML=`<h2>技能配置 · ${TYPE[type]}槽 ${n+1}</h2><div class="skill-slot-panes skill-slot-panes-v2"><nav class="skill-slot-tabs" aria-label="技能槽">${tabsHTML}</nav><section class="skill-slot-choices"><div class="skill-slot-toolbar"><label><input type="checkbox" ${slotShowLocked?'checked':''} onchange="toggleSkillSlotLocked('${type}',${n},this.checked)">顯示未學技能</label>${!slotShowLocked&&hidden?`<small>已隱藏 ${hidden} 個未學技能</small>`:''}</div><div class="skill-candidate-list">${rows||(all.length?'<p>目前沒有已學會的此類技能，可勾選「顯示未學技能」查看取得方式。</p>':'<p>目前階段沒有符合此類型的技能。</p>')}</div></section><section class="skill-slot-detail" aria-label="技能資訊">${detail}</section></div><div class="actions"><button type="button" onclick="chooseSkillSlot('${type}',${n},null)">清空此技能槽</button><button type="button" onclick="closeModal()">關閉</button></div>`;
     if(!modal.open)modal.showModal();
     if(fresh.size){const seen=U().markSkillsSeen;const h0=hero();seen&&seen(h0,[...fresh].filter(id=>list.some(sk=>sk.id===id)));}
     return true;
@@ -119,8 +132,18 @@
     return `${filters}<div class="skill-catalog-panes skill-catalog-page"><nav class="skill-catalog-list" aria-label="技能清單">${items||'<p class="small">沒有符合條件的技能。</p>'}</nav><section class="skill-catalog-detail" aria-label="技能資訊">${detail}</section></div>`;
   }
 
-  /* ---------- 職業成長 ---------- */
-  function growthPage(h){return (globalThis.classMasteryTreeHTML?.(h)||'')+'<p class="small skill-page-hint">進階職業、轉職條件與固化被動尚未開放。</p>';}
+  /* ---------- 人物成長 ---------- */
+  function growthPage(h){
+    const panel=globalThis.__EMBERWILD_CHARACTER_LEVEL_UI?.panelHTML?.()||'';
+    const rule=S().system().classRules.find(r=>r.job===h.job);
+    const nativeRows=(rule?.initial||[]).map(row=>{
+      const sk=S().byId(row.skillId);if(!sk)return '';
+      const reqLv=Math.max(1,Number(row.level)||1);
+      const got=S().learned(h,sk);
+      return `<article class="gear-skill-slot-card ${got?'is-active':''}"><b>${attr(sk.name)}</b><span class="small">人物 Lv.${reqLv} 解鎖 · ${got?'已學會':'尚未達標'}</span><p class="small" style="margin:0">${attr(sk.description||'')}</p></article>`;
+    }).join('');
+    return `${panel}<section class="panel" style="margin-top:12px"><h3>${attr(CLASSES[h.job]?.name||'')}精簡原生技能</h3><p class="small">職業僅保留最具代表性的 ${(rule?.initial||[]).filter(row=>S().byId(row.skillId)).length} 項核心技能，其餘戰鬥構築由各區域怪物專屬裝備與夥伴信物驅動。</p><div class="gear-skill-slot-list">${nativeRows}</div></section>`;
+  }
 
   const base=skillsView;
   skillsView=function(){

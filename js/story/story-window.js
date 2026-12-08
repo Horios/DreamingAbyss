@@ -1,13 +1,13 @@
 /* Shared story window: a floating dialog over the game area, used by the prologue and by ordinary quest dialogue.
    It only presents a view handed to it (title, text, optional interaction body, actions) and owns the text
-   presentation: grapheme-by-grapheme reveal, follow-scroll, show-all, text speed, fast-forward and the skip confirmation.
+   presentation: grapheme-by-grapheme reveal, follow-scroll, show-all, text speed, fast-forward and the summary.
    Lines advance automatically while their transcript stays in the same mounted dialog. Task boundaries and choices wait.
-   What "continue" and "skip" do is decided by the caller through the function names in the view. */
+   What "continue" does is decided by the caller through the function names in the view. */
 (()=>{
  'use strict';
  const SPEEDS={slow:60,normal:30,fast:15,instant:0},LABELS={slow:'慢速',normal:'標準',fast:'快速',instant:'即時'},STORAGE='emberwild-story-text-speed';
  let speed='normal';try{const saved=localStorage.getItem(STORAGE);if(Object.hasOwn(SPEEDS,saved))speed=saved;}catch{}
- let sceneKey='',history=[],lastLineKey='',view=null,signature='',typing=null,fast=false,fastTimer=null,confirming=false,follow=true,latest=null;
+ let sceneKey='',history=[],lastLineKey='',view=null,signature='',typing=null,fast=false,fastTimer=null,follow=true,latest=null;
  let summarizing=false,summaryShown=false;
  const graphemes=text=>{try{return [...new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}).segment(text)].map(x=>x.segment);}catch{return Array.from(text);}};
  function layer(){let el=document.getElementById('prologue-layer');if(!el){el=document.createElement('div');el.id='prologue-layer';el.className='story-window-layer';el.hidden=true;document.body.appendChild(el);}return el;}
@@ -24,7 +24,7 @@
  function finishTyping(){
   const node=textNode();stopTyping();
   if(node){node.querySelectorAll('.story-char:not(.on)').forEach(c=>c.classList.add('on','now'));node.dataset.typed='done';keepInView(node.querySelector('.story-char:last-child'));}
-  syncControls();scheduleFast();
+  scheduleFast();
  }
  const charBottom=(box,char)=>char.getBoundingClientRect().bottom-box.getBoundingClientRect().top+box.scrollTop;
  function keepInView(char){
@@ -39,31 +39,24 @@
   node.dataset.typed='running';let i=0;const run={timer:null};typing=run;
   const step=()=>{
    if(typing!==run)return;const c=chars[i++];c.classList.add('on');keepInView(c);
-   if(i>=chars.length){typing=null;node.dataset.typed='done';syncControls();return scheduleFast();}
+   if(i>=chars.length){typing=null;node.dataset.typed='done';return scheduleFast();}
    // A short breath after sentence punctuation, none after ordinary characters.
    run.timer=setTimeout(step,SPEEDS[speed]*(/[。！？…!?]/.test(c.textContent)?5:/[，、；：,;:]/.test(c.textContent)?2.5:1));
   };
   step();
  }
  function scheduleFast(){
-  stopFast();if(!view||confirming||summarizing||summaryShown)return;
+  stopFast();if(!view||summarizing||summaryShown)return;
   // Continue plain dialogue automatically; choices and task boundaries wait for the player.
-  if(view.autoAdvance===false||(!view.line&&!view.autoAdvance)||!view.advance){fast=false;return syncControls();}
+  if(view.autoAdvance===false||(!view.line&&!view.autoAdvance)||!view.advance){fast=false;return;}
   const current=signature,hold=fast||speed==='instant'?0:350;
   fastTimer=setTimeout(()=>{if(signature===current&&!typing)call(view.advance);},hold);
  }
  const call=name=>{const fn=globalThis[name];if(typeof fn==='function')return fn();};
- function syncControls(){
-  const el=layer();if(!el.querySelector)return;
-  const all=el.querySelector('[data-story-all]'),fastButton=el.querySelector('[data-story-fast]');
-  if(all)all.disabled=!typing;
-  if(fastButton){fastButton.setAttribute('aria-pressed',String(fast));fastButton.textContent=fast?'停止加速':'加速';}
- }
  function controlsHTML(){
-  const v=view,line=!!v.line;
-  const skip='',tools='';
+  const v=view;
   const next=v.advance&&(summaryShown||!v.line&&!v.autoAdvance||v.autoAdvance===false)?`<button type="button" class="primary" data-story-continue onclick="storyWindowContinue()">${esc(v.continueLabel||'繼續')}</button>`:'';
-  return `<div class="story-window-tools">${tools}${skip}</div><div class="story-window-actions actions">${v.actions||''}${next}</div>`;
+  return `<div class="story-window-tools"></div><div class="story-window-actions actions">${v.actions||''}${next}</div>`;
  }
  function speedHTML(){return `<label class="story-window-speed" title="文字速度"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 12l5-5M5 18h14"/><circle cx="12" cy="12" r="2"/></svg><select data-story-speed aria-label="文字速度" onchange="storyWindowSpeed(this.value)">${Object.keys(SPEEDS).map(k=>`<option value="${k}" ${k===speed?'selected':''}>${LABELS[k]}</option>`).join('')}</select></label>`;}
  function historyHTML(){return history.map(l=>`<div class="prologue-box prologue-${esc(l.kind)}" data-story-history>${l.speaker?`<b class="prologue-speaker">${esc(l.speaker)}</b>`:''}<p class="${l.kind==='narrator'?'prologue-narration':'prologue-text'}">${esc(l.text)}</p></div>`).join('');}
@@ -74,7 +67,7 @@
  }
  function render(next){
   const el=layer();
-  if(!next){if(signature!==''||!el.hidden){stopTyping();stopFast();el.innerHTML='';el.hidden=true;signature='';view=null;fast=false;sceneKey='';history=[];lastLineKey='';confirming=false;document.body.classList.remove('prologue-open','story-window-open');}return;}
+  if(!next){if(signature!==''||!el.hidden){stopTyping();stopFast();el.innerHTML='';el.hidden=true;signature='';view=null;fast=false;sceneKey='';history=[];lastLineKey='';document.body.classList.remove('prologue-open','story-window-open');}return;}
   place();
   // Rebuild only when the view changes: the game's periodic render must not restart the text or clear what was typed.
   if(next.signature===signature){view=next;return;}
@@ -84,7 +77,7 @@
   if(!sameScene){history=[];lastLineKey='';follow=true;}
   else if(view?.line&&lastLineKey!==lineIdentity(view)&&(!next.line||lineIdentity(next)!==lineIdentity(view))){history.push({...view.line});lastLineKey=lineIdentity(view);}
   if(!history.length&&next.history)history=next.history.map(l=>({...l}));
-  summaryShown=false;stopTyping();stopFast();view=next;signature=next.signature;sceneKey=key;confirming=false;
+  summaryShown=false;stopTyping();stopFast();view=next;signature=next.signature;sceneKey=key;
   const previous=el.querySelector?.('.story-window');
   if(previous){
    // Keep the dialog itself mounted across lines, choices and scenes.
@@ -128,15 +121,8 @@
   follow=true;return true;
  };
  globalThis.storyWindowContinue=function(){if(!view?.advance)return;if(typing)return finishTyping();stopFast();return call(view.advance);};
- globalThis.storyWindowShowAll=function(){if(!view?.line)return;fast=true;if(typing)finishTyping();else scheduleFast();syncControls();};
- globalThis.storyWindowToggleFast=function(){if(!view)return;fast=!fast;if(fast){if(typing)finishTyping();else scheduleFast();}else scheduleFast();syncControls();};
+ globalThis.storyWindowShowAll=function(){if(!view?.line)return;fast=true;if(typing)finishTyping();else scheduleFast();};
  globalThis.storyWindowSpeed=function(value){if(!Object.hasOwn(SPEEDS,value))return false;speed=value;try{localStorage.setItem(STORAGE,value);}catch{toast('文字速度已套用，但瀏覽器無法保存設定。');}for(const s of document.querySelectorAll?.('[data-story-speed]')||[])s.value=value;if(value==='instant'&&typing)finishTyping();return true;};
- // Skipping is refused here as well as hidden in the controls: a view without a skip handler cannot be skipped by any route.
- globalThis.storyWindowSkip=function(answer){
-  if(!view?.skip)return false;
-  if(answer===undefined){confirming=true;stopFast();}else if(answer===false){confirming=false;if(!typing)scheduleFast();}else{confirming=false;fast=false;stopFast();return call(view.skip);}
-  const bar=layer().querySelector?.('.story-window-controls');if(bar){bar.innerHTML=controlsHTML();syncControls();}return true;
- };
  globalThis.storyTextOptionsView=()=>`<section class="panel option-row"><div><h2>劇情文字速度</h2><p class="small">劇情對話逐字顯示的速度；「即時」不使用逐字效果。劇情視窗中也可以調整。</p></div><select data-story-speed aria-label="劇情文字速度" onchange="storyWindowSpeed(this.value)">${Object.keys(SPEEDS).map(k=>`<option value="${k}" ${k===speed?'selected':''}>${LABELS[k]}</option>`).join('')}</select></section>`;
  globalThis.addEventListener?.('resize',()=>{if(view)place();});
  globalThis.visualViewport?.addEventListener?.('resize',()=>{if(view){place();const active=document.activeElement;if(active&&layer().contains?.(active))active.focus?.({preventScroll:true});}});

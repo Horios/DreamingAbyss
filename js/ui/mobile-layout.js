@@ -1,7 +1,8 @@
 /* Mobile presentation reuses the game's navigation, journal and page data. */
 (()=>{
   const mobile=matchMedia('(max-width:900px)');
-  const primary=['battle','roster','equipment','character'];
+  // One shortcut per top category (探索、整備、城鎮、任務、圖鑑).
+  const primary=['battle','roster','town','story-main','bestiary'];
   // Top-menu category buttons point at their last visited sub-page, so the four
   // shortcuts are matched by the category that owns each primary page.
   const groupOf=id=>globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id===id))?.id;

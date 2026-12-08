@@ -7,7 +7,7 @@
  const TYPES={guide:'操作引導',intro:'功能介紹',tip:'簡短提示',notice:'說明彈窗'};
  const CATEGORIES={battle:'探索',equipment:'裝備',skills:'技能',companions:'夥伴',wishingLake:'許願湖',shop:'商店',catalog:'圖鑑',quests:'任務',character:'角色',other:'其他'};
  // Page identities are the game's fixed navigation ids (js/ui/navigation-tree.js); 'story' is the quest page.
- const PAGES={battle:'荒野探索',statistics:'戰鬥統計',shop:'商店',roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',equipment:'背包',worn:'裝備與信物',forge:'裝備工坊',crafting:'製作',story:'任務',quests:'委託',wishingLake:'許願湖'};
+ const PAGES={battle:'荒野探索',statistics:'戰鬥統計',shop:'商店',roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',equipment:'背包',worn:'裝備與信物',crafting:'製作',story:'任務',quests:'委託',wishingLake:'許願湖'};
  // Condition types the game can evaluate. key: what `key` names; count: whether `count` is used.
  const CONDITIONS={
   prologueDone:{label:'序幕已完成'},
@@ -15,7 +15,7 @@
   pageVisited:{label:'曾進入頁面',key:'page'},
   featureUnlocked:{label:'劇情解鎖鍵已開啟',key:'text'},
   questDone:{label:'任務已完成',key:'quest'},
-  classMastery:{label:'主角職業精通等級達到',count:true},
+  characterLevel:{label:'主角人物等級達到',count:true},
   companions:{label:'擁有的夥伴數',count:true},
   gearOwned:{label:'持有的一般裝備數（不含新手與任務裝備）',count:true},
   gearAcquired:{label:'取得一般裝備的件數（教學系統記錄，不含新手與任務裝備）',count:true},
@@ -86,17 +86,15 @@
   'bag.companionTicket':{label:'特殊分類中的夥伴招募券',page:'equipment'},
   'items.useTicket':{label:'招募券詳細資料的「使用招募券」',page:'equipment'},
   'character.stats':{label:'人物能力',page:'character'},
-  'character.mastery':{label:'職業精通',page:'character'},
+  'character.level':{label:'人物等級',page:'character'},
   'worn.tokens':{label:'夥伴信物',page:'worn'},
-  'worn.socketButton':{label:'有鑲嵌孔裝備的「移到工坊」',page:'worn'},
+  'worn.socketButton':{label:'有鑲嵌孔裝備的「詳情」',page:'worn'},
+  'gear.socketSlot':{label:'裝備視窗鑲嵌的第一孔',page:'worn'},
+  'gear.gemChoice':{label:'裝備視窗鑲嵌可放入的寶石',page:'worn'},
   'worn.socketSlot':{label:'第一個鑲嵌孔',page:'worn'},
   'worn.gemChoices':{label:'可鑲嵌的寶石',page:'worn'},
   'worn.socketBadge':{label:'裝備名稱旁的孔位',page:'worn'},
   'worn.skillLink':{label:'「前往技能配置」',page:'worn'},
-  'forge.list':{label:'工坊分類',page:'forge'},
-  'forge.detail':{label:'工坊中間的放入格',page:'forge'},
-  'forge.actions':{label:'目前裝備操作',page:'forge'},
-  'forge.extraction':{label:'信物萃取',page:'forge'},
   'boss.classTabs':{label:'BOSS 製作職業分頁',page:'crafting'},
   'boss.recipe':{label:'第一張 BOSS 配方',page:'crafting'},
   'story.tabs':{label:'任務分類分頁',page:'story'},
@@ -106,9 +104,6 @@
   'bag.storyGear':{label:'尚未穿戴的任務裝備（啟程護符）',page:'equipment'},
   'skills.firstProcSlot':{label:'第一個觸發槽',page:'skills'},
   'skills.echoChoice':{label:'技能槽視窗中的「追擊」',page:'skills'},
-  'forge.socketAction':{label:'工坊的「鑲嵌」',page:'forge'},
-  'forge.socketSlot':{label:'工坊鑲嵌的第一孔',page:'forge'},
-  'forge.gemChoice':{label:'工坊鑲嵌可放入的寶石',page:'forge'},
   'story.begin':{label:'商隊事件的「閱讀劇情」',page:'story'},
   'lake.panel':{label:'許願湖說明',page:'wishingLake'},
   'lake.offerings':{label:'許願湖投入物品',page:'wishingLake'},
@@ -123,13 +118,13 @@
 
  // v0.176: only the key systems (exploring, wearing gear, the party) keep the spotlight. The other guides are a popup that
  // lists their steps, never takes focus and has one 「關閉」 button.
- const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','forge_basics','extraction_basics','boss_basics','story_basics','wishing_basics'];
+ const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics'];
  const asNotice=m=>NOTICE_GUIDES.includes(m.id)?{...m,type:'notice',steps:m.steps.map(x=>({...x,advance:{type:'next'},optional:false,onReplay:'same'}))}:m;
  function defaults(){return {version:VERSION,modules:[
   makeModule({id:'explore_basics',title:'探索',category:'battle',description:'選擇探索地圖、開始自動探索，以及看懂自動戰鬥的狀態。基礎引導已透過首次實戰介紹，可在此回顧。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueDone')]),steps:[
    step('intro','探索介面','這裡是荒野探索。上方選擇要前往的地圖，下方是隊伍與敵人的戰鬥卡片。',{page:'battle',target:'battle.destination'}),
-   step('map','選擇探索地圖','從清單選擇要探索的地圖。擊敗地圖首領後會開放下一張地圖；地圖旁的推薦裝等可以參考自己的裝備強度。',{page:'battle',target:'battle.mapSelect'}),
+   step('map','選擇探索地圖','從清單選擇要探索的地圖。擊敗地圖首領後會開放下一張地圖；地圖旁的推薦等級可以參考隊伍目前強度。',{page:'battle',target:'battle.mapSelect'}),
    step('start','開始探索','按下「開始探索」，隊伍就會自動尋找怪物並開始戰鬥。',{page:'battle',target:'battle.start',advance:{type:'condition',condition:condition('exploring')}}),
    step('auto','自動戰鬥','戰鬥會自動進行。普攻與已裝入的技能依冷卻與 MP 自動施放，卡片上的讀秒條是下一次行動的時間。打完一場後隊伍會先恢復，再自動尋找下一場戰鬥。',{page:'battle',target:'battle.allies'})
   ]}),
@@ -179,12 +174,11 @@
    step('slot','觸發技能槽','裝備附帶的技能要裝進技能槽才會使用。點選第一個觸發槽。',{page:'skills',target:'skills.firstProcSlot',advance:{type:'event',key:'skillSlotOpened'}}),
    step('echo','裝入追擊','點選「追擊」的「裝入」。觸發技能會在普攻時依觸發率發動。',{page:'skills',target:'skills.echoChoice',advance:{type:'event',key:'skillSlotted'}})
   ]}),
-  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在裝備工坊把赤焰石鑲進啟程護符的第一孔，完成後學會新技能。',
+  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在裝備視窗把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueStage','gem')]),skippable:false,steps:[
-   step('move','移到工坊','女神另外給了一顆赤焰石。鑲嵌在裝備工坊進行，按護符的「移到工坊」。',{page:'worn',target:'worn.socketButton',advance:{type:'page',key:'forge'}}),
-   step('action','鑲嵌','按「鑲嵌」開啟護符的鑲嵌孔。',{page:'forge',target:'forge.socketAction',advance:{type:'event',key:'socketsOpened'}}),
-   step('slot','選擇孔位','點選第一孔。',{page:'forge',target:'forge.socketSlot',advance:{type:'event',key:'socketSelected'}}),
-   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會教你一招新技能。',{page:'forge',target:'forge.gemChoice',advance:{type:'event',key:'gemSocketed'}})
+   step('move','裝備詳情','女神另外給了一顆赤焰石。按護符的「詳情」打開裝備視窗。',{page:'worn',target:'worn.socketButton',advance:{type:'event',key:'socketsOpened'}}),
+   step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'gear.socketSlot',advance:{type:'event',key:'socketSelected'}}),
+   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'gear.gemChoice',advance:{type:'event',key:'gemSocketed'}})
   ]}),
   makeModule({id:'onboarding_practice',title:'首次探索戰鬥',category:'battle',description:'新手引導：開始探索並完成第一場戰鬥。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueStage','practice')]),skippable:false,steps:[
@@ -198,7 +192,7 @@
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueStage','helper')]),skippable:false,steps:[
    step('items','特殊分類','按「特殊」切換到特殊道具。夥伴招募券放在這個分類。',{page:'equipment',target:'bag.itemsCategory',advance:{type:'event',key:'itemsOpened'}}),
    step('ticket','夥伴招募券','點選「夥伴招募券 - 艾琳」查看詳細資料。',{page:'equipment',target:'bag.companionTicket',advance:{type:'event',key:'itemDetailsOpened'}}),
-   step('use','使用招募券','艾琳是牧師，專注隊伍治療，技能有治癒禱言、生命泉源、治療強化與復活。按「使用招募券」，艾琳就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
+   step('use','使用招募券','艾琳是牧師，專注隊伍治療，技能有治癒禱言、復活與神聖庇護。按「使用招募券」，艾琳就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
   ]}),
   // v0.226: right after the priest joins, the caravan story (which hands out 洛恩's ticket) is started from the quest page.
   makeModule({id:'caravan_quest',title:'商隊事件',category:'quests',description:'新手引導結束後，到任務頁開始主線「商隊事件」。完成後可以取得「夥伴招募券 - 洛恩」。',
@@ -210,12 +204,12 @@
    trigger:{type:'pageEnter',page:'equipment',notify:true,notifyText:'取得「夥伴招募券 - 洛恩」，到背包 → 特殊使用。'},prerequisites:group([condition('prologueDone'),condition('companionTicket','10')]),steps:[
    step('items','特殊分類','按「特殊」切換到特殊道具。夥伴招募券放在這個分類。',{page:'equipment',target:'bag.itemsCategory',advance:{type:'event',key:'itemsOpened'}}),
    step('ticket','夥伴招募券','點選「夥伴招募券 - 洛恩」查看詳細資料。',{page:'equipment',target:'bag.companionTicket',advance:{type:'event',key:'itemDetailsOpened'}}),
-   step('use','使用招募券','洛恩是戰士，專注劍術輸出，技能有裂地斬、嘲諷、反擊之刃與攻擊強化。按「使用招募券」，洛恩就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
+   step('use','使用招募券','洛恩是戰士，專注劍術輸出，技能有嘲諷、攻擊強化與破甲怒吼。按「使用招募券」，洛恩就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
   ]}),
   // v0.173: every other system page plays one spotlight guide the first time it is opened after the onboarding.
   makeModule({id:'statistics_basics',title:'戰鬥統計',category:'battle',description:'目前地圖的戰鬥場次、隊員表現與掉落紀錄。第一次進入戰鬥統計時開始。',
    trigger:{type:'pageEnter',page:'statistics'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('summary','統計總覽','這裡統計目前地圖完成的戰鬥場數、獲得的精通經驗與全滅次數。',{page:'statistics',target:'stats.summary'}),
+   step('summary','統計總覽','這裡統計目前地圖完成的戰鬥場數、獲得的人物經驗與全滅次數。',{page:'statistics',target:'stats.summary'}),
    step('combat','戰鬥數據','比較出戰隊員的傷害、承傷與治療，方便調整隊伍與技能。',{page:'statistics',target:'stats.combat'}),
    step('drops','掉落與死亡','最近戰鬥的掉落道具與隊員死亡次數記錄在下方。',{page:'statistics',target:'stats.drops'})
   ]}),
@@ -226,13 +220,13 @@
   ]}),
   makeModule({id:'partner_basics',title:'夥伴名冊',category:'companions',description:'查看每位夥伴的能力、技能與信物。新手引導結束後第一次進入夥伴名冊時開始。',
    trigger:{type:'pageEnter',page:'partnerRoster'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('list','夥伴資料','點選夥伴可以查看能力、技能與信物。夥伴依固定走向自動成長，職業精通等級會解鎖夥伴技能。',{page:'partnerRoster',target:'partners.list'}),
+   step('list','夥伴資料','點選夥伴可以查看能力、技能與信物。夥伴依固定走向自動成長，人物等級會解鎖夥伴技能。',{page:'partnerRoster',target:'partners.list'}),
    step('recruit','更多夥伴','新夥伴要使用夥伴招募券加入：到背包 → 特殊，點選招募券後按「使用招募券」。',{page:'partnerRoster'})
   ]}),
-  makeModule({id:'character_basics',title:'角色能力',category:'character',description:'人物能力與職業、武器、元素精通。第一次進入角色能力時開始。',
+  makeModule({id:'character_basics',title:'角色能力',category:'character',description:'人物能力、等級與裝備構築上限。第一次進入角色能力時開始。',
    trigger:{type:'pageEnter',page:'character'},prerequisites:group([condition('prologueDone')]),steps:[
    step('stats','人物能力','生命、攻擊、防禦等能力會隨裝備、技能與信物變化。',{page:'character',target:'character.stats'}),
-   step('mastery','精通等級','戰鬥會累積職業、武器與元素精通。職業精通等級決定能學會哪些技能，切換職業後也會保留。',{page:'character',target:'character.mastery'})
+   step('character_level','人物等級','戰鬥擊敗怪物會穩定累積人物經驗，提升人物等級會提供基礎屬性並解鎖技能與裝備技能格。',{page:'character',target:'character.level'})
   ]}),
   makeModule({id:'worn_basics',title:'裝備與信物',category:'equipment',description:'已穿戴的裝備、夥伴信物與技能配置的入口。第一次進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone')]),steps:[
@@ -244,20 +238,8 @@
   makeModule({id:'socket_basics',title:'寶石鑲嵌',category:'equipment',description:'在裝備的鑲嵌孔放入寶石。第一次穿著有鑲嵌孔的裝備進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone'),condition('socketGearWorn')]),steps:[
    step('badge','鑲嵌孔','裝備名稱旁的圓圈是鑲嵌孔。空心是空孔，有顏色的圓圈代表已放入的寶石。',{page:'worn',target:'worn.socketBadge'}),
-   step('move','移到工坊鑲嵌','鑲嵌在裝備工坊進行。按「移到工坊」把這件裝備放進工坊，再選下方的「鑲嵌」。',{page:'worn',target:'worn.socketButton'}),
-   step('gem','放入寶石','在「鑲嵌」點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketButton'})
-  ]}),
-  makeModule({id:'forge_basics',title:'裝備工坊',category:'equipment',description:'強化、洗鍊、重鑄、鑲嵌與信物萃取。第一次進入裝備工坊時開始。',
-   trigger:{type:'pageEnter',page:'forge'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('list','選擇分類','裝備工坊分成武器、防具、飾品、信物四類。先選擇要處理的分類。',{page:'forge',target:'forge.list'}),
-   step('detail','放入物品','點擊中間的格子，從物品欄選擇要放入的物品，穿戴中的裝備也可以選。',{page:'forge',target:'forge.detail'}),
-   step('actions','可進行的操作','物品放入後，下方只會列出它可以進行的操作，例如強化、洗鍊、重鑄、鑲嵌或信物萃取。強化與洗鍊會消耗金幣與材料。',{page:'forge',target:'forge.actions'})
-  ]}),
-  makeModule({id:'extraction_basics',title:'信物萃取',category:'equipment',description:'把技能裝備的技能轉移到夥伴信物。第一次進入裝備工坊、看完工坊教學後開始。',
-   trigger:{type:'pageEnter',page:'forge'},prerequisites:group([condition('prologueDone'),condition('tutorialDone','forge_basics')]),steps:[
-   step('panel','信物萃取','在「信物」分類放入夥伴信物，或放入帶有技能的裝備，下方會出現「信物萃取」。',{page:'forge',target:'forge.extraction'}),
-   step('extract','萃取方式','在「信物萃取」選擇要搭配的技能裝備或信物後按「萃取」。萃取後該裝備會消失；信物原本有技能時會被新技能覆蓋。',{page:'forge',target:'forge.extraction'}),
-   step('use','使用技能','夥伴穿戴這件信物就能使用該技能，不受職業限制，冷卻與 MP 消耗不變。',{page:'forge',target:'forge.extraction'})
+   step('move','裝備詳情鑲嵌','按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。',{page:'worn',target:'worn.socketButton'}),
+   step('gem','放入寶石','在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketButton'})
   ]}),
   makeModule({id:'boss_basics',title:'BOSS 製作',category:'equipment',description:'用首領材料製作職業專屬裝備。第一次進入 BOSS 製作時開始。',
    trigger:{type:'pageEnter',page:'crafting'},prerequisites:group([condition('prologueDone')]),steps:[
@@ -380,8 +362,8 @@
    fill(m,{type:'guide',enabled:true,implemented:true,description:'',trigger:{type:'pageEnter',page:''},prerequisites:group(),steps:[],completion:{type:'steps'},replayable:true,skippable:true,interrupt:'pause',revision:1,reprompt:false});
    fill(m.trigger,{page:'',notify:false,notifyText:''});
    const conditions=[...(m.prerequisites?.conditions||[]),...(m.completion?.condition?.conditions||[])];
-   if(Array.isArray(m.steps))for(const s of m.steps){fill(s,{page:'',target:'',placement:'auto',advance:{type:'next'},optional:false,requires:group(),onReplay:'same',skipIf:group()});if(s&&typeof s==='object')conditions.push(...(s.requires?.conditions||[]),...(s.skipIf?.conditions||[]),...(s.advance?.condition?[s.advance.condition]:[]));}
-   for(const c of conditions){fill(c,{key:'',count:1});if(c&&c.type==='level'){c.type='classMastery';c.count=Math.max(0,(Number(c.count)||1)-1);}}
+   if(Array.isArray(m.steps))for(const s of m.steps){if(s&&s.target==='character.mastery')s.target='character.level';fill(s,{page:'',target:'',placement:'auto',advance:{type:'next'},optional:false,requires:group(),onReplay:'same',skipIf:group()});if(s&&typeof s==='object')conditions.push(...(s.requires?.conditions||[]),...(s.skipIf?.conditions||[]),...(s.advance?.condition?[s.advance.condition]:[]));}
+   for(const c of conditions){fill(c,{key:'',count:1});if(c&&c.type==='level'){c.type='characterLevel';c.count=Math.max(1,Number(c.count)||1);}else if(c&&c.type==='classMastery'){c.type='characterLevel';c.count=Math.max(0,Number(c.count)||0)+1;}}
   }
   return d;
  }

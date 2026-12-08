@@ -18,7 +18,7 @@ test('the built-in tutorials pass the shared rules and keep their exact form whe
  const d=M.defaults();assert.deepEqual(M.issues(d),[]);assert.equal(JSON.stringify(M.validate(d)),JSON.stringify(d));
  assert.deepEqual(d.modules.map(m=>[m.id,m.type,m.category,m.implemented]),[['explore_basics','guide','battle',true],['equipment_basics','guide','equipment',true],['skill_basics','notice','skills',true],['shop_basics','notice','shop',true],['quest_basics','notice','quests',true],
   ['onboarding_gift','guide','equipment',true],['onboarding_charm','guide','equipment',true],['onboarding_gem','guide','equipment',true],['onboarding_practice','guide','battle',true],['onboarding_helper','guide','companions',true],['caravan_quest','guide','quests',true],['recruit_lorne','guide','companions',true],
-  ['statistics_basics','notice','battle',true],['roster_basics','guide','companions',true],['partner_basics','notice','companions',true],['character_basics','notice','character',true],['worn_basics','notice','equipment',true],['socket_basics','notice','equipment',true],['forge_basics','notice','equipment',true],['extraction_basics','notice','equipment',true],['boss_basics','notice','equipment',true],['story_basics','notice','quests',true],['wishing_basics','notice','wishingLake',true]]);
+  ['statistics_basics','notice','battle',true],['roster_basics','guide','companions',true],['partner_basics','notice','companions',true],['character_basics','notice','character',true],['worn_basics','notice','equipment',true],['socket_basics','notice','equipment',true],['boss_basics','notice','equipment',true],['story_basics','notice','quests',true],['wishing_basics','notice','wishingLake',true]]);
  assert.deepEqual(require('../data/balance.json').tutorials,d,'the published data carries the built-in tutorials');
 });
 
@@ -41,7 +41,7 @@ test('invalid tutorial data is reported with the module, step and reason',()=>{
 });
 
 test('the balance document check and the game both refuse invalid tutorials',()=>{
- const r=game();r.run('globalThis.__d=exportableBalance()');assert.equal(r.json('__d.tutorials.modules.length'),23,'export carries the tutorials');
+ const r=game();r.run('globalThis.__d=exportableBalance()');assert.equal(r.json('__d.tutorials.modules.length'),21,'export carries the tutorials (v0.277: the two workshop guides were removed)');
  const bad=r.json('__d');bad.tutorials.modules[0].steps[0].target='nope';
  assert.match(D.inspect(bad).filter(x=>x.system==='教學').map(x=>x.reason).join('\n'),/引導目標不存在：nope/);
  assert.throws(()=>r.run('__d.tutorials.modules[0].steps[0].target="nope";applyBalanceConfig(__d,{persist:false})'),/引導目標不存在/);
@@ -54,26 +54,27 @@ test('entering the battle page starts the exploration guide once; its steps wait
  assert.equal(step(r),'intro');assert.equal(active(r).mode,'normal');assert.equal(records(r).explore_basics.triggered,true);
  assert.equal(r.run('tutorialControl("next")'),true);assert.equal(step(r),'map');
  r.run('tutorialControl("next")');assert.equal(step(r),'start');
- assert.equal(r.run('tutorialControl("next")'),false,'a step that waits for exploration cannot be passed with 下一步');
+ assert.equal(r.run('tutorialControl("next")'),true,'the highlight is only a reminder: 下一步 passes a step that waits for exploration');assert.equal(step(r),'auto');
+ assert.equal(r.run('tutorialControl("back")'),true);assert.equal(step(r),'start');
  r.run('startSelectedExploration();__EMBERWILD_TUTORIAL.evaluate()');assert.equal(step(r),'auto','starting exploration moves the guide on');
  assert.equal(r.json('party.tutorials.events.explorationStarted'),1);
  r.run('tutorialControl("next")');assert.equal(active(r),null);
  assert.deepEqual(records(r).explore_basics,{triggered:true,completed:true,skipped:false,step:-1,revision:1});
- r.run('stopTeamExploration();setTab("statistics");setTab("battle")');assert.equal(active(r),null,'a completed guide does not start again');
+ r.run('stopTeamExploration();setTab("roster");setTab("battle")');assert.equal(active(r),null,'a completed guide does not start again');
  assert.deepEqual(r.errors,[]);
 });
 
 test('skipping, closing for later and resuming after a reload',()=>{
  const r=game();r.run('render();tutorialControl("next")');assert.equal(step(r),'map');
  r.run('tutorialControl("close")');assert.equal(active(r),null);assert.equal(records(r).explore_basics.step,1,'the step is kept');
- r.run('setTab("statistics");setTab("battle")');assert.equal(active(r),null,'closed for this visit');
+ r.run('setTab("roster");setTab("battle")');assert.equal(active(r),null,'closed for this visit');
  // A reload (fresh runtime with the same save) resumes at the saved step.
  const saved=r.run('save();JSON.stringify(Object.fromEntries([...Array(localStorage.length||0)].map(()=>[])))');void saved;
  const pack=r.json('packParty()');const r2=loadRuntime(root);r2.json=s=>JSON.parse(r2.run('JSON.stringify('+s+')'));
  r2.run('selectSaveSlot(1);loadParty('+JSON.stringify(pack)+');clearInterval(timer);setTab("battle");render()');
  assert.equal(step(r2),'map','the guide resumes where it was left');
  r2.run('tutorialControl("skipAll")');assert.equal(active(r2),null);assert.equal(r2.json('party.tutorials.records.explore_basics.skipped'),true);
- r2.run('setTab("statistics");setTab("battle")');assert.equal(active(r2),null,'a skipped guide does not start again');
+ r2.run('setTab("roster");setTab("battle")');assert.equal(active(r2),null,'a skipped guide does not start again');
  assert.deepEqual(r.errors,[]);assert.deepEqual(r2.errors,[]);
 });
 
@@ -87,7 +88,7 @@ test('switching to an unrelated page pauses the guide; returning continues it',(
 test('gear: the notice comes first, the guide starts on the bag page, and replaying it changes nothing',()=>{
  const r=game();r.run('render();tutorialControl("skipAll")');
  assert.equal(r.json('party.tutorials.records.equipment_basics?.notified||false'),false,'starting gear is not an acquisition');
- r.run('const h=playerHero();const x=gear(1,0,1,h.job);addGear(x);render()');
+ r.run('const h=playerHero();const x=gear(0,1,h.job);addGear(x);render()');
  assert.equal(r.json('party.tutorials.events.gearAcquired'),1);assert.equal(records(r).equipment_basics.notified,true);
  assert.match(r.run("$('tutorial-notices').innerHTML"),/新功能：裝備/);assert.equal(active(r),null,'the notice does not start the guide by itself');
  r.run('setTab("equipment")');assert.equal(step(r),'bag');
@@ -101,7 +102,7 @@ test('gear: the notice comes first, the guide starts on the bag page, and replay
  const before=r.json('{records:party.tutorials.records,bag:playerHero().bag.length,gold:playerHero().gold,worn:playerHero().equipped}');
  assert.equal(r.run('replayTutorial("equipment_basics")'),true);assert.equal(active(r).mode,'replay');
  r.run('tutorialControl("next")');assert.equal(step(r),'info');
- assert.equal(r.run('tutorialControl("next")'),false,'looking at a gear is harmless, so the replay still waits for it');
+ assert.equal(r.run('tutorialControl("next")'),true,'下一步 is never blocked');r.run('tutorialControl("back")');assert.equal(step(r),'info');
  r.run(`selectInventoryGear('${id}');openInventoryWear('${id}')`);assert.equal(step(r),'equip');
  assert.equal(active(r).advance.explainOnly,true,'the wear step only explains during a replay');
  r.run('tutorialControl("next");tutorialControl("next")');assert.equal(active(r),null);
@@ -125,7 +126,7 @@ test('a popup guide lists its steps without taking over the page; 「關閉」 c
 test('one guide at a time, in list order; others wait',()=>{
  const r=game();
  edit(r,t=>{const m=M.copy(t.modules[2]);m.type='guide';m.id='battle_second';m.title='第二個探索教學';m.trigger.page='battle';m.steps=[M.step('one','一','說明',{page:'battle'})];t.modules.push(m);});
- r.run('setTab("statistics");setTab("battle")');assert.equal(active(r).id,'explore_basics');
+ r.run('setTab("roster");setTab("battle")');assert.equal(active(r).id,'explore_basics');
  assert.equal(r.json('__EMBERWILD_TUTORIAL.start("battle_second").ok'),false,'a second guide is refused while one runs');
  r.run('tutorialControl("skipAll");__EMBERWILD_TUTORIAL.evaluate()');assert.equal(active(r).id,'battle_second','the next one starts after the first ends');
 });
@@ -153,7 +154,7 @@ test('old saves load without tutorial data; finished basics are recognised inste
 test('a revised module is offered again only when marked, and never forced',()=>{
  const r=game();r.run('render();tutorialControl("next");tutorialControl("next");startSelectedExploration();__EMBERWILD_TUTORIAL.evaluate();tutorialControl("next");stopTeamExploration()');
  assert.equal(records(r).explore_basics.completed,true);
- edit(r,t=>{t.modules[0].revision=2;});r.run('setTab("statistics");setTab("battle")');assert.equal(active(r),null,'a new revision alone changes nothing');
+ edit(r,t=>{t.modules[0].revision=2;});r.run('setTab("roster");setTab("battle")');assert.equal(active(r),null,'a new revision alone changes nothing');
  edit(r,t=>{t.modules[0].revision=3;t.modules[0].reprompt=true;});r.run('render()');
  assert.equal(active(r),null,'not started automatically');assert.match(r.run("$('tutorial-notices').innerHTML"),/教學已更新：探索/);
  assert.equal(records(r).explore_basics.completed,true,'the completed record stays');
@@ -174,3 +175,4 @@ test('a character made without the prologue gets no automatic guide, but can sti
  const p=loadRuntime(root);p.run('selectSaveSlot(1);__EMBERWILD_STARTER_PACK.asPrologue(()=>start(0));closeModal();clearInterval(timer)');
  assert.equal(p.run('party.tutorials.auto'),true);
 });
+

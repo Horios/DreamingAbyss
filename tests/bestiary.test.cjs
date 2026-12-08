@@ -4,9 +4,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 function game(){const r=loadRuntime(root);r.run('selectSaveSlot(1);start(0);closeModal();clearInterval(timer);');return r;}
-test('the 探索 category has a 怪物圖鑑 page listing the region monsters with artwork and grouped drops',()=>{
+test('the 圖鑑 category has a 怪物圖鑑 page listing the region monsters with artwork and grouped drops',()=>{
  const r=game();
- assert.match(r.run('gameSubtabsHTML("battle")'),/怪物圖鑑/,'the 探索 tabs include 怪物圖鑑');
+ /* 圖鑑 holds only 怪物圖鑑 once 任務 has its own category, so there are no sub-tabs. */assert.equal(r.run('gameSubtabsHTML("bestiary")'),'');assert.match(r.run('gameNavigationHTML("bestiary")'),/class="game-menu-item active" data-nav-group="codex" data-page="bestiary"/,'the 圖鑑 category is current on 怪物圖鑑');
  r.run("setTab('bestiary')");assert.equal(r.run('tab'),'bestiary');
  const html=r.run('bestiaryView()');
  assert.match(html,/怪物圖鑑/);assert.match(html,/苔原史萊姆/);assert.match(html,/古木守望者/);assert.match(html,/<span class="tag">BOSS<\/span>/);

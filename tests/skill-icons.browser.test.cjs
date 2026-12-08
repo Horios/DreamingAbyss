@@ -6,8 +6,8 @@ test('Chromium: existing icon maker, offline catalog, appearance/effects, JSON d
   let doc,file,originalId,baseline,iconCount,skillRef;
   // Skill system v1 moved protagonist skills to the workbench; the existing icon picker lives on companion skill pages.
   // The game checks render the same custom icon on the protagonist's starting skill, set in the imported document.
-  // The new protagonist starts with its class mastery 0 skill in active slot 1; the game renders that slot's icon.
-  /* v0.226: the warrior starts with 重擊 (class0-initial2); use whichever skill class mastery 0 grants. */const starterId=d=>d.skillSystem.classRules[0].initial.find(x=>!x.masteryLevel).skillId;
+  // The new protagonist starts with its Lv.1 skill in active slot 1; the game renders that slot's icon.
+  /* v0.226: the warrior starts with 重擊 (class0-initial2); use whichever skill Lv.1 grants. */const starterId=d=>d.skillSystem.classRules[0].initial.find(x=>x.level<=1).skillId;
   const setStarterIcon=(d,type)=>{const def=d.skillSystem.definitions.find(sk=>sk.id===starterId(d));def.iconType=type;const a=def.adapter;d.classes[a.job].skills[a.index].iconType=type;return d;};
   const protagonistIcon=buffer=>{const d=JSON.parse(buffer);return Buffer.from(JSON.stringify(setStarterIcon(d,'custom:'+d.skillIcons[0].id)));};
   const change=async(key,value)=>{await p.locator(`[data-icon-appearance="${key}"]`).fill(String(value));await p.locator(`[data-icon-appearance="${key}"]`).blur();};
@@ -77,15 +77,15 @@ test('Chromium: existing icon maker, offline catalog, appearance/effects, JSON d
     });
     await t.test('preview game uses the real options JSON input and renders the same SVG, color, size and animation in the current team UI',async()=>{
       await g.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);});await g.waitForTimeout(80);await g.evaluate(()=>{closeModal();setTab('options');});
-      await require('./runtime.cjs').importBalanceFile(g,'icons-roundtrip.json',protagonistIcon(fs.readFileSync(file)));await g.waitForFunction(n=>__EMBERWILD_MASTERY.iconDefinitions().length===n,iconCount+1);
+      await require('./runtime.cjs').importBalanceFile(g,'icons-roundtrip.json',protagonistIcon(fs.readFileSync(file)));await g.waitForFunction(n=>__EMBERWILD_CHARACTER_LEVEL.iconDefinitions().length===n,iconCount+1);
       assert.deepEqual(await g.evaluate(()=>exportableBalance().skillIcons),doc.skillIcons);await g.evaluate(()=>{closeModal();setTab('skills');});
       const svg=g.locator('[data-skill-slot="active:0"] svg');assert.equal(await svg.count(),1);assert.equal(await svg.evaluate(el=>el.getBoundingClientRect().width),64);assert.equal(await svg.locator('.ew-icon-motion').evaluate(el=>getComputedStyle(el).animationName),'tr-float');
-      assert(await g.evaluate(()=>{const holder=document.createElement('div');holder.innerHTML=__EMBERWILD_SKILL_ICONS.svgFor('custom:'+exportableBalance().skillIcons[0].id,__EMBERWILD_MASTERY.iconDefinitions());return holder.innerHTML===document.querySelector('[data-skill-slot="active:0"] svg').outerHTML;}));
+      assert(await g.evaluate(()=>{const holder=document.createElement('div');holder.innerHTML=__EMBERWILD_SKILL_ICONS.svgFor('custom:'+exportableBalance().skillIcons[0].id,__EMBERWILD_CHARACTER_LEVEL.iconDefinitions());return holder.innerHTML===document.querySelector('[data-skill-slot="active:0"] svg').outerHTML;}));
       await g.emulateMedia({reducedMotion:'reduce'});assert.equal(await svg.locator('.ew-icon-motion').evaluate(el=>getComputedStyle(el).animationName),'none');await g.emulateMedia({reducedMotion:'no-preference'});
     });
     await t.test('game battle/save/reload retains icons; unknown names fall back without a crash; old/no-icon JSON loads',async()=>{
       // Seconds combat advances partyClock instead of the retired round counter.
-      const rounds=await g.evaluate(()=>{const before=partyClock;let input=document.getElementById('dev-mastery-rounds');if(!input){input=document.createElement('input');input.id='dev-mastery-rounds';input.hidden=true;document.body.append(input);}input.value='5';devMasterySimulate();clearInterval(timer);save();return partyClock-before;});assert(rounds>0,'simulation advanced the seconds clock');const saved=await g.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).buildSystem);await g.reload();await g.waitForFunction(()=>party?.buildSystem);await g.evaluate(()=>{continueFromTitle();clearInterval(timer);closeModal();setTab('skills');});
+      const rounds=await g.evaluate(()=>{const before=partyClock;let input=document.getElementById('dev-sim-rounds');if(!input){input=document.createElement('input');input.id='dev-sim-rounds';input.hidden=true;document.body.append(input);}input.value='5';devLevelSimulate();clearInterval(timer);save();return partyClock-before;});assert(rounds>0,'simulation advanced the seconds clock');const saved=await g.evaluate(()=>JSON.parse(localStorage.getItem(KEY)).buildSystem);await g.reload();await g.waitForFunction(()=>party?.buildSystem);await g.evaluate(()=>{continueFromTitle();clearInterval(timer);closeModal();setTab('skills');});
       assert.deepEqual(await g.evaluate(()=>party.buildSystem),saved);assert.deepEqual(await g.evaluate(()=>exportableBalance().skillIcons),doc.skillIcons);assert.equal(await g.locator('[data-skill-slot="active:0"] svg').count(),1);
       // Team configuration (including the balance design) cannot change during an encounter; end the simulated one first.
       await g.evaluate(()=>{running=false;foes.forEach(e=>{e.hp=0;});const d=exportableBalance();d.skillIcons[0].layers[0].icon='lucide:does-not-exist';applyBalanceConfig(d);});assert.equal(await g.locator('[data-skill-slot="active:0"] svg path').count(),1);assert.equal(await g.locator('[data-skill-slot="active:0"] svg circle').count(),1);

@@ -8,7 +8,7 @@ const GEM_COLORS=['#ec5555','#51b878','#a57be4','#e9eef7','#559ff0'];
 const GEM_KINDS=GEM_NAMES.length;
 const GEMS=Array.from({length:GEM_KINDS*3},(_,id)=>{
  const kind=id%GEM_KINDS,tier=Math.floor(id/GEM_KINDS);
- const desc=['攻擊 +'+2*(tier+1),'攻擊速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
+ const desc=['攻擊 +'+2*(tier+1),'速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
  return {name:GEM_NAMES[kind]+'・'+(tier+1)+'階',desc,icon:'',color:GEM_COLORS[kind],kind,tier:tier+1};
 });
 
@@ -21,7 +21,6 @@ const BOSS_GEAR=['古木誓約','礦脈共鳴','暮沼咒印','永凍之誓','�
 
 const MODES=[{name:'普通',hp:1,atk:1,def:1,xp:1,equip:[.22,.55,1],gem:[.04,.12,.35],boss:.25,ore:1,rare:.0015},{name:'困難',hp:1.8,atk:1.35,def:1.2,xp:1.3,equip:[.38,.75,1],gem:[.08,.22,.5],boss:.4,ore:1.5,rare:.004},{name:'地獄',hp:3,atk:1.8,def:1.45,xp:1.65,equip:[.55,.95,1],gem:[.13,.35,.7],boss:.6,ore:2,rare:.008}];
 
-const tierPrefixes=['旅人','礦紋','暮影','霜刻','熔火','星隕','翠影','深淵','幽冥','極夜','煉獄','天隕'];
 
 const SUPPORT=[
  [{name:'戰吼',target:'allies',kind:'attack',value:.18,duration:10,cooldown:16,level:1}, {name:'守護誓言',target:'weakest',kind:'guard',value:.30,duration:8,cooldown:14,level:7}, {name:'破甲怒吼',target:'enemies',kind:'fracture',value:.20,duration:8,cooldown:15,level:15}],
@@ -29,7 +28,7 @@ const SUPPORT=[
  [{name:'鷹眼指引',target:'allies',kind:'critical',value:.10,duration:12,cooldown:18,level:1}, {name:'獵手標記',target:'enemy',kind:'damageAmp',element:'physical',value:.20,duration:10,cooldown:15,level:7}, {name:'風行庇佑',target:'allies',kind:'guard',value:.15,duration:8,cooldown:16,level:15}],
  [{name:'晨光祝福',target:'allies',kind:'regen',value:.025,duration:10,cooldown:16,level:1}, {name:'聖光庇護',target:'weakest',kind:'guard',value:.35,duration:8,cooldown:14,level:7}, {name:'光明祈願',target:'allies',kind:'attack',value:.22,duration:10,cooldown:18,level:15}, {name:'苦痛蔓延',description:'指定攻擊力最高的夥伴，使其下一次單體技能對額外最多 2 名敵人造成 30% 傷害。',target:'rankedAllies',statusTarget:'rankedAllies',statusTargetStat:'attack',statusTargetOrder:'highest',statusTargetIncludeSelf:false,kind:'applyStatus',statusId:'pain-spread',element:'light',value:0,effectPerLevel:0,duration:99,cooldown:16,level:1}]
 ];
-const EFFECT_NAMES={attack:'攻擊',guard:'減傷',fracture:'破甲',power:'技能效果',weaken:'攻擊降低',vulnerable:'承傷增加',critical:'暴擊率',regen:'每回合回復生命'};
+const EFFECT_NAMES={attack:'攻擊',guard:'減傷',fracture:'破甲',power:'技能效果',weaken:'攻擊降低',critical:'暴擊率',regen:'每回合回復生命'};
 const TARGET_NAMES={allies:'我方全體',weakest:'生命比例最低的隊友',enemies:'敵方全體',enemy:'目前集火目標'};
 
 const SKILL_ELEMENTS=[['physical','light','physical','shadow','light','light'],['fire','ice','fire','shadow','fire','wind'],['wind','wind','physical','physical','wind','light'],['light','light','light','light','light','light']];
@@ -37,23 +36,14 @@ const REGION_ELEMENTS=['wind','physical','shadow','ice','fire','shadow'];
 const ORIGINAL_RACES=[['spirit','beast','plant','plant'],['beast','beast','construct','construct'],['beast','spirit','undead','undead'],['beast','spirit','beast','beast'],['beast','beast','construct','demon'],['demon','spirit','construct','construct']];
 const SUPPORT_ELEMENTS=[['physical','light','physical'],['wind','ice','fire'],['wind','physical','wind'],['light','light','light']];
 
-const SIDE_REGIONS=[
- ['赤楓丘陵','fire',[['燼翼火蛾','燼翼粉',10,'spirit'],['赤鬃山狼','赤鬃毛皮',1,'beast'],['焦根樹人','焦根木髓',2,'plant'],['炭殼魔偶','炭殼碎片',6,'construct']],['赤楓炎靈','炎靈心木',3,'spirit']],
- ['潮汐洞窟','ice',[['潮影蝙蝠','潮影翼膜',4,'beast'],['寒潮蜥蜴','寒潮腺體',5,'beast'],['海霧幽魂','海霧結珠',11,'undead'],['鹽晶魔像','鹽晶塊',6,'construct']],['潮汐巨像','深潮齒輪',7,'construct']],
- ['白骨墓園','shadow',[['墓園亡魂','亡者殘響',11,'undead'],['噬骨獵犬','噬骨獠牙',20,'beast'],['墓火飛蛾','墓火鱗片',10,'spirit'],['腐枝守衛','腐枝黑核',2,'plant']],['白骨巫后','巫后骨印',11,'undead']],
- ['雷鳴高地','wind',[['雷牙蒼狼','雷牙',12,'beast'],['風暴妖精','風暴晶羽',13,'spirit'],['雷殼魔偶','雷殼銅片',6,'construct'],['高地巨熊','高地熊膽',14,'beast']],['雷鳴獸王','獸王雷角',15,'beast']],
- ['蒼翠聖所','light',[['聖樹幼靈','聖樹芽核',2,'plant'],['晶光妖精','晶光翼',13,'spirit'],['聖羽渡鴉','聖羽',17,'beast'],['失序聖鎧','聖鎧殘片',18,'construct']],['聖所守護者','聖所徽核',19,'construct']],
- ['幽冥邊境','shadow',[['冥界獵犬','冥犬黑牙',20,'demon'],['幽影水母','幽影觸鬚',21,'spirit'],['黑曜魔像','黑曜脊核',22,'construct'],['游蕩冤魂','邊境魂塵',11,'undead']],['幽冥觀測者','冥視之瞳',23,'demon']]
-];
-const HIGH_REGION_NAMES=['炎晶裂谷','深海祭壇','亡者王庭','風暴浮島','聖光禁林','日蝕深淵'];
 
 // v0.215: one template per slot and class (warrior, mage and archer keep one weapon per weapon type; mage and priest share
 // 布袍; accessories are worn by every class). Weapons and the two lighter armors carry their base difference; 皮盾 has
-// defense instead of attack (baseStat). weaponType comes from mastery-core's name table.
+// defense instead of attack (baseStat). weaponType comes from character-level-core's name table.
 const ITEM_FORMS=[
- [[{id:'job0-slot0-form0',name:'長劍',fixedEffects:[{key:'flatAttack',value:0}]},{id:'job0-slot0-form2',name:'巨斧',fixedEffects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]}], [{id:'job0-slot1-form0',name:'鐵甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0]}], [{id:'job0-slot2-form0',name:'皮盾',fixedEffects:[{key:'flatAttack',value:0}],baseStat:'defense'}], [{id:'job0-slot3-form0',name:'木腕甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
+ [[{id:'job0-slot0-form0',name:'長劍',fixedEffects:[{key:'flatAttack',value:0}]},{id:'job0-slot0-form2',name:'巨斧',fixedEffects:[{key:'gearAtkPct',value:10},{key:'speedPct',value:-10}]}], [{id:'job0-slot1-form0',name:'鐵甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0]}], [{id:'job0-slot2-form0',name:'皮盾',fixedEffects:[{key:'flatAttack',value:0}],baseStat:'defense'}], [{id:'job0-slot3-form0',name:'木腕甲',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
  [[{id:'job1-slot0-form0',name:'木杖',fixedEffects:[{key:'skillDamagePct',value:5}]},{id:'job1-slot0-form2',name:'水晶球',fixedEffects:[{key:'cooldownPct',value:5}]}], [{id:'job1-slot1-form0',name:'布袍',fixedEffects:[{key:'gearDefPct',value:-20}],wearableJobs:[1,3]}], [{id:'job1-slot2-form0',name:'法書',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job1-slot3-form0',name:'硬木符印',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
- [[{id:'job2-slot0-form0',name:'長弓',fixedEffects:[{key:'gearAtkPct',value:10},{key:'attackSpeedPct',value:-10}]},{id:'job2-slot0-form1',name:'手弩',fixedEffects:[{key:'attackSpeedPct',value:10}]}], [{id:'job2-slot1-form0',name:'皮衣',fixedEffects:[{key:'gearDefPct',value:-10}],wearableJobs:[2]}], [{id:'job2-slot2-form0',name:'皮箭袋',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job2-slot3-form0',name:'木戒指',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
+ [[{id:'job2-slot0-form0',name:'長弓',fixedEffects:[{key:'gearAtkPct',value:10},{key:'speedPct',value:-10}]},{id:'job2-slot0-form1',name:'手弩',fixedEffects:[{key:'speedPct',value:10}]}], [{id:'job2-slot1-form0',name:'皮衣',fixedEffects:[{key:'gearDefPct',value:-10}],wearableJobs:[2]}], [{id:'job2-slot2-form0',name:'皮箭袋',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job2-slot3-form0',name:'木戒指',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]],
  [[{id:'job3-slot0-form0',name:'權杖',fixedEffects:[{key:'defensePct',value:5}]}], [], [{id:'job3-slot2-form0',name:'聖徽',fixedEffects:[{key:'flatAttack',value:0}]}], [{id:'job3-slot3-form0',name:'手鍊',fixedEffects:[{key:'flatAttack',value:0}],wearableJobs:[0,1,2,3]}]]
 ];
 const EQUIP_POSITION_NAMES=['武器','護甲','副手','飾品 1','飾品 2'];

@@ -2,8 +2,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberwildTokens=api;})(globalThis,function(){
   'use strict';
   const TYPE='companionToken',VERSION=1,copy=x=>JSON.parse(JSON.stringify(x));
-  const stats=['hp','atk','def','crit','critDamage','attackSpeedPct','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'];
-  const effectKeys=['flatAttack','flatHp','flatDefense','attackPct','hpPct','defensePct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamagePct','attackSpeedPct','allCooldownReduction','dropRateBonus','basicElement','elementDamagePct','elementResistPct','raceDamagePct','skillEffectPct','skillCooldownReduction'];
+  const stats=['hp','atk','def','crit','critDamage','speedPct','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'];
+  const effectKeys=['flatAttack','flatHp','flatDefense','attackPct','hpPct','defensePct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamagePct','speedPct','allCooldownReduction','dropRateBonus','basicElement','elementDamagePct','elementResistPct','raceDamagePct','skillEffectPct','skillCooldownReduction'];
   const events=['battleStart','kill','receivedHit','basicHit','activeSkill','procSkill','skillCast','sameTarget','lowHealth','damage','round'];
   const actions=['attack','guard','critical','power','heal','shield','extraDamage','damageBonus','healingBonus'];
   const elements=['physical','fire','ice','wind','light','shadow'],races=['beast','plant','undead','construct','demon','spirit'];
@@ -13,20 +13,20 @@
   const defaults={schemaVersion:VERSION,qualityMultipliers:[1,1.12,1.25,1.4],drop:{enabled:true,chanceByDifficulty:[.008,.012,.016],qualityWeights:[61,26,11,2],minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss','final']},catalog:[
     token('berserk','狂戰信物',[fx('flatAttack',2),fx('critDamage',5),fx('flatHp',6)],ability('kill','attack',.12)),
     token('guardian','守護信物',[fx('flatHp',10),fx('flatDefense',2),fx('elementResistPct',3)],ability('receivedHit','guard',.10,{cooldown:2})),
-    token('pursuit','追擊信物',[fx('flatAttack',2),fx('attackSpeedPct',2),fx('crit',2)],ability('basicHit','extraDamage',.35,{chance:.18,duration:0})),
+    token('pursuit','追擊信物',[fx('flatAttack',2),fx('speedPct',2),fx('crit',2)],ability('basicHit','extraDamage',.35,{chance:.18,duration:0})),
     token('arcane','魔導信物',[fx('flatAttack',3),fx('pierce',1),fx('critDamage',3)],ability('activeSkill','damageBonus',.08,{duration:0,cooldown:0})),
-    token('echo','迴響信物',[fx('flatAttack',2),fx('attackSpeedPct',3),fx('flatHp',4)],ability('skillCast','power',.08,{cooldown:2})),
+    token('echo','迴響信物',[fx('flatAttack',2),fx('speedPct',3),fx('flatHp',4)],ability('skillCast','power',.08,{cooldown:2})),
     token('hunt','狩獵信物',[fx('flatAttack',2),fx('crit',2),fx('critDamage',5)],ability('sameTarget','damageBonus',.10,{threshold:3,duration:0,cooldown:0})),
     token('prayer','祈禱信物',[fx('flatAttack',2),fx('flatHp',8),fx('flatDefense',1)],ability('activeSkill','healingBonus',.12,{duration:0,cooldown:0})),
     token('revival','復甦信物',[fx('flatHp',12),fx('flatDefense',2),fx('evasion',1)],ability('lowHealth','shield',.18,{threshold:.3,maxTriggers:1,duration:0})),
-    token('plunder','掠奪信物',[fx('flatAttack',2),fx('flatHp',6),fx('attackSpeedPct',1)],ability('damage','heal',.04,{chance:.15,duration:0})),
+    token('plunder','掠奪信物',[fx('flatAttack',2),fx('flatHp',6),fx('speedPct',1)],ability('damage','heal',.04,{chance:.15,duration:0})),
     token('endurance','持久信物',[fx('flatHp',10),fx('flatAttack',1),fx('flatDefense',1)],ability('round','attack',.10,{threshold:4,duration:3,maxTriggers:1}))
   ]};
   defaults.catalog[1].effects[2].element='physical';
   function assert(ok,message){if(!ok)throw Error(message);}
   // v0.196: the fixed speed effect became attack speed percent points (+1/+2/+3 -> +1%/+2%/+3%). Older catalogs and the
   // snapshots copied into owned tokens are renamed once; the value is kept. Running it again changes nothing.
-  function migrateEffectList(list){if(Array.isArray(list))for(const e of list)if(e&&e.key==='speed')e.key='attackSpeedPct';return list;}
+  function migrateEffectList(list){if(Array.isArray(list))for(const e of list)if(e&&(e.key==='speed'||e.key==='attackSpeedPct'))e.key='speedPct';return list;}
   const number=(n,lo=0,hi=1e6)=>typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi;
   const integer=(n,lo=0,hi=1e6)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
   const ident=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(s);

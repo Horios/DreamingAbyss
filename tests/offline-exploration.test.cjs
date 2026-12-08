@@ -3,7 +3,7 @@ const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirnam
 const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
 function game(){const r=loadRuntime(root);r.ctx.seed=seed;r.ctx.setTimeout=fn=>setImmediate(fn);r.run(`applyBalanceConfig(seed,{persist:false});selectSaveSlot(1);start(0);closeModal();globalThis.rngState=123456;Math.random=()=>{rngState=(Math.imul(rngState,1664525)+1013904223)>>>0;return rngState/4294967296;};startSelectedExploration();save();`);return r;}
 async function settle(r,ms){r.advance(ms);await r.run('EmberwildOffline.settle()');assert.equal(r.run('EmberwildOffline.failed'),false);assert.equal(r.run('EmberwildOffline.busy'),false);}
-function result(r){return json(r,`({members:party.members.map(h=>({lv:h.lv,xp:h.xp,hp:h.hp,shield:h.shield,kills:h.totalKills,skills:h.skills,mastery:h.mastery})),gold:state.gold,ore:state.ore,materials:state.materials,gems:state.gems,consumables:state.consumables,bag:state.bag.map(g=>{const o={...g};delete o.id;return o;}),foes:foes.map(e=>({name:e.name,hp:e.hp,shield:e.shield,turn:e.turn})),partyClock,round,cooldowns:actorCooldowns,supportCooldowns,boosts:party.timedBoosts,progress:combatRoundProgress?{index:combatRoundProgress.index,unit:combatRoundProgress.unit}:null})`);}
+function result(r){return json(r,`({members:party.members.map(h=>({lv:h.lv,xp:h.xp,hp:h.hp,shield:h.shield,kills:h.totalKills,skills:h.skills,mastery:h.mastery})),gold:state.gold,ore:state.ore,materials:state.materials,gems:state.gems,consumables:state.consumables,bag:state.bag.map(g=>{const o={...g};delete o.id;return o;}),foes:foes.map(e=>({name:e.name,hp:e.hp,shield:e.shield,turn:e.turn})),partyClock,cooldowns:actorCooldowns,supportCooldowns,boosts:party.timedBoosts})`);}
 test('fixed random sequence: visible timeline and offline events give identical combat, levels and original drops',async()=>{
  // Align the first due event with the first 50ms foreground check. At a 1500ms
  // interval, a 60s endpoint otherwise straddles one extra offline action at 0ms.
@@ -44,7 +44,6 @@ test('24-minute one-action victories respect the shared action floor and never d
   for(const r of [visible,offline])r.run(`
    state.active=[];state.supportSlots=[];
    castPartySkill=()=>false;castSupport=()=>false;
-   initiativeOrder=()=>[{side:'hero',id:heroKey(state),actor:state}];
    performHeroBasic=()=>{for(const e of foes)e.hp=0;};
    globalThis.earningWins=0;const baseFinish=finalizeBattleStatistics;
    finalizeBattleStatistics=function(outcome){if(activeBattleStat&&outcome==='victory')earningWins++;return baseFinish(outcome);};
@@ -65,7 +64,7 @@ test('24-minute one-action victories respect the shared action floor and never d
  }
 });
 test('resume a persisted mid-turn cursor including support, enemy cooldowns, control, custom status and token state',async()=>{
- const a=game();for(let i=0;i<10;i++){a.advance(50);a.run('tick()');}a.run('save()');assert(a.run('!!EmberwildSecondsCombat.pack().timeline'));assert.equal(a.run('combatRoundProgress'),null);
+ const a=game();for(let i=0;i<10;i++){a.advance(50);a.run('tick()');}a.run('save()');assert(a.run('!!EmberwildSecondsCombat.pack().timeline'));
  const data=json(a,'packParty()'),rng=a.run('rngState'),serial=a.run('uidSerial'),b=game();b.advance(500);b.ctx.saved=data;b.run('loadParty(saved);');b.ctx.rng=rng;b.ctx.serial=serial;b.run('rngState=rng;uidSerial=serial');
  await settle(a,60000);await settle(b,60000);assert.deepEqual(result(b),result(a));assert.equal(b.run('party.offlineExploration.receipt.kills'),a.run('party.offlineExploration.receipt.kills'));
 });
@@ -152,7 +151,7 @@ test('a failed checkpoint restores the last committed batch and keeps its unfini
  r.ctx.localStorage.setItem=put;await r.run('retryOfflineExploration()');assert.equal(r.run('EmberwildOffline.failed'),false);assert.equal(r.run('party.offlineExploration.lastAt'),r.now);assert.equal(r.run('party.offlineExploration.receipt.kills'),r.run('state.totalKills'));assert.equal(r.run('party.offlineExploration.receipt.complete'),true);
 });
 test('quest challenge and terminal victory survive cold combat restoration and use existing quest kill events',async()=>{
- const r=game();r.run(`stopTeamExploration();setClassMasteryLevel(19);syncParty();refillParty();__EMBERWILD_STORY.record('shop_rescue').started=true;startQuestEncounter('shop_rescue/rescue');save();globalThis.copySave=structuredClone(packParty());loadParty(copySave);`);
+ const r=game();r.run(`stopTeamExploration();setCharacterLevel(20);syncParty();refillParty();__EMBERWILD_STORY.record('shop_rescue').started=true;startQuestEncounter('shop_rescue/rescue');save();globalThis.copySave=structuredClone(packParty());loadParty(copySave);`);
  assert.equal(r.run('party.questChallenge.key'),'shop_rescue/rescue');await settle(r,60000);assert.equal(r.run('party.offlineExploration.receipt.stage'),'解救商人');assert.equal(r.run('party.offlineExploration.receipt.kills'),3);assert.equal(r.run('__EMBERWILD_STORY.stats().encounters["shop_rescue/rescue"]'),1);assert.equal(r.run('running'),false);
 });
 
@@ -165,4 +164,4 @@ test('multi-hour replay paints progress before work and reports simulation curso
  assert.equal(r.run('EmberwildOffline.failed'),false);assert.equal(r.run('party.offlineExploration.lastAt'),r.now);assert.match(box.innerHTML,/計入離線/);assert.match(box.innerHTML,/有效掛機/);assert.doesNotMatch(box.innerHTML,/<progress/);assert.deepEqual(r.errors,[]);
 });
 // v0.161 removed character levels: level-gap drops, level-ups and XP boundaries no longer exist.
-// Offline class mastery, its cap and the 1/8/24 hour settlements are covered by level-removal.test.cjs.
+// Offline character XP, its cap and the 1/8/24 hour settlements are covered by level-removal.test.cjs.

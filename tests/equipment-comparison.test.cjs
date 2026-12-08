@@ -12,8 +12,8 @@ test('Equipment previews match actual swaps for every class and position, includ
     for(let job=0;job<4;job++){
       start(job);closeModal();const h=playerHero();h.lv=30;save();
       for(let position=0;position<5;position++){
-        const g=gear(1,Math.min(position,3),0,job);
-        g.prefixId='';g.suffixId='';g.affix=[{type:0,rank:1,value:7},{type:2,rank:1,value:8},{type:9,rank:1,value:5}];
+        const g=gear(Math.min(position,3),0,job);
+        g.affix=[{type:0,rank:1,value:7},{type:2,rank:1,value:8},{type:9,rank:1,value:5}];
         h.bag.push(g);
         const idle=equipmentComparison(h,g,position),equipped=JSON.stringify(h.equipped),plan=JSON.stringify(__EMBERWILD_TEAMS.plan());
         spawnGroup();
@@ -25,7 +25,7 @@ test('Equipment previews match actual swaps for every class and position, includ
         stopTeamExploration();
         equipSharedGear(g.id,memberKey(h),position);
         const actual=stats(h),keys={'生命上限':'hp','攻擊力':'atk','防禦力':'def','暴擊率':'crit','暴擊傷害':'critDamage','防禦穿透':'pierce','防禦無視':'defenseIgnore','生命竊取':'lifesteal','閃避率':'evasion','全屬性增傷':'elementBonus','BOSS 增傷':'bossDamage','速度':'speed'};
-        results.push({job,position,idle,combat,unchanged,restored,worn:h.equipped[position]===g.id,expected:idle.map(row=>Number((actual[keys[row.label]]*(row.percent?100:1)).toFixed(2)))});
+        results.push({job,position,idle,combat,unchanged,restored,worn:h.equipped[position]===g.id,stats:idle.filter(row=>keys[row.label]).map(row=>row.after),expected:idle.filter(row=>keys[row.label]).map(row=>Number((actual[keys[row.label]]*(row.percent?100:1)).toFixed(2))),/* skill cooldown rows (e.g. 「魔爆 冷卻」) come from weapon skill effects, not stats() */other:idle.filter(row=>!keys[row.label]).map(row=>row.after)});
       }
     }
     return results;
@@ -36,7 +36,8 @@ test('Equipment previews match actual swaps for every class and position, includ
     assert.ok(result.idle.length,context);
     assert.deepEqual(result.combat,result.idle,context);
     assert.ok(result.unchanged&&result.restored&&result.worn,context);
-    assert.deepEqual(result.idle.map(row=>row.after),result.expected,context);
+    assert.deepEqual(result.stats,result.expected,context);
+    assert.ok(result.other.every(n=>Number.isFinite(n)),context);
   }
   assert.deepEqual(r.errors,[]);
 });
@@ -44,7 +45,7 @@ test('Equipment previews match actual swaps for every class and position, includ
 test('Affix deltas sum duplicates, retain lost bonuses, separate targets and include unlearned skills',()=>{
   const r=loadRuntime(root);
   const result=json(r,`
-    start(1);closeModal();const h=playerHero(),current=h.bag.find(g=>g.id===h.equipped[1]),next=gear(1,1,0,1);
+    start(1);closeModal();const h=playerHero(),current=h.bag.find(g=>g.id===h.equipped[1]),next=gear(1,0,1);
     current.affix=[{type:2,rank:1,value:8},{type:0,rank:1,value:3},{type:0,rank:1,value:3},{type:12,rank:1,value:9,element:'fire'},{type:5,rank:1,value:2,skill:0}];
     next.affix=[{type:0,rank:1,value:5},{type:4,rank:1,value:18,skill:3},{type:12,rank:1,value:6,element:'ice'},{type:5,rank:1,value:1,skill:0}];
     const proc=CLASSES[1].skills.findIndex(sk=>sk[1]==='proc');
@@ -66,7 +67,7 @@ test('Affix deltas sum duplicates, retain lost bonuses, separate targets and inc
 test('An enhanced equipped item uses live values in previews while combat retains the original snapshot',()=>{
   const r=loadRuntime(root);
   const result=json(r,`
-    start(0);closeModal();const h=playerHero(),worn=h.bag.find(g=>g.id===h.equipped[0]),next=gear(1,0,0,0);next.affix=[{type:0,rank:1,value:20}];h.bag.push(next);
+    start(0);closeModal();const h=playerHero(),worn=h.bag.find(g=>g.id===h.equipped[0]),next=gear(0,0,0);next.affix=[{type:0,rank:1,value:20}];h.bag.push(next);
     spawnGroup();running=true;EmberwildSecondsCombat.step();const frozen=EmberwildBattleConfiguration.combat(()=>stats(h));worn.plus=10;
     const idle=__EMBERWILD_TEAM_EQUIPMENT.withLiveEquipment(()=>equipmentComparison(h,next,0)),preview=equipmentComparison(h,next,0),battle=EmberwildBattleConfiguration.combat(()=>stats(h)),live=stats(h);
     return {idle,preview,frozen,battle,live,pending:EmberwildBattleConfiguration.pending()};

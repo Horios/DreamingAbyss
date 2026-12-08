@@ -301,16 +301,5 @@
       "durationSeconds": 0
     },
     "statEffects": {}
-  },
-  {
-    "id": "power_tier_reroll",
-    "type": "gearTierReroll",
-    "cost": 0,
-    "sellPrice": 80,
-    "duration": 0,
-    "name": "強度重鑄石",
-    "shopEnabled": false,
-    "textStyleId": "",
-    "statEffects": {}
   }
 ]

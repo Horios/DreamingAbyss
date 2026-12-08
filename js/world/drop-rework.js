@@ -55,8 +55,10 @@
       try{return base.call(this,e,...args);}finally{lootContext=previous;}
     };
   }
+  const isUniqueSkillGear=g=>!isToken(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
   const baseAddGear=addGear;
   addGear=function(g,...args){
+    if(g&&isUniqueSkillGear(g)&&!g.locked)g.locked=true;
     if(!lootContext||!g||hidden(g)||isToken(g))return baseAddGear.call(this,g,...args);
     g.unidentified={version:1,slot:g.slot,level:typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g.equipmentLevel??null,source:{...lootContext},at:Date.now()};
     // Journal lines written while the item is added name only the slot, never the quality or the item.
@@ -75,7 +77,6 @@
     return `<div class="gear-unidentified-detail" data-unidentified-gear="${esc(g.id)}"><p><b>${esc(unidentifiedName(g))}</b> · <span class="tag">未鑑定</span></p><p>部位：${esc(SLOT_NAMES[u.slot]||'—')} · 裝等 ${esc(u.level??'—')}</p><p class="small">鑑定後才會顯示名稱、品質、能力、詞條、孔位與技能。鑑定免費，必定成功，不會改變裝備內容。</p><div class="actions"><button type="button" class="primary" onclick="identifyGear('${esc(g.id)}')">鑑定</button></div></div>`;
   }
   globalThis.unidentifiedGearDetailHTML=unidentifiedDetail;
-  if(typeof globalThis.gearInfoDetailHTML==='function'){const base=globalThis.gearInfoDetailHTML;globalThis.gearInfoDetailHTML=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
   if(typeof inventoryGearDetail==='function'){const base=inventoryGearDetail;inventoryGearDetail=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
   if(typeof inlineInventoryView==='function'){
     const base=inlineInventoryView;
@@ -90,7 +91,7 @@
   const byId=id=>typeof findGear==='function'?findGear(id):null;
   if(typeof eligibleWearers==='function'){const base=eligibleWearers;eligibleWearers=function(g,...args){return hidden(g)?[]:base.call(this,g,...args);};}
   const guard=(name,pick=args=>byId(args[0]))=>{const base=globalThis[name];if(typeof base!=='function')return;globalThis[name]=function(...args){return hidden(pick(args))?refuse():base.apply(this,args);};};
-  for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','moveToWorkshop','socketEquipmentGem','rerollEquipmentPowerTier','openInventoryWear','extractGearSkill'])guard(name);
+  for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','moveToWorkshop','socketEquipmentGem','openInventoryWear','extractGearSkill'])guard(name);
   if(typeof canEnhance==='function'){const base=canEnhance;canEnhance=function(g,...args){return !hidden(g)&&base.call(this,g,...args);};globalThis.canEnhance=canEnhance;}
   /* Bulk sale and salvage never include unidentified gear: they are set aside for the call and put back in place. */
   function withoutUnidentified(fn){
@@ -104,11 +105,11 @@
   function identify(ids){
     const list=[...new Set(ids)].map(byId).filter(hidden);
     if(!list.length)return {count:0,byQuality:[0,0,0,0],exclusive:0};
-    const saved=list.map(g=>[g,g.unidentified]);
-    for(const g of list){delete g.unidentified;g.identifiedAt=Date.now();}
-    if(save()===false){for(const [g,u] of saved){g.unidentified=u;delete g.identifiedAt;}toast(typeof saveFailureText==='function'?saveFailureText():'無法儲存，未鑑定');return null;}
+    const saved=list.map(g=>[g,g.unidentified,!!g.locked]);
+    for(const g of list){delete g.unidentified;g.identifiedAt=Date.now();if(isUniqueSkillGear(g))g.locked=true;}
+    if(save()===false){for(const [g,u,wasLocked] of saved){g.unidentified=u;delete g.identifiedAt;g.locked=wasLocked;}toast(typeof saveFailureText==='function'?saveFailureText():'無法儲存，未鑑定');return null;}
     const byQuality=[0,0,0,0];let exclusive=0;
-    for(const g of list){byQuality[Math.max(0,Math.min(3,gearQualityRank(g)))]++;if(g.boss!==undefined||g.formJob===4)exclusive++;}
+    for(const g of list){byQuality[Math.max(0,Math.min(3,gearQualityRank(g)))]++;if(g.boss!==undefined||g.formJob===4||g.skillId)exclusive++;}
     return {count:list.length,byQuality,exclusive};
   }
   function summary(r){

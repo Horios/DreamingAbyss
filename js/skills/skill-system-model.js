@@ -4,7 +4,7 @@
   'use strict';
   const VERSION=1,copy=x=>JSON.parse(JSON.stringify(x));
   const types=['active','proc','support','passive'],sources=['class','quest','equipment','advanced','companion'];
-  const emptyConditions=()=>({classMasteryLevel:0,quests:[],materials:[],bossKills:[],eliteKills:[],bossEquipment:[]});
+  const emptyConditions=()=>({characterLevel:0,quests:[],materials:[],bossKills:[],eliteKills:[],bossEquipment:[]});
   const integer=(v,min=0,max=1e12)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
   const finite=(v,min=0,max=1e9)=>Number.isFinite(v)&&v>=min&&v<=max;
   const safe=v=>typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(v)&&!['constructor','prototype','__proto__'].includes(v);
@@ -27,15 +27,15 @@
     ];
     for(let job=0;job<4;job++)for(let n=0;n<3;n++){
       const id=`class${job}-initial${n}`,index=d.classes[job].skills.length+n,t=templates[job][n];
-      const sk={id,name:names[job][n],description:descriptions[job][n],type:'active',activation:'active',jobs:[job],adapter:{job,index,kind:'core'},sources:[{type:'class',level:[1,3,5][n]}],usageScope:'character',partnerId:null,requiredLevel:[1,3,5][n],requiresAdvanced:false,requiredMastery:null,requiredMasteryLevel:0,mastery:['sword','fire','bow','light'][job],weaponTypes:[],unlockConditions:emptyConditions(),iconType:'auto',powerPerLevel:0,element:job===1?'fire':job===3?'light':'physical',maxTargets:1,hitCount:1,baseCritRate:0,baseCritDamage:1.5,defensePenetration:0,defenseIgnore:0,commonEffectKeys:['target'],targetLimit:true,...t};
+      const sk={id,name:names[job][n],description:descriptions[job][n],type:'active',activation:'active',jobs:[job],adapter:{job,index,kind:'core'},sources:[{type:'class',level:[1,3,5][n]}],usageScope:'character',partnerId:null,requiredLevel:[1,3,5][n],requiresAdvanced:false,weaponTypes:[],unlockConditions:emptyConditions(),iconType:'auto',powerPerLevel:0,element:job===1?'fire':job===3?'light':'physical',maxTargets:1,hitCount:1,baseCritRate:0,baseCritDamage:1.5,defensePenetration:0,defenseIgnore:0,commonEffectKeys:['target'],targetLimit:true,...t};
       if(!sk.systemEffect&&sk.hitCount>1)sk.commonEffectKeys.push('hitCount');
       definitions.push(sk);classRules[job].initial.push({skillId:id,level:sk.requiredLevel});
     }
     for(const sk of definitions)if(sk.sources.some(s=>s.type==='advanced'))classRules[sk.jobs[0]].advanced.push({skillId:sk.id,level:Math.max(15,sk.requiredLevel??sk.level??1)});
-    const gems=[['atk','flat',[2,4,6]],['attackSpeedPct','percent',[1,2,3]],['crit','ratio',[.01,.02,.03]],['hp','flat',[10,20,30]],['def','flat',[1,2,3]]].map(([stat,unit,values],kind)=>({kind,base:{stat,unit,values}}));
+    const gems=[['atk','flat',[2,4,6]],['speedPct','percent',[1,2,3]],['crit','ratio',[.01,.02,.03]],['hp','flat',[10,20,30]],['def','flat',[1,2,3]]].map(([stat,unit,values],kind)=>({kind,base:{stat,unit,values}}));
     return addClearingSkills({version:VERSION,definitions,classRules,equipment:{formRules:[],socketBands:[{minLevel:1,maxLevel:10,weights:[.7,.3,0,0]},{minLevel:11,maxLevel:20,weights:[.35,.5,.15,0]},{minLevel:21,maxLevel:999,weights:[.1,.35,.35,.2]}],sourceRules:[{source:'starter',weights:[1,0,0,0]},{source:'boss',weights:[0,.3,.4,.3]}]},gems},d);
   }
-  function clearingStatus(){return {"id":"holy-prison-mark","name":"神聖光牢","tags":[],"polarity":"debuff","dispellable":true,"duration":99,"permanent":true,"durationClock":"target","stackable":true,"uses":1,"removeOnTrigger":true,"modifiers":[],"control":null,"periodic":[],"triggers":[{"event":"targetTurnEnd","effect":"damage","power":0.5,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1},{"event":"targetDeath","effect":"damage","power":0.3,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1}]};}
+  function clearingStatus(){return {"id":"holy-prison-mark","name":"神聖光牢","tags":[],"polarity":"debuff","duration":99,"permanent":true,"durationClock":"target","stackable":true,"uses":1,"removeOnTrigger":true,"modifiers":[],"triggers":[{"event":"targetTurnEnd","effect":"damage","power":0.5,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1},{"event":"targetDeath","effect":"damage","power":0.3,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1}]};}
   function addClearingSkills(s,d){
     d.statusDefinitions??=[];if(!d.statusDefinitions.some(x=>x.id==='holy-prison-mark'))d.statusDefinitions.push(clearingStatus());
     const names=['順勢斬','魔力循環','箭雨','神聖光牢'],ids=['warrior-cleave-chain','mage-mana-cycle','archer-arrow-rain','priest-holy-prison'];
@@ -43,12 +43,12 @@
     for(let job=0;job<4;job++){
       if(s.definitions.some(x=>x.id===ids[job]))continue;
       const passive=job<2,kind=passive?'passive':'core',legacyIndex=(passive?d.passiveDefinitions||[]:d.classes[job].skills).findIndex(x=>x.id===ids[job]),index=legacyIndex>=0?legacyIndex:passive?Math.max(d.passiveDefinitions?.length||0,...s.definitions.filter(x=>x.adapter.kind==='passive').map(x=>x.adapter.index+1)):Math.max(d.classes[job].skills.length,...s.definitions.flatMap(adapters).filter(x=>x.kind==='core'&&x.job===job).map(x=>x.index+1));
-      const sk={id:ids[job],name:names[job],description:descriptions[job],type:passive?'passive':'active',...(passive?{}:{activation:'active'}),jobs:[job],adapter:{job,index,kind},sources:[{type:'class',level:3}],usageScope:'character',partnerId:null,requiredLevel:3,requiresAdvanced:false,requiredMastery:null,requiredMasteryLevel:0,mastery:null,weaponTypes:[],unlockConditions:emptyConditions(),iconType:'auto',powerPerLevel:0,power:job===2?1.3:0,cooldown:passive?0:3,element:job===3?'light':'physical',target:passive?'self':'enemies',maxTargets:job===3?3:99,hitCount:1,baseCritRate:0,baseCritDamage:1.5,defensePenetration:0,defenseIgnore:0,effect:job===3?'applyStatus':'damage'};
+      const sk={id:ids[job],name:names[job],description:descriptions[job],type:passive?'passive':'active',...(passive?{}:{activation:'active'}),jobs:[job],adapter:{job,index,kind},sources:[{type:'class',level:3}],usageScope:'character',partnerId:null,requiredLevel:3,requiresAdvanced:false,weaponTypes:[],unlockConditions:emptyConditions(),iconType:'auto',powerPerLevel:0,power:job===2?1.3:0,cooldown:passive?0:3,element:job===3?'light':'physical',target:passive?'self':'enemies',maxTargets:job===3?3:99,hitCount:1,baseCritRate:0,baseCritDamage:1.5,defensePenetration:0,defenseIgnore:0,effect:job===3?'applyStatus':'damage'};
       if(passive)Object.assign(sk,{kind:'buff',effects:[],eventPassive:job===0?{event:'kill',power:.8,maxAttacks:3}:{event:'enemyDeath',reduction:1,cooldown:2}});
       else if(job===2)Object.assign(sk,{commonEffectKeys:['target'],targetLimit:false});
       else Object.assign(sk,{statusId:'holy-prison-mark',statusTarget:'enemies',statusMaxTargets:3});
-      // A document already on class-mastery gates gets the converted values (LV3 -> mastery 2).
-      if(s.masteryGateVersion===1){sk.requiredLevel=2;sk.sources=[{type:'class',masteryLevel:2}];s.definitions.push(sk);s.classRules.find(r=>r.job===job).initial.push({skillId:sk.id,masteryLevel:2});continue;}
+      // A document still on the 0-based gates of v0.161–v0.256 gets the 0-based values (LV3 -> 2); migrateLevelGates converts them.
+      if(s.masteryGateVersion===1&&s.levelGateVersion!==LEVEL_GATE_VERSION){sk.requiredLevel=2;sk.sources=[{type:'class',masteryLevel:2}];s.definitions.push(sk);s.classRules.find(r=>r.job===job).initial.push({skillId:sk.id,masteryLevel:2});continue;}
       s.definitions.push(sk);s.classRules.find(r=>r.job===job).initial.push({skillId:sk.id,level:3});
     }
     s.clearingSkillsVersion=1;return s;
@@ -69,15 +69,17 @@
       if(sk.systemEffect!==undefined&&!['taunt','guard','slow','regen','haste','bind'].includes(sk.systemEffect))fail('未知特殊效果：'+sk.id);
       if(sk.systemEffect&&(!integer(sk.duration,1,999)||!finite(sk.power,0,1)))fail('特殊效果持續時間或倍率無效：'+sk.id);
       // v0.196: 'haste' grants attack speed percent points (18 = +18%); power is not read for it.
-      if(sk.systemEffect==='haste'&&(typeof sk.attackSpeedPct!=='number'||!Number.isFinite(sk.attackSpeedPct)||sk.attackSpeedPct<=0||sk.attackSpeedPct>1000))fail('攻擊速度加成必須是 0～1000 的百分點：'+sk.id);
-      if(sk.systemEffect!=='haste'&&sk.attackSpeedPct!==undefined)fail('只有攻速技能可以設定 attackSpeedPct：'+sk.id);
-      for(const src of sk.sources)if(src.level!==undefined||src.masteryLevel!==undefined&&!integer(src.masteryLevel,0,100))fail('技能取得精通等級無效：'+sk.id);
+      if(sk.systemEffect==='haste'&&(typeof sk.speedPct!=='number'||!Number.isFinite(sk.speedPct)||sk.speedPct<=0||sk.speedPct>1000))fail('速度加成必須是 0～1000 的百分點：'+sk.id);
+      if(sk.systemEffect!=='haste'&&sk.speedPct!==undefined)fail('只有速度技能可以設定 speedPct：'+sk.id);
+      for(const src of sk.sources)if(src.masteryLevel!==undefined||src.level!==undefined&&!integer(src.level,0,101))fail('技能取得人物等級無效：'+sk.id);
+      if(sk.unlockConditions!==undefined&&(sk.unlockConditions.classMasteryLevel!==undefined||sk.unlockConditions.characterLevel!==undefined&&!integer(sk.unlockConditions.characterLevel,0,101)))fail('技能解鎖人物等級無效：'+sk.id);
+      for(const key of ['mastery','requiredMastery','requiredMasteryLevel'])if(sk[key]!==undefined)fail('技能含有已移除的欄位：'+sk.id+' '+key);
       ids.set(sk.id,sk);positions.add(`${a.job}:${a.kind}:${a.index}`);
     }
     const classJobs=new Set();
     for(const rule of s.classRules){
       if(!integer(rule.job,0,3)||classJobs.has(rule.job))fail('職業設定重複');classJobs.add(rule.job);
-      for(const k of ['initial','advanced']){if(!Array.isArray(rule[k]))fail('職業技能清單無效');for(const row of rule[k])if(!ids.has(row.skillId)||!ids.get(row.skillId).jobs.includes(rule.job)||row.level!==undefined||!integer(row.masteryLevel,0,100))fail('職業引用不存在或精通等級無效：'+row.skillId);}
+      for(const k of ['initial','advanced']){if(!Array.isArray(rule[k]))fail('職業技能清單無效');for(const row of rule[k])if(!ids.has(row.skillId)||!ids.get(row.skillId).jobs.includes(rule.job)||row.masteryLevel!==undefined||!integer(row.level,0,101))fail('職業引用不存在或人物等級無效：'+row.skillId);}
       for(const stage of ['first','advanced'])for(const type of ['active','proc','support'])if(!integer(rule.slots?.[stage]?.[type],0,type==='active'?3:2))fail('職業槽位超出上限');
       // Skill tree (v0.161): optional prerequisites (skills of the same class tree) and display position per node.
       const nodes=[...rule.initial,...rule.advanced],inTree=new Set(nodes.map(r=>r.skillId));
@@ -89,7 +91,7 @@
       const byId=new Map(nodes.map(r=>[r.skillId,r])),done=new Set(),walking=new Set();
       const visit=id=>{if(walking.has(id))fail('技能樹前置技能形成循環：'+id);if(done.has(id))return;walking.add(id);for(const p of byId.get(id)?.prerequisites||[])visit(p);walking.delete(id);done.add(id);};
       for(const id of byId.keys())visit(id);
-      // A prerequisite that needs more mastery than its dependant, or that sits in the second-class list under a
+      // A prerequisite that needs a higher character level than its dependant, or that sits in the second-class list under a
       // first-class node, would hold the dependant behind a later gate than its own; such trees are rejected.
       for(const row of nodes)for(const p of row.prerequisites||[]){const q=byId.get(p);}
     }
@@ -100,12 +102,11 @@
     let end=0;for(const row of e.socketBands){if(!integer(row.minLevel,1,999)||row.minLevel!==end+1||!integer(row.maxLevel,row.minLevel,999)||!weights(row))fail('孔數等級區間必須連續且機率總和為 1');end=row.maxLevel;}if(end!==999)fail('孔數分布需涵蓋 LV1～999');
     for(const row of e.sourceRules)if(!['starter','boss','drop','shop','craft','legacy'].includes(row.source)||!weights(row))fail('來源孔數機率無效');
     if(!Array.isArray(s.gems)||s.gems.length!==5||new Set(s.gems.map(g=>g.kind)).size!==5)fail('寶石定義無效');
-    for(const g of s.gems)if(!integer(g.kind,0,4)||!['atk','hp','def','attackSpeedPct','crit'].includes(g.base?.stat)||!(g.base.stat==='attackSpeedPct'?['percent']:['flat','ratio']).includes(g.base?.unit)||!Array.isArray(g.base.values)||g.base.values.length!==3||g.base.values.some(v=>!finite(v,0,1e6))||Object.hasOwn(g,'skill')||Object.hasOwn(g,'cap'))fail('屬性寶石數值或階級無效');
-    for(const sk of s.definitions)for(const target of sk.induction?.targets||[])if(target.kind==='skill'&&!ids.has(target.skillId))fail('誘發技能引用不存在：'+target.skillId);
+    for(const g of s.gems)if(!integer(g.kind,0,4)||!['atk','hp','def','speedPct','crit'].includes(g.base?.stat)||!(g.base.stat==='speedPct'?['percent']:['flat','ratio']).includes(g.base?.unit)||!Array.isArray(g.base.values)||g.base.values.length!==3||g.base.values.some(v=>!finite(v,0,1e6))||Object.hasOwn(g,'skill')||Object.hasOwn(g,'cap'))fail('屬性寶石數值或階級無效');
     return s;
   }
   function project(d){
-    const s=validate(migrateMasteryGates(d.skillSystem));
+    const s=validate(migrateLevelGates(d.skillSystem));
     const forms=new Set();
     for(const [job,slots] of (d.equipmentForms||[]).entries())for(const [slot,rows] of slots.entries())for(const [i,row] of rows.entries())forms.add(row.id||`job${job}-slot${slot}-form${i}`);
     const rules=s.equipment.formRules||[];
@@ -122,39 +123,56 @@
       if(kind==='passive'){d.passiveDefinitions[index]=row;continue;}
       const list=kind==='core'?d.classes[job].skills:d.supportSkills[job];
       if(index>list.length)throw Error('技能引擎對照不可跳號：'+sk.id);
-      if(kind==='core'){row.activation=type;row.requiredLevel??=0;row.requiresAdvanced=false;row.powerPerLevel??=0;if(type==='proc'){row.procChancePerLevel??=0;row.procBaseChance??=.245;}}
+      if(kind==='core'){row.activation=type;row.requiredLevel??=1;row.requiresAdvanced=false;row.powerPerLevel??=0;if(type==='proc'){row.procChancePerLevel??=0;row.procBaseChance??=.245;}}
       else row.level??=0;
       list[index]=row;
       }
     }
     return d;
   }
-  // v0.161 removed character levels. Skill gates that were character levels become class mastery levels once:
-  // a requirement of LV L becomes class mastery L-1 (LV1 means no requirement). Rows in classRules keep that number as
-  // masteryLevel; skills keep it in requiredLevel (support skills in level). masteryGateVersion marks the conversion.
-  const MASTERY_GATE_VERSION=1,toMastery=v=>Math.max(0,Math.floor(Number(v)||1)-1);
-  function migrateMasteryGates(s){
-    if(s.masteryGateVersion===MASTERY_GATE_VERSION)migrateAttackSpeed(s);
-    // Rows or sources written in the old shape after the conversion (an older editor, a test fixture) still carry `level`.
-    if(s.masteryGateVersion===MASTERY_GATE_VERSION){for(const rule of s.classRules||[])for(const k of ['initial','advanced'])for(const row of rule[k]||[])if(row.level!==undefined&&row.masteryLevel===undefined){row.masteryLevel=toMastery(row.level);delete row.level;}for(const sk of s.definitions||[])for(const src of sk.sources||[])if(src.level!==undefined&&src.masteryLevel===undefined){src.masteryLevel=toMastery(src.level);delete src.level;}return s;}
-    for(const sk of s.definitions){
-      if(sk.requiredLevel!==undefined)sk.requiredLevel=toMastery(sk.requiredLevel);
-      if(sk.type==='support'&&sk.level!==undefined)sk.level=toMastery(sk.level);
-      for(const src of sk.sources||[])if(src.level!==undefined){src.masteryLevel=toMastery(src.level);delete src.level;}
+  // Skill gates are character levels counted from 1 (Lv.1 means no requirement). Rows in classRules and skill sources
+  // carry `level`; skills keep it in requiredLevel (support skills in level); unlockConditions.characterLevel is 0 for none.
+  // v0.161–v0.256 documents stored 0-based gates (masteryGateVersion 1: masteryLevel, requiredLevel L-1,
+  // unlockConditions.classMasteryLevel). They convert once to levelGateVersion 2. Documents older than v0.161 already
+  // carry 1-based character levels in `level` and only get the version mark.
+  const LEVEL_GATE_VERSION=2,up=v=>Math.max(0,Math.floor(Number(v)||0))+1;
+  const DROPPED=['mastery','requiredMastery','requiredMasteryLevel'];
+  function migrateUnlock(u,zeroBased){
+    if(!u||typeof u!=='object')return;
+    if(u.classMasteryLevel!==undefined){const m=Math.max(0,Math.floor(Number(u.classMasteryLevel)||0));if(u.characterLevel===undefined)u.characterLevel=m>0?(zeroBased?m+1:m):0;delete u.classMasteryLevel;}
+  }
+  function migrateLevelGates(s){
+    if(!s||typeof s!=='object')return s;
+    const zeroBased=s.levelGateVersion!==LEVEL_GATE_VERSION&&s.masteryGateVersion===1;
+    for(const sk of s.definitions||[]){
+      for(const key of DROPPED)delete sk[key];
+      if(s.levelGateVersion!==LEVEL_GATE_VERSION){
+        if(zeroBased){if(sk.requiredLevel!==undefined)sk.requiredLevel=up(sk.requiredLevel);if(sk.type==='support'&&sk.level!==undefined)sk.level=up(sk.level);}
+        for(const src of sk.sources||[]){if(src.masteryLevel!==undefined){src.level=zeroBased?up(src.masteryLevel):Math.max(1,Math.floor(Number(src.masteryLevel)||0));delete src.masteryLevel;}}
+      }
+      // A source or condition written in the old shape after the conversion (an older editor, a test fixture).
+      for(const src of sk.sources||[])if(src.masteryLevel!==undefined){if(src.level===undefined)src.level=up(src.masteryLevel);delete src.masteryLevel;}
+      migrateUnlock(sk.unlockConditions,zeroBased||s.levelGateVersion===LEVEL_GATE_VERSION);
     }
-    for(const rule of s.classRules)for(const k of ['initial','advanced'])for(const row of rule[k]||[])if(row.level!==undefined){row.masteryLevel=toMastery(row.level);delete row.level;}
-    s.masteryGateVersion=MASTERY_GATE_VERSION;return migrateAttackSpeed(s);
+    for(const rule of s.classRules||[])for(const k of ['initial','advanced'])for(const row of rule[k]||[]){
+      if(row.masteryLevel!==undefined){if(row.level===undefined||zeroBased)row.level=up(row.masteryLevel);delete row.masteryLevel;}
+      else if(row.level===undefined)row.level=1;
+    }
+    delete s.masteryGateVersion;s.levelGateVersion=LEVEL_GATE_VERSION;return migrateAttackSpeed(s);
   }
   // v0.196 attack speed: speed points are gone. Documents written before it (an older editor or published file) carry the
   // speed gem as {stat:'speed',unit:'flat'} and haste as an interval cut in power (0.15 = -15% interval). They convert
   // once: the gem keeps its values as percent points (+1/+2/+3 -> +1%/+2%/+3%) and haste becomes the attack speed with the
   // same frequency, rounded to a whole percent (0.15 -> 1/0.85-1 = 17.6% -> 18). Other shapes are left to validation.
   function migrateAttackSpeed(s){
-    for(const g of s?.gems||[])if(g?.base?.stat==='speed'&&g.base.unit==='flat'){g.base.stat='attackSpeedPct';g.base.unit='percent';}
-    for(const sk of s?.definitions||[])if(sk?.systemEffect==='haste'&&sk.attackSpeedPct===undefined&&typeof sk.power==='number'&&sk.power>0&&sk.power<1){sk.attackSpeedPct=Math.round((1/(1-sk.power)-1)*100);sk.power=0;}
+    for(const g of s?.gems||[])if(g?.base?.stat==='speed'&&g.base.unit==='flat'){g.base.stat='speedPct';g.base.unit='percent';}
+    // v0.264: the attack speed gem and haste field (attackSpeedPct) are now speed (speedPct) with the same values.
+    for(const g of s?.gems||[])if(g?.base?.stat==='attackSpeedPct')g.base.stat='speedPct';
+    for(const sk of s?.definitions||[])if(sk&&Object.hasOwn(sk,'attackSpeedPct')){sk.speedPct??=sk.attackSpeedPct;delete sk.attackSpeedPct;}
+    for(const sk of s?.definitions||[])if(sk?.systemEffect==='haste'&&sk.speedPct===undefined&&typeof sk.power==='number'&&sk.power>0&&sk.power<1){sk.speedPct=Math.round((1/(1-sk.power)-1)*100);sk.power=0;}
     return s;
   }
-  function normalizeDocument(input){const d=copy(input);d.skillSystem??=fromLegacy(d);if(!d.skillSystem.clearingSkillsVersion)addClearingSkills(d.skillSystem,d);migrateMasteryGates(d.skillSystem);return project(d);}
+  function normalizeDocument(input){const d=copy(input);d.skillSystem??=fromLegacy(d);if(!d.skillSystem.clearingSkillsVersion)addClearingSkills(d.skillSystem,d);migrateLevelGates(d.skillSystem);return project(d);}
   function slots(system,job,advanced){return copy(system.classRules.find(r=>r.job===job)?.slots[advanced?'advanced':'first']||{active:3,proc:1,support:1});}
   function gear(g,{legacy=false,source='drop',system,random=Math.random}={}){
     if(!g||g.type==='companionToken')return g;
@@ -181,5 +199,5 @@
     const ids=new Set();for(const member of members)for(const g of member.bag||[]){if(ids.has(g.id))throw Error('重複裝備 ID：'+g.id);ids.add(g.id);gear(g,{legacy:true,source:'legacy',system});}
     d.skillSystemVersion=VERSION;return d;
   }
-  return {VERSION,MASTERY_GATE_VERSION,migrateMasteryGates,migrateAttackSpeed,copy,adapters,adapterFor,types,sources,emptyConditions,fromLegacy,clearingStatus,addClearingSkills,validate,project,normalizeDocument,slots,gear,migrateSave};
+  return {VERSION,LEVEL_GATE_VERSION,migrateLevelGates,migrateUnlock,migrateAttackSpeed,copy,adapters,adapterFor,types,sources,emptyConditions,fromLegacy,clearingStatus,addClearingSkills,validate,project,normalizeDocument,slots,gear,migrateSave};
 });

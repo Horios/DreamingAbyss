@@ -90,8 +90,6 @@ if(place.editor){
 
 /* 4. 長時間模擬（--long）：正式戰鬥、裝備取得與離線結算 */
 if(flag('long')){
- add('long','tests/progression-simulation.cjs',place.game,['tests/progression-simulation.cjs'],{timeout:60*MIN,browser:true,serial:true,needsEditor:true});
- add('long','tests/equipment-acquisition-simulation.cjs',place.game,['tests/equipment-acquisition-simulation.cjs'],{timeout:60*MIN});
  add('long','tests/offline-fast-validation.cjs',place.game,['tests/offline-fast-validation.cjs'],{timeout:60*MIN});
  add('long','tests/realtime-combat-validation.cjs',place.game,['tests/realtime-combat-validation.cjs'],{timeout:60*MIN});
 }

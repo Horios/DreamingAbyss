@@ -33,11 +33,8 @@
   globalThis.createEquipmentShopGear=function(stageId,entryId,{preview=false}={}){
     const found=offer(stageId+'/'+entryId);if(!found)return null;
     const {stage:s,entry:e}=found,ref=C.equipmentForms(ITEM_FORMS).find(r=>r.form.id===e.formId);if(!ref)return null;
-    const g=gear(Math.max(1,Math.min(12,Math.ceil(s.level/5))),ref.slot,0,e.job);
-    Object.assign(g,{formJob:ref.group,form:ref.index,powerTier:s.powerTier,equipmentLevel:s.level,equipmentSource:'shop',acquiredAt:Date.now(),baseRuleVersion:1,affix:[],plus:0,canEnhance:e.canEnhance,canReroll:e.canReroll});
-    delete g.baseSnapshot;
-    // A fixed shop base is exactly 100%, regardless of the stage's displayed T.
-    const baseline=gearStatBreakdown(g);g.baseSnapshot.base={...baseline.body};g.baseSnapshot.mult=1;
+    const g=gear(ref.slot,0,e.job);
+    Object.assign(g,{formJob:ref.group,form:ref.index,equipmentLevel:s.level,equipmentSource:'shop',acquiredAt:Date.now(),affix:[],plus:0,canEnhance:e.canEnhance,canReroll:e.canReroll});
     g.weaponType=ref.form.weaponType||g.weaponType;g.name=gearName(g);if(preview)g.id='shop-preview-'+s.id+'-'+e.id;
     return g;
   };
@@ -52,7 +49,7 @@
     const rows=currentOffers(),newest=rows[0]?.id;
     if(viewOwner!==party){viewOwner=party;folded=new Map();latest=null;}
     if(newest!==latest){for(const s of rows)folded.set(s.id,s.id!==newest);latest=newest;}
-    return '<section class="shop-section equipment-shop"><h2>裝備商店</h2><p class="small">固定 T 級、100% 標準基底，初始無隨機詞綴。購買後可在背包查看、強化及洗鍊；首次通關地區 BOSS 可永久解鎖新階段。</p>'+rows.map(s=>{
+    return '<section class="shop-section equipment-shop"><h2>裝備商店</h2><p class="small">固定白值基底，初始無隨機詞綴。購買後可在背包查看、強化及洗鍊；首次通關地區 BOSS 可永久解鎖新階段。</p>'+rows.map(s=>{
       const open=!folded.get(s.id),content=open?s.entries.map(e=>{
         const g=createEquipmentShopGear(s.id,e.id,{preview:true});if(!g)return '';
         const key=s.id+'/'+e.id,price=globalThis.shopPayablePrice?.(e.unitPrice*e.quantity)??e.unitPrice*e.quantity;

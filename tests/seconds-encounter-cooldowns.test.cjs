@@ -1,5 +1,5 @@
 // v0.074 seconds combat revision: initial and reuse cooldowns, per-encounter re-initialization,
-// per-class and per-monster basic attack intervals, cross-encounter effect durations and skill details.
+// per-class and per-monster action intervals, cross-encounter effect durations and skill details.
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{performance}=require('node:perf_hooks');
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const S=require('../js/combat/seconds-schema.js'),doc=require('../data/balance.json');
@@ -31,7 +31,7 @@ test('data without an initial cooldown uses the role rule instead of becoming in
  const bad=structuredClone(doc);bad.skillSystem.definitions[0].timing.initialCooldownSeconds=-1;assert.throws(()=>S.validate(bad));
 });
 
-test('each encounter re-applies initial cooldowns and a full basic charge; recovery time does not count toward them',()=>{
+test('each encounter re-applies initial cooldowns and a full action bar; recovery time does not count toward them',()=>{
  const r=game(1);r.run(`configureSkill('active',0,'class1-initial0');party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:1};`);
  const id=r.run('heroKey(state)'),initial=r.run(`EmberwildSecondsSchema.initialCooldownSeconds(__EMBERWILD_SKILLS.byId('class1-initial0'))`);
  assert(initial>0);
@@ -40,9 +40,9 @@ test('each encounter re-applies initial cooldowns and a full basic charge; recov
   // A long recovery: the hero must regain HP; none of it may shorten the next opening.
   r.run('state.hp=Math.max(1,Math.round(stats(state).hp*.2));');
   untilNewEncounter(r);
-  const v=json(r,`(()=>{const a=EmberwildSecondsCombat.timeline.actor(${JSON.stringify(id)}),since=partyClock-EmberwildSecondsCombat.pack().encounterStart;return {since,ready:a.skills.find(s=>s.id==='class1-initial0').readyInSeconds,basic:a.basicReadyInSeconds,interval:a.intervalSeconds};})()`);
+  const v=json(r,`(()=>{const a=EmberwildSecondsCombat.timeline.actor(${JSON.stringify(id)}),since=partyClock-EmberwildSecondsCombat.pack().encounterStart;return {since,ready:a.skills.find(s=>s.id==='class1-initial0').readyInSeconds,bar:a.actionReadyInSeconds,interval:a.intervalSeconds};})()`);
   assert(Math.abs(v.ready+v.since-initial)<1e-6,JSON.stringify(v));
-  assert(Math.abs(v.basic+v.since-v.interval)<1e-6,JSON.stringify(v));
+  assert(Math.abs(v.bar+v.since-v.interval)<1e-6,JSON.stringify(v));
  }
  assert.deepEqual(r.errors,[]);
 });

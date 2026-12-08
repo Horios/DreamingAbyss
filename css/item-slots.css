@@ -50,11 +50,6 @@
 .shop-product-stock b{font-size:11px;color:var(--text);font-weight:600}
 .shop-product-label{display:none}
 .shop-product-grid>.shop-empty{grid-column:1/-1}
-
-.recipe-item-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.recipe-item-line>.item-slot,.recipe-input{flex:0 1 var(--item-slot-width);min-width:0}
-.recipe-input{display:grid;gap:3px;justify-items:stretch}
-.recipe-input small{font-size:11px;text-align:right}
 .account-gem-list .actions{margin-top:14px}
 .forge-action .item-cost-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 

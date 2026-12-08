@@ -24,7 +24,7 @@
   function resolveRewards(r,map){
     const out=copy(r),t=tier(map);out.gold+=out.goldPerTier*t;out.ore+=out.orePerTier*t;out.goldPerTier=out.orePerTier=0;
     if(out.choice==='gearOrGems'){if(Math.random()<out.gearChance){out.randomGems=0;out.gemCounts=[0,0,0];}else out.gear=[];out.choice='all';}
-    out.gear=out.gear.map(g=>({...g,tier:g.tier||t,slot:g.slot===-1?rand(4):g.slot,job:g.job===-1?rand(4):g.job,rar:Math.random()<g.legendaryChance?3:g.rar,legendaryChance:0}));
+    out.gear=out.gear.map(g=>({...g,slot:g.slot===-1?rand(4):g.slot,job:g.job===-1?rand(4):g.job,rar:Math.random()<g.legendaryChance?3:g.rar,legendaryChance:0}));
     return out;
   }
   function nearMonsters(){
@@ -74,7 +74,7 @@
     const h=playerHero();h.gold+=r.gold;h.ore+=r.ore;h.dust+=r.dust;
     r.gemCounts.forEach((v,i)=>h.gems[i]+=v);for(let i=0;i<r.randomGems;i++)h.gems[rand(3)]++;
     for(const [key,type] of [['materials','material'],['potions','potion'],['items','item']])for(const x of r[key]){const o={type,key:x.key};setCount(o,count(o)+x.quantity);}
-    for(const g of r.gear)for(let i=0;i<g.quantity;i++)withHero(h,()=>addGear(gear(g.tier,g.slot,g.rar,g.job)));
+    for(const g of r.gear)for(let i=0;i<g.quantity;i++)withHero(h,()=>addGear(gear(g.slot,g.rar,g.job)));
   }
   function transaction(q,finish){
     packParty(); // Normalize the existing shared stores before taking the transaction snapshot.
@@ -104,7 +104,7 @@
     const list=[];for(const [k,name] of [['gold','金幣'],['ore','鍛鐵'],['dust','粉塵']])if(r[k]||r[k+'PerTier'])list.push((r[k]||0)+(r[k+'PerTier']?'＋每階 '+r[k+'PerTier']:'')+' '+name);
     if(r.randomGems)list.push('隨機寶石 ×'+r.randomGems);r.gemCounts.forEach((n,i)=>{if(n)list.push(GEMS[i].name+' ×'+n);});
     for(const k of ['materials','potions','items'])for(const x of r[k])list.push((k==='materials'?x.key:itemName(x.key))+' ×'+x.quantity);
-    for(const g of r.gear)list.push(`${g.rar===3?'傳說':RARITY[g.rar]} ${g.job===-1?'隨機職業':CLASSES[g.job].name}${g.slot===-1?'隨機部位':SLOTS[g.slot]} ×${g.quantity}（${g.tier?'階級 '+g.tier:'依所在地區階級'}）`);
+    for(const g of r.gear)list.push(`${g.rar===3?'傳說':RARITY[g.rar]} ${g.job===-1?'隨機職業':CLASSES[g.job].name}${g.slot===-1?'隨機部位':SLOTS[g.slot]} ×${g.quantity}`);
     return list.length?list.join(' · '):'無物品獎勵';
   }
   let sideFilter='available';globalThis.setQuestSideFilter=function(value){if(['available','locked','done','all'].includes(value)){sideFilter=value;render();}};

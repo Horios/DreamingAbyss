@@ -11,11 +11,6 @@
 }
 
 /* 1. T-tier chips: tinted fill, firm border and a soft glow in the tier color. */
-:root:not([data-ui-theme="paper"]) .gear-tier-chip{border-width:1.5px;border-radius:5px;padding:1px 6px;font-weight:800;letter-spacing:.02em;background:color-mix(in srgb,currentColor 16%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,currentColor 22%,transparent),0 0 7px color-mix(in srgb,currentColor 38%,transparent);text-shadow:0 0 6px color-mix(in srgb,currentColor 45%,transparent)}
-:root:not([data-ui-theme="paper"]) .gear-tier-1,:root:not([data-ui-theme="paper"]) .gear-tier-2,:root:not([data-ui-theme="paper"]) .gear-tier-3{color:var(--vs-tier-low)}
-:root:not([data-ui-theme="paper"]) .gear-tier-4,:root:not([data-ui-theme="paper"]) .gear-tier-5,:root:not([data-ui-theme="paper"]) .gear-tier-6{color:var(--vs-tier-mid)}
-:root:not([data-ui-theme="paper"]) .gear-tier-7,:root:not([data-ui-theme="paper"]) .gear-tier-8{color:var(--vs-tier-high)}
-:root:not([data-ui-theme="paper"]) .gear-tier-9,:root:not([data-ui-theme="paper"]) .gear-tier-10{color:var(--vs-tier-top)}
 
 /* 1. Quality: brighter colors; rare and legendary slots and badges get a gradient and glow. */
 :root:not([data-ui-theme="paper"]) .item-quality-1{--item-quality-color:var(--vs-q1)}

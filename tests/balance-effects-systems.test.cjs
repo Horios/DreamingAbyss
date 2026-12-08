@@ -29,27 +29,26 @@ test('drops: chance and quantity of a drop rule decide what a kill gives',()=>{
 });
 
 test('skills and growth: MP cost and the class mastery bonus follow the document',()=>{
- const g=game(),mp=g.read('skillManaCost(0)'),at5=()=>g.read('(()=>{setClassMasteryLevel(4);return stats(playerHero());})()'),before=at5();
+ const g=game(),mp=g.read('skillManaCost(0)'),at5=()=>g.read('(()=>{setCharacterLevel(5);return stats(playerHero());})()'),before=at5();
  g.edit(d=>{d.skillSystem.definitions.find(x=>x.id==='job0-core0').timing.mpCost=mp+3.25;});
  assert.equal(g.read('skillManaCost(0)'),mp+3.25);
  const power=g.read('skillPower(0)');g.edit(d=>{d.skillSystem.definitions.find(x=>x.id==='job0-core0').power*=2;});
  assert.equal(g.read('skillPower(0)'),power*2,'damage multiplier of the first skill');
- g.edit(d=>{d.balanceSettings.skills.mastery.classBonus[0].hp+=3;});
+ g.edit(d=>{d.balanceSettings.progression.characterLevel.classBonus[0].hp+=3;});
  const after=at5();assert.equal(after.hp,before.hp+3*4,'four mastery levels, three more HP each');assert.equal(after.atk,before.atk);
 });
 
 test('equipment: base stats, enhancement cost, required level and sell price follow the settings',()=>{
- const g=game(),probe=()=>g.read('(()=>{const x=state.bag[0];return {tier:x.tier,ore:upgradeMaterials(x).ore,sell:equipmentSellPrice(x),required:gearRequiredLevelByTier(3)};})()'),before=probe();
- g.edit(d=>{d.balanceSettings.equipment.enhance.orePerTierPerLevel*=5;});
- assert.equal(probe().ore,before.ore*5,'enhancement ore cost');
+ const g=game(),probe=()=>g.read('(()=>{const x=state.bag[0];const w=gear(0,0,0);w.formJob=0;w.form=0;w.affix=[];return {ore:upgradeMaterials(x).ore,sell:equipmentSellPrice(x),required:gearRequiredLevel(w),atk:gearBaseStats(w).atk,plus1:gearBaseStats({...w,plus:1}).atk};})()'),before=probe();
+ g.edit(d=>{d.balanceSettings.equipment.enhance.levels[0].cost.ore=(d.balanceSettings.equipment.enhance.levels[0].cost.ore||1)*5;});
+ assert.equal(probe().ore,(before.ore||1)*5,'enhancement ore cost');
  g.edit(d=>{d.balanceSettings.economy.equipmentSellPriceByQuality[0]+=9;});
  assert.equal(probe().sell,before.sell+9,'sell price of a common piece');
- g.edit(d=>{d.balanceSettings.equipment.requiredLevel.perTier+=2;});
- assert.equal(probe().required,before.required+2*2,'required level of a tier 3 piece');
- // Base stats belong to a piece when it is generated: a new starter weapon gets the new value, the old one keeps its snapshot.
- const fresh=game();fresh.edit(d=>{d.balanceSettings.equipment.baseStats.weaponAttackPerTier+=10;});
- const old=fresh.read('gearBaseStats(state.bag[0]).atk');fresh.r.run('selectSaveSlot(2);start(0);closeModal()');
- assert(fresh.read('gearBaseStats(state.bag[0]).atk')>old,'a weapon generated after the change is stronger than one generated before it');
+ g.edit(d=>{d.balanceSettings.equipment.requiredLevel.base+=2;});
+ assert.equal(probe().required,before.required+2,'required level of a new piece');
+ // v0.266: the fixed white base and the fixed enhancement gain apply to every piece, owned or new.
+ g.edit(d=>{d.balanceSettings.equipment.baseStats.weaponAttack+=10;d.balanceSettings.equipment.enhance.levels[0].stats.weapon.atk+=1;});
+ const after=probe();assert.equal(after.atk,before.atk+10,'weapon base attack');assert.equal(after.plus1-after.atk,before.plus1-before.atk+1,'the +1 gain');
 });
 
 test('economy and commissions: material price, shop refresh, life material price and board refresh cost',()=>{
@@ -76,7 +75,7 @@ test('offline settlement uses the same published values as online play',async()=
  assert(normal.kills>0,'the fixture fights');assert.equal(hard.enemy,normal.enemy*5,'online spawn');
  // Monsters with five times the HP: fewer kills in the same quarter hour, from an identical save and seed.
  assert(hard.kills<normal.kills,'offline kills '+hard.kills+' < '+normal.kills);
- const rich=await settle(d=>{d.balanceSettings.skills.mastery.skillUseXp*=3;d.balanceSettings.skills.mastery.basicAttackXp*=3;});
+ const rich=await settle(d=>{/* v0.250: mastery XP comes from kills, not from skill use or basic attacks. */d.balanceSettings.progression.characterLevel.monsterKillXp*=3;d.balanceSettings.progression.characterLevel.eliteKillXp*=3;d.balanceSettings.progression.characterLevel.bossKillXp*=3;});
  assert(rich.xp>normal.xp,'offline class mastery follows the mastery settings: '+rich.xp+' > '+normal.xp);
 });
 

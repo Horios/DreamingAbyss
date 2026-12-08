@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),path=requir
 const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 function priest(){const r=loadRuntime(root);r.ctx.setTimeout=fn=>setImmediate(fn);
  r.run(`selectSaveSlot(1);start(3);closeModal();clearInterval(timer);const h=playerHero();h.lv=17;syncParty();
-  state.acquiredSkillIds=[...(state.acquiredSkillIds||[]),'job3-support0'];const b=__EMBERWILD_TEAMS.build().permanent;b.unlocks??={};b.unlocks['3:support:0']=true;__EMBERWILD_SKILLS.refreshAll();
+  {const d=exportableBalance();const sk=d.skillSystem.definitions.find(s=>s.id==='job3-support0');delete sk.deleted;sk.disabled=false;applyBalanceConfig(d,{persist:false});}/* v0.261 deleted 晨光祝福; the test restores it to exercise regen during recovery */state.acquiredSkillIds=[...(state.acquiredSkillIds||[]),'job3-support0'];const b=__EMBERWILD_TEAMS.build().permanent;b.unlocks??={};b.unlocks['3:support:0']=true;__EMBERWILD_SKILLS.refreshAll();
   globalThis.configured=configureSkill('active',0,'job3-support0');/* v0.212: active slots */h.recoveryHealing=true;startSelectedExploration();globalThis.EV=[];
   // v0.181: the first encounter ends quickly so the run always reaches recovery (elites are stronger since v0.181).
   for(const e of foes)e.hp=Math.min(e.hp,1);`);

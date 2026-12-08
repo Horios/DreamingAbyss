@@ -26,39 +26,5 @@
         300
       ]
     }
-  },
-  "mastery": {
-    "xpBase": 8,
-    "xpLinear": 5,
-    "xpQuadratic": 1,
-    "skillUseXp": 2,
-    "basicAttackXp": 1,
-    "maxLevel": 30,
-    "classBonus": [
-      {
-        "hp": 2,
-        "atk": 0.2,
-        "def": 0.6,
-        "crit": 0
-      },
-      {
-        "hp": 1,
-        "atk": 0.7,
-        "def": 0.1,
-        "crit": 0
-      },
-      {
-        "hp": 1.5,
-        "atk": 0.5,
-        "def": 0.3,
-        "crit": 0
-      },
-      {
-        "hp": 3.5,
-        "atk": 0.2,
-        "def": 0.2,
-        "crit": 0
-      }
-    ]
   }
 }

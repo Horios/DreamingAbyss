@@ -48,9 +48,6 @@
   globalThis.sellAllGearByQuality=q=>Number.isInteger(q)&&q>=0&&q<=3&&dispose(state.bag.filter(g=>gearQualityRank(g)===q).map(g=>g.id),'sell',true,{batch:true});
   salvageAll=()=>dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined).map(g=>g.id),'salvage',false,{batch:true});
   const MToken=g=>EmberwildTokens.isToken(g);
-  massSalvageTargets=ids=>{const active=currentBattleGearIds();return state.bag.filter(g=>ids.includes(g.id)&&disposable(g)&&!gearWearer(g.id)&&!M.references(T.build(),g.id).length&&!active.has(g.id));};
-  requestMassSalvage=q=>Number.isInteger(q)&&q>=0&&q<=3&&dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===q).map(g=>g.id),'salvage',true,{batch:true});
-  confirmMassSalvage=()=>{if(!massSalvageIds)return false;const ok=dispose(massSalvageIds,'salvage',true,{batch:true});if(ok){massSalvageIds=null;closeModal();}return ok;};
 
   // Enhancing or accepting new affixes on an item used by the current encounter
   // is allowed. The encounter snapshot above keeps its old combat values until
@@ -84,8 +81,6 @@
     else if(refs.length)html+=`<p class="small">此裝備正在其他隊伍或目前未出戰的配置中使用：${refs.map(p=>esc(p.name)).join('、')} · 販售或分解前會再次確認，確認後清空所有引用。</p>`;
     return html;
   };
-  const bulkBase=bulkSalvageControls;
-  bulkSalvageControls=function(){return bulkBase().replace('已鎖定、已穿戴、待確認洗鍊的裝備不會分解。BOSS 專屬裝備會再次確認。','已鎖定與待確認洗鍊的裝備保留；目前戰鬥隊伍裝備不會分解，其他隊伍引用會先提醒。');};
   const equipmentBase=equipmentView;equipmentView=function(){let html=equipmentBase();const active=currentBattleGearIds();html=html.replace(/(<button\b[^>]*onclick="salvage\('([^']+)'\)"[^>]*)\sdisabled/g,(full,prefix,id)=>disposable(findGear(id))&&!active.has(id)?prefix:full);return html;};
   globalThis.__EMBERWILD_TEAM_EQUIPMENT={dispose,references:id=>M.references(T.build(),id),currentBattleGearIds,withLiveEquipment};
 })();

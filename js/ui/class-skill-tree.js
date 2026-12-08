@@ -1,0 +1,55 @@
+/* v0.161 class skill panel on the skills page (v0.168: no second class; v0.173: a list, details in a dialog).
+   The tree is the current class's skillSystem.classRules rows (initial and former second-class rows alike). Each node
+   unlocks by itself once the character level and its prerequisite nodes are reached; the same
+   check (__EMBERWILD_SKILLS.learned) decides what the battle may use. Unlocking does not equip: active, trigger and
+   support skills still go into their slots through the existing slot dialog. */
+(()=>{
+  'use strict';
+  const S=()=>globalThis.__EMBERWILD_SKILLS,M=globalThis.__EMBERWILD_CHARACTER_LEVEL;
+  const TYPE={active:'主動',proc:'觸發',support:'主動',passive:'被動'};
+  function treeRows(job){
+    const rule=S()?.system?.()?.classRules?.find(r=>r.job===job);if(!rule)return [];
+    return [...rule.initial,...rule.advanced].filter(row=>S().byId(row.skillId)&&!S().byId(row.skillId).disabled).map(row=>({row})).sort((x,y)=>x.row.level-y.row.level);
+  }
+  function equippedIds(h){const out=new Set();for(const list of Object.values(h.skillLoadout||{}))for(const id of list||[])if(id)out.add(id);return out;}
+  function nodeState(h,n,equipped){
+    const sk=S().byId(n.row.skillId);
+    if(S().learned(h,sk))return sk.type==='passive'?(S().passiveEnabled(h,sk.id)?'equipped':'unlocked'):equipped.has(sk.id)?'equipped':'unlocked';
+    if(!levelRequirementMet(h,n.row.level))return 'level';
+    return 'prereq';
+  }
+  const STATE_TEXT={equipped:'已解鎖・使用中',unlocked:'已解鎖',level:'未達人物等級需求',prereq:'前置技能未解鎖'};
+  function bonusText(h){const b=characterLevelBonus(h);
+    const stats=[['hp','生命'],['atk','攻擊'],['def','防禦']].filter(([k])=>b[k]>0).map(([k,n])=>n+' +'+Math.round(b[k]*10)/10);
+    return stats.length?'人物等級基礎加成 '+stats.join('、'):'無';}
+  function headHTML(h){
+    const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=M.levelProgress(characterXp(h));return {level:p.level,maxLevel:p.max,current:p.current,next:p.next,capped:p.level>=p.max,pct:p.level>=p.max?100:Math.round(p.current/Math.max(1,p.next)*100)};})(),job=CLASSES[h.job].name,full=lp.capped,width=Math.round(lp.pct);
+    return `<div class="class-skill-head"><div><h2>${esc(job)} · 人物等級 <b>Lv.${lp.level}</b> <small>/ ${lp.maxLevel}</small></h2><p class="small">${esc(bonusText(h))}</p></div><div class="class-level-bar" role="progressbar" aria-label="人物等級經驗" aria-valuemin="0" aria-valuemax="${full?1:lp.next}" aria-valuenow="${full?1:lp.current}"><span style="width:${width}%"></span><small>${full?'已達上限':`${lp.current} / ${lp.next}`}</small></div></div>`;
+  }
+  function detailHTML(h,n,state){
+    const sk=S().byId(n.row.skillId),curLv=characterLevel(h),reqLv=Math.max(1,Number(n.row.level)||1),pre=(n.row.prerequisites||[]).map(id=>{const p=S().byId(id);return `<li class="${S().learned(h,p)?'met':''}">${esc(p?.name||id)}</li>`;}).join('');
+    const slot=['active','proc','support'].includes(sk.type)&&state==='unlocked'?`<button type="button" class="primary" onclick="closeModal();equipNewSkill('${esc(sk.id)}')">放入技能槽</button>`:'';
+    return `<article class="skill-tree-detail" data-tree-detail="${esc(sk.id)}"><h2>${esc(sk.name)}</h2><p class="skill-tree-tags"><span class="tag">${TYPE[sk.type]||sk.type}</span> <span class="tag tree-state-${state}">${STATE_TEXT[state]}</span></p>${sk.description?`<p>${esc(sk.description)}</p>`:''}<dl><dt>需求人物等級</dt><dd>人物等級 Lv.${reqLv}（目前 Lv.${curLv}）</dd><dt>前置技能</dt><dd>${pre?`<ul>${pre}</ul>`:'無'}</dd><dt>裝備狀態</dt><dd>${state==='equipped'?(sk.type==='passive'?'常駐生效':'已在技能槽'):state==='unlocked'?(sk.type==='passive'?'已停用':'未放入技能槽'):'尚未解鎖'}</dd></dl><div class="actions">${slot}<button type="button" onclick="closeModal()">關閉</button></div></article>`;
+  }
+  function panelHTML(h){
+    const nodes=treeRows(h.job);if(!nodes.length)return '';
+    const equipped=equippedIds(h);let level=null;
+    const rows=nodes.map(n=>{const sk=S().byId(n.row.skillId),st=nodeState(h,n,equipped);
+      const head=n.row.level!==level?`<li class="skill-list-level">人物等級 Lv.${Math.max(1,level=n.row.level)}</li>`:'';
+      return head+`<li><button type="button" class="skill-list-node tree-state-${st}" data-tree-node="${esc(sk.id)}" onclick="openSkillTreeDetail('${esc(sk.id)}')"><b>${esc(sk.name)}</b><span class="tag">${TYPE[sk.type]||''}</span><span class="skill-list-state tree-state-${st}">${STATE_TEXT[st]}</span></button></li>`;}).join('');
+    return `<section class="panel class-skill-tree" data-class-tree="${h.job}">${headHTML(h)}<p class="small">依人物等級排列，點選技能查看說明。已解鎖的主動與觸發技能要放進技能槽才會在戰鬥中使用。</p><ul class="class-skill-list">${rows}</ul></section>`;
+  }
+  globalThis.openSkillTreeDetail=function(id){
+    const h=party?.members?.[0];if(!h)return false;const n=treeRows(h.job).find(x=>x.row.skillId===id);if(!n)return false;
+    const modal=$('modal');modal.innerHTML=detailHTML(h,n,nodeState(h,n,equippedIds(h)));modal.classList.add('skill-detail-dialog');if(!modal.open)modal.showModal();return true;
+  };
+  const closeBase=closeModal;closeModal=function(...args){$('modal')?.classList.remove('skill-detail-dialog');return closeBase(...args);};
+  globalThis.classSkillTreeHTML=h=>{try{return panelHTML(h||party.members[0]);}catch(e){console.warn('技能列表顯示失敗',e);return '';}};
+  const viewBase=skillsView;
+  skillsView=function(){
+    const html=viewBase(),h=party?.members?.[0];
+    if(!h||__EMBERWILD_TEAMS?.plan?.()?.job===null||!html.includes('<div class="skill-system-page">'))return html;
+    // Below the slot configuration, so the slots (and the prologue's skill lesson) keep their place on phones.
+    return html+classSkillTreeHTML(h);
+  };
+})();

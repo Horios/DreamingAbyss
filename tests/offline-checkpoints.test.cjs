@@ -18,7 +18,7 @@ test('resource scratch buffers preserve separate gains/spending, deleted keys an
  __offlineTest.captureResources(before);delete h.materials.test;__offlineTest.collect(before);
  __offlineTest.captureResources(before);h.materials.newkey=2;h.healingPotions.heal_standard=0;__offlineTest.collect(before);
  __offlineTest.captureResources(before);h.materials.newkey=3;h.healingPotions.heal_standard=1;
- addGear(gear(1,0,0,0));grantConfiguredToken(EmberwildTokens.normalize().catalog[0].id);__offlineTest.collect(before);`);
+ addGear(gear(0,0,0));grantConfiguredToken(EmberwildTokens.normalize().catalog[0].id);__offlineTest.collect(before);`);
  assert.equal(r.run('noReceipt'),null);assert.equal(r.run('reused'),true);
  assert.equal(r.run('party.offlineExploration.pendingReceipt.items["material:test"]'),4);
  assert.equal(r.run('party.offlineExploration.pendingReceipt.consumed["material:test"]'),9);
@@ -27,7 +27,7 @@ test('resource scratch buffers preserve separate gains/spending, deleted keys an
  assert.deepEqual(json(r,'party.offlineExploration.pendingReceipt.gear'),json(r,'state.bag.slice(-2)'));
  r.run(`state.bag.at(-1).locked=true;`);assert.equal(r.run('party.offlineExploration.pendingReceipt.gear.at(-1).locked'),false);
  // Replaced arrays use ID comparison; existing items must not appear twice.
- r.run(`__offlineTest.captureResources(before);state.bag=[...state.bag,gear(1,1,0,0)];__offlineTest.collect(before);`);
+ r.run(`__offlineTest.captureResources(before);state.bag=[...state.bag,gear(1,0,0)];__offlineTest.collect(before);`);
  assert.equal(r.run('party.offlineExploration.pendingReceipt.gear.length'),3);
 });
 

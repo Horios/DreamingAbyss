@@ -13,7 +13,7 @@ function game({baseline,rate=1,job=1,durable=false}={}){
  }});
  r.ctx.performance.now=performance.now.bind(performance);r.ctx.setTimeout=fn=>setImmediate(fn);
  r.run(`selectSaveSlot(1);start(${job});closeModal();globalThis.paceSeed=123456;Math.random=()=>{paceSeed=(Math.imul(paceSeed,1664525)+1013904223)>>>0;return paceSeed/4294967296;};startSelectedExploration();save();globalThis.paceEvents=[];globalThis.paceActions=[];globalThis.paceFrames=[];
- const paceRecord=recordAction;recordAction=function(...args){const out=paceRecord(...args);paceActions.push({at:Date.now(),id:args[0],kind:args[2],round,foes:foes.map(e=>({id:e.id,hp:e.hp}))});return out;};
+ const paceRecord=recordAction;recordAction=function(...args){const out=paceRecord(...args);paceActions.push({at:Date.now(),id:args[0],kind:args[2],foes:foes.map(e=>({id:e.id,hp:e.hp}))});return out;};
  const paceRender=render;render=function(...args){const t=performance.now(),out=paceRender(...args);paceFrames.push({at:Date.now(),actions:paceActions.length,ms:performance.now()-t});return out;};
  const paceJournal=refreshGlobalJournal;refreshGlobalJournal=function(...args){const t=performance.now(),out=paceJournal(...args);paceFrames.push({at:Date.now(),actions:paceActions.length,ms:performance.now()-t});return out;};
  `);
@@ -23,7 +23,7 @@ function game({baseline,rate=1,job=1,durable=false}={}){
 function drive(r,ms,step=50){for(let t=0;t<ms;t+=step){r.advance(Math.min(step,ms-t));r.run('tick()');}}
 function report(r){const a=json(r,'paceActions'),f=json(r,'paceFrames'),e=json(r,'paceEvents');const deltas=a.slice(1).map((v,i)=>v.at-a[i].at),batches=f.map((v,i)=>v.actions-(f[i-1]?.actions||0));return {actions:a.length,events:e.length,frames:f.length,minActionMs:Math.min(...deltas),maxActionMs:Math.max(...deltas),maxActionsPerFrame:Math.max(...batches),maxRenderMs:Math.max(...f.map(v=>v.ms)),kills:r.run('state.totalKills'),busy:r.run('EmberwildOffline.busy')};}
 async function encounterReport(baseline,rate){
- const r=game({baseline,rate});r.run(`initiativeOrder=()=>[{side:'hero',id:heroKey(state),actor:state}];castPartySkill=()=>false;castSupport=()=>false;performHeroBasic=()=>{foes.forEach(e=>e.hp=0);};globalThis.encounterWins=[];globalThis.encounterSpawns=[];const paceFinish=finalizeBattleStatistics;finalizeBattleStatistics=function(result){if(activeBattleStat&&result==='victory')encounterWins.push(Date.now());return paceFinish(result);};const paceSpawn=spawnGroup;spawnGroup=function(...args){const out=paceSpawn(...args);encounterSpawns.push(Date.now());return out;};`);
+ const r=game({baseline,rate});r.run(`castPartySkill=()=>false;castSupport=()=>false;performHeroBasic=()=>{foes.forEach(e=>e.hp=0);};globalThis.encounterWins=[];globalThis.encounterSpawns=[];const paceFinish=finalizeBattleStatistics;finalizeBattleStatistics=function(result){if(activeBattleStat&&result==='victory')encounterWins.push(Date.now());return paceFinish(result);};const paceSpawn=spawnGroup;spawnGroup=function(...args){const out=paceSpawn(...args);encounterSpawns.push(Date.now());return out;};`);
  for(let t=0;t<30000;t+=50){r.advance(50);r.run('tick()');if(r.run('EmberwildOffline.busy'))await r.run('EmberwildOffline.settle(undefined,false)');}
  const w=json(r,'encounterWins'),sp=json(r,'encounterSpawns');return {rate,baseline,killToSettlementMs:w[0]-json(r,'paceActions')[0].at,settlementToSpawnMs:sp[0]-w[0],spawnToActionMs:json(r,'paceActions').find(a=>a.at>sp[0]).at-sp[0]};
 }

@@ -3,6 +3,15 @@
    document. When that happens the document that was running is offered again: the outer modules take it back and the
    inner ones, which never changed, refuse it the same way. An invalid document still throws from its own validator. */
 (()=>{
+ /* v0.264: saves and documents written before the speed rule name the stat attackSpeedPct (普攻速度): gear and gem
+    effects, token effects, passives, statuses and the haste skill. They are converted to speedPct (速度) with the same
+    value before validation, so an old save or document loads without errors and is written back in the new form. */
+ const LEGACY=/"attackSpeedPct"|"attackSpeed"\s*:/;
+ const migrate=input=>{try{if(!input||typeof input!=='object'||!LEGACY.test(JSON.stringify(input)))return input;}catch{return input;}const out=JSON.parse(JSON.stringify(input));EmberwildActionSpeed.migrateDeep(out);const sec=out?.balanceSettings?.combat?.seconds;if(sec)EmberwildActionSpeed.migrateSecondsConfig(sec);return out;};
+ globalThis.__EMBERWILD_MIGRATE_SPEED=migrate;
+ const baseValidateParty=validateParty;validateParty=function(data,...rest){const m=migrate(data);if(m!==data&&data&&typeof data==='object'){for(const k of Object.keys(data))delete data[k];Object.assign(data,m);}return baseValidateParty(data,...rest);};
+ const baseValidate=validateBalanceConfig;validateBalanceConfig=function(input,...rest){return baseValidate(migrate(input),...rest);};
+ const base0=applyBalanceConfig;applyBalanceConfig=function(input,...rest){return base0(migrate(input),...rest);};
  const base=applyBalanceConfig;
  applyBalanceConfig=function(input,options){
   const unsafe=!!party&&!!globalThis.__EMBERWILD_TEAMS?.busy?.(),running=unsafe?exportableBalance():null;

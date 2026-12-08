@@ -35,12 +35,6 @@ test('official outcomes survive existing cleanup, and reset/new encounters/load 
  r.run('save();loadParty(JSON.parse(localStorage.getItem(KEY)))');assert.equal(read(r).result,null);assert.equal(new Set(read(r).units.map(e=>e.id)).size,read(r).total);
  assert.deepEqual(r.errors,[]);
 });
-test('real defeat and victory use result hooks without altering rewards, refill or stopping',()=>{
- const r=game();enemies(r);r.run(`for(const h of heroes())h.hp=0;running=true;let end=pacedRound();while(!end.next().done){};`);
- assert.equal(read(r).result,'wipe');assert.equal(read(r).hp,475);assert.equal(r.run('foes.length'),0);assert.equal(r.run('running'),true,'existing automatic retry remains active');assert(r.run('heroes().every(h=>h.hp===stats(h).hp)'));
- enemies(r);r.run(`foes.forEach(e=>{e.hp=0;e.rewarded=true});combatRoundProgress={order:[],index:0,unit:null};running=true;let win=pacedRound();while(!win.next().done){};`);
- assert.equal(read(r).result,'victory');assert.equal(read(r).hp,0);
-});
 test('summary is outside the mobile report body and offline settlement restores effective combat HP',async()=>{
  const r=game();enemies(r);const html=r.run('sharedBattleJournal()');
  assert(html.indexOf('id="battleSummary"')>html.indexOf('id="mobileJournalBody"'));

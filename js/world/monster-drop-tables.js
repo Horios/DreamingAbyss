@@ -62,10 +62,7 @@ function resolveMonsterCatalogId(e,mapIndex=e?.region??party?.map??state?.map??0
   const found=monsterCatalog().find(m=>m.mapIndex===mapIndex&&m.kind===baseKind&&m.material===e?.mat) || monsterCatalog().find(m=>m.mapIndex===mapIndex&&m.kind===baseKind&&m.name===String(e?.name||'').replace(/^菁英・/,''));
   return found?.id||null;
 }
-const dropTableMakeBaseEnemyBase=makeBaseEnemy;
-makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){const e=dropTableMakeBaseEnemyBase(map,h,rng);e.monsterId=resolveMonsterCatalogId(e,map);const cfg=monsterCatalogEntry(e.monsterId);e.maxDrops=cfg?.maxDrops??99;return e;};
 
-function heroDropRateBonus(h){return equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0)/100;}
 function partyDropRateBonus(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);}
 function effectiveDropChance(rule,e,bonus=partyDropRateBonus()){const mode=Math.max(0,Math.min(2,Number(e?.difficulty)||0)),base=Math.max(0,Math.min(1,Number(rule?.chanceByDifficulty?.[mode])||0));return Math.min(1,base*(1+Math.max(0,Number(bonus)||0)));}
 function configuredDropRules(e){const id=e.monsterId||resolveMonsterCatalogId(e);return (GAMEPLAY_SETTINGS.drops?.entries||[]).filter(r=>r.enabled!==false&&r.sources.includes(id)&&r.kinds.includes(e.kind)&&(r.minLevel===undefined||e.lv>=r.minLevel)&&(!r.maxLevel||e.lv<=r.maxLevel));}
@@ -90,7 +87,7 @@ function grantConfiguredDrop(rule,e,rng=Math.random){
   // v0.206 map-bound gems: one success picks one gem of the rule's pool (map gem for normal/elite, three-gem pool for bosses).
   if(rule.type==='gemPool'){const i=Math.max(0,Math.min(GEMS.length-1,Number(EmberwildDropRework.pick(rule.pool,rng).key)||0));state.gems[i]+=qty;note('獲得 '+GEMS[i].name+(qty>1?' ×'+qty:''),'item');return {name:GEMS[i].name,count:qty};}
   // v0.206 per-monster general equipment: one success picks one form of this monster's pool (1–2 forms) by weight.
-  if(rule.type==='monsterGear'){for(let q=0;q<qty;q++){const ref=EmberwildDropRework.parseForm(EmberwildDropRework.pick(monsterGearPool(rule),rng).key),rar=rng()<r.equipmentQuality.rareChance?2:rng()<r.equipmentQuality.fineConditionalChance?1:0,g=gear(tier,ref.slot,rar,ref.job);g.formJob=ref.job;g.form=ref.index;{const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);addGear(g);}return {name:rule.name,count:qty};}
+  if(rule.type==='monsterGear'){for(let q=0;q<qty;q++){const ref=EmberwildDropRework.parseForm(EmberwildDropRework.pick(monsterGearPool(rule),rng).key),rar=rng()<r.equipmentQuality.rareChance?2:rng()<r.equipmentQuality.fineConditionalChance?1:0,g=gear(ref.slot,rar,ref.job);g.formJob=ref.job;g.form=ref.index;{const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);addGear(g);}return {name:rule.name,count:qty};}
   if(rule.type==='bossGear'){for(let q=0;q<qty;q++)addGear(bossGear(mi,state.job,mode));return {name:rule.name,count:qty};}
   return null;
 }
@@ -108,7 +105,7 @@ function rollConfiguredDrops(e,rng=Math.random){
 // Region vouchers reuse it so redeemed kills follow exactly the same rules; they skip only the one-time
 // first-BOSS ether claim, which is not a repeatable idle reward.
 function rollEnemyItemLoot(e,{voucher=false}={}){
-  const mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,r=GAMEPLAY_SETTINGS.rewards;
+  const mi=e.region??state.map,tier=regionTier(mi);
   // All repeatable material loot uses configured rules; no fixed per-kill material grant.
   rollConfiguredDrops(e);
   const firstBossClaim=(e.kind==='boss'||e.kind==='final')&&!(party?.etherBossClaims||[]).includes((e.region??party?.map)+':'+(e.difficulty||0));
@@ -117,7 +114,7 @@ function rollEnemyItemLoot(e,{voucher=false}={}){
 globalThis.rollEnemyItemLoot=rollEnemyItemLoot;
 // Replace only the item-drop block; gold/XP/base ore/ether/progression stay as existing reward systems.
 victory=function(){
-  let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,r=GAMEPLAY_SETTINGS.rewards,mult=[r.kindMultiplier.normal,r.kindMultiplier.elite,r.kindMultiplier.boss][kindIndex],firstClear=e.kind==='final'&&!state.won;
+  let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),r=GAMEPLAY_SETTINGS.rewards,firstClear=e.kind==='final'&&!state.won;
   state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);
   const gold=EmberwildProgression.enemyGold(GAMEPLAY_SETTINGS,e.lv,e.kind,mode);state.gold+=gold;
   rollEnemyItemLoot(e);
@@ -128,7 +125,6 @@ victory=function(){
 
 // New affix: increased item-drop chance.
 EXTRA_AFFIX_NAMES[17]='掉寶率';
-rollAffixes=function(g){return oldAffixRoll(g).map(a=>{const cfg=GAME_BALANCE.affixes,key=balanceQualityKey(a.rank);if(Math.random()>cfg.extendedPoolChance)return a;const attackPct=Number(cfg.extendedValues.attackPercent[key])||0,allCd=Number(cfg.extendedValues.allCooldownReduction?.[key])||0,dropRate=Number(cfg.extendedValues.dropRateBonus?.[key])||0;const specialTypes=[6,7,8,9,12,13,14,...(a.rank>=2&&attackPct>0?[15]:[]),...(allCd>0?[16]:[]),...(dropRate>0?[17]:[])],type=specialTypes[rand(specialTypes.length)];const value=type===17?dropRate:type===16?allCd:type===15?attackPct:type===6?cfg.extendedValues.critDamage[key]:type===7?cfg.extendedValues.pierce[key]:type===8?cfg.extendedValues.lifesteal[key]:type===9?cfg.extendedValues.evasion[key]:type===12?cfg.extendedValues.elementDamage[key]:type===13?cfg.extendedValues.raceDamage[key]:cfg.extendedValues.resist[key];const result={type,rank:a.rank,value};if(type===12||type===14)result.element=['fire','ice','wind','light','shadow'][rand(5)];if(type===13)result.race=Object.keys(RACES)[rand(6)];return result;});};
 const dropRateAffixLabelBase=affixLabel;
 affixLabel=function(a,g){if(a?.type===17)return `掉寶率 +${a.value}%`;return dropRateAffixLabelBase(a,g);};
 /* Keep the unified equipment filter model; affix type 17 needs no separate filter override. */

@@ -79,7 +79,7 @@
     "battle",
     "partnerRoster",
     "equipment",
-    "forge"
+    "worn"
    ]
   },
   {
@@ -294,7 +294,7 @@
    "branches": [],
    "choices": [],
    "guides": [
-    "forge"
+    "worn"
    ]
   },
   {

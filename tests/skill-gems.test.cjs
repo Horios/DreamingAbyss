@@ -78,7 +78,7 @@ test('socket picker opens on click, lists only owned stock and removes depleted 
 
 test('inventory badge renders only real sockets, with filled colors and accessible names',()=>{
  const r=game(0),rows=json(r,`Array.from({length:4},(_,count)=>{
-  const g=gear(1,3,0,state.job),gems=Array(count).fill(null);
+  const g=gear(3,0,state.job),gems=Array(count).fill(null);
   if(count>=2)gems[1]=0;
   g.skillSockets={version:1,count,gems};
   return gearSlotHTML(g,{context:'inventory'});

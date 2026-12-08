@@ -12,7 +12,7 @@ test('normal live ticks publish combat events to the battle journal without an o
 });
 test('delayed live ticks still record damage and loot without opening offline settlement',async()=>{
  const r=game();r.advance(60000);r.run('tick()');await r.run('EmberwildOffline.settle(undefined,false)');
- hasAttacks(r);assert(r.run("logs.filter(e=>e.type==='exp').every(e=>/獲得精通經驗/.test(e.text))"),'v0.179: the only EXP lines are the mastery lines');
+ hasAttacks(r);assert(r.run("logs.filter(e=>e.type==='exp').every(e=>/獲得經驗/.test(e.text))"),'v0.250: the only EXP lines are the 獲得經驗 lines');
  // Random drops may legitimately be absent in a one-minute session. Grant one
  // deterministic material through the real loot path to verify journal wiring.
  const beforeCount=r.run("state.materials['戰報測試素材']||0");
@@ -25,7 +25,8 @@ test('delayed live ticks still record damage and loot without opening offline se
 test('offline replay stays quiet and live combat resumes recording after it',async()=>{
  const r=game();r.advance(60000);await r.run('EmberwildOffline.settle()');
  assert.equal(r.run('logs.length'),0);assert(r.run('party.offlineExploration.receipt.kills')>0);r.run('acknowledgeOfflineExploration()');
- for(let i=0;i<12;i++){r.advance(1000);r.run('tick()');}hasAttacks(r);assert.deepEqual(r.errors,[]);
+ // The party may first recover HP after the offline run; live combat records once the next fight starts.
+ for(let i=0;i<40&&!r.run("logs.some(e=>e.type==='playerDamage'||e.type==='enemyDamage')");i++){r.advance(1000);r.run('tick()');}hasAttacks(r);assert.deepEqual(r.errors,[]);
 });
 test('live combat respects report pause and keeps event types available for filtering',()=>{
  const r=game();r.run('toggleBattleReport()');for(let i=0;i<6;i++){r.advance(1000);r.run('tick()');}assert.equal(r.run('logs.length'),0);

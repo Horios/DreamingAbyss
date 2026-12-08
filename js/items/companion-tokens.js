@@ -9,12 +9,12 @@
   function clear(h){if(h){combat.delete(memberKey(h));effects=effects.filter(e=>e.tokenOwner!==memberKey(h));}else{combat.clear();effects=effects.filter(e=>e.tokenOwner===undefined);}}
   function runtime(h){const key=memberKey(h);if(!combat.has(key))combat.set(key,{round:partyClock,started:false,count:0,used:0,next:0,target:null,hits:0});return combat.get(key);}
   const eventClock=()=>partyClock+(preparingRound?1:0);
-  function ready(h,event){const g=item(h),a=g?.snapshot.ability;if(!a||a.event!==event||h.hp<=0)return null;const r=runtime(h);if(eventClock()<r.next||a.maxTriggers>0&&r.used>=a.maxTriggers)return null;if(a.chance<=0||Math.random()>=a.chance)return null;r.used++;r.next=eventClock()+(globalThis.EmberwildSecondsCombat?.active?EmberwildSecondsCombat.tokenTiming(g).cooldownSeconds:a.cooldown);return {g,a,r};}
+  function ready(h,event){const g=item(h),a=g?.snapshot.ability;if(!a||a.event!==event||h.hp<=0)return null;const r=runtime(h);if(eventClock()<r.next||a.maxTriggers>0&&r.used>=a.maxTriggers)return null;if(a.chance<=0||Math.random()>=a.chance)return null;r.used++;r.next=eventClock()+(EmberwildSecondsCombat.tokenTiming(g).cooldownSeconds);return {g,a,r};}
   function trigger(h,event,target=null){
     const hit=ready(h,event);if(!hit)return false;const {g,a}=hit,v=battleStats(h),before=h.hp;
     if(['attack','guard','critical','power'].includes(a.action)){
       effects=effects.filter(e=>!(e.tokenOwner===memberKey(h)&&e.tokenId===g.id));
-      const duration=globalThis.EmberwildSecondsCombat?.active?EmberwildSecondsCombat.tokenTiming(g).durationSeconds:a.duration;
+      const duration=EmberwildSecondsCombat.tokenTiming(g).durationSeconds;
       effects.push({source:heroKey(h),skill:-1,target:heroKey(h),kind:a.action,value:a.value,until:eventClock()+duration,name:g.snapshot.name,tokenOwner:memberKey(h),tokenId:g.id});
     }else if(a.action==='heal'){h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.hp*a.value)));if(h.hp>before)recordCombatContribution(h,'healing',h.hp-before);}
     else if(a.action==='shield')applyPureShield(h,v.hp*a.value);
@@ -28,7 +28,8 @@
     if(!companion(h)||before<=0)return;if(after<=0){clear(h);return;}if(after>=before)return;
     ensureBattle(h);trigger(h,'receivedHit',e);const a=item(h)?.snapshot.ability;if(a?.event==='lowHealth'&&h.hp/stats(h).hp<=a.threshold)trigger(h,'lowHealth',e);
   }
-  globalThis.EmberwildTokenRuntime={afterDamage};
+  // v0.261: system-effect skills (taunt, guard, slow) are resolved by the skill system without reaching castPartySkill below; it reports the cast here.
+  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:h=>{ensureBattle(h);return trigger(h,'skillCast');}};
   const baseResolve=resolveHit;
   resolveHit=function(e,amount,h,element,crit,options={}){
     if(!e||!h)return 0;ensureBattle(h);const before=e.hp,g=item(h),a=g?.snapshot.ability;
@@ -46,14 +47,12 @@
   castPartySkill=function(h,i,v){
     ensureBattle(h);const sk=CLASSES[h?.job]?.skills[i],previous=context;context={h,kind:sk?.[1]==='active'?'active':'proc'};
     try{
-      const a=item(h)?.snapshot.ability,healing=['heal','shield','shieldLowest'].includes(sk?.[5]);let reserved=null;
+      const a=item(h)?.snapshot.ability,healing=['heal','shield'].includes(sk?.[5]);let reserved=null;
       if(healing&&a?.action==='healingBonus'&&a.event===(context.kind==='active'?'activeSkill':'procSkill')){const r=runtime(h),before={used:r.used,next:r.next};if(ready(h,a.event)){reserved={r,before};v={...(v||battleStats(h)),atk:(v||battleStats(h)).atk*(1+a.value)};}}
       const out=baseCast(h,i,v);if(out!==false)trigger(h,'skillCast');else if(reserved)Object.assign(reserved.r,reserved.before);return out;
     }finally{context=previous;}
   };
   globalThis.EmberwildTokenCombatState={pack:()=>[...combat],restore:rows=>{combat.clear();for(const [k,v] of rows||[])combat.set(k,v);}};
-  const baseRound=pacedRound;
-  pacedRound=function*(){if(!globalThis.__EMBERWILD_RESUMING_ROUND&&running&&!$('modal').open){preparingRound=true;try{for(const h of living()){ensureBattle(h);const r=companion(h)?runtime(h):null,a=item(h)?.snapshot.ability;if(r?.started&&a?.event==='round'&&eventClock()-r.round+1>=a.threshold)trigger(h,'round');}}finally{preparingRound=false;}}yield* baseRound();if(!foes.some(e=>e.hp>0)||!living().length)clear();};
   const baseReset=resetEncounter;
   resetEncounter=function(){clear();deferredClear.clear();return baseReset();};
   // Token changes made during an encounter clear that companion's token state when the next encounter spawns.
@@ -116,7 +115,7 @@
   equipmentDisplayName=function(g){return M.isToken(g)?`+${g.plus} ${g.extractedPrefix?g.extractedPrefix+' ':''}${g.snapshot.name}`:baseDisplay(g);};
   equipmentNameHTML=function(g){return M.isToken(g)?`<span class="effect-quality-${g.rar}">${esc(equipmentDisplayName(g))}</span>`:baseNameHTML(g);};
   gearDesc=function(g){return M.isToken(g)?tokenStatsText(g):baseDesc(g);};
-  for(const name of ['reroll','rerollGear','rerollAffix','autoReroll','rerollEquipmentPowerTier','setAffixLock','toggleAffixLock']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);};}
+  for(const name of ['reroll','rerollGear','rerollAffix','autoReroll','setAffixLock','toggleAffixLock']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);};}
   const baseEnhance=enhance;
   enhance=function(id){const h=gearWearer(id),out=baseEnhance(id);if(h)withHero(h,clampVitals);return out;};
   try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companionTokens)config=M.normalize(saved.companionTokens);}catch(e){console.warn('信物設定載入失敗',e);}
@@ -125,7 +124,7 @@
   function tokenStatsText(g){
     // Merge identical stat targets after quality and enhancement scaling.
     const totals=new Map();
-    for(const e of M.effectsFor(g,GS('equipment.enhance.statPerLevel',.05))){
+    for(const e of M.effectsFor(g)){
       const key=JSON.stringify([e.key,e.element,e.race,e.skill]);
       if(totals.has(key)&&typeof e.value==='number')totals.get(key).value+=e.value;
       else totals.set(key,{...e});
@@ -136,7 +135,7 @@
       .replace(/此武器攻擊屬性/g,'普攻屬性').replace('（固定屬性 basicElement）','')).join(' / ');
   }
   function abilityText(g){
-    const a=g.snapshot.ability,t=globalThis.EmberwildSecondsCombat?.active?EmberwildSecondsCombat.tokenTiming(g):null,percent=Number((a.value*100).toFixed(2)),chance=Number((a.chance*100).toFixed(2));
+    const a=g.snapshot.ability,t=EmberwildSecondsCombat.tokenTiming(g),percent=Number((a.value*100).toFixed(2)),chance=Number((a.chance*100).toFixed(2));
     const action={attack:`攻擊力提升 ${percent}%`,guard:`受到的傷害減少 ${percent}%`,critical:`暴擊率提升 ${percent}%`,power:`技能威力提升 ${percent}%`,heal:`回復生命上限 ${percent}% 的生命`,shield:`獲得生命上限 ${percent}% 的護盾`,extraDamage:`追加攻擊力 ${percent}% 的傷害`,damageBonus:`傷害增幅 ${percent}%`,healingBonus:`治療與護盾效果增幅 ${percent}%`}[a.action];
     const event={battleStart:'戰鬥開始時',kill:'擊殺敵人時',receivedHit:'受到傷害時',basicHit:'普攻命中時',skillCast:'施放技能後',damage:'造成傷害時',sameTarget:`連續普攻同一目標達 ${a.threshold} 次後`,lowHealth:`受到傷害且生命不高於 ${Number((a.threshold*100).toFixed(2))}% 時`,round:t?`戰鬥 ${t.firstTriggerSeconds} 秒起，每 ${t.triggerIntervalSeconds} 秒`:`戰鬥第 ${a.threshold} 回合起，每回合`}[a.event];
     const skill=a.event==='activeSkill'?'主動技能':a.event==='procSkill'?'觸發技能':null;
@@ -160,18 +159,18 @@
   function tokenIdentity(g){return `<div class="token-identity">${tokenIcon(g)}<b>${equipmentNameHTML(g)}</b><span class="tag token-job-tag">${esc(companionTokenJobLabel(g))}</span>${gearWearer(g.id)?`<span class="small token-wearer">${esc(characterName(gearWearer(g.id)))} · 已裝備</span>`:''}</div>`;}
   function extractedSkillHTML(g){const sk=g?.extractedSkillId&&globalThis.__EMBERWILD_SKILLS?.byId(g.extractedSkillId);if(!sk)return '';const kind={active:'主動',proc:'觸發',support:'主動',passive:'被動'}[sk.type]||sk.type,t=sk.timing||{};return `<p class="token-extracted-skill" data-token-skill="${esc(sk.id)}"><b>萃取技能：${esc(sk.name)}</b>（${kind}${sk.type!=='passive'?` · 冷卻 ${t.cooldownSeconds} 秒 · ${t.mpCost} MP`:''}）<br><span class="small">${esc(sk.description||'')}。穿戴的夥伴可使用此技能，不受職業限制。</span></p>`;}
   function detail(g){const description=tokenDescription(g);return `${tokenIdentity(g)}${description?`<p>${esc(description)}</p>`:''}<p class="small">${esc(gearDesc(g))}</p><p class="token-special">${esc(abilityText(g))}</p>${extractedSkillHTML(g)}`;}
-  function companionCards(){return `<section class="panel companion-token-panel"><h2>夥伴信物</h2><p class="small">夥伴各自累積職業精通，只使用一件信物；後備與名冊夥伴保留穿戴。更換或卸下信物會放棄目前遭遇。</p><div class="token-grid">${party.members.filter(companion).map(h=>{const g=item(h);return `<article class="card token-slot" data-token-owner="${memberKey(h)}"><h3>${esc(characterName(h))} · ${esc(CLASSES[h.job].name)}</h3>${g?gearSlotHTML(g):'<p class="empty">未穿戴信物</p>'}<div class="actions"><button onclick="showCompanionTokens(${memberKey(h)})">更換信物</button>${g?`<button onclick="unequipCompanionToken(${memberKey(h)})">卸下</button><button type="button" onclick="moveToWorkshop('${g.id}')">移到工坊</button><button type="button" onclick="showWornTokenDetail('${g.id}')">詳情</button>`:''}</div></article>`;}).join('')||'<p>招募夥伴後即可使用信物。</p>'}</div></section>`;}
-  globalThis.showWornTokenDetail=function(id){const g=findGear(id);if(!M.isToken(g)||!gearWearer(id))return false;const modal=$('modal');modal.innerHTML=`<h2>信物詳情</h2>${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus} · ${esc(companionTokenJobLabel(g))}</p><div class="actions"><button type="button" onclick="closeModal()">關閉</button></div>`;if(!modal.open)modal.showModal();return true;};
+  function companionCards(){return `<section class="panel companion-token-panel"><h2>夥伴信物</h2><p class="small">夥伴只使用一件信物；後備與名冊夥伴保留穿戴。更換或卸下信物會放棄目前遭遇。</p><div class="token-grid">${party.members.filter(companion).map(h=>{const g=item(h);return `<article class="card token-slot" data-token-owner="${memberKey(h)}"><h3>${esc(characterName(h))} · ${esc(CLASSES[h.job].name)}</h3>${g?gearSlotHTML(g):'<p class="empty">未穿戴信物</p>'}<div class="actions"><button onclick="showCompanionTokens(${memberKey(h)})">更換信物</button>${g?`<button onclick="unequipCompanionToken(${memberKey(h)})">卸下</button><button type="button" onclick="showWornTokenDetail('${g.id}')">詳情</button>`:''}</div></article>`;}).join('')||'<p>招募夥伴後即可使用信物。</p>'}</div></section>`;}
+  globalThis.showWornTokenDetail=function(id){const g=findGear(id);if(!M.isToken(g)||!gearWearer(id))return false;if(typeof globalThis.openUnifiedGearModal==='function')return globalThis.openUnifiedGearModal(id);const modal=$('modal');modal.innerHTML=`<h2>信物詳情</h2>${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus} · ${esc(companionTokenJobLabel(g))}</p><div class="actions"><button type="button" onclick="closeModal()">關閉</button></div>`;if(!modal.open)modal.showModal();return true;};
   globalThis.showCompanionTokens=function(key){const h=partyMember(key);if(!companion(h))return;const current=item(h);$('modal').innerHTML=`<div class="token-dialog-header"><h2>${esc(characterName(h))} · 信物管理</h2><button type="button" onclick="closeModal()">關閉</button></div>${current?detail(current):'<p>目前未穿戴信物</p>'}<div class="token-grid">${state.bag.filter(g=>M.canEquip(g,h)&&(!gearWearer(g.id)||gearWearer(g.id)===h)).map(g=>`<article class="card">${detail(g)}${comparison(h,g)}<button data-token-id="${g.id}" onclick="if(equipCompanionToken('${g.id}',${key}))closeModal()" ${g===current?'disabled':''}>${g===current?'已穿戴':'穿戴'}</button></article>`).join('')||'<p>背包目前沒有可穿戴的信物。</p>'}</div>`;$('modal').showModal();};
-  function comparison(h,g){const before=stats(h),after=stats({...h,tokenId:g.id});return `<p class="small">換裝比較：${['hp','atk','def','crit','critDamage','attackSpeedPct','pierce','defenseIgnore','lifesteal','evasion'].filter(k=>(before[k]||0)!==(after[k]||0)).map(k=>`${({hp:'HP',atk:'攻擊',def:'防禦',crit:'暴擊',critDamage:'暴傷',attackSpeedPct:'攻擊速度 %',pierce:'穿透',defenseIgnore:'無視',lifesteal:'竊取',evasion:'閃避'})[k]} ${Number((before[k]||0).toFixed(3))} → ${Number((after[k]||0).toFixed(3))}`).join(' / ')||'面板相同，請比較特殊效果'}</p>`;}
+  function comparison(h,g){const before=stats(h),after=stats({...h,tokenId:g.id});return `<p class="small">換裝比較：${['hp','atk','def','crit','critDamage','speedPct','pierce','defenseIgnore','lifesteal','evasion'].filter(k=>(before[k]||0)!==(after[k]||0)).map(k=>`${({hp:'HP',atk:'攻擊',def:'防禦',crit:'暴擊',critDamage:'暴傷',speedPct:'速度 %',pierce:'穿透',defenseIgnore:'無視',lifesteal:'竊取',evasion:'閃避'})[k]} ${Number((before[k]||0).toFixed(3))} → ${Number((after[k]||0).toFixed(3))}`).join(' / ')||'面板相同，請比較特殊效果'}</p>`;}
   const tokenDefaults=()=>({name:'',job:'all',quality:'all',locked:'all',worn:'all',plusMin:'',plusMax:'',stat:'',op:'gte',value:'',upper:''});
   let tokenFilter=tokenDefaults(),tokenSort='quality',tokenDirection='desc',tokenMulti=false,tokenAdvanced=false,tokenSelected=new Set(),tokenReview=null,tokenDetailId=null;
   const tokenOwned=g=>!!gearWearer(g.id)||!!globalThis.__EMBERWILD_TEAM_EQUIPMENT?.references(g.id).length;
   const tokenActionable=(g,mode)=>M.isToken(g)&&!g.locked&&!tokenOwned(g)&&(mode!=='sell'||globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false);
   const tokenBound=(n,v,lower)=>v===''||Number.isFinite(Number(v))&&(lower?n>=Number(v):n<=Number(v));
   function tokenNumeric(g){
-    const totals={atk:0,hp:0,def:0,attackSpeedPct:0},flat={flatAttack:'atk',flatHp:'hp',flatDefense:'def',attackSpeedPct:'attackSpeedPct'};
-    for(const e of M.effectsFor(g,GS('equipment.enhance.statPerLevel',.05))){
+    const totals={atk:0,hp:0,def:0,speedPct:0},flat={flatAttack:'atk',flatHp:'hp',flatDefense:'def',speedPct:'speedPct'};
+    for(const e of M.effectsFor(g)){
       if(e.key==='basicElement')continue;
       const key=flat[e.key]||(['attackPct','hpPct','defensePct'].includes(e.key)?e.key:[e.key,e.element||'',e.race||'',e.skill??''].join(':'));
       totals[key]=Number(((totals[key]||0)+e.value).toFixed(6));
@@ -261,8 +260,6 @@
   globalThis.__EMBERWILD_TOKEN_INVENTORY={rows:tokenRows,selection:()=>[...tokenSelected],review:()=>tokenReview,detail:tokenInventoryDetail,actionable:g=>tokenActionable(g),multi:()=>tokenMulti};
   const baseTabs=inventoryTabs;
   inventoryTabs=function(){return baseTabs().replace('</div>',`<button onclick="setInventoryCategory('tokens')" class="${inventoryCategory==='tokens'?'primary':''}">信物</button></div>`);};
-  const baseCategory=setInventoryCategory;
-  setInventoryCategory=function(value){if(value==='tokens'){inventoryCategory=value;render();return;}return baseCategory(value);};
   const baseInventory=equipmentView;
   equipmentView=function(){return inventoryCategory==='tokens'?inventoryTabs()+`<div class="companion-management-page">${tokenInventory()}</div>`:baseInventory();};
   const baseWorn=wornEquipmentView;

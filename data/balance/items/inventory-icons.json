@@ -289,12 +289,6 @@
   },
   {
     "kind": "item",
-    "key": "power_tier_reroll",
-    "iconType": "auto",
-    "description": "重新抽選一件裝備的 T1～T10 強度階級；抽選分布依該裝備原始掉落難度決定。"
-  },
-  {
-    "kind": "item",
     "key": "level_scroll",
     "iconType": "auto",
     "description": "提升全隊共用等級 1 級，後備與名冊夥伴同步成長。"
@@ -374,7 +368,7 @@
     "kind": "gem",
     "key": "1",
     "iconType": "auto",
-    "description": "攻擊速度 +1%",
+    "description": "速度 +1%",
     "color": "#49B976",
     "displayName": "疾風石・1階"
   },
@@ -486,7 +480,7 @@
     "kind": "gem",
     "key": "6",
     "iconType": "auto",
-    "description": "攻擊速度 +2%",
+    "description": "速度 +2%",
     "color": "#49B976",
     "displayName": "疾風石・2階"
   },
@@ -526,7 +520,7 @@
     "kind": "gem",
     "key": "11",
     "iconType": "auto",
-    "description": "攻擊速度 +3%",
+    "description": "速度 +3%",
     "color": "#49B976",
     "displayName": "疾風石・3階"
   },

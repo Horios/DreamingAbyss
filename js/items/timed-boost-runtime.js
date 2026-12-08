@@ -1,7 +1,7 @@
 /* Timed effects and the persisted expedition clock share the offline event timeline. */
 (function installTimedBoostRuntime(){
   const api=EmberwildTimedBoosts,copy=v=>JSON.parse(JSON.stringify(v));
-  let lastBoostState='',clockParty=null,lastClockAt=Date.now(),wasActive=false,pacePausedAt=null,lastStatusKey='';
+  let clockParty=null,lastClockAt=Date.now(),wasActive=false,pacePausedAt=null,lastStatusKey='';
   const isActive=()=>!!party&&running&&!$('modal')?.open;
   function session(){if(!party)return null;return party.combatSession??={idleTimeMs:0,reportPaused:false,filter:'all'};}
   function syncCombatClock(now=Date.now()){
@@ -10,7 +10,7 @@
     const active=isActive();
     if(clockParty===party){
       if(wasActive&&!active)pacePausedAt=now;
-      else if(!wasActive&&active&&pacePausedAt!==null){const delay=Math.max(0,now-pacePausedAt);if(nextActionAt)nextActionAt+=delay;if(roundStartedAt)roundStartedAt+=delay;pacePausedAt=null;}
+      else if(!wasActive&&active&&pacePausedAt!==null){const delay=Math.max(0,now-pacePausedAt);if(nextActionAt)nextActionAt+=delay;pacePausedAt=null;}
     }else pacePausedAt=active?null:now;
     clockParty=party;lastClockAt=now;wasActive=active;
   }
@@ -59,8 +59,6 @@
   loadParty=function(data){const out=loadBase(data);restoreSession();return out;};
   const packBase=packParty;
   packParty=function(){syncCombatClock();expireBoosts();const out=packBase();if(out){const s=session();s.reportPaused=battleReportPaused;s.filter=battleLogFilter;out.timedBoosts=copy(party.timedBoosts);out.combatSession=copy(s);}return out;};
-  const tickBase=tick;
-  tick=function(){syncCombatClock();const changed=expireBoosts(),key=JSON.stringify(party?.timedBoosts?.map(b=>b.enabled));if((changed||key!==lastBoostState)&&state){lastBoostState=key;render();}try{return tickBase();}finally{syncCombatClock();refreshJournalRealtime();}};
   new MutationObserver(()=>{syncCombatClock();refreshJournalRealtime(true);}).observe($('modal'),{attributes:true,attributeFilter:['open']});
 
   const timeText=api.timeText;
@@ -102,11 +100,11 @@
   addEventListener('pageshow',()=>{lastClockAt=Date.now();wasActive=isActive();});
   document.addEventListener('visibilitychange',()=>{syncCombatClock();if(party)save();});
   const referenceBase=balanceReference;
-  balanceReference=function(){const out=referenceBase();out.itemTypes={...(out.itemTypes||{}),timedBoost:'全隊現實時間增益；boostType=exp/drop，bonusPercent 為加算百分比，durationMinutes 為正整數分鐘；同名同效果累加時間；不同倍率獨立計時；單一狀態上限 24 小時。'};out.units={...(out.units||{}),timedBoostDuration:'現實分鐘；暫停、停止與離線仍會扣時'};out.balancePaths={...(out.balancePaths||{}),'items[].bonusPercent':'各限時來源的加算百分比，精通經驗與掉寶各自先相加。','items[].durationMinutes':'抗性／屬性增幅與限時增益的現實分鐘；元素藥水可輸入小數，不使用 duration 的戰鬥回合。'};out.dropAlgorithm='掉落率 = 基礎機率 × (1 + 全隊裝備加成 + 各有效限時來源加成)，封頂 100%；首殺保底不變。';return out;};
+  balanceReference=function(){const out=referenceBase();out.itemTypes={...(out.itemTypes||{}),timedBoost:'全隊現實時間增益；boostType=exp/drop，bonusPercent 為加算百分比，durationMinutes 為正整數分鐘；同名同效果累加時間；不同倍率獨立計時；單一狀態上限 24 小時。'};out.units={...(out.units||{}),timedBoostDuration:'現實分鐘；暫停、停止與離線仍會扣時'};out.balancePaths={...(out.balancePaths||{}),'items[].bonusPercent':'各限時來源的加算百分比，人物經驗與掉寶各自先相加。','items[].durationMinutes':'抗性／屬性增幅與限時增益的現實分鐘；元素藥水可輸入小數，不使用 duration 的戰鬥回合。'};out.dropAlgorithm='掉落率 = 基礎機率 × (1 + 全隊裝備加成 + 各有效限時來源加成)，封頂 100%；首殺保底不變。';return out;};
   const exportBase=exportableBalance;
   exportableBalance=function(){const out=exportBase();out.timeUnits={...(out.timeUnits||{}),timedBoostDuration:'realMinutes',consumableClock:'wall'};out.notes=[...(out.notes||[]),'type=timedBoost 使用 boostType / bonusPercent / durationMinutes；各類來源加算，同名同效果累加剩餘時間，不同倍率狀態各自計時；單一狀態上限 24 小時，超過時不消耗道具。'];return out;};
   const guideBase=guideView;
-  guideView=function(){return `<section class="panel"><h2>限時增益</h2><p>精通經驗與掉寶的百分比各自加算，不同類型可同時生效；同名同效果的道具重新使用會累加剩餘時間，不同倍率保留各自狀態並獨立計時；每個狀態最多累積 24 小時，若本次使用會超過上限則提醒且不消耗道具。</p><p>限時券以現實時間倒數，各項效果可獨立啟用、停用；停用不延長到期時間；暫停、停止或關閉遊戲仍會扣時。已掛機時間只計實際探索時間；暫停戰鬥或對話框暫停時停止。戰報暫停與篩選只影響紀錄顯示。</p></section>`+guideBase();};
+  guideView=function(){return `<section class="panel"><h2>限時增益</h2><p>人物經驗與掉寶的百分比各自加算，不同類型可同時生效；同名同效果的道具重新使用會累加剩餘時間，不同倍率保留各自狀態並獨立計時；每個狀態最多累積 24 小時，若本次使用會超過上限則提醒且不消耗道具。</p><p>限時券以現實時間倒數，各項效果可獨立啟用、停用；停用不延長到期時間；暫停、停止或關閉遊戲仍會扣時。已掛機時間只計實際探索時間；暫停戰鬥或對話框暫停時停止。戰報暫停與篩選只影響紀錄顯示。</p></section>`+guideBase();};
   restoreSession();if(state)render();
   globalThis.__EMBERWILD_TIMED_BOOST_TEST={sources,isActive,syncCombatClock,expireBoosts,restoreSession,refreshJournalRealtime};
 })();

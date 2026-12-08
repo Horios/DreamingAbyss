@@ -7,7 +7,7 @@ function buildSnapshot(){
 }
 
 async function startParty(page){
- await page.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();recruitCompanion(10);closeModal();recruitCompanion(12);closeModal();setClassMasteryLevel(4,playerHero());syncParty();save();});
+ await page.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();recruitCompanion(10);closeModal();recruitCompanion(12);closeModal();setCharacterLevel(5,playerHero());syncParty();save();});
  await page.waitForTimeout(50);await page.evaluate(()=>closeModal());
 }
 
@@ -64,7 +64,7 @@ test('Chromium: protagonist pages stay independent of companion selection and cl
  const g=await openRuntime(root),p=g.page;
  try{
   await startParty(p);
-  await p.evaluate(()=>{__EMBERWILD_TEAMS.build().permanent.masteries.sword=__EMBERWILD_MASTERY.masteryStepCost(0);playerHero().name='主角測試';partyMember(10).name='夥伴測試';party.selected=10;state=partyMember(10);pageHeroSelection.set('character',10);pageHeroSelection.set('skills',10);save();setTab('character');});
+  await p.evaluate(()=>{__EMBERWILD_TEAMS.build().permanent.classes[playerHero().job].xp=__EMBERWILD_CHARACTER_LEVEL.levelStepCost(1);playerHero().name='主角測試';partyMember(10).name='夥伴測試';party.selected=10;state=partyMember(10);pageHeroSelection.set('character',10);pageHeroSelection.set('skills',10);save();setTab('character');});
   assert.equal(await p.locator('.page-hero-tabs').count(),0);
   assert.equal(await p.locator('.companion-character-section').count(),0);
   assert.match(await p.locator('main').innerText(),/主角測試/);
@@ -93,6 +93,7 @@ test('Chromium: protagonist class catalog excludes companion-exclusive and monst
   await startParty(p);
   // Skill system v1: companion-exclusive definitions (partnerId) never appear in the protagonist's 技能圖鑑.
   await p.evaluate(()=>setTab('skills'));await p.getByRole('tab',{name:'技能圖鑑'}).click();
+  await p.locator('#app [data-skill-page-view="catalog"] [data-skill-pick]').first().waitFor({state:'attached'});
   const ids=await p.locator('#app [data-skill-page-view="catalog"] [data-skill-pick]').evaluateAll(n=>n.map(e=>e.dataset.skillPick));
   const rows=await p.evaluate(ids=>ids.map(id=>{const sk=__EMBERWILD_SKILLS.byId(id);return {id,partner:sk.partnerId??null,jobs:sk.jobs,disabled:!!sk.disabled,scope:sk.usageScope||null};}),ids);
   assert(rows.length>0);for(const r of rows){assert.equal(r.partner,null,r.id);assert(r.jobs.includes(0),r.id);assert.equal(r.disabled,false,r.id);assert.notEqual(r.scope,'monster',r.id);}

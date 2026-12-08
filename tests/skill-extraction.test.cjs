@@ -6,7 +6,7 @@ const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
 const KEY='emberwild-save-v1';
 // Gives the player one of the exclusive items by its form id and returns its uid.
 const setup=`globalThis.makeExclusive=formId=>{const doc=exportableBalance();let pos=null;doc.equipmentForms.forEach((jl,j)=>jl.forEach((sl,s)=>sl.forEach((f,i)=>{if(f.id===formId)pos={j,s,i};})));
- const g=gear(1,pos.s,0,pos.j);Object.assign(g,{formJob:pos.j,slot:pos.s,form:pos.i,job:0,skillId:doc.skillSystem.equipment.formRules.find(x=>x.formId===formId).skillId});addGear(g);return g.id;};
+ const g=gear(pos.s,0,pos.j);Object.assign(g,{formJob:pos.j,slot:pos.s,form:pos.i,job:0,skillId:doc.skillSystem.equipment.formRules.find(x=>x.formId===formId).skillId});addGear(g);return g.id;};
  globalThis.makeTokenItem=()=>{const t=createCompanionToken(exportableBalance().companionTokens.catalog[0].id);addGear(t);return t.id;};`;
 function game(answers=[]){
  const r=loadRuntime(root);r.ctx.setTimeout=fn=>setImmediate(fn);r.prompts=[];
@@ -52,8 +52,9 @@ test('a companion wearing the token uses the skill whatever its class, with the 
   const sk=__EMBERWILD_SKILLS.byId('living-core-renewal');return {job:c.job,learned:__EMBERWILD_SKILLS.learned(c,sk),cooldown:sk.timing.cooldownSeconds,mp:sk.timing.mpCost,first:sk.timing.initialCooldownSeconds};})()`);
  assert.equal(out.learned,true);assert.deepEqual([out.cooldown,out.mp,out.first],[10,10,1]);
  r.run(`party.active=[memberKey(playerHero()),10];syncParty();globalThis.casts=[];const base=castPartySkill;castPartySkill=function(h,i,...a){const ok=base(h,i,...a);if(ok!==false&&h.companionId===10)casts.push(__EMBERWILD_SKILLS.byPosition(h.job,'core',i).id);return ok;};startSelectedExploration();for(const e of foes){e.hp=e.maxhp=100000;e.atk=0;}`);
- for(let i=0;i<80;i++){r.advance(50);r.run('tick()');}
- assert(json(r,'casts').includes('living-core-renewal'),'the companion casts 藤蔓纏繞');
+ // v0.264: skills fire on the caster's own action bar (洛恩 acts every 2 s), so the fight runs 20 s instead of 4 s.
+ for(let i=0;i<400;i++){r.advance(50);r.run('tick()');}
+ assert(json(r,'casts').includes('living-core-renewal'),'the companion casts 藤蔓纏繞: '+JSON.stringify(json(r,'casts')));
  r.run('save()');const again=loadRuntime(root,'index.html',{[KEY]:r.values.get(KEY)});
  assert.equal(again.ctx.__EMBERWILD_BOOT_SAVE_ERROR,null);
  assert.deepEqual(json(again,'(()=>{const c=partyMember(10);return [__EMBERWILD_TOKEN_SKILL(c),equipmentDisplayName(EmberwildTokens.isToken(findGear(c.tokenId))?findGear(c.tokenId):null)];})()')[0],'living-core-renewal');
@@ -80,7 +81,7 @@ test('two items with the same skill: the skill is slotted once and stays until t
 
 test('an old 凝膠護甲 carrying the retired 凝膠緩衝 now carries 凝膠復原 after loading',()=>{
  const r=game();
- r.run(`const g=gear(1,1,0,4);Object.assign(g,{formJob:4,slot:1,form:0,job:0,skillId:'gel-guard'});addGear(g);globalThis.oldGel=g.id;save();`);
+ r.run(`const g=gear(1,0,4);Object.assign(g,{formJob:4,slot:1,form:0,job:0,skillId:'gel-guard'});addGear(g);globalThis.oldGel=g.id;save();`);
  const again=loadRuntime(root,'index.html',{[KEY]:r.values.get(KEY)});
  assert.equal(again.ctx.__EMBERWILD_BOOT_SAVE_ERROR,null);
  assert.equal(json(again,`findGear(${JSON.stringify(json(r,'oldGel'))}).skillId`),'gel-recovery');

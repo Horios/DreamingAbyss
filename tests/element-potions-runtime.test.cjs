@@ -7,14 +7,14 @@ test('Real game/editor modules preserve elemental effects across combat, saves, 
  g.run('selectSaveSlot(1);start(0);closeModal();running=false;state.gold=100000;Math.random=()=>.99;');await g.run('EmberwildOffline.settle()');
  const read=code=>plain(g.run(code));
  assert.deepEqual(plain(e.run('validateData()')),[]);
- const ec=plain(e.run('__EMBERWILD_MASTERY_EDITOR.cleanExport()')),gc=read('exportableBalance()');
+ const ec=plain(e.run('__EMBERWILD_LEVEL_EDITOR.cleanExport()')),gc=read('exportableBalance()');
  assert.deepEqual(ec.shopSettings,gc.shopSettings);
  for(const id of ['ward_fire','elementTonic_fire'])assert.deepEqual(ec.items.find(x=>x.id===id),gc.items.find(x=>x.id===id));
- e.run("selected.itemMode='element';selected.item=data.items.filter(x=>!EmberwildTimedBoosts.isItem(x)&&x.type!=='healPotion'&&x.id!=='power_tier_reroll').findIndex(x=>x.id==='ward_fire');renderItems();");
+ e.run("selected.itemMode='element';selected.item=data.items.filter(x=>!EmberwildTimedBoosts.isItem(x)&&x.type!=='healPotion').findIndex(x=>x.id==='ward_fire');renderItems();");
  assert(e.elements.get('app').innerHTML.includes('效果強度（%）'));assert(e.elements.get('app').innerHTML.includes('效果持續時間（現實分鐘）'));
  assert.equal(e.run("flattenSettingLeaves(data.balanceSettings).some(([p])=>/^combat\\.supply\\.(wardResistance|elementTonicDamage)$/.test(p))"),false);
  e.run("Object.assign(data.items.find(x=>x.id==='ward_fire'),{effectPercent:40,durationMinutes:1.5,statEffects:{hp:50,attack:7}});Object.assign(data.items.find(x=>x.id==='elementTonic_fire'),{effectPercent:55,durationMinutes:2.25});");
- g.ctx.editedConfig=plain(e.run('__EMBERWILD_MASTERY_EDITOR.cleanExport()'));g.run('applyBalanceConfig(editedConfig);');
+ g.ctx.editedConfig=plain(e.run('__EMBERWILD_LEVEL_EDITOR.cleanExport()'));g.run('applyBalanceConfig(editedConfig);');
  assert.deepEqual(read("SHOP.find(x=>x.id==='ward_fire').statEffects"),{hp:50,attack:7});
  for(const mutation of ['item.effectPercent=101','item.durationMinutes=0','item.durationMinutes=Infinity','item.duration=10'])assert.equal(g.run(`(()=>{const cfg=exportableBalance(),item=cfg.items.find(x=>x.id==='ward_fire'),before=JSON.stringify(exportableBalance());${mutation};try{applyBalanceConfig(cfg);return false;}catch{return JSON.stringify(exportableBalance())===before;}})()`),true,mutation);
  g.run("state.consumables.ward_fire=3;state.consumables.elementTonic_fire=3;state.consumables.imbue_fire=2;");

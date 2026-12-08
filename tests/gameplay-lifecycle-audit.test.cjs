@@ -6,12 +6,6 @@ test('invalid resumed token state is rejected before replacing a valid live part
  const r=game(),before=json(r,'packParty()');r.run('globalThis.originalParty=party');const bad=structuredClone(before);bad.offlineExploration.combat.states[3]=[null];r.ctx.bad=bad;
  assert.throws(()=>r.run('loadParty(bad)'));assert.equal(r.run('party===originalParty'),true);assert.deepEqual(json(r,'packParty()'),before);
 });
-test('malformed resumable cursor references are rejected without publishing partial state',()=>{
- const r=game(),before=json(r,'packParty()');r.run('globalThis.originalParty=party');
- for(const order of [[null],[{side:'alien',id:'hero-0'}],[{side:'hero',id:'missing'}]]){
-  const bad=structuredClone(before);bad.offlineExploration.combat.progress={order,index:0,unit:null};r.ctx.bad=bad;assert.throws(()=>r.run('loadParty(bad)'),/離線/);assert.equal(r.run('party===originalParty'),true);assert.deepEqual(json(r,'packParty()'),before);
- }
-});
 test('combined storage read and write failure keeps a recoverable checkpoint and retry pays time once',async()=>{
  const r=game(),key=r.run('KEY'),raw=r.values.get(key),read=r.ctx.localStorage.getItem,write=r.ctx.localStorage.setItem;
  r.ctx.localStorage.getItem=k=>{if(k===key)throw Error('storage denied');return read(k);};r.ctx.localStorage.setItem=()=>{throw Error('storage denied');};r.advance(60000);

@@ -52,7 +52,7 @@
       const seen=new Set();for(const x of rows){if(!x||!text(x.key)||!int(x.quantity,1,1000000)||seen.has(x.key))errors.push('獎勵數量、名稱或重複引用無效：'+kind);seen.add(x?.key);
         if(items&&kind!=='materials'){const item=items.find(i=>i.id===x?.key);if(!item||(kind==='potions')!==(item.type==='healPotion'))errors.push('獎勵道具不存在或類型不符：'+x?.key);}}
     }
-    if(!Array.isArray(r.gear)||r.gear.length>8)errors.push('裝備獎勵清單無效');else for(const g of r.gear)if(!g||!int(g.quantity,1,10)||!int(g.tier,0,100)||!int(g.slot,-1,3)||!int(g.rar,0,3)||!int(g.job,-1,3)||!Number.isFinite(g.legendaryChance)||g.legendaryChance<0||g.legendaryChance>1)errors.push('裝備獎勵無效');
+    if(!Array.isArray(r.gear)||r.gear.length>8)errors.push('裝備獎勵清單無效');else for(const g of r.gear)if(!g||!int(g.quantity,1,10)||!int(g.slot,-1,3)||!int(g.rar,0,3)||!int(g.job,-1,3)||!Number.isFinite(g.legendaryChance)||g.legendaryChance<0||g.legendaryChance>1)errors.push('裝備獎勵無效');
     if(r.choice==='gearOrGems'&&(!r.gear?.length||!(r.randomGems>0||r.gemCounts?.some(n=>n>0))))errors.push('裝備／寶石二選一需同時設計兩種獎勵');
     return errors;
   }

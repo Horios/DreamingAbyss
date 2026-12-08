@@ -42,11 +42,6 @@
 .workshop-action-tabs button.selected{background:var(--control,#2a383c);color:var(--text,#fff)}
 .workshop-action-panel .forge-action,.workshop-action-panel .forge-power-reroll,.workshop-action-panel .equipment-socket-editor{padding:0;border:0;background:transparent}
 .workshop-action-panel h3{margin-top:0}
-.workshop-rows{display:grid;gap:8px;margin:8px 0 10px}
-.workshop-rows>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.workshop-rows>div>span:first-child{color:var(--text-soft,var(--muted))}
-.workshop-rows .item-cost-line{justify-content:flex-end}
-.workshop-gains{margin:0 0 10px}
 .workshop-action-panel .forge-action>button.primary{width:100%}
 .workshop-ability{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .workshop-ability>summary{cursor:pointer;font-weight:600}
@@ -58,7 +53,6 @@
   .workshop-bench{grid-template-columns:minmax(0,1fr)}
   .workshop-bench-actions{flex-direction:row}
   .workshop-bench-actions button{flex:1 1 0}
-  .workshop-rows>div{flex-wrap:wrap}
 }
 .workshop-slot-text .inventory-item-icon{display:none!important}
 .workshop-slot>.item-slot{width:60px;min-width:60px;height:60px;min-height:60px;padding:6px;justify-content:center;gap:0}

@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{openRuntime}=require('./runtime.cjs');
 for(const [width,height]of [[1366,768],[390,844]])test(`crafting, inventory, BOSS category and reload at ${width}px`,async()=>{
  const r=await openRuntime(path.resolve(__dirname,'..')),p=r.page;
- try{await p.setViewportSize({width,height});await p.evaluate(()=>{selectSaveSlot(1);start(0);closeModal();state.dust=1000;state.ore=30;setTab('crafting');});
+ try{await p.setViewportSize({width,height});await p.evaluate(()=>{selectSaveSlot(1);start(0);closeModal();recordMapClear(0);closeModal();/* v0.248: BOSS crafting opens after the first map clear */state.dust=1000;state.ore=30;setTab('crafting');});
  assert(await p.getByRole('heading',{name:'以太鍛鐵',exact:true}).isVisible());
  assert.equal(await p.locator('main').evaluate(e=>e.scrollWidth-e.clientWidth),0);
  await p.locator('button[onclick="craftEtherIron(1)"]').click();assert.deepEqual(await p.evaluate(()=>[state.dust,state.ore,state.materials['以太鍛鐵']]),[900,27,1]);

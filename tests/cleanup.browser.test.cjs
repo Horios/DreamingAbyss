@@ -3,7 +3,7 @@ const {openRuntime}=require('./runtime.cjs');
 const root=path.resolve(__dirname,'..');
 async function game(options={}){
  const r=await openRuntime(root,'index.html',{},options);
- await r.page.evaluate(()=>{selectSaveSlot(1);start(0);closeModal();clearInterval(timer);const g=gear(1,0,0,0);state.bag.push(g);state.equipped[0]=g.id;save();});
+ await r.page.evaluate(()=>{selectSaveSlot(1);start(0);closeModal();clearInterval(timer);const g=gear(0,0,0);state.bag.push(g);state.equipped[0]=g.id;save();});
  await r.page.waitForTimeout(50);await r.page.evaluate(()=>closeModal());return r;
 }
 test('Idle notification refreshes do not mutate unchanged UI; saves coalesce and supply status updates once per second',async()=>{
@@ -29,7 +29,7 @@ test('Idle notification refreshes do not mutate unchanged UI; saves coalesce and
   assert.equal(await r.page.evaluate(()=>{let scheduled=0;const original=queueMicrotask;queueMicrotask=fn=>{scheduled++;return original(fn);};try{save();save();save();return scheduled;}finally{queueMicrotask=original;}}),1);
   await r.page.evaluate(()=>{globalThis.reminderGear=state.bag[0];inlineAffixDrafts.set(affixDraftKey(reminderGear),structuredClone(reminderGear.affix));render();});
   // The menu shows one button per category; 背包 is a single-page category, so its reminder is the category badge.
-  const bagBadge=r.page.locator('aside nav [data-nav-group="bag"] .number-badge');
+  const bagBadge=r.page.locator('aside nav [data-nav-group="team"] .number-badge');
   assert.equal(await bagBadge.textContent(),'1');
   await r.page.evaluate(()=>{resolveInlineAffix(reminderGear.id,false);render();});
   assert.equal(await bagBadge.count(),0);

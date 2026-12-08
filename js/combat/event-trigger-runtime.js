@@ -3,7 +3,7 @@
 (()=>{
  'use strict';
  const S=()=>globalThis.__EMBERWILD_SKILLS,status=()=>globalThis.__EMBERWILD_STATUS_TEST_API;
- const hero=t=>t&&Object.hasOwn(t,'job'),key=t=>hero(t)?heroKey(t):t?.id;
+ const hero=t=>t&&Object.hasOwn(t,'job');
  let depth=0,draining=false,queue=[],chainContext=null;
  const passives=h=>{
   const classSkills=S()?.system()?.definitions.filter(s=>s.type==='passive'&&s.eventPassive&&S().learned(h,s)&&S().passiveEnabled(h,s.id))||[];
@@ -41,7 +41,7 @@
    if(x.hp<=0)continue;
    if(t.effect==='damage'){
     const dealt=hero(caster)?resolveHit(x,amount,caster,t.element,false):sharedEnemySkillDamage(caster,x,amount,t.element,{name:i.name});
-    note(i.name+'・'+(t.event==='targetDeath'?'死亡引爆':globalThis.EmberwildSecondsCombat?.active?'週期引爆':'回合引爆')+' → '+(hero(x)?characterName(x):combatEnemyName(x))+' '+dealt+' 傷害',hero(caster)?'playerDamage':'enemyDamage');
+    note(i.name+'・'+(t.event==='targetDeath'?'死亡引爆':'週期引爆')+' → '+(hero(x)?characterName(x):combatEnemyName(x))+' '+dealt+' 傷害',hero(caster)?'playerDamage':'enemyDamage');
    }else if(t.effect==='heal'){
     const before=x.hp;x.hp=Math.min(status().maxHp(x),x.hp+Math.round(healingAmount(caster,amount)));if(hero(caster))recordCombatContribution(caster,'healing',Math.max(0,x.hp-before));
     note(i.name+' → '+(hero(x)?characterName(x):combatEnemyName(x))+' 恢復 '+Math.max(0,x.hp-before)+' 生命');
@@ -87,10 +87,8 @@
   scanDeaths();drain();
   // Death consumes all marks first, even when death occurs during this turn.
   if(actor.hp>0){
-   if(acted)enqueueStatus('targetActionEnd',actor);
-   if(!globalThis.EmberwildSecondsCombat?.active)enqueueStatus('targetTurnEnd',actor);drain();
+   drain();
   }
-  status().tickActorTurns(actor);
  }
  function clear(resetCooldowns=false,keepStatuses=false){queue=[];depth=0;draining=false;chainContext=null;if(!keepStatuses)status().clearEvents();if(resetCooldowns)for(const h of heroes())delete h.eventPassiveCooldowns;}
  const hit=resolveHit;
@@ -103,10 +101,6 @@
  castPartySkill=function(h,...args){return action(h,()=>cast(h,...args));};
  performHeroBasic=function(h,...args){return action(h,()=>basic(h,...args));};
  performEnemyAction=function(e,...args){const out=action(e,()=>enemyAction(e,...args));endTurn(e,out!=='controlled');return out;};
- const tick=tickHeroCooldowns;
- tickHeroCooldowns=function(h){tick(h);for(const id of Object.keys(h.eventPassiveCooldowns||{}))h.eventPassiveCooldowns[id]=Math.max(0,h.eventPassiveCooldowns[id]-1);};
- const initiative=initiativeOrder;
- initiativeOrder=function(...args){const out=action(null,()=>initiative(...args));return out;};
  const reset=resetEncounter,spawn=spawnGroup;
  resetEncounter=function(...args){clear(true);return reset(...args);};
  spawnGroup=function(...args){clear(false,!!globalThis.EmberwildSecondsCombat?.continuing);return spawn(...args);};

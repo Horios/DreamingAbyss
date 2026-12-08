@@ -11,13 +11,13 @@
  const key=e=>{if(e.id!=null)return String(e.id);if(!fallbackIds.has(e))fallbackIds.set(e,'visual-'+(++serial));return fallbackIds.get(e);};
  const finite=n=>Number.isFinite(Number(n))?Number(n):0;
  const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1});
- function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;}
+ function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;globalThis.EmberwildBattleEffects?.clear({keepFrame:true});}
  function finish(result){
   // Keep the actual array, including its final HP, even if result cleanup clears
   // the global foes binding. This is O(1), including during offline simulation.
   terminal={owner:party,units:foes,name:currentExplorationName(),result};
-  globalThis.__EMBERWILD_COMPANION_BATTLE_MASTERY?.(result);
-  globalThis.__EMBERWILD_MASTERY_BATTLE_NOTE?.();
+  globalThis.__EMBERWILD_COMPANION_BATTLE_XP?.(result);
+  globalThis.__EMBERWILD_LEVEL_BATTLE_NOTE?.();
  }
  function snapshot(){return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.combat(snapshotCore):snapshotCore();}
  function snapshotCore(){
@@ -116,7 +116,7 @@
    // One redraw per mismatch: if the drawn units still differ afterwards, a second render would only repeat it.
    if(actual!==expected){if(!resyncing&&!globalThis.isEmberwildUIInteracting?.()){resyncing=true;try{render();}finally{resyncing=false;}}return;}
   }
-  const status=s.result==='victory'?'戰鬥勝利':s.result==='wipe'?'戰鬥失敗':!s.total?(running?'搜尋敵人':'尚未探索'):!running?'戰鬥暫停':$('modal')?.open?'視窗暫停':round>0&&!roundIterator&&!combatRoundProgress&&foes.some(e=>e.hp>0)?(globalThis.EmberwildSecondsCombat?.phase==='recovery'?'脫戰恢復':'行動充能'):event||'戰鬥中';
+  const status=s.result==='victory'?'戰鬥勝利':s.result==='wipe'?'戰鬥失敗':!s.total?(running?'搜尋敵人':'尚未探索'):!running?'戰鬥暫停':$('modal')?.open?'視窗暫停':event||'戰鬥中';
   if(summary){
    put(summary,'[data-summary-name]',s.name);summary.querySelector('[data-summary-name]').title=s.name;put(summary,'[data-summary-state]',status);
    put(summary,'[data-summary-hp]',fmt(s.hp)+' / '+fmt(s.max));
@@ -137,7 +137,99 @@
  // The inspector reads the exact combat unit, never a catalogue-only replacement.
  const pct=n=>fmt(finite(n)*100)+'%';
  const controlLabels={polymorph:'變形',freeze:'冰凍',frost:'結霜',rage:'狂暴',fear:'恐懼',tauntRage:'嘲諷狂暴'};
- const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',vulnerable:'承受傷害增加',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',followup:'追打',dotAttack:'持續傷害（攻擊倍率）',dotMaxHp:'持續傷害（最大生命比例）'};
+ const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',skillSlow:'速度降低',speedPct:'速度提升',haste:'速度提升',followup:'追打'};
+ const PURE_STAT_BUFF_EFFECTS=new Set(['attack','power','guard','critical','speedPct','haste']);
+ const PURE_STAT_DEBUFF_EFFECTS=new Set(['weaken','fracture','damageAmp','slow','skillSlow']);
+ const NON_STAT_PASSIVE_KEYS=new Set(['regenPerSecond','lowHpFullHeal']);
+ const NON_STAT_CUSTOM_MODS=new Set(['damageSpread','taunt','polymorph','freeze','frost','fear']);
+ function isPureStatStatus(entry){
+  if(entry.sourceType==='effect'){return PURE_STAT_BUFF_EFFECTS.has(entry.effectKind)||PURE_STAT_DEBUFF_EFFECTS.has(entry.effectKind);}
+  if(entry.sourceType==='passive'){const list=entry.passiveEffects||[];return list.length>0&&list.every(ef=>!NON_STAT_PASSIVE_KEYS.has(ef.key));}
+  if(entry.sourceType==='custom'){const def=entry.definition;return !!def&&!(def.triggers?.length)&&(def.modifiers?.length>0)&&def.modifiers.every(m=>!NON_STAT_CUSTOM_MODS.has(m.kind));}
+  if(entry.sourceType==='supply'){return entry.boostKind!=='imbue';}
+  if(entry.sourceType==='timedBoost'){return true;}
+  return false;
+ }
+ function specialStatusMeta(entry){
+  if(entry.sourceType==='control'){
+   const map={polymorph:{icon:'wand-sparkles',tone:'control'},freeze:{icon:'snowflake',tone:'freeze'},frost:{icon:'droplet',tone:'freeze'},fear:{icon:'ghost',tone:'control'},tauntRage:{icon:'swords',tone:'taunt'},rage:{icon:'flame',tone:'rage'}};
+   const m=map[entry.controlKind]||{icon:'shield-alert',tone:'control'};
+   return {key:'control:'+entry.controlKind,icon:m.icon,tone:m.tone,title:entry.name};
+  }
+  if(entry.sourceType==='effect'){
+   if(entry.effectKind==='regen')return {key:'effect:regen',icon:'heart-pulse',tone:'regen',title:entry.name||'持續恢復'};
+   if(entry.effectKind==='skillTaunt')return {key:'effect:taunt',icon:'crosshair',tone:'taunt',title:entry.name||'嘲諷'};
+   if(entry.effectKind==='followup')return {key:'effect:followup',icon:'flame',tone:'followup',title:entry.name||'追打'};
+   return {key:'effect:'+entry.effectKind,icon:'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
+  }
+  if(entry.sourceType==='supply'&&entry.boostKind==='imbue'){
+   return {key:'supply:imbue',icon:'zap',tone:'special-buff',title:entry.name||'元素附魔'};
+  }
+  if(entry.sourceType==='passive'){
+   const hasRegen=(entry.passiveEffects||[]).some(ef=>ef.key==='regenPerSecond');
+   return {key:'passive:'+(entry.passiveId||entry.name),icon:hasRegen?'heart-pulse':'sparkles',tone:hasRegen?'regen':'special-buff',title:entry.name};
+  }
+  if(entry.sourceType==='custom'){
+   const def=entry.definition,sid=entry.statusId||entry.name;
+   if(sid==='pain-spread'||def?.modifiers?.some(m=>m.kind==='damageSpread'))return {key:'custom:'+sid,icon:'share-2',tone:'special-buff',title:entry.name};
+   if(sid==='holy-prison-mark')return {key:'custom:'+sid,icon:'sun',tone:'special-debuff',title:entry.name};
+   const hasDmg=def?.triggers?.some(tr=>tr.effect==='damage');
+   const hasHeal=def?.triggers?.some(tr=>tr.effect==='heal');
+   return {key:'custom:'+sid,icon:hasDmg?'flame':hasHeal?'heart-pulse':entry.polarity==='debuff'?'shield-alert':'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
+  }
+  return {key:'other:'+entry.name,icon:entry.polarity==='debuff'?'shield-alert':'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
+ }
+ function statusGroups(id,side){
+  const d=globalThis.EmberwildBattleSummary.inspect(id,side);if(!d||!d.alive)return [];
+  const statBuffs=[],statDebuffs=[],specials=new Map();
+  for(const entry of d.statuses||[]){
+   if(isPureStatStatus(entry)){
+    if(entry.polarity==='debuff')statDebuffs.push(entry);
+    else statBuffs.push(entry);
+    continue;
+   }
+   const meta=specialStatusMeta(entry);
+   if(!specials.has(meta.key))specials.set(meta.key,{...meta,polarity:entry.polarity||'neutral',items:[]});
+   specials.get(meta.key).items.push(entry);
+  }
+  const out=[];
+  if(statBuffs.length)out.push({key:'stat-buff',icon:'arrow-up',tone:'stat-buff',title:'數值增益',polarity:'buff',items:statBuffs});
+  if(statDebuffs.length)out.push({key:'stat-debuff',icon:'arrow-down',tone:'stat-debuff',title:'數值減益',polarity:'debuff',items:statDebuffs});
+  if(d.shield>0){
+   out.push({key:'shield',icon:'shield',tone:'shield',title:'護盾',polarity:'shield',items:[{
+    name:'護盾',polarity:'shield',
+    detail:'剩餘護盾 '+fmt(d.shield)+' 點 · 可抵擋所有來源傷害；新獲得護盾時保留較高值。',
+    time:'持續至護盾耗盡或遭遇結束',remaining:null
+   }]});
+  }
+  for(const g of specials.values())out.push(g);
+  return out;
+ }
+ function formatStatusDuration(entry){
+  if(entry.time)return entry.time;
+  if(entry.remaining===null||entry.remaining===undefined)return '持續至解除／戰鬥結束';
+  const sec=Math.max(0,Number(entry.remaining)||0);
+  if(entry.clockType==='wall'){
+   const n=Math.ceil(sec),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;
+   return '剩餘 '+(h>0?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  }
+  return '剩餘 '+fmt(sec)+' 秒';
+ }
+ function showStatus(id,side,groupKey){
+  const d=globalThis.EmberwildBattleSummary.inspect(id,side);if(!d)return false;
+  const groups=statusGroups(id,side),group=groups.find(g=>g.key===groupKey)||groups[0];if(!group)return false;
+  const icons=globalThis.__EMBERWILD_SKILL_ICONS;
+  const glyph=icons?.hasIcon?.('lucide:'+group.icon)?icons.svgFor('lucide:'+group.icon,[],{size:20}):'';
+  const polarityText={buff:'增益',debuff:'減益',shield:'防護',neutral:'狀態'};
+  const sideLabel=d.side==='ally'?'我方':'敵方';
+  const countSuffix=group.items.length>1?'（'+group.items.length+' 項）':'';
+  const modal=$('modal');
+  modal.classList.remove('battle-unit-dialog');
+  modal.classList.add('battle-status-dialog');
+  modal.innerHTML=`<div class="battle-status-detail"><div class="battle-status-detail-head"><span class="battle-status-detail-icon tone-${esc(group.tone)}" aria-hidden="true">${glyph}</span><div><h2>${esc(group.title)}${countSuffix}</h2><p class="small">${esc(d.name)} · ${esc(sideLabel)}${d.kind?' · '+esc(d.kind):''}</p></div></div><div class="battle-status-detail-list">${group.items.map(e=>`<article class="battle-status-detail-item" data-polarity="${esc(e.polarity||'neutral')}"><div class="battle-status-detail-row"><b>${esc(e.name)}</b><span>${esc(polarityText[e.polarity]||'狀態')}</span></div>${e.detail?`<p>${esc(e.detail)}</p>`:''}<small>${esc(formatStatusDuration(e))}${e.clock?' · '+esc(e.clock):''}${e.uses!=null?' · 剩餘 '+e.uses+' 次':''}${e.source?' · 來源：'+esc(e.source):''}</small></article>`).join('')}</div><p class="small">開啟詳情時戰鬥暫停。</p><div class="actions"><button type="button" onclick="EmberwildBattleSummary.showUnit('${esc(d.id)}','${esc(d.side)}')">查看完整單位資訊</button><button type="button" class="primary" onclick="closeModal()">關閉</button></div></div>`;
+  if(!modal.open)modal.showModal();
+  return true;
+ }
  function inspect(id,side){
   const s=snapshot(),ally=side==='ally',rows=ally?s.allies:s.units,row=rows.find(x=>x.id===String(id));if(!row)return null;
   const u=row.unit,v=ally?battleStats(u):enemyBattleStats({...u}),skills=[],statuses=[];
@@ -158,47 +250,46 @@
    }
   }
   for(const h of heroes())for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
-   statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h)});
+   statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h),sourceType:'passive',passiveId:sk.id,passiveEffects:sk.effects||[]});
   }
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
    const taunt=e.kind==='skillTaunt',source=party.members.find(h=>memberKey(h)===(e.sourceKey??e.source)),target=taunt?party.members.find(h=>String(memberKey(h))===String(e.value)):null;
-   statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','vulnerable','damageAmp','dotAttack','dotMaxHp','skillTaunt','slow'].includes(e.kind)?'debuff':'buff',detail:taunt?'優先攻擊 '+(target?characterName(target):String(e.value)):(effectLabels[e.kind]||e.kind)+' '+pct(e.value),remaining:Math.max(0,Math.ceil(e.until-partyClock)),source:source?characterName(source):''});
+   const valText=e.kind==='speedPct'||e.kind==='haste'?fmt(e.value)+'%'+(e.stacks>1?'（'+e.stacks+' 層）':''):pct(e.value);
+   statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup'].includes(e.kind)?'debuff':'buff',detail:taunt?'優先攻擊 '+(target?characterName(target):String(e.value)):(effectLabels[e.kind]||e.kind)+' '+valText,remaining:Math.max(0,e.until-partyClock),source:source?characterName(source):'',sourceType:'effect',effectKind:e.kind});
   }
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
-   // Immune controls have no effect unless their real control state exists.
-   if(e.definition.control&&!e.definition.modifiers?.length&&!e.definition.periodic?.length&&!globalThis.EmberwildControlState?.states?.[u.id]?.[e.definition.control.kind])continue;
    const api=globalThis.__EMBERWILD_STATUS_TEST_API;
-   statuses.push({name:e.name,polarity:api.polarity(e.definition),detail:api.tooltip(e.definition),remaining:e.definition.permanent?null:api.remainingTurns(e),time:e.definition.permanent?'永久':null,uses:e.remainingUses,source:e.sourceName});
+   statuses.push({name:e.name,polarity:api.polarity(e.definition),detail:api.tooltip(e.definition),remaining:e.definition.permanent?null:api.remainingTurns(e),time:e.definition.permanent?'永久':null,uses:e.remainingUses,source:e.sourceName,sourceType:'custom',statusId:e.statusId,definition:e.definition});
   }
   if(!ally)for(const [kind,c] of Object.entries(globalThis.EmberwildControlState?.states?.[u.id]||{}))if(c&&(c.turns===undefined||c.turns>0)){
    const bits=[];if(c.shield!==undefined)bits.push('變形護盾 '+fmt(c.shield));if(c.slowPct!==undefined)bits.push('速度降低 '+pct(c.slowPct));if(c.damageReduction!==undefined)bits.push('傷害降低 '+pct(c.damageReduction));if(c.skipChance!==undefined)bits.push('無法行動機率 '+pct(c.skipChance));if(c.basicAttackBonus!==undefined)bits.push('普攻加成 '+pct(c.basicAttackBonus));
-   statuses.push({name:controlLabels[kind]||kind,polarity:kind==='rage'?'buff':'debuff',detail:bits.join(' · '),remaining:c.turns??null});
+   statuses.push({name:controlLabels[kind]||kind,polarity:kind==='rage'?'buff':'debuff',detail:bits.join(' · '),remaining:c.turns??null,sourceType:'control',controlKind:kind});
   }
   if(ally)for(const kind of ['imbue','ward','elementTonic'])for(const b of (EmberwildTimedBoosts.ELEMENTAL_TYPES.includes(kind)?EmberwildTimedBoosts.buffRows(u[kind]):u[kind]?[u[kind]]:[])){
    if(EmberwildTimedBoosts.ELEMENTAL_TYPES.includes(kind)?!(b.enabled&&EmberwildTimedBoosts.remainingMs(b)>0):!(b.remainingTurns>0))continue;
-   const d=supplyBuffDetails(b,kind);statuses.push({name:d.name,polarity:'buff',detail:d.detail,time:d.time,clock:d.clock,clockType:kind==='imbue'?'battle':'wall',remaining:kind==='imbue'?b.remainingTurns:EmberwildTimedBoosts.remainingMs(b)/1000});
+   const d=supplyBuffDetails(b,kind);statuses.push({name:d.name,polarity:'buff',detail:d.detail,time:d.time,clock:d.clock,clockType:kind==='imbue'?'battle':'wall',remaining:kind==='imbue'?b.remainingTurns:EmberwildTimedBoosts.remainingMs(b)/1000,sourceType:'supply',boostKind:kind});
   }
   // Party-wide timed boosts apply to every active member; show their real remaining time.
-  if(ally&&heroes().includes(u))for(const b of globalThis.EmberwildTimedBoosts?.active(party)||[])statuses.push({name:b.name,polarity:'buff',detail:(EmberwildTimedBoosts.LABELS[b.boostType]||b.boostType)+'＋'+b.bonusPercent+'% · 全隊',clock:'現實時間',clockType:'wall',remaining:EmberwildTimedBoosts.remainingMs(b)/1000,source:'全隊'});
+  if(ally&&heroes().includes(u))for(const b of globalThis.EmberwildTimedBoosts?.active(party)||[])statuses.push({name:b.name,polarity:'buff',detail:(EmberwildTimedBoosts.LABELS[b.boostType]||b.boostType)+'＋'+b.bonusPercent+'% · 全隊',clock:'現實時間',clockType:'wall',remaining:EmberwildTimedBoosts.remainingMs(b)/1000,source:'全隊',sourceType:'timedBoost',boostKind:b.boostType});
   const controls=globalThis.EmberwildControlState?.states?.[u.id]||{},max=ally?v.hp:row.max,hp=Math.max(0,Math.min(max,finite(u.hp)));
   const same=rows.filter(x=>x.unit.name===u.name),name=ally?characterName(u):u.name+(same.length>1?same.indexOf(row)+1:'');
-  return {id:row.id,side:ally?'ally':'enemy',name,level:u.lv,kind:ally?(u.companionId===undefined?'主角':'夥伴'):({normal:'普通怪物',elite:'菁英怪物',boss:'BOSS',final:'最終 BOSS'}[u.kind]||'怪物'),alive:hp>0,hp,max,shield:Math.max(0,finite(u.shield)),controlShield:Math.max(0,finite(controls.polymorph?.shield)),element:ally?weaponElement(u):u.element,race:ally?null:u.race,stats:{...v},skills,statuses,nextActiveDamageBonus:Math.max(0,finite(u.nextActiveDamageBonus)),advanceSteps:Math.max(0,finite(ally?u.procAdvanceSteps:u.sharedAdvanceSteps))};
+  return {id:row.id,side:ally?'ally':'enemy',name,level:u.lv,kind:ally?(u.companionId===undefined?'主角':'夥伴'):({normal:'普通怪物',elite:'菁英怪物',boss:'BOSS',final:'最終 BOSS'}[u.kind]||'怪物'),alive:hp>0,hp,max,shield:Math.max(0,finite(u.shield)),controlShield:Math.max(0,finite(controls.polymorph?.shield)),element:ally?weaponElement(u):u.element,race:ally?null:u.race,stats:{...v},skills,statuses};
  }
  function showUnit(id,side){
-  const d=globalThis.EmberwildSecondsCombat?.active?globalThis.EmberwildBattleSummary.inspect(id,side):inspect(id,side);if(!d)return false;
+  const d=globalThis.EmberwildBattleSummary.inspect(id,side);if(!d)return false;
   // v0.196: allies show attack speed percent with the resulting interval and frequency; enemies keep their speed.
   const ally=d.side==='ally',statNames={atk:'攻擊力',def:'防禦力',...(ally?{}:{speed:'速度'}),crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamage:'BOSS 增傷'},ratios=new Set(['crit','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage']);
   const statRows=Object.entries(statNames).map(([k,n])=>[n,ratios.has(k)?pct(d.stats[k]):fmt(finite(d.stats[k]))]);
-  if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h&&typeof heroAttackSpeedSummary==='function'){const a=heroAttackSpeedSummary(h);statRows.splice(2,0,['攻擊速度',EmberwildAttackSpeed.formatPct(a.bonusPct)],['普攻間隔',a.intervalSeconds.toFixed(3)+' 秒'],['普攻頻率',a.attacksPerSecond.toFixed(3)+' 次／秒']);}}
+  if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h&&typeof heroSpeedSummary==='function'){const a=heroSpeedSummary(h);statRows.splice(2,0,['速度',EmberwildActionSpeed.formatPct(a.bonusPct)],['行動間隔',a.intervalSeconds.toFixed(3)+' 秒'],['行動頻率',a.actionsPerSecond.toFixed(3)+' 次／秒'],['最小行動間隔',a.minIntervalSeconds.toFixed(3)+' 秒']);}}
   for(const [k,label,names] of [['elementDamage','屬性增傷',ELEMENTS],['resist','屬性抗性',ELEMENTS],['raceDamage','種族增傷',RACES]])for(const [target,value] of Object.entries(d.stats[k]||{}))statRows.push([(names[target]||target)+' · '+label,pct(value)]);
   const labels={active:'主動',proc:'普攻觸發',support:'主動',passive:'被動'},polarity={buff:'增益',debuff:'減益',neutral:'狀態'};
-  const modal=$('modal');modal.classList.add('battle-unit-dialog');
-  modal.innerHTML=`<div class="battle-unit-inspector"><h2>${esc(d.name)} · 戰鬥詳細資訊</h2><p>${esc(d.kind)} · ${d.alive?'存活':'已倒下／擊敗'} · ${esc(ELEMENTS[d.element]||d.element||'無')}屬性${d.race?' · '+esc(RACES[d.race]||d.race):''}</p><p class="battle-unit-vitals"><b>生命 ${fmt(d.hp)} / ${fmt(d.max)}</b><span>護盾 ${fmt(d.shield)}</span>${d.controlShield?'<span>變形護盾 '+fmt(d.controlShield)+'</span>':''}</p><h3>目前戰鬥能力</h3><dl class="battle-unit-stat-grid">${statRows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>${d.nextActiveDamageBonus?'<p>下一次主動技能增傷 '+pct(d.nextActiveDamageBonus)+'</p>':''}${d.advanceSteps?'<p>下回合行動提前 '+d.advanceSteps+' 格</p>':''}<h3>持有技能與冷卻</h3><div class="battle-unit-skill-list">${d.skills.map(sk=>`<article><b>${esc(sk.name)}</b><span>${labels[sk.type]||esc(sk.type)} · ${!sk.configured?'未配置／不符合使用條件 · ':''}${sk.type==='proc'?'普攻時判定觸發':sk.type==='passive'?'持續生效':sk.remaining>0?'剩餘冷卻 '+sk.remaining+' 個自身回合':'就緒'}${sk.cooldown?' · 冷卻 '+sk.cooldown+' 回合':''}</span><p>${esc(sk.detail)}</p></article>`).join('')||'<p>未持有技能，使用普通攻擊。</p>'}</div><h3>目前增益與減益</h3><div class="battle-unit-status-list">${d.statuses.map(e=>`<article data-polarity="${esc(e.polarity)}"><b>${esc(e.name)} · ${polarity[e.polarity]||'狀態'}</b><p>${esc(e.detail)}</p><small>${esc(e.time|| (e.remaining===null?'持續至解除／戰鬥結束':'剩餘 '+e.remaining+' 戰鬥回合'))}${e.clock?' · '+esc(e.clock):''}${e.uses!=null?' · 剩餘 '+e.uses+' 次':''}${e.source?' · 來源：'+esc(e.source):''}</small></article>`).join('')||'<p>目前無增益或減益。</p>'}</div><p class="small">開啟視窗時戰鬥暫停。冷卻依該單位自身回合計算，增減益依各自標示的時間計算。</p><button type="button" class="primary" onclick="closeModal()">關閉</button></div>`;
+  const modal=$('modal');modal.classList.remove('battle-status-dialog');modal.classList.add('battle-unit-dialog');
+  modal.innerHTML=`<div class="battle-unit-inspector"><h2>${esc(d.name)} · 戰鬥詳細資訊</h2><p>${esc(d.kind)} · ${d.alive?'存活':'已倒下／擊敗'} · ${esc(ELEMENTS[d.element]||d.element||'無')}屬性${d.race?' · '+esc(RACES[d.race]||d.race):''}</p><p class="battle-unit-vitals"><b>生命 ${fmt(d.hp)} / ${fmt(d.max)}</b><span>護盾 ${fmt(d.shield)}</span>${d.controlShield?'<span>變形護盾 '+fmt(d.controlShield)+'</span>':''}</p><h3>目前戰鬥能力</h3><dl class="battle-unit-stat-grid">${statRows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl><h3>持有技能與冷卻</h3><div class="battle-unit-skill-list">${d.skills.map(sk=>`<article><b>${esc(sk.name)}</b><span>${labels[sk.type]||esc(sk.type)} · ${!sk.configured?'未配置／不符合使用條件 · ':''}${sk.type==='proc'?'普攻時判定觸發':sk.type==='passive'?'持續生效':sk.remaining>0?'剩餘冷卻 '+sk.remaining+' 個自身回合':'就緒'}${sk.cooldown?' · 冷卻 '+sk.cooldown+' 回合':''}</span><p>${esc(sk.detail)}</p></article>`).join('')||'<p>未持有技能，使用普通攻擊。</p>'}</div><h3>目前增益與減益</h3><div class="battle-unit-status-list">${d.statuses.map(e=>`<article data-polarity="${esc(e.polarity)}"><b>${esc(e.name)} · ${polarity[e.polarity]||'狀態'}</b><p>${esc(e.detail)}</p><small>${esc(e.time|| (e.remaining===null?'持續至解除／戰鬥結束':'剩餘 '+fmt(e.remaining)+' 戰鬥回合'))}${e.clock?' · '+esc(e.clock):''}${e.uses!=null?' · 剩餘 '+e.uses+' 次':''}${e.source?' · 來源：'+esc(e.source):''}</small></article>`).join('')||'<p>目前無增益或減益。</p>'}</div><p class="small">開啟視窗時戰鬥暫停。冷卻依該單位自身回合計算，增減益依各自標示的時間計算。</p><button type="button" class="primary" onclick="closeModal()">關閉</button></div>`;
   if(!modal.open)modal.showModal();return true;
  }
- $('modal').addEventListener('close',()=>$('modal').classList.remove('battle-unit-dialog'));
+ $('modal').addEventListener('close',()=>{$('modal').classList.remove('battle-unit-dialog');$('modal').classList.remove('battle-status-dialog');});
  function toggleDetails(){detailCollapsed=!detailCollapsed;sync({animate:false});}
- globalThis.EmberwildBattleSummary={snapshot,sync,finish,toggleDetails,inspect,showUnit,artwork,key};
+ globalThis.EmberwildBattleSummary={snapshot,sync,finish,toggleDetails,inspect,showUnit,statusGroups,showStatus,artwork,key};
  const journalBase=sharedBattleJournal;
  sharedBattleJournal=function(){const html=journalBase(),at=html.indexOf('<div class="journal-resizer"'),end=html.lastIndexOf('</section>');if(at>=0)return html.slice(0,at)+summaryHTML()+html.slice(at);return end>=0?html.slice(0,end)+summaryHTML()+html.slice(end):html;};
  const battleBase=battleView;
@@ -234,7 +325,7 @@
    // Stacked cards hold the portrait inside their first face; flat cards hold it directly.
    const slots=':scope > .battle-enemy-icon, :scope > .seconds-face-main > .battle-enemy-icon',portrait=old.querySelector(slots);
    if(portrait){const replaced=fresh.querySelector(slots);if(replaced)replaced.replaceWith(portrait);else fresh.prepend(portrait);}
-   for(const child of [...old.children])if(!child.matches('.battle-fx,.battle-fx-status,.battle-number-layer'))child.remove();
+   for(const child of [...old.children])if(!child.matches('.battle-fx,.battle-number-layer'))child.remove();
    old.append(...fresh.children);
    // Copy the raw style attribute: it carries the card color (--vs-card). Re-serializing through
    // style.cssText can drop custom properties, which turns the card back to the fallback gray.

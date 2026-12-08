@@ -85,7 +85,7 @@ function warn(message){if(process.env.GITHUB_ACTIONS)console.log('::warning titl
 const ALWAYS=['tests/balance-modules.test.cjs','tests/balance-document.test.cjs'];
 // Test files that read a module's data, found by the data paths they mention. Patterns follow the data, not file names.
 const PATTERNS={
- 'meta/document':/schemaVersion|timeUnits|masteryTypes|teamSettings/,'meta/reference':null,'meta/notes':null,'meta/balance-settings':/balanceSettings\.meta|TimingVersion|ExplorationVersion/,
+ 'meta/document':/schemaVersion|timeUnits|teamSettings/,'meta/reference':null,'meta/notes':null,'meta/balance-settings':/balanceSettings\.meta|TimingVersion|ExplorationVersion/,
  'interface/presentation':/uiText|textStyles|skillIcons|iconColorTemplates/,'interface/navigation':/navigation\b/,
  'world/maps':/maps\.catalog|levelRanges/,'world/monsters':/monsters\.catalog|monsterDesign|bossMeter/,'world/drops':/drops\.entries|dropRule/,'world/difficulty':/difficulty\.modes|materialChance/,
  'combat/rules':/balanceSettings\.combat|combat\.seconds/,'combat/skill-settings':/balanceSettings\.skills/,'combat/skills':/skillSystem\.definitions/,'combat/skill-system':/skillSystem\.(?:classRules|equipment|gems)|gemSlotRule/,'combat/statuses':/statusDefinitions/,

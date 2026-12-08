@@ -28,7 +28,7 @@ test('Battle journal preserves scrolling through redraws and sparse filters',asy
     await page.evaluate(()=>{selectSaveSlot(1);start(1);});
     await page.waitForTimeout(100);
     await page.evaluate(()=>{
-      closeModal();setClassMasteryLevel(19);state.hp=stats().hp;
+      closeModal();setCharacterLevel(20);state.hp=stats().hp;
       recruitCompanion(11);recruitCompanion(13);closeModal();
       for(const h of heroes()){h.lv=20;h.hp=stats(h).hp;}syncParty();setTab('battle');
     });
@@ -89,7 +89,7 @@ test('Battle journal preserves scrolling through redraws and sparse filters',asy
         await EmberwildOffline.settle(undefined,false);
         toggleBattle();
         foes=[{...makeEnemy(0,state,()=>.9),id:'scroll_target',hp:1e8,maxhp:1e8,atk:1,def:0}];enemy=foes[0];
-        round=0;roundIterator=null;roundStartedAt=0;nextActionAt=0;lastActionOrder=[];
+        nextActionAt=0;lastActionOrder=[];
         for(const h of heroes())h.shield=1e6;
       });
       try{

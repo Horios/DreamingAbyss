@@ -5,11 +5,10 @@ const root=path.resolve(__dirname,'..'),json=(r,s)=>JSON.parse(r.run('JSON.strin
 function game(){const r=loadRuntime(root);r.run('__EMBERWILD_SET_EXTRA_TICKET_SOURCES(true);selectSaveSlot(1);start(0);closeModal();for(const m of [...party.mailbox.messages])if(m.rewardKey.startsWith("starter-"))claimMailboxAttachments(m.id)');return r;}
 // 遊戲只保留已實裝夥伴；以一名不帶技能的暫時夥伴 15 測試成就招募信件。
 function mail(r){r.run("{const d=exportableBalance(),p=structuredClone(d.companions.find(p=>p.id===10));Object.assign(p,{id:15,name:'測試夥伴',passives:[],core:[],active:[],proc:[],support:[],availability:'visible',unlockCondition:{type:'achievement',achievementIds:['region-0-open']}});d.companions.push(p);applyBalanceConfig(d);globalThis.testMail=party.mailbox.messages.find(m=>m.rewardKey==='companion-15').id;}");}
-test('Three SVG buttons replace sidebar entries and open dialogs without changing the main page; redeem codes remain only in Options',()=>{
- // Settings is also a page in the top game menu (navigation data); mailbox and achievements open only as dialogs.
- // Save and guide are inserted next to the options button at runtime; this headless DOM keeps only the static three.
+test('Header SVG buttons open dialogs without changing the main page; the mailbox opens from the town hub; redeem codes remain only in Options',()=>{
+ // v0.248: the header keeps achievements, options, save and guide; the mailbox moved into the town hub card.
  const r=game(),main=r.elements.get('app').innerHTML;for(const id of ['mailbox','achievements'])assert(!main.includes(`onclick="setTab('${id}')"`));
- const nav=r.elements.get('utilityNavigation').innerHTML;assert.equal((nav.match(/<svg /g)||[]).length,3,'mailbox, achievements and options');for(const id of ['mailbox','achievements','options'])assert(nav.includes(`openUtilityPanel('${id}')`));
+ const nav=r.elements.get('utilityNavigation').innerHTML;assert.equal((nav.match(/<svg /g)||[]).length,4,'achievements, options, save and guide');for(const id of ['achievements','options','guide'])assert(nav.includes(`openUtilityPanel('${id}')`));assert(!nav.includes(`openUtilityPanel('mailbox')`));assert(r.run('townView()').includes(`openUtilityPanel('mailbox')`));
  for(const id of ['mailbox','achievements','options']){assert.equal(r.run(`openUtilityPanel('${id}')`),true);assert.equal(r.run('tab'),'battle');assert.equal(r.elements.get('modal').open,true);assert.equal(r.elements.get('modal').dataset.view,'utility-'+id);assert.equal(r.run(`isUtilityDialogOpen('${id}')`),true);r.run('closeModal()');}
  assert(!r.run('inventoryTabs()').includes('showTestCodes'));r.run('setOptionsTab("other")');assert(r.run('optionsView()').includes('showTestCodes'));assert(!r.run('shopView()').includes('showTestCodes'));
  r.run('setTab("mailbox")');assert.equal(r.run('tab'),'battle');r.run('openUtilityPanel("options");showTestCodes()');assert(!r.run('isUtilityDialogOpen("options")'));assert.match(r.elements.get('modal').innerHTML,/test-code-input/);r.run('render()');assert.match(r.elements.get('modal').innerHTML,/test-code-input/);assert.deepEqual(r.errors,[]);
@@ -23,8 +22,8 @@ test('Mail reminder remains until attachments are claimed and drops to zero with
  const r=game();mail(r);assert.equal(r.run('numberBadgeCounts().mailbox'),1);r.run('openUtilityPanel("mailbox");openMailboxMail(testMail)');assert.equal(r.run('numberBadgeCounts().mailbox'),1);r.run('claimMailboxAttachments(testMail)');assert.equal(r.run('numberBadgeCounts().mailbox'),0);assert.equal(r.run('companionTicketCount(15)'),1);assert.equal(r.elements.get('utilityReminder-mailbox').hidden,true);
 });
 test('Bag reminder counts unresolved affix drafts once, without a pending-loot reminder',()=>{
- const r=game();r.run('globalThis.a=gear(1,0,0,0);globalThis.b=gear(1,1,0,0);addGear(a);addGear(b);globalThis.g=state.bag[0];inlineAffixDrafts.set(affixDraftKey(g),structuredClone(g.affix));pendingAffix={id:g.id,affix:structuredClone(g.affix)};render()');assert.equal(r.run('numberBadgeCounts().equipment'),1);// The top game menu shows the count on the 背包 group button.
- assert.match(r.elements.get('app').innerHTML.match(/data-nav-group="bag"[\s\S]*?<\/button>/)[0],/分類提醒 1/);
+ const r=game();r.run('globalThis.a=gear(0,0,0);globalThis.b=gear(1,0,0);addGear(a);addGear(b);globalThis.g=state.bag[0];inlineAffixDrafts.set(affixDraftKey(g),structuredClone(g.affix));pendingAffix={id:g.id,affix:structuredClone(g.affix)};render()');assert.equal(r.run('numberBadgeCounts().equipment'),1);// The top game menu shows the count on the 整備 group button (v0.248: the backpack belongs to it).
+ assert.match(r.elements.get('app').innerHTML.match(/data-nav-group="team"[\s\S]*?<\/button>/)[0],/分類提醒 1/);
  r.run('pendingAffix=null;render()');assert.equal(r.run('numberBadgeCounts().equipment'),1);r.run('resolveInlineAffix(g.id,false)');assert.equal(r.run('numberBadgeCounts().equipment'),0);r.run('inlineAffixDrafts.set("shared:missing",[])');assert.equal(r.run('numberBadgeCounts().equipment'),0);
 });
 test('commission reminders count started objectives, exclude side quests and block full-bag rewards',()=>{

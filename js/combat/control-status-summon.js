@@ -1,7 +1,7 @@
 
 
 (function installControlStatusAndSummons(){
-  const CONTROL_EFFECTS=new Set(['polymorph','freeze','frost','rage','summonMorphTrap','summonFreezeTrap','fear','tauntRage']);
+  const CONTROL_EFFECTS=new Set(['polymorph','freeze','frost','summonMorphTrap','summonFreezeTrap','fear','tauntRage']);
   const CONTROL_META_KEYS=['controlId','duration','bossDuration','slowPct','basicAttackBonus','skipChance','bossSkipChance','damageReduction','trapHp'];
   const CONTROL_SKILLS=[
     {job:0,controlId:'warrior-taunt',name:'嘲諷',level:9,cooldown:6,power:0,effect:'tauntRage',element:'physical',maxTargets:1,description:'挑釁敵方攻擊力最高者，使其陷入狂暴並優先攻擊戰士。',duration:3,bossDuration:1,basicAttackBonus:.20},
@@ -38,7 +38,7 @@
       let index=list.findIndex(sk=>sk?.[6]?.controlId===row.controlId);
       if(index<0)index=list.findIndex(sk=>sk?.[0]===row.name);
       if(index<0){
-        const meta={target:row.maxTargets>=99?'enemies':'enemy',maxTargets:row.maxTargets,requiresAdvanced:false,powerPerLevel:0,mastery:null,requiredMastery:null,requiredMasteryLevel:0,weaponTypes:[],effects:[{kind:row.effect}],description:row.description,controlId:row.controlId};
+        const meta={target:row.maxTargets>=99?'enemies':'enemy',maxTargets:row.maxTargets,requiresAdvanced:false,powerPerLevel:0,weaponTypes:[],effects:[{kind:row.effect}],description:row.description,controlId:row.controlId};
         for(const k of CONTROL_META_KEYS)if(row[k]!==undefined)meta[k]=row[k];
         normalizeControlMeta(meta,row.effect);
         list.push([row.name,'active',row.level,row.cooldown,row.power,row.effect,meta]);
@@ -172,7 +172,7 @@
     if(target.__controlSummon){
       target.hp=Math.max(0,target.hp-1);note(combatEnemyName(e)+' 攻擊 '+target.name+'，陷阱生命 -1（剩餘 '+target.hp+'）。','enemyDamage');onTrapHit(target,e);return;
     }
-    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,fb=c.finalBoss,multi=e.kind==='final'?(globalThis.EmberwildSecondsCombat?.active?EmberwildSecondsCombat.bossMultiplier(e):(e.turn>fb.enrageAfterTurn?fb.enrageMultiplier:e.turn%Math.max(1,Math.round(fb.specialEveryTurns))===0?fb.specialMultiplier:1)):1;
+    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=e.kind==='final'?(EmberwildSecondsCombat.bossMultiplier(e)):1;
     const formula=c.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:c.defenseEffectiveness,minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const effectiveDefense=Math.max(0,v.def*(1-Math.min(.95,ev.defenseIgnore))-ev.pierce);
     let hit=Math.max(minimumDamage,Math.round(ev.atk*(1-Math.min(c.caps.weaken,effectTotal(e.id,'weaken')))*multi*attackCoefficient-effectiveDefense*defenseCoefficient));
@@ -195,15 +195,6 @@
     if(beforeHp>0&&h.hp<=0&&typeof recordBattleDeath==='function')recordBattleDeath(h,e,battleDeathMoveName(e));
   };
 
-  function tickEnemyControlTurns(e){
-    if(globalThis.EmberwildSecondsCombat?.active)return;
-    const s=stateFor(e?.id,false);if(!s)return;
-    for(const key of ['polymorph','freeze','rage','fear'])if(s[key]){
-      s[key].turns=Math.max(0,int0(s[key].turns,0)-1);
-      if(s[key].turns<=0)delete s[key];
-    }
-    cleanState(e.id);
-  }
   const controlEnemyActionBase=performEnemyAction;
   performEnemyAction=function(e){
     if(!e||e.hp<=0)return controlEnemyActionBase(e);
@@ -220,7 +211,7 @@
       e.atk=Math.max(0,oldAtk*fearMul*rageMul);
     }
     let out;
-    try{out=controlEnemyActionBase(e);}finally{e.atk=oldAtk;delete e.__controlSkip;tickEnemyControlTurns(e);}
+    try{out=controlEnemyActionBase(e);}finally{e.atk=oldAtk;delete e.__controlSkip;}
     return skip?'controlled':out;
   };
 
@@ -232,7 +223,6 @@
     if(effect==='polymorph'){const e=targets[0];if(e)success=applyPolymorph(e,profileV.atk*skillPower(i,h),meta);}
     else if(effect==='freeze'){for(const e of targets)applyFreeze(e,meta);success=targets.length>0;}
     else if(effect==='frost'){for(const e of targets)applyFrost(e,meta);success=targets.length>0;}
-    else if(effect==='rage'){for(const e of targets)applyRage(e,meta,null);success=targets.length>0;}
     else if(effect==='fear'){for(const e of targets)applyFear(e,meta);success=targets.length>0;}
     else if(effect==='tauntRage'){
       const e=singleTargetEnemyPool().sort((a,b)=>b.atk-a.atk)[0];
@@ -241,19 +231,16 @@
       const trapMeta={...meta,controlId:sk[6]?.controlId,powerMultiplier:Math.max(0,skillPower(i,h))};
       success=summonTrap(h,effect,trapMeta);
     }
-    const mastery=globalThis.__EMBERWILD_MASTERY;
-    if(success&&sk[6]?.mastery&&mastery?.gainMastery)mastery.gainMastery(h,sk[6].mastery,mastery.masterySettings().skillUseXp);
     return success;
   };
 
   const controlCoreDetailBase=coreSkillDetail;
   coreSkillDetail=function(job,i,h=state){
     const sk=CLASSES[job]?.skills?.[i],effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCoreDetailBase(job,i,h);
-    const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(i,h):0,head=actionTurnElementLabel(coreSkillElement(job,i))+' · 冷卻 '+cd+' 回合 · 需求精通 Lv'+sk[2];
+    const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(i,h):0,head=actionTurnElementLabel(coreSkillElement(job,i))+' · 冷卻 '+cd+' 回合 · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
     if(effect==='polymorph')return head+' · 變形護盾＝攻擊×'+Number(skillPower(i,h).toFixed(2))+' · 無法行動 '+m.duration+' 回合 · 不會成為單體目標 · 護盾破裂立即解除 · BOSS 無效';
     if(effect==='freeze')return head+' · 冰凍：無法行動 '+m.duration+' 回合；BOSS '+m.bossDuration+' 回合';
     if(effect==='frost')return head+' · 敵方全體結霜：速度 -'+Math.round(m.slowPct*100)+'% · 持續至遭遇結束或被陷阱轉為冰凍';
-    if(effect==='rage')return head+' · 狂暴 '+m.duration+' 回合（BOSS '+m.bossDuration+'）· 禁用技能 · 普攻 +'+Math.round(m.basicAttackBonus*100)+'%';
     if(effect==='summonMorphTrap')return head+' · 召喚生命 1 的變形陷阱 · 被擊破時使攻擊者變形 '+m.duration+' 回合 · BOSS 無效';
     if(effect==='summonFreezeTrap')return head+' · 召喚生命 '+m.trapHp+' 的冰凍陷阱 · 每次受擊固定 -1 · 敵方全體結霜；已結霜者轉為冰凍 1 回合';
     if(effect==='fear')return head+' · 畏懼 '+m.duration+' 回合 · 傷害 -'+Math.round(m.damageReduction*100)+'% · '+Math.round(m.skipChance*100)+'% 不行動；BOSS '+Math.round(m.bossSkipChance*100)+'%';
@@ -333,7 +320,7 @@
       const meta=CLASSES[job]?.skills?.[i]?.[6]||{};if(!CONTROL_EFFECTS.has(CLASSES[job]?.skills?.[i]?.[5]))return;
       for(const k of CONTROL_META_KEYS)if(meta[k]!==undefined)sk[k]=meta[k];
     }));
-    out.notes=[...(out.notes||[]),'控制狀態以目標自己的行動回合計數；結霜持續到遭遇結束或被冰凍陷阱轉為冰凍。','BOSS 對變形免疫；變形期間不會成為單體攻擊、隨機單體或依能力排序的單體指定目標，但仍會被範圍技能擊中；冰凍與狂暴使用 bossDuration；畏懼保留傷害降低與持續時間，但 BOSS 使用較低 bossSkipChance。','陷阱是可被敵方普通攻擊選中的召喚物；嘲諷中的敵人優先攻擊戰士。'];
+    out.notes=[...(out.notes||[]),'控制狀態依戰鬥秒數計時（技能 timing 設定；BOSS 使用 bossControlDurationSeconds）；結霜持續到遭遇結束或被冰凍陷阱轉為冰凍。','BOSS 對變形免疫；變形期間不會成為單體攻擊、隨機單體或依能力排序的單體指定目標，但仍會被範圍技能擊中；冰凍與狂暴使用 bossDuration；畏懼保留傷害降低與持續時間，但 BOSS 使用較低 bossSkipChance。','陷阱是可被敵方普通攻擊選中的召喚物；嘲諷中的敵人優先攻擊戰士。'];
     return out;
   };
 

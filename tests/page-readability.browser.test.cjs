@@ -28,7 +28,7 @@ test('Chromium: equipment uses one compact protagonist header and keeps real equ
   try{
     await p.setViewportSize({width:1440,height:900});await start(p);
     const ids=await p.evaluate(()=>{
-      playerHero().name='唯一主角';const gearItem=gear(1,0,0,0),token=__EMBERWILD_TOKEN_TEST.makeToken('arcane');
+      playerHero().name='唯一主角';const gearItem=gear(0,0,0),token=__EMBERWILD_TOKEN_TEST.makeToken('arcane');
       state.bag.push(gearItem,token);equipCompanionToken(token.id,10);save();return {gear:gearItem.id,token:token.id};
     });
     await show(p,'worn','.worn-single-player');
@@ -58,7 +58,7 @@ test('Chromium: equipment uses one compact protagonist header and keeps real equ
 test('Chromium: expanded BOSS help and guide flow naturally through one main scroll at desktop and narrow widths',async()=>{
   const r=await openRuntime(root),p=r.page;
   try{
-    await start(p);
+    await start(p);await p.evaluate(()=>{recordMapClear(0);closeModal();});// v0.248: BOSS crafting opens after the first map clear
     for(const width of [1440,768,390]){
       await p.setViewportSize({width,height:900});await p.evaluate(()=>closeModal());
       await p.evaluate(()=>setTab('crafting'));

@@ -2,7 +2,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),path=requir
 const {openRuntime}=require('./runtime.cjs');
 const root=path.resolve(__dirname,'..');
 const pages=['battle','statistics','shop','guide','roster','partnerRoster','character','skills','equipment','worn','forge','crafting','quests','story'];
-const navPages=[['battle','battle'],['statistics','statistics'],['shop','shop'],['roster','roster'],['partnerRoster','partnerRoster'],['character','character'],['skills','skills'],['equipment','equipment'],['worn','worn'],['forge','forge'],['crafting','crafting'],['story-main','story'],['story-side','story'],['story-npc','story'],['quests','quests']];
+// v0.248: statistics, shop, forge and crafting left the menu (battlefield button, town hub, unified gear modal).
+const navPages=[['battle','battle'],['roster','roster'],['partnerRoster','partnerRoster'],['character','character'],['skills','skills'],['equipment','equipment'],['worn','worn'],['town','town'],['bestiary','bestiary'],['story-main','story'],['story-side','story'],['story-npc','story'],['quests','quests']];
 async function start(page){
  await page.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();recruitCompanion(10);closeModal();recruitCompanion(12);closeModal();});
  await page.waitForTimeout(60);await page.evaluate(()=>closeModal());
@@ -54,7 +55,7 @@ test('Mobile: all existing navigation works through shortcuts and the More menu 
  const g=await openRuntime(root),p=g.page;
  try{
   await p.setViewportSize({width:390,height:844});await start(p);
-  assert.equal(await p.locator('aside nav>button:visible').count(),5);
+  assert.equal(await p.locator('aside nav>button:visible').count(),6);/* five categories and More */
   for(const [id,target] of navPages){
    // A category remembers its last sub-page. Opening More redraws navigation,
    // so data-page can change between locating and clicking the category.
@@ -68,7 +69,7 @@ test('Mobile: all existing navigation works through shortcuts and the More menu 
    if(await subpage.count())await subpage.click();
    await p.waitForFunction(t=>tab===t,target);
    assert.equal(await p.locator('.mobile-more-pages').isVisible(),false);
-   assert.equal(await p.locator('aside nav>button:visible').count(),5);
+   assert.equal(await p.locator('aside nav>button:visible').count(),6);/* five categories and More */
   }
   // The adventure guide lives in the header beside Save on phones too.
   // v0.119: the adventure guide sits in the header's ⋯ menu on phones.
@@ -127,7 +128,8 @@ test('Responsive: title, creation, utility dialogs and desktop layout stay usabl
   assert.equal(await p.locator('.start').isVisible(),false);assert.equal(await p.locator('.prologue-scene').isVisible(),true);
   assert(await p.locator('#prologue-layer').evaluate(e=>e.scrollWidth<=e.clientWidth));
   await p.evaluate(()=>{start(0);clearInterval(timer);closeModal();});await p.waitForTimeout(60);await p.evaluate(()=>closeModal());
-  for(const id of ['mailbox','achievements','options']){
+  // v0.248: the mailbox moved into the town hub; the header keeps achievements and options.
+  for(const id of ['achievements','options']){
    // A catch-up started by the short wait above may still be running; only a settled dialog must carry a receipt.
    await p.waitForFunction(()=>!globalThis.EmberwildOffline?.busy,{},{timeout:30000});
    const overlay=await p.evaluate(()=>{const el=document.getElementById('offline-settlement'),c=party?.offlineExploration;return {visible:!!el&&!el.hidden,receipt:!!c?.receipt?.complete,stage:c?.status};});
@@ -141,7 +143,7 @@ test('Responsive: title, creation, utility dialogs and desktop layout stay usabl
    const b=await p.locator('#modal').boundingBox();assert(b.x>=0&&b.x+b.width<=320&&b.height<=640,id+' fits');
    await p.getByRole('button',{name:'關閉彈窗',exact:true}).click();
   }
-  // v0.062: the wishing lake lives under 任務 next to the daily missions.
+  // v0.248: the wishing lake is a card of the town hub.
   assert.equal(await p.locator('#utilityButton-wishingLake').count(),0,'the lake has no header button');
   await p.evaluate(()=>setTab('wishingLake'));
   const lakeBox=await p.locator('#modal').boundingBox();assert(lakeBox.x>=0&&lakeBox.x+lakeBox.width<=320&&lakeBox.height<=640,'locked wishing lake fits on mobile');
@@ -156,7 +158,7 @@ test('Responsive: title, creation, utility dialogs and desktop layout stay usabl
   const designed=await p.evaluate(()=>EmberwildNavigation.design.groups.map(g=>g.id));
   assert.deepEqual(order,designed,'desktop top menu follows the configured categories');
   assert.equal(await p.locator('#utilityButton-options').isVisible(),true,'settings stay reachable in the header');
-  assert.equal(await p.evaluate(()=>EmberwildNavigation.design.groups.find(g=>g.id==='missions').pages.some(x=>x.id==='wishingLake')),true,'the wishing lake is a missions page');
+  assert.equal(await p.evaluate(()=>/data-town-card="wishingLake"/.test(townView())),true,'v0.248: the wishing lake is a town hub card');
   assert(await p.evaluate(()=>{const u=document.getElementById('utilityNavigation').getBoundingClientRect(),a=document.querySelector('.layout>aside').getBoundingClientRect();return u.bottom<=a.top&&u.top<100&&u.right>=innerWidth-40;}),'utility buttons stay at the top right');
   const rects=await p.evaluate(()=>['aside','main','#globalBattleJournal'].map(s=>{const r=document.querySelector('.layout').querySelector(s).getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,bottom:r.bottom};}));
   assert(rects[0].right<=rects[1].x+1&&rects[0].bottom-rects[0].y>rects[0].right-rects[0].x,'desktop menu is a rail left of the content');assert(rects[1].right<=rects[2].x,'content and journal stay side by side');
@@ -348,6 +350,8 @@ test('Statistics page: one drops table and combat bars fit desktop and phones; r
   await p.locator('.statistics-layout .statistics-panel-head button').click();
   await p.locator('#modal button.danger').click();
   assert.equal(await p.locator('.statistics-loot-row').count(),0);
+  // v0.248: statistics live in the battlefield modal; the reset confirmation replaces it, so reopen it.
+  await p.evaluate(()=>openBattleStatisticsModal());
   await p.locator('.statistics-combat-data .statistics-panel-head button').click();
   assert.deepEqual(await p.evaluate(()=>combatContributionData().map(r=>r.damage+r.taken+r.healing)),await p.evaluate(()=>party.active.map(()=>0)));
   assert.deepEqual(g.errors,[]);

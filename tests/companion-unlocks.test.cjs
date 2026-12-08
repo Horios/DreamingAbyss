@@ -14,7 +14,7 @@ test('Visibility has only two values, legacy states migrate and condition editor
  assert.deepEqual(json(e,'data.companions.find(p=>p.id===13).unlockCondition.achievementIds'),['region-0-elite-50']);
  assert.deepEqual(json(e,'validateData()'),[]);
  e.run("selectCompanionDesign(13);document.getElementById('companionAvailability').onchange({target:{value:'visible'}})");
- const r=game();r.ctx.doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc)');assert.deepEqual(json(r,'exportableBalance().companions.find(p=>p.id===13).unlockCondition'),{type:'achievement',achievementIds:['region-0-elite-50']});
+ const r=game();r.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc)');assert.deepEqual(json(r,'exportableBalance().companions.find(p=>p.id===13).unlockCondition'),{type:'achievement',achievementIds:['region-0-elite-50']});
  assert.equal(r.run("EmberwildCompanionSkills.availability({id:15,availability:'locked'})"),'visible');
  assert.deepEqual(json(r,"EmberwildCompanionSkills.unlockCondition({id:15,availability:'locked'})"),{type:'achievement',achievementIds:['region-1-open']});
 });

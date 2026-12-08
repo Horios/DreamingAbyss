@@ -46,7 +46,7 @@ test('designer export imports custom material prices into real sale transactions
  const e=loadRuntime(editorRoot,'balance-editor.html');
  e.run('data.balanceSettings.economy.materialPrices.find(x=>x.key==="活性樹芯").sellPrice=7;markDirty();');
  assert.deepEqual(json(e,'validateData()'),[]);
- const doc=json(e,'__EMBERWILD_MASTERY_EDITOR.cleanExport()'),g=game();
+ const doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()'),g=game();
  g.ctx.doc=doc;g.run('applyBalanceConfig(doc,{persist:true});state.materials["活性樹芯"]=3;');
  const gold=g.run('state.gold');g.run('sellMaterial("活性樹芯",3);');assert.equal(g.run('state.gold'),gold+21);
  const reload=loadRuntime(root,'index.html',Object.fromEntries(g.values));

@@ -77,17 +77,6 @@
     selectedMetric=metric;
     render();
   };
-  globalThis.recordRegenContribution=function(target,healed){
-    const total=Number(healed);
-    if(!party||!target||!party.active.includes(memberKey(target))||!Number.isFinite(total)||total<=0)return;
-    const rows=effects.filter(fx=>fx.target===heroKey(target)&&fx.kind==='regen'&&fx.until>partyClock&&Number(fx.value)>0);
-    const weight=rows.reduce((sum,fx)=>sum+Number(fx.value),0);
-    if(weight<=0)return;
-    for(const fx of rows){
-      const caster=partyMember(fx.sourceKey??fx.source);
-      if(caster&&party.active.includes(memberKey(caster)))recordCombatContribution(caster,'healing',total*Number(fx.value)/weight);
-    }
-  };
   globalThis.combatContributionPanel=function(){
     if(!party)return '';
     const stats=ensure(),fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');

@@ -1,12 +1,32 @@
 /* v0.185: 怪物圖鑑 page */
-.bestiary-regions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.bestiary-hint{margin:0 0 10px}
+.bestiary-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bestiary-toolbar-actions{display:flex;gap:6px;flex-shrink:0}
+.bestiary-hint{margin:0}
+.bestiary-accordions{display:flex;flex-direction:column;gap:10px}
+.bestiary-map-accordion{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);overflow:hidden}
+.bestiary-map-accordion.is-current-map{border-color:rgba(212,178,118,.55)}
+.bestiary-map-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;cursor:pointer;user-select:none;background:rgba(255,255,255,.025);transition:background-color .15s ease}
+.bestiary-map-summary::-webkit-details-marker{display:none}
+.bestiary-map-summary:hover{background:rgba(255,255,255,.05)}
+.bestiary-map-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+.bestiary-map-chevron{display:inline-block;width:14px;text-align:center;color:var(--gold);transition:transform .16s ease}
+.bestiary-map-accordion[open] .bestiary-map-chevron{transform:rotate(90deg)}
+.bestiary-map-rec{color:var(--muted)}
+.bestiary-map-counts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bestiary-current-tag{border-color:var(--gold);color:var(--gold)}
+.bestiary-boss-tag{border-color:rgba(212,178,118,.65);color:var(--gold)}
+.bestiary-map-body{padding:12px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.bestiary-group{display:flex;flex-direction:column;gap:10px}
+.bestiary-group-boss{padding-top:12px;border-top:1px dashed var(--line)}
+.bestiary-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bestiary-group-head h3{margin:0;font-size:14px;letter-spacing:.04em;color:var(--muted)}
+.bestiary-group-boss .bestiary-group-head h3{color:var(--gold)}
 .bestiary-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
-.bestiary-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:8px}
-.bestiary-card.bestiary-boss{border-color:var(--gold)}
+.bestiary-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(15,18,28,.45)}
+.bestiary-card.bestiary-boss{border-color:var(--gold);background:rgba(212,178,118,.06)}
 .bestiary-art{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.04)}
 .bestiary-art svg{width:48px!important;height:48px!important}
 .bestiary-body h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
 .bestiary-drop{margin:0 0 6px;font-size:13px;line-height:1.6}.bestiary-drop>b{display:inline-block;min-width:3em;margin-right:6px;color:var(--gold)}
 .bestiary-elite-note{margin:10px 0 4px;font-size:12px;color:var(--muted)}
-@media(max-width:700px){.bestiary-list{grid-template-columns:1fr}.bestiary-card{grid-template-columns:52px minmax(0,1fr)}.bestiary-art{width:52px;height:52px}.bestiary-art svg{width:40px!important;height:40px!important}}
+@media(max-width:700px){.bestiary-list{grid-template-columns:1fr}.bestiary-card{grid-template-columns:52px minmax(0,1fr)}.bestiary-art{width:52px;height:52px}.bestiary-art svg{width:40px!important;height:40px!important}.bestiary-map-summary{padding:10px 12px}.bestiary-map-body{padding:10px 12px 12px}}

@@ -235,7 +235,7 @@
             "value": 2
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 2
           },
           {
@@ -335,7 +335,7 @@
             "value": 2
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 3
           },
           {
@@ -539,7 +539,7 @@
             "value": 6
           },
           {
-            "key": "attackSpeedPct",
+            "key": "speedPct",
             "value": 1
           }
         ],

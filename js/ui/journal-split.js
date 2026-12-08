@@ -2,15 +2,6 @@
 (function(){
   globalThis.journalLootOpen = globalThis.journalLootOpen ?? false;
   globalThis.journalLootHeight = globalThis.journalLootHeight ?? 180;
-  globalThis.toggleJournalLoot=function(event){
-    const details=event.currentTarget,summary=event.target.closest?.('summary');
-    if(!summary||summary.parentElement!==details)return;
-    event.preventDefault();
-    // Commit before a refresh can replace this details node. Its queued toggle
-    // event may arrive after replacement, so it must not own the shared state.
-    globalThis.journalLootOpen=!details.open;
-    details.open=globalThis.journalLootOpen;
-  };
   const style=document.createElement('style');
   style.textContent=`
     .global-battle-journal{
@@ -41,23 +32,6 @@
     const height=globalThis.journalLootHeight+'px';
     if(journal&&journal.style.getPropertyValue('--journal-loot-height')!==height)journal.style.setProperty('--journal-loot-height',height);
   }
-  globalThis.startJournalResize=function(ev){
-    ev.preventDefault();
-    const bar=ev.currentTarget, journal=bar.closest('.global-battle-journal'), loot=journal?.querySelector('.journal-loot-compact');
-    if(!journal||!loot)return;
-    if(!loot.open){ loot.open=true; globalThis.journalLootOpen=true; }
-    const startY=ev.clientY, startH=loot.getBoundingClientRect().height;
-    bar.classList.add('dragging'); bar.setPointerCapture?.(ev.pointerId);
-    const move=e=>{
-      const total=journal.getBoundingClientRect().height;
-      const head=journal.querySelector('.global-journal-head')?.getBoundingClientRect().height||0;
-      const max=Math.max(90,total-head-(journal.querySelector('.journal-quick-dispose')?.getBoundingClientRect().height||0)-260);
-      globalThis.journalLootHeight=Math.max(70,Math.min(max,startH-(e.clientY-startY)));
-      applyHeight();
-    };
-    const up=e=>{bar.classList.remove('dragging');bar.releasePointerCapture?.(ev.pointerId);bar.removeEventListener('pointermove',move);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
-    bar.addEventListener('pointermove',move);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
-  };
   const observer=new MutationObserver(applyHeight); observer.observe(document.getElementById('app'),{childList:true,subtree:true});
   applyHeight();
 })();

@@ -3,8 +3,7 @@
 const GAME_BALANCE_DEFAULTS={
   combat:{
     elementMultipliers:{neutral:1,same:.8,strong:1.3,weak:.85},
-    statCaps:{crit:.85,pierce:.65,evasion:.45,lifesteal:.25},
-    minimumActiveCooldown:1
+    statCaps:{crit:.85,pierce:.65,evasion:.45,lifesteal:.25}
   },
   affixes:{
     qualityChance:{normal:.60,fine:.27,rare:.10,legendary:.03},
@@ -14,10 +13,10 @@ const GAME_BALANCE_DEFAULTS={
     extendedPoolChance:.55,
     procChancePerPointPercent:6,
     baseValues:{
-      attackPerTier:{min:3,max:6},
-      hpPerTier:{min:15,max:30},
-      defensePerTier:{min:2,max:4},
-      critPercent:{min:3,max:6,cap:18}
+      attack:{min:0,max:1},
+      hp:{min:1,max:3},
+      defense:{min:0,max:1},
+      critPercent:{min:2,max:4,cap:12}
     },
     skillEffectPercent:{normal:0,fine:18,rare:30,legendary:45},
     cooldownReduction:{normal:0,fine:1,rare:1,legendary:2},
@@ -31,6 +30,6 @@ const GAME_BALANCE_DEFAULTS={
       resist:{normal:5,fine:10,rare:15,legendary:20},
       attackPercent:{normal:0,fine:0,rare:3,legendary:5}
     },
-    rerollCost:{goldPerTier:80,dustPerRoll:10}
+    rerollCost:{gold:120,dustPerRoll:10}
   }
 };

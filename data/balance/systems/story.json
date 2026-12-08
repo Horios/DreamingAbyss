@@ -387,28 +387,9 @@
             "ore": 0,
             "items": [
               {
-                "type": "skill",
-                "key": "job0-support0",
-                "quantity": 1,
-                "job": 0
-              },
-              {
-                "type": "skill",
-                "key": "job1-support0",
-                "quantity": 1,
-                "job": 1
-              },
-              {
-                "type": "skill",
-                "key": "job2-support0",
-                "quantity": 1,
-                "job": 2
-              },
-              {
-                "type": "skill",
-                "key": "job3-support0",
-                "quantity": 1,
-                "job": 3
+                "type": "gem",
+                "key": "0",
+                "quantity": 1
               }
             ]
           },
@@ -417,8 +398,7 @@
           "branches": [],
           "choices": [],
           "guides": [
-            "worn",
-            "forge"
+            "worn"
           ],
           "prologue": {
             "scene": 1,
@@ -556,7 +536,6 @@
       "description": "無名密林中的商隊遭到魔物襲擊。可自行開始，延後不影響探索。",
       "enabled": true,
       "hidden": true,
-      "skippable": false,
       "unlock": {
         "mode": "all",
         "conditions": [
@@ -881,7 +860,6 @@
       "skillId": "tutorial_echo",
       "socketCount": 2,
       "level": 1,
-      "powerTier": 1,
       "rarity": 0
     }
   ]

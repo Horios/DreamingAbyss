@@ -24,7 +24,7 @@ test('editor controls edit, add, reorder and delete prologue lines; the game sho
   const option=page.locator('[data-stage="calling"] .prologue-option-edit input').first();await option.fill('劍士');await option.dispatchEvent('change');
   const task=page.locator('[data-stage="gift"] textarea[data-pl*="description"]');await task.fill('打開背包，把武器穿上。');await task.dispatchEvent('change');
   assert.match(await page.locator('.prologue-preview').innerText(),/平衡器改寫的開場。[\s\S]*新增的最後一句。[\s\S]*〔系統事件〕角色命名[\s\S]*〔系統事件〕選擇初始職業/,'the preview lists lines and system events in play order');
-  const result=await page.evaluate(()=>({issues:validateData().filter(x=>x.includes('序章')),doc:__EMBERWILD_MASTERY_EDITOR.cleanExport()}));
+  const result=await page.evaluate(()=>({issues:validateData().filter(x=>x.includes('序章')),doc:__EMBERWILD_LEVEL_EDITOR.cleanExport()}));
   assert.deepEqual(result.issues,[]);doc=result.doc;doc.__removed=removed;assert.deepEqual(editor.errors,[]);
  }finally{await editor.browser.close();}
  const removed=doc.__removed;delete doc.__removed;

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {openRuntime}=require('./runtime.cjs'),root=path.resolve(__dirname,'..');
 async function setup(){const g=await openRuntime(root);await g.page.evaluate(()=>{
- selectSaveSlot(1);start(1);closeModal();clearInterval(timer);setClassMasteryLevel(7);syncParty();startSelectedExploration();clearInterval(timer);spawnGroup();running=true;render();
+ selectSaveSlot(1);start(1);closeModal();clearInterval(timer);setCharacterLevel(8);syncParty();startSelectedExploration();clearInterval(timer);spawnGroup();running=true;render();
  globalThis.lootWin=()=>{beginBattleStatistics();for(const e of foes){e.hp=0;rewardGroupKill(e);}finalizeBattleStatistics('victory');};
  // Exercise the actual reward path with guaranteed physical inventory and gear drops.
  effectiveDropChance=()=>1;configuredDropRules=()=>[
@@ -54,9 +54,11 @@ test('off mode builds no effects, settings persist, changing mode/navigation can
 test('backpack coordinates are resolved from visible desktop/mobile navigation; unavailable entry stays in viewport',async()=>{
  const g=await setup(),p=g.page;try{
  for(const width of [1440,390]){
- await p.setViewportSize({width,height:900});await p.evaluate(()=>{setLootEffects('stream');spawnGroup();render();lootWin();});await p.waitForTimeout(600);
+ await p.setViewportSize({width,height:900});await p.evaluate(()=>{setLootEffects('stream');spawnGroup();render();lootWin();});await p.locator('.loot-fx-flight').first().waitFor({state:'attached',timeout:5000});
  const routes=await p.locator('.loot-fx-flight').evaluateAll(ns=>ns.map(n=>({x:parseFloat(n.style.left)+parseFloat(n.style.getPropertyValue('--loot-dx')),y:parseFloat(n.style.top)+parseFloat(n.style.getPropertyValue('--loot-dy'))})));
- const bag=await p.locator('nav [data-nav-group="bag"]').boundingBox();assert(bag,'visible backpack entry');
+ // The backpack page lives in whichever navigation category holds it (整備 since the categories were merged).
+ const bagGroup=await p.evaluate(()=>EmberwildNavigation.design.groups.find(g=>g.pages.some(x=>x.id==='equipment')).id);
+ const bag=await p.locator('nav [data-nav-group="'+bagGroup+'"]:visible').first().boundingBox();assert(bag,'visible backpack entry');
  assert(routes.length>0);for(const r of routes){assert(Math.abs(r.x-(bag.x+bag.width/2))<1);assert(Math.abs(r.y-(bag.y+bag.height/2))<1);}for(const r of routes){assert(r.x>0&&r.x<width);assert(r.y>0&&r.y<900);}
  await p.waitForTimeout(1900);
  }

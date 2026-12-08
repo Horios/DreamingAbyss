@@ -2,77 +2,41 @@
   "version": 1,
   "groups": [
     {
-      "id": "map",
+      "id": "explore",
       "label": "探索",
       "expanded": false,
       "pages": [
         {
           "id": "battle",
           "label": "荒野探索"
-        },
-        {
-          "id": "statistics",
-          "label": "戰鬥統計"
-        },
-        {
-          "id": "bestiary",
-          "label": "怪物圖鑑"
         }
       ]
     },
     {
-      "id": "adventure-config",
-      "label": "隊伍",
+      "id": "team",
+      "label": "整備",
       "expanded": false,
       "pages": [
         {
           "id": "roster",
           "label": "隊伍編成"
-        }
-      ]
-    },
-    {
-      "id": "skills",
-      "label": "技能",
-      "expanded": false,
-      "pages": [
-        {
-          "id": "skills",
-          "label": "技能"
-        }
-      ]
-    },
-    {
-      "id": "gear",
-      "label": "裝備",
-      "expanded": false,
-      "pages": [
-        {
-          "id": "worn",
-          "label": "裝備與信物"
         },
         {
-          "id": "forge",
-          "label": "裝備工坊"
-        }
-      ]
-    },
-    {
-      "id": "bag",
-      "label": "背包",
-      "expanded": false,
-      "pages": [
+          "id": "worn",
+          "label": "裝備"
+        },
         {
           "id": "equipment",
           "label": "背包"
-        }
-      ]
-    },
-    {
-      "id": "partners",
-      "label": "夥伴",
-      "expanded": false,
-      "pages": [
+        },
+        {
+          "id": "skills",
+          "label": "技能"
+        },
+        {
+          "id": "character",
+          "label": "角色能力"
+        },
         {
           "id": "partnerRoster",
           "label": "夥伴名冊"
@@ -80,13 +44,13 @@
       ]
     },
     {
-      "id": "character",
-      "label": "角色",
+      "id": "town",
+      "label": "城鎮",
       "expanded": false,
       "pages": [
         {
-          "id": "character",
-          "label": "角色能力"
+          "id": "town",
+          "label": "城鎮"
         }
       ]
     },
@@ -110,32 +74,17 @@
         {
           "id": "quests",
           "label": "委託"
-        },
-        {
-          "id": "wishingLake",
-          "label": "許願湖"
         }
       ]
     },
     {
-      "id": "shop",
-      "label": "商店",
+      "id": "codex",
+      "label": "圖鑑",
       "expanded": false,
       "pages": [
         {
-          "id": "shop",
-          "label": "商品列表"
-        }
-      ]
-    },
-    {
-      "id": "crafting",
-      "label": "製作",
-      "expanded": false,
-      "pages": [
-        {
-          "id": "crafting",
-          "label": "製作"
+          "id": "bestiary",
+          "label": "怪物圖鑑"
         }
       ]
     }

@@ -32,7 +32,7 @@ test('BOSS crafting uses the selected class and shared resources even when a com
     const made=CLASSES.map((c,j)=>{setBossCraftClass(j);craftBoss(0);return {...player.bag.at(-1)};});
     return {made,job,afterJob:player.job,planJob,afterPlan:__EMBERWILD_TEAMS.plan().job,
       goldSpent:beforeGold-player.gold,materialSpent:beforeMat-player.materials[bossMaterial(0,0)],added:player.bag.length-before,
-      cost:Math.round(regionTier(0)*GS('equipment.boss.craftGoldPerTier',250)),need:Math.round(GS('equipment.boss.craftMaterialCount',5))};
+      cost:Math.round(GS('equipment.boss.craftGold',250)),need:Math.round(GS('equipment.boss.craftMaterialCount',5))};
   })()`);
   assert.deepEqual(out.made.map(g=>g.job),[0,1,2,3]);
   assert(out.made.every(g=>g.boss===0&&g.region===0));

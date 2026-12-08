@@ -3,7 +3,7 @@ const {openRuntime}=require('./runtime.cjs'),{ADD_TEST_COMPANIONS}=require('./he
 const root=path.resolve(__dirname,'..');
 async function setup(p){
  await p.evaluate(ADD_TEST_COMPANIONS);await p.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();recruitCompanion(10);closeModal();recruitCompanion(12);closeModal();});
- await p.evaluate(async()=>{await EmberwildOffline.settle(undefined,false);if(EmberwildOffline.failed)throw Error('offline setup failed');if(party.offlineExploration?.receipt?.complete)acknowledgeOfflineExploration();closeModal();clearInterval(timer);for(let i=0;i<12;i++)state.bag.push(gear(1,i%4,i%4,0));equipSharedGear(state.bag[0].id,memberKey(state),0);state.gems[0]=1;state.dust=1000;save();});
+ await p.evaluate(async()=>{await EmberwildOffline.settle(undefined,false);if(EmberwildOffline.failed)throw Error('offline setup failed');if(party.offlineExploration?.receipt?.complete)acknowledgeOfflineExploration();closeModal();clearInterval(timer);for(let i=0;i<12;i++)state.bag.push(gear(i%4,i%4,0));equipSharedGear(state.bag[0].id,memberKey(state),0);state.gems[0]=1;state.dust=1000;save();});
 }
 function showPage(id){if(id.startsWith('inventory:')){setTab('equipment');setInventoryCategory(id.split(':')[1]);}else if(id.startsWith('story:'))setStoryCategory(id.split(':')[1]);else{if(id==='equipment')setInventoryCategory('equipment');setTab(id);}}
 const pages=['battle','character','roster','partnerRoster','skills','equipment','inventory:materials','inventory:gems','inventory:items','inventory:tokens','inventory:special','worn','forge','crafting','shop','story','story:side','quests','statistics'];
@@ -32,11 +32,11 @@ test('Phone pages keep text at 12px or more and tappable controls at 44px or mor
 test('Exploration: a phone shows both sides without scrolling and keeps the controls above the navigation; a 1366×768 desktop shows both sides too',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:390,height:844});await setup(p);
- await p.evaluate(()=>{dismissStoryHint();setTab('battle');toggleBattle();clearInterval(timer);render();});
+ await p.evaluate(()=>{setTab('battle');toggleBattle();clearInterval(timer);render();});
  const phone=await p.evaluate(()=>{
   const box=s=>document.querySelector(s).getBoundingClientRect(),main=document.querySelector('.layout>main'),nav=box('.layout>aside'),bar=box('.seconds-toolbar-actions');
   const allies=[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect());
-  return {scroll:main.scrollTop,rows:new Set(allies.map(a=>Math.round(a.top))).size,count:allies.length,healthBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons .battle-health-bar')].map(e=>e.getBoundingClientRect().bottom)),barTop:bar.top,barBottom:bar.bottom,navTop:nav.top,buttons:[...document.querySelectorAll('.seconds-toolbar-actions>button')].map(e=>Math.round(e.getBoundingClientRect().height)),heal:getComputedStyle(document.querySelector('.heal-auto-panel')).display,destination:box('.seconds-destination-bar').height,suffix:getComputedStyle(document.querySelector('.destination-suffix')).display};
+  return {scroll:main.scrollTop,rows:new Set(allies.map(a=>Math.round(a.top))).size,count:allies.length,healthBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons .battle-health-bar')].map(e=>e.getBoundingClientRect().bottom)),barTop:bar.top,barBottom:bar.bottom,navTop:nav.top,buttons:[...document.querySelectorAll('.seconds-toolbar-actions>button')].map(e=>Math.round(e.getBoundingClientRect().height)),heal:(e=>e?getComputedStyle(e).display:'none')(document.querySelector('.heal-auto-panel')),/* v0.248: the panel left the battlefield */destination:box('.seconds-destination-bar').height,suffix:getComputedStyle(document.querySelector('.destination-suffix')).display};
  });
  assert.equal(phone.scroll,0);assert.equal(phone.count,3);assert.equal(phone.rows,1,'three allies share one row');
  assert(phone.healthBottom<=phone.barTop,'ally health is above the control bar without scrolling '+JSON.stringify(phone));
@@ -47,40 +47,36 @@ test('Exploration: a phone shows both sides without scrolling and keeps the cont
  assert.equal(await p.locator('.seconds-field-help').evaluate(e=>e.open),false,'the rules text starts folded');
  await p.locator('[data-adventure-config]').click();assert.equal(await p.evaluate(()=>isAdventureConfigOpen()),true);await p.evaluate(()=>closeModal());
  await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>render());
- const desktop=await p.evaluate(()=>({mainBottom:document.querySelector('.layout>main').getBoundingClientRect().bottom,scroll:document.querySelector('.layout>main').scrollTop,allyBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),position:getComputedStyle(document.querySelector('.seconds-toolbar-actions')).position,heal:getComputedStyle(document.querySelector('.heal-auto-panel')).display}));
+ const desktop=await p.evaluate(()=>({mainBottom:document.querySelector('.layout>main').getBoundingClientRect().bottom,scroll:document.querySelector('.layout>main').scrollTop,allyBottom:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),position:getComputedStyle(document.querySelector('.seconds-toolbar-actions')).position}));
  assert.equal(desktop.scroll,0);assert(desktop.allyBottom<=desktop.mainBottom,'ally cards are fully visible at 1366×768 '+JSON.stringify(desktop));
- assert.notEqual(desktop.position,'fixed');assert.notEqual(desktop.heal,'none');
+ assert.notEqual(desktop.position,'fixed');assert.equal(await p.locator('.heal-auto-panel').count(),0,'v0.248: auto-heal settings live in 冒險配置');
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
 
-test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap and close again; desktop keeps both panes',async()=>{
+test('Phone detail sheets: equipment opens the gear window; materials, worn slots and mail open on a tap and close again; desktop has no sheet',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:390,height:844});await setup(p);
  const idle=()=>p.waitForFunction(()=>!isEmberwildUIInteracting());
- // Inventory
+ // Inventory (v0.276): equipment has no detail sheet; a tap opens the gear window with the actions.
  await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
- assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),false,'detail waits for a tap');
- // v0.211 grid bag: the grid uses the page scroll; a tap on a slot opens the detail sheet.
+ assert.equal(await p.locator('.inventory-detail-wrap').count(),0,'no fixed equipment detail pane');
  assert.equal(await p.locator('.bag-grid-pane').evaluate(e=>getComputedStyle(e).overflowY),'visible','the grid uses the page scroll');
  const cells=p.locator('.bag-cell[data-bag-ref]');assert(await cells.count()>=2,'the setup has bag gear');
  await cells.nth(1).click();await idle();
- assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
- const sheet=await p.evaluate(()=>{const b=document.querySelector('.inventory-detail-wrap').getBoundingClientRect(),nav=document.querySelector('.layout>aside').getBoundingClientRect();return {top:b.top,bottom:b.bottom,nav:nav.top,width:b.width};});
- assert(Math.abs(sheet.bottom-sheet.nav)<=1&&sheet.width===390&&sheet.top>100,'the sheet rises from the navigation '+JSON.stringify(sheet));
- await p.evaluate(()=>render());assert.equal(await p.locator('.inventory-detail-wrap .sheet-head').isVisible(),true,'the sheet survives a redraw');
+ assert.equal(await p.evaluate(()=>$('modal').dataset.view),'unified-gear');
+ assert.equal(await p.evaluate(()=>currentDetailSheet()),'','no sheet under the gear window');
  const id=await p.evaluate(()=>inventorySelectedGearId);
- await p.locator('.inventory-detail-wrap button',{hasText:/^(鎖定|已鎖定|解除鎖定)/}).first().click();await idle();
- assert.equal(await p.evaluate(id=>!!findGear(id).locked,id),true,'locking works from the sheet');
- assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
- await p.locator('.sheet-close').click();assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),false);
- await cells.nth(0).click();await idle();
- await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>currentDetailSheet()),'');
- // Other tabs use the same sheet.
+ await p.locator('#modal button',{hasText:/^(鎖定|解除鎖定)/}).first().click();await idle();
+ assert.equal(await p.evaluate(id=>!!findGear(id).locked,id),true,'locking works from the gear window');
+ await p.evaluate(()=>closeModal());
+ // v0.277: material slots open a floating item dialog.
  await p.evaluate(()=>setInventoryCategory('materials'));await idle();
  await p.locator('.bag-cell[data-bag-ref]').first().click();await idle();
- assert.equal(await p.evaluate(()=>currentDetailSheet()),'gear');
- await p.locator('.sheet-close').click();
+ assert.equal(await p.locator('#modal>.bag-item-dialog-top').isVisible(),true);
+ assert.equal(await p.evaluate(()=>currentDetailSheet()),'','no sheet under the item dialog');
+ await p.locator('#modal>.bag-item-dialog-top button').click();await idle();
+ assert.equal(await p.evaluate(()=>$('modal').open),false);
  // Worn slots
  await p.evaluate(()=>setTab('worn'));
  // The filter click above can defer the next redraw (interaction guard); wait for the worn page itself.
@@ -90,16 +86,15 @@ test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap a
  assert.equal(await p.locator('.worn-candidate-pane').isVisible(),false);
  await p.locator('.worn-slot-choice').first().click();await idle();
  assert.equal(await p.evaluate(()=>currentDetailSheet()),'worn');
- assert.equal(await p.locator('.worn-candidate-pane>.sheet-actions>button').count(),3,'the slot actions are in the sheet');
- await p.locator('.worn-candidate-pane>.sheet-actions>button',{hasText:'移到工坊'}).click();await idle();
- assert.equal(await p.evaluate(()=>tab),'forge');assert.equal(await p.evaluate(()=>currentDetailSheet()),'','the workshop is one column and opens no sheet');
- assert.equal(await p.locator('.workshop-slot.filled').isVisible(),true,'移到工坊 puts the item on the bench');
- assert.equal(await p.locator('.workshop-operations').isVisible(),true);
+ assert.equal(await p.locator('.worn-candidate-pane>.sheet-actions>button').count(),2,'the slot actions are in the sheet');
+ // v0.248: 詳情 opens the unified gear modal (the workshop page was retired).
+ await p.locator('.worn-candidate-pane>.sheet-actions>button',{hasText:'詳情'}).click();await idle();
+ assert.equal(await p.evaluate(()=>$('modal').dataset.view),'unified-gear');await p.evaluate(()=>closeModal());
  await p.evaluate(()=>setTab('worn'));await p.locator('.worn-slot-choice').first().click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'worn');
  await p.evaluate(()=>setTab('character'));assert.equal(await p.evaluate(()=>currentDetailSheet()),'','changing page closes the sheet');
  // Mailbox: a new character starts with an empty mailbox, so seed one message solely for this sheet interaction test.
  await p.evaluate(()=>{const mailbox=party.mailbox;mailbox.messages.push({id:++mailbox.serial,subject:'手機信箱介面測試',body:'測試開啟與關閉信件',at:Date.now(),read:false,claimed:true,attachments:[]});save();});
- await p.locator('#utilityButton-mailbox').click();
+ await p.evaluate(()=>openUtilityPanel('mailbox'));// v0.248: the mailbox opens from the town hub
  const dialog=await p.locator('#modal').boundingBox();assert(dialog.width===390&&dialog.height===844,'utility dialogs fill the phone screen');
  assert.equal(await p.locator('#modal .mailbox-detail').isVisible(),false);
  const close=await p.locator('#modal .utility-dialog-controls button').boundingBox(),title=await p.locator('#modal>.heading h1').boundingBox();
@@ -109,11 +104,11 @@ test('Phone detail sheets: inventory, forge, worn slots and mail open on a tap a
  await p.locator('#modal .mailbox-detail .sheet-close').click();
  assert.equal(await p.locator('#modal .mailbox-list').isVisible(),true);assert.equal(await p.locator('#modal .mailbox-detail').isVisible(),false);
  await p.evaluate(()=>closeModal());
- // Desktop: both panes, no sheet
+ // Desktop: the grid fills the bag (v0.276: no fixed equipment pane), no sheet
  await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
- assert.equal(await p.locator('.inventory-detail-wrap').isVisible(),true);assert.equal(await p.locator('.bag-cell[data-bag-ref]').first().isVisible(),true);
+ assert.equal(await p.locator('.inventory-detail-wrap').count(),0);assert.equal(await p.locator('.bag-cell[data-bag-ref]').first().isVisible(),true);
  assert.equal(await p.locator('.sheet-head:visible').count(),0);
- await p.locator('.bag-cell[data-bag-ref]').nth(1).click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'');
+ await p.locator('.bag-cell[data-bag-ref]').nth(1).click();await idle();assert.equal(await p.evaluate(()=>currentDetailSheet()),'');await p.evaluate(()=>closeModal());
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
@@ -127,7 +122,7 @@ test('Phone BOSS crafting shows one region at a time; shop rows are one line eac
  await p.evaluate(()=>selectSaveSlot(1));
  assert.equal(await p.locator('#app>.start').isVisible(),false,'the prologue replaces the old class screen');
  await setup(p);
- await p.evaluate(()=>{setTab('crafting');setCraftingSection('boss');});
+ await p.evaluate(()=>{recordMapClear(0);closeModal();setTab('crafting');setCraftingSection('boss');});// v0.248: BOSS crafting opens after the first map clear
  const regions=await p.locator('.boss-region-filter select option').count();
  // 只保留第一張地圖時沒有區域篩選，只檢查目前地區的配方。
  if(regions<2){const shown=await p.locator('.boss-recipe:visible .tag').allInnerTexts();assert(shown.length>0&&new Set(shown).size===1,'one region shown');assert.equal(shown[0],await p.evaluate(()=>MAPS[party.map].name));}
@@ -162,12 +157,12 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
   assert.deepEqual(s.items.sort((a,b)=>a.y-b.y).map(i=>i.id),order,label+' every category is listed in the configured order');
   assert.equal(s.more,false,label+' no More menu');assert(s.doc<=s.innerWidth,label+' no horizontal overflow');
   if(width<=900)assert(s.items.every(i=>i.h>=44),label+' rail targets');
-  await p.locator('.layout>aside nav [data-nav-group="shop"]').click();await p.waitForFunction(()=>tab==='shop');
+  await p.locator('.layout>aside nav [data-nav-group="town"]').click();await p.waitForFunction(()=>tab==='town');
  }
  await p.setViewportSize({width:390,height:844});await p.evaluate(()=>render());
  const phone=await shell();assert(phone.aside.w>phone.aside.h&&Math.abs(phone.aside.bottom-844)<=1,'upright phones keep the bottom bar');assert.equal(phone.more,true);
  // Report column
- await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>{setTab('equipment');render();});
+ await p.setViewportSize({width:1024,height:768});await p.evaluate(()=>{toggleJournalCollapsed(false);setTab('equipment');render();});
  const before=await p.evaluate(()=>({main:document.querySelector('.layout>main').getBoundingClientRect().width,journal:document.querySelector('#globalBattleJournal').getBoundingClientRect().width}));
  assert(before.journal<=321,'report column is at most 320px '+before.journal);
  await p.locator('.journal-collapse-toggle').click();
@@ -179,9 +174,10 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
  await p.locator('.journal-collapse-toggle').click();assert.equal(await p.locator('#liveLog').isVisible(),true);
  // Wide screens
  await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{closeModal();setTab('equipment');render();});
- const wide=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return {zoom:getComputedStyle(document.documentElement).zoom,font:b('.layout>main .bag-tabs').height,layoutBottom:b('.layout').bottom,journalRight:b('#globalBattleJournal').right,doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};});
+ const wide=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return {zoom:getComputedStyle(document.documentElement).zoom,font:b('.layout>main .bag-tabs').height,layoutBottom:b('.layout').bottom,mainWidth:Math.round(b('.layout>main').width),journalRight:b('#globalBattleJournal').right,doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};});
  // v0.160: no page zoom (it shifted tooltips and spotlights placed from viewport coordinates).
  assert.equal(wide.zoom,'1');assert(wide.layoutBottom<=1081&&wide.journalRight<=1921,'the layout fits the screen '+JSON.stringify(wide));
+ assert.equal(wide.mainWidth,1040,'desktop info area keeps a fixed width on wide screens');
  const slot=p.locator('.bag-cell[data-bag-ref]').nth(1);await slot.hover();await p.waitForSelector('#item-hover-tooltip:not([hidden])');
  const tip=await p.evaluate(()=>{const t=document.getElementById('item-hover-tooltip').getBoundingClientRect(),s=document.querySelectorAll('.bag-cell[data-bag-ref]')[1].getBoundingClientRect();return {gap:t.left>=s.right?t.left-s.right:s.left-t.right,dy:Math.abs(t.top-s.top)};});
  assert(tip.gap>=0&&tip.gap<=16&&tip.dy<=4,'the hover card sits right beside the item '+JSON.stringify(tip));
@@ -214,8 +210,8 @@ test('Desktop second pass: worn slots are one row each with the page buttons on 
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
  await p.evaluate(()=>setTab('worn'));
- const worn=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),tabs=b('.layout>main>.game-subtabs'),link=b('.inventory-wear-skill-link'),help=b('.inventory-wear-toolbar'),slots=[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>{const c=e.querySelector('.worn-slot-choice').getBoundingClientRect(),a=e.querySelector('.actions')?.getBoundingClientRect();return {h:e.getBoundingClientRect().height,beside:!a||a.left>=c.right-1&&a.top<c.bottom,choice:c.width};});return {row:Math.abs(tabs.top-link.top)<20&&Math.abs(tabs.top-help.top)<20,slots,last:Math.max(...[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>e.getBoundingClientRect().top)),main:b('.layout>main').bottom};});
- assert(worn.row,'help and skill link share the sub-page row');assert(worn.slots.every(s=>s.beside&&s.h<=130&&s.choice>=200),'slot rows '+JSON.stringify(worn.slots));
+ const worn=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),tabs=b('.layout>main>.game-subtabs'),help=b('.inventory-wear-toolbar'),slots=[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>{const c=e.querySelector('.worn-slot-choice').getBoundingClientRect(),a=e.querySelector('.actions')?.getBoundingClientRect();return {h:e.getBoundingClientRect().height,beside:!a||a.left>=c.right-1&&a.top<c.bottom,choice:c.width};});return {row:Math.abs(tabs.top-help.top)<20,slots,last:Math.max(...[...document.querySelectorAll('.worn-loadout-grid .worn-slot')].map(e=>e.getBoundingClientRect().top)),main:b('.layout>main').bottom};});
+ assert(worn.row,'help shares the sub-page row (v0.248: the skill link was removed)');assert(worn.slots.every(s=>s.beside&&s.h<=130&&s.choice>=200),'slot rows '+JSON.stringify(worn.slots));
  assert(worn.last<worn.main,'the fifth slot starts on the first screen');
  await p.locator('.worn-slot-choice').first().click();await p.waitForFunction(()=>!isEmberwildUIInteracting());assert.equal(await p.locator('.worn-candidate-pane').isVisible(),true);
  await p.evaluate(()=>setTab('skills'));
@@ -231,7 +227,7 @@ test('Desktop third pass: material lists fill the width, BOSS costs stay on one 
  // v0.211 grid bag: square slots fill the grid's width, several per row.
  const mat=await p.locator('.bag-grid').evaluate(e=>{const items=[...e.children].map(c=>c.getBoundingClientRect());const top=Math.round(items[0].top),row=items.filter(b=>Math.round(b.top)===top);return {perRow:row.length,square:Math.abs(items[0].width-items[0].height)<=1,fill:row.at(-1).right/e.getBoundingClientRect().right};});
  assert(mat.perRow>=6&&mat.square&&mat.fill>0.97,'material slots share rows and fill the grid '+JSON.stringify(mat));
- await p.evaluate(()=>{setTab('crafting');setCraftingSection('boss');});
+ await p.evaluate(()=>{recordMapClear(0);closeModal();setTab('crafting');setCraftingSection('boss');});
  const cost=await p.locator('.boss-recipe .recipe-cost').first().evaluate(e=>{const [a,b]=e.children;return {held:a.getBoundingClientRect().height,gold:b.getBoundingClientRect().height};});
  assert(cost.held<=60&&cost.gold<=30,'cost lines '+JSON.stringify(cost));
  await p.evaluate(()=>{setTab('equipment');setInventoryCategory('tokens');});
@@ -254,7 +250,7 @@ test('Desktop utility dialogs put 關閉 on the title row',async()=>{
  }finally{await r.browser.close();}
 });
 
-test('Desktop remaining items: the report log starts at the top, quests are one row each, wide screens compare with the worn item',async()=>{
+test('Desktop remaining items: the report log starts at the top, quests are one row each, the comparison opens when 穿戴 is chosen',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
  await p.evaluate(()=>{setTab('battle');render();});
@@ -268,17 +264,21 @@ test('Desktop remaining items: the report log starts at the top, quests are one 
  await p.evaluate(()=>setStoryCategory('side'));
  assert(await p.locator('.quest-design-card').first().evaluate(e=>e.getBoundingClientRect().height<=110),'side quests use the same row');
  await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
- assert.equal(await p.locator('.inventory-compare-pane').count(),0,'no comparison column below 1600px');
- await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>render());
- const pane=p.locator('.inventory-compare-pane');assert.equal(await pane.isVisible(),true);
- const cols=await p.evaluate(()=>['.bag-grid-pane','.inventory-detail-wrap','.inventory-compare-pane'].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return {l:b.left,r:b.right,t:Math.round(b.top)};}));
- assert(cols[0].r<=cols[1].l+1&&cols[1].r<=cols[2].l+1&&new Set(cols.map(c=>c.t)).size===1,'three columns side by side '+JSON.stringify(cols));
- assert.match(await pane.innerText(),/與目前穿戴比較[\s\S]*能力/);
- const before=await pane.getAttribute('data-key');
- await p.locator('.bag-cell[data-bag-ref]').nth(2).click();await p.waitForFunction(()=>!isEmberwildUIInteracting());
- assert.notEqual(await p.locator('.inventory-compare-pane').getAttribute('data-key'),before,'the comparison follows the selection');
- const snapshot=await p.evaluate(()=>JSON.stringify(party.members[0].equipped));await p.evaluate(()=>render());
+ // v0.276: no fixed comparison column at any width; the grid fills the bag and the comparison opens when 穿戴 is chosen.
+ for(const [width,height] of [[1366,768],[1920,1080]]){
+  await p.setViewportSize({width,height});await p.evaluate(()=>render());
+  assert.equal(await p.locator('.inventory-compare-pane,.inventory-detail-wrap').count(),0,'no fixed detail or comparison column at '+width);
+  const fill=await p.evaluate(()=>{const g=document.querySelector('.bag-grid-pane').getBoundingClientRect(),l=document.querySelector('.bag-layout').getBoundingClientRect();return g.width/l.width;});
+  assert(fill>0.97,'the grid fills the bag '+fill);
+ }
+ const cand=await p.evaluate(()=>{const h=playerHero(),w=gear(0,0,h.job);addGear(w);equipSharedGear(w.id,memberKey(h));const c=gear(0,1,h.job);addGear(c);render();return c.id;});
+ await p.locator(`.bag-cell[data-bag-ref="g:${cand}"]`).click();await p.waitForFunction(()=>!isEmberwildUIInteracting());
+ const snapshot=await p.evaluate(()=>JSON.stringify(party.members[0].equipped));
+ await p.locator('#modal [onclick*="unifiedGearWear("]').click();
+ await p.locator('#modal[open] [onclick^="confirmEquipComparison("]').waitFor();
+ assert.match(await p.locator('#modal').innerText(),/換裝比較[\s\S]*能力/);
  assert.equal(await p.evaluate(()=>JSON.stringify(party.members[0].equipped)),snapshot,'comparing changes nothing');
+ await p.evaluate(()=>closeModal());
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
@@ -286,7 +286,7 @@ test('Desktop remaining items: the report log starts at the top, quests are one 
 test('Desktop fourth pass: five enemies share one row at 1366px; shop products are one compact row with 購買 on the right',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
- await p.evaluate(()=>{dismissStoryHint();setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
+ await p.evaluate(()=>{setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
  const field=await p.evaluate(()=>{const cards=[...document.querySelectorAll('#battleEnemyIcons>.seconds-unit')];return {n:cards.length,rows:new Set(cards.map(e=>Math.round(e.getBoundingClientRect().top))).size,w:Math.min(...cards.map(e=>e.getBoundingClientRect().width)),ally:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),main:document.querySelector('.layout>main').getBoundingClientRect().bottom};});
  assert.equal(field.n,5);assert.equal(field.rows,1,'one enemy row '+JSON.stringify(field));assert(field.w>=140,'enemy cards stay readable');assert(field.ally<=field.main,'the party stays on screen');
  await p.evaluate(()=>setTab('shop'));
@@ -303,7 +303,7 @@ test('Narrow desktop (1024px): three allies share one row and five narrow enemy 
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1024,height:768});await setup(p);
  // v0.133 folds the report column at 1024px by default; open it so the enemy cards are at their narrowest.
- await p.evaluate(()=>{toggleJournalCollapsed(false);dismissStoryHint();setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
+ await p.evaluate(()=>{toggleJournalCollapsed(false);setTab('battle');foes=Array.from({length:5},()=>makeEnemy(0,playerHero(),()=>.5));render();});
  const b=await p.evaluate(()=>{const rows=s=>new Set([...document.querySelectorAll(s)].map(e=>Math.round(e.getBoundingClientRect().top))).size;
   const nums=[...document.querySelectorAll('#battleEnemyIcons .unit-numbers')].map(e=>({over:e.scrollHeight-e.clientHeight,lines:[...e.children].map(c=>Math.round(c.getBoundingClientRect().top))}));
   return {allyRows:rows('#battleAllyIcons>.seconds-unit'),enemyRows:rows('#battleEnemyIcons>.seconds-unit'),nums,ally:Math.max(...[...document.querySelectorAll('#battleAllyIcons>.seconds-unit')].map(e=>e.getBoundingClientRect().bottom)),main:document.querySelector('.layout>main').getBoundingClientRect().bottom};});
@@ -337,12 +337,15 @@ test('Narrow desktop folds the report column by default until the player chooses
  }finally{await r.browser.close();}
 });
 
-test('Desktop: statistics charts sit side by side',async()=>{
+// v0.248: statistics open as the battlefield dialog; its three charts fit the dialog width.
+test('Desktop: statistics charts fit the battlefield statistics dialog',async()=>{
  const r=await openRuntime(root),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});
  await setup(p);await p.evaluate(()=>setTab('statistics'));
- const charts=await p.locator('.statistics-combat-data .combat-chart-metric').evaluateAll(es=>es.map(e=>Math.round(e.getBoundingClientRect().top)));
- assert(charts.length===3&&new Set(charts).size===1,'three charts share a row '+charts);
+ assert.equal(await p.evaluate(()=>$('modal').dataset.view),'battle-statistics');
+ const charts=await p.locator('#modal .statistics-combat-data .combat-chart-metric').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().width));
+ assert(charts.length===3&&charts.every(w=>w>0),'three charts are shown '+charts);
+ assert(await p.locator('#modal').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the dialog has no horizontal overflow');
  assert.deepEqual(r.errors,[]);
  }finally{await r.browser.close();}
 });
@@ -370,13 +373,14 @@ test('Desktop: story NEW! follows the title; long action labels keep one line; w
  await p.evaluate(()=>setStoryCategory('npc'));/* v0.226: the main story starts empty for a direct start */
  const story=await p.locator('.story-card>.row:first-child').first().evaluate(e=>{const h=e.querySelector('h2').getBoundingClientRect(),n=e.querySelector('.quest-new')?.getBoundingClientRect(),t=e.querySelector('.tag').getBoundingClientRect();return {gap:n?n.left-h.right:0,tagRight:Math.abs(t.right-e.getBoundingClientRect().right)};});
  assert(story.gap>=0&&story.gap<=16&&story.tagRight<=2,'NEW! next to the title, tag at the right '+JSON.stringify(story));
- await p.evaluate(()=>{setTab('equipment');setInventoryCategory('gems');});
- const gem=await p.locator('button[onclick^="openGemUpgrade("]').evaluate(e=>{const range=document.createRange();range.selectNodeContents(e);return new Set([...range.getClientRects()].filter(x=>x.width>2).map(x=>Math.round(x.top))).size;});
+ await p.evaluate(()=>{state.gems[0]=Math.max(state.gems[0]||0,3);setTab('equipment');setInventoryCategory('gems');render();});
+ await p.locator('.bag-cell[data-bag-ref]').first().click();/* v0.277: gem actions live in the gem dialog */
+ const gem=await p.locator('#modal button[onclick^="openGemUpgrade("]').evaluate(e=>{const range=document.createRange();range.selectNodeContents(e);return new Set([...range.getClientRects()].filter(x=>x.width>2).map(x=>Math.round(x.top))).size;});
  assert.equal(gem,1,'粉塵升級 stays on one line');
- await p.evaluate(()=>setTab('worn'));
+ await p.evaluate(()=>{closeModal();setTab('worn');});
  const fill=await p.locator('.worn-slot-choice').first().evaluate(e=>{const c=e.getBoundingClientRect(),s=e.querySelector('.item-slot').getBoundingClientRect();return c.right-s.right;});
  assert(fill<=24,'the item fills its slot box '+fill);
- await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{dismissStoryHint();setTab('battle');render();});
+ await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{setTab('battle');render();});
  const w=await p.locator('#battleAllyIcons>.seconds-unit').first().evaluate(e=>e.getBoundingClientRect().width);
  assert(w>210,'wide battle cards grow '+w);
  assert.deepEqual(r.errors,[]);

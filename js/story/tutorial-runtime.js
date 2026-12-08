@@ -19,7 +19,7 @@
  // v0.173 added a guide for every system page. A save from before then has already used the pages it visited, so those
  // guides count as done (legacy) once; pages it never opened still get theirs. The marker record keeps this to one pass.
  const TOURS_MARK='system_tours_v173';
- const TOUR_IDS=['statistics_basics','roster_basics','partner_basics','character_basics','worn_basics','forge_basics','boss_basics','story_basics','wishing_basics'];
+ const TOUR_IDS=['statistics_basics','roster_basics','partner_basics','character_basics','worn_basics','boss_basics','story_basics','wishing_basics'];
  function migrateTours(t){
   if(!t||t.records[TOURS_MARK])return false;
   for(const id of TOUR_IDS){const m=design.modules.find(x=>x.id===id);if(m&&!t.records[id]&&t.pages[m.trigger.page])t.records[id]={triggered:true,completed:true,skipped:false,step:-1,revision:m.revision,legacy:true};}
@@ -87,7 +87,7 @@
    case 'pageVisited':return Number(!!t?.pages?.[c.key]);
    case 'featureUnlocked':return Number(!!party.story?.unlocks?.[c.key]);
    case 'questDone':return Number(!!party.story?.quests?.[c.key]?.done);
-   case 'classMastery':return classMasteryLevel(h);
+   case 'characterLevel':return characterLevel(h);
    case 'companions':return Math.max(0,party.members.length-1);
    case 'gearOwned':return allGear().filter(normalGear).length;
    case 'itemAcquired':return STORY()?.value?.({type:'acquired',key:c.key,itemType:c.itemType})||0;
@@ -122,13 +122,13 @@
  const byId=id=>design.modules.find(m=>m.id===id)||null;
  const live=m=>!!m&&m.enabled&&m.implemented&&m.steps.length>0;
  const unlocked=m=>live(m)&&(met(m.prerequisites)||!!peek(m.id)?.completed||!!peek(m.id)?.triggered);
- const done=m=>!!peek(m.id)?.completed;
  function status(m){const r=peek(m.id);if(session?.id===m.id&&session.mode==='normal')return session.paused?'paused':'running';if(r?.completed)return 'completed';if(r?.skipped)return 'skipped';if(r?.triggered)return 'started';return 'new';}
  const STATUS_TEXT={new:'尚未開始',started:'進行到一半',running:'進行中',paused:'暫停中',completed:'已完成',skipped:'已跳過'};
  const playing=()=>!!party&&!!state&&!globalThis.isEmberwildTitleOpen?.()&&!creatingCharacter();
  const blocked=()=>{const layer=document.getElementById('prologue-layer');return !!document.getElementById('modal')?.open&&!dialogPage()||!!layer&&!layer.hidden;};
  // The wishing lake opens as a dialog instead of a page; while it is open it counts as its own page.
- const dialogPage=()=>{const d=document.getElementById('modal');return d?.open&&d.dataset?.view==='wishing-lake'?'wishingLake':'';};
+ // Pages that open as a dialog (許願湖, 戰鬥統計) count as that page for the guides.
+ const dialogPage=()=>{const d=document.getElementById('modal');if(!d?.open)return '';return {'wishing-lake':'wishingLake','battle-statistics':'statistics'}[d.dataset?.view]||'';};
  const pageOf=s=>s?.page||M.TARGETS[s?.target]?.page||'';
  const currentPage=()=>dialogPage()||(typeof tab==='string'?tab:'');
 
@@ -140,7 +140,6 @@
  const ticketFor=()=>{const m=session&&byId(session.id),c=m?.prerequisites.conditions.find(c=>c.type==='companionTicket');return c?Number(c.key):m?.id==='onboarding_helper'?13:null;};
  // The first of these that is on screen (a section can be present but empty and collapsed).
  const shown=(...sels)=>sels.map(s=>$q(s)).find(el=>el&&el.getBoundingClientRect?.().height>0)||null;
- const main=()=>$q('#app .layout>main')||$q('#app');
  function newestGearRow(){
   const grid=$q('.bag-grid');if(grid){const g=allGear().filter(normalGear).sort((a,b)=>(b.acquiredAt||0)-(a.acquiredAt||0))[0];return (g&&grid.querySelector(`.bag-cell[data-bag-ref="g:${g.id}"]`))||grid.querySelector('.bag-cell[data-bag-ref]');}
   const list=$q('.inline-equipment-list');if(!list)return null;
@@ -157,9 +156,10 @@
   'bag.categories':()=>$q('main .bag-tabs')||$q('main [onclick^="setInventoryCategory"]')?.parentElement||null,
   'bag.list':()=>$q('main .bag-grid')||$q('main .inline-equipment-list'),
   'bag.newGear':newestGearRow,
-  'bag.wearButton':()=>$q('main [onclick*="openInventoryWear("]'),
+  // The bag opens the gear detail dialog on a click; its 穿戴 button is the one the player can press.
+  'bag.wearButton':()=>$q('#modal[open] [onclick*="unifiedGearWear("]')||$q('main [onclick*="openInventoryWear("]'),
   'worn.slots':()=>$q('main [onclick^="selectWornSlot("]')?.parentElement?.parentElement||null,
-  'worn.candidate':()=>{const m=modal();if(m)return $q('[onclick^="confirmEquipComparison("]',m);return $q('main [onclick^="previewEquip("]');},
+  'worn.candidate':()=>{const m=modal();if(m)return $q('[onclick^="confirmEquipComparison("]',m)||$q('[onclick^="previewEquip("]',m);return $q('main [onclick^="previewEquip("]');},
   'worn.confirm':()=>{const m=modal();return m?$q('[onclick^="confirmEquipComparison("]',m):null;},
   'skills.catalog':()=>$q('main [onclick="openSkillCatalog()"]'),
   'skills.activeSlots':()=>$q('main [onclick^="openSkillSlot(\'active\'"]')?.parentElement||null,
@@ -184,17 +184,15 @@
   'bag.companionTicket':()=>{const id=ticketFor();return $q(id===null?'main .bag-cell[data-bag-ref^="t:"]':`main .bag-cell[data-bag-ref^="t:${id}:"]`)||$q(id===null?'main [data-companion-ticket] .item-slot':`main [data-companion-ticket="${id}"] .item-slot`);},
   'items.useTicket':()=>{const d=document.getElementById('item-detail-dialog');return d?.open?$q('[onclick*="useCompanionRecruitmentTicket("]',d):$q('main .bag-detail [onclick*="useCompanionRecruitmentTicket("]');},
   'character.stats':()=>$q('main .page-owner-content .grid')||$q('main .page-owner-content'),
-  'character.mastery':()=>$q('main .class-mastery-grid'),
-  'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?$q(`main [onclick*="moveToWorkshop('${g.id}')"]`):null;},
+  'character.level':()=>$q('main .char-level-panel'),
+  'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?($q(`main [onclick*="showWornEquipmentDetail('${g.id}')"]`)||$q(`main [onclick*="moveToWorkshop('${g.id}')"]`)):null;},
+  'gear.socketSlot':()=>$q('#modal[open] [onclick^="unifiedGearSelectSocket("]'),
+  'gear.gemChoice':()=>$q('#modal[open] [onclick*="socketEquipmentGem("]:not([disabled]):not([onclick*=",-1)"])'),
   'worn.socketSlot':()=>$q('main .equipment-socket-editor .equipment-socket-slot'),
   'worn.gemChoices':()=>$q('main .equipment-socket-choices')||$q('main .equipment-socket-editor'),
   'worn.socketBadge':()=>$q('main .worn-socket-badge')?.closest('.worn-slot-choice')||null,
   'worn.tokens':()=>$q('main .companion-token-panel'),
   'worn.skillLink':()=>$q('main .inventory-wear-skill-link button')||$q('main [onclick="setTab(\'skills\')"]'),
-  'forge.list':()=>$q('main .workshop-categories'),
-  'forge.detail':()=>$q('main .workshop-bench'),
-  'forge.actions':()=>$q('main .workshop-operations')||$q('main .workshop-bench'),
-  'forge.extraction':()=>$q('main [data-workshop-panel="extract"]:not([hidden]) .forge-extraction')||$q('main [data-workshop-action="extract"]')||$q('main [data-workshop-category="token"]'),
   'boss.classTabs':()=>$q('main .boss-class-tabs'),
   'boss.recipe':()=>$q('main .boss-recipe'),
   'story.tabs':()=>$q('main .game-subtabs'),
@@ -204,9 +202,6 @@
   'bag.storyGear':()=>{const h=hero(),g=(h?.bag||[]).find(x=>x.storyRewardKey&&!(h.equipped||[]).includes(x.id));return g?$q(`main .bag-cell[data-bag-ref="g:${g.id}"]`)||$q(`main [onclick*="selectInventoryGear('${g.id}')"]`):null;},
   'skills.firstProcSlot':()=>$q('main [onclick="openSkillSlot(\'proc\',0)"]'),
   'skills.echoChoice':()=>{const m=modal();return m?$q('[onclick^="chooseSkillSlot(\'proc\',"][onclick*="\'tutorial_echo\'"]',m):null;},
-  'forge.socketAction':()=>$q('main [data-workshop-action="socket"]'),
-  'forge.socketSlot':()=>$q('main [data-workshop-panel="socket"] .equipment-socket-slot'),
-  'forge.gemChoice':()=>$q('main [data-workshop-panel="socket"] .equipment-gem-choice:not([disabled])'),
   'lake.panel':()=>$q('#modal .lake-panel h1')||$q('#modal .lake-panel'),
   'lake.offerings':()=>shown('#modal .lake-offerings','#modal .lake-panel'),
   'lake.confirm':()=>shown('#modal .lake-confirm','#modal .lake-result','#modal .lake-panel'),
@@ -230,8 +225,13 @@
  function installHooks(){
   wrap('startSelectedExploration',{kind:'explorationStarted',after:()=>value({type:'exploring'})>0});
   wrap('selectInventoryGear',{kind:'gearSelected',after:out=>out!==false});
-  wrap('openInventoryWear',{kind:'wearOpened',after:out=>out===true});
-  wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>wornSignature()!==before});
+  let wearDepth=0;
+  const wearBase=globalThis.openInventoryWear;
+  if(typeof wearBase==='function')globalThis.openInventoryWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch{}return out;};
+  // The bag's gear detail dialog wears the item directly: it opens the wear step and equips in one press.
+  const unifiedWear=globalThis.unifiedGearWear;
+  if(typeof unifiedWear==='function')globalThis.unifiedGearWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch{}return out;};
+  wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>!wearDepth&&wornSignature()!==before});
   wrap('openSkillSlot',{kind:'skillSlotOpened',after:out=>out!==false});
   wrap('chooseSkillSlot',{kind:'skillSlotted',after:out=>out===true});
   wrap('openSkillCatalog',{kind:'catalogOpened',after:out=>out!==false});
@@ -240,6 +240,8 @@
   wrap('bagCellClick',{kind:'itemDetailsOpened',after:(out,before,ref)=>out===true&&/^[stv]:/.test(String(ref))});
   wrap('openItemSlotDetails',{kind:'itemDetailsOpened',after:()=>!!document.getElementById('item-detail-dialog')?.open});
   wrap('useCompanionRecruitmentTicket',{kind:'ticketUsed',after:out=>out===true});
+  wrap('showWornEquipmentDetail',{kind:'socketsOpened',after:(out,before,id)=>out===true&&findGear(id)?.skillSockets?.count>0});
+  wrap('unifiedGearSelectSocket',{kind:'socketSelected',after:()=>true});
   wrap('selectEquipmentSocket',{kind:'socketSelected',after:out=>out===true});
   wrap('socketEquipmentGem',{kind:'gemSocketed',after:out=>out===true});
  }
@@ -285,7 +287,7 @@
  }
  function advance(source='next'){
   const c=current();if(!c||session.paused)return false;
-  if(source==='next'&&c.step.advance.type!=='next'&&!replayExplain(c.step)&&!testing()&&!stepUnavailable(c))return false;
+  // the highlight is a reminder only; 「下一步」 always moves on without doing the step's action.
   if(session.index>=c.m.steps.length-1)return finish(true),true;
   return enter(session.index+1);
  }
@@ -296,7 +298,8 @@
   next(){return advance('next');},
   back(){const c=current();if(!c)return false;let j=session.index-1;while(j>=0&&skippedByPrologue(c.m.steps[j]))j--;if(j<0)return false;return enter(j);},
   skipStep(){const c=current();if(!c)return false;if(!c.step.optional&&!stepUnavailable(c)&&!testing())return false;if(session.index>=c.m.steps.length-1)return finish(!stepUnavailable(c)||c.step.optional),true;return enter(session.index+1);},
-  skipAll(){const c=current();if(!c)return false;if(session.mode==='normal'){if(!c.m.skippable)return false;const r=rec(c.m.id);r.skipped=true;r.step=-1;persist();}session=null;draw();return true;},
+  // Every step can end the current guide; a first-time guide records it as skipped (replay and test runs record nothing).
+  skipAll(){const c=current();if(!c)return false;if(session.mode==='normal'){const r=rec(c.m.id);r.skipped=true;r.step=-1;persist();}session=null;draw();return true;},
   close(){const c=current();if(!c)return false;if(session.mode==='normal'){snoozed.add(c.m.id);writeStep();}session=null;draw();return true;},
   resume(){const c=current();if(!c)return false;session.paused=false;return enter(session.index,{record:false});},
   pause(){if(!session)return false;session.paused=true;session.reason='已暫停';draw();return true;},
@@ -389,7 +392,7 @@
  function layer(id,tag='div'){let n=document.getElementById(id);if(!n){n=document.createElement(tag);n.id=id;n.hidden=true;document.body.appendChild(n);}return n;}
  function cardHTML(c){
   const {m,step}=c,i=session.index,n=m.steps.length,unavail=stepUnavailable(c),target=resolve(step.target),explainOnly=replayExplain(step);
-  const wait=explainOnly||step.advance.type==='next'?'':step.advance.type==='event'?'完成「'+(M.EVENTS[step.advance.key]||step.advance.key)+'」後自動繼續':step.advance.type==='click'?'點擊高亮的位置後自動繼續':step.advance.type==='page'?'前往「'+(M.PAGES[step.advance.key]||'')+'」後自動繼續':'達成「'+label(step.advance.condition)+'」後自動繼續';
+  const wait=explainOnly||step.advance.type==='next'?'':step.advance.type==='event'?'完成「'+(M.EVENTS[step.advance.key]||step.advance.key)+'」後自動繼續':step.advance.type==='click'?'點擊高亮的位置後自動繼續，也可以直接按「下一步」':step.advance.type==='page'?'前往「'+(M.PAGES[step.advance.key]||'')+'」後自動繼續':'達成「'+label(step.advance.condition)+'」後自動繼續';
   const missing=step.target&&target.state!=='found'?`<p class="tutorial-warn">${target.state==='missing'?'畫面上找不到要說明的位置。':'要說明的位置目前看不到或無法操作。'}可以按「下一步」或結束教學。</p>`:'';
   const mode=session.mode==='test'?'<span class="tutorial-mode">測試</span>':session.mode==='replay'?'<span class="tutorial-mode">重播</span>':'';
   const buttons=[];
@@ -397,11 +400,10 @@
   else{
    if(i>0)buttons.push('<button type="button" onclick="tutorialControl(\'back\')">上一步</button>');
    if(unavail||step.optional)buttons.push('<button type="button" onclick="tutorialControl(\'skipStep\')">略過此步</button>');
-   if(step.advance.type==='next'||explainOnly||missing||testing())buttons.push(`<button type="button" class="primary" onclick="tutorialControl('next')">${i===n-1?'完成':'下一步'}</button>`);
+   buttons.push(`<button type="button" class="primary" onclick="tutorialControl('next')">${i===n-1?'完成':'下一步'}</button>`);
   }
-  if(session.mode==='normal'&&m.skippable)buttons.push('<button type="button" onclick="tutorialControl(\'skipAll\')">跳過教學</button>');
-  // v0.175: a first-time guide has no 「稍後再看」; it ends by finishing or 「跳過教學」. Replays and tests keep 「結束」.
-  if(session.mode!=='normal')buttons.push(`<button type="button" onclick="tutorialControl('close')">結束</button>`);
+  // Every step, paused or not and in every mode, has 「跳過教學」 to end the current guide.
+  buttons.push('<button type="button" onclick="tutorialControl(\'skipAll\')">跳過教學</button>');
   return `<div class="tutorial-card-head"><span>${M.CATEGORIES[m.category]&&M.CATEGORIES[m.category]!==m.title?esc2(M.CATEGORIES[m.category])+' · ':''}${esc2(m.title)}</span>${mode}<span class="tutorial-count">${i+1} / ${n}</span></div><h3>${esc2(step.title)}</h3><p>${esc2(step.text)}</p>${explainOnly?'<p class="tutorial-note">重播時只說明，不需要實際操作。</p>':''}${session.paused?`<p class="tutorial-warn">教學已暫停：${esc2(session.reason)}</p>`:unavail?`<p class="tutorial-warn">目前無法進行這一步：${esc2(unavail)}</p>`:wait?`<p class="tutorial-wait">${esc2(wait)}</p>`:''}${missing}<div class="tutorial-card-actions">${buttons.join('')}</div>`;
  }
  // The card keeps clear of the page header and of a menu bar fixed to the bottom edge (phones), so their buttons stay usable.
@@ -456,10 +458,9 @@
   // Something unrelated is open in the dialog: step back and let the player finish it.
   card.classList.toggle('tutorial-card-quiet',!!dlg&&host!==dlg);
   const el=target.state==='found'?target.el:null;
-  if(el&&(dlg?.contains(el)||c.m.type!=='guide')){spot.hidden=true;if(ringEl!==el){ringOff();ringEl=el;el.classList.add('tutorial-ring');}}
-  else ringOff();
-  if(el&&!dlg&&c.m.type==='guide'){const r=el.getBoundingClientRect();spot.hidden=false;spot.style.top=r.top-6+'px';spot.style.left=r.left-6+'px';spot.style.width=r.width+12+'px';spot.style.height=r.height+12+'px';}
-  else spot.hidden=true;
+  // The target button glows as a reminder; the page is not dimmed and every control stays usable.
+  spot.hidden=true;
+  if(el){if(ringEl!==el){ringOff();ringEl=el;el.classList.add('tutorial-ring');}}else ringOff();
   place(card,el?el.getBoundingClientRect():null,c.step.placement);
  }
  let scrolledFor='';

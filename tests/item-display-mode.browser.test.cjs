@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),key='emberwild-item-display';
 
 async function start(page){
   await page.evaluate(()=>{selectSaveSlot(1);start(0);clearInterval(timer);closeModal();});
-  await page.evaluate(async()=>{await EmberwildOffline.settle(undefined,false);if(party.offlineExploration?.receipt?.complete)acknowledgeOfflineExploration();closeModal();clearInterval(timer);addGear(gear(1,0,0,0));});/* v0.211: the workshop picker needs one bag item to show a slot */
+  await page.evaluate(async()=>{await EmberwildOffline.settle(undefined,false);if(party.offlineExploration?.receipt?.complete)acknowledgeOfflineExploration();closeModal();clearInterval(timer);addGear(gear(0,0,0));});/* v0.211: the workshop picker needs one bag item to show a slot */
 }
 
 test('Item interfaces share one persisted icon-name or name-only list mode',async()=>{
@@ -14,7 +14,6 @@ test('Item interfaces share one persisted icon-name or name-only list mode',asyn
     assert.equal(await p.locator('html').getAttribute('data-item-display'),'icon-name');
     for(const setup of [
       /* v0.211: the bag is an icon grid and keeps its slots in both modes. */
-      ()=>{setTab('forge');toggleWorkshopPicker(true);},/* v0.194: the workshop lists items in its picker */
       ()=>setTab('shop'),
       ()=>setTab('crafting')
     ]){

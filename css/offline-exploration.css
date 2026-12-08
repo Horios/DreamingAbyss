@@ -6,8 +6,7 @@
 .region-vouchers .row{align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .region-voucher-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:8px 0}
 .region-voucher-card{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0;overflow-wrap:anywhere}
-.region-voucher-card h3{margin:0 0 4px;font-size:15px}.region-voucher-card .actions{display:flex;flex-wrap:wrap;gap:6px}
-.region-voucher-card.is-overlevel{border-color:#a07a3c;background:#a07a3c1a}.region-voucher-over{color:#e0b060}
+.region-voucher-card h3{margin:0 0 4px;font-size:15px}.region-voucher-card .actions{display:flex;flex-wrap:wrap;gap:6px}.region-voucher-over{color:#e0b060}
 .region-voucher-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 12px;margin:4px 0;padding-left:18px}
 .region-voucher-history ol{margin:6px 0;padding-left:18px;font-size:13px}
 .region-voucher-slot{display:inline-grid;place-items:center;position:relative}.region-voucher-glyph{font-weight:800;color:var(--gold)}

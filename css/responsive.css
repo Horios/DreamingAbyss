@@ -79,7 +79,7 @@
   #app>.layout>main .small,#app>.layout>main small,#app>.layout>main label,#app>.layout>main .tag,#app>.layout>main .member-tag,#app>.layout>main .skill-type-tag,
   #app>.layout>main .player-exp-text,#app>.layout>main .item-slot-count,#app>.layout>main .gear-management-meta,#app>.layout>main .gear-management-meta span,
   #app>.layout>main .equipment-attribute-line b,#app>.layout>main .slot-label,#app>.layout>main .shop-refresh-meta span,#app>.layout>main .shop-product-stock b,
-  #app>.layout>main .inventory-supply-status,#app>.layout>main .inventory-supply-status span,#app>.layout>main .gear-sort-controls button,#app>.layout>main .mastery-bar-head>*{font-size:var(--fs-xs)}
+  #app>.layout>main .inventory-supply-status,#app>.layout>main .inventory-supply-status span,#app>.layout>main .gear-sort-controls button,#app>.layout>main .lv-bar-head>*{font-size:var(--fs-xs)}
 }
 
 /* ── v0.120 Exploration page ─────────────────────────────────────────────── */
@@ -100,14 +100,14 @@
   /* Auto potion settings stay reachable from 冒險配置 → 自動藥水. */
   #app>.layout>main:has(.seconds-battle-header)>.heal-auto-panel{display:none!important}
 
-  /* Title, level and gold on one line; the mastery bars below. */
+  /* Title, level and gold on one line; the level bar below. */
   #app .seconds-battle-header{padding:8px 10px!important;gap:4px}
   #app .seconds-battle-header>.seconds-battle-title{flex:1 1 100%;flex-wrap:nowrap;gap:2px 10px;align-items:flex-start}
   #app .seconds-battle-title>h2{flex:0 0 auto;max-width:40%}
   #app .seconds-battle-title h2{font-size:var(--fs-lg)}
   #app .seconds-battle-xp{flex:1 1 0;min-width:0;flex-wrap:wrap;gap:4px 8px;padding-top:2px}
   #app .seconds-battle-xp>progress{flex:1 1 60px}
-  #app .seconds-battle-xp>.mastery-bar-row{order:5;flex:1 1 100%}
+  #app .seconds-battle-xp>.lv-bar-row{order:5;flex:1 1 100%}
 
   /* 暫停／重置／切換／冒險配置 stay above the bottom navigation. .layout is the containing block (container-type:size). */
   #app>.layout>main:has(.seconds-battle-header){padding-bottom:calc(24px + 58px)}
@@ -167,7 +167,6 @@
   /* Lists use the page scroll; no small scrolling pane inside the page. */
   #app>.layout>main .inventory-master-pane{height:auto;max-height:none}
   #app>.layout>main .inventory-list-scroll,#app>.layout>main .forge-gear-list{height:auto;max-height:none;overflow:visible}
-  #app>.layout>main .forge-gear-pane{height:auto;max-height:none}
   /* The lock moves into the detail sheet; a locked row says so in its text. */
   #app .gear-management-row>.gear-lock{display:none}
   #app .gear-management-row:has(>.gear-lock[aria-pressed="true"]) .gear-management-meta::after{content:" · 已鎖定";color:var(--gold)}
@@ -264,8 +263,6 @@
 @media(min-width:701px) and (max-width:900px){
   #app>.layout>main .inventory-master-detail{display:grid;grid-template-columns:minmax(310px,46%) minmax(0,1fr);grid-template-rows:none;align-items:start;gap:12px}
   #app>.layout>main .inventory-master-pane{height:auto;max-height:calc(100dvh - 240px);overflow:hidden}
-  #app>.layout>main .forge-workbench{grid-template-columns:minmax(250px,38%) minmax(0,1fr);grid-template-rows:auto;align-items:start}
-  #app>.layout>main .forge-gear-pane{height:auto;max-height:calc(100dvh - 260px)}
   #app>.layout>main .forge-layout{display:block}
   #app>.layout>main .forge-preview,#app>.layout>main .forge-controls{max-height:none}
   #app .shop-product-grid,#app>.layout>main .cards,#app>.layout>main .shared-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -451,8 +448,6 @@
 }
 
 /* Alchemy on desktop: recipes sit two to a row (the page was one recipe per row, about 2900px tall at 1366). */
-@media(min-width:901px){
-}
 
 /* ── v0.134 Desktop: statistics charts, character creation ───────────────── */
 @media(min-width:901px){
@@ -507,3 +502,99 @@
 
 /* v0.160: a battle card's title row (name and LV · 等級) no longer becomes a tiny scrolling area beside the level tag. */
 #app .seconds-battlefield .seconds-unit .unit-title{height:auto!important;max-height:none!important;overflow:visible!important}
+
+/* Desktop game info area: fixed bounded width across every page so wide viewports and compact pages avoid excessive blank space. */
+@media(min-width:901px){
+  :root{--game-main-width:1040px}
+  #app>.layout{grid-template-columns:var(--rail-width,72px) minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important;justify-content:center}
+  #app>.layout>aside{border-left:1px solid var(--line)}
+  #app>.layout>main{width:100%;max-width:var(--game-main-width);margin-inline:0}
+  #app>.layout>#globalBattleJournal{border-right:1px solid var(--line)}
+  #app .workshop-shell{width:100%;max-width:none}
+
+  /* Configurable game menu position: top / bottom horizontal bar on desktop. */
+  :root[data-menu-position="top"] #app>.layout,
+  :root[data-menu-position="bottom"] #app>.layout{grid-template-columns:minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important;justify-content:center}
+  :root[data-menu-position="top"] #app>.layout{grid-template-rows:auto minmax(0,1fr)!important}
+  :root[data-menu-position="bottom"] #app>.layout{grid-template-rows:minmax(0,1fr) auto!important}
+  :root[data-menu-position="top"] #app>.layout>aside,
+  :root[data-menu-position="bottom"] #app>.layout>aside{grid-column:1 / -1!important;width:100%!important;height:auto!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden!important;padding:8px 10px!important;border-left:1px solid var(--line)!important;border-right:1px solid var(--line)!important;scrollbar-width:thin}
+  :root[data-menu-position="top"] #app>.layout>aside{grid-row:1!important;border-top:0!important;border-bottom:1px solid var(--line)!important}
+  :root[data-menu-position="bottom"] #app>.layout>aside{grid-row:2!important;border-top:1px solid var(--line)!important;border-bottom:0!important}
+  :root[data-menu-position="top"] #app>.layout>main,
+  :root[data-menu-position="bottom"] #app>.layout>main{grid-column:1!important;border-left:1px solid var(--line)}
+  :root[data-menu-position="top"] #app>.layout>main{grid-row:2!important}
+  :root[data-menu-position="bottom"] #app>.layout>main{grid-row:1!important}
+  :root[data-menu-position="top"] #app>.layout>#globalBattleJournal,
+  :root[data-menu-position="bottom"] #app>.layout>#globalBattleJournal{grid-column:2!important}
+  :root[data-menu-position="top"] #app>.layout>#globalBattleJournal{grid-row:2!important}
+  :root[data-menu-position="bottom"] #app>.layout>#globalBattleJournal{grid-row:1!important}
+  :root[data-menu-position="top"] #app>.layout>aside nav,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center;gap:6px;width:max-content;min-width:100%;height:auto!important;margin:0 auto!important;padding:0}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item{flex:0 0 auto;flex-direction:row!important;justify-content:center;gap:6px;width:auto!important;height:auto!important;min-height:36px!important;padding:6px 12px!important;font-size:13px;white-space:nowrap!important}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item .game-nav-label,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item .game-nav-label{flex-direction:row!important;gap:6px;line-height:1.2}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item .number-badge,
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-menu-item .quest-new,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item .number-badge,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-menu-item .quest-new{position:static!important;margin-left:2px}
+}
+
+/* Tablet and landscape phone: allow moving the rail to top or bottom as well. */
+@media(min-width:701px) and (max-width:900px),(max-width:900px) and (orientation:landscape) and (max-height:480px){
+  :root[data-menu-position="top"] #app>.layout{padding-left:0;padding-bottom:0;padding-top:52px}
+  :root[data-menu-position="bottom"] #app>.layout{padding-left:0;padding-top:0;padding-bottom:calc(52px + var(--mobile-safe-bottom))}
+  :root[data-menu-position="top"] #app>.layout>aside,
+  :root[data-menu-position="bottom"] #app>.layout>aside{width:100%;border-right:0;overflow-x:auto;overflow-y:hidden}
+  :root[data-menu-position="top"] #app>.layout>aside{inset:calc(var(--shell-header-height) + env(safe-area-inset-top,0px)) 0 auto 0;height:52px;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));border-top:0;border-bottom:1px solid var(--line)}
+  :root[data-menu-position="bottom"] #app>.layout>aside{inset:auto 0 0 0;height:calc(52px + var(--mobile-safe-bottom));padding:6px max(8px,env(safe-area-inset-right)) calc(6px + var(--mobile-safe-bottom)) max(8px,env(safe-area-inset-left));border-bottom:0;border-top:1px solid var(--line)}
+  :root[data-menu-position="top"] #app>.layout>aside nav,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav{flex-direction:row;align-items:center;gap:4px;width:max-content;min-width:100%;justify-content:center;height:100%}
+  :root[data-menu-position="top"] #app>.layout>aside nav button.game-menu-item,
+  :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages button.game-menu-item,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav button.game-menu-item,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .mobile-more-pages button.game-menu-item{flex:0 0 auto;flex-direction:row!important;width:auto!important;min-height:40px;padding:4px 10px!important}
+  :root[data-menu-position="top"] #app>.layout>aside nav .game-nav-label,
+  :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages .game-nav-label,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .game-nav-label,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav .mobile-more-pages .game-nav-label{flex-direction:row;gap:5px}
+  :root[data-menu-position="top"] #app>.layout>aside nav button .number-badge,
+  :root[data-menu-position="top"] #app>.layout>aside nav button .quest-new,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav button .number-badge,
+  :root[data-menu-position="bottom"] #app>.layout>aside nav button .quest-new{position:static;margin-left:2px}
+  :root[data-menu-position="top"] #app .seconds-battle-header .seconds-toolbar-actions,
+  :root[data-menu-position="top"] body[data-sheet] #app .inventory-detail-wrap,
+  :root[data-menu-position="top"] body[data-sheet] #app .token-inventory-detail,
+  :root[data-menu-position="top"] body[data-sheet] #app .forge-detail-pane,
+  :root[data-menu-position="top"] body[data-sheet] #app .worn-candidate-pane,
+  :root[data-menu-position="bottom"] #app .seconds-battle-header .seconds-toolbar-actions,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .inventory-detail-wrap,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .token-inventory-detail,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .forge-detail-pane,
+  :root[data-menu-position="bottom"] body[data-sheet] #app .worn-candidate-pane{left:0}
+}
+
+/* Phone portrait: support placing the navigation bar at the top under the header when selected. */
+@media(max-width:700px) and (min-height:481px){
+  :root[data-menu-position="top"] #app>.layout{padding-bottom:var(--mobile-safe-bottom);padding-top:var(--mobile-nav-height)}
+  :root[data-menu-position="top"] #app>.layout>aside{inset:calc(var(--shell-header-height) + env(safe-area-inset-top,0px)) 0 auto 0;height:var(--mobile-nav-height);padding:0 max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));border-top:0;border-bottom:1px solid var(--line)}
+  :root[data-menu-position="top"] #app>.layout>aside nav>button.active{border-top:0;border-bottom:3px solid var(--gold)}
+  :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages{bottom:auto;top:100%;box-shadow:0 12px 32px #0007}
+  :root[data-menu-position="top"] #app .seconds-battle-header .seconds-toolbar-actions,
+  :root[data-menu-position="top"] body[data-sheet="gear"] #app .inventory-detail-wrap,
+  :root[data-menu-position="top"] body[data-sheet="token"] #app .token-inventory-detail,
+  :root[data-menu-position="top"] body[data-sheet="forge"] #app .forge-detail-pane,
+  :root[data-menu-position="top"] body[data-sheet="worn"] #app .worn-candidate-pane{bottom:var(--mobile-safe-bottom)}
+  :root[data-menu-position="top"] #toast{bottom:calc(var(--mobile-safe-bottom) + 20px)}
+}
+
+/* v0.274 Desktop: the game area keeps its fixed 1040px width (wide screens would leave pages too empty),
+   and 收合 folds the battle report away completely; a small tab on the right edge brings it back. */
+@media(min-width:901px){
+  body.journal-collapsed{--journal-width:0px}
+  body.journal-collapsed #app>.layout>#globalBattleJournal{padding:0!important;border:0!important;overflow:visible!important;min-width:0;width:0}
+  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{position:fixed!important;inset:auto!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:30;width:30px!important;min-height:0!important;height:auto!important;padding:10px 7px!important;box-sizing:border-box!important;display:block!important;border-radius:8px 0 0 8px!important;border-right:0!important;background:var(--panel,#1e1c26)!important;font-size:13px!important;line-height:1.35!important;white-space:normal!important;word-break:break-all!important;text-align:center!important}
+  /* Backpack: the grid, the detail and the comparison share the width; the detail keeps room for a one-line title. */
+  #app .bag-panel .bag-layout{grid-template-columns:minmax(0,1fr) minmax(320px,40%)}
+}
