@@ -2294,6 +2294,19 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
   - `recovery-healer`、`recovery-progress` 改測休息行動。
   - `seconds-runtime` 移除藥水冷卻斷言。
 
+## v0.282 刪除測試舊版平衡編輯器的部分，修正其餘失敗測試
+
+平衡編輯器改以單檔版 `dreaming-abyss-live-editor.html` 為準，舊版 `balance-editor.html` 不再維護。遊戲測試中操作舊版編輯器的部分一併刪除。
+
+- 整檔刪除（只測舊版）：`balance-roundtrip.browser`、`balance-publisher.browser`、`companion-skill-toggles.browser`、`companion-token-contract`、`icon-canvas-tools.browser`、`material-prices`、`prologue-editor.browser`、`quest-design.browser`、`skill-effects-editor`、`skill-effects.browser`、`skill-icons.browser`。
+- 部分刪除：`achievements`、`balance-roundtrip`、`companion-passives`、`companion-skill-ownership`、`companion-skill-toggles`、`companion-tokens.browser`、`companion-unlocks`、`companions-roster`、`healing-potions`、`mailbox`、`named-companions`、`quest-design`、`shop-options`、`skill-icons`、`story-system`、`team-builds.browser`、`timed-boosts-journal`、`balance-github-app`。遊戲本身的測試保留。
+- `element-potions-runtime`：改為直接修改遊戲匯出的設定，不再經過舊版編輯器。
+- `material-economy`：舊規則改讀 `tests/fixtures/material-economy-d9fe925.json`，淺層 clone 也能執行。
+- `global-item-catalogue`：道具數 89 改為 91（v0.280 新增精製治療藥水(中)、(大)）。
+- `tests/runtime.cjs`：移除只供舊版使用的 `openEditorSection`、`importBalanceFile`；`package.json` 移除已刪除的測試檔。
+
+完整測試 1026 項全部通過。
+
 ## v0.281 修正 v0.280 遺漏的測試與精製藥水說明
 
 v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言。與 v0.279 逐檔比對，修正後剩下的失敗項目和 v0.279 相同。
