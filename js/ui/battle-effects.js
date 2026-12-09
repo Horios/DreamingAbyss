@@ -205,6 +205,7 @@
   row.timer=later(remove,duration+80);entries.set(eventKey,row);element.addEventListener('animationend',e=>{if(e.target===element)remove();});
  }
  // One centered number surface per combat individual, sized against the whole card.
+ const AMOUNT_FORMAT=new Intl.NumberFormat('en-US',{maximumFractionDigits:8});
  function playNumber(node,event){
   const simple=mode()==='simple',limit=smallScreen.matches||simple?32:64,perTarget=simple?3:4;
   const weight=event.weight||(event.periodic||event.kind==='dot'?'passive':'skill');
@@ -220,31 +221,39 @@
   const key=++sequence,element=document.createElement('b'),lane=slot===0?0:slot===1?-1:1;
   element.className='battle-number';element.dataset.kind=event.kind;element.dataset.critical=String(event.critical);element.dataset.detail=simple?'simple':'full';element.dataset.target=event.target;element.dataset.weight=weight;
   if(event.amount!==null)element.dataset.amount=String(event.amount);
-  const value=event.amount===null?'':event.amount.toLocaleString('en-US',{maximumFractionDigits:8});
+  const value=event.amount===null?'':AMOUNT_FORMAT.format(event.amount);
   element.textContent=event.label||(['heal','shield'].includes(event.kind)?'+'+value:value);
   element.dataset.caption=event.kind==='absorb'?'吸收':event.kind==='shield'?'護盾':'';
   const duration=simple?1250:weight==='passive'?1500:event.critical?1850:1650;
   element.style.setProperty('--number-time',duration+'ms');element.style.setProperty('--number-lane',lane);
   // The number drifts slowly upwards so players can read each damage and heal value comfortably.
-  element.style.setProperty('--number-rise',Math.max(20,Math.round((node.offsetHeight||64)*(weight==='passive'?.46:.58)))+'px');
   layer.append(element);
   // Measure the rendered text and size it against the card. Ordinary numbers are about 30% smaller than a critical hit, which keeps the large size.
   element.style.fontSize='100px';
-  const width=element.offsetWidth||100;
+  const row={event,slot,timer:null,remove:()=>{if(!entries.has(key))return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(key);if(!entries.size){numberNodes.delete(node);layer.remove();}}};
+  entries.set(key,row);row.timer=later(row.remove,duration+80);element.addEventListener('animationend',e=>{if(e.target===element)row.remove();});
+  // Sizing is split into a read phase and a write phase. A batch of numbers inserts every element first, reads all
+  // sizes after one layout, then writes: measuring each number right after inserting it forced a layout per number.
+  return ()=>{
+  if(!element.isConnected)return ()=>{};
+  const nodeHeight=node.offsetHeight,nodeWidth=node.offsetWidth,width=element.offsetWidth||100,layerHeight=layer.clientHeight;
+  return ()=>{
+  element.style.setProperty('--number-rise',Math.max(20,Math.round((nodeHeight||64)*(weight==='passive'?.46:.58)))+'px');
   const ratio=event.critical?.64:weight==='passive'?.31:event.kind==='dot'?.31:.39;
   // Include the card's reserved scrollbar gutter in its visible width.
   // v0.160: capped by the player's number size (Settings → 傷害數字大小), so wide desktop cards do not draw numbers several times the card text.
-  const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,baseCap=event.critical?cap[1]:weight==='passive'?Math.round(cap[0]*.78):cap[0],size=Math.min(baseCap,100*node.offsetWidth*ratio/width);
+  const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,baseCap=event.critical?cap[1]:weight==='passive'?Math.round(cap[0]*.78):cap[0],size=Math.min(baseCap,100*nodeWidth*ratio/width);
   element.style.fontSize=size+'px';
-  const renderedWidth=width*size/100,maxShift=Math.max(0,Math.floor((node.offsetWidth-renderedWidth)/2)-4),rawShift=slot===0?0:slot===1?-14:14;
+  const renderedWidth=width*size/100,maxShift=Math.max(0,Math.floor((nodeWidth-renderedWidth)/2)-4),rawShift=slot===0?0:slot===1?-14:14;
   element.style.setProperty('--number-offset-x',Math.max(-maxShift,Math.min(maxShift,rawShift))+'px');
   // Keep large single digits inside short cards without narrowing their width.
-  const height=size*.9,compression=Math.min(1,Math.max(1,layer.clientHeight-36)/height);
+  const height=size*.9,compression=Math.min(1,Math.max(1,layerHeight-36)/height);
   element.style.setProperty('--number-compression',compression);
-  element.style.setProperty('--number-lane-step',Math.max(0,Math.min(28,Math.floor((layer.clientHeight-height*compression)/2-8)))+'px');
-  const row={event,slot,timer:null,remove:()=>{if(!entries.has(key))return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(key);if(!entries.size){numberNodes.delete(node);layer.remove();}}};
-  entries.set(key,row);row.timer=later(row.remove,duration+80);element.addEventListener('animationend',e=>{if(e.target===element)row.remove();});
+  element.style.setProperty('--number-lane-step',Math.max(0,Math.min(28,Math.floor((layerHeight-height*compression)/2-8)))+'px');
+  };};
  }
+ // Inserts a group of numbers, then measures them together and sizes them together (one layout for the group).
+ function playNumbers(list){const measures=[];for(const [node,event] of list){const m=playNumber(node,event);if(m)measures.push(m);}const writes=measures.map(m=>m());for(const w of writes)w();}
  function collectSurfaces(){
   const nodes=new Map();document.querySelectorAll('#battleAllyIcons .unit [data-hero-id],#battleEnemyIcons .unit [data-enemy-id]').forEach(node=>nodes.set(node.dataset.heroId||node.dataset.enemyId,node));
   const healthNodes=new Map();document.querySelectorAll('.squad-field .unit[data-combat-id]').forEach(node=>healthNodes.set(node.dataset.combatId,node));
@@ -291,7 +300,7 @@
     const fireUnit=(key,event,sourceKey)=>{for(const surfaces of [targetSurfaces.nodes,targetSurfaces.healthNodes]){const node=surfaces.get(key);if(node)play(node,event,surfaces.get(sourceKey));}};
     if(isPrimary&&!batch.impacted){batch.impacted=true;if(staged===batch)EmberwildBattleSummary.sync({animate:false});}
     for(const event of gRow.events)if(!['cast','zero'].includes(event.type)&&byId.has(event.target))fireUnit(event.target,event,event.source);
-    for(const event of gRow.numbers){const node=targetSurfaces.healthNodes.get(event.target);if(node&&byId.has(event.target))playNumber(node,event);}
+    playNumbers(gRow.numbers.map(event=>[targetSurfaces.healthNodes.get(event.target),event]).filter(([node,event])=>node&&byId.has(event.target)));
    };
    const hasCast=gRow.events.some(e=>e.type==='cast');
    const castDelay=hasCast?(battleRate===2?130:190):0;

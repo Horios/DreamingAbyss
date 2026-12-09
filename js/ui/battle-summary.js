@@ -10,7 +10,7 @@
  const iconPool=[...new Set(['ghost','paw-print','sprout','skull','bot','flame','bug','bird','cat','dog','fish','rabbit','rat','snail','turtle','worm','squirrel',...(globalThis.__EMBERWILD_LUCIDE?.names||[])])];
  const key=e=>{if(e.id!=null)return String(e.id);if(!fallbackIds.has(e))fallbackIds.set(e,'visual-'+(++serial));return fallbackIds.get(e);};
  const finite=n=>Number.isFinite(Number(n))?Number(n):0;
- const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1});
+ const NUMBER_FORMAT=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:1}),fmt=n=>NUMBER_FORMAT.format(n);
  function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;globalThis.EmberwildBattleEffects?.clear({keepFrame:true});}
  function finish(result){
   // Keep the actual array, including its final HP, even if result cleanup clears

@@ -24,7 +24,7 @@ test('full redraws between scheduler events keep charge and MP bars at the prese
  const regressions=[];
  for(let i=0;i<24;i++){
   await g.page.clock.runFor(137);
-  const sample=await g.page.evaluate(()=>{const read=()=>[...document.querySelectorAll('#battleAllyIcons [data-seconds-skill="action"] .seconds-charge-fill,#battleAllyIcons [data-mp-actor] .seconds-mp-track>span')].map(n=>parseFloat(n.style.width));EmberwildSecondsUI.sync();const synced=read();render();const redrawn=read();return {synced,redrawn,stale:EmberwildSecondsCombat.timeline.now/1e6};});
+  const sample=await g.page.evaluate(()=>{const read=()=>[...document.querySelectorAll('#battleAllyIcons [data-seconds-skill="action"] .seconds-charge-fill,#battleAllyIcons [data-mp-actor] .seconds-mp-track>span')].map(n=>n.style.transform?parseFloat(n.style.transform.replace('scaleX(',''))*100:parseFloat(n.style.width));EmberwildSecondsUI.sync();const synced=read();render();const redrawn=read();return {synced,redrawn,stale:EmberwildSecondsCombat.timeline.now/1e6};});
   sample.synced.forEach((w,n)=>{if(sample.redrawn[n]<w-.5)regressions.push({i,n,synced:w,redrawn:sample.redrawn[n]});});
  }
  assert.deepEqual(regressions,[]);assert.deepEqual(g.errors,[]);

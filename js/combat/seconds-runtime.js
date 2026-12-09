@@ -266,6 +266,8 @@
   beforeAction(view,skill){const x=unit(view.id);if(!foes.some(e=>e.hp>0)){if(skill)return recoveryHealer(x);if(phase==='recovery'&&performRecoveryAction(x))x.__secondsHandled=true;return false;}if(Object.hasOwn(x,'job')){if(combatPotionAction(x)){x.__secondsHandled=true;return false;}return true;}const f=EmberwildControlState.states[x.id]?.fear;return !f||Math.random()>=f.skipChance;},onEvent:handleEvent};
  // v0.280: potions are taken as an action (beforeAction); nothing is drunk outside a hero's turn any more.
  function automaticSupplies(){}
+ // Heroes who fell during a won encounter get back up at 25% HP; recovery then heals them like everyone else.
+ function reviveFallen(){const down=heroes().filter(h=>h.hp<=0);for(const h of down){h.hp=Math.max(1,Math.round(stats(h).hp*GS('combat.victoryReviveHpRatio',.25)));h.shield=0;}if(down.length)note(down.map(h=>characterName(h)).join('、')+'在戰鬥結束後復活。');}
  function finish(){
   if(ended||!foes.length||living().length&&foes.some(e=>e.hp>0))return false;
   ended=true;const victory=living().length>0,finalAttempt=foes.some(e=>e.kind==='final');
@@ -273,7 +275,7 @@
   for(const e of foes)if(e.hp<=0&&!e.rewarded)rewardGroupKill(e);
   const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active||finalAttempt;
   EmberwildCombatEvents.clear(false,victory&&!special);EmberwildTokenCombatState.restore([]);
-  if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
+  if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{reviveFallen();phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
   if(!victory){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));note('全隊戰敗，生命已回滿。');refillParty();foes=[];enemy=null;}
   else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');if(foes.some(e=>e.kind==='final'))running=false;}
   if(activeBattleStat)finalizeBattleStatistics(victory?'victory':'wipe');

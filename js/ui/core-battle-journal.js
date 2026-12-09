@@ -82,8 +82,17 @@ function scrollBattleLogToBottom(root=document){
  root?.querySelectorAll?.('.battle-log-stream').forEach(stream=>streams.push(stream));
  streams.forEach(forceBattleLogBottom);
 }
+// Lines written in one task (several units acting together can log dozens) are appended in one batch: each line used
+// to read and write the scroll position on its own, which forced a page layout per line and stalled the charge bars.
+let pendingBattleLogLines=[];
 function appendBattleLogLine(t){
  if(battleReportPaused||!battleLogMatches(t))return;
+ if(!pendingBattleLogLines.length)queueMicrotask(flushBattleLogLines);
+ pendingBattleLogLines.push(t);
+}
+function flushBattleLogLines(){
+ const lines=pendingBattleLogLines;pendingBattleLogLines=[];
+ if(!lines.length||battleReportPaused)return;
  document.querySelectorAll('.battle-log-stream').forEach(stream=>{
   ensureBattleLogScrollState(stream);
   // Inspect the real scroll surface before new text changes its height;
@@ -92,7 +101,9 @@ function appendBattleLogLine(t){
   if(!shouldPin)stream.dataset.autoScroll='0';
   const oldScrollTop=battleLogScrollSurface(stream).scrollTop;
   const blank=stream.querySelector('.battle-log-empty');if(blank)blank.remove();
-  const line=document.createElement('div');line.className='battle-log-line '+battleLogEntryClass(t);line.dataset.eventType=t.type;line.innerHTML=battleLogTextHTML(t);stream.appendChild(line);
+  const fragment=document.createDocumentFragment();
+  for(const t of lines){const line=document.createElement('div');line.className='battle-log-line '+battleLogEntryClass(t);line.dataset.eventType=t.type;line.innerHTML=battleLogTextHTML(t);fragment.appendChild(line);}
+  stream.appendChild(fragment);
   const real=[...stream.children].filter(el=>!el.classList.contains('battle-log-empty'));
   while(real.length>65){const first=real.shift();first?.remove();}
   if(shouldPin){

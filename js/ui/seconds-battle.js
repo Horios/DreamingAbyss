@@ -1,7 +1,7 @@
 /* Seconds presentation reads the shared scheduler; animation never advances it. */
 (()=>{
  'use strict';
- const C=EmberwildSecondsCombat,S=__EMBERWILD_SKILLS,fmt=n=>Number(Math.max(0,n||0).toFixed(1)).toLocaleString('zh-TW');
+ const C=EmberwildSecondsCombat,S=__EMBERWILD_SKILLS,NUMBER_FORMAT=new Intl.NumberFormat('zh-TW'),fmt=n=>NUMBER_FORMAT.format(Number(Math.max(0,n||0).toFixed(1)));
  // Enemies use the summary's key, so an enemy without an id gets the same fallback id in both views.
  const id=x=>Object.hasOwn(x,'job')?heroKey(x):globalThis.EmberwildBattleSummary?.key?.(x)??x.id;
  const t=s=>s?.timing||C.source.skillSystem.definitions.find(x=>x.id===s?.id)?.timing;
@@ -27,7 +27,7 @@
   const v=view(x),a=s?v?.skills.find(a=>a.id===s.id):null,remaining=Math.max(0,(s?(a?.readyInSeconds||0):(v?.actionReadyInSeconds||0))-viewElapsed()),total=s?(a?.cooldownSeconds||t(s)?.cooldownSeconds||1):(v?.actionTotalSeconds||v?.intervalSeconds||C.config().actionReferenceSeconds),reserve=hero(x)&&!heroes().includes(x);
   const next=!s&&!reserve?nextActionLabel(id(x),viewTime()):'';
   // A horizontal charge row: the bar fills as the action becomes ready. The action bar row names the next action.
-  return `<div class="seconds-charge ${s?'seconds-charge-skill':'seconds-charge-action'}${reserve?' is-reserve':''}" data-seconds-actor="${esc(id(x))}" data-seconds-skill="${esc(s?.id||'action')}" data-duration="${total}" title="${esc(s?.name||'行動間隔讀條')}"><span class="seconds-charge-name">${s?esc(s.name):'<b class="seconds-next-action" data-next-action="'+esc(id(x))+'">'+esc(next||'—')+'</b>'}</span><small class="seconds-charge-time">${reserve?'候補':remaining>0?fmt(remaining)+'s':'就緒'}</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="width:${Math.max(0,Math.min(100,100-remaining/Math.max(.000001,total)*100))}%"></span></span></div>`;
+  return `<div class="seconds-charge ${s?'seconds-charge-skill':'seconds-charge-action'}${reserve?' is-reserve':''}" data-seconds-actor="${esc(id(x))}" data-seconds-skill="${esc(s?.id||'action')}" data-duration="${total}" title="${esc(s?.name||'行動間隔讀條')}"><span class="seconds-charge-name">${s?esc(s.name):'<b class="seconds-next-action" data-next-action="'+esc(id(x))+'">'+esc(next||'—')+'</b>'}</span><small class="seconds-charge-time">${reserve?'候補':remaining>0?fmt(remaining)+'s':'就緒'}</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(${Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))})"></span></span></div>`;
  }
  function portrait(x){const art=hero(x)?EmberwildAvatars.control(x).replace(/^<button[^>]*>/,'<span>').replace(/<\/button>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${hero(x)?'battle-ally-icon':''}" ${hero(x)?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${hero(x)?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
  const preferenceKey=environmentStorageKey('emberwild-seconds-ui-v1');
@@ -218,6 +218,7 @@
   const base=nextActionAt-remaining*1000/battleRate;
   return e.now/1e6+Math.min(remaining,Math.max(0,(wall-base)*battleRate/1000));
  }
+ const setText=(n,text)=>{if(n&&n.textContent!==text)n.textContent=text;};
  function sync(){
   for(const n of document.querySelectorAll('[data-party-gold]'))if(party){const text='金幣 '+(party.members[0].gold||0).toLocaleString();if(n.textContent!==text)n.textContent=text;}
   if(tab!=='battle'||!party||document.hidden||EmberwildOffline.busy||globalThis.__EMBERWILD_OFFLINE_SILENT)return;
@@ -227,8 +228,9 @@
    let v;try{v=e.actor(node.dataset.secondsActor);}catch{continue;}
    const s=node.dataset.secondsSkill==='action'?null:v.skills.find(s=>s.id===node.dataset.secondsSkill),remaining=Math.max(0,(s?s.readyInSeconds:v.actionReadyInSeconds)-elapsed),total=s?s.cooldownSeconds:v.actionTotalSeconds,resource=s&&v.mp<s.mpCost*(e.find(v.id).mpCostMultiplier||0);
    if(!s){const label=node.querySelector('[data-next-action]');if(label&&!node.classList.contains('is-reserve')){const text=nextActionLabel(v.id,now);if(label.textContent!==text)label.textContent=text;}}
-   node.querySelector('.seconds-charge-fill').style.width=Math.max(0,Math.min(100,100-remaining/Math.max(.000001,total)*100))+'%';
-   node.querySelector('.seconds-charge-time').textContent=remaining>0?fmt(remaining)+'s':resource?'MP不足':v.casting?'待命':'就緒';
+   // transform keeps the per-frame bar update off layout; text is written only when it changes.
+   node.querySelector('.seconds-charge-fill').style.transform='scaleX('+Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))+')';
+   setText(node.querySelector('.seconds-charge-time'),remaining>0?fmt(remaining)+'s':resource?'MP不足':v.casting?'待命':'就緒');
    node.classList.toggle('is-ready',remaining<=0&&!resource);node.classList.toggle('needs-mp',!!resource);
   }
   if(C.phase==='recovery'||heroes().some(h=>h.hp>0&&(globalThis.__EMBERWILD_GEAR_REGEN_RATE?.(h)||0)>0)){
@@ -236,25 +238,27 @@
     const x=party.members.find(h=>heroKey(h)===node.dataset.combatId);if(!x)continue;
     if(C.phase!=='recovery'&&!(x.hp>0&&(globalThis.__EMBERWILD_GEAR_REGEN_RATE?.(x)||0)>0))continue;
     const hpInfo=displayHp(x,elapsed);
-    const hpText=node.querySelector('.unit-numbers>span:first-child b');if(hpText)hpText.textContent=hpInfo.shown+' / '+Math.ceil(hpInfo.max);
+    setText(node.querySelector('.unit-numbers>span:first-child b'),hpInfo.shown+' / '+Math.ceil(hpInfo.max));
     const bar=node.querySelector('.battle-health-bar');
     const fill=bar?.querySelector('.battle-health-fill');if(fill)fill.style.width=hpInfo.pct+'%';
     if(bar){const shield=Math.max(0,Number(battleShieldValue(x))||0);const label='生命 '+hpInfo.shown+' / '+Math.ceil(hpInfo.max)+(shield>0?'，護盾 '+Math.ceil(shield):'');if(bar.getAttribute('aria-label')!==label)bar.setAttribute('aria-label',label);}
    }
   }
-  for(const node of document.querySelectorAll('[data-mp-actor]')){const mpInfo=displayMpById(node.dataset.mpActor,elapsed);if(!mpInfo)continue;const fill=node.querySelector('span');if(fill)fill.style.width=mpInfo.pct+'%';const label=node.querySelector('small');if(label)label.textContent='MP '+fmt(mpInfo.shown)+' / '+fmt(mpInfo.maxMp);}
+  for(const node of document.querySelectorAll('[data-mp-actor]')){const mpInfo=displayMpById(node.dataset.mpActor,elapsed);if(!mpInfo)continue;const fill=node.querySelector('span');if(fill)fill.style.width=mpInfo.pct+'%';setText(node.querySelector('small'),'MP '+fmt(mpInfo.shown)+' / '+fmt(mpInfo.maxMp));}
   const partyHpNode=document.querySelector('[data-party-hp]');
-  if(partyHpNode){const all=heroes();partyHpNode.textContent=all.reduce((n,h)=>n+(displayHp(h,elapsed)?.shown||0),0).toLocaleString()+' / '+all.reduce((n,h)=>n+Math.ceil(stats(h).hp),0).toLocaleString();}
-  for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){let v;try{v=e.actor(node.dataset.enemyTimer||node.dataset.castActor);}catch{continue;}const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);node.textContent=cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds-elapsed))+'s':'';}
+  if(partyHpNode){const all=heroes();setText(partyHpNode,all.reduce((n,h)=>n+(displayHp(h,elapsed)?.shown||0),0).toLocaleString()+' / '+all.reduce((n,h)=>n+Math.ceil(stats(h).hp),0).toLocaleString());}
+  for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){let v;try{v=e.actor(node.dataset.enemyTimer||node.dataset.castActor);}catch{continue;}const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);setText(node,cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds-elapsed))+'s':'');}
   syncStatusStrips();
-  for(const n of document.querySelectorAll('[data-seconds-phase]'))n.textContent=running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停';
-  const clock=$('seconds-clock');if(clock)clock.textContent=fmt(now)+'s';
+  for(const n of document.querySelectorAll('[data-seconds-phase]'))setText(n,running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停');
+  setText($('seconds-clock'),fmt(now)+'s');
  }
  const baseGuide=guideView;guideView=function(){return baseGuide().replace(/每次遭遇結束（勝利或全隊戰敗）後，全隊含候補回滿生命。/g,'一般探索勝利後保留生命、魔力與可跨戰鬥的效果，脫戰恢復至設定的隊伍門檻再繼續；下一場的技能冷卻重新初始化。全隊戰敗及特殊關卡依原有恢復規則。').replace(/<p>主動技能只受冷卻時間限制；[\s\S]*?<\/p>/,'<p>行動讀條結束時，從冷卻完成、MP 足夠且符合條件的主動技能中選一個施放（救援技能優先，其次冷卻較長者）；沒有可用技能時普攻。每次讀條只做一個動作。被動與觸發技能不占行動。</p>').replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒。普攻每回合一次；[\s\S]*?不搶佔普攻。/,'每個單位依自己的行動間隔讀條行動，技能冷卻在背景獨立倒數；詠唱與動作時間會延長該次讀條。冷卻、增減益與持續傷害依戰鬥秒數推進。').replace(/單體或群怪|群怪 · 3～6 隻/g,'單怪 1 隻／群怪 3～5 隻')
   
   ;};
  battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  const baseTick=tick;tick=function(...args){const out=baseTick(...args);sync();return out;};
+ // Charge bars follow every animation frame instead of the 50 ms tick, so they keep moving smoothly between redraws.
+ if(typeof requestAnimationFrame==='function'){const frame=()=>{try{if(running&&tab==='battle'&&!document.hidden)sync();}catch{}requestAnimationFrame(frame);};requestAnimationFrame(frame);}
  // v0.074: active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}
  function detail(s,h=state){
