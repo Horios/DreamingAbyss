@@ -82,30 +82,32 @@ function scrollBattleLogToBottom(root=document){
  root?.querySelectorAll?.('.battle-log-stream').forEach(stream=>streams.push(stream));
  streams.forEach(forceBattleLogBottom);
 }
-// Lines written in one task (several units acting together can log dozens) are appended in one batch: each line used
-// to read and write the scroll position on its own, which forced a page layout per line and stalled the charge bars.
-let pendingBattleLogLines=[];
+// Several units acting together can log dozens of lines in one task. Each line used to read and write the scroll
+// position on its own, which forced a page layout per line and stalled the charge bars. Lines are still appended at
+// once; the scroll state is read once when a batch starts and the pin/restore runs once after the task.
+const battleLogBatches=new Map();
 function appendBattleLogLine(t){
  if(battleReportPaused||!battleLogMatches(t))return;
- if(!pendingBattleLogLines.length)queueMicrotask(flushBattleLogLines);
- pendingBattleLogLines.push(t);
-}
-function flushBattleLogLines(){
- const lines=pendingBattleLogLines;pendingBattleLogLines=[];
- if(!lines.length||battleReportPaused)return;
  document.querySelectorAll('.battle-log-stream').forEach(stream=>{
-  ensureBattleLogScrollState(stream);
-  // Inspect the real scroll surface before new text changes its height;
-  // a user reading old messages takes priority over queued auto-pin callbacks.
-  const shouldPin=stream.dataset.autoScroll!=='0'&&isBattleLogAtBottom(stream);
-  if(!shouldPin)stream.dataset.autoScroll='0';
-  const oldScrollTop=battleLogScrollSurface(stream).scrollTop;
+  if(!battleLogBatches.has(stream)){
+   ensureBattleLogScrollState(stream);
+   // Inspect the real scroll surface before new text changes its height;
+   // a user reading old messages takes priority over queued auto-pin callbacks.
+   const shouldPin=stream.dataset.autoScroll!=='0'&&isBattleLogAtBottom(stream);
+   if(!shouldPin)stream.dataset.autoScroll='0';
+   if(!battleLogBatches.size)queueMicrotask(flushBattleLogScroll);
+   battleLogBatches.set(stream,{shouldPin,oldScrollTop:battleLogScrollSurface(stream).scrollTop});
+  }
   const blank=stream.querySelector('.battle-log-empty');if(blank)blank.remove();
-  const fragment=document.createDocumentFragment();
-  for(const t of lines){const line=document.createElement('div');line.className='battle-log-line '+battleLogEntryClass(t);line.dataset.eventType=t.type;line.innerHTML=battleLogTextHTML(t);fragment.appendChild(line);}
-  stream.appendChild(fragment);
+  const line=document.createElement('div');line.className='battle-log-line '+battleLogEntryClass(t);line.dataset.eventType=t.type;line.innerHTML=battleLogTextHTML(t);stream.appendChild(line);
   const real=[...stream.children].filter(el=>!el.classList.contains('battle-log-empty'));
   while(real.length>65){const first=real.shift();first?.remove();}
+ });
+}
+function flushBattleLogScroll(){
+ const batches=[...battleLogBatches];battleLogBatches.clear();
+ for(const [stream,{shouldPin,oldScrollTop}] of batches){
+  if(!stream.isConnected)continue;
   if(shouldPin){
    forceBattleLogBottom(stream);
   }else{
@@ -118,10 +120,9 @@ function flushBattleLogLines(){
     stream.dataset.autoScroll='0';
    };
    restore();
-   queueMicrotask(restore);
    requestAnimationFrame(restore);
   }
- });
+ }
 }
 
 function toggleBattleReport(){battleReportPaused=!battleReportPaused;document.querySelectorAll('.battle-log-stream').forEach(s=>{ensureBattleLogScrollState(s);if(battleReportPaused){s.dataset.reportAutoScroll=s.dataset.autoScroll;s.dataset.autoScroll='0';}else{s.dataset.autoScroll=s.dataset.reportAutoScroll||'1';if(s.dataset.autoScroll==='1')forceBattleLogBottom(s);}});save();render();}

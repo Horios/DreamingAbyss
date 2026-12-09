@@ -352,21 +352,18 @@
   lastMode=active();c.status=running?'running':foes.length?'paused':'stopped';
   if(c.receipt&&renderedReceipt!==c.receipt.id){try{commit();showReceipt();}catch(e){rollback(String(e.message||e));}}
  }
- const BATTLE_RENDER_GAP_MS=200;let lastBattleRender=0;
  tick=function(){
   if(failed||atTitle()||globalThis.__EMBERWILD_SAVE_OWNER===false)return;
   const now=nowReal();if(now-lastCheck<(document.hidden?1000:50))return;lastCheck=now;sync(now);
   if(!job&&!document.hidden){
    if(now-lastHeartbeat>=1000){lastHeartbeat=now;__EMBERWILD_TIMED_BOOST_TEST.refreshJournalRealtime();}
-   // Several units acting within a few frames each bumped actionSerial and each forced a full redraw, which stalled
-   // the charge bars. Battle redraws are coalesced: at most one per BATTLE_RENDER_GAP_MS; the bars keep moving via sync.
-   if(lastRendered!==actionSerial&&!(tab==='battle'&&now-lastBattleRender<BATTLE_RENDER_GAP_MS)){
+   if(lastRendered!==actionSerial){
     // save()/UI sync can resolve an action before tick presents it. Its wait
     // must survive a delayed publication or a slow render, rather than already
     // being overdue on the following tick. Keep the unpainted-event guard until
     // rendering finishes; replay never enters this foreground publication path.
     const serial=actionSerial;
-    if(tab==='battle'){render();lastBattleRender=nowReal();}else refreshGlobalJournal();
+    if(tab==='battle')render();else refreshGlobalJournal();
     lastRendered=serial;
    }
   }

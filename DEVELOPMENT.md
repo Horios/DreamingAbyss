@@ -2395,7 +2395,6 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 合併 `claude/festive-bell-hb9hs5`。
 
 - `js/combat/seconds-runtime.js`：一般遭遇勝利後，倒下角色以 25% 最大生命復活（`combat.victoryReviveHpRatio`），再進入脫戰恢復。
-- `js/combat/offline-exploration.js`：戰鬥頁整頁重繪合併為每 200ms 至多一次。
-- `js/ui/core-battle-journal.js`：同一輪事件的戰鬥紀錄批次寫入。
+- `js/ui/core-battle-journal.js`：同一輪事件的戰鬥紀錄只在批次開始讀一次捲動狀態，結束時捲動一次。
 - `js/ui/battle-effects.js`：傷害數字先插入再一次量測與寫入。
 - `js/ui/seconds-battle.js`、`css/seconds-battle.css`：讀條改用 transform 縮放，文字變動才寫入；數字格式器共用。
