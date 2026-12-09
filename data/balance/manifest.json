@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 129,
+  "dataRevision": 131,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "f96e2186e892ff9087d385d636661b9c5468175b724a202475b89470f6431281",
-    "bytes": 533483
+    "sha256": "1a7db567511936484505d4a6a98f134809b7a7b3d51fea014c1268be545bb042",
+    "bytes": 535226
   },
   "layout": {
     "": [
@@ -249,9 +249,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 8,
-      "sha256": "c4484e8131accd396e4845b60aee8d465bd942fb073d15e509b22bd9d6a09966",
-      "bytes": 3431,
+      "version": 9,
+      "sha256": "fe989a0a1cd6123006ea26e3d12b586747f7bdf0f199809fd95752aff197d77c",
+      "bytes": 3491,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
@@ -500,9 +500,9 @@
       "file": "items/items.json",
       "source": "items",
       "present": true,
-      "version": 4,
-      "sha256": "9d0a6e3cbb9e7ade73e9898d8f295da354848c574f9cfb518f6942d1abad9678",
-      "bytes": 6308,
+      "version": 5,
+      "sha256": "bbb6633a6ca2f7a95424a70a902940519dd879bfaa764d408c1985c226f477fb",
+      "bytes": 7066,
       "dependsOn": [
         "world/drops"
       ],
@@ -523,9 +523,9 @@
       "file": "items/inventory-icons.json",
       "source": "inventoryIcons",
       "present": true,
-      "version": 20,
-      "sha256": "c0e264cc91c4eb7e76c85adf22b3243353e153918297af1fceae43a1b93f61c8",
-      "bytes": 12707,
+      "version": 21,
+      "sha256": "9cd98399978d39cb6431ec88ae2346cca4c926e6eeef5cbca32984dd0cb83d79",
+      "bytes": 13082,
       "dependsOn": [
         "characters/classes",
         "characters/companion-settings",
@@ -643,9 +643,9 @@
       "file": "systems/shop.json",
       "source": "shopSettings",
       "present": true,
-      "version": 7,
-      "sha256": "ebc5bd96badc1e3c319bd22d1e9ad6c41087f98a83fc7bcc816d807e0e050dd0",
-      "bytes": 10522,
+      "version": 8,
+      "sha256": "e288f480d073c4864b7645d380998994d4bd26bc8b26de157be8da912083a232",
+      "bytes": 10932,
       "dependsOn": [
         "items/items",
         "world/maps"

@@ -33,7 +33,7 @@
  // Price of one consumed unit, using the shop definitions (legacy potions are the standard heal potion).
  function unitPrice(key){
   const [kind,id]=key.split(/:(.+)/);if(kind!=='item')return 0;
-  const item=SHOP.find(x=>x.id===(id==='legacy-potion'?'heal_standard':id))||globalThis.__EMBERWILD_INVENTORY_STOCK?.item?.(id);
+  const item=SHOP.find(x=>x.id===(id==='legacy-potion'?'heal_small':id))||globalThis.__EMBERWILD_INVENTORY_STOCK?.item?.(id);
   return Math.max(0,Number(item?.cost??item?.price)||0);
  }
  function itemName(key){
@@ -217,7 +217,7 @@
   return out;
  }
  function preview(requests){if(!party)return null;const {rolls,...rest}=plan(requests);return rest;}
- const catalogueKey=k=>{const [kind,id]=k.split(/:(.+)/);return kind==='item'&&id==='legacy-potion'?['item','heal_standard']:[kind,id];};
+ const catalogueKey=k=>{const [kind,id]=k.split(/:(.+)/);return kind==='item'&&id==='legacy-potion'?['item','heal_small']:[kind,id];};
  // Uses tickets: removes them and mails XP/gold and items/gear, all in one save. Returns the summary or false.
  function redeem(requests){
   if(!party||globalThis.__EMBERWILD_SAVE_OWNER===false){toast('存檔已由另一分頁使用');return false;}

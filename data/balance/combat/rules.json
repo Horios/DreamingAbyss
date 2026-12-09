@@ -138,7 +138,9 @@
       "hpFractionPerSecond": 0.02,
       "mpRegenMultiplier": 1,
       "minimumHpRatio": 1,
-      "minimumMpRatio": 0
+      "minimumMpRatio": 0,
+      "restHpFraction": 0.05,
+      "restMpFraction": 0.05
     },
     "cooldownReduction": {
       "diminishing": {

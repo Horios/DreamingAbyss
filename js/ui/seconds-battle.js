@@ -87,7 +87,6 @@
   const h=hero(x),max=Math.max(1,h?stats(x).hp:(Number(x.maxhp)||1));
   let raw=Math.max(0,Number(x.hp)||0);
   if(h&&elapsed>0){
-   if(C.phase==='recovery')raw+=max*C.config().recovery.hpFractionPerSecond*elapsed;
    if(x.hp>0)raw+=(globalThis.__EMBERWILD_GEAR_REGEN_RATE?.(x)||0)*elapsed;
   }
   raw=Math.min(max,raw);
@@ -139,7 +138,7 @@
     return `<label class="seconds-recovery-healer-row" data-recovery-healer="${esc(mk)}"><input type="checkbox" ${member.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${mk},this.checked)"><span>${esc(characterName(member))}</span><span class="tag">${esc(skills.map(sk=>sk.name).join('、'))}</span></label>`;
   }).filter(Boolean).join('');
   const recoveryHealersBlock=`<div class="seconds-recovery-healers" data-recovery-healers><b>戰鬥外治療技能（加速脫戰恢復）</b>${recoveryHealerRows||'<small>目前上陣隊伍沒有配置可於戰鬥外施放的治療技能。</small>'}${recoveryHealerRows?'<small>啟用後，勝利進入脫戰恢復時會自動施放治療技能（消耗 MP），縮短等待回血時間。</small>':''}</div>`;
-  const control=`<details class="seconds-recovery-settings" open><summary>遭遇前恢復</summary><div><label>隊伍最低 HP <input aria-label="下一場最低 HP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumHpRatio*100)}" onchange="setRecoveryThresholds(Number(this.value)/100,EmberwildSecondsCombat.thresholds().minimumMpRatio)">%</label><label>隊伍最低 MP <input aria-label="下一場最低 MP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumMpRatio*100)}" onchange="setRecoveryThresholds(EmberwildSecondsCombat.thresholds().minimumHpRatio,Number(this.value)/100)">%</label><small>一般探索勝利後持續恢復，全部上陣成員達到門檻再出發。冷卻與狀態持續計時；特殊關卡依入場規則。</small>${recoveryHealersBlock}<button type="button" onclick="openHealingSettings()">${svg('flask-conical')} 自動藥水</button></div></details><p class="small seconds-mode-note">每場遭遇 3～5 隻敵人（3 隻最常見）· BOSS／任務關卡依關卡規則生成敵人</p>`;
+  const control=`<details class="seconds-recovery-settings" open><summary>尋怪門檻</summary><div><label>隊伍最低 HP <input aria-label="下一場最低 HP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumHpRatio*100)}" onchange="setRecoveryThresholds(Number(this.value)/100,EmberwildSecondsCombat.thresholds().minimumMpRatio)">%</label><label>隊伍最低 MP <input aria-label="下一場最低 MP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumMpRatio*100)}" onchange="setRecoveryThresholds(EmberwildSecondsCombat.thresholds().minimumHpRatio,Number(this.value)/100)">%</label><small>一般探索勝利後，角色依行動條行動：HP 低於戰鬥外喝藥門檻時連續喝藥，之後休息（每次恢復 HP／MP 各 5%），全隊達到尋怪門檻才出發。冷卻與狀態持續計時；特殊關卡依入場規則。</small>${recoveryHealersBlock}<button type="button" onclick="openHealingSettings()">${svg('flask-conical')} 自動藥水</button></div></details><p class="small seconds-mode-note">每場遭遇 3～5 隻敵人（3 隻最常見）· BOSS／任務關卡依關卡規則生成敵人</p>`;
   html=html.includes('<div class="exploration-categories"')?html.replace('<div class="exploration-categories"',control+'<div class="exploration-categories"'):html.replace('<div class="control-grid">','<div class="control-grid">'+control);
   const h=playerHero(),lp=h&&globalThis.EmberwildStages?.characterLevelProgress?.(h),mp=h?__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h)):null,lv=lp?.level??(mp?.level??1),xp=lp?lp.pct:(mp?(mp.next?Math.min(100,mp.current/mp.next*100):100):0);
   const controls=explorationControlButtons().replace(/(<button[^>]*onclick="stopTeamExploration\(\)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?)停止/,'$1重置');

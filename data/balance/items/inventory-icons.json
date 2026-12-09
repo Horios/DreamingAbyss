@@ -267,25 +267,37 @@
     "kind": "item",
     "key": "heal_small",
     "iconType": "auto",
-    "description": "恢復少量固定生命值，供戰鬥中緊急補血使用。"
+    "description": "恢復少量固定生命值。戰鬥中使用會占用一次行動。"
   },
   {
     "kind": "item",
-    "key": "heal_standard",
+    "key": "heal_small_vip",
     "iconType": "auto",
-    "description": "恢復固定生命值，可作為戰鬥中的備用補給。"
+    "description": "精製配方的小瓶治療藥水，恢復量比一般小瓶多。"
   },
   {
     "kind": "item",
     "key": "heal_greater",
     "iconType": "auto",
-    "description": "恢復較多固定生命值，適合生命偏低時救急。"
+    "description": "恢復較多固定生命值。戰鬥中使用會占用一次行動。"
+  },
+  {
+    "kind": "item",
+    "key": "heal_greater_vip",
+    "iconType": "auto",
+    "description": "精製配方的中瓶治療藥水，恢復量比一般中瓶多。"
   },
   {
     "kind": "item",
     "key": "heal_supreme",
     "iconType": "auto",
-    "description": "提供大量固定生命值恢復，供危急戰況使用。"
+    "description": "恢復大量固定生命值。戰鬥中使用會占用一次行動。"
+  },
+  {
+    "kind": "item",
+    "key": "heal_supreme_vip",
+    "iconType": "auto",
+    "description": "精製配方的大瓶治療藥水，恢復量比一般大瓶多。"
   },
   {
     "kind": "item",

@@ -244,10 +244,10 @@
         "quantity": 1
       },
       {
-        "id": "heal_standard",
+        "id": "heal_small_vip",
         "enabled": true,
         "type": "item",
-        "key": "heal_standard",
+        "key": "heal_small_vip",
         "name": "",
         "unitPrice": null,
         "quantity": 1
@@ -262,10 +262,28 @@
         "quantity": 1
       },
       {
+        "id": "heal_greater_vip",
+        "enabled": true,
+        "type": "item",
+        "key": "heal_greater_vip",
+        "name": "",
+        "unitPrice": null,
+        "quantity": 1
+      },
+      {
         "id": "heal_supreme",
         "enabled": true,
         "type": "item",
         "key": "heal_supreme",
+        "name": "",
+        "unitPrice": null,
+        "quantity": 1
+      },
+      {
+        "id": "heal_supreme_vip",
+        "enabled": true,
+        "type": "item",
+        "key": "heal_supreme_vip",
         "name": "",
         "unitPrice": null,
         "quantity": 1
