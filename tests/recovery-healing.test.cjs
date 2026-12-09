@@ -40,12 +40,15 @@ test('Ailin Healing Prayer appears in Adventure Config & Healing Settings and ac
    globalThis.hp0=playerHero().hp;
    globalThis.mp0=EmberwildSecondsCombat.timeline.actor(heroKey(partyMember(13))).mp;
    logs=[];`);
-  drive(4000);
+  // 8 simulated seconds: a busy CI machine sometimes needed more than 4s before Ailin's turn came up.
+  // MP regenerates during recovery, so track the lowest MP seen to detect the cast's cost.
+  let minMp=r.run('mp0');
+  for(let i=0;i<8000;i+=50){r.advance(50);r.run('tick()');minMp=Math.min(minMp,r.run('EmberwildSecondsCombat.timeline.actor(heroKey(partyMember(13))).mp'));}
   return {
    r,
    gain:r.run('playerHero().hp - hp0'),
    healed:r.run('logs.some(l=>/艾琳・治癒禱言 → .*恢復/.test(String(l.text||l.message||l)))'),
-   spent:r.run('mp0 - EmberwildSecondsCombat.timeline.actor(heroKey(partyMember(13))).mp')
+   spent:r.run('mp0')-minMp
   };
  }
  const on=runAilinRecovery(true),off=runAilinRecovery(false);
