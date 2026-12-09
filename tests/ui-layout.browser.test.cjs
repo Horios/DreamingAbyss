@@ -21,9 +21,9 @@ test('Shared layout: every page fits seven viewports in all three themes, with r
    for(const id of pages){await p.evaluate(()=>closeModal());await p.evaluate(showPage,id);const b=await p.evaluate(bounds),label=`${theme} ${width}x${height} ${id}`;
     assert(b.overflow<=1,label+' horizontal overflow '+b.overflow);assert.equal(b.padding,b.expected,label+' page inset');
     assert(b.bottom<=b.navTop+1,label+' bottom navigation covers the page');
-    const flow=await p.locator('main').evaluate(e=>({display:getComputedStyle(e).display,gap:parseFloat(getComputedStyle(e).rowGap)}));assert.equal(flow.display,'flex',label+' main applies section spacing');assert(flow.gap>=12,label+' section spacing');
+    const flow=await p.locator('#app>.layout>main:not(.side-dock)').evaluate(e=>({display:getComputedStyle(e).display,gap:parseFloat(getComputedStyle(e).rowGap)}));assert.equal(flow.display,'flex',label+' main applies section spacing');assert(flow.gap>=12,label+' section spacing');
     assert(b.headings.every(h=>h.scroll<=h.height+2),label+' clipped heading');
-    const end=await p.locator('main').evaluate(e=>{e.scrollTop=e.scrollHeight;return {at:e.scrollTop,max:e.scrollHeight-e.clientHeight};});
+    const end=await p.locator('#app>.layout>main:not(.side-dock)').evaluate(e=>{e.scrollTop=e.scrollHeight;return {at:e.scrollTop,max:e.scrollHeight-e.clientHeight};});
     assert(Math.abs(end.at-end.max)<=1,label+' unreachable page bottom');
    }
   }

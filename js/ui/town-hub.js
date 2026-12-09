@@ -6,6 +6,8 @@
 
   let townSubMode = ''; // '' = hub cards, 'materials' = crafting materials, 'boss' = boss crafting, 'shop' = shop
 
+  globalThis.currentTownSubMode = () => townSubMode;
+
   globalThis.openTownHub = function (mode = '') {
     townSubMode = mode || '';
     if (mode === 'boss' && globalThis.EmberwildStages && !EmberwildStages.isUnlocked('bossCraft')) {

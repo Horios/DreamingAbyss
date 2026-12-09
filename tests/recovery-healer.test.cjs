@@ -17,7 +17,7 @@ test('no blocked actions or fear messages while the healer waits during recovery
  // 再生是否在戰鬥中施放過取決於亂數；回復開始時讓它就緒並讓牧師半血，確保回復期間一定有再生在作用。
  const r=priest(),log0=r.run('logs.length');r.run(`{const a=EmberwildSecondsCombat.timeline.actors.find(a=>a.definition.id===heroKey(playerHero()));a.ready['job3-support0']=0;playerHero().hp=Math.min(playerHero().hp,stats(playerHero()).hp*.5);}`);for(let i=0;i<80;i++){r.advance(250);r.run('tick()');}
  const ev=JSON.parse(r.run('JSON.stringify(EV)'));
- // v0.280: resting and drinking take the action through the timeline's blocked path; they log no fear message.
+ // v0.283: resting and drinking take the action through the timeline's blocked path; they log no fear message.
  assert(!JSON.parse(r.run('JSON.stringify(logs.slice(0,logs.length-'+log0+').map(e=>e.text||e))')).some(t=>/因畏懼延後行動/.test(t)),'no bogus fear message');
  assert(ev.some(e=>e.startsWith('statusTick')),'the regen still ticks during recovery');assert.deepEqual(r.errors,[]);
 });
@@ -27,7 +27,7 @@ test('a ready regen skill is cast during recovery when the party is below the re
  const ev=JSON.parse(r.run('JSON.stringify(EV)'));assert(ev.some(e=>e==='skill:job3-support0'),JSON.stringify(ev));
  assert.deepEqual(r.errors,[]);
 });
-// v0.280: resting (5% HP/MP per action) runs inside EmberwildBattleEffects.quiet, so it plays no healing effect.
+// v0.283: resting (5% HP/MP per action) runs inside EmberwildBattleEffects.quiet, so it plays no healing effect.
 test('resting during recovery updates HP inside EmberwildBattleEffects.quiet',()=>{
  const r=priest();r.run(`globalThis.QUIET=0;{const fx=EmberwildBattleEffects,base=fx.quiet;fx.quiet=function(fn){QUIET++;return base.call(this,fn);};}
   playerHero().hp=stats(playerHero()).hp*.5;globalThis.HP0=playerHero().hp;`);

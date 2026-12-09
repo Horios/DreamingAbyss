@@ -49,7 +49,7 @@ test('shared summary stays visible on desktop pages and in the phone 戰況 dial
     assert(layout.right<=size.width+1&&!layout.overflow,JSON.stringify({size,layout}));assert(layout.top>=0&&layout.bottom<=size.height,JSON.stringify({size,layout}));assert(layout.mainHeight>40,JSON.stringify({size,layout}));
     if(size.width<=900)await p.evaluate(()=>toggleMobileReport(false));
    }
-   if(size.width>900){await p.evaluate(()=>EmberwildBattleSummary.toggleDetails());assert(!await p.locator('#liveLog').isVisible());assert(await p.locator('#battleSummary').isVisible());await p.evaluate(()=>EmberwildBattleSummary.toggleDetails());}
+   if(size.width>900){/* v0.283: the log-only fold button is gone; the log stays with the summary */assert.equal(await p.locator('.battle-details-toggle').count(),0);assert(await p.locator('#liveLog').isVisible());assert(await p.locator('#battleSummary').isVisible());}
    else{/* v0.087: phones open the journal as the 戰況 dialog */await p.evaluate(()=>toggleMobileReport(true));assert(await p.locator('#liveLog').isVisible());assert(await p.locator('#battleSummary').isVisible());await p.evaluate(()=>toggleMobileReport(false));assert(!await p.locator('#liveLog').isVisible());}
    assert.equal(await p.locator('#liveLog [data-event-type]').count(),await p.evaluate(()=>originalRows));
   }
