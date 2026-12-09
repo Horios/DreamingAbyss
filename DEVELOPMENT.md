@@ -2294,6 +2294,19 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
   - `recovery-healer`、`recovery-progress` 改測休息行動。
   - `seconds-runtime` 移除藥水冷卻斷言。
 
+## v0.283 移除舊版平衡編輯器的相關設定與測試
+
+平衡器 repository 已刪除舊版編輯器（`balance-editor.html`、`balance-editor-v2.html`）和線上發布服務，只保留單檔版即時平衡器。遊戲端對應清理：
+
+- 刪除測試平衡器發布服務與目錄查找的測試：`balance-github-app`、`balance-release-promote`、`balance-release-restore`、`balance-release-security`、`balance-release-service`、`balance-root`。
+- 刪除同步到舊版編輯器的工具 `tools/sync-icon-resources.cjs`、`tools/sync-team-schema.cjs`。
+- `tests/runtime.cjs`：移除 `balanceRoot()`。
+- `scripts/full-test.cjs`：平衡器改以 `live-editor/live-editor.js` 偵測，只跑單檔版測試與 HTML 建置。
+- `balance-published-source.browser`：v0.280 刪除 `hpFractionPerSecond` 後，舊正式版會先在秒數戰鬥設定拒絕載入，斷言接受這個原因。
+- `tests/README.md`、`merge-ai-studio` 技能與 `js/ui/skill-icon-library.js` 註解移除舊版說明。
+
+完整測試全部通過。
+
 ## v0.282 刪除測試舊版平衡編輯器的部分，修正其餘失敗測試
 
 平衡編輯器改以單檔版 `dreaming-abyss-live-editor.html` 為準，舊版 `balance-editor.html` 不再維護。遊戲測試中操作舊版編輯器的部分一併刪除。
@@ -2318,3 +2331,13 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 - `offline-receipts`、`item-descriptions`、`shop-rule-price-name`：藥水名稱改為「治療藥水(小)」。
 - `gear-inventory-controls`：治療藥水說明列數改為 6。
 - `realtime-combat`：冒險配置標題改為「尋怪門檻」。
+## v0.283 桌面版功能列固定底部、側邊停靠欄、探索頁壓縮
+
+- `js/ui/options.js`：移除設定中的「功能列位置」選項。桌面版（≥901px）功能列固定在畫面底部並延伸全寬，舊的 `emberwild-menu-position` 存檔設定會被清除。平板與橫向手機維持原本的左側直條，直立手機維持底部列。
+- `css/side-docks.css`、`js/ui/side-docks.js`：寬螢幕左右有空間時，開啟「裝備／背包」放進左側欄，「任務／委託／商店」放進右側欄，中央頁面（通常是探索）不切換。空間不足（視窗變窄、戰報欄展開占位、教學進行中）時照舊在中央開啟。側欄可切換頁面、移回中央或關閉。側欄是放在真正 `<main>` 之後的第二個 `<main class="side-dock">`，頁面樣式可以直接套用。
+- `js/ui/town-hub.js`：新增 `currentTownSubMode()` 供側欄判斷中央是否已是商店。
+- `css/compact-battle.css`：探索頁縮小工具列、目的地列、戰鬥卡片頭像與間距，1366×768 不需捲動；高螢幕時戰場延伸填滿高度，多出的空間平均分到敵我兩側。寬度維持 1040px。
+- `js/ui/battle-summary.js`：刪除只隱藏戰鬥紀錄、保留怪物狀態的「收合戰報」按鈕（`toggleDetails()` 保留為無作用）。
+- `js/ui/responsive-shell.js`、`css/side-docks.css`：戰報欄的收合按鈕改為金色外框的「收合戰報 ›」。
+- 測試：`menu-position-options` 改為檢查固定底部；新增 `side-docks.browser.test.cjs`；`mobile-layout`、`responsive-shell`、`battle-summary`、`ui-layout` 更新桌面斷言；`tools/override-baseline.json` 的 `render` 包裝數 33 → 34（側欄）。
+- 合併進 `chatgpt-dev` 時版本已到 v0.282，本次改為 v0.283；新樣式表放在 `visual-standard.css` 之前，保持它是最後一個樣式表。戰場只延伸不收縮，矮螢幕不會互相重疊。

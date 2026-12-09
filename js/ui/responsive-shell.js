@@ -134,7 +134,7 @@
     const journal=document.getElementById('globalBattleJournal');if(!journal||typeof journal.prepend!=='function')return;
     let button=journal.querySelector(':scope>.journal-collapse-toggle');
     if(!button){button=document.createElement('button');button.type='button';button.className='journal-collapse-toggle';button.onclick=()=>toggleJournalCollapsed();journal.prepend(button);}
-    const label='收合 ›';
+    const label=journalCollapsed?'展開戰報':'收合戰報 ›';
     if(button.textContent!==label)button.textContent=label;
     button.setAttribute('aria-expanded',String(!journalCollapsed));button.setAttribute('aria-label','收合戰報欄');
   }
