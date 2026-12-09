@@ -2381,3 +2381,11 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 ## v0.290 提示訊息避開底部選單
 
 - `css/side-docks.css`：桌面版底部選單模式下 `#toast` 移到選單上方 16px，z-index 提高到 60，避免提示被選單遮住。
+
+## v0.291 合併 claude/brave-sagan-wq0ojh 脫戰休息標示與選單點擊
+
+合併 `claude/brave-sagan-wq0ojh` 的 `d77b2b7`（脫戰恢復時行動條顯示休息／喝藥；戰鬥重繪時選單點擊不再遺失）。
+
+- `js/combat/seconds-runtime.js`：脫戰恢復且無存活敵人時，`previewNextAction` 對我方回傳 `rest`／`potion`／`idle`，不再回傳普攻。
+- `js/ui/seconds-battle.js`：行動條標籤顯示「休息」「喝藥」「待命」。
+- `js/ui/navigation-tree.js`：按下選單或子分頁按鈕後若畫面重繪換掉按鈕，放開時在同一項目上補觸發點擊。
