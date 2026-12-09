@@ -2389,3 +2389,13 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 - `js/combat/seconds-runtime.js`：脫戰恢復且無存活敵人時，`previewNextAction` 對我方回傳 `rest`／`potion`／`idle`，不再回傳普攻。
 - `js/ui/seconds-battle.js`：行動條標籤顯示「休息」「喝藥」「待命」。
 - `js/ui/navigation-tree.js`：按下選單或子分頁按鈕後若畫面重繪換掉按鈕，放開時在同一項目上補觸發點擊。
+
+## v0.292 戰鬥勝利後復活與讀條卡頓
+
+合併 `claude/festive-bell-hb9hs5`。
+
+- `js/combat/seconds-runtime.js`：一般遭遇勝利後，倒下角色以 25% 最大生命復活（`combat.victoryReviveHpRatio`），再進入脫戰恢復。
+- `js/combat/offline-exploration.js`：戰鬥頁整頁重繪合併為每 200ms 至多一次。
+- `js/ui/core-battle-journal.js`：同一輪事件的戰鬥紀錄批次寫入。
+- `js/ui/battle-effects.js`：傷害數字先插入再一次量測與寫入。
+- `js/ui/seconds-battle.js`、`css/seconds-battle.css`：讀條改用 transform 每幀更新，文字變動才寫入；數字格式器共用。
