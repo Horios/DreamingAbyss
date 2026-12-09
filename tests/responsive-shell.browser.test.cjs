@@ -149,7 +149,9 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
  const shell=()=>p.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(),a=box('.layout>aside'),m=box('.layout>main'),h=box('body>header');
   return {aside:{x:a.x,y:a.y,w:a.width,h:a.height,bottom:a.bottom,right:a.right},main:{x:m.x,right:m.right,bottom:m.bottom,h:m.height},header:h.bottom,items:[...document.querySelectorAll('.layout>aside nav .game-menu-item')].filter(e=>e.getBoundingClientRect().height>0).map(e=>({id:e.dataset.navGroup,y:Math.round(e.getBoundingClientRect().y),h:e.getBoundingClientRect().height})),more:!!document.querySelector('.mobile-more-toggle')&&document.querySelector('.mobile-more-toggle').getBoundingClientRect().height>0,innerWidth,innerHeight,doc:document.documentElement.scrollWidth};});
  const order=await p.evaluate(()=>EmberwildNavigation.design.groups.map(g=>g.id));
- for(const [width,height,rail] of [[1366,768,72],[768,1024,64],[844,390,64],[667,375,64]]){
+ // v0.280: desktop uses a full-width bottom bar (checked below); tablets and sideways phones keep the rail.
+ {await p.setViewportSize({width:1366,height:768});await p.evaluate(()=>{setTab('character');render();});const d=await shell();assert(d.aside.x===0&&Math.round(d.aside.w)===1366&&Math.abs(d.aside.bottom-768)<=1,'desktop bottom bar spans the screen');assert(d.main.bottom<=d.aside.y+1,'content ends above the bar');}
+ for(const [width,height,rail] of [[768,1024,64],[844,390,64],[667,375,64]]){
   await p.setViewportSize({width,height});await p.evaluate(()=>{setTab('character');render();});
   const s=await shell(),label=width+'x'+height;
   assert.equal(Math.round(s.aside.w),rail,label+' rail width');assert(s.aside.h>s.aside.w&&s.aside.x===0,label+' rail on the left');
@@ -173,7 +175,7 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
  assert.equal(await p.evaluate(()=>document.body.classList.contains('journal-collapsed')),true,'the choice is kept for this browser');
  await p.locator('[data-journal-toggle]').click();assert.equal(await p.locator('#liveLog').isVisible(),true);
  // Wide screens
- await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{closeModal();setTab('equipment');render();});
+ await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{closeModal();setTab('equipment');moveSideDockToCentre('left');render();});
  const wide=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return {zoom:getComputedStyle(document.documentElement).zoom,font:b('.layout>main .bag-tabs').height,layoutBottom:b('.layout').bottom,mainWidth:Math.round(b('.layout>main').width),journalRight:b('#globalBattleJournal').right,doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};});
  // v0.160: no page zoom (it shifted tooltips and spotlights placed from viewport coordinates).
  assert.equal(wide.zoom,'1');assert(wide.layoutBottom<=1081&&wide.journalRight<=1921,'the layout fits the screen '+JSON.stringify(wide));

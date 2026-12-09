@@ -1,0 +1,45 @@
+/* v0.280 Compact exploration page: on desktop the whole battle page fits most screens without scrolling. */
+@media(min-width:901px){
+  #app>.layout>main:has(.seconds-battlefield){padding-top:8px!important;padding-bottom:8px!important}
+  #app .seconds-battle-header{min-height:0!important;padding:5px 10px!important;margin-bottom:6px!important}
+  #app .seconds-battle-header .seconds-toolbar-actions button{min-height:30px!important;height:30px;padding:2px 9px!important;font-size:var(--fs-sm)}
+  #app .seconds-destination-bar{margin-bottom:6px!important;gap:6px!important}
+  #app .seconds-destination-bar button,#app .seconds-destination-bar select,#app .seconds-destination-bar summary{min-height:28px!important;height:28px;padding-top:2px!important;padding-bottom:2px!important}
+  #app .text-battle-layout{gap:6px!important}
+  #app .party-combat{padding:4px!important}
+  #app .party-combat .squad-field.seconds-battlefield{min-height:0!important;gap:6px!important;padding:6px 10px!important}
+  #app .seconds-battlefield .seconds-side-head{padding:1px 2px 3px!important;font-size:12px}
+  #app .seconds-battlefield .seconds-enemies,#app .seconds-battlefield .seconds-allies{margin-top:4px!important;padding-bottom:2px!important}
+  #app .seconds-battlefield .seconds-side+.seconds-side{margin-top:0!important}
+  #app .seconds-battlefield .seconds-side-enemy::after,#app .seconds-battlefield .seconds-side-ally::before{margin:2px 0!important}
+  #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{padding:7px 10px!important;gap:3px!important}
+  #app .seconds-battlefield .seconds-unit .unit-numbers{margin:0!important;min-height:0!important;padding:0!important;font-size:12px}
+  #app .seconds-battlefield .seconds-unit .seconds-mp{margin:0!important;min-height:0!important;font-size:12px}
+  #app .seconds-battlefield .seconds-unit .unit-status-strip{min-height:0!important;padding-top:2px!important;margin:0!important}
+  #app .seconds-battlefield .seconds-unit .unit-title{font-size:13px}
+  #app .seconds-field-foot{margin-top:0!important;min-height:0!important}
+  #app .seconds-field-foot button{min-height:24px!important;height:24px;padding:1px 9px!important}
+  #app .seconds-party-hp{margin-top:0!important;padding-top:2px!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 12px!important}
+  #app .seconds-party-hp .seconds-field-help small{display:block}
+}
+@media(min-width:901px){
+  #app>.layout>main:has(.seconds-battlefield){row-gap:6px!important}
+  #app .seconds-battlefield #battleAllyIcons>.unit.seconds-stack>.seconds-face-dots,#app .seconds-battlefield #battleEnemyIcons>.unit.seconds-stack>.seconds-face-dots{padding:0 0 5px!important;margin:0!important}
+  #app .seconds-battlefield .seconds-side-enemy,#app .seconds-battlefield .seconds-side-ally{gap:2px!important}
+}
+@media(min-width:901px){
+  #app .seconds-battle-header{margin-bottom:0!important}
+  #app .party-combat{padding:0!important}
+  #app .party-combat .squad-field.seconds-battlefield{gap:4px!important;padding:4px 10px!important}
+  #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{padding:5px 10px!important;gap:2px!important}
+}
+
+@media(min-width:901px){#app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main>.battle-enemy-icon{zoom:.66;margin:0 auto!important}}
+/* The battlefield fills the page height; on tall screens the spare height spreads between the two sides instead of
+   collecting under the field. */
+@media(min-width:901px){
+  #app>.layout>main:has(.seconds-battlefield){display:flex!important;flex-direction:column!important}
+  #app>.layout>main:has(.seconds-battlefield)>.text-battle-layout{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+  #app>.layout>main:has(.seconds-battlefield)>.text-battle-layout>.party-combat{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+  #app .party-combat .squad-field.seconds-battlefield{flex:1 1 auto!important;justify-content:space-evenly!important}
+}

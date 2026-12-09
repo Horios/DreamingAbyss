@@ -161,7 +161,7 @@ test('Responsive: title, creation, utility dialogs and desktop layout stay usabl
   assert.equal(await p.evaluate(()=>/data-town-card="wishingLake"/.test(townView())),true,'v0.248: the wishing lake is a town hub card');
   assert(await p.evaluate(()=>{const u=document.getElementById('utilityNavigation').getBoundingClientRect(),a=document.querySelector('.layout>aside').getBoundingClientRect();return u.bottom<=a.top&&u.top<100&&u.right>=innerWidth-40;}),'utility buttons stay at the top right');
   const rects=await p.evaluate(()=>['aside','main','#globalBattleJournal'].map(s=>{const r=document.querySelector('.layout').querySelector(s).getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,bottom:r.bottom};}));
-  assert(rects[0].right<=rects[1].x+1&&rects[0].bottom-rects[0].y>rects[0].right-rects[0].x,'desktop menu is a rail left of the content');assert(rects[1].right<=rects[2].x,'content and journal stay side by side');
+  /* v0.280: the desktop menu is a full-width bar at the screen bottom */assert(rects[0].x<=1&&rects[0].right>=await p.evaluate(()=>innerWidth)-1&&rects[0].y>=rects[1].bottom-1,'desktop menu is a bottom bar below the content');assert(rects[1].right<=rects[2].x,'content and journal stay side by side');
   await p.evaluate(()=>returnToTitle());assert.equal(await p.locator('.mobile-more-toggle').count(),0);
   assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
