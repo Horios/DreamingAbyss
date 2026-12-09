@@ -11,7 +11,7 @@ if(process.env.NODE_TEST_CONTEXT&&require.main===module){console.log('# 完整�
 const root=path.resolve(__dirname,'..'),argv=process.argv.slice(2);
 const flag=name=>argv.includes('--'+name),value=(name,fallback)=>{const i=argv.indexOf('--'+name);return i>=0&&argv[i+1]?argv[i+1]:fallback;};
 const editorCandidates=[value('editor-root'),process.env.EMBERWILD_BALANCE_ROOT,path.join(root,'../Emberwild-Balance'),path.join(root,'../emberwild-balance'),path.join(root,'../DreamingAbyss-BalanceEditor'),path.join(root,'../dreamingabyss-balanceeditor')].filter(Boolean).map(p=>path.resolve(p));
-const editor=editorCandidates.find(p=>fs.existsSync(path.join(p,'balance-editor.html')))||null;
+const editor=editorCandidates.find(p=>fs.existsSync(path.join(p,'live-editor/live-editor.js')))||null;
 const reportDir=path.resolve(value('report',path.join(root,'.audit-results/full-test')));
 const cpus=os.cpus().length,jobs=Math.max(1,Number(value('jobs',Math.min(4,Math.max(1,cpus-1)))));
 const only=value('only')?new RegExp(value('only')):null,stagesWanted=value('stage')?value('stage').split(','):null;
@@ -32,7 +32,7 @@ function layout(){
  const game=fs.realpathSync(root),parent=path.dirname(game),out={game,editor:null,production:null};
  if(editor){
   const real=fs.realpathSync(editor);
-  out.editor=sibling(parent,'Emberwild-Balance',real,'balance-editor.html')&&real;
+  out.editor=sibling(parent,'Emberwild-Balance',real,'live-editor/live-editor.js')&&real;
   if(!(path.dirname(real)===parent&&path.basename(game)==='DreamingAbyss'))sibling(path.dirname(real),'DreamingAbyss',game,'index.html');
  }
  /* 正式版：兩個發布相容測試拿測試版資料去餵 main 的程式。沒有同層 checkout 時，從 origin/main 建立 git worktree。 */
@@ -68,24 +68,16 @@ add('game-data','check-preview-version',place.game,['scripts/check-preview-versi
 /* 2. 遊戲 headless：tests/*.test.cjs（不含 .browser.） */
 const gameTests=list(path.join(root,'tests'),f=>/\.test\.cjs$/.test(f));
 const usesBrowser=file=>/\.browser\.test\.cjs$/.test(file)||/require\(['"]playwright['"]\)|require\(['"]\.\/runtime\.cjs['"]\)/.test(fs.readFileSync(path.join(root,'tests',file),'utf8'));
-const usesEditor=file=>/Emberwild-Balance|EMBERWILD_(BALANCE|EDITOR)_ROOT|balance-editor\.html/.test(fs.readFileSync(path.join(root,'tests',file),'utf8'));
+const usesEditor=file=>/Emberwild-Balance|EMBERWILD_(BALANCE|EDITOR)_ROOT/.test(fs.readFileSync(path.join(root,'tests',file),'utf8'));
 for(const file of gameTests){
  const browser=usesBrowser(file);
  add(browser?'game-browser':'game-headless','tests/'+file,place.game,nodeTest('tests/'+file),{browser,serial:browser,needsEditor:usesEditor(file),timeout:browser?15*MIN:20*MIN,env:browser?{EMBERWILD_PACE_REALTIME:'1'}:{}});
 }
 
-/* 3. 平衡器：與遊戲的契約、headless、瀏覽器工作台、部署產物 */
+/* 3. 平衡器（單檔版）：測試與單檔 HTML 建置 */
 if(place.editor){
- /* --strict：平衡器記錄的遊戲 commit 必須等於這次受測的遊戲 commit，落後時先執行平衡器的 node scripts/sync-game.cjs */
- add('editor-contract','check-game-sync --strict',place.editor,['scripts/check-game-sync.cjs','--strict'],{needsEditor:true});
- add('editor-contract','tests/preview-compatibility.test.cjs',place.editor,nodeTest('tests/preview-compatibility.test.cjs'),{needsEditor:true});
- add('editor-build','build-online',place.editor,['scripts/build-online.cjs'],{needsEditor:true});
- for(const file of list(path.join(place.editor,'tests'),f=>/\.test\.(cjs|mjs)$/.test(f)&&f!=='preview-compatibility.test.cjs'))add('editor-headless','tests/'+file,place.editor,nodeTest('tests/'+file),{needsEditor:true});
- for(const file of list(path.join(place.editor,'tests'),f=>/\.browser\.cjs$/.test(f)))add('editor-browser','tests/'+file,place.editor,['tests/'+file],{browser:true,serial:true,needsEditor:true});
- add('editor-browser','scripts/audit-seconds-browser.cjs',place.editor,['scripts/audit-seconds-browser.cjs'],{browser:true,serial:true,needsEditor:true});
- add('editor-browser','scripts/bench-incremental.cjs',place.editor,['scripts/bench-incremental.cjs'],{browser:true,serial:true,needsEditor:true});
- /* 驗證讀取 build.sh 的輸出，兩步必須依序執行 */
- add('editor-artifact','build.sh + validate-artifact',place.editor,['-c','bash scripts/build.sh && node scripts/validate-artifact.mjs'],{cmd:'bash',needsEditor:true});
+ add('editor-browser','live-editor/test/run-tests.cjs',place.editor,['live-editor/test/run-tests.cjs',place.game],{browser:true,serial:true,needsEditor:true,timeout:20*MIN});
+ add('editor-artifact','live-editor/build-html.cjs',place.editor,['live-editor/build-html.cjs',place.game,path.join(os.tmpdir(),'dreaming-abyss-live-editor.html')],{needsEditor:true});
 }
 
 /* 4. 長時間模擬（--long）：正式戰鬥、裝備取得與離線結算 */
@@ -94,7 +86,7 @@ if(flag('long')){
  add('long','tests/realtime-combat-validation.cjs',place.game,['tests/realtime-combat-validation.cjs'],{timeout:60*MIN});
 }
 
-const order=['game-data','game-headless','game-browser','editor-contract','editor-build','editor-headless','editor-browser','editor-artifact','long'];
+const order=['game-data','game-headless','game-browser','editor-browser','editor-artifact','long'];
 const selected=steps.filter(s=>(!stagesWanted||stagesWanted.includes(s.stage))&&(!only||only.test(s.stage+' '+s.id))&&!(flag('no-browser')&&s.browser));
 if(flag('list')){for(const s of selected)console.log(s.stage.padEnd(16)+s.id);console.log(selected.length+' 個項目');process.exit(0);}
 

@@ -2294,6 +2294,19 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
   - `recovery-healer`、`recovery-progress` 改測休息行動。
   - `seconds-runtime` 移除藥水冷卻斷言。
 
+## v0.283 移除舊版平衡編輯器的相關設定與測試
+
+平衡器 repository 已刪除舊版編輯器（`balance-editor.html`、`balance-editor-v2.html`）和線上發布服務，只保留單檔版即時平衡器。遊戲端對應清理：
+
+- 刪除測試平衡器發布服務與目錄查找的測試：`balance-github-app`、`balance-release-promote`、`balance-release-restore`、`balance-release-security`、`balance-release-service`、`balance-root`。
+- 刪除同步到舊版編輯器的工具 `tools/sync-icon-resources.cjs`、`tools/sync-team-schema.cjs`。
+- `tests/runtime.cjs`：移除 `balanceRoot()`。
+- `scripts/full-test.cjs`：平衡器改以 `live-editor/live-editor.js` 偵測，只跑單檔版測試與 HTML 建置。
+- `balance-published-source.browser`：v0.280 刪除 `hpFractionPerSecond` 後，舊正式版會先在秒數戰鬥設定拒絕載入，斷言接受這個原因。
+- `tests/README.md`、`merge-ai-studio` 技能與 `js/ui/skill-icon-library.js` 註解移除舊版說明。
+
+完整測試全部通過。
+
 ## v0.282 刪除測試舊版平衡編輯器的部分，修正其餘失敗測試
 
 平衡編輯器改以單檔版 `dreaming-abyss-live-editor.html` 為準，舊版 `balance-editor.html` 不再維護。遊戲測試中操作舊版編輯器的部分一併刪除。

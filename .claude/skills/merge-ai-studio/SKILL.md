@@ -43,7 +43,6 @@ description: 把 ai-studio 分支的新提交合併進測試版 chatgpt-dev、�
    timeout 500 node --test --test-concurrency=2 <測試檔...> 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"
    ```
    - 不要跑 `npm test` 完整套件，這個環境會逾時。
-   - 已知環境問題：需要平衡器倉庫（DreamingAbyss-BalanceEditor）的測試，例如 `shop-options.test.cjs`，在這裡會以「找不到平衡器 balance-editor.html」失敗，與合併無關，可忽略並在回報中註明。
    - 其他失敗：用 `git stash` 或切到合併前的提交跑同一個測試，判斷是 ai-studio 帶進來的還是原本就壞。ai-studio 帶進來的過時斷言可以修正，並寫進開發紀錄。
 
 6. **提交並推送**

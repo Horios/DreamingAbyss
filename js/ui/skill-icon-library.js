@@ -1,5 +1,4 @@
-// Shared by the game and the standalone balance editor. Keep the embedded copy in
-// balance-editor.html identical when changing this library.
+// Shared by the game and the live balance editor, which loads this file from the game.
 (()=>{
   const paths={
     sword:'<path d="M29 5 34 10 22 30l-4-4z" fill="currentColor" stroke="none"/><path d="M15 27l10 6M20 30l-6 10M11 39l6 3"/>',
