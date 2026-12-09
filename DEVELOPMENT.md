@@ -2347,3 +2347,11 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 - `data/preview-version.json`：`2bbb7aa` 沿用了 v0.283，版本檢查要求每個 commit 加 1，改為 v0.284。
 - `.github/workflows/test-skill-gems.yml`：回歸測試清單移除已刪除的 `tests/forge-quality-performance.test.cjs`（找不到檔案導致整個工作失敗、部署被跳過）。
 - `package.json`：`test:skill-effects` 移除早已刪除的 `skill-induction` 兩個測試檔。
+
+## v0.285 固定左欄（總覽）、物品追蹤、戰報只留一個開關
+
+- `js/ui/side-docks.js`、`css/side-docks.css`：右側欄取消，改為桌面版固定左欄（360px）。預設頁「總覽」顯示人物名稱與等級經驗、金幣、追蹤物品、背包空間；分頁還有裝備、背包、任務、委託、商店。從功能列開這些頁面會顯示在左欄，中央不動。「⇱ 擴大」把頁面移到中央，探索暫時讓出中央，頂端出現「← 返回探索」，左欄回到總覽；已擴大的頁面切換子頁時留在中央。左欄不會消失或改變寬度；中央在左欄旁延伸填滿，戰報收合時再往右延伸。寬度不足（中央少於 760px）、教學進行中或手機平板時不顯示左欄。
+- 物品追蹤：背包中有堆疊數量的物品，詳情視窗新增「☆ 追蹤／★ 取消追蹤」，最多 8 種（`trackedItemsMax()`），存於 `party.trackedItems`（`validateParty` 包裝驗證並截斷）。總覽列出目前數量，可直接取消。
+- `js/ui/responsive-shell.js`、`css/side-docks.css`：移除工具列的「展開戰報」按鈕與提示，戰報只由欄位本身的按鈕開關（展開時在欄頂、收合時在畫面右緣的金色分頁），預設收合不變。
+- `js/ui/inventory-grid.js`：堆疊物品詳情加入追蹤按鈕。
+- 測試：`side-docks.browser.test.cjs` 改寫為左欄與追蹤；`responsive-shell` 改用戰報欄按鈕並允許中央延伸；`tools/override-baseline.json` 的 `validateParty` 25 → 26。

@@ -198,7 +198,7 @@
       actions+=`<div class="actions">${q&&!q.max?`<button type="button" onclick="openGemUpgrade(${i})" ${q.count>0?'':'disabled'}>寶石粉塵升級 · ${q.cost} 寶石粉塵</button>`:''}${one?.rows.length?`<button type="button" onclick="openGemSalvage({${i}:1})" ${have>0?'':'disabled'}>分解 1 顆 · ${one.dust} 粉塵</button><button type="button" onclick="openGemSalvage({${i}:${have}})" ${have>1?'':'disabled'}>全部分解</button>`:''}</div>`;
     }
     const def=e.def,stack=e.ref.startsWith('s:')?`<p class="small">此格數量 ${num(e.qty)}${def?.maxStack&&def.maxStack<1e9?' / 堆疊上限 '+num(def.maxStack):''}${def?.categoryLabel?' · '+attr(def.categoryLabel):''}</p>`:'';
-    return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${actions}</div></div>`;
+    return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${e.ref.startsWith('s:')&&e.id?globalThis.itemTrackButtonHTML?.(e.id)||'':''}${actions}</div></div>`;
   }
   function detailHTML(t,e){
     if(!e)return emptyDetail(t);

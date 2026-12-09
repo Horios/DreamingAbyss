@@ -44,7 +44,7 @@ test('All navigation pages and utility dialogs retain unique DOM IDs at desktop 
    await r.page.setViewportSize({width,height:900});
    for(const id of pages){
     await r.page.evaluate(id=>{closeModal();setTab(id);},id);
-    assert(await r.page.locator('main').innerText(),id);
+    assert(await r.page.locator('#app>.layout>main:not(.side-dock)').innerText(),id);
     assert.deepEqual(await r.page.locator('[id]').evaluateAll(nodes=>{const counts=new Map();for(const node of nodes)counts.set(node.id,(counts.get(node.id)||0)+1);return [...counts].filter(([,n])=>n>1);}),[],id);
    }
    for(const id of ['mailbox','achievements','options']){await r.page.evaluate(id=>openUtilityPanel(id),id);assert(await r.page.locator('#modal').isVisible());await r.page.evaluate(()=>closeModal());}

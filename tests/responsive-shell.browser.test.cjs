@@ -170,16 +170,16 @@ test('Navigation rail on desktop, tablet and sideways phones; the report column 
  await p.locator('.journal-collapse-toggle').click();
  const folded=await p.evaluate(()=>({main:document.querySelector('.layout>main').getBoundingClientRect().width,journal:document.querySelector('#globalBattleJournal').getBoundingClientRect().width,log:!!document.querySelector('#liveLog')?.getBoundingClientRect().width}));
  assert(folded.journal===0&&folded.main>before.main+200&&!folded.log,'folded report '+JSON.stringify(folded));
- await p.evaluate(()=>{setTab('battle');refreshGlobalJournal();render();});assert.equal((await p.locator('[data-journal-toggle]').innerText()).trim(),'展開戰報','the toolbar button survives redraws');
- await p.reload();await p.evaluate(()=>{selectSaveSlot(1);setTab('battle');render();});await p.waitForFunction(()=>!!state&&!!document.querySelector('[data-journal-toggle]'));
+ await p.evaluate(()=>{setTab('battle');refreshGlobalJournal();render();});assert.equal((await p.locator('.journal-collapse-toggle').innerText()).trim(),'展開戰報','the edge tab survives redraws');
+ await p.reload();await p.evaluate(()=>{selectSaveSlot(1);setTab('battle');render();});await p.waitForFunction(()=>!!state&&!!document.querySelector('.journal-collapse-toggle'));
  assert.equal(await p.evaluate(()=>document.body.classList.contains('journal-collapsed')),true,'the choice is kept for this browser');
- await p.locator('[data-journal-toggle]').click();assert.equal(await p.locator('#liveLog').isVisible(),true);
+ await p.locator('.journal-collapse-toggle').click();assert.equal(await p.locator('#liveLog').isVisible(),true);
  // Wide screens
  await p.setViewportSize({width:1920,height:1080});await p.evaluate(()=>{closeModal();setTab('equipment');moveSideDockToCentre('left');render();});
  const wide=await p.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return {zoom:getComputedStyle(document.documentElement).zoom,font:b('.layout>main .bag-tabs').height,layoutBottom:b('.layout').bottom,mainWidth:Math.round(b('.layout>main').width),journalRight:b('#globalBattleJournal').right,doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};});
  // v0.160: no page zoom (it shifted tooltips and spotlights placed from viewport coordinates).
  assert.equal(wide.zoom,'1');assert(wide.layoutBottom<=1081&&wide.journalRight<=1921,'the layout fits the screen '+JSON.stringify(wide));
- assert.equal(wide.mainWidth,1040,'desktop info area keeps a fixed width on wide screens');
+ /* v0.285: beside the left column the game area extends to the report column */assert(wide.mainWidth>=1040,'desktop info area fills the space beside the left column '+wide.mainWidth);
  const slot=p.locator('.bag-cell[data-bag-ref]').nth(1);await slot.hover();await p.waitForSelector('#item-hover-tooltip:not([hidden])');
  const tip=await p.evaluate(()=>{const t=document.getElementById('item-hover-tooltip').getBoundingClientRect(),s=document.querySelectorAll('.bag-cell[data-bag-ref]')[1].getBoundingClientRect();return {gap:t.left>=s.right?t.left-s.right:s.left-t.right,dy:Math.abs(t.top-s.top)};});
  assert(tip.gap>=0&&tip.gap<=16&&tip.dy<=4,'the hover card sits right beside the item '+JSON.stringify(tip));
@@ -316,16 +316,17 @@ test('Narrow desktop (1024px): three allies share one row and five narrow enemy 
  }finally{await r.browser.close();}
 });
 
-test('The report column starts folded and opens from the button beside 冒險配置; a tip shows once',async()=>{
+// v0.285: the report column folds only by its own button; the toolbar button and its tip are gone.
+test('The report column starts folded and opens from its edge tab; there is no second toggle',async()=>{
  const r=await openRuntime(root,'index.html',{},{journalFolded:true}),p=r.page;
  try{await p.setViewportSize({width:1366,height:768});await setup(p);
- await p.evaluate(()=>{try{localStorage.removeItem('dreamingAbyss.journalCollapsed');localStorage.removeItem('dreamingAbyss.journalTipSeen');}catch{}});await p.reload();await p.evaluate(()=>{selectSaveSlot(1);setTab('battle');render();});await p.waitForFunction(()=>!!state&&!!document.querySelector('[data-journal-toggle]'));
+ await p.evaluate(()=>{try{localStorage.removeItem('dreamingAbyss.journalCollapsed');}catch{}});await p.reload();await p.evaluate(()=>{selectSaveSlot(1);setTab('battle');render();});await p.waitForFunction(()=>!!state&&!!document.querySelector('.journal-collapse-toggle'));
  const folded=()=>p.evaluate(()=>document.body.classList.contains('journal-collapsed'));
  assert.equal(await folded(),true,'folded by default');
- assert.equal(await p.evaluate(()=>!!document.querySelector('[data-adventure-config]+.journal-toolbar-wrap [data-journal-toggle]')),true,'button sits beside 冒險配置');
- assert.equal(await p.locator('.journal-toolbar-tip').isVisible(),true,'tip shows');
- await p.locator('[data-journal-toggle]').click();assert.equal(await folded(),false,'the player opens it');
- await p.evaluate(()=>{toggleJournalCollapsed(true);render();});assert.equal(await p.locator('.journal-toolbar-tip').count(),0,'tip shows once');
+ assert.equal(await p.locator('[data-journal-toggle]').count(),0,'no toolbar toggle');
+ assert.equal(await p.locator('.journal-collapse-toggle').isVisible(),true,'edge tab shows');
+ await p.locator('.journal-collapse-toggle').click();assert.equal(await folded(),false,'the player opens it');
+ assert.equal(await p.locator('.journal-collapse-toggle').isVisible(),true,'the same button folds it');
  await p.setViewportSize({width:1024,height:768});await p.evaluate(()=>toggleJournalCollapsed(false));
   await p.evaluate(()=>{setInventoryCategory('equipment');setTab('equipment');});
  // The strip click can defer the redraw (interaction guard); wait for the backpack list.

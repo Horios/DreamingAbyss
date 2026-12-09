@@ -1,7 +1,7 @@
 /* v0.283 Desktop shell: the game menu is a fixed bar along the full width of the screen bottom, matching the header.
    Side docks hold 裝備/背包 (left) and 任務/委託/商店 (right) in the blank space beside the game area. */
 @media(min-width:901px){
-  :root{--bottom-nav-height:52px;--dock-width:400px}
+  :root{--bottom-nav-height:52px;--dock-width:360px}
   :root[data-menu-position] #app>.layout{grid-template-columns:minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important;grid-template-rows:minmax(0,var(--game-main-width))!important;padding-bottom:var(--bottom-nav-height);column-gap:0}
   :root[data-menu-position] #app>.layout>aside{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:40;width:100%!important;height:var(--bottom-nav-height)!important;padding:0 12px!important;display:flex!important;align-items:center;border:0!important;border-top:1px solid var(--line)!important;background:var(--panel,#111a15)!important;overflow-x:auto!important;overflow-y:hidden!important}
   :root[data-menu-position] #app>.layout>aside nav{margin:0 auto!important}
@@ -9,11 +9,11 @@
   :root[data-menu-position] #app>.layout>main:not(.side-dock){grid-column:1!important;grid-row:1!important}
   :root[data-menu-position] #app>.layout>#globalBattleJournal{grid-column:2!important;grid-row:1!important}
 
-  :root[data-menu-position] body.dock-left #app>.layout{grid-template-columns:var(--dock-width) minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important}
+  /* v0.285: with the left column the game area extends to fill the rest of the screen (the report column folds to give it more). */
+  :root[data-menu-position] body.dock-left #app>.layout{grid-template-columns:var(--dock-width) minmax(0,1fr) var(--journal-width,clamp(260px,22vw,320px))!important}
+  :root[data-menu-position] body.dock-left #app>.layout>main:not(.side-dock){max-width:none!important}
   :root[data-menu-position] body.dock-left #app>.layout>main:not(.side-dock){grid-column:2!important}
   :root[data-menu-position] body.dock-left #app>.layout>#globalBattleJournal{grid-column:3!important}
-  :root[data-menu-position] body.dock-right #app>.layout{grid-template-columns:minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px)) var(--dock-width)!important}
-  :root[data-menu-position] body.dock-left.dock-right #app>.layout{grid-template-columns:var(--dock-width) minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px)) var(--dock-width)!important}
   #app>.layout>main.side-dock{grid-row:1!important;width:var(--dock-width)!important;max-width:none!important;min-width:0;overflow-x:hidden;overflow-y:auto;padding:0 12px 12px!important;border-left:1px solid var(--line);border-right:1px solid var(--line);background:color-mix(in srgb,var(--panel,#111a15) 70%,transparent)}
   #app>.layout>main.side-dock[data-dock="left"]{grid-column:1!important}
   #app>.layout>main.side-dock[data-dock="right"]{grid-column:-2!important}
@@ -37,4 +37,28 @@
   :root[data-menu-position] #app>.layout>aside nav .game-menu-item{flex:0 0 auto;flex-direction:row!important;justify-content:center;gap:6px;width:auto!important;height:auto!important;padding:6px 12px!important;font-size:13px;white-space:nowrap!important}
   :root[data-menu-position] #app>.layout>aside nav .game-menu-item .game-nav-label{flex-direction:row!important;gap:6px;line-height:1.2}
   :root[data-menu-position] #app>.layout>aside nav .game-menu-item .number-badge,:root[data-menu-position] #app>.layout>aside nav .game-menu-item .quest-new{position:static!important;margin-left:2px}
+}
+@media(min-width:901px){
+  .side-dock-tabs{flex-wrap:wrap}
+  .side-dock-head .side-dock-expand{flex:0 0 auto}
+  .dock-return-bar{display:flex;margin-bottom:4px}
+  .dock-return-bar button{min-height:30px;padding:3px 12px;border-color:var(--gold);color:var(--gold)}
+  .dock-overview{display:grid;gap:10px}
+  .dock-overview-hero{display:flex;align-items:baseline;gap:8px;font-size:var(--fs-lg)}
+  .dock-overview-gold{color:var(--gold);font-weight:700}
+  .dock-overview h3{margin:6px 0 0;font-size:var(--fs-md);display:flex;justify-content:space-between;align-items:baseline}
+  .tracked-items,.dock-overview-bag{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .tracked-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto 26px;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--inset,transparent)}
+  .tracked-item-art svg{width:24px;height:24px}
+  .tracked-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tracked-item-count{font-variant-numeric:tabular-nums;color:var(--text)}
+  .tracked-item-remove{min-height:24px!important;width:26px;padding:0!important;font-size:12px;color:var(--muted)}
+  .dock-overview-bag li{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--muted)}
+}
+.item-track-button.is-tracked{border-color:var(--gold);color:var(--gold)}
+/* v0.285: the folded report column keeps only its gold edge tab (the toolbar button is gone). */
+@media(min-width:901px){
+  body.journal-collapsed #app>.layout>#globalBattleJournal{display:block!important;width:0!important;min-width:0;padding:0!important;border:0!important;overflow:visible!important}
+  body.journal-collapsed #app>.layout>#globalBattleJournal>:not(.journal-collapse-toggle){display:none!important}
+  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{display:block!important;position:fixed!important;inset:auto!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:30;font-weight:700;color:var(--gold)!important;border:1px solid var(--gold)!important;border-right:0!important;border-radius:8px 0 0 8px;background:var(--panel,#111a15)!important;box-shadow:0 4px 14px #0007}
 }

@@ -123,11 +123,8 @@
   const TIP_KEY='dreamingAbyss.journalTipSeen';
   let tipSeen=false;try{tipSeen=localStorage.getItem(TIP_KEY)==='1';}catch{}
   globalThis.dismissJournalTip=function(){tipSeen=true;try{localStorage.setItem(TIP_KEY,'1');}catch{}document.querySelectorAll?.('.journal-toolbar-tip').forEach(e=>e.remove());};
-  globalThis.journalToolbarButtonHTML=function(icon=''){
-    const label=journalCollapsed?'展開戰報':'收合戰報';
-    const tip=!tipSeen&&journalCollapsed?`<span class="journal-toolbar-tip" role="note">戰鬥紀錄收在這裡，點「展開戰報」可隨時查看。<button type="button" aria-label="知道了" onclick="event.stopPropagation();dismissJournalTip()">知道了</button></span>`:'';
-    return `<span class="journal-toolbar-wrap"><button type="button" data-journal-toggle aria-expanded="${!journalCollapsed}" aria-label="${label}" title="${label}" onclick="toggleJournalCollapsed()">${icon}<span class="journal-toggle-label">${label}</span></button>${tip}</span>`;
-  };
+  // v0.285: the report column folds only by its own button (top of the column, or the edge tab when folded).
+  globalThis.journalToolbarButtonHTML=()=>'';
   function syncJournalToggle(){
     document.body.classList.toggle('journal-collapsed',journalCollapsed);
     for(const b of document.querySelectorAll?.('[data-journal-toggle]')||[]){const label=journalCollapsed?'展開戰報':'收合戰報';const span=b.querySelector('.journal-toggle-label');if(span&&span.textContent!==label)span.textContent=label;b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-expanded',String(!journalCollapsed));}
