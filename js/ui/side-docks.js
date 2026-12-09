@@ -31,7 +31,7 @@
     return !!document.querySelector('#app .lesson-task, #app .prologue-task, body[data-prologue]');
   }
   function available(){
-    if(!desktop.matches||blocked()||typeof state==='undefined'||!state)return false;
+    if(!desktop.matches||typeof state==='undefined'||!state)return false;
     return innerWidth-journalWidth()-sizes.dock>=MIN_MAIN+24;
   }
   function centrePage(){
@@ -235,7 +235,7 @@
   globalThis.returnToExploration=function(){return setTabBase('battle');};
   const setTabBase=setTab;
   setTab=function(id,...rest){
-    if(!isDockPage(id)||typeof tab==='undefined'||tab===id||isDockPage(centrePage())||!available())return setTabBase.call(this,id,...rest);
+    if(!isDockPage(id)||typeof tab==='undefined'||tab===id||isDockPage(centrePage())||blocked()||!available())return setTabBase.call(this,id,...rest);
     const previous=tab;
     // The normal path still runs first so page locks and per-page resets apply; the centre page then returns.
     const result=setTabBase.call(this,id,...rest);
@@ -247,7 +247,7 @@
   const openTownHubBase=globalThis.openTownHub;
   if(typeof openTownHubBase==='function'){
     globalThis.openTownHub=function(mode=''){
-      if(mode!=='shop'||centrePage()==='shop'||!available())return openTownHubBase(mode);
+      if(mode!=='shop'||centrePage()==='shop'||blocked()||!available())return openTownHubBase(mode);
       dock='shop';scrollTop=0;render();return true;
     };
   }
