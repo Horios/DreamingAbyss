@@ -89,6 +89,8 @@ test('v0.172: the three forest monsters drop 凝膠護符／狼牙綴飾／纏�
   castPartySkill=function(h,i,...args){
    const ok=before(h,i,...args);if(ok!==false)casts.push(__EMBERWILD_SKILLS.byPosition(h.job,'core',i).id);return ok;
   };
+  // v0.280: a potion takes the hero's action; this test watches skill casts only.
+  state.autoPotion=false;
   startSelectedExploration();
   for(const e of foes){e.hp=e.maxhp=100000;e.atk=0;}
   globalThis.forestCasts=casts;globalThis.baseAttackSpeed=battleStats(state).speedPct;

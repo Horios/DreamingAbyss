@@ -48,7 +48,7 @@ test('filter dialog preserves state and sort sits alongside the inventory list',
 });
 test('potion descriptions describe their fixed HP role without obsolete low-price copy',()=>{
  const rows=published.inventoryIcons.filter(x=>x.kind==='item'&&x.key.startsWith('heal_'));
- assert.equal(rows.length,4);
+ assert.equal(rows.length,6);
  assert(rows.every(x=>x.description.includes('固定生命值')&&!/價格低廉|日常探索/.test(x.description)));
  for(const row of rows)assert.equal(require('../js/ui/inventory-icon-model.js').descriptionDefaults['item:'+row.key],row.description);
  const r=game();

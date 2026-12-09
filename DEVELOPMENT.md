@@ -2265,3 +2265,43 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
 - `js/ui/seconds-battle.js`：按鈕放在「冒險配置」旁。
 - `css/responsive.css`：移除左側直條樣式；提示氣泡樣式；901–1100px 戰報展開時按鈕只顯示圖示；手機版不顯示。
 - 測試：`tests/runtime.cjs` 預設以戰報展開啟動（`journalFolded` 選項可關閉）；`responsive-shell`、`battle-summary` 更新斷言並新增預設收合與提示測試。
+
+## v0.280 脫戰休息、藥水無冷卻並占用行動、治療藥水品項調整
+
+合併 `claude/laughing-ptolemy-cukypt` 的 `d199c12`、`dcf727d`（壓縮為單一提交）。
+
+- `js/combat/seconds-runtime.js`：
+  - 脫戰後保留行動條。每次輪到角色行動時，若低於尋怪門檻：HP 低於戰鬥外喝藥門檻就喝藥，到達後改為休息（每次恢復 HP／MP 各 5%）。全隊都達到尋怪門檻才開始尋怪。
+  - 移除脫戰每秒回血。
+  - 戰鬥中 HP 低於戰鬥中喝藥門檻時，該次行動改為喝藥，原本要用的技能保留冷卻。
+  - 匯入平衡檔時先轉換舊藥水 ID。
+- `js/items/healing-potions.js`：
+  - 藥水無冷卻，喝藥訊息註明占用行動。
+  - 每名角色新增戰鬥外喝藥門檻 `recoveryPotionThresholdPct`（預設 50%），與戰鬥中門檻 `autoPotionThresholdPct` 分開設定。
+  - 設定視窗、商店、說明文字同步更新。
+- `js/items/healing-potion-model.js`：
+  - 藥水改為六種：`heal_small` 治療藥水(小)、`heal_small_vip` 精製治療藥水(小)（VIP1）、`heal_greater` 治療藥水(中)、`heal_greater_vip` 精製治療藥水(中)（VIP2，尚未開放）、`heal_supreme` 治療藥水(大)、`heal_supreme_vip` 精製治療藥水(大)（VIP3，尚未開放）。
+  - `heal_standard` 改名為 `heal_small_vip`。平衡檔的道具、商店、掉落、圖示引用，以及存檔的庫存、指定藥水、備用順序都會自動轉換。
+- `js/core/core-game.js`：存檔 `consumables` 中的舊藥水 ID 同步轉換。
+- `js/combat/seconds-schema.js`：
+  - 新增 `recovery.restHpFraction`、`restMpFraction`（預設 0.05）。
+  - 刪除 `recovery.hpFractionPerSecond`。匯入舊檔時自動移除。
+- `js/ui/seconds-battle.js`：設定區標題改為「尋怪門檻」，說明改寫，移除脫戰回血的 HP 預測。
+- `js/world/region-vouchers.js`、`js/items/shop-inventory.js`、`js/equipment/economy-salvage.js`：原本指向 `heal_standard` 的預設改為 `heal_small`。
+- `js/ui/inventory-icon-model.js`、`data/balance/`：藥水資料、商店上架、圖示說明更新。`combat/rules.json` 刪除 `hpFractionPerSecond`，加入休息恢復比例。
+- 測試：
+  - `healing-potions` 改測新品項與無冷卻，加入舊 ID 轉換測試。
+  - `recovery-healer`、`recovery-progress` 改測休息行動。
+  - `seconds-runtime` 移除藥水冷卻斷言。
+
+## v0.281 修正 v0.280 遺漏的測試與精製藥水說明
+
+v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言。與 v0.279 逐檔比對，修正後剩下的失敗項目和 v0.279 相同。
+
+- `data/balance/items/inventory-icons.json`、`js/ui/inventory-icon-model.js`：精製藥水說明加入「固定生命值」，與一般藥水一致。
+- `continuous-exploration`：藥水冷卻斷言改為 0；角色無法行動時不喝藥；魔力藥水無冷卻。
+- `equipment-skill-system`：關閉自動喝藥，避免喝藥占掉測試要觀察的技能行動。
+- `inventory-runtime`：堆疊測試改用 `heal_small_vip`。
+- `offline-receipts`、`item-descriptions`、`shop-rule-price-name`：藥水名稱改為「治療藥水(小)」。
+- `gear-inventory-controls`：治療藥水說明列數改為 6。
+- `realtime-combat`：冒險配置標題改為「尋怪門檻」。

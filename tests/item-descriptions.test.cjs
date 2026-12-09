@@ -41,7 +41,7 @@ test('shop, inventory, life stock, gems, scrolls and old token snapshots use cur
  }
  r.run("setShopCategory('fixed')");
  // v0.179: the elemental potions are off the shop; the fixed goods are the healing potions.
- assert.match(r.run('shopView()'),/簡易治療藥水/);assert.doesNotMatch(r.run('shopView()'),/(附魔|抗性|增幅)藥水/);
+ assert.match(r.run('shopView()'),/治療藥水\(小\)/);assert.doesNotMatch(r.run('shopView()'),/(附魔|抗性|增幅)藥水/);
  assert.match(r.run('craftingView()'),/以太鍛鐵/);
 
  assert.equal(r.run('companionTokenDescription({tokenId:"berserk",snapshot:{description:"舊快照",name:"舊信物"}})'),'管理器的信物');
