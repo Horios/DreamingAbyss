@@ -51,11 +51,38 @@
  // Out-of-combat healing (v0.068): during recovery a hero whose 戰鬥外治療 option is on may cast equipped heal or regen
  // skills on allies below the recovery HP target. Nothing else acts while no enemy is present.
  const recoveryHealer=x=>phase==='recovery'&&!!x&&Object.hasOwn(x,'job')&&x.recoveryHealing===true&&x.hp>0;
- const belowRecoveryTarget=()=>living().some(h=>h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9);
+ // v0.280: out of combat the action bar keeps running. On each action a hero below the 尋怪門檻 drinks a healing potion while
+ // its HP is under its out-of-combat potion threshold, then rests (a share of max HP and MP per action) until the 尋怪門檻.
+ // Exploration resumes only when every living hero has met the 尋怪門檻.
+ function heroMp(h){const m=mana(h);return {max:m.maxMp,now:engine?.actors.some(a=>a.definition.id===key(h))?engine.actor(key(h)).mp:h.mp??m.maxMp};}
+ function recoveryTargetMet(h){const c=thresholds(),max=stats(h).hp,m=heroMp(h);return h.hp>=c.minimumHpRatio*max-1e-9&&m.now>=c.minimumMpRatio*m.max-1e-9;}
+ function recoveryAction(h){
+  if(!h||!Object.hasOwn(h,'job')||h.hp<=0||recoveryTargetMet(h))return null;
+  const max=stats(h).hp,potionLine=Math.min(thresholds().minimumHpRatio,(h.recoveryPotionThresholdPct??50)/100);
+  if(h.hp<potionLine*max-1e-9&&globalThis.healingPotionWanted?.(h,{ignoreThreshold:true}))return 'potion';
+  return 'rest';
+ }
+ const recoveryPending=()=>living().some(h=>recoveryAction(h));
+ function performRecoveryAction(h){
+  const action=recoveryAction(h);if(!action)return false;
+  if(action==='potion'&&useAutoHealingPotion(h,{ignoreThreshold:true})){recordAction(key(h),characterName(h),'喝藥');return true;}
+  const r=config().recovery,max=stats(h).hp,m=heroMp(h);
+  const apply=()=>{h.hp=Math.min(max,h.hp+max*(r.restHpFraction??.05));if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)));h.mp=engine.actor(key(h)).mp;}};
+  const fx=globalThis.EmberwildBattleEffects;if(fx?.quiet)fx.quiet(apply);else apply();
+  recordAction(key(h),characterName(h),'休息');
+  return true;
+ }
+ // v0.280: in combat a hero at or below the potion threshold drinks instead of acting (potions have no cooldown).
+ function combatPotionAction(h){
+  if(!Object.hasOwn(h,'job')||h.hp<=0)return false;
+  if(globalThis.healingPotionWanted?.(h)&&useAutoHealingPotion(h)){recordAction(key(h),characterName(h),'喝藥');return true;}
+  if(h.autoManaPotion&&EmberwildAutoPotions.useMana(h)){recordAction(key(h),characterName(h),'喝藥');return true;}
+  return false;
+ }
  function canUse(view,s){
   const x=unit(view.id),d=skill(s.id);if(!x||x.hp<=0||!d)return false;
   const hero=Object.hasOwn(x,'job'),t=timing(d),effect=d.effect||d.kind;
-  if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!belowRecoveryTarget())return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,adapter(x,d).index,true).length;}
+  if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!living().some(h=>recoveryAction(h)&&h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9))return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,adapter(x,d).index,true).length;}
   if((t.minTargets||1)>(hero?foes:living()).filter(e=>e.hp>0).length)return false;
   if(t.requiredTargetStatusId&&!statusList().some(s=>s.statusId===t.requiredTargetStatusId&&unit(s.targetKey)?.hp>0&&(hero?foes:living()).some(x=>key(x)===s.targetKey)))return false;
   if(!hero){const c=EmberwildControlState.states[x.id];if(c?.rage||!living().length)return false;if(effect==='revive')return foes.some(e=>e.hp<=0);if(effect==='summonAllies')return !globalThis.enemySummonsAlive?.(x);if(t.condition==='injured')return foes.some(e=>e.hp>0&&e.hp/e.maxhp<config().healThreshold);if(t.condition==='missingEffect'&&effect==='shield')return x.shield<x.atk*(d.power||0);return true;}
@@ -168,7 +195,6 @@
   // and hid the effect of real regen ticks such as 晨光祝福).
   // v0.172: gear and token passives that restore a fixed amount of HP per second (凝膠復原), in and out of battle, quietly.
   if(delta>0)globalThis.__EMBERWILD_GEAR_REGEN?.(delta);
-  if(phase==='recovery'&&delta>0){const regen=()=>{for(const h of heroes())h.hp=Math.min(stats(h).hp,h.hp+stats(h).hp*config().recovery.hpFractionPerSecond*delta);},fx=globalThis.EmberwildBattleEffects;if(fx?.quiet)fx.quiet(regen);else regen();}
   for(const h of heroes()){h.healPotionCooldownRemaining=Math.max(0,(h.healPotionCooldownRemaining||0)-delta);h.manaPotionCooldownRemaining=Math.max(0,(h.manaPotionCooldownRemaining||0)-delta);for(const id of Object.keys(h.eventPassiveCooldowns||{}))h.eventPassiveCooldowns[id]=Math.max(0,h.eventPassiveCooldowns[id]-delta);const b=h.imbue;if(b?.remainingTurns){b.remainingTurns=Math.max(0,b.remainingTurns-delta);if(!b.remainingTurns)h.imbue=null;}}
   for(const c of Object.values(EmberwildControlState.states))for(const s of Object.values(c))if(s.secondsUntil!==undefined)s.turns=Math.max(0,s.secondsUntil-at);
  }
@@ -221,7 +247,7 @@
   x.mp=engine.actor(event.actorId).mp;
   if(event.type==='castStart'){recordAction(event.actorId,Object.hasOwn(x,'job')?characterName(x):combatEnemyName(x),'詠唱');note((Object.hasOwn(x,'job')?characterName(x):combatEnemyName(x))+'開始施放 '+skill(event.skillId).name);return;}
   if(event.type==='interrupt'){note((Object.hasOwn(x,'job')?characterName(x):combatEnemyName(x))+'的施法被中斷。');return;}
-  if(event.type==='blocked'){if(foes.some(e=>e.hp>0))note(combatEnemyName(x)+' 因畏懼延後行動。');return;}
+  if(event.type==='blocked'){if(x.__secondsHandled){delete x.__secondsHandled;return;}if(foes.some(e=>e.hp>0))note(combatEnemyName(x)+' 因畏懼延後行動。');return;}
   if(event.type==='basic'){
    basicAction(x);  }else if(event.type==='skill'||event.type==='castComplete'){
    const s=engine.find(event.actorId).definition.skills.find(s=>s.id===event.skillId);if(s){if(castResolved(x,s))recordAction(event.actorId,Object.hasOwn(x,'job')?characterName(x):combatEnemyName(x),skill(s.id).name);}
@@ -235,14 +261,11 @@
   const a=engine?.find?.(view.id);if(!a)return false;
   return a.definition.skills.some(s=>{const d=skill(s.id),effect=d?.effect||d?.kind;return ['heal','regen'].includes(effect)&&(a.ready[s.id]||0)<=engine.now&&(a.retryAt?.[s.id]||0)<=engine.now&&engine.mana(a,engine.now)>=engine.mpCost(a,s)&&canUse(view,s)!==false;});
  }
- const handlers={canAct:view=>{const x=unit(view.id);return !!x&&x.hp>0&&living().length>0&&(foes.some(e=>e.hp>0)||recoveryHealer(x)&&recoveryHealReady(view));},canUse,
-  beforeAction(view,skill){const x=unit(view.id);if(!foes.some(e=>e.hp>0))return !!skill&&recoveryHealer(x);if(Object.hasOwn(x,'job'))return true;const f=EmberwildControlState.states[x.id]?.fear;return !f||Math.random()>=f.skipChance;},onEvent:handleEvent};
- function automaticSupplies(){for(const h of living()){
-  const max=stats(h).hp,hpNeeded=h.autoPotion&&h.hp/max<=h.autoPotionThresholdPct/100;
-  if(hpNeeded&&h.healPotionCooldownRemaining<=0)useAutoHealingPotion(h);
-  let mpNeeded=false;if(h.autoManaPotion){const m=mana(h),mp=engine?.actors.some(a=>a.definition.id===key(h))?engine.actor(key(h)).mp:h.mp??m.maxMp;mpNeeded=mp/m.maxMp<=h.autoManaPotionThresholdPct/100;if(mpNeeded&&h.manaPotionCooldownRemaining<=0)EmberwildAutoPotions.useMana(h);}
-  for(const [kind,needed,left] of [['hp',hpNeeded,h.healPotionCooldownRemaining],['mp',mpNeeded,h.manaPotionCooldownRemaining]])if(needed&&left>0)addTimer('supply:'+key(h)+':'+kind,key(h),left,null,{kind:'supply'});
- }}
+ const handlers={canAct:view=>{const x=unit(view.id);return !!x&&x.hp>0&&living().length>0&&(foes.some(e=>e.hp>0)||phase==='recovery'&&(recoveryHealer(x)&&recoveryHealReady(view)||!!recoveryAction(x)));},canUse,
+  // A potion or a rest takes the action: the hero's bar restarts and the skill it would have used keeps its cooldown.
+  beforeAction(view,skill){const x=unit(view.id);if(!foes.some(e=>e.hp>0)){if(skill)return recoveryHealer(x);if(phase==='recovery'&&performRecoveryAction(x))x.__secondsHandled=true;return false;}if(Object.hasOwn(x,'job')){if(combatPotionAction(x)){x.__secondsHandled=true;return false;}return true;}const f=EmberwildControlState.states[x.id]?.fear;return !f||Math.random()>=f.skipChance;},onEvent:handleEvent};
+ // v0.280: potions are taken as an action (beforeAction); nothing is drunk outside a hero's turn any more.
+ function automaticSupplies(){}
  function finish(){
   if(ended||!foes.length||living().length&&foes.some(e=>e.hp>0))return false;
   ended=true;const victory=living().length>0,finalAttempt=foes.some(e=>e.kind==='final');
@@ -261,7 +284,8 @@
   return true;
  }
  function thresholds(){return {...config().recovery,...party.explorationRecovery};}
- function recoveryWait(){const c=thresholds();let wait=Math.max(0,recoveryUntil-mono());for(const h of heroes()){const max=stats(h).hp,m=mana(h),a=engine.actors.find(a=>a.definition.id===key(h)),mpRate=a?.alive?a.definition.mpRegenPerSecond:0,hpMissing=Math.max(0,c.minimumHpRatio*max-h.hp),mpMissing=Math.max(0,c.minimumMpRatio*m.maxMp-(a?engine.actor(key(h)).mp:h.mp??m.maxMp));if(hpMissing)wait=Math.max(wait,c.hpFractionPerSecond>0?hpMissing/(max*c.hpFractionPerSecond):Infinity);if(mpMissing)wait=Math.max(wait,mpRate>0?mpMissing/mpRate:Infinity);}return wait;}
+ // v0.280: recovery lasts at least the encounter delay and until no living hero still needs to drink or rest.
+ function recoveryWait(){const wait=Math.max(0,recoveryUntil-mono());return recoveryPending()?Infinity:wait;}
  const RECOVERY_STEP_SECONDS=1;
  function recoveryStep(){
   let at=Math.max(mono(),scheduledAt);const progress=engine.advanceTo(at,{maxEvents:2000});clock(engine.now/1e6);cleanTimers();syncResources();if(!progress.complete)return {delaySeconds:.000001};
@@ -338,10 +362,11 @@
   const c=party.offlineExploration;if(c){c.version=3;c.combat=null;}
  }
  const oldValidate=validateBalanceConfig,oldApply=applyBalanceConfig,oldExport=exportableBalance;
- validateBalanceConfig=function(input){if(importing)return oldValidate(input);Schema.assertJSON(input);const d=Schema.normalize(input);return Schema.attach(oldValidate(Schema.legacy(d)),d);};
+ const potionMigrate=input=>input&&typeof input==='object'&&globalThis.EmberwildHealingPotions?EmberwildHealingPotions.migrate(copy(input)):input;
+ validateBalanceConfig=function(input){if(importing)return oldValidate(input);Schema.assertJSON(input);input=potionMigrate(input);const d=Schema.normalize(input);return Schema.attach(oldValidate(Schema.legacy(d)),d);};
  // A failed import is rolled back by inner layers with a document exported while importing, which has no seconds fields;
  // restore the seconds rules in force before this import so monster intervals and skill timing are not reset to defaults.
- applyBalanceConfig=function(input,options={}){Schema.assertJSON(input);const d=Schema.normalize(input),prior=source;importing++;let out,failed=true;try{out=oldApply(Schema.legacy(d),{...options,persist:false});failed=false;}finally{importing--;if(failed&&importing===0)install(prior);}install(Schema.normalize(Schema.attach(oldExport(),d)));engine=null;owner=party;if(party?.offlineExploration?.combat?.seconds)restore(party.offlineExploration.combat.seconds);else if(party&&foes.length)migrateLegacy();if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;};
+ applyBalanceConfig=function(input,options={}){Schema.assertJSON(input);input=potionMigrate(input);const d=Schema.normalize(input),prior=source;importing++;let out,failed=true;try{out=oldApply(Schema.legacy(d),{...options,persist:false});failed=false;}finally{importing--;if(failed&&importing===0)install(prior);}install(Schema.normalize(Schema.attach(oldExport(),d)));engine=null;owner=party;if(party?.offlineExploration?.combat?.seconds)restore(party.offlineExploration.combat.seconds);else if(party&&foes.length)migrateLegacy();if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;};
  exportableBalance=function(){const d=oldExport();return importing?d:Schema.attach(d,source);};
  const oldEnemyCast=castEnemySharedSkill;castEnemySharedSkill=function(e,s,...args){const d=skill(s?.id);if(d?.type!=='proc')return oldEnemyCast(e,s,...args);const k=key(e)+':'+d.id;if((procReady[k]||0)>partyClock)return false;const out=oldEnemyCast(e,s,...args);if(out!==false)procReady[k]=partyClock+(timing(d)?.cooldownSeconds||0);return out;};
  const oldCast=castPartySkill,oldSupport=castSupport;
