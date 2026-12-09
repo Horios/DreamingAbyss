@@ -34,7 +34,7 @@
   #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{padding:5px 10px!important;gap:2px!important}
 }
 
-@media(min-width:901px){#app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main>.battle-enemy-icon{zoom:.66;margin:0 auto!important}}
+@media(min-width:901px){#app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main>.battle-enemy-icon{zoom:.82;margin:0 auto!important}}
 /* The battlefield fills the page height; on tall screens the spare height spreads between the two sides instead of
    collecting under the field. */
 @media(min-width:901px){
