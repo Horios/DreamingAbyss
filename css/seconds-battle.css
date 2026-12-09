@@ -86,7 +86,7 @@ body.seconds-cooldowns-hidden #app .seconds-charge-list{display:none!important}
 #app .seconds-battlefield .seconds-charge-name{position:static!important;font-size:12px!important;line-height:1.3!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .seconds-battlefield .seconds-charge-time{position:static!important;inset:auto!important;font-size:12px!important;text-shadow:none!important;color:var(--muted);text-align:right}
 #app .seconds-charge-track{grid-column:1/-1;display:block;height:6px;border-radius:4px;background:#2b3442;overflow:hidden}
-#app .seconds-charge-fill{display:block;width:100%;height:100%;background:#e5b85c;transform-origin:left center;will-change:transform}
+#app .seconds-charge-fill{display:block;width:100%;height:100%;background:#e5b85c;transform-origin:left center;will-change:transform;transition:transform .05s linear}
 #app .seconds-charge-skill .seconds-charge-fill{background:#a98be0}
 #app .seconds-charge.needs-mp .seconds-charge-fill{background:#5965b2}
 #app .seconds-battlefield .seconds-states{justify-content:flex-start!important;gap:6px!important;min-height:0}

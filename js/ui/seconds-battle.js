@@ -257,8 +257,6 @@
   ;};
  battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  const baseTick=tick;tick=function(...args){const out=baseTick(...args);sync();return out;};
- // Charge bars follow every animation frame instead of the 50 ms tick, so they keep moving smoothly between redraws.
- if(typeof requestAnimationFrame==='function'){const frame=()=>{try{if(running&&tab==='battle'&&!document.hidden)sync();}catch{}requestAnimationFrame(frame);};requestAnimationFrame(frame);}
  // v0.074: active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}
  function detail(s,h=state){
