@@ -21,7 +21,7 @@
     "test:icons": "node --test tests/skill-board.test.cjs tests/skill-icons.test.cjs tests/skill-fallback-icons.test.cjs",
     "test:pages": "node --test tests/text-rarity-runtime.test.cjs tests/forge-equipped-runtime.test.cjs tests/boss-class-crafting.test.cjs tests/page-boundaries.browser.test.cjs",
     "test:interface": "node --test tests/mobile-layout.browser.test.cjs tests/ui-layout.browser.test.cjs tests/responsive-shell.browser.test.cjs tests/page-readability.browser.test.cjs tests/skill-fallback-icons.test.cjs tests/character-avatars.browser.test.cjs",
-    "test:skill-effects": "node --test tests/skill-effects.test.cjs tests/status-advanced.test.cjs tests/skill-induction.test.cjs tests/skill-induction-editor.browser.test.cjs",
+    "test:skill-effects": "node --test tests/skill-effects.test.cjs tests/status-advanced.test.cjs",
     "test:save-compatibility": "node --test tests/team-model.test.cjs tests/team-runtime.test.cjs tests/team-save-compatibility.test.cjs tests/team-save-compatibility.browser.test.cjs",
     "test:balance": "node --test tests/balance-roundtrip.test.cjs",
     "test:quests": "node --test tests/daily-commissions.test.cjs tests/quest-design.test.cjs",

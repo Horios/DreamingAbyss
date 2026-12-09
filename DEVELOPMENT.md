@@ -2341,3 +2341,9 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 - `js/ui/responsive-shell.js`、`css/side-docks.css`：戰報欄的收合按鈕改為金色外框的「收合戰報 ›」。
 - 測試：`menu-position-options` 改為檢查固定底部；新增 `side-docks.browser.test.cjs`；`mobile-layout`、`responsive-shell`、`battle-summary`、`ui-layout` 更新桌面斷言；`tools/override-baseline.json` 的 `render` 包裝數 33 → 34（側欄）。
 - 合併進 `chatgpt-dev` 時版本已到 v0.282，本次改為 v0.283；新樣式表放在 `visual-standard.css` 之前，保持它是最後一個樣式表。戰場只延伸不收縮，矮螢幕不會互相重疊。
+
+## v0.284 修正 v0.283 部署檢查
+
+- `data/preview-version.json`：`2bbb7aa` 沿用了 v0.283，版本檢查要求每個 commit 加 1，改為 v0.284。
+- `.github/workflows/test-skill-gems.yml`：回歸測試清單移除已刪除的 `tests/forge-quality-performance.test.cjs`（找不到檔案導致整個工作失敗、部署被跳過）。
+- `package.json`：`test:skill-effects` 移除早已刪除的 `skill-induction` 兩個測試檔。
