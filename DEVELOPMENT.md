@@ -2293,3 +2293,15 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
   - `healing-potions` 改測新品項與無冷卻，加入舊 ID 轉換測試。
   - `recovery-healer`、`recovery-progress` 改測休息行動。
   - `seconds-runtime` 移除藥水冷卻斷言。
+
+## v0.281 修正 v0.280 遺漏的測試與精製藥水說明
+
+v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言。與 v0.279 逐檔比對，修正後剩下的失敗項目和 v0.279 相同。
+
+- `data/balance/items/inventory-icons.json`、`js/ui/inventory-icon-model.js`：精製藥水說明加入「固定生命值」，與一般藥水一致。
+- `continuous-exploration`：藥水冷卻斷言改為 0；角色無法行動時不喝藥；魔力藥水無冷卻。
+- `equipment-skill-system`：關閉自動喝藥，避免喝藥占掉測試要觀察的技能行動。
+- `inventory-runtime`：堆疊測試改用 `heal_small_vip`。
+- `offline-receipts`、`item-descriptions`、`shop-rule-price-name`：藥水名稱改為「治療藥水(小)」。
+- `gear-inventory-controls`：治療藥水說明列數改為 6。
+- `realtime-combat`：冒險配置標題改為「尋怪門檻」。

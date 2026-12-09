@@ -119,7 +119,7 @@ test('offline receipt shows the real names of consumed items and omits the clock
  r.run('party.offlineExploration.receipt.consumed={"item:heal_small":2,"material:光輝碎塊":4,"item:legacy-potion":1};changeOfflineGearPage(0)');
  const html=r.elements.get('offline-settlement').innerHTML;
  assert.match(html,/道具消耗/);
- assert.match(html,/簡易治療藥水/);
+ assert.match(html,/治療藥水\(小\)/);
  assert.match(html,/光輝碎塊/);
  assert.match(html,/舊版治療藥水/);
  assert.doesNotMatch(html,/item:heal_small|item:legacy-potion|改時鐘作弊/);

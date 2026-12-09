@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 132,
+  "dataRevision": 133,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "d10b093e81fc17deef087a00753af35b7484b76a99ba95f32055c2f38daa46c4",
-    "bytes": 535187
+    "sha256": "e245e99309efca12fcabcde9d7bfacc06fb6f4a42809780a57946ee2d10b23f0",
+    "bytes": 535232
   },
   "layout": {
     "": [
@@ -523,9 +523,9 @@
       "file": "items/inventory-icons.json",
       "source": "inventoryIcons",
       "present": true,
-      "version": 21,
-      "sha256": "9cd98399978d39cb6431ec88ae2346cca4c926e6eeef5cbca32984dd0cb83d79",
-      "bytes": 13082,
+      "version": 22,
+      "sha256": "cda29725fddf3e51759f0d72e2678083bdb591180e64b4bd9e49b111fac3395b",
+      "bytes": 13127,
       "dependsOn": [
         "characters/classes",
         "characters/companion-settings",

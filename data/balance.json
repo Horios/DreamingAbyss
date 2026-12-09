@@ -11242,7 +11242,7 @@
       "kind": "item",
       "key": "heal_small_vip",
       "iconType": "auto",
-      "description": "精製配方的小瓶治療藥水，恢復量比一般小瓶多。"
+      "description": "精製配方的小瓶治療藥水，恢復的固定生命值比一般小瓶多。"
     },
     {
       "kind": "item",
@@ -11254,7 +11254,7 @@
       "kind": "item",
       "key": "heal_greater_vip",
       "iconType": "auto",
-      "description": "精製配方的中瓶治療藥水，恢復量比一般中瓶多。"
+      "description": "精製配方的中瓶治療藥水，恢復的固定生命值比一般中瓶多。"
     },
     {
       "kind": "item",
@@ -11266,7 +11266,7 @@
       "kind": "item",
       "key": "heal_supreme_vip",
       "iconType": "auto",
-      "description": "精製配方的大瓶治療藥水，恢復量比一般大瓶多。"
+      "description": "精製配方的大瓶治療藥水，恢復的固定生命值比一般大瓶多。"
     },
     {
       "kind": "item",

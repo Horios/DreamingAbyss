@@ -30,16 +30,16 @@ test('unified API: add, count, has, all-or-nothing removal across stacks, merge 
  assert.equal(r.run('EmberwildItems.remove("material:鍛鐵",1501)'),false);assert.equal(r.run('state.ore'),1500);
  assert.equal(r.run('EmberwildItems.remove("material:鍛鐵",1000)'),true);assert.deepEqual(json(r,"sizes('material:鍛鐵')"),[500]);assert.equal(r.run('state.ore'),500);
  r.run('state.dust=5');assert.equal(r.run('EmberwildItems.removeMany({"material:鍛鐵":10,"material:粉塵":6})'),false);assert.equal(r.run('state.ore'),500);assert.equal(r.run('state.dust'),5);
- r.run('EmberwildItems.add("item:heal_standard",150)');const [a,b]=json(r,"EmberwildItems.stacks().filter(s=>s.item==='item:heal_standard').map(s=>s.uid)");
- r.ctx.a=a;r.ctx.b=b;const uid=r.run('EmberwildItems.split(a,40)');r.ctx.c=uid;assert.deepEqual(json(r,"sizes('item:heal_standard')"),[59,40,51]);
+ r.run('EmberwildItems.add("item:heal_small_vip",150)');const [a,b]=json(r,"EmberwildItems.stacks().filter(s=>s.item==='item:heal_small_vip').map(s=>s.uid)");
+ r.ctx.a=a;r.ctx.b=b;const uid=r.run('EmberwildItems.split(a,40)');r.ctx.c=uid;assert.deepEqual(json(r,"sizes('item:heal_small_vip')"),[59,40,51]);
  assert.throws(()=>r.run('EmberwildItems.merge(c,EmberwildItems.stacks().find(s=>s.item==="material:鍛鐵").uid)'),/不同物品/);
- assert.equal(r.run('EmberwildItems.merge(b,a)'),40);assert.deepEqual(json(r,"sizes('item:heal_standard')"),[99,40,11]);assert.equal(r.run('party.members[0].healingPotions.heal_standard'),150);audit(r);
+ assert.equal(r.run('EmberwildItems.merge(b,a)'),40);assert.deepEqual(json(r,"sizes('item:heal_small_vip')"),[99,40,11]);assert.equal(r.run('party.members[0].healingPotions.heal_small_vip'),150);audit(r);
  // Tickets are quest items: counted and spent through the same API, no bag slot.
  r.run('EmberwildItems.add("item:companion-ticket-10",5)');assert.equal(r.run('companionTicketCount(10)'),5);assert.equal(r.run('EmberwildItems.slots().tabs.special.used'),1);
  assert.equal(r.run('EmberwildItems.remove("item:companion-ticket-10",6)'),false);assert.equal(r.run('EmberwildItems.remove("item:companion-ticket-10",5)'),true);assert.equal(r.run('companionTicketCount(10)'),0);
 });
 test('slots are counted per tab: 裝備 / 信物 / 寶石 / 素材 / 消耗品 / 特殊, 100 each; worn gear is free',()=>{
- const r=game();r.run(`clearStackables();for(const k of Object.keys(party.achievements.tickets))delete party.achievements.tickets[k];state.bag=state.bag.filter(g=>gearWearer(g.id));for(let i=0;i<15;i++)state.bag.push(fixture('g'+i));state.ore=1500;state.dust=2000;state.gems[0]=3;EmberwildItems.add('item:heal_standard',120);EmberwildItems.add('item:companion-ticket-10',5);`);
+ const r=game();r.run(`clearStackables();for(const k of Object.keys(party.achievements.tickets))delete party.achievements.tickets[k];state.bag=state.bag.filter(g=>gearWearer(g.id));for(let i=0;i<15;i++)state.bag.push(fixture('g'+i));state.ore=1500;state.dust=2000;state.gems[0]=3;EmberwildItems.add('item:heal_small_vip',120);EmberwildItems.add('item:companion-ticket-10',5);`);
  const tabs=()=>json(r,'Object.fromEntries(Object.entries(EmberwildItems.slots().tabs).map(([k,t])=>[k,[t.used,t.capacity]]))');
  assert.deepEqual(tabs(),{equipment:[15,100],token:[0,100],gem:[1,100],material:[5,100],consumable:[2,100],special:[1,100]});assert.equal(r.run('EmberwildItems.slots().enforced'),true);
  r.run("unequipSharedGear(state.equipped[0])");assert.equal(tabs().equipment[0],16);r.run("equipSharedGear('g0',memberKey(state),0)");assert.equal(tabs().equipment[0],15);
@@ -48,7 +48,7 @@ test('slots are counted per tab: 裝備 / 信物 / 寶石 / 素材 / 消耗品 /
  r.run('globalThis.idoc=exportableBalance();idoc.balanceSettings.inventory.capacities.gem=150;applyBalanceConfig(idoc,{persist:false})');assert.deepEqual(tabs().gem,[1,150]);
  assert.match(r.run('inventoryTabs()'),/背包格數[^]*寶石 1 \/ 150[^]*特殊 1 \/ 100/);
  assert.equal(r.run("EmberwildItems.byCategory('equipment').length"),15);assert.equal(r.run("EmberwildItems.byCategory('special')[0].quantity"),5);assert.equal(r.run("EmberwildItems.getGear('g3').id"),'g3');
- assert.equal(r.run("EmberwildItems.definition('material:鍛鐵').category"),'enhancementMaterial');assert.equal(r.run("EmberwildItems.definition('gem:0').maxStack"),99);assert.equal(r.run("EmberwildItems.definition('item:heal_standard').tab"),'consumable');
+ assert.equal(r.run("EmberwildItems.definition('material:鍛鐵').category"),'enhancementMaterial');assert.equal(r.run("EmberwildItems.definition('gem:0').maxStack"),99);assert.equal(r.run("EmberwildItems.definition('item:heal_small_vip').tab"),'consumable');
  const b=JSON.parse(r.run("JSON.stringify(EmberwildItems.gearDefinition(findGear('g1')))"));assert.equal(b.stackable,false);assert.equal(b.maxStack,1);assert.equal(b.tab,'equipment');
  // Identical gear stays two instances.
  r.run("globalThis.twin=structuredClone(findGear('g1'));twin.id='g1-twin';EmberwildItems.addGear(twin)");assert.equal(tabs().equipment[0],16);assert.throws(()=>r.run("EmberwildItems.addGear(structuredClone(twin))"),/重複/);audit(r);
