@@ -112,6 +112,19 @@
     if(!group||group.pages.length<2)return '';
     return `<nav class="game-subtabs" aria-label="${esc(group.label)}分頁">${group.pages.map(page=>{const on=active(page,current),reminder=pageReminder(page);return `<button type="button" data-subpage="${esc(page.id)}" class="${on?'active':''}" onclick="${action(page)}" ${on?'aria-current="page"':''}><span class="game-nav-label">${navIcon(page.id)}${esc(page.label)}</span>${reminder.html}</button>`;}).join('')}</nav>`;
   };
+  // Combat redraws #app many times a second. A press that starts on a menu button which a redraw then replaces
+  // loses its click (the button under pointerdown is gone by pointerup). Replay it on the new copy of that button.
+  if(typeof document!=='undefined'&&document.addEventListener){
+    const navKey=e=>e?.closest?.('[data-nav-group],.game-subtabs [data-subpage]');
+    const idOf=b=>b?.dataset.navGroup?'g:'+b.dataset.navGroup:b?.dataset.subpage?'p:'+b.dataset.subpage:'';
+    let pressed=null;
+    document.addEventListener('pointerdown',e=>{const b=navKey(e.target);pressed=b?{button:b,id:idOf(b)}:null;},true);
+    document.addEventListener('pointerup',e=>{
+      const p=pressed;pressed=null;if(!p||p.button.isConnected)return;
+      const b=navKey(document.elementFromPoint?.(e.clientX,e.clientY));
+      if(b&&idOf(b)===p.id)setTimeout(()=>{if(b.isConnected)b.click();},0);
+    },true);
+  }
   globalThis.EmberwildNavigation=Object.freeze({VERSION,PAGES:Object.freeze({...PAGES}),defaults:()=>copy(DEFAULTS),normalize,get design(){return copy(design);},get order(){return orderedGroups().map(g=>g.id);}});
 
   const exportBase=exportableBalance;

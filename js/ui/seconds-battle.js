@@ -16,6 +16,9 @@
  // skill coming off cooldown during the bar changes the label at once, and the action taken matches what was shown.
  function nextActionLabel(unitId,at){
   const p=C.previewNextAction?.(unitId,at);if(!p)return '待命';
+  if(p.type==='rest')return '休息';
+  if(p.type==='potion')return '喝藥';
+  if(p.type==='idle')return '待命';
   if(p.type==='basic')return '普攻';
   const name=S.byId(p.skillId)?.name||C.source.skillSystem.definitions.find(x=>x.id===p.skillId)?.name||'技能';
   return p.type==='cast'?'施放中 · '+name:name;
