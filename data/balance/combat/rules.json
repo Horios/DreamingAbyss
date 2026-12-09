@@ -135,7 +135,6 @@
     },
     "actionModel": "independent",
     "recovery": {
-      "hpFractionPerSecond": 0.02,
       "mpRegenMultiplier": 1,
       "minimumHpRatio": 1,
       "minimumMpRatio": 0,

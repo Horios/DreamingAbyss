@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 131,
+  "dataRevision": 132,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "1a7db567511936484505d4a6a98f134809b7a7b3d51fea014c1268be545bb042",
-    "bytes": 535226
+    "sha256": "d10b093e81fc17deef087a00753af35b7484b76a99ba95f32055c2f38daa46c4",
+    "bytes": 535187
   },
   "layout": {
     "": [
@@ -249,9 +249,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 9,
-      "sha256": "fe989a0a1cd6123006ea26e3d12b586747f7bdf0f199809fd95752aff197d77c",
-      "bytes": 3491,
+      "version": 10,
+      "sha256": "bf82f9d3f340d7f66ce9223f2ee9d9e45a00d52203ab2ffb9e504ea22b24e610",
+      "bytes": 3456,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
