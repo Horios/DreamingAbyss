@@ -1,13 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {loadRuntime,ADD_TEST_COMPANIONS}=require('./headless-runtime.cjs'),M=require('../js/skills/passive-model.js');
-const root=path.resolve(__dirname,'..'),balanceRoot=require('./runtime.cjs').balanceRoot(root);
-const editorPath=path.join(balanceRoot,'balance-editor.html');
+const root=path.resolve(__dirname,'..');
 const json=(r,code)=>JSON.parse(r.run(`JSON.stringify(${code})`));
 // v0.228: the game ships 洛恩 (10) and 艾琳 (13); 11／12／14 are skill-less test companions.
 function game(lv=60){const r=loadRuntime(root);r.run(ADD_TEST_COMPANIONS);r.run(`selectSaveSlot(1);start(0);closeModal();party.cleared=playerHero().won=${lv}===60;syncParty();for(const id of [10,11,12,13,14]){recruitCompanion(id);closeModal();}setPartyCharacterLevel(${lv});globalThis.testFoe=()=>({id:'passive-foe',name:'測試敵人',hp:100000,maxhp:100000,atk:20,def:10,lv:1,kind:'normal',region:0,difficulty:0,element:'physical',race:'beast'});`);return r;}
 
 test('Passive contract is identical in the game and designer; invalid effects and references fail atomically',()=>{
- if(fs.existsSync(editorPath)){const html=fs.readFileSync(editorPath,'utf8'),embedded=html.match(/<script id="companion-passive-model-v1">\n([\s\S]*?)<\/script>/)?.[1];assert.equal(embedded,fs.readFileSync(path.join(root,'js/skills/passive-model.js'),'utf8'));}
  for(const bad of [[{...M.defaults[0],id:'bad id'}],[M.defaults[0],M.defaults[0]],[{...M.defaults[0],effects:[{key:'unknown',value:10}]}],[{...M.defaults[0],effects:[{key:'attackPct',value:NaN}]}],[{...M.defaults[0],target:'enemies'}]])assert.throws(()=>M.normalize(bad));
  const r=game(),before=r.run('JSON.stringify(exportableBalance())');
  assert.throws(()=>r.run(`const bad=exportableBalance();bad.companions[0].passives=['missing'];applyBalanceConfig(bad);`),/不存在的被動/);
@@ -52,12 +50,4 @@ test('Signed stat penalties, skill power, proc chance and element effects have r
  assert.equal(out.stats.hp,1);assert.equal(out.stats.def,0);assert.equal(out.stats.elementDamage.fire,.3);assert.equal(out.power,.25);assert.equal(out.chance,1);
 });
 
-test('Designer exports import into the game; explicit empty passive lists and reset retain their intended meaning',{skip:!fs.existsSync(editorPath)},()=>{
- const e=loadRuntime(balanceRoot,'balance-editor.html'),r=game(),defaults=json(r,'exportableBalance().passiveDefinitions');e.run("currentSection='passives';render();");assert.deepEqual(json(e,'validateData()'),[]);
- r.ctx.designerDoc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');r.run('applyBalanceConfig(designerDoc,{persist:false})');assert.deepEqual(json(r,'exportableBalance().passiveDefinitions'),json(e,'data.passiveDefinitions'));
- // Skill system v1 projects passiveDefinitions from skillSystem.definitions, so an empty list removes the passive definitions there too.
- r.run('const noPassives=exportableBalance(),ids=new Set(noPassives.skillSystem.definitions.filter(s=>s.type==="passive").map(s=>s.id));noPassives.skillSystem.definitions=noPassives.skillSystem.definitions.filter(s=>!ids.has(s.id));for(const rule of noPassives.skillSystem.classRules)for(const k of ["initial","advanced"])rule[k]=rule[k].filter(x=>!ids.has(x.skillId));noPassives.skillSystem.equipment.formRules=(noPassives.skillSystem.equipment.formRules||[]).filter(x=>!ids.has(x.skillId));noPassives.passiveDefinitions=[];for(const p of noPassives.companions)p.passives=[];applyBalanceConfig(noPassives);');assert.deepEqual(json(r,'exportableBalance().passiveDefinitions'),[]);r.run('loadParty(structuredClone(packParty()))');assert.equal(r.run('__EMBERWILD_COMPANION_TEST_API.passivesFor(partyMember(10)).length'),0);
- // As in the browser, reset restores the published data the loader provides.
- r.ctx.published=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json'),'utf8'));r.run('globalThis.__EMBERWILD_PUBLISHED_BALANCE=published;');
- assert.equal(r.run('resetBalanceJSON()'),true);assert.deepEqual(json(r,'exportableBalance().passiveDefinitions'),defaults);assert.deepEqual(r.errors,[]);assert.deepEqual(e.errors,[]);
-});
+

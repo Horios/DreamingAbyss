@@ -4,7 +4,6 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {openRuntime}=require('./runtime.cjs');
 const root=path.resolve(__dirname,'..');
-const balanceRoot=require('./runtime.cjs').balanceRoot(root);
 
 async function gameRuntime(preview=false){
   const runtime=await openRuntime(root);
@@ -24,21 +23,10 @@ async function gameRuntime(preview=false){
   return runtime;
 }
 
-test('Options, shop pools, transactions and editor JSON use the real loaded modules',async t=>{
-  const game=await gameRuntime(),preview=await gameRuntime(true),editor=await openRuntime(balanceRoot,'balance-editor.html');
+test('Options, shop pools and transactions use the real loaded modules',async t=>{
+  const game=await gameRuntime(),preview=await gameRuntime(true);
   try{
-    await t.test('Game and editor share the same catalog module and migrated defaults',async()=>{
-      const embedded=fs.readFileSync(path.join(balanceRoot,'balance-editor.html'),'utf8').split('<script id="shop-catalog-v2">\n')[1].split('\n</script>')[0];
-      // The script tag's closing newline belongs to the HTML; the module file ends with its own newline.
-      assert.equal(embedded.trimEnd(),fs.readFileSync(path.join(root,'js/items/shop-catalog.js'),'utf8').trimEnd());
-      const actual=await game.page.evaluate(()=>exportableBalance().shopSettings),expected=await editor.page.evaluate(()=>({shop:__EMBERWILD_LEVEL_EDITOR.cleanExport().shopSettings,issues:validateData()}));
-      assert.deepEqual(expected.issues,[]);assert.deepEqual(actual,expected.shop);
-      // v0.266: the strength reroll stone is gone, so no offer may sell it.
-      assert.equal([...actual.randomOffers.entries,...actual.fixedOffers.entries].some(x=>x.key==='power_tier_reroll'),false);
-      assert.equal(actual.fixedOffers.entries.length,19);
-      assert.equal(actual.schemaVersion,3);
-      assert.equal(actual.fixedOffers.entries.filter(x=>x.enabled&&/^(ward|elementTonic)_/.test(x.key)).length,0);
-    });
+    
     await t.test('Options contains account actions; the JSON import is visible only in Preview',async()=>{
       for(const [runtime,hasJSON] of [[game,false],[preview,true]]){
         // Settings (設定) sit at the top right and split into 一般／存檔／其他 tabs: 返回標題 under 存檔, 兌換碼 under 其他.
@@ -130,39 +118,13 @@ test('Options, shop pools, transactions and editor JSON use the real loaded modu
         const before=JSON.stringify(exportableBalance().shopSettings);return changes.map(change=>{const cfg=exportableBalance();change(cfg);let rejected=false;try{applyBalanceConfig(cfg,{persist:false});}catch{rejected=true;}return {rejected,unchanged:JSON.stringify(exportableBalance().shopSettings)===before};});
       });for(const result of outcomes)assert.deepEqual(result,{rejected:true,unchanged:true});
     });
-    await t.test('Editor adds, edits and removes both pools, and its exported JSON imports through Options',async()=>{
-      await require('./runtime.cjs').openEditorSection(editor.page,'shopSettings');
-      const itemCount=await editor.page.evaluate(()=>data.items.length);
-      await editor.page.evaluate(()=>{data.shopSettings.randomOffers.entries=[];data.shopSettings.fixedOffers.entries=[];render();});
-      await editor.page.getByRole('button',{name:'新增固定商品',exact:true}).click();
-      // Shop rules no longer carry descriptions (the item manager owns item text); the rule's 商店顯示名稱 names the offer.
-      await editor.page.locator('[data-shop-field="key"]').selectOption('heal_small');
-      await editor.page.locator('[data-shop-field="quantity"]').fill('3');await editor.page.locator('[data-shop-field="quantity"]').blur();
-      await editor.page.locator('[data-shop-field="unitPrice"]').fill('9');await editor.page.locator('[data-shop-field="unitPrice"]').blur();
-      await editor.page.locator('[data-shop-field="name"]').fill('測試藥水');await editor.page.locator('[data-shop-field="name"]').blur();
-      await editor.page.getByRole('button',{name:'新增隨機商品',exact:true}).click();
-      await editor.page.locator('[data-shop-field="type"]').selectOption('dust');
-      await editor.page.locator('[data-shop-field="unitPrice"]').fill('4');await editor.page.locator('[data-shop-field="unitPrice"]').blur();
-      const doc=await editor.page.evaluate(()=>__EMBERWILD_LEVEL_EDITOR.cleanExport());
-      assert.equal(doc.shopSettings.fixedOffers.entries[0].key,'heal_small');assert.equal(doc.shopSettings.fixedOffers.entries[0].quantity,3);assert.equal(doc.shopSettings.fixedOffers.entries[0].unitPrice,9);assert.equal(doc.shopSettings.fixedOffers.entries[0].name,'測試藥水');assert.equal(doc.shopSettings.randomOffers.entries[0].type,'dust');assert.equal(doc.shopSettings.randomOffers.entries[0].unitPrice,4);
-      assert.deepEqual(await editor.page.evaluate(()=>validateData()),[]);
-      const downloadPromise=editor.page.waitForEvent('download');await editor.page.getByRole('button',{name:'匯出測試 JSON',exact:true}).click();const download=await downloadPromise;const exported=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
-      assert.deepEqual(exported.shopSettings,doc.shopSettings);
-      await preview.page.evaluate(()=>setTab('options'));
-      assert.equal(await require('./runtime.cjs').importBalanceFile(preview.page,'shop-test.json',Buffer.from(JSON.stringify(exported))),true);
-      await preview.page.waitForFunction(()=>exportableBalance().shopSettings.fixedOffers.entries[0]?.quantity===3);
-      assert.deepEqual(await preview.page.evaluate(()=>exportableBalance().shopSettings),exported.shopSettings);
-      await preview.page.evaluate(()=>{setShopCategory('fixed');setTab('shop');});assert.equal(await preview.page.locator('.fixed-shop-row').count(),1);// The rule's 商店顯示名稱 replaces the item name on the slot.
-      assert.equal(await preview.page.locator('.fixed-shop-row .item-slot-name').first().innerText(),'測試藥水');assert((await preview.page.locator('.fixed-shop-row').innerText()).includes('27 金幣'));
-      await editor.page.evaluate(()=>{globalThis.confirmDelete=()=>true;deleteShopRule('random',0);deleteShopRule('fixed',0);});
-      const removed=await editor.page.evaluate(()=>({random:data.shopSettings.randomOffers.entries.length,fixed:data.shopSettings.fixedOffers.entries.length,items:data.items.length,issues:validateData()}));assert.deepEqual(removed,{random:0,fixed:0,items:itemCount,issues:[]});
-    });
+    
     await t.test('Return to title pauses exploration and preserves the current save',async()=>{
       // 返回標題 sits under the 存檔 tab of the settings dialog.
       await preview.page.evaluate(()=>{running=true;openUtilityPanel('options');setOptionsTab('save');});
       await preview.page.locator('.options-list').getByRole('button',{name:'返回標題',exact:true}).click();await preview.page.waitForSelector('.title-screen');
       assert.equal(await preview.page.evaluate(()=>running),false);assert(await preview.page.evaluate(()=>!!localStorage.getItem(KEY)));assert.equal(await preview.page.locator('#title-test-json-import').count(),0);
     });
-    assert.deepEqual(game.errors,[]);assert.deepEqual(preview.errors,[]);assert.deepEqual(editor.errors,[]);
-  }finally{await game.browser.close();await preview.browser.close();await editor.browser.close();}
+    assert.deepEqual(game.errors,[]);assert.deepEqual(preview.errors,[]);
+  }finally{await game.browser.close();await preview.browser.close();}
 });

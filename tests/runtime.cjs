@@ -43,11 +43,6 @@ async function openRuntime(root,entry='index.html',storage={},options={}) {
   for(const method of ['reload','goto']){const original=page[method].bind(page);page[method]=async(...args)=>{const result=await original(...args);await waitForBoot();return result;};}
   return {browser,page,errors};
 }
-async function openEditorSection(page,id){
-  const button=page.locator('[data-sec="'+id+'"]');
-  if(!await button.isVisible())await page.locator('.nav-group').filter({has:button}).locator('summary').click();
-  await button.click();
-}
 async function installCompanionFixtures(page){
   const setup=()=>{
     globalThis.__testCloneCompanion=function(doc,id,name,sourceId=10){
@@ -61,9 +56,4 @@ async function installCompanionFixtures(page){
   };
   await page.addInitScript(setup);await page.evaluate(setup);
 }
-// The preview no longer shows a balance JSON button (the developer mode owns imports);
-// tests import through the same importBalanceJSON handler the button used.
-async function importBalanceFile(page,name,buffer){
-  return page.evaluate(({name,text})=>importBalanceJSON({target:{files:[new File([text],name,{type:'application/json'})],value:''}}),{name,text:Buffer.from(buffer).toString('utf8')});
-}
-module.exports={balanceRoot,importBalanceFile,openRuntime,openEditorSection,installCompanionFixtures};
+module.exports={balanceRoot,openRuntime,installCompanionFixtures};

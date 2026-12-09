@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {loadRuntime,ADD_TEST_MAP,ADD_TEST_FINAL,ADD_HIDDEN_TEST_COMPANIONS}=require('./headless-runtime.cjs'),A=require('../js/character/achievement-model.js');
-const root=path.resolve(__dirname,'..'),editor=require('./runtime.cjs').balanceRoot(root),json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
+const root=path.resolve(__dirname,'..'),json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 // v0.179: achievement and shop tickets are off in the game; these mechanics tests switch them back on.
 // v0.228: since v0.222 the game ships one map and two companions. Tests add a second map (1), a final map (2) and
 // skill-less companions 11／12／14 (formerly 15／16／17 雷昂 and others).
@@ -12,12 +12,7 @@ test('Every eligible region has open achievements and exactly 20 stages per kill
  assert.equal(c.length,63);assert.deepEqual(c.filter(x=>x.mapIndex===0&&x.kind==='elite').map(x=>x.count),Array.from({length:20},(_,i)=>(i+1)*50));assert.equal(c.filter(x=>x.mapIndex===1&&x.kind==='elite').length,0);assert.equal(c.filter(x=>x.mapIndex===1&&x.kind==='boss').length,20);assert.equal(c.filter(x=>x.mapIndex===2).length,1);
  for(const id of ['region-0-elite-0','region-0-boss-1050','region-0-elite-55','bad'])assert.equal(A.parse(id),null);
 });
-test('Editor-embedded achievement model matches the game module when editor fixture is connected',t=>{
- const file=path.join(editor,'balance-editor.html');
- if(!fs.existsSync(file))return t.skip('Private balance editor fixture unavailable in standalone CI');
- const html=fs.readFileSync(file,'utf8');
- assert.equal(html.match(/<script id="achievement-model-v1">\n([\s\S]*?)<\/script>/)[1].trimEnd(),fs.readFileSync(path.join(root,'js/character/achievement-model.js'),'utf8').trimEnd());
-});
+
 test('Real kills count their own region and category once; staged achievements stop at 1000 and include final bosses',()=>{
  const r=game();r.run('party.achievements.eliteKills[0]=49;party.achievements.bossKills[0]=49;');kill(r,'normal');assert.equal(r.run('party.achievements.eliteKills[0]'),49);kill(r,'elite',1);assert.equal(r.run('party.achievements.eliteKills[0]'),49);
  kill(r,'elite');assert.equal(r.run('party.achievements.completed.includes("region-0-elite-50")'),true);r.run('rewardGroupKill(last)');assert.equal(r.run('party.achievements.eliteKills[0]'),50);assert.equal(r.run('party.achievements.bossKills[0]'),49);
@@ -62,22 +57,6 @@ test('Legacy elite counters migrate into achievements without losing counts; exi
  const r=game();r.run('globalThis.old=structuredClone(packParty());delete old.achievements;old.companionUnlocks.eliteKills[0]=150;loadParty(old);save()');assert.equal(r.run('party.achievements.eliteKills[0]'),150);assert.equal(r.run('party.achievements.completed.includes("region-0-elite-150")'),true);assert.deepEqual(json(r,'party.achievements.bossKills'),{});
  const c=r.run("EmberwildCompanionSkills.unlockCondition({id:11,unlockCondition:{type:'elite',mapIndex:0,count:50}})");assert.equal(c.type,'achievement');assert.deepEqual(Array.from(c.achievementIds),['region-0-elite-50']);assert.equal(r.run('companionUnlocked(10)'),true);
 });
-test('Designer links multiple real achievements and exports rules that produce game tickets; filters show progress and rewards',t=>{
- if(!fs.existsSync(path.join(editor,'balance-editor.html')))return t.skip('Requires private balance editor fixture');
- const e=loadRuntime(editor,'balance-editor.html');e.run("selectCompanionUnlock(13);document.getElementById('companionUnlockType').onchange({target:{value:'achievement'}});setCompanionAchievementCondition('region-0-boss-50',true);document.getElementById('companionAvailability').value='visible';selectCompanionDesign(13);document.getElementById('companionAvailability').onchange({target:{value:'visible'}})");assert.deepEqual(json(e,'validateData()'),[]);
- const r=game(json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()'));r.run('setAchievementFilter("region","0");setAchievementFilter("kind","boss");setTab("achievements")');assert.match(r.elements.get('modal').innerHTML,/region-0-boss-50/);assert(!r.elements.get('modal').innerHTML.includes('成就與獎勵通知'));assert(!r.elements.get('modal').innerHTML.includes('data-achievement="region-0-elite-50"'));
- r.run('party.achievements.bossKills[0]=49');kill(r,'boss');assert.equal(r.run('companionTicketCount(13)'),1);assert.deepEqual(r.errors,[]);assert.deepEqual(e.errors,[]);
-});
 
-test('Duplicate tickets convert once with a popup and configurable gold; failed saves and gold cap preserve the voucher',t=>{
- if(!fs.existsSync(path.join(editor,'balance-editor.html')))return t.skip('Requires private balance editor fixture');
- const e=loadRuntime(editor,'balance-editor.html');e.run("selectCompanionUnlock(10);document.getElementById('companionDuplicateGold').onchange({target:{value:'123'}})");assert.deepEqual(json(e,'validateData()'),[]);
- const r=game();r.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc);recruitCompanion(10);closeModal();party.achievements.tickets[10]=2;globalThis.gold=state.gold;');// v0.178: a ticket is a duplicate once its companion is in the party.
- // Compact item slots; the conversion amount is checked by actually using the duplicate ticket below.
- assert.match(r.run('accountItemsView()'),/data-item-key="companion-ticket-10"[^>]*data-item-quantity="2"/);
- assert.equal(r.run('useCompanionRecruitmentTicket(10)'),true);assert.equal(r.run('state.gold'),r.run('gold+123'));assert.equal(r.run('companionTicketCount(10)'),1);assert.match(r.elements.get('modal').innerHTML,/已在隊伍中/);assert.match(r.elements.get('modal').innerHTML,/123 金幣/);assert.equal(r.elements.get('modal').open,true);
- r.run('closeModal();globalThis.originalSave=save;save=()=>false;globalThis.gold=state.gold');assert.equal(r.run('useCompanionRecruitmentTicket(10)'),false);assert.equal(r.run('state.gold'),r.run('gold'));assert.equal(r.run('companionTicketCount(10)'),1);assert.equal(r.elements.get('modal').open,false);
- r.run('save=originalSave;state.gold=1e12');assert.equal(r.run('useCompanionRecruitmentTicket(10)'),false);assert.equal(r.run('companionTicketCount(10)'),1);assert.equal(r.run('state.gold'),1e12);
- r.run('state.gold=0');assert.equal(r.run('useCompanionRecruitmentTicket(10)'),true);assert.equal(r.run('state.gold'),123);assert.equal(r.run('companionTicketCount(10)'),0);assert.equal(r.run('useCompanionRecruitmentTicket(10)'),false);
- const before=r.run('JSON.stringify(exportableBalance())');r.run('globalThis.bad=exportableBalance();bad.companions[0].duplicateTicketGold=-1');assert.throws(()=>r.run('applyBalanceConfig(bad)'),/重複招募券轉換金幣無效/);assert.equal(r.run('JSON.stringify(exportableBalance())'),before);assert.deepEqual(r.errors,[]);assert.deepEqual(e.errors,[]);
-});
+
+

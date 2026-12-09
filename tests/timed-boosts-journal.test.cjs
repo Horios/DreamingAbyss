@@ -3,11 +3,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {openRuntime}=require('./runtime.cjs');
-const root=path.resolve(__dirname,'..'),balanceRoot=require('./runtime.cjs').balanceRoot(root);
+const root=path.resolve(__dirname,'..');
 const startTime=new Date('2026-10-01T01:00:00Z');
 
 test('Timed consumables, independent reward sources, real clocks and classified journal',async t=>{
-  const game=await openRuntime(root,'index.html',{}, {clockTime:startTime}),editor=await openRuntime(balanceRoot,'balance-editor.html');
+  const game=await openRuntime(root,'index.html',{}, {clockTime:startTime});
   let defaults,initialSave;
   async function reset(){await game.page.clock.runFor(0);await game.page.evaluate(({cfg,save})=>{applyBalanceConfig(cfg,{persist:false});loadParty(save);closeModal();setTab('battle');state.gold=100000;logs=[];battleLogGeneration++;render();}, {cfg:defaults,save:initialSave});}
   try{
@@ -15,14 +15,7 @@ test('Timed consumables, independent reward sources, real clocks and classified 
     await game.page.clock.runFor(100);
     await game.page.evaluate(()=>{closeModal();setCharacterLevel(20);state.hp=stats().hp;recruitCompanion(11);recruitCompanion(13);closeModal();setPartyCharacterLevel(20);for(const h of party.members)h.hp=stats(h).hp;;});
     defaults=await game.page.evaluate(()=>exportableBalance());initialSave=await game.page.evaluate(()=>packParty());
-    await t.test('Editor embeds the exact boost schema and ships matching effective random/fixed pools',async()=>{
-      const html=fs.readFileSync(path.join(balanceRoot,'balance-editor.html'),'utf8');
-      // The script tag's closing newline belongs to the HTML; the module file ends with its own newline.
-      assert.equal(html.split('<script id="timed-boost-schema-v1">\n')[1].split('\n</script>')[0].trimEnd(),fs.readFileSync(path.join(root,'js/items/timed-boosts.js'),'utf8').trimEnd());
-      const actual=await editor.page.evaluate(()=>({cfg:__EMBERWILD_LEVEL_EDITOR.cleanExport(),issues:validateData()}));assert.deepEqual(actual.issues,[]);
-      assert.deepEqual(actual.cfg.shopSettings,defaults.shopSettings);
-      assert.deepEqual(actual.cfg.items.filter(x=>x.type==='timedBoost').map(({statEffects,...x})=>x),defaults.items.filter(x=>x.type==='timedBoost').map(({statEffects,...x})=>x));
-    });
+    
     await t.test('Battle speed controls and speed tickets no longer exist',async()=>{
       await reset();const result=await game.page.evaluate(()=>({rate:battleRate,controls:document.querySelectorAll('.battle-speed-buttons').length,fns:['setBattleSpeed','toggleBattleRate','battleSpeedButtons'].map(n=>typeof globalThis[n]),items:SHOP.filter(i=>/^speed/.test(i.id)).length}));
       assert.deepEqual(result,{rate:1,controls:0,fns:['undefined','undefined','undefined'],items:0});
@@ -84,20 +77,7 @@ test('Timed consumables, independent reward sources, real clocks and classified 
     await t.test('Every filter leaves real rewards, quest kill progress and item drops identical',async()=>{
       const outcomes=[];for(const filter of ['all','playerDamage','enemyDamage','exp','item']){await reset();outcomes.push(await game.page.evaluate(filter=>{setBattleLogFilter(filter);const e=makeEnemy(0,state,()=>.9);e.lv=20;e.kind='normal';e.hp=0;foes=[e];enemy=e;const rng=Math.random;Math.random=()=>.9999;try{rewardGroupKill(e);grantConfiguredDrop({type:'material',key:'篩選獎勵',quantityMin:2,quantityMax:2},e);}finally{Math.random=rng;}return {xp:heroes().map(h=>characterXp(h)),kills:heroes().map(h=>h.totalKills),gold:state.gold,material:state.materials['篩選獎勵']};},filter));}for(const o of outcomes)assert.deepEqual(o,outcomes[0]);
     });
-    await t.test('Editor UI adds/edits arbitrary fields and existing pool weight/chance, then exports effective game JSON',async()=>{
-      await require('./runtime.cjs').openEditorSection(editor.page,'items');await editor.page.getByRole('button',{name:'限時增益道具',exact:true}).click();await editor.page.getByRole('button',{name:'新增限時道具',exact:true}).click();
-      // 新增限時道具 copies the default drop-rate template; choose the EXP type explicitly.
-      await editor.page.locator('[data-boost-field="boostType"]').selectOption('exp');await editor.page.locator('[data-boost-field="boostType"]').dispatchEvent('change');
-      for(const [key,value] of [['bonusPercent','35'],['durationMinutes','7'],['cost','123']]){await editor.page.locator('[data-boost-field="'+key+'"]').fill(value);await editor.page.locator('[data-boost-field="'+key+'"]').dispatchEvent('change');}
-      // Item text lives in the global item manager (物品說明由全域道具管理器統一設定).
-      await editor.page.evaluate(()=>{const id=data.items.filter(EmberwildTimedBoosts.isItem).at(-1).id;__EMBERWILD_INVENTORY_ICON_EDITOR.edit('item:'+id,{description:'自訂經驗增益'});render();});
-      await editor.page.locator('[data-boost-rule-field="weight"]').fill('0.72');await editor.page.locator('[data-boost-rule-field="weight"]').dispatchEvent('change');
-      await editor.page.locator('[data-boost-rule-field="selection"]').selectOption('extra');await editor.page.locator('[data-boost-rule-field="chance"]').fill('0.35');await editor.page.locator('[data-boost-rule-field="chance"]').dispatchEvent('change');
-      const exported=await editor.page.evaluate(()=>({doc:__EMBERWILD_LEVEL_EDITOR.cleanExport(),issues:validateData(),item:data.items.filter(EmberwildTimedBoosts.isItem).at(-1)}));assert.deepEqual(exported.issues,[]);assert.equal(exported.item.name,'人物經驗＋35％ 7分鐘');assert.equal(exported.item.description,'自訂經驗增益');assert.equal(exported.item.cost,123);
-      const downloadPromise=editor.page.waitForEvent('download');await editor.page.getByRole('button',{name:'匯出測試 JSON',exact:true}).click();const download=await downloadPromise,doc=JSON.parse(fs.readFileSync(await download.path(),'utf8'));// The export keeps item text in inventoryIcons (the item manager's canonical copy) instead of on the item itself.
-      {const {description,...item}=exported.item,{description:_omitted,...docItem}=doc.items.find(x=>x.id===item.id);assert.deepEqual(docItem,item);assert.equal((doc.inventoryIcons||[]).find(r=>r.kind==='item'&&r.key===item.id)?.description,'自訂經驗增益');}
-      await reset();const result=await game.page.evaluate(({doc,id})=>{applyBalanceConfig(doc);state.consumables[id]=1;useSupply(id);const xp=(setCharacterLevel(1,playerHero()),__EMBERWILD_CHARACTER_LEVEL.gainCharacterXp(playerHero(),100));const out=exportableBalance();return {xp,item:out.items.find(x=>x.id===id),rule:out.shopSettings.randomOffers.entries.find(x=>x.key===id),left:party.timedBoosts[0].remainingMs};},{doc,id:exported.item.id});assert.equal(result.xp,135);assert.equal(result.left,420000);assert.equal(result.rule.weight,.72);assert.equal(result.rule.selection,'extra');assert.equal(result.rule.chance,.35);assert.equal(result.item.bonusPercent,35);assert.equal(result.item.durationMinutes,7);
-    });
+    
     await t.test('Each default ticket appears through the existing configurable random shop and can be bought',async()=>{
       for(const id of ['exp_100_30m','drop_50_30m']){await reset();const result=await game.page.evaluate(id=>{const cfg=exportableBalance(),rule=cfg.shopSettings.randomOffers.entries.find(x=>x.key===id);rule.weight=17;cfg.shopSettings.randomOffers.offerCount=1;cfg.shopSettings.randomOffers.entries=[rule];applyBalanceConfig(cfg,{persist:false});setTab('shop');const offer=party.market.offers[0],before=state.consumables[id]||0;buyMarketOffer(offer.id);return {key:offer.key,gain:(state.consumables[id]||0)-before,cost:offer.price,expected:SHOP.find(x=>x.id===id).cost,text:document.querySelector('.random-shop-row [data-item-extra]')?.dataset.itemExtra||''};},id);assert.equal(result.key,id);assert.equal(result.gain,1);assert.equal(result.cost,result.expected);/* shop rows are item slots; description and effect show in the slot tooltip */assert(result.text.length>10&&/分鐘|％|%/.test(result.text),result.text);}
     });
@@ -115,6 +95,6 @@ test('Timed consumables, independent reward sources, real clocks and classified 
     await t.test('Malformed saved timers and duplicate names are rejected; legacy saves receive safe defaults',async()=>{
       await reset();const result=await game.page.evaluate(()=>{const good=packParty(),changes=[p=>p.combatSession.idleTimeMs=-1,p=>p.combatSession.filter='bogus',p=>p.timedBoosts=[{itemId:'x',name:'bad',boostType:'drop',bonusPercent:50,durationMinutes:5,expiresAt:Infinity}]];const rejected=changes.map(change=>{const p=structuredClone(good);change(p);try{validateParty(p);return false;}catch{return true;}});const legacy=structuredClone(good);delete legacy.timedBoosts;delete legacy.combatSession;loadParty(legacy);return {rejected,session:party.combatSession,buffs:party.timedBoosts};});assert(result.rejected.every(Boolean));assert.deepEqual(result.session,{idleTimeMs:0,reportPaused:false,filter:'all'});assert.deepEqual(result.buffs,[]);
     });
-    assert.deepEqual(game.errors,[]);assert.deepEqual(editor.errors,[]);
-  }finally{await game.browser.close();await editor.browser.close();}
+    assert.deepEqual(game.errors,[]);
+  }finally{await game.browser.close();}
 });

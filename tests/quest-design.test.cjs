@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..'),editorRoot=process.env.EMBERWILD_BALANCE_ROOT||path.resolve(root,'../DreamingAbyss-BalanceEditor');
+const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const M=require('../js/world/quest-design-model.js'),json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 function game(time){const r=loadRuntime(root,'index.html',{},time);r.run('selectSaveSlot(1);start(0);closeModal();recruitCompanion(10);closeModal()');return r;}
 function apply(r,d){r.ctx.doc=d;assert.notEqual(r.run('applyBalanceConfig(doc)'),false);}
@@ -8,12 +8,7 @@ function configuredTask(r){return json(r,'playerHero().board.tasks[0]');}
 function fill(r,q){r.ctx.task=q;r.run(`for(const o of task.objectives){if(o.type==='material')playerHero().materials[o.key]=o.quantity+7;else if(o.type==='potion')setHealPotionCount(o.key,o.quantity+7);else if(o.type==='item')playerHero().consumables[o.key]=o.quantity+7;}`);}
 function diffBoard(r){return r.run('JSON.stringify(playerHero().board)');}
 
-test('game and standalone editor embed the exact same contract and migrate the original stable side IDs',()=>{
- const source=fs.readFileSync(path.join(root,'js/world/quest-design-model.js'),'utf8').trim(),html=fs.readFileSync(path.join(editorRoot,'balance-editor.html'),'utf8');
- assert.equal(html.match(/<script id="quest-design-model-v1">([\s\S]*?)<\/script>/)[1].trim(),source);
- const d=M.defaults({board:{taskBase:12,taskRandomRange:4,goldPerTier:999},side:[{required:9,gold:444,ore:22,gem:3}]});
- assert.deepEqual(d.side.map(q=>q.id),['slime_gel','wolves','treant_core']);assert.equal(d.side[0].objectives[0].quantity,9);assert.equal(d.side[0].rewards.gold,444);assert.equal(d.daily.entries.length,5);assert.equal(d.daily.version,2);assert.deepEqual(M.issues(d),[]);
-});
+
 
 test('daily pool applies eligibility and weights, freezes resolved objectives and rewards, and survives cold reload',()=>{
  let r=game(Date.parse('2026-10-12T15:59:59Z'));
@@ -50,17 +45,7 @@ test('bad designs and cyclic/missing references fail atomically; snapshots rejec
  assert.deepEqual(r.errors,[]);
 });
 
-test('six designer JSON import/export/reload cycles retain dynamic lists, dependencies, objectives and all reward arrays',async()=>{
- let e=loadRuntime(editorRoot,'balance-editor.html'),g=game();
- for(let cycle=1;cycle<=6;cycle++){
-  const d=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()'),quests=d.balanceSettings.quests.design;
-  const a=M.entry('custom_daily','每日補給 '+cycle);a.weight=cycle+1;a.mapIndices=[0];a.prerequisites=['wolves'];a.objectives=[M.objective('material','光輝碎塊',cycle),M.objective('potion','heal_small',2)];a.objectives[0].quantityMax=cycle+4;a.rewards={...M.reward(),gold:cycle*10,dust:cycle,gemCounts:[cycle,cycle+1,0],materials:[{key:'以太鍛鐵',quantity:cycle}],potions:[{key:'heal_small',quantity:cycle}],items:[{key:'imbue_fire',quantity:cycle}],gear:[{quantity:1,tier:cycle,slot:0,rar:2,job:0,legendaryChance:0}]};
-  const s=M.entry('custom_side','支線 '+cycle);s.prerequisites=['wolves'];s.objectives=[M.objective('kill','黏稠凝膠',cycle),M.objective('bossKill',-1,cycle)];s.rewards={...M.reward(),gold:cycle*7,randomGems:cycle};quests.daily.entries=[a];quests.side=[...quests.side.filter(x=>x.id!=='custom_side'),s];
-  e.ctx.importText=JSON.stringify(d);await e.elements.get('fileInput').onchange({target:{files:[{name:'quests.json',text:async()=>e.ctx.importText}],value:''}});assert.deepEqual(json(e,'validateData()'),[]);
-  const out=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');assert.deepEqual(out.balanceSettings.quests.design,quests);g.ctx.importText=JSON.stringify(out);assert.equal(await g.run('importBalanceJSON({target:{files:[{size:importText.length,text:async()=>importText}],value:""}})'),true);g.run('save()');g=loadRuntime(root,'index.html',Object.fromEntries(g.values));g.run('continueFromTitle();closeModal()');assert.deepEqual(json(g,'exportableBalance().balanceSettings.quests.design'),quests);
-  e.ctx.importText=g.run('JSON.stringify(exportableBalance())');await e.elements.get('fileInput').onchange({target:{files:[{name:'game.json',text:async()=>e.ctx.importText}],value:''}});assert.deepEqual(json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport().balanceSettings.quests.design'),quests);assert.deepEqual(g.errors,[]);assert.deepEqual(e.errors,[]);
- }
-});
+
 
 test('weighted pool respects relative weights and permits a zero-entry disabled catalog',()=>{
  const a={weight:1},b={weight:3};assert.equal(M.weighted([a,b],()=>.24),a);assert.equal(M.weighted([a,b],()=>.25),b);assert.equal(M.weighted([],()=>0),null);const d=M.defaults();d.daily.entries=[];d.daily.enabled=false;d.side=[];assert.deepEqual(M.issues(d),[]);

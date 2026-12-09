@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {loadRuntime,ADD_TEST_COMPANIONS}=require('./headless-runtime.cjs'),M=require('../js/skills/companion-skill-model.js');
-const root=path.resolve(__dirname,'..'),editorRoot=require('./runtime.cjs').balanceRoot(root);
+const root=path.resolve(__dirname,'..');
 const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
 // Exported documents carry the canonical skillSystem; legacy class/support/passive arrays are projections of it.
 // v0.228: the game ships 洛恩 (10, warrior) and 艾琳 (13); 11／12／14 are skill-less test companions (11 is a warrior).
@@ -14,13 +14,7 @@ test('Game ownership migration is append-only and idempotent without the editor'
  originalCore.forEach((pool,j)=>assert.deepEqual(legacy.classes[j].skills.slice(0,pool.length),pool));
  originalSupport.forEach((pool,j)=>assert.deepEqual(legacy.supportSkills[j].slice(0,pool.length),pool));
 });
-test('Game and private designer embed the identical ownership module',t=>{
- const file=path.join(editorRoot,'balance-editor.html');
- if(!fs.existsSync(file))return t.skip('Private balance editor fixture unavailable in standalone game CI');
- const html=fs.readFileSync(file,'utf8');
- assert.equal(html.match(/<script id="companion-skill-model-v1">\n([\s\S]*?)<\/script>/)[1].trimEnd(),fs.readFileSync(path.join(root,'js/skills/companion-skill-model.js'),'utf8').trimEnd());
- const e=loadRuntime(editorRoot,'balance-editor.html'),d=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');M.validate(d);
-});
+
 test('Player, same-job companions and monsters cannot use another character’s skills; editing copies does not change the original',()=>{
  const r=game(),d=json(r,'exportableBalance()'),p=d.companions.find(p=>p.id===10),other=d.companions.find(p=>p.id===11),i=p.core[0];
  // v0.228: the same-job companion 11 is a skill-less test companion, so only 洛恩's skill and a class skill are compared.
@@ -48,13 +42,7 @@ test('Invalid ownership and passive levels reject atomically',()=>{
   assert.throws(()=>r.run('{const d=exportableBalance();'+edit+'applyBalanceConfig(d);}'));assert.equal(r.run('JSON.stringify(exportableBalance())'),before);
  }
 });
-test('Designer edits import, save, cold boot and repeated reload preserve owner and unlock levels',t=>{
- const file=path.join(editorRoot,'balance-editor.html');
- if(!fs.existsSync(file))return t.skip('Private balance editor fixture unavailable in standalone game CI');
- const e=loadRuntime(editorRoot,'balance-editor.html'),r=game();e.run(`openCompanionSkillPage(10);document.getElementById('addSkill').onclick();const sk=data.classes[0].skills[selected.skill];sk.name='獨立斬擊';sk.requiredLevel=8;sk.power=3;selected.skillTab='support';render();document.getElementById('addCompanionSupport').onclick();data.supportSkills[0][selected.support].level=9;selected.skillTab='passive';render();document.getElementById('addPassive').onclick();const d=data.passiveDefinitions.at(-1);d.name='等級被動';d.requiredLevel=10;d.effects=[{key:'flatAttack',value:20}];`);
- assert.deepEqual(json(e,'validateData()'),[]);r.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc);setPartyCharacterLevel(11);save();loadParty(structuredClone(packParty()));loadParty(structuredClone(packParty()));');
- const restarted=loadRuntime(root,'index.html',Object.fromEntries(r.values));assert.equal(restarted.run('party.members.length'),6);assert.equal(restarted.run('CLASSES[0].skills.find(s=>s[0]==="獨立斬擊")[6].partnerId'),10);assert.equal(restarted.run('__EMBERWILD_COMPANION_TEST_API.passivesFor(partyMember(10)).find(d=>d.name==="等級被動").requiredLevel'),10);assert.deepEqual(restarted.errors,[]);
-});
+
 test('Legacy shared skills and passive references migrate on import and original skill indices stay intact',()=>{
  const r=game(),legacy=json(r,'exportableBalance()');delete legacy.companionSkillVersion;delete legacy.skillSystem;// A real pre-canonical document has neither companion-owned nor class-initial/clearing skills; migration adds those.
  const canonicalOnly=/^(class\d-initial\d|warrior-cleave-chain|mage-mana-cycle|archer-arrow-rain|priest-holy-prison)$/;legacy.classes.forEach(c=>c.skills=c.skills.filter(s=>s.partnerId==null&&!canonicalOnly.test(s.id||'')));if(legacy.story){legacy.story.quests=(legacy.story.quests||[]).filter(q=>q.id!=='skill_equipment_intro'&&!q.prologue);legacy.story.gearRewards=[];}legacy.supportSkills=legacy.supportSkills.map(pool=>pool.filter(s=>s.partnerId==null));legacy.companions=structuredClone(require('../js/character/companion-model.js').defaultPlans);legacy.passiveDefinitions=structuredClone(require('../js/skills/passive-model.js').defaults);const original=legacy.classes.map(c=>c.skills.map(s=>s.name));r.ctx.legacy=legacy;

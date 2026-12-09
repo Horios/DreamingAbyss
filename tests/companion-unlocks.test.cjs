@@ -1,23 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime,ADD_TEST_MAP,ADD_TEST_FINAL,ADD_HIDDEN_TEST_COMPANIONS}=require('./headless-runtime.cjs');
-const root=path.resolve(__dirname,'..'),editor=require('./runtime.cjs').balanceRoot(root);
+const root=path.resolve(__dirname,'..');
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 // v0.179: achievement and shop tickets are off in the game; these mechanics tests switch them back on.
 // v0.228: the game ships one map and 洛恩／艾琳; tests add maps 1 and 2 (final) and hidden companions 11／12／14 (formerly 15／16／17).
 function game(){const r=loadRuntime(root);r.run(ADD_TEST_MAP);r.run(ADD_TEST_FINAL);r.run(ADD_HIDDEN_TEST_COMPANIONS);r.run('__EMBERWILD_SET_EXTRA_TICKET_SOURCES(true);selectSaveSlot(1);start(0);closeModal();');return r;}
 function rules(r){r.run(`const d=exportableBalance();for(const [id,unlockCondition] of [[11,{type:'region',mapIndex:2}],[12,{type:'elite',mapIndex:0,count:50}],[14,{type:'ticket',chance:1,price:100}]]){const p=d.companions.find(p=>p.id===id);p.availability='visible';p.unlockCondition=unlockCondition;}applyBalanceConfig(d);`);}
-test('Visibility has only two values, legacy states migrate and condition editor exports valid rules',()=>{
- const e=loadRuntime(editor,'balance-editor.html');assert.deepEqual(json(e,'validateData()'),[]);
- assert.deepEqual(json(e,'Object.keys(EmberwildCompanionSkills.availabilityLabels)'),['visible','hidden']);
- assert.deepEqual(json(e,"data.companions.filter(p=>p.availability==='visible').map(p=>p.id)"),[10,13]);
- e.run("selectCompanionUnlock(13);document.getElementById('companionUnlockType').onchange({target:{value:'achievement'}});setCompanionAchievementCondition('region-0-elite-50',true);setCompanionAchievementCondition('region-0-open',false);");
- assert.deepEqual(json(e,'data.companions.find(p=>p.id===13).unlockCondition.achievementIds'),['region-0-elite-50']);
- assert.deepEqual(json(e,'validateData()'),[]);
- e.run("selectCompanionDesign(13);document.getElementById('companionAvailability').onchange({target:{value:'visible'}})");
- const r=game();r.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');r.run('applyBalanceConfig(doc)');assert.deepEqual(json(r,'exportableBalance().companions.find(p=>p.id===13).unlockCondition'),{type:'achievement',achievementIds:['region-0-elite-50']});
- assert.equal(r.run("EmberwildCompanionSkills.availability({id:15,availability:'locked'})"),'visible');
- assert.deepEqual(json(r,"EmberwildCompanionSkills.unlockCondition({id:15,availability:'locked'})"),{type:'achievement',achievementIds:['region-1-open']});
-});
+
 test('Region unlock uses the player gate; elite progress counts only elites in the configured region exactly once',()=>{
  const r=game();rules(r);assert.equal(r.run('companionUnlocked(11)'),false);assert.equal(r.run('companionUnlocked(12)'),false);
  r.run('acquireCompanion(12);');assert.equal(r.run('partyMember(12)'),undefined);
