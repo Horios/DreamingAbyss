@@ -52,7 +52,7 @@ test('six attachment slots use SVG; inventory keeps detail actions; references a
  const r=game();assert.equal((r.run('mailboxView()').match(/class="item-slot /g)||[]).length,6);assert.match(r.run('mailboxView()'),/data-item-mail="1"/);
  r.run('claimMailboxAttachments(1);state.materials["光輝碎塊"]=3;state.consumables.imbue_fire=2;state.gems[0]=1;continueFromTitle()');
  for(const view of ['accountMaterialsView()','accountItemsView()','craftingView()','shopView()'])assert.match(r.run(view),/<svg/);
- r.run('openItemSlotDetails({dataset:{itemKind:"material",itemKey:"光輝碎塊",itemContext:"inventory"}})');assert.match(r.elements.get('item-detail-dialog').innerHTML,/光輝碎塊/);assert.match(r.elements.get('item-detail-dialog').innerHTML,/sellMaterial/);
+ r.run('openItemSlotDetails({dataset:{itemKind:"material",itemKey:"光輝碎塊",itemContext:"inventory"}})');assert.match(r.elements.get('item-detail-dialog').innerHTML,/光輝碎塊/);assert.match(r.elements.get('item-detail-dialog').innerHTML,/confirmItemSell\('material'/);
  r.run('openUtilityPanel("mailbox");globalThis.mailHTML=$("modal").innerHTML;openItemSlotDetails({dataset:{itemMail:"1",itemIndex:"0"}})');assert.equal(r.run('$("modal").innerHTML'),r.run('mailHTML'));assert.match(r.elements.get('item-detail-dialog').innerHTML,/光輝碎塊/);assert.deepEqual(r.errors,[]);
 });
 test('shop uses an inventory-style slot grid and item details stay scoped to their source',()=>{

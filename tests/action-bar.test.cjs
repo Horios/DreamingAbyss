@@ -40,7 +40,7 @@ test('the preview switches as soon as an ally is hurt and goes back when the con
  r.run('playerHero().hp=Math.round(stats(playerHero()).hp*.3)');
  assert.deepEqual(json(r,'EmberwildSecondsCombat.previewNextAction(heroKey(playerHero()))'),{type:'skill',skillId:heal},'the heal takes over at once');
  const card=r.run(`EmberwildSecondsUI.field()`);
- assert.match(card,/行動 → <b class="seconds-next-action" data-next-action="[^"]+">治癒禱言<\/b>/,'the battle card shows the planned action');
+ assert.match(card,/<b class="seconds-next-action" data-next-action="[^"]+">治癒禱言<\/b>/,'the battle card shows the planned action');
  r.run('playerHero().hp=stats(playerHero()).hp;EmberwildSecondsUI.sync()');
  assert.deepEqual(json(r,'EmberwildSecondsCombat.previewNextAction(heroKey(playerHero()))'),healthy,'back to the previous plan once healed');
  // Everything on cooldown: a basic attack.

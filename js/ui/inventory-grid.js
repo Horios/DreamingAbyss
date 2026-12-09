@@ -168,7 +168,7 @@
   const STACK_DIALOG=new Set(['materials','gems']);
   function bagItemDialogHTML(){
     const t=current(),e=STACK_DIALOG.has(t.id)?resolve(t,entries(t)):null;if(!e||e.g)return '';
-    return `<div class="bag-item-dialog-top"><button type="button" onclick="closeModal()" aria-label="關閉道具視窗">關閉</button></div>${stackDetail(t,e)}`;
+    return `<div class="bag-item-dialog-top"><button type="button" class="bag-item-close" onclick="closeModal()" aria-label="關閉道具視窗">✕</button></div>${stackDetail(t,e)}`;
   }
   function openBagItemDialog(){
     const html=bagItemDialogHTML(),m=$('modal');if(!html||!m)return false;
@@ -197,7 +197,7 @@
       const i=Number(e.key),q=globalThis.gemUpgradeQuote?.(i),have=state.gems[i]||0,one=globalThis.gemSalvageQuote?.({[i]:1});
       actions+=`<div class="actions">${q&&!q.max?`<button type="button" onclick="openGemUpgrade(${i})" ${q.count>0?'':'disabled'}>寶石粉塵升級 · ${q.cost} 寶石粉塵</button>`:''}${one?.rows.length?`<button type="button" onclick="openGemSalvage({${i}:1})" ${have>0?'':'disabled'}>分解 1 顆 · ${one.dust} 粉塵</button><button type="button" onclick="openGemSalvage({${i}:${have}})" ${have>1?'':'disabled'}>全部分解</button>`:''}</div>`;
     }
-    const def=e.def,stack=e.ref.startsWith('s:')?`<p class="small">此格數量 ${num(e.qty)}${def?.maxStack&&def.maxStack<1e9?' / 堆疊上限 '+num(def.maxStack):''}${def?.categoryLabel?' · '+attr(def.categoryLabel):''}</p>`:'';
+    const stack='';/* v0.286: the per-slot quantity / stack limit line is gone (it repeated the stock line) */
     return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${e.ref.startsWith('s:')&&e.id?globalThis.itemTrackButtonHTML?.(e.id)||'':''}${actions}</div></div>`;
   }
   function detailHTML(t,e){

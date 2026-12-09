@@ -7,7 +7,7 @@
    that look up `.layout>main` still find the real one first.
    Item tracking: stackable items can be tracked (at most MAX_TRACKED kinds, kept in the save as party.trackedItems). */
 (()=>{
-  const DOCK_WIDTH=360,MIN_MAIN=760,MIN_VIEWPORT=901,MAX_TRACKED=8;
+  const MIN_MAIN=760,MIN_VIEWPORT=901,MAX_TRACKED=8;
   const PAGES=[['overview','總覽'],['worn','裝備'],['equipment','背包'],['story','任務'],['quests','委託'],['shop','商店']];
   const VIEWS={
     overview:()=>overviewHTML(),
@@ -32,13 +32,79 @@
   }
   function available(){
     if(!desktop.matches||blocked()||typeof state==='undefined'||!state)return false;
-    return innerWidth-journalWidth()-DOCK_WIDTH>=MIN_MAIN;
+    return innerWidth-journalWidth()-sizes.dock>=MIN_MAIN+24;
   }
   function centrePage(){
     if(typeof tab==='undefined')return '';
     if(tab==='town')return globalThis.currentTownSubMode?.()==='shop'?'shop':'town';
     return tab;
   }
+
+
+  /* ---------- draggable column widths (v0.286) ----------
+     Two handles: between the left column and the game area, and between the game area and the open report column.
+     Widths stay within limits, never squeeze the game area below MIN_MAIN, and are kept for this browser.
+     Text size never changes; pages reflow (cards wrap, grids drop columns) at the new width. */
+  const LIMITS={dock:[280,640],journal:[260,560]},KEYS={dock:'dreamingAbyss.dockWidth',journal:'dreamingAbyss.journalWidth'};
+  const sizes={dock:360,journal:0};
+  for(const k of ['dock','journal']){try{const v=Number(localStorage.getItem(KEYS[k]));if(v>=LIMITS[k][0]&&v<=LIMITS[k][1])sizes[k]=v;}catch{}}
+  function applySizes(){
+    const root=document.documentElement?.style;if(!root||typeof root.setProperty!=='function')return;
+    root.setProperty('--dock-width',sizes.dock+'px');
+    if(sizes.journal)root.setProperty('--journal-width',sizes.journal+'px');else root.removeProperty('--journal-width');
+  }
+  applySizes();
+  globalThis.getColumnWidths=()=>({...sizes});
+  globalThis.setColumnWidth=function(which,px,{persist=true}={}){
+    if(!LIMITS[which])return false;
+    const [lo,hi]=LIMITS[which];let v=Math.round(Math.max(lo,Math.min(hi,Number(px)||0)));
+    const other=which==='dock'?journalWidth():(document.body.classList.contains('dock-left')?sizes.dock:0);
+    v=Math.max(lo,Math.min(v,innerWidth-other-MIN_MAIN-24));
+    sizes[which]=v;applySizes();placeHandles();
+    if(persist)try{localStorage.setItem(KEYS[which],String(v));}catch{}
+    return v;
+  };
+  function handle(which){
+    let el=document.querySelector(`.column-resizer[data-resize="${which}"]`);
+    if(!el){
+      el=document.createElement('div');el.className='column-resizer';el.dataset.resize=which;el.setAttribute('role','separator');el.setAttribute('aria-orientation','vertical');el.tabIndex=0;
+      el.setAttribute('aria-label',which==='dock'?'調整左側欄寬度':'調整戰報欄寬度');el.title='拖曳調整寬度（雙擊恢復預設）';
+      el.addEventListener('pointerdown',startDrag);
+      el.addEventListener('dblclick',()=>{if(which==='dock')setColumnWidth('dock',360);else{sizes.journal=0;try{localStorage.removeItem(KEYS.journal);}catch{}applySizes();placeHandles();}render();});
+      el.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;if(!d)return;e.preventDefault();const cur=which==='dock'?sizes.dock:journalWidth();setColumnWidth(which,which==='dock'?cur+d:cur-d);render();});
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function placeHandles(){
+    const on=document.body.classList.contains('dock-left');
+    const d=handle('dock'),j=handle('journal');
+    const dockEl=document.querySelector('#app>.layout>main.side-dock'),journal=document.getElementById('globalBattleJournal');
+    d.hidden=!on||!dockEl;
+    if(!d.hidden)d.style.left=(dockEl.getBoundingClientRect().right-4)+'px';
+    const jw=journalWidth();j.hidden=!on||!jw;
+    if(!j.hidden)j.style.left=(journal.getBoundingClientRect().left-4)+'px';
+  }
+  let drag=null;
+  function startDrag(event){
+    const which=event.currentTarget.dataset.resize;
+    drag={which,id:event.pointerId,el:event.currentTarget};
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    document.body.classList.add('column-resizing');
+    event.preventDefault();
+  }
+  addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    if(drag.which==='dock')setColumnWidth('dock',event.clientX,{persist:false});
+    else setColumnWidth('journal',innerWidth-event.clientX,{persist:false});
+  });
+  addEventListener('pointerup',event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    const which=drag.which;drag=null;document.body.classList.remove('column-resizing');
+    try{localStorage.setItem(KEYS[which],String(sizes[which]||journalWidth()));}catch{}
+    if(which==='journal'&&!sizes.journal)sizes.journal=Math.round(journalWidth());
+    render();
+  });
 
   /* ---------- item tracking ---------- */
   const validItemId=id=>typeof id==='string'&&/^[a-z]+:.{1,80}$/.test(id);
@@ -129,20 +195,35 @@
     const html=headerHTML()+`<div class="side-dock-body">${viewHTML(dock)}</div>`;
     if(!el){el=document.createElement('main');el.className='side-dock';el.dataset.dock='left';el.setAttribute('role','complementary');el.setAttribute('aria-label','左側欄');layout.appendChild(el);}
     if(el.__html!==html){el.innerHTML=html;el.__html=html;el.scrollTop=scrollTop;}
+    // Item details float beside the column (full size) after a bag slot is chosen; ✕, Esc or switching pages closes them.
+    const pane=el.querySelector('.inventory-detail-wrap');
+    if(pane&&!pane.querySelector(':scope>.dock-detail-close'))pane.insertAdjacentHTML('afterbegin','<button type="button" class="dock-detail-close" aria-label="關閉道具詳情" onclick="closeDockDetail()">✕</button>');
+    if(!pane)closeDockDetail();
   }
+  globalThis.closeDockDetail=function(){delete document.body.dataset.dockDetail;return true;};
+  document.addEventListener('click',event=>{
+    const target=event.target;
+    if(target.closest?.('main.side-dock .bag-cell[data-bag-ref]')){document.body.dataset.dockDetail='1';return;}
+    if(!document.body.dataset.dockDetail)return;
+    if(target.closest?.('main.side-dock .inventory-detail-wrap, dialog, #modal, .side-dock-head'))return;
+    if(!target.isConnected)return;
+    if(target.closest?.('main.side-dock'))return;
+    closeDockDetail();
+  },true);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDockDetail();});
   function settle(){if(dock!=='overview'&&dock===centrePage())dock='overview';}
   const renderBase=render;
   render=function(...args){
     const out=renderBase.apply(this,args);
     if(typeof state==='undefined'||!state)return out;
-    settle();apply(available());return out;
+    settle();apply(available());placeHandles();return out;
   };
   globalThis.setSideDock=function(side,page){
     if(side!=='left')return false;
     const next=page||'overview';
     if(!Object.hasOwn(VIEWS,next))return false;
     if(!available())return false;
-    dock=next;scrollTop=0;render();return true;
+    dock=next;scrollTop=0;closeDockDetail();render();return true;
   };
   globalThis.getSideDocks=()=>({left:available()?dock:'',right:''});
   globalThis.moveSideDockToCentre=function(){
@@ -173,5 +254,5 @@
   const toggleJournalBase=globalThis.toggleJournalCollapsed;
   if(typeof toggleJournalBase==='function')globalThis.toggleJournalCollapsed=function(...args){const out=toggleJournalBase.apply(this,args);render();return out;};
   let wasAvailable=null;
-  addEventListener('resize',()=>{const now=available();if(now!==wasAvailable){wasAvailable=now;render();}});
+  addEventListener('resize',()=>{const now=available();if(now!==wasAvailable){wasAvailable=now;render();}else placeHandles();});
 })();

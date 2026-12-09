@@ -16,7 +16,7 @@ test('fixed text, numbered templates, dialogs and attributes change everywhere a
  const g=await game(),p=g.page;
  try{
   const before=await bodyText(p);
-  assert.match(before,/整備/);assert.match(before,/金幣 \d/);
+  assert.match(before,/整備/);/* v0.286: gold amounts show as a coin icon */assert(await p.locator('.gold-amount').count()>0);
   await apply(p,[{source:'整備',text:'營地準備'},{source:'金幣 {#}',text:'夢幣 ×{#}'},{source:'關閉',text:'收起'}]);
   let text=await bodyText(p);
   assert.doesNotMatch(text,/整備/);assert.match(text,/營地準備/);
@@ -46,7 +46,7 @@ test('removing an override restores the original wording; typed values and the e
   await p.waitForTimeout(30);
   assert.equal(await p.locator('#typed').inputValue(),'整備');
   await apply(p,[{source:'整備',text:'營地準備'}]);
-  let text=await bodyText(p);assert.match(text,/金幣 \d/,'the removed template is reverted');assert.match(text,/營地準備/);
+  let text=await bodyText(p);await p.waitForTimeout(50);assert(await p.locator('.gold-amount').count()>0,'the removed template is reverted (gold shows as an icon again)');assert.match(text,/營地準備/);
   await apply(p,null);
   text=await bodyText(p);assert.match(text,/整備/);assert.doesNotMatch(text,/營地準備/);
   assert.equal(await p.evaluate(()=>exportableBalance().textOverrides),undefined,'no overrides → no field');

@@ -145,16 +145,45 @@
     const k=attr(JSON.stringify(key)),hero=memberKey(pageHero('equipment')||playerHero());
     // v0.277: unsellable materials (粉塵) show no sell controls.
     if(kind==='material'&&(key==='粉塵'||globalThis.__EMBERWILD_CAN_SELL?.('material',key)===false))return '';
-    if(kind==='material')return `<div class="actions"><input id="item-detail-quantity" type="number" min="1" value="1" max="${materialCount(key)}" aria-label="賣出數量"><button onclick="itemDetailsAction(()=>sellMaterial(${k},document.getElementById('item-detail-quantity').value))">賣出</button><button onclick="itemDetailsAction(()=>sellMaterial(${k},materialCount(${k})))">全部賣出</button></div>`;
-    if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?`<div class="actions"><button onclick="itemDetailsAction(()=>sellCatalogueGem(${Number(key)},1))">賣出 1 個</button><button onclick="itemDetailsAction(()=>sellCatalogueGem(${Number(key)},state.gems[${Number(key)}]))">全部賣出</button></div>`:'';
+    if(kind==='material')return sellRow('material',key,materialCount(key));
+    if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?sellRow('gem',key,state.gems[Number(key)]||0):'';
     if(kind==='item'&&key.startsWith('companion-ticket-'))return `<div class="actions"><button onclick="closeItemDetails();useCompanionRecruitmentTicket(${Number(key.slice(17))})">使用招募券</button>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)?`<button onclick="itemDetailsAction(()=>sellCatalogueRecruitTicket(${Number(key.slice(17))},1))">賣出 1 張</button>`:''}</div>`;
     if(kind==='item'&&definition(kind,key)){
       const def=definition(kind,key);
       const useBtn=isHealPotion(def)?'':`<button onclick="closeItemDetails();useInventoryItem(${k},${hero})">使用</button>`;
-      return `<div class="actions">${useBtn}<input id="item-detail-quantity" type="number" min="1" value="1" max="${__EMBERWILD_INVENTORY_STOCK.count(key)}" aria-label="賣出數量"><button onclick="itemDetailsAction(()=>sellInventoryItem(${k},document.getElementById('item-detail-quantity').value))">賣出</button><button onclick="itemDetailsAction(()=>sellInventoryItem(${k},__EMBERWILD_INVENTORY_STOCK.count(${k})))">全部賣出</button></div>`;
+      return `<div class="actions">${useBtn}</div>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)===false?'':sellRow('item',key,__EMBERWILD_INVENTORY_STOCK.count(key))}`;
     }
     return '';
   }
+  /* v0.286: one sell row for stacks: 最小 / quantity / 最大 / 賣出; 賣出 asks for confirmation with the quantity and gold. */
+  function unitPrice(kind,key){
+    if(kind==='material')return typeof materialSellPrice==='function'?materialSellPrice(key):0;
+    if(kind==='gem')return typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(Number(key)):0;
+    if(key==='level_scroll')return typeof materialSellPrice==='function'?materialSellPrice('升級卷軸'):0;
+    return typeof itemSellPrice==='function'?itemSellPrice(key):0;
+  }
+  function sellRow(kind,key,have){
+    const k=attr(JSON.stringify(key)),max=Math.max(1,Number(have)||0);
+    return `<div class="actions item-sell-row"><button type="button" class="item-qty-step" onclick="setItemSellQuantity('min')">最小</button><input id="item-detail-quantity" type="number" min="1" value="1" max="${max}" aria-label="賣出數量"><button type="button" class="item-qty-step" onclick="setItemSellQuantity('max')">最大</button><button type="button" onclick="confirmItemSell('${kind}',${k})" ${have>0?'':'disabled'}>賣出</button></div>`;
+  }
+  globalThis.setItemSellQuantity=function(which){
+    const input=document.getElementById('item-detail-quantity');if(!input)return false;
+    input.value=which==='max'?input.max:input.min;return true;
+  };
+  globalThis.confirmItemSell=function(kind,key){
+    const input=document.getElementById('item-detail-quantity');
+    const have=kind==='material'?materialCount(key):kind==='gem'?(state.gems[Number(key)]||0):__EMBERWILD_INVENTORY_STOCK.count(key);
+    const qty=Math.max(0,Math.min(have,Math.floor(Number(input?.value)||0)));
+    if(qty<1){toast('請輸入要販售的數量');return false;}
+    const unit=unitPrice(kind,key),total=unit*qty;
+    let d=document.getElementById('item-sell-confirm');
+    if(!d){d=document.createElement('dialog');d.id='item-sell-confirm';document.body.appendChild(d);}
+    d.innerHTML=`<h2>確認賣出</h2><p><b>${esc(name(kind,key))}</b> × ${qty.toLocaleString()}</p><p>單價 ${unit.toLocaleString()} 金幣 · 共獲得 <b class="gold">${total.toLocaleString()} 金幣</b></p><div class="actions"><button type="button" data-sell-cancel>取消</button><button type="button" class="primary" data-sell-ok>確認賣出</button></div>`;
+    d.querySelector('[data-sell-cancel]').onclick=()=>d.close();
+    d.querySelector('[data-sell-ok]').onclick=()=>{d.close();itemDetailsAction(()=>kind==='material'?sellMaterial(key,qty):kind==='gem'?sellCatalogueGem(Number(key),qty):sellInventoryItem(key,qty));};
+    if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
+    return true;
+  };
   // v0.211 grid bag: the bag's detail pane reuses the same icon, information and actions as the item dialog.
   globalThis.__EMBERWILD_ITEM_PRESENTATION={icon,info,controls,name};
   function dialog(){let d=document.getElementById('item-detail-dialog');if(!d){d=document.createElement('dialog');d.id='item-detail-dialog';document.body.appendChild(d);}return d;}
