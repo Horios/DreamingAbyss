@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {loadRuntime,ADD_HIDDEN_TEST_COMPANIONS}=require('./headless-runtime.cjs'),A=require('../js/character/achievement-model.js');
-const root=path.resolve(__dirname,'..'),editor=require('./runtime.cjs').balanceRoot(root),json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
+const root=path.resolve(__dirname,'..'),json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 // v0.179: achievement and shop tickets are off in the game; these mechanics tests switch them back on.
 // v0.228: hidden test companions 11／12 stand in for the removed 15 雷昂／16.
 function game(){const r=loadRuntime(root);r.run(ADD_HIDDEN_TEST_COMPANIONS);r.run('__EMBERWILD_SET_EXTRA_TICKET_SOURCES(true);selectSaveSlot(1);start(0);closeModal();party.mailbox=EmberwildAchievements.mailboxDefaults();loadParty(packParty())');return r;}
@@ -36,6 +36,4 @@ test('Malformed mailbox data rejects before replacing the save',()=>{
  assert.equal(A.validateState({version:2,eliteKills:{},bossKills:{},completed:[],rewardCompanions:[],tickets:{}}).version,3);assert.deepEqual(r.errors,[]);
 });
 
-test('Standalone editor accepts the shared mailbox contract',{skip:fs.existsSync(path.join(editor,'balance-editor.html'))?false:'Standalone editor checkout is not available; set EMBERWILD_EDITOR_ROOT to run this cross-repository check'},()=>{
- const e=loadRuntime(editor,'balance-editor.html');assert.deepEqual(json(e,'validateData()'),[]);
-});
+

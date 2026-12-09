@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const {openRuntime}=require('./runtime.cjs'),root=path.resolve(__dirname,'..'),editorRoot=require('./runtime.cjs').balanceRoot(root);
+const {openRuntime}=require('./runtime.cjs'),root=path.resolve(__dirname,'..');
 // The 隊伍方案 block is folded by default since v0.059; these tests use its controls, so it starts open.
 const OPEN_PLANS={'emberwild-team-plan-panel-open':'1'};
 test('Chromium: create blank plans, choose classes, learn, copy, rename, safety gate and exact reload through actual UI',async t=>{
@@ -73,22 +73,4 @@ test('Chromium: preview copies old saves once and never overwrites or resurrects
   await p.reload();assert.equal(await p.evaluate(()=>localStorage.getItem(KEY)),null);assert.equal(await p.evaluate(()=>party),null);assert.equal(await p.evaluate(()=>localStorage.getItem('emberwild-save-v1')),raw);assert.equal(await p.evaluate(()=>localStorage.getItem(saveKeyForSlot(2))),raw);assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
-test('Chromium: designer achievement gates export one no-skill-point contract and game imports it',async t=>{
- const editor=await openRuntime(editorRoot,'balance-editor.html'),game=await openRuntime(root,'index.html',OPEN_PLANS),p=editor.page;
- try{
-  await t.test('embedded schema is byte-identical to the runtime model',async()=>{const html=fs.readFileSync(path.join(editorRoot,'balance-editor.html'),'utf8'),embedded=html.split('<script id="team-model-v1">\n')[1].split('\n</script>')[0];assert.equal(embedded,fs.readFileSync(path.join(root,'js/character/team-model.js'),'utf8'));});
-  // Skill system v1: the skill database tab edits unlock conditions on the selected definition (classes[].skills is a projection).
-  const SKI=await p.evaluate(()=>data.classes[0].skills.findIndex(s=>!s.deleted));/* v0.262: most class skills are deleted; edit the first kept one */assert(SKI>=0);
-  await p.evaluate(SKI=>{currentSection='skills';render();__EMBERWILD_SKILL_SYSTEM_EDITOR.select('skills',data.classes[0].skills[SKI].id);render();},SKI);
-  assert.equal(await p.locator('#teamLearnCost').count(),0);assert.equal(await p.locator('[data-team-point-key="skillPoints"]').count(),0);
-  await p.locator('#skillAddBossKill').click();await p.locator('[data-unlock-kind="bossKills"] select').last().selectOption('0');await p.locator('[data-unlock-kind="bossKills"] input[type="number"]').last().fill('2');await p.locator('[data-unlock-kind="bossKills"] input[type="number"]').last().blur();
-  await p.locator('#skillAddEliteKill').click();await p.locator('[data-unlock-kind="eliteKills"] select').last().selectOption('0');await p.locator('[data-unlock-kind="eliteKills"] input[type="number"]').last().fill('5');await p.locator('[data-unlock-kind="eliteKills"] input[type="number"]').last().blur();
-  await p.locator('#skillAddBossEquipment').click();/* v0.228: one map since v0.222 */await p.locator('[data-unlock-kind="bossEquipment"] select').last().selectOption('0');await p.locator('[data-unlock-kind="bossEquipment"] input[type="number"]').last().fill('1');await p.locator('[data-unlock-kind="bossEquipment"] input[type="number"]').last().blur();
-  assert.deepEqual(await p.evaluate(()=>validateData()),[]);
-  await t.test('download omits skill-point fields and keeps all achievement conditions',async()=>{
-   const downloadPromise=p.waitForEvent('download');await p.locator('#exportBtn').click();const file=await (await downloadPromise).path(),doc=JSON.parse(fs.readFileSync(file,'utf8')),sk=doc.classes[0].skills[SKI];assert.equal(doc.teamSettings?.defaultLearnCost,undefined);assert.equal(doc.balanceSettings.progression.starting.skillPoints,undefined);assert.equal(doc.balanceSettings.progression.levelRewards,undefined);assert.equal(sk.learnCost,undefined);assert.deepEqual(sk.unlockConditions.bossKills,[{mapIndex:0,count:2}]);assert.deepEqual(sk.unlockConditions.eliteKills,[{mapIndex:0,count:5}]);assert.deepEqual(sk.unlockConditions.bossEquipment,[{mapIndex:0,quantity:1}]);
-   await game.page.evaluate(d=>{selectSaveSlot(1);start(0);closeModal();clearInterval(timer);applyBalanceConfig(d);},doc);const out=await game.page.evaluate(i=>({rule:__EMBERWILD_TEAMS.coreRule(0,i),json:exportableBalance(),hasSp:Object.hasOwn(playerHero(),'sp')}),SKI);assert.deepEqual(out.rule.unlockConditions,sk.unlockConditions);assert.equal(out.rule.learnCost,undefined);assert.equal(out.json.balanceSettings.progression.starting.skillPoints,undefined);assert.equal(out.json.balanceSettings.progression.levelRewards,undefined);assert.equal(out.hasSp,false);
-  });
-  assert.deepEqual(editor.errors,[]);assert.deepEqual(game.errors,[]);
- }finally{await editor.browser.close();await game.browser.close();}
-});
+

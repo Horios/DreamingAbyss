@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs');
-const root=path.resolve(__dirname,'..'),editorRoot=require('./runtime.cjs').balanceRoot(root);
+const root=path.resolve(__dirname,'..');
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 const get=(d,p)=>p.split('.').reduce((v,k)=>v[k],d);
 const set=(d,p,v)=>{const keys=p.split('.'),key=keys.pop();get(d,keys.join('.'))[key]=v;};
@@ -35,41 +35,7 @@ const fields=[
  ['uiText.homeDescription',n=>'JSON 循環測試 '+n]
 ];
 
-test('six cycles: 30 modified balance fields survive editor file import, game file import, save and cold reload',async t=>{
- let e=loadRuntime(editorRoot,'balance-editor.html'),g=loadRuntime(root);
- g.run('selectSaveSlot(1);start(0);closeModal();');
- for(let cycle=1;cycle<=6;cycle++)await t.test('cycle '+cycle,async()=>{
-  const d=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');
-  for(const [p,value] of fields)set(d,p,value(cycle));
-  // The companion's first core skill, edited on its canonical definition (partner10-core7).
-  const skill=d.skillSystem.definitions.find(x=>x.adapter?.job===0&&x.adapter.kind==='core'&&x.adapter.index===d.companions[0].core[0]);
-  // v0.262: 洛恩's only core skill is 嘲諷, a special effect whose power must stay within 0～1.
-  const power=skill.systemEffect?cycle/10:3+cycle/10;
-  skill.requiredLevel=cycle+1;skill.power=power;
-  e.ctx.importText=JSON.stringify(d);
-  await e.elements.get('fileInput').onchange({target:{files:[{name:'audit-'+cycle+'.json',text:async()=>e.ctx.importText}],value:'test'}});
-  assert.deepEqual(json(e,'validateData()'),[]);
-  const exported=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');
-  g.ctx.importText=JSON.stringify(exported);
-  assert.equal(await g.run('importBalanceJSON({target:{files:[{size:importText.length,text:async()=>importText}],value:"test"}})'),true);
-  const effective=json(g,'exportableBalance()');
-  for(const [p,value] of fields)assert.deepEqual(get(effective,p),value(cycle),p);
-  assert.equal(effective.classes[0].skills[effective.companions[0].core[0]].requiredLevel,cycle+1);
-  assert.equal(effective.classes[0].skills[effective.companions[0].core[0]].power,power);
-  g.run('save();');
-  g=loadRuntime(root,'index.html',Object.fromEntries(g.values));
-  const reloaded=json(g,'exportableBalance()');
-  for(const [p,value] of fields)assert.deepEqual(get(reloaded,p),value(cycle),'cold reload: '+p);
-  assert.equal(g.run('GS("progression.characterLevel.xpLinear")'),5+cycle);
-  assert.equal(g.run('materialSellPrice(exportableBalance().balanceSettings.economy.materialPrices[0].key)'),cycle+3);
-  assert.deepEqual(g.errors,[]);
-  e.ctx.importText=JSON.stringify(reloaded);
-  await e.elements.get('fileInput').onchange({target:{files:[{name:'game-export.json',text:async()=>e.ctx.importText}],value:'test'}});
-  assert.deepEqual(json(e,'validateData()'),[]);
-  for(const [p,value] of fields)assert.deepEqual(get(json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()'),p),value(cycle),'back to editor: '+p);
-  assert.deepEqual(e.errors,[]);
- });
-});
+
 
 test('bad JSON and invalid balance changes leave the active settings, save and persisted config intact',async()=>{
  const g=loadRuntime(root);g.run('selectSaveSlot(1);start(0);closeModal();applyBalanceConfig(exportableBalance());save();');

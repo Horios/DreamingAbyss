@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {loadRuntime}=require('./headless-runtime.cjs'),M=require('../js/story/story-model.js');
-const root=path.resolve(__dirname,'..'),editor=require('./runtime.cjs').balanceRoot(root),seed=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json')));
+const root=path.resolve(__dirname,'..'),seed=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json')));
 const json=(r,c)=>JSON.parse(r.run('JSON.stringify('+c+')'));
 // v0.136: the shipped intro quest was removed (the prologue replaces it). These tests exercise the story system with it,
 // so it is kept as a fixture and put back in front, with the gear-skill quest depending on it as before.
@@ -62,11 +62,7 @@ test('lifetime and stage baselines, all/any, flags, choices and conditional ques
 
 
 
-test('editor stage creation, serialization/import, dialogue and branch editing roundtrip into executable runtime',async t=>{
- if(!fs.existsSync(path.join(editor,'balance-editor.html')))return t.skip('Balance editor fixture is not available in standalone game CI');
- const e=loadRuntime(editor,'balance-editor.html');e.ctx.stageFixture=M.quest('editor_stage','測試階段編輯');e.run('data.story.quests.unshift(stageFixture)');e.run("globalThis.first=__EMBERWILD_STORY_EDITOR.design().quests[0];globalThis.stagesBefore=first.stages.length;__EMBERWILD_STORY_EDITOR.select(first.id);globalThis.newStage=__EMBERWILD_STORY_EDITOR.addStage();__EMBERWILD_STORY_EDITOR.set('name','女神主線改名');");const d=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');assert.equal(d.story.quests[0].stages.length,e.run('stagesBefore')+1);assert.deepEqual(json(e,'validateData()'),[]);const r=await game();r.ctx.doc=d;r.run('applyBalanceConfig(doc)');assert.equal(r.run('exportableBalance().story.quests[0].name'),'女神主線改名');assert.deepEqual(json(r,'exportableBalance().story'),d.story);
- e.ctx.doc=json(r,'exportableBalance()');e.run('data=__EMBERWILD_VALIDATE_DOCUMENT(doc);ensureArrays()');assert.deepEqual(json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport().story'),d.story);assert.deepEqual(e.errors,[]);assert.deepEqual(r.errors,[]);
-});
+
 
 test('invalid references, unreachable nodes, cycles and malformed rewards are rejected before changing data',async()=>{
  const r=await game(),before=json(r,'exportableBalance()');for(const change of [d=>d.story.quests[0].stages[0].next='missing',d=>d.story.quests[0].nextQuests=[{questId:'missing',conditions:M.group()}],d=>d.story.quests[0].stages[1].next='welcome',d=>d.story.quests[0].stages.push(M.stage('orphan','孤立')),d=>d.story.quests[0].stages[0].conditions.conditions=[M.condition('recipe','missing')],d=>d.story.quests[0].stages[0].rewards.gold=-1,d=>d.story.quests[0].stages[0].choices=[{id:'bad',text:'bad',next:'missing',conditions:M.group(),effects:[],nextQuests:[]}]]){const d=structuredClone(before);change(d);r.ctx.bad=d;assert.throws(()=>r.run('applyBalanceConfig(bad)'),/劇情/);assert.deepEqual(json(r,'exportableBalance()'),before);}

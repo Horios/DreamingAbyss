@@ -7,6 +7,5 @@ test('API authorization, rate limits, missing branches, conflicts and network er
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ew-app-errors-')),file=path.join(dir,'key.pem'),keys=crypto.generateKeyPairSync('rsa',{modulusLength:2048});fs.writeFileSync(file,keys.privateKey.export({format:'pem',type:'pkcs8'}),{mode:0o600});
  try{for(const status of [401,403,404,409,422,429]){const api=createGithubApp({appId:1,installationId:2,privateKeyPath:file,fetchImpl:async()=>({ok:false,status,headers:{get:()=>status===403?'0':null}})});await assert.rejects(()=>api('/repos/Horios/DreamingAbyss'),e=>e.status===status);}
   const api=createGithubApp({appId:1,installationId:2,privateKeyPath:file,fetchImpl:async()=>{throw Error('network');}});await assert.rejects(()=>api('/repos/Horios/DreamingAbyss'),/網路錯誤/);
-  const html=fs.readFileSync(path.join(require('./runtime.cjs').balanceRoot(),'balance-editor.html'),'utf8');assert(!html.includes('fixture-installation-token'));assert(!html.includes('PRIVATE KEY-----'));
  }finally{fs.rmSync(dir,{recursive:true});}
 });

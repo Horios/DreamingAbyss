@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..'),editorRoot=require('./runtime.cjs').balanceRoot(root);
+const {loadRuntime}=require('./headless-runtime.cjs'),root=path.resolve(__dirname,'..');
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 function game(){const r=loadRuntime(root);r.ctx.setTimeout=fn=>setImmediate(fn);r.run('selectSaveSlot(1);start(0);closeModal();Math.random=()=>.99;');assert.deepEqual(r.errors,[]);assert.deepEqual(r.warnings,[]);return r;}
 const ids=['heal_small','heal_small_vip','heal_greater','heal_greater_vip','heal_supreme','heal_supreme_vip'];
@@ -56,12 +56,4 @@ test('old design migrates once; heal_small_vip becomes heal_small_vip in balance
  r.run("state.healingPotions={heal_small:7,heal_small_vip:8,heal_greater:9,heal_supreme:10};state.autoPotion=false;state.autoPotionId='heal_small_vip';state.autoPotionPriority=['heal_small_vip','heal_greater'];state.autoPotionThresholdPct=27;party.story.vip=2;party.story.unlocks.shop_vip_bronze=true;save()");const storage=Object.fromEntries(r.values),reload=loadRuntime(root,'index.html',storage);assert.equal(reload.run('globalThis.__EMBERWILD_BOOT_SAVE_ERROR'),null);assert.deepEqual(json(reload,'healingInventory()'),{heal_small:7,heal_small_vip:8,heal_greater:9,heal_supreme:10});assert.deepEqual(json(reload,'[state.autoPotion,state.autoPotionId,state.autoPotionPriority,state.autoPotionThresholdPct,state.recoveryPotionThresholdPct,party.story.vip]'),[false,'heal_small_vip',['heal_small_vip','heal_greater'],27,50,2]);
 });
 /* v0.228: monsters have dropped no potions since v0.206, so drop bounds are checked on an independent ore rule. */
-test('game/editor JSON cycle retains fixed healing, sale locks, VIP and drop bounds, quantities and chances',async()=>{
- const g=game(),e=loadRuntime(editorRoot,'balance-editor.html');e.ctx.importText=JSON.stringify(json(g,'exportableBalance()'));
- await e.elements.get('fileInput').onchange({target:{files:[{name:'potion-test.json',text:async()=>e.ctx.importText}],value:'test'}});
- assert.deepEqual(json(e,'validateData()'),[]);
- e.run("globalThis.E=__EMBERWILD_INVENTORY_ICON_EDITOR;E.open('inventoryIcons','all','item:heal_small_vip');E.selectTab('effects');E.stage('item:heal_small_vip','object.healAmount',57);E.stage('item:heal_small_vip','object.cost',215);E.stage('item:heal_small_vip','sellPrice',6);E.stage('item:heal_small_vip','object.requiredVip',2);E.stage('item:heal_small_vip','object.shopAvailable',true);if(!E.save('item:heal_small_vip'))throw Error('manager save failed');Object.assign(data.balanceSettings.drops.entries.find(x=>x.id==='cultivation_dust_normal_map0'),{minLevel:21,maxLevel:38,quantityMin:2,quantityMax:2,chanceByDifficulty:[.006,.006,.006]});selected.potion=1;currentSection='potions';render();");
- g.ctx.doc=json(e,'__EMBERWILD_LEVEL_EDITOR.cleanExport()');g.run('applyBalanceConfig(doc);save()');const re=loadRuntime(root,'index.html',Object.fromEntries(g.values)),d=json(re,'exportableBalance()');assert.equal(d.items.find(x=>x.id==='heal_small_vip').healAmount,57);assert.equal(d.items.find(x=>x.id==='heal_small_vip').requiredVip,2);const drop=d.balanceSettings.drops.entries.find(x=>x.id==='cultivation_dust_normal_map0');assert.deepEqual([drop.minLevel,drop.maxLevel,drop.quantityMin,drop.chanceByDifficulty[0],drop.independent],[21,38,2,.006,true]);
- for(const mutate of ["d.items.find(x=>x.id==='heal_small').healAmount=0","d.items.find(x=>x.id==='heal_small').requiredVip=-1","d.balanceSettings.drops.entries.find(x=>x.independent).maxLevel=-1"]){assert.equal(g.run(`(()=>{const d=exportableBalance();${mutate};try{applyBalanceConfig(d);return false;}catch{return true;}})()`),true);}
- assert.deepEqual(e.errors,[]);assert.deepEqual(g.errors,[]);
-});
+

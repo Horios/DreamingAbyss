@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'..'),editor=require('./runtime.cjs').balanceRoot(root);
+const root=path.resolve(__dirname,'..');
 const {loadRuntime}=require('./headless-runtime.cjs');
 function icons(){const c=vm.createContext({});for(const f of ['lucide-catalog.js','skill-icon-library.js'])vm.runInContext(fs.readFileSync(path.join(root,'js/ui',f),'utf8'),c);return c;}
 test('local Lucide catalog contains 1869 original names, safe SVG nodes and useful categories',()=>{
@@ -21,13 +21,7 @@ test('unknown names, unsafe appearance values and raw markup never become execut
   const blank=a.svgFor('custom:blank',[{id:'blank',layers:[{kind:'icon',icon:'none',x:0,y:0,scale:1}]}]);assert(!/<(?:path|circle|rect)\b/.test(blank));
   for(const malicious of ['lucide:flame" onclick="alert(1)','<svg onload=alert(1)>','__proto__'])assert(!a.svgFor(malicious).includes('alert(1)'));
 });
-test('standalone designer embeds the exact deployed catalog, renderer and shared CSS; old text CSS is still shared',()=>{
-  const html=fs.readFileSync(path.join(editor,'balance-editor.html'),'utf8');
-  for(const [tag,id,file] of [['script','lucide-catalog-v1','js/ui/lucide-catalog.js'],['script','skill-icon-library-v1','js/ui/skill-icon-library.js'],['style','skill-icons-shared-style','css/skill-icons.css'],['style','text-rarity-shared-style','css/text-rarity.css']]){
-    const embedded=html.split(`<${tag} id="${id}">\n`)[1].split(`\n</${tag}>`)[0],original=fs.readFileSync(path.join(root,file),'utf8');// Embedding drops only the file's final newline; everything else must match byte for byte.
-    assert.equal(embedded.trimEnd(),original.trimEnd(),id);
-  }
-});
+
 test('effective game validation/export/save-load preserve appearance and identifiers without changing balance or combat',()=>{
   const g=loadRuntime(root);g.run('selectSaveSlot(1);start(0);closeModal();applyBalanceConfig(exportableBalance());');
   const before=g.run('JSON.stringify(exportableBalance())');

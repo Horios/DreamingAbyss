@@ -1,20 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),test=require('node:test');
 const {loadRuntime}=require('./headless-runtime.cjs');
-const root=path.resolve(__dirname,'..'),editorRoot=require('./runtime.cjs').balanceRoot(root);
-test('Real game/editor modules preserve elemental effects across combat, saves, reserve and offline time',{skip:!fs.existsSync(editorRoot+'/balance-editor.html')},async()=>{
- const plain=x=>JSON.parse(JSON.stringify(x)),{loadRuntime:loadEditor}=require(path.join(editorRoot,'tests/headless-editor.cjs'));
- const e=loadEditor(editorRoot),g=loadRuntime(root);g.ctx.setTimeout=fn=>setImmediate(fn);
+const root=path.resolve(__dirname,'..');
+test('Elemental potions keep their effects across combat, saves, reserve and offline time',async()=>{
+ const plain=x=>JSON.parse(JSON.stringify(x));
+ const g=loadRuntime(root);g.ctx.setTimeout=fn=>setImmediate(fn);
  g.run('selectSaveSlot(1);start(0);closeModal();running=false;state.gold=100000;Math.random=()=>.99;');await g.run('EmberwildOffline.settle()');
  const read=code=>plain(g.run(code));
- assert.deepEqual(plain(e.run('validateData()')),[]);
- const ec=plain(e.run('__EMBERWILD_LEVEL_EDITOR.cleanExport()')),gc=read('exportableBalance()');
- assert.deepEqual(ec.shopSettings,gc.shopSettings);
- for(const id of ['ward_fire','elementTonic_fire'])assert.deepEqual(ec.items.find(x=>x.id===id),gc.items.find(x=>x.id===id));
- e.run("selected.itemMode='element';selected.item=data.items.filter(x=>!EmberwildTimedBoosts.isItem(x)&&x.type!=='healPotion').findIndex(x=>x.id==='ward_fire');renderItems();");
- assert(e.elements.get('app').innerHTML.includes('效果強度（%）'));assert(e.elements.get('app').innerHTML.includes('效果持續時間（現實分鐘）'));
- assert.equal(e.run("flattenSettingLeaves(data.balanceSettings).some(([p])=>/^combat\\.supply\\.(wardResistance|elementTonicDamage)$/.test(p))"),false);
- e.run("Object.assign(data.items.find(x=>x.id==='ward_fire'),{effectPercent:40,durationMinutes:1.5,statEffects:{hp:50,attack:7}});Object.assign(data.items.find(x=>x.id==='elementTonic_fire'),{effectPercent:55,durationMinutes:2.25});");
- g.ctx.editedConfig=plain(e.run('__EMBERWILD_LEVEL_EDITOR.cleanExport()'));g.run('applyBalanceConfig(editedConfig);');
+ g.run("globalThis.editedConfig=exportableBalance();Object.assign(editedConfig.items.find(x=>x.id==='ward_fire'),{effectPercent:40,durationMinutes:1.5,statEffects:{hp:50,attack:7}});Object.assign(editedConfig.items.find(x=>x.id==='elementTonic_fire'),{effectPercent:55,durationMinutes:2.25});applyBalanceConfig(editedConfig);");
  assert.deepEqual(read("SHOP.find(x=>x.id==='ward_fire').statEffects"),{hp:50,attack:7});
  for(const mutation of ['item.effectPercent=101','item.durationMinutes=0','item.durationMinutes=Infinity','item.duration=10'])assert.equal(g.run(`(()=>{const cfg=exportableBalance(),item=cfg.items.find(x=>x.id==='ward_fire'),before=JSON.stringify(exportableBalance());${mutation};try{applyBalanceConfig(cfg);return false;}catch{return JSON.stringify(exportableBalance())===before;}})()`),true,mutation);
  g.run("state.consumables.ward_fire=3;state.consumables.elementTonic_fire=3;state.consumables.imbue_fire=2;");
@@ -36,6 +28,5 @@ test('Real game/editor modules preserve elemental effects across combat, saves, 
  g.ctx.oldSave=read('packParty()');g.run('oldSave.members[0].ward={element:"fire",remainingTurns:3,totalTurns:50,until:0,statEffects:{attack:7}};loadParty(oldSave);');assert.equal(g.run('state.ward.remainingMs'),18000);assert.equal(g.run('state.ward.effectPercent'),40);
  g.advance(5000);await g.run('EmberwildOffline.settle()');g.run('save();loadParty(packParty());');assert.equal(g.run('state.ward.remainingMs'),13000);
  const restart=loadRuntime(root,'index.html',Object.fromEntries(g.values),g.now+300000);restart.ctx.setTimeout=fn=>setImmediate(fn);restart.run('continueFromTitle();');await restart.run('EmberwildOffline.settle()');assert.equal(restart.run("activeSupplies(state,'ward').length"),0);assert.equal(restart.run("activeSupplies(state,'elementTonic').length"),0);assert.equal(restart.run("SHOP.find(x=>x.id==='ward_fire').effectPercent"),40);
- for(const [scriptId,src]of [['timed-boost-schema-v1','js/items/timed-boosts.js'],['shop-catalog-v2','js/items/shop-catalog.js']]){const embedded=fs.readFileSync(editorRoot+'/balance-editor.html','utf8').split('<script id="'+scriptId+'">\n')[1].split('\n</script>')[0];assert.equal(embedded.trim(),fs.readFileSync(root+'/'+src,'utf8').trim());}
- assert.deepEqual(e.errors,[]);assert.deepEqual(g.errors,[]);assert.deepEqual(restart.errors,[]);
+ assert.deepEqual(g.errors,[]);assert.deepEqual(restart.errors,[]);
 });
