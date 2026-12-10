@@ -172,6 +172,7 @@
       <h3>追蹤物品 <span class="small">${list.length} / ${MAX_TRACKED}</span></h3>
       ${rows?`<ul class="tracked-items">${rows}</ul>`:'<p class="small">在背包點選有數量的物品，按「☆ 追蹤」即可在這裡看到目前數量。</p>'}
       ${bag?`<h3>背包空間</h3><ul class="dock-overview-bag">${bag}</ul>`:''}
+      ${(()=>{try{return globalThis.dailyCommissionSummaryHTML?.()||'';}catch(e){console.warn(e);return '';}})()}
     </section>`;
   }
 

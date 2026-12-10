@@ -207,7 +207,10 @@
   if(visual.glyph&&mode()==='full'&&weight!=='passive')element.style.setProperty('--fx-glyph',visual.glyph);
   element.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+visual.svg+'</svg>';
   const label=weight==='passive'?'':(event.label||({critical:'暴擊',evade:'閃避',resist:'抵抗',skip:'無法行動',absorb:'格擋',heal:'治療',shield:'護盾',buff:'增益',debuff:'減益',dot:'持續傷害'}[type])||(event.critical?'暴擊':''));
-  if(label){const text=document.createElement('b');text.textContent=label;element.append(text);}
+  // A cast's skill name shows in the slot above the portrait (seconds-battle.js), not over the portrait.
+  const castSlot=type==='cast'&&label?node.closest?.('.seconds-unit')?.querySelector('.seconds-cast-slot'):null;
+  if(castSlot){castSlot.querySelector('.seconds-cast-pop')?.remove();const pop=document.createElement('b');pop.className='seconds-cast-pop';pop.setAttribute('aria-hidden','true');pop.textContent=label;castSlot.append(pop);later(()=>pop.remove(),duration+80);}
+  else if(label){const text=document.createElement('b');text.textContent=label;element.append(text);}
   const hasProjectile=weight!=='passive'&&(visual.projectile&&visual.projectile!=='none'||['fire','ice','lightning','wind','light','shadow','magic','ranged'].includes(type));
   if(mode()==='full'&&sourceNode&&sourceNode!==node&&hasProjectile&&type!=='cast'&&type!=='attack'){
    const a=sourceNode.getBoundingClientRect(),b=node.getBoundingClientRect(),dx=a.x-b.x,dy=a.y-b.y,length=Math.hypot(dx,dy)||1;

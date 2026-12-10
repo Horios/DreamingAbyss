@@ -59,7 +59,7 @@
       }
     }
 
-    // Enhancing opens from the bag toolbar's 強化 button (enhance-window.js), not from item details.
+    if (!g.unidentified && typeof openEnhanceWindow === 'function') actions.push(`<button type="button" onclick="closeModal?.();openEnhanceWindow('${esc(g.id)}')">強化</button>`);
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
 
     const canDispose = !wearer && !g.locked && !g.lock && !globalThis.__EMBERWILD_STORY?.protectedGear?.(g);
@@ -247,7 +247,9 @@
       ? '<p class="small">尚未鑑定，鑑定後可檢視完整屬性、附加能力與專屬技能。</p>'
       : (token
         ? (globalThis.__EMBERWILD_TOKEN_INVENTORY?.detail?.(g) || `<p class="small">${esc(equipmentDisplayName(g))}</p>`)
-        : `<p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g) || ''}</p>${globalThis.equipmentAttributeDetailsHTML?.(g) || ''}`);
+        : `<p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g) || ''}</p>${globalThis.equipmentAttributeDetailsHTML?.(g) || ''}`)
+        // The monster-skill box above already describes the skill; drop the repeat inside the attribute details.
+        .replace(sk ? /<section class="equipment-skill-description">[\s\S]*?<\/section>/ : /$^/, '');
 
     const iconHTML = g.unidentified
       ? ''

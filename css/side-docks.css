@@ -108,3 +108,12 @@ dialog#item-sell-confirm{position:fixed!important;inset:0!important;margin:auto!
 @container (min-width:520px){
   .side-dock-body .town-hub-grid,.side-dock-body .token-grid,.side-dock-body .shop-grid,.side-dock-body .quest-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
 }
+/* Daily commissions on the 總覽 page: one compact row per task, sized for the narrow column. */
+#app .dock-daily{list-style:none!important;margin:0;padding:0!important;display:grid;gap:8px}
+.dock-daily-item{border:1px solid var(--line,#3a3a48);border-radius:6px;padding:8px;display:grid;gap:4px}
+.dock-daily-item.is-done{opacity:.6}
+.dock-daily-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#app .dock-daily .quest-objectives{margin:0;padding:0!important;list-style:none!important}
+.dock-daily .quest-objectives li{display:flex;justify-content:space-between;gap:8px;font-size:.85em}
+.dock-daily-item p{margin:0}
+.dock-daily-item button{justify-self:start}

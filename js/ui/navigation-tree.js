@@ -102,7 +102,10 @@
     const items=orderedGroups().map(group=>{
       const pages=group.pages.map(page=>({page,reminder:pageReminder(page)})),activePage=group.pages.find(page=>active(page,current));
       if(activePage)lastPage.set(group.id,activePage.id);
-      const target=group.pages.find(page=>page.id===lastPage.get(group.id))||group.pages[0];
+      // A page shown in the left column opens there and leaves the centre unchanged, so the category button
+      // would seem dead; it opens the category's other pages instead.
+      const docked=globalThis.getSideDocks?.()?.left||'',open=page=>page.id!==docked||activePage;
+      const target=group.pages.find(page=>page.id===lastPage.get(group.id)&&open(page))||group.pages.find(open)||group.pages[0];
       return `<button type="button" class="game-menu-item ${activePage?'active':''}" data-nav-group="${esc(group.id)}" data-page="${esc(target.id)}" onclick="${action(target)}" ${activePage?'aria-current="page"':''}><span class="game-nav-label">${groupIcon(group)}${esc(group.label)}</span>${groupBadge(pages)}</button>`;
     }).join('');
     return `<span class="game-menu-title">遊戲選單</span>${items}`;

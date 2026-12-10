@@ -113,6 +113,12 @@
     const daily=tasks.map(q=>{const req=requirements(q);return `<article class="card quest-design-card"><span class="tag">${q.done?'今日已完成':q.started?'進行中':'未開始'}</span>${!q.started&&done<4?'<span class="quest-new quest-new-detail" aria-label="有未開始任務">NEW!</span>':''}<h2>${esc(q.title)}</h2><p>${esc(q.description)}</p>${progressHTML(req)}<p class="gold">${esc(rewardText(req.rewards))}</p>${q.started?`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${q.done?'今日已完成':done>=4?'今日已完成四項':'交付並領獎'}</button>`:`<button onclick="startDailyCommission('${q.id}')" ${done>=4?'disabled':''}>開始任務</button>`}</article>`;}).join('');
     return heading('COMMISSIONS / 每日委託','委託')+`<section class="panel"><b>每日委託 · 今日 ${done} / 4（五選四）</b><p class="small">每天隨機五項，最多完成四項，全隊共用。台灣時間 00:00 更新；切換角色、地圖或匯入設計不會重抽。擊殺、分解與強化從開始任務後計算；收集道具交付時會實際扣除。每項隨機素材獎勵已抽定。</p></section><div class="cards">${daily||'<p>目前沒有可接取的每日委託。</p>'}</div>`;
   };
+  // Compact list for the left column's 總覽 page.
+  globalThis.dailyCommissionSummaryHTML=function(){
+    ensureBoard();const board=playerHero().board,tasks=current(board)?board.tasks:[],done=tasks.filter(q=>q.done).length;
+    const rows=tasks.map(q=>{const req=requirements(q);return `<li class="dock-daily-item${q.done?' is-done':''}"><div class="dock-daily-head"><b>${esc(q.title)}</b><span class="small">${q.done?'已完成':q.started?'進行中':'未開始'}</span></div>${progressHTML(req)}<p class="small gold">${esc(rewardText(req.rewards))}</p>${q.done?'':q.started?`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${done>=4?'今日已完成四項':'交付並領獎'}</button>`:`<button onclick="startDailyCommission('${q.id}')" ${done>=4?'disabled':''}>開始任務</button>`}</li>`;}).join('');
+    return `<h3>每日委託 <span class="small">${done} / 4</span></h3>${rows?`<ul class="dock-daily">${rows}</ul>`:'<p class="small">目前沒有可接取的每日委託。</p>'}`;
+  };
   globalThis.sideQuestListHTML=function(){const h=playerHero(),d=design();
     const counts={available:0,locked:0,done:0};
     const rows=d.side.filter(q=>q.enabled||h.claimed.includes(q.id)).map(q=>{const done=h.claimed.includes(q.id),unlocked=M.eligible(q,context()),status=done?'done':unlocked?'available':'locked';counts[status]++;return {q,done,unlocked,status};});

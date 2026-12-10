@@ -244,3 +244,10 @@ body.seconds-cooldowns-hidden #app .seconds-battlefield .seconds-unit .seconds-c
 #app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-name,#app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-time{font-size:12px!important;line-height:1.15!important}
 #app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-name{flex:1;min-width:0}
 #app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-track{position:absolute;left:0;right:0;bottom:0;height:2px}
+/* Skill name above the portrait: the cast timer while charging, and a short pop when a skill fires. */
+#app .seconds-battlefield .seconds-cast-slot{display:grid;place-items:center;min-height:18px;text-align:center}
+#app .seconds-battlefield .seconds-cast-slot>*{grid-area:1/1}
+#app .seconds-battlefield .seconds-cast-slot .seconds-cast-label{font-size:12px;font-weight:700;color:#f2d98c;min-height:0}
+#app .seconds-battlefield .seconds-cast-pop{font-size:13px;color:#ffe9a8;text-shadow:0 1px 3px #000,0 0 8px #d9b85a80;white-space:nowrap;animation:seconds-cast-pop .9s ease-out both}
+#app .seconds-battlefield .seconds-cast-slot:has(.seconds-cast-pop) .seconds-cast-label{visibility:hidden}
+@keyframes seconds-cast-pop{0%{opacity:0;transform:translateY(4px) scale(.9)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
