@@ -118,3 +118,10 @@
 @keyframes battle-number-simple{0%{opacity:0;transform:translate(-50%,-50%) scaleY(var(--number-compression))}18%,68%{opacity:1;transform:translate(-50%,calc(-50% - var(--number-rise,36px)*.18)) scaleY(var(--number-compression))}100%{opacity:0;transform:translate(-50%,calc(-50% - var(--number-rise,36px)*.36)) scaleY(var(--number-compression))}}
 @media(prefers-reduced-motion:reduce){.battle-number{animation-name:battle-number-simple!important}}
 .battle-number[data-caption]:not([data-caption=""])::before{content:attr(data-caption);position:absolute;bottom:100%;left:0;right:0;font-size:10px;line-height:1;font-weight:700}
+
+/* The same event plays on the portrait and on the card. Show one glyph: the card's, enlarged and centered on the card. */
+.squad-field .unit [data-hero-id]>.battle-fx>svg,.squad-field .unit [data-enemy-id]>.battle-fx>svg,.squad-field .unit [data-hero-id]>.battle-fx>.battle-fx-projectile,.squad-field .unit [data-enemy-id]>.battle-fx>.battle-fx-projectile{display:none}
+.squad-field .unit>.battle-fx-health>svg,.squad-allies .unit>.battle-fx-health>svg{inset:auto;left:50%;top:50%;right:auto;width:96px;height:96px;max-width:60%;max-height:80%;margin:-48px 0 0 -48px;opacity:.9}
+.squad-field .unit>.battle-fx-health .battle-fx-projectile{left:50%;top:50%;right:auto}
+.squad-field .unit>.battle-fx-health>b{left:50%;right:auto;transform:translateX(-50%);font-size:12px}
+@media(max-width:600px){.squad-field .unit>.battle-fx-health>svg,.squad-allies .unit>.battle-fx-health>svg{width:72px;height:72px;margin:-36px 0 0 -36px}}

@@ -142,7 +142,7 @@
   if(!validCast(h,i,'core'))return false;const sk=byPosition.get(position(h.job,'core',i));
   if(!sk.systemEffect)return oldCast(h,i,v);
   const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
-  if(sk.systemEffect==='taunt'){for(const e of alive){effects=effects.filter(x=>!(x.kind==='skillTaunt'&&x.target===e.id));effects.push({source:memberKey(h),skill:sk.id,target:e.id,kind:'skillTaunt',value:memberKey(h),until:partyClock+sk.duration,name:sk.name});}}
+  if(sk.systemEffect==='taunt'){for(const e of alive){effects=effects.filter(x=>!(x.kind==='skillTaunt'&&x.target===e.id));effects.push({source:memberKey(h),skill:sk.id,target:e.id,kind:'skillTaunt',value:memberKey(h),until:Number.MAX_SAFE_INTEGER,actionsLeft:2,name:sk.name});}}
   else if(sk.systemEffect==='guard'||sk.systemEffect==='regen'){
    const targets=sk.systemEffect==='guard'?[h]:living(),kind=sk.systemEffect==='guard'?'guard':'regen';
    for(const ally of targets){effects=effects.filter(e=>!(e.source===memberKey(h)&&e.skill===sk.id&&e.target===heroKey(ally)));effects.push({source:memberKey(h),skill:sk.id,target:heroKey(ally),kind,value:sk.power,until:partyClock+sk.duration,name:sk.name});}

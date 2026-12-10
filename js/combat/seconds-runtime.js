@@ -154,9 +154,12 @@
  function scheduleEffects(before,t,sk){
   if(!engine)return;
   for(const fx of effects)if(!before.has(fx)){
-   if(t){fx.until=partyClock+t.durationSeconds;fx.secondsSkillId=sk.id;}
+   const byActions=Number.isFinite(fx.actionsLeft);
+   if(t){fx.until=byActions?Number.MAX_SAFE_INTEGER:partyClock+t.durationSeconds;fx.secondsSkillId=sk.id;}
    fx.secondsId??='support:'+ ++serial;
    const periodic=fx.kind==='regen';
+   // Taunt lasts a number of the target's actions, not seconds: no expiry timer.
+   if(byActions)continue;
    addTimer(fx.secondsId,fx.target,Math.max(.000001,fx.until-partyClock),periodic?(t?.tickIntervalSeconds||config().periodicIntervalSeconds):null,{kind:'effect',id:fx.secondsId});
   }
  }
@@ -164,7 +167,7 @@
   if(!engine)return;
   const states=EmberwildControlState.states;
   for(const [actorId,c] of Object.entries(states))for(const kind of ['polymorph','freeze','fear','rage'])if(c[kind]){
-   const row=c[kind];if(row.secondsUntil!==undefined)continue;
+   const row=c[kind];if(row.secondsUntil!==undefined)continue;if(kind==='rage'&&Number.isInteger(row.tauntHeroJob))continue;
    const x=unit(actorId),duration=t?((x?.kind==='boss'||x?.kind==='final')&&kind!=='fear'?t.bossDurationSeconds:t.durationSeconds):row.turns*config().actionReferenceSeconds;
    row.secondsUntil=partyClock+duration;row.total=duration;row.turns=duration;
    addTimer('control:'+actorId+':'+kind,actorId,duration,null,{kind:'control',control:kind},kind==='polymorph'||kind==='freeze');

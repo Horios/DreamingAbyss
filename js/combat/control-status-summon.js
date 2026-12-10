@@ -100,11 +100,13 @@
     const s=stateFor(e.id);s.frost={slowPct:meta.slowPct};
     note(combatEnemyName(e)+' 結霜：速度 -'+Math.round(meta.slowPct*100)+'%。');return true;
   }
+  // Taunt (warrior control skill or any systemEffect taunt) lasts this many actions of the taunted enemy, not seconds.
+  const TAUNT_ACTIONS=2;
   function applyRage(e,meta,tauntHeroJob=null){
     if(!e||e.hp<=0)return false;meta=normalizeControlMeta(meta,'rage');
-    const turns=isBossEnemy(e)?meta.bossDuration:meta.duration;if(turns<=0){globalThis.EmberwildBattleEffects?.result('resist',e);return true;}
+    const taunted=Number.isInteger(tauntHeroJob),turns=taunted?TAUNT_ACTIONS:isBossEnemy(e)?meta.bossDuration:meta.duration;if(turns<=0){globalThis.EmberwildBattleEffects?.result('resist',e);return true;}
     const s=stateFor(e.id);s.rage={turns,total:turns,basicAttackBonus:meta.basicAttackBonus,tauntHeroJob:Number.isInteger(tauntHeroJob)?tauntHeroJob:null};
-    note(combatEnemyName(e)+' 狂暴 '+turns+' 回合：無法使用技能，普攻傷害 +'+Math.round(meta.basicAttackBonus*100)+'%。');return true;
+    note(combatEnemyName(e)+' 狂暴 '+turns+(taunted?' 次行動':' 回合')+'：無法使用技能，普攻傷害 +'+Math.round(meta.basicAttackBonus*100)+'%。');return true;
   }
   function applyFear(e,meta){
     if(!e||e.hp<=0)return false;meta=normalizeControlMeta(meta,'fear');
@@ -195,6 +197,12 @@
     if(beforeHp>0&&h.hp<=0&&typeof recordBattleDeath==='function')recordBattleDeath(h,e,battleDeathMoveName(e));
   };
 
+  function consumeTauntAction(e){
+    const r=stateFor(e.id,false)?.rage;
+    if(r&&Number.isInteger(r.tauntHeroJob)&&--r.turns<=0){delete stateFor(e.id).rage;cleanState(e.id);}
+    for(const x of effects)if(x.kind==='skillTaunt'&&x.target===e.id&&Number.isFinite(x.actionsLeft))x.actionsLeft--;
+    effects=effects.filter(x=>!(x.kind==='skillTaunt'&&x.target===e.id&&Number.isFinite(x.actionsLeft)&&x.actionsLeft<=0));
+  }
   const controlEnemyActionBase=performEnemyAction;
   performEnemyAction=function(e){
     if(!e||e.hp<=0)return controlEnemyActionBase(e);
@@ -212,6 +220,7 @@
     }
     let out;
     try{out=controlEnemyActionBase(e);}finally{e.atk=oldAtk;delete e.__controlSkip;}
+    if(!skip)consumeTauntAction(e);
     return skip?'controlled':out;
   };
 
@@ -244,7 +253,7 @@
     if(effect==='summonMorphTrap')return head+' · 召喚生命 1 的變形陷阱 · 被擊破時使攻擊者變形 '+m.duration+' 回合 · BOSS 無效';
     if(effect==='summonFreezeTrap')return head+' · 召喚生命 '+m.trapHp+' 的冰凍陷阱 · 每次受擊固定 -1 · 敵方全體結霜；已結霜者轉為冰凍 1 回合';
     if(effect==='fear')return head+' · 畏懼 '+m.duration+' 回合 · 傷害 -'+Math.round(m.damageReduction*100)+'% · '+Math.round(m.skipChance*100)+'% 不行動；BOSS '+Math.round(m.bossSkipChance*100)+'%';
-    if(effect==='tauntRage')return head+' · 敵方攻擊最高者狂暴 '+m.duration+' 回合（BOSS '+m.bossDuration+'）· 禁用技能 · 普攻 +'+Math.round(m.basicAttackBonus*100)+'% · 優先攻擊戰士';
+    if(effect==='tauntRage')return head+' · 敵方攻擊最高者狂暴 '+TAUNT_ACTIONS+' 次行動· 禁用技能 · 普攻 +'+Math.round(m.basicAttackBonus*100)+'% · 優先攻擊戰士';
     return controlCoreDetailBase(job,i,h);
   };
 
@@ -268,7 +277,7 @@
         if(s.polymorph)extra.push('<tr><td>'+esc(e.name)+'</td><td>變形</td><td>無法行動；護盾 '+Math.round(s.polymorph.shield)+'</td><td class="buff-time">'+s.polymorph.turns+' / '+s.polymorph.total+' 回合</td><td>自身行動</td></tr>');
         if(s.freeze)extra.push('<tr><td>'+esc(e.name)+'</td><td>冰凍</td><td>無法行動</td><td class="buff-time">'+s.freeze.turns+' / '+s.freeze.total+' 回合</td><td>自身行動</td></tr>');
         if(s.frost)extra.push('<tr><td>'+esc(e.name)+'</td><td>結霜</td><td>速度 -'+Math.round(s.frost.slowPct*100)+'%</td><td class="buff-time">遭遇期間</td><td>解除／轉冰凍</td></tr>');
-        if(s.rage)extra.push('<tr><td>'+esc(e.name)+'</td><td>狂暴</td><td>禁用技能；普攻 +'+Math.round(s.rage.basicAttackBonus*100)+'%</td><td class="buff-time">'+s.rage.turns+' / '+s.rage.total+' 回合</td><td>自身行動</td></tr>');
+        if(s.rage)extra.push('<tr><td>'+esc(e.name)+'</td><td>狂暴</td><td>禁用技能；普攻 +'+Math.round(s.rage.basicAttackBonus*100)+'%</td><td class="buff-time">'+s.rage.turns+' / '+s.rage.total+(Number.isInteger(s.rage.tauntHeroJob)?' 次行動':' 回合')+'</td><td>自身行動</td></tr>');
         if(s.fear)extra.push('<tr><td>'+esc(e.name)+'</td><td>畏懼</td><td>傷害 -'+Math.round(s.fear.damageReduction*100)+'%；'+Math.round(s.fear.skipChance*100)+'% 不行動</td><td class="buff-time">'+s.fear.turns+' / '+s.fear.total+' 回合</td><td>自身行動</td></tr>');
       }
       const base=controlBuffRowsBase();return extra.length?extra.join('')+(base.includes('no-buffs')?'':base):base;
