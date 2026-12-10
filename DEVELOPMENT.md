@@ -2447,3 +2447,16 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 此頁面單次排版約 6ms（3600 條樣式規則、約 1300 個節點），局部更新仍需約兩次排版（戰報捲動、特效定位）。
 
 測試：`npm test` 1021 項中 1020 項通過。`ui-layout.browser` 的「Shared layout」在整輪測試中失敗一次（讀到已被重繪換掉的 `main`，`display` 為空字串）；改動版與基準版各重跑 7 次（含 6 份並行）皆未重現。
+
+## v0.297 嘲諷改為行動次數、戰鬥特效置中
+
+合併 `claude/busy-turing-1ze5e7`。
+
+- `control-status-summon.js`：戰士嘲諷（`tauntRage`）的狂暴改為固定 2 次行動，一般敵人與首領相同，不再換算秒數；敵人每完成一次行動（被冰凍、變形跳過不算）扣 1 次，歸零解除。說明、狀態欄與紀錄改顯示「次行動」。
+- `skill-system-runtime.js`：`systemEffect: taunt` 的嘲諷效果改帶 `actionsLeft: 2`，不設到期時間。
+- `seconds-runtime.js`：帶 `actionsLeft` 的效果不建立到期計時器；嘲諷狂暴不排入控制計時。
+- `battle-summary.js`：嘲諷狀態顯示「剩 N 次行動」。
+- `battle-effects.css`：同一事件原本同時播在頭像與整張卡片右上角，改為隱藏頭像上的圖示與彈道，卡片圖示移到中央並放大為 96px（手機 72px），標籤置中。
+- `index.html`：上述五個檔案的快取參數改為 `20261210-v0297-taunt`。
+
+測試：`battle-effects`、`battle-effects.browser`、`battle-summary.browser`、`skill-system-runtime`、`skill-system-combat`、`skill-board`、`companion-tokens`、`visual-standard` 通過。
