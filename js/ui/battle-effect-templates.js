@@ -11,32 +11,32 @@
 
  // Semantic category fallbacks (used by persistent layers and neutral status events).
  const CATEGORY_PALETTES=Object.freeze({
-  damage:tone('#ff796f','#b8c2cf'),
-  buff:tone('#f4d58b','#fff4cc'),
-  shield:tone('#f2f5ff','#b8ccf8'),
-  recovery:tone('#87efad','#e2ffef'),
-  debuff:tone('#c495f0','#ecd8ff')
+  damage:tone('#ff796f','#8a94a3'),
+  buff:tone('#f4d58b','#d99a2b'),
+  shield:tone('#8fbaff','#4f7fe0'),
+  recovery:tone('#87efad','#2fb866'),
+  debuff:tone('#c495f0','#8a4fd8')
  });
 
  // Element palettes shared by Mage basic attacks and elemental skills.
  const ELEMENT_PALETTES=Object.freeze({
-  physical:tone('#ff796f','#b8c2cf'),
+  physical:tone('#ff796f','#8a94a3'),
   fire:tone('#ff6a3d','#ffd166'),
-  ice:tone('#5cc8ff','#dff6ff'),
+  ice:tone('#5cc8ff','#2a7fd4'),
   lightning:tone('#ffd94a','#c5a3ff'),
-  wind:tone('#48e0b8','#c9fff0'),
-  light:tone('#f7cf52','#fff7d1'),
-  shadow:tone('#b980ff','#e8ccff'),
-  arcane:tone('#8b80ff','#d6d0ff')
+  wind:tone('#48e0b8','#1a9c7e'),
+  light:tone('#f7cf52','#d9901c'),
+  shadow:tone('#b980ff','#7a3fd0'),
+  arcane:tone('#8b80ff','#5246d6')
  });
 
  // Class signature visual themes:
  // 0 戰士: 紅、灰 | 1 法師: 依元素著色 | 2 弓箭手: 鮮綠色 | 3 牧師: 金色聖光
  const CLASS_PALETTES=Object.freeze({
-  0:tone('#ff796f','#b8c2cf'),
+  0:tone('#ff796f','#8a94a3'),
   1:ELEMENT_PALETTES.arcane,
-  2:tone('#39e56d','#c8ffa8'),
-  3:tone('#f7cf52','#fff7d1')
+  2:tone('#39e56d','#1e9e45'),
+  3:tone('#f7cf52','#d9901c')
  });
 
  function normalizeElement(element){
@@ -382,20 +382,27 @@
   if(effect==='fear')return {template:'debuff',variant:'basic',element:el||'shadow',job};
 
   // Offensive / skill attack templates.
+  const pursuit=/追擊/.test(name);
+  if(job===1&&!ctx.ranged){
+   const nameEl=/火|焰|餘燼|隕星/.test(name)?'fire':/冰|寒|霜/.test(name)?'ice':/雷/.test(name)?'lightning':/風/.test(name)?'wind':null;
+   const mageEl=el&&el!=='physical'?el:nameEl||'arcane';
+   return {template:'elemental',variant:isAoE||/爆發|隕星/.test(name)?'blast':'basic',element:mageEl,job};
+  }
   if(job===2||ctx.ranged||/箭|射|狙擊/.test(name)){
    const variant=/雨|連射/.test(name)||isAoE?'multi':/狙擊|穿透/.test(name)?'snipe':'basic';
    return {template:'arrow',variant,element:el,job:job??2};
   }
+  if(/重擊/.test(name))return {template:'impact',variant:'heavy',element:el||'physical',job};
   if(job===0&&(/斬|刃|劈|劍|裁決|追擊/.test(name)||el==='physical'||!el)){
-   if(/重擊/.test(name)&&!/浴血/.test(name))return {template:'impact',variant:'heavy',element:el||'physical',job:0};
-   const variant=isAoE?'aoe':ctx.actionKind==='skill'?'heavy':'basic';
+   if(/重擊/.test(name))return {template:'impact',variant:'heavy',element:el||'physical',job:0};
+   const variant=isAoE?'aoe':ctx.actionKind==='skill'&&!pursuit?'heavy':'basic';
    return {template:'slash',variant,element:el||'physical',job:0};
   }
   if(/斬|刃|劈|劍/.test(name)){
    return {template:'slash',variant:isAoE?'aoe':'heavy',element:el||'physical',job};
   }
   if((job===3&&el!=='shadow')||el==='light'||/聖光|聖印|黎明|光牢|神聖/.test(name)){
-   const variant=/光牢/.test(name)?'prison':ctx.actionKind==='skill'||/審判|聖印|黎明|聖光/.test(name)?'smite':'basic';
+   const variant=/光牢/.test(name)?'prison':pursuit?'basic':ctx.actionKind==='skill'||/審判|聖印|黎明|聖光/.test(name)?'smite':'basic';
    return {template:'holy',variant,element:'light',job:job??3};
   }
   if(/重擊|撞擊|震盪/.test(name)){
@@ -416,7 +423,7 @@
   // 1. Hero basic attacks: distinct signature per class.
   if(ctx.actionKind==='basic'&&job!==null){
    if(job===0){
-    const type=el&&el!=='physical'?el:'slash';
+    const type='slash';
     return {type,template:'slash',variant:'basic',element:el||'physical',job:0};
    }
    if(job===1){
@@ -425,12 +432,12 @@
     return {type,template:'elemental',variant:'basic',element:activeEl,job:1};
    }
    if(job===2){
-    const type=el&&el!=='physical'?el:'ranged';
+    const type='ranged';
     return {type,template:'arrow',variant:'basic',element:el||'physical',job:2};
    }
    if(job===3){
-    const type=el&&el!=='physical'?el:'light';
     const tpl=el&&el!=='physical'&&el!=='light'?'elemental':'holy';
+    const type=tpl==='holy'?'light':el;
     return {type,template:tpl,variant:'basic',element:el&&el!=='physical'?el:'light',job:3};
    }
   }
@@ -439,11 +446,12 @@
   if(ctx.actionKind==='skill'||ctx.actionKind==='support'||ctx.fxTemplate||ctx.template){
    const resolved=resolveSkillTemplate(ctx);
    let type;
-   if(el&&el!=='physical')type=el;
+   if(resolved.template==='slash')type='slash';
    else if(resolved.template==='arrow')type='ranged';
    else if(resolved.template==='holy')type='light';
    else if(resolved.template==='elemental')type=resolved.element&&resolved.element!=='arcane'?resolved.element:'magic';
    else if(resolved.template==='impact')type='impact';
+   else if(el&&el!=='physical')type=el;
    else type=el==='physical'?'slash':'impact';
    return {type,...resolved};
   }

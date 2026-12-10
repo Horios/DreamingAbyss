@@ -1,5 +1,5 @@
 /* Independent event/status layers leave the actor border, elite badge and numbering intact. */
-.battle-fx{--fx-color:#ff796f;--fx-rgb:255,121,111;--fx-accent:#b8c2cf;--fx-accent-rgb:184,194,207;--fx-time:950ms;--fx-angle:0deg;position:absolute;inset:3px 1px 7px;z-index:3;border:1px solid var(--fx-color);border-radius:7px;color:var(--fx-color);pointer-events:none;contain:layout style;animation:var(--fx-motion,fx-ring) var(--fx-time) ease-in-out both!important}
+.battle-fx{--fx-color:#ff796f;--fx-rgb:255,121,111;--fx-accent:#8a94a3;--fx-accent-rgb:138,148,163;--fx-time:950ms;--fx-angle:0deg;position:absolute;inset:3px 1px 7px;z-index:3;border:1px solid var(--fx-color);border-radius:7px;color:var(--fx-color);pointer-events:none;contain:layout style;animation:var(--fx-motion,fx-ring) var(--fx-time) ease-in-out both!important}
 .battle-fx>svg{position:absolute;inset:-1px;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px currentColor);animation:var(--fx-glyph,fx-impact) var(--fx-time) ease-in-out both!important}
 .battle-fx>b{position:absolute;top:12px;left:-3px;right:-3px;text-align:center;font-size:10px;line-height:16px;color:var(--fx-color);text-shadow:0 1px 3px #000,0 0 5px #000;background:#121725d9}
 .battle-fx-slash,.battle-fx-tpl-slash:not(.battle-fx-cast):not(.battle-fx-attack){border-color:transparent}
