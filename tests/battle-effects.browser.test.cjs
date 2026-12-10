@@ -213,7 +213,7 @@ test('integrated portrait, readable HP and click targets fit phones; physical/ma
   }
   await p.evaluate(()=>fxCapture(()=>{resolveHit(foes[0],5,state,'physical',true);resolveHit(foes[1],5,state,'ice',false);__EMBERWILD_STATUS_TEST_API.apply({id:'shape-debuff',name:'弱化',polarity:'debuff',duration:3,timing:{durationSeconds:3,periodicIntervalSeconds:6,triggerIntervalSeconds:3},modifiers:[{kind:'weaken',value:.1}]},state,foes[1]);}));
   const animations=await p.locator('#battleEnemyIcons .battle-enemy-icon .battle-fx>svg').evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.parentNode.dataset.fx,getComputedStyle(n).animationName])));
-  assert.notEqual(animations.slash,animations.ice);assert.equal(animations.debuff,undefined);
+  assert.notEqual(animations.slash,animations.ice);assert(animations.debuff&&animations.debuff!==animations.slash,'a newly applied debuff plays its own motion');
   assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-critical="true"]').count(),2);
   await p.clock.runFor(2400);await p.evaluate(()=>{fxCapture(()=>EmberwildBattleEffects.scope({mode:'damage',periodic:true},()=>{foes[1].hp-=5;}));});assert.equal(await p.locator('#battleEnemyIcons .battle-enemy-icon [data-fx="dot"]').count(),0);assert(await p.locator('.battle-number[data-kind=dot]').count()>0);
   await p.clock.runFor(2400);await p.evaluate(()=>{fxCapture(()=>resolveHit(foes[1],5,state,'fire',false));Object.defineProperty(document,'hidden',{configurable:true,value:true});dispatchEvent(new Event('visibilitychange'));});assert.equal(await p.locator('.battle-fx').count(),0);
