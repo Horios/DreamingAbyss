@@ -31,6 +31,15 @@
 5. 不得直接將未測試的 `chatgpt-dev` 內容發布至 `main`。
 6. 不使用 reset、force push、rebase 或刪除既有歷史來整理分支差異。
 
+## Preview 版號規則
+
+`data/preview-version.json` 的版號格式為 `v0.NNN`（一般改版）或 `v0.NNN.PP`（小改動，PP 為 01–99）。每個提交都要升一步，`scripts/check-preview-version.cjs` 只接受下列兩種：
+
+- 一般改版：主號加 1、尾碼歸零。`v0.291` 或 `v0.291.02` → `v0.292`。
+- 小改動：尾碼加 1。`v0.291` → `v0.291.01` → `v0.291.02`。尾碼到 `.99` 後只能進主號。
+
+主號或尾碼由當下改版的 AI 判斷。新增或改變玩法、規則、介面、平衡資料，用主號；測試修正、文件、清理、補版號、合併撞號、小幅文字或排版修正，用尾碼。
+
 ## GitHub Pages 與 Preview
 
 - GitHub Pages 的 publishing source 應設定為 **GitHub Actions**，避免舊的 branch-source Pages build 與自訂 workflow 同時部署。
@@ -2402,3 +2411,11 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 ## v0.293 部署版號補正
 
 v0.292 之後的兩個修正 commit 沒有遞增版號，Pages 檢查擋下部署；此版只遞增版號。內容同 v0.292（整頁重繪合併已撤回；戰鬥紀錄行立即寫入，只合併捲動處理）。
+
+## v0.294 Preview 版號加入小改動尾碼
+
+- `scripts/check-preview-version.cjs`：版號可為 `v0.NNN` 或 `v0.NNN.PP`；每個提交只能尾碼加 1，或主號加 1 並歸零尾碼。
+- `js/ui/preview-version.js`：測試版標示與頁面標題接受三段版號。
+- `tests/preview-version.test.cjs`：新增三段版號的標示測試，以及版號遞增規則的合法與不合法案例。
+- `.github/workflows/test-skill-gems.yml`：版號檢查工作名稱更新。
+- `.claude/skills/merge-ai-studio/SKILL.md`、本文件：新增「Preview 版號規則」，主號或尾碼由當下改版的 AI 判斷。
