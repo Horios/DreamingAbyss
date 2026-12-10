@@ -2460,3 +2460,19 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `index.html`：上述五個檔案的快取參數改為 `20261210-v0297-taunt`。
 
 測試：`battle-effects`、`battle-effects.browser`、`battle-summary.browser`、`skill-system-runtime`、`skill-system-combat`、`skill-board`、`companion-tokens`、`visual-standard` 通過。
+
+## v0.298 戰鬥特效圖樣簡化與配色調整
+
+合併 `claude/adoring-lovelace-eeezff`。
+
+- `battle-effect-templates.js`：所有圖樣改為單色主體，移除第二色的裝飾線、火花與虛線圈，並依實際範圍對準 64×64 中心。各色盤的第二色改為同色系的深色，護盾主色改淡藍。
+- 元素與牧師普攻改為三個縮小、方向各異的同款圖樣，爆發維持單一大圖；暗影普攻只用弦月。
+- 吸收改為內旋漩渦，閃避改為 `>>>`，抵抗改為被抵抗的狀態圖樣加紅叉（變形、冰凍、嘲諷）；破盾刪去下方碎片。
+- 新增 `taunt` 模板：嘲諷改用發怒符號，六角爆裂形保留給重擊與暴擊。
+- 控制類（陷阱、冰凍、變形）改用粉紅 `CONTROL_PALETTE`，減益改黃綠，與暗系紫色區分。
+- 技能對應：法師「火焰箭」等元素法術改走元素模板；名稱含「重擊」一律用重擊模板；「追擊」改用輕量變體。
+- `battle-effects.css`：元素動畫只套用於元素模板，揮砍、箭矢、聖光維持各自動畫。
+- `control-status-summon.js`：抵抗事件帶上狀態種類。
+- `index.html`：上述四個檔案的快取參數改為 `20261210-v0298-fx`。
+
+測試：`battle-effects`、`battle-effects.browser`、`skill-effects` 41 項通過（`battle-effects.browser` 的護盾、減益與抵抗配色斷言已依新配色更新）。
