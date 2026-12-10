@@ -4,19 +4,19 @@
 .battle-fx>b{position:absolute;top:12px;left:-3px;right:-3px;text-align:center;font-size:10px;line-height:16px;color:var(--fx-color);text-shadow:0 1px 3px #000,0 0 5px #000;background:#121725d9}
 .battle-fx-slash,.battle-fx-tpl-slash:not(.battle-fx-cast):not(.battle-fx-attack){border-color:transparent}
 .battle-fx-slash,.battle-fx-tpl-slash{--fx-glyph:fx-slash}
-.battle-fx-slash>svg,.battle-fx-tpl-slash>svg{transform:scaleX(var(--fx-direction));filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 2px var(--fx-accent))}
+.battle-fx-slash>svg,.battle-fx-tpl-slash>svg{transform:scaleX(var(--fx-direction));filter:drop-shadow(0 0 3px currentColor)}
 .battle-fx-tpl-slash.battle-fx-var-heavy,.battle-fx-tpl-slash.battle-fx-var-aoe{--fx-glyph:fx-slash-heavy}
 .battle-fx-ranged,.battle-fx-tpl-arrow{--fx-glyph:fx-pierce}
 .battle-fx-ranged>svg,.battle-fx-tpl-arrow>svg{filter:drop-shadow(0 0 4px currentColor)}
 .battle-fx-tpl-arrow.battle-fx-var-multi{--fx-glyph:fx-volley}
 .battle-fx-light,.battle-fx-tpl-holy{--fx-glyph:fx-holy}
 .battle-fx-light>svg,.battle-fx-tpl-holy>svg{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 2px var(--fx-accent))}
-.battle-fx-fire{--fx-glyph:fx-flame}
-.battle-fx-ice,.battle-fx-break{--fx-glyph:fx-shatter}
-.battle-fx-lightning{--fx-glyph:fx-electric}
-.battle-fx-wind{--fx-glyph:fx-gale}
-.battle-fx-shadow{--fx-glyph:fx-void}
-.battle-fx-magic{--fx-glyph:fx-arcane}
+.battle-fx-tpl-elemental.battle-fx-fire{--fx-glyph:fx-flame}
+.battle-fx-tpl-elemental.battle-fx-ice,.battle-fx-break{--fx-glyph:fx-shatter}
+.battle-fx-tpl-elemental.battle-fx-lightning{--fx-glyph:fx-electric}
+.battle-fx-tpl-elemental.battle-fx-wind{--fx-glyph:fx-gale}
+.battle-fx-tpl-elemental.battle-fx-shadow{--fx-glyph:fx-void}
+.battle-fx-tpl-elemental.battle-fx-magic{--fx-glyph:fx-arcane}
 .battle-fx-impact,.battle-fx-tpl-impact{--fx-glyph:fx-impact-heavy}
 .battle-fx-hit{background:rgba(var(--fx-rgb),0.231);--fx-motion:fx-hit}.battle-fx-hit>svg{display:none}
 .battle-fx-heal,.battle-fx-potion,.battle-fx-drain{--fx-glyph:fx-rise}
@@ -74,8 +74,8 @@
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-arrow:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(125deg,rgba(var(--fx-rgb),0.16),rgba(var(--fx-accent-rgb),0.09) 60%,transparent 90%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-holy:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(180deg,rgba(var(--fx-accent-rgb),0.18),rgba(var(--fx-rgb),0.14) 55%,transparent 92%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(90deg,rgba(var(--fx-rgb),0.065),rgba(var(--fx-rgb),0.16) 65%,rgba(var(--fx-accent-rgb),0.1))}
-.squad-field .unit>.battle-fx-health.battle-fx-fire{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.063),rgba(var(--fx-rgb),0.149))}
-.squad-field .unit>.battle-fx-health.battle-fx-ice{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.031),rgba(var(--fx-rgb),0.137))}
+.squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental.battle-fx-fire{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.063),rgba(var(--fx-rgb),0.149))}
+.squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental.battle-fx-ice{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.031),rgba(var(--fx-rgb),0.137))}
 @media(max-width:900px){.squad-field .unit>.battle-fx-health{height:94px}.squad-field .unit>.battle-fx-health>svg{top:12px}}
 
 /* Effects occupy separate semantic layers and leave text above the color wash. */
