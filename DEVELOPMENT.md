@@ -2398,3 +2398,7 @@ v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言
 - `js/ui/core-battle-journal.js`：同一輪事件的戰鬥紀錄只在批次開始讀一次捲動狀態，結束時捲動一次。
 - `js/ui/battle-effects.js`：傷害數字先插入再一次量測與寫入。
 - `js/ui/seconds-battle.js`、`css/seconds-battle.css`：讀條改用 transform 縮放，文字變動才寫入；數字格式器共用。
+
+## v0.293 部署版號補正
+
+v0.292 之後的兩個修正 commit 沒有遞增版號，Pages 檢查擋下部署；此版只遞增版號。內容同 v0.292（整頁重繪合併已撤回；戰鬥紀錄行立即寫入，只合併捲動處理）。
