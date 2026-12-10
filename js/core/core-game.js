@@ -599,7 +599,8 @@ function slotSupport(i,slot){if(![0,1].includes(slot)||i!==null&&(!Number.isInte
 toggleBattle=function(){if(!living().length)return toast('請先戰後恢復');running=!running;if(running&&!foes.length)spawnGroup();render();};
 var castPartySkill;
 var partyPicker;
-render=function(){solo.render();if(state&&party){const main=$('app');main.innerHTML=partyPicker()+main.innerHTML;}};
+// Insert the picker's nodes in front instead of re-serializing the whole app (it is usually empty).
+render=function(){solo.render();if(state&&party){const html=partyPicker();if(html)$('app').insertAdjacentHTML('afterbegin',html);}};
 function combatStatusDetail(e){
  const pct=Number((Math.max(0,Number(e?.value)||0)*100).toFixed(1));
  const detail={
@@ -1442,8 +1443,10 @@ refreshGlobalJournal=function(){
  const position=canKeep?captureBattleLogScroll(oldLive):null;
  stableBattleLogRefreshGlobalJournal();
  const fresh=$('liveLog');
- if(canKeep&&fresh){if(fresh!==oldLive)fresh.replaceWith(oldLive);syncBattleLogHeader(oldLive);restoreBattleLogScroll(position);}
- else if(fresh){markBattleLogGeneration(fresh);scrollBattleLogToBottom(fresh);}
+ // A caller that changes more of the page first can hold the scroll restore (it reads the layout) until its own writes are done.
+ const settle=()=>{if(canKeep&&fresh){if(fresh!==oldLive)fresh.replaceWith(oldLive);syncBattleLogHeader(oldLive);restoreBattleLogScroll(position);}
+ else if(fresh){markBattleLogGeneration(fresh);scrollBattleLogToBottom(fresh);}};
+ if(Array.isArray(globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL))globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL.push(settle);else settle();
 };
 
 

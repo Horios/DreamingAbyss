@@ -35,8 +35,7 @@ function battleLogScrollSurface(stream){
  const outer=stream?.closest?.('#mobileJournalBody');
  return outer&&getComputedStyle(outer).display==='block'?outer:stream;
 }
-function isBattleLogAtBottom(stream){
- const surface=battleLogScrollSurface(stream);
+function isBattleLogAtBottom(stream,surface=battleLogScrollSurface(stream)){
  return !surface||surface.scrollHeight-surface.clientHeight-surface.scrollTop<=2;
 }
 function ensureBattleLogScrollState(stream){
@@ -133,13 +132,17 @@ function syncBattleLogHeader(live){if(battleReportPaused)return;const tag=live?.
 function markBattleLogGeneration(live){if(live)live.dataset.logGeneration=String(battleLogGeneration);}
 function captureBattleLogScroll(live){
  const stream=live?.querySelector?.('.battle-log-stream');
- return stream?{stream,top:battleLogScrollSurface(stream).scrollTop,left:battleLogScrollSurface(stream).scrollLeft,autoScroll:stream.dataset.autoScroll==='0'||!isBattleLogAtBottom(stream)?'0':'1'}:null;
+ if(!stream)return null;
+ // Resolve the surface once: each getComputedStyle after a redraw forces a style recalculation.
+ const surface=battleLogScrollSurface(stream);
+ return {stream,top:surface.scrollTop,left:surface.scrollLeft,autoScroll:stream.dataset.autoScroll==='0'||!isBattleLogAtBottom(stream,surface)?'0':'1'};
 }
 function restoreBattleLogScroll(position){
  if(!position?.stream.isConnected)return;
  const {stream,top,left,autoScroll}=position;
  ensureBattleLogScrollState(stream);
- battleLogScrollSurface(stream).scrollLeft=left;
+ const surface=battleLogScrollSurface(stream);
+ surface.scrollLeft=left;
  if(!battleReportPaused&&autoScroll!=='0')forceBattleLogBottom(stream);
- else{const surface=battleLogScrollSurface(stream);surface.scrollTop=Math.min(top,Math.max(0,surface.scrollHeight-surface.clientHeight));stream.dataset.autoScroll=autoScroll??'0';}
+ else{surface.scrollTop=Math.min(top,Math.max(0,surface.scrollHeight-surface.clientHeight));stream.dataset.autoScroll=autoScroll??'0';}
 }

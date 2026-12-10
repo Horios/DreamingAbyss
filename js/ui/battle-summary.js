@@ -307,19 +307,12 @@
  for(const name of ['resetEncounter','resetSession','loadParty']){
   const base=globalThis[name];globalThis[name]=function(...args){clear();const out=base.apply(this,args);clear();return out;};
  }
- const renderBase=render;
- render=function(...args){
-  if(globalThis.__EMBERWILD_OFFLINE_SILENT)return renderBase(...args);
-  retainedSummary=document.getElementById('battleSummary')||retainedSummary;
-  const oldField=document.querySelector('.squad-field')||retainedField;
-  const cards=new Map([...(oldField?.querySelectorAll('.unit[data-combat-id]')||[])].map(n=>[n.dataset.combatId,n]));
-  const out=renderBase(...args);
-  for(const [id,old] of [['battleSummary',retainedSummary]]){
-   const fresh=document.getElementById(id);if(fresh&&old&&fresh!==old)fresh.replaceWith(old);
-  }
-  const freshField=document.querySelector('.squad-field');
-  if(freshField&&oldField&&(globalThis.EmberwildBattleEffects?.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length)){freshField.replaceWith(oldField);}
-  else for(const fresh of freshField?.querySelectorAll('.unit[data-combat-id]')||[]){
+ // Moves the old cards' portraits and running effect nodes into a freshly built field.
+ function adoptField(oldField,freshField){
+  if(!freshField||!oldField)return;
+  if(globalThis.EmberwildBattleEffects?.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length){if(freshField!==oldField)freshField.replaceWith(oldField);return;}
+  const cards=new Map([...oldField.querySelectorAll('.unit[data-combat-id]')].map(n=>[n.dataset.combatId,n]));
+  for(const fresh of freshField.querySelectorAll('.unit[data-combat-id]')){
    const old=cards.get(fresh.dataset.combatId);if(!old||old===fresh)continue;
    // Keep the exact portrait and running effect nodes through full screen redraws.
    // Stacked cards hold the portrait inside their first face; flat cards hold it directly.
@@ -331,11 +324,61 @@
    // style.cssText can drop custom properties, which turns the card back to the fallback gray.
    for(const a of [...fresh.attributes])old.setAttribute(a.name,a.value);if(!fresh.hasAttribute('style'))old.removeAttribute('style');fresh.replaceWith(old);
   }
+ }
+ // Splits the battle page into its field and everything else. The field markup ends at its matching </div>.
+ function splitBattleView(html){
+  const start=html.indexOf('<div class="squad-field');if(start<0)return null;
+  const tags=/<\/?div\b[^>]*>/g;tags.lastIndex=start;let depth=0,match;
+  while((match=tags.exec(html))){depth+=match[0].startsWith('</')?-1:1;if(!depth)return {field:html.slice(start,tags.lastIndex),rest:html.slice(0,start)+'\u0000'+html.slice(tags.lastIndex)};}
+  return null;
+ }
+ // The battle page outside the field, as of the last full render or stage refresh.
+ let stageRest=null;
+ // The heading's battle clock changes with every action; it is compared without its time and written in place.
+ const HEADING_CLOCK=/(<div class="heading">[\s\S]*?<span class="tag">)[^<]*<\/span>/;
+ const stageKey=()=>{try{return tab==='battle'&&party?splitBattleView(battleView())?.rest.replace(HEADING_CLOCK,'$1')??null:null;}catch{return null;}};
+ const renderBase=render;
+ render=function(...args){
+  if(globalThis.__EMBERWILD_OFFLINE_SILENT)return renderBase(...args);
+  retainedSummary=document.getElementById('battleSummary')||retainedSummary;
+  const oldField=document.querySelector('.squad-field')||retainedField;
+  const out=renderBase(...args);
+  for(const [id,old] of [['battleSummary',retainedSummary]]){
+   const fresh=document.getElementById(id);if(fresh&&old&&fresh!==old)fresh.replaceWith(old);
+  }
+  adoptField(oldField,document.querySelector('.squad-field'));
   retainedField=document.querySelector('.squad-field')||retainedField;
+  stageRest=document.querySelector('#app .squad-field')?stageKey():null;
   sync();return out;
  };
+ // v0.296: an action that only changes the battlefield replaces the field and the journal instead of
+ // redrawing the whole app. A full redraw took 50–90ms per action, which froze the damage numbers and
+ // charge bars on every hit. Any change elsewhere on the battle page falls back to render().
+ globalThis.refreshBattleStage=function(){
+  if(globalThis.__EMBERWILD_OFFLINE_SILENT||tab!=='battle'||!party||stageRest===null||globalThis.isEmberwildUIInteracting?.())return false;
+  const oldField=document.querySelector('#app .squad-field');if(!oldField)return false;
+  let parts;try{parts=splitBattleView(battleView());}catch{return false;}
+  if(parts){const clock=parts.rest.match(HEADING_CLOCK);parts.rest=parts.rest.replace(HEADING_CLOCK,'$1');parts.clock=clock?.[0]?.replace(/<[^>]+>/g,'')??null;}
+  if(!parts||parts.rest!==stageRest)return false;
+  const template=document.createElement('template');template.innerHTML=parts.field;
+  const freshField=template.content.firstElementChild;if(!freshField)return false;
+  // The journal reads its scroll position first, while the layout is still clean; reading it after the
+  // field changed forced a full style recalculation on every action.
+  const held=globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL=[];
+  try{refreshJournalOnly();}finally{globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL=null;}
+  if(parts.clock!==null){const tag=document.querySelector('#app .heading>.tag');if(tag&&tag.textContent!==parts.clock)tag.textContent=parts.clock;}
+  oldField.replaceWith(freshField);adoptField(oldField,freshField);
+  retainedField=document.querySelector('.squad-field')||retainedField;
+  // One layout now serves the journal scroll restore and the effects' measurements together.
+  for(const settle of held)settle();
+  sync();
+  return true;
+ };
  const refreshBase=refreshGlobalJournal;
- refreshGlobalJournal=function(...args){const out=refreshBase(...args);sync();return out;};
+ let skipJournalSync=false;
+ refreshGlobalJournal=function(...args){const out=refreshBase(...args);if(!skipJournalSync)sync();return out;};
+ // The outermost journal refresh (later modules wrap it too), without the effect sync that runs once the field is in place.
+ function refreshJournalOnly(){skipJournalSync=true;try{refreshGlobalJournal();}finally{skipJournalSync=false;}}
  const tickBase=tick;
  // The shared timeline publishes each visible event through render/journal.
  // Do not rescan all portraits on its idle 50ms scheduling checks.

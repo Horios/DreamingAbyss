@@ -21,10 +21,18 @@
   let dock='overview',scrollTop=0;
   const desktop=matchMedia(`(min-width:${MIN_VIEWPORT}px)`);
   const safe=s=>typeof esc==='function'?esc(String(s)):String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+  // The journal's width is cached from a ResizeObserver: measuring it on every render forced a layout right after each redraw.
+  let observedJournal=null,observedWidth=0,observedViewport=0;
+  const journalObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const e of entries)if(e.target===observedJournal){observedWidth=e.borderBoxSize?.[0]?.inlineSize??e.target.getBoundingClientRect().width;observedViewport=innerWidth;}}):null;
   function journalWidth(){
     const j=document.getElementById('globalBattleJournal');
     if(!j||document.body.classList.contains('journal-collapsed'))return 0;
-    return j.getBoundingClientRect().width||0;
+    if(!journalObserver)return j.getBoundingClientRect().width||0;
+    if(j!==observedJournal){if(observedJournal)journalObserver.unobserve(observedJournal);observedJournal=j;journalObserver.observe(j);observedWidth=0;}
+    // The observer reports after the next layout. A viewport change (or a journal that was hidden) can render
+    // before that report arrives, so the cache only counts when it was taken at the current viewport width.
+    if(!observedWidth||observedViewport!==innerWidth){observedWidth=j.getBoundingClientRect().width||0;observedViewport=innerWidth;}
+    return observedWidth;
   }
   function blocked(){
     // A running lesson points at controls on the centre page; keep its pages there.

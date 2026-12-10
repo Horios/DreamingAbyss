@@ -219,6 +219,17 @@
   return e.now/1e6+Math.min(remaining,Math.max(0,(wall-base)*battleRate/1000));
  }
  const setText=(n,text)=>{if(n&&n.textContent!==text)n.textContent=text;};
+ function paintChargeBar(node,now){
+  const total=Math.max(.000001,Number(node.dataset.chargeTotal)||0),remaining=Math.max(0,(Number(node.dataset.chargeReadyAt)||0)-now),fill=node.querySelector('.seconds-charge-fill');
+  if(!fill)return;const transform='scaleX('+Math.max(0,Math.min(1,1-remaining/total))+')';if(fill.style.transform!==transform)fill.style.transform=transform;
+ }
+ // Charge bars follow the display refresh rate; the tick only runs every 50ms, which made the bars step at 20fps.
+ function paintChargeBars(){
+  requestAnimationFrame(paintChargeBars);
+  if(!showCooldowns||tab!=='battle'||!party||document.hidden||!C.timeline||globalThis.EmberwildOffline?.busy||globalThis.__EMBERWILD_OFFLINE_SILENT)return;
+  let now;try{now=viewTime();}catch{return;}for(const node of document.querySelectorAll('[data-seconds-actor][data-charge-ready-at]'))paintChargeBar(node,now);
+ }
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(paintChargeBars);
  function sync(){
   for(const n of document.querySelectorAll('[data-party-gold]'))if(party){const text='金幣 '+(party.members[0].gold||0).toLocaleString();if(n.textContent!==text)n.textContent=text;}
   if(tab!=='battle'||!party||document.hidden||EmberwildOffline.busy||globalThis.__EMBERWILD_OFFLINE_SILENT)return;
@@ -229,7 +240,9 @@
    const s=node.dataset.secondsSkill==='action'?null:v.skills.find(s=>s.id===node.dataset.secondsSkill),remaining=Math.max(0,(s?s.readyInSeconds:v.actionReadyInSeconds)-elapsed),total=s?s.cooldownSeconds:v.actionTotalSeconds,resource=s&&v.mp<s.mpCost*(e.find(v.id).mpCostMultiplier||0);
    if(!s){const label=node.querySelector('[data-next-action]');if(label&&!node.classList.contains('is-reserve')){const text=nextActionLabel(v.id,now);if(label.textContent!==text)label.textContent=text;}}
    // transform keeps the per-frame bar update off layout; text is written only when it changes.
-   node.querySelector('.seconds-charge-fill').style.transform='scaleX('+Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))+')';
+   // The bar's end point is stored here; paintChargeBars() moves it every animation frame between these 50ms syncs.
+   node.dataset.chargeReadyAt=String(now+remaining);node.dataset.chargeTotal=String(total);
+   paintChargeBar(node,now);
    setText(node.querySelector('.seconds-charge-time'),remaining>0?fmt(remaining)+'s':resource?'MP不足':v.casting?'待命':'就緒');
    node.classList.toggle('is-ready',remaining<=0&&!resource);node.classList.toggle('needs-mp',!!resource);
   }

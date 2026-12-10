@@ -2431,3 +2431,19 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `tests/preview-version.test.cjs`：新增三段版號的標示測試，以及版號遞增規則的合法與不合法案例。
 - `.github/workflows/test-skill-gems.yml`：版號檢查工作名稱更新。
 - `.claude/skills/merge-ai-studio/SKILL.md`、本文件：新增「Preview 版號規則」，主號或尾碼由當下改版的 AI 判斷。
+
+## v0.296 戰鬥畫面頓感改善
+
+角色每次行動都會整頁重繪 `render()`，在無頭瀏覽器實測每次 53–92ms，傷害數字與讀條在動作當下停頓。
+
+- `core-game.js`：`partyPicker()` 固定回傳空字串，原本仍執行 `main.innerHTML=partyPicker()+main.innerHTML`，每次重繪都把整個畫面序列化再解析一次。改為有內容才插入。
+- `battle-summary.js`：新增 `refreshBattleStage()`。戰鬥分頁的行動只更新戰場（`.squad-field`）與戰報；戰場以外的頁面內容（標題計時除外）有任何變化時，仍走完整 `render()`。擊殺（經驗變化）、遭遇切換、暫停等都會回到完整重繪。卡片沿用原本保留頭像與特效節點的 `adoptField()`。
+- `offline-exploration.js`：戰鬥分頁發布行動時先試 `refreshBattleStage()`，不適用才 `render()`。
+- `core-game.js`、`core-battle-journal.js`：戰報捲動位置的還原可由呼叫端延後，局部更新在戰場寫入完成後才一次讀版面；捕捉與還原各只解析一次捲動容器。
+- `seconds-battle.js`：讀條與冷卻條改由 `requestAnimationFrame` 每幀更新寬度；50ms 的 tick 只記錄終點與文字。原本讀條以 20fps 一格一格前進。
+- `side-docks.js`：日誌欄寬改用 `ResizeObserver` 快取，不在每次重繪時量測。快取只在量測時的視窗寬度等於目前寬度、且值不為 0 時使用；否則當場重新量測。觀察器要到下一次排版後才回報，視窗從手機寬放大後立即重繪時曾讀到隱藏日誌欄的寬度 0，誤判側欄空間（`equipment-details` 的背包格子測試因此逾時）。
+- `index.html`：上述六個腳本的快取參數改為 `20261210-v0296-perf`。
+
+此頁面單次排版約 6ms（3600 條樣式規則、約 1300 個節點），局部更新仍需約兩次排版（戰報捲動、特效定位）。
+
+測試：`npm test` 1021 項中 1020 項通過。`ui-layout.browser` 的「Shared layout」在整輪測試中失敗一次（讀到已被重繪換掉的 `main`，`display` 為空字串）；改動版與基準版各重跑 7 次（含 6 份並行）皆未重現。

@@ -363,7 +363,7 @@
     // being overdue on the following tick. Keep the unpainted-event guard until
     // rendering finishes; replay never enters this foreground publication path.
     const serial=actionSerial;
-    if(tab==='battle')render();else refreshGlobalJournal();
+    if(tab==='battle'){if(!globalThis.refreshBattleStage?.())render();}else refreshGlobalJournal();
     lastRendered=serial;
    }
   }
