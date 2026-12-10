@@ -2406,3 +2406,9 @@ v0.292 之後的兩個修正 commit 沒有遞增版號，Pages 檢查擋下部�
 ## v0.294 重新觸發部署
 
 v0.293 檢查通過，但 GitHub Pages 部署步驟兩次無法取得部署檔案（Found 2／Found 0）；此版只遞增版號以重新觸發完整部署，內容同 v0.293。
+
+## v0.295 更新快取版本參數
+
+v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿用快取的舊 `seconds-battle.css`（沒有 `transform-origin:left`），讀條從中間向兩邊伸長。
+
+- `index.html`：`seconds-battle.css`、`seconds-battle.js`、`seconds-runtime.js`、`core-battle-journal.js`、`battle-effects.js`、`battle-summary.js` 版本參數改為 `20261210-v0295`。
