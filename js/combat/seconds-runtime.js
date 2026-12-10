@@ -149,7 +149,7 @@
   // A residue below the timeline resolution (1 µs, e.g. a cooldown left at 1e-9 s by float subtraction) has already
   // expired; the timeline rounds it to 0 and rejects it, which would abort combat and offline settlement.
   engine.removeStatus(id);if(duration!==null&&!(Math.round(duration*1e6)>=1))return;
-  engine.addStatus({id,actorId,durationSeconds:duration,tickEverySeconds:interval,preventsAction:control,tickPriority:priority,payload});
+  engine.addStatus({id,actorId,durationSeconds:duration,tickEverySeconds:interval,preventsAction:control,tickPriority:priority,payload,...(payload?.control==='freeze'?{pausesBar:true}:{})});
  }
  function scheduleEffects(before,t,sk){
   if(!engine)return;
@@ -167,10 +167,10 @@
   if(!engine)return;
   const states=EmberwildControlState.states;
   for(const [actorId,c] of Object.entries(states))for(const kind of ['polymorph','freeze','fear','rage'])if(c[kind]){
-   const row=c[kind];if(row.secondsUntil!==undefined)continue;if(kind==='rage'&&Number.isInteger(row.tauntHeroJob))continue;
+   const row=c[kind];if(row.secondsUntil!==undefined)continue;if(kind==='rage'&&Number.isInteger(row.tauntHeroJob)||kind==='polymorph')continue;
    const x=unit(actorId),duration=t?((x?.kind==='boss'||x?.kind==='final')&&kind!=='fear'?t.bossDurationSeconds:t.durationSeconds):row.turns*config().actionReferenceSeconds;
    row.secondsUntil=partyClock+duration;row.total=duration;row.turns=duration;
-   addTimer('control:'+actorId+':'+kind,actorId,duration,null,{kind:'control',control:kind},kind==='polymorph'||kind==='freeze');
+   addTimer('control:'+actorId+':'+kind,actorId,duration,null,{kind:'control',control:kind},kind==='freeze');
   }
  }
  function scheduleStatus(inst,remaining=null){
@@ -185,12 +185,14 @@
  function cleanTimers(){
   if(!engine)return;
   const ids=new Set(statusList().map(s=>s.id)),fx=new Set(effects.map(s=>s.secondsId));
-  engine.statuses=engine.statuses.filter(s=>{
-   const p=s.payload;if(p?.kind==='control')return !!EmberwildControlState.states[s.actorId]?.[p.control];
-   if(p?.kind==='effect')return fx.has(p.id);
-   if(p?.id&&p.kind.startsWith('status'))return ids.has(p.id);
-   return true;
+  const stale=engine.statuses.filter(s=>{
+   const p=s.payload;if(p?.kind==='control')return !EmberwildControlState.states[s.actorId]?.[p.control];
+   if(p?.kind==='effect')return !fx.has(p.id);
+   if(p?.id&&p.kind.startsWith('status'))return !ids.has(p.id);
+   return false;
   });
+  // removeStatus resumes an action bar that a removed 冰凍 had paused.
+  for(const s of stale)engine.removeStatus(s.id);
  }
  function clock(at){
   const delta=Math.max(0,at-partyClock);partyClock=at;
@@ -243,6 +245,12 @@
    else{x.__secondsBasic=true;x.__secondsFearChecked=true;try{performEnemyAction(x);}finally{delete x.__secondsBasic;delete x.__secondsFearChecked;}}
 
  }
+ // 變形 lasts a number of the enemy's actions: each action it would take is spent, while its bar keeps running.
+ function polymorphAction(x,st){
+  const p=st.polymorph;p.turns--;globalThis.EmberwildBattleEffects?.result('skip',x,x,{label:'變形・無法行動'});
+  note(combatEnemyName(x)+' 因變形無法行動'+(p.turns>0?'（剩 '+p.turns+' 次）':'，變形解除')+'。');
+  if(p.turns<=0)EmberwildControlState.clear(x,'polymorph');
+ }
  function handleEvent(event){
   clock(event.timeSeconds);
   if(event.type==='statusTick'||event.type==='statusExpire'){periodic(event);return;}
@@ -266,7 +274,7 @@
  }
  const handlers={canAct:view=>{const x=unit(view.id);return !!x&&x.hp>0&&living().length>0&&(foes.some(e=>e.hp>0)||phase==='recovery'&&(recoveryHealer(x)&&recoveryHealReady(view)||!!recoveryAction(x)));},canUse,
   // A potion or a rest takes the action: the hero's bar restarts and the skill it would have used keeps its cooldown.
-  beforeAction(view,skill){const x=unit(view.id);if(!foes.some(e=>e.hp>0)){if(skill)return recoveryHealer(x);if(phase==='recovery'&&performRecoveryAction(x))x.__secondsHandled=true;return false;}if(Object.hasOwn(x,'job')){if(combatPotionAction(x)){x.__secondsHandled=true;return false;}return true;}const f=EmberwildControlState.states[x.id]?.fear;return !f||Math.random()>=f.skipChance;},onEvent:handleEvent};
+  beforeAction(view,skill){const x=unit(view.id);if(!foes.some(e=>e.hp>0)){if(skill)return recoveryHealer(x);if(phase==='recovery'&&performRecoveryAction(x))x.__secondsHandled=true;return false;}if(Object.hasOwn(x,'job')){if(combatPotionAction(x)){x.__secondsHandled=true;return false;}return true;}const st=EmberwildControlState.states[x.id];if(st?.polymorph?.turns>0){x.__secondsHandled=true;polymorphAction(x,st);return false;}const f=st?.fear;return !f||Math.random()>=f.skipChance;},onEvent:handleEvent};
  // v0.280: potions are taken as an action (beforeAction); nothing is drunk outside a hero's turn any more.
  function automaticSupplies(){}
  // Heroes who fell during a won encounter get back up at 25% HP; recovery then heals them like everyone else.

@@ -200,7 +200,11 @@ body.seconds-cooldowns-hidden #app .seconds-battlefield .seconds-unit .seconds-c
 #app .unit-status-glyph svg{width:14px;height:14px;display:block}
 #app .unit-status-icon.is-labeled .unit-status-glyph svg{width:15px;height:15px}
 #app .unit-status-name{min-width:0;overflow-wrap:anywhere}
-#app .unit-status-count{position:absolute;right:-4px;bottom:-4px;min-width:13px;height:13px;padding:0 2px;border-radius:4px;background:var(--bg,#10151c);border:1px solid currentColor;color:inherit;font-size:9px;line-height:11px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+#app .unit-status-count{position:absolute;left:-4px;bottom:-4px;min-width:13px;height:13px;padding:0 2px;border-radius:4px;background:var(--bg,#10151c);border:1px solid currentColor;color:inherit;font-size:9px;line-height:11px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+#app .unit-status-turns{position:absolute;right:-4px;bottom:-4px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:var(--bg,#10151c);border:1px solid currentColor;color:inherit;font-size:9px;line-height:11px;font-weight:800;text-align:center;pointer-events:none;z-index:1}
+#app .unit-status-icon:has(.unit-status-turns,.unit-status-count){overflow:visible}
+#app .unit-status-turns.is-actions{color:#fb923c}
+#app .unit-status-turns.is-seconds{color:#38bdf8}
 #app .unit-status-icon.tone-stat-buff,.battle-status-detail-icon.tone-stat-buff{color:#4ade80;border-color:rgba(74,222,128,.55);background:rgba(22,101,52,.34)}
 #app .unit-status-icon.tone-stat-debuff,.battle-status-detail-icon.tone-stat-debuff{color:#f87171;border-color:rgba(248,113,113,.58);background:rgba(153,27,27,.34)}
 #app .unit-status-icon.tone-shield,.battle-status-detail-icon.tone-shield{color:#e0f2fe;border-color:rgba(186,230,253,.55);background:rgba(30,58,138,.36)}

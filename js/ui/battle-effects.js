@@ -46,6 +46,19 @@
   for(const u of foes)for(const [kind,v] of Object.entries(control(u)))if(v&&(v.turns===undefined||v.turns>0))add(u.id+':'+kind,u.id,kind==='rage'?'buff':'debuff',v,kind);
   return rows;
  }
+ // A status that newly appears plays its own visual on the affected unit.
+ function statusType(row){
+  const k=row.kind||row.ref?.kind;
+  if(k==='skillTaunt'||k==='rage'&&Number.isInteger(row.ref?.tauntHeroJob))return 'tauntRage';
+  if(['polymorph','freeze','frost','fear','rage'].includes(k))return k;
+  if(k==='regen')return null;
+  return row.polarity==='debuff'?'debuff':'buff';
+ }
+ function statusApplied(row,ctx){
+  const type=statusType(row);if(!type||row.target==null)return;
+  const ref=row.ref||{},label=ref.name||ref.definition?.name||({tauntRage:'嘲諷',polymorph:'變形',freeze:'冰凍',frost:'結霜',fear:'恐懼',rage:'狂暴'}[type])||'';
+  enqueue(type,row.target,{label,weight:'skill',element:ctx.element||null,job:Number.isInteger(ctx.job)?ctx.job:null});
+ }
  function units(){return [...heroes(),...foes];}
  function sample(){return new Map(units().map(u=>[u,{hp:u.hp,shield:shields(u)}]));}
  function enqueue(type,target,extra={}){
@@ -96,7 +109,9 @@
    // A shield-only attack has an impact on the shield, never a red HP hit.
 
   }
-  frame.statuses=statuses();
+  const next=statuses();
+  if(ctx.mode!=='settlement')for(const [key,row] of next)if(!frame.statuses.has(key))statusApplied(row,ctx);
+  frame.statuses=next;
  }
  function scope(context,fn){
   if(!frame)return fn();
@@ -414,7 +429,7 @@
  wrap('refillParty',()=>({mode:'settlement'}));
  wrap('applyPureShield',()=>({mode:'shield'}));
  // Cast glows are derived only from successful casts, never attempted cooldowns.
- for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);if(!['shield','buff','debuff'].includes(category)&&ctx.effect!=='regen'){const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}}return out;};}
+ for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);{const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}}return out;};}
  for(const name of ['resetEncounter','resetSession','loadParty','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
  // The seconds timeline spawns the next group and may cast an instant skill in the same step.
  // A frame that has not recorded anything yet belongs to the new encounter: rebind it and take

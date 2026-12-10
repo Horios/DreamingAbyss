@@ -54,19 +54,20 @@
   return icons?.hasIcon?.('lucide:'+name)?icons.svgFor('lucide:'+name,[],{size}):'';
  }
  function statusSignature(groups){
-  return groups.map(g=>g.key+':'+g.items.length+(g.key==='shield'&&g.items[0]?':'+g.items[0].detail:'')).join('|');
+  return groups.map(g=>g.key+':'+g.items.length+':'+(g.actions??'')+':'+(g.seconds??'')+(g.key==='shield'&&g.items[0]?':'+g.items[0].detail:'')).join('|');
  }
  function statusIconHTML(unitId,side,unitLabel,groups,{compact=true}={}){
   if(!groups.length)return '<span class="seconds-state-empty">'+(compact?'無狀態':'無持續狀態')+'</span>';
   return groups.map(g=>{
    const count=g.items.length;
    const countLabel=count>1?'（'+count+' 項）':'';
-   const aria=unitLabel+' · '+g.title+countLabel+'，點擊查看詳情';
+   const turnLabel=Number.isFinite(g.actions)?'，剩 '+g.actions+' 次行動':Number.isFinite(g.seconds)?'，剩 '+g.seconds+' 秒':'';
+   const aria=unitLabel+' · '+g.title+countLabel+turnLabel+'，點擊查看詳情';
    const glyph=statusGlyph(g.icon,compact?14:15);
    if(compact){
-    return `<button type="button" class="unit-status-icon tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" title="${esc(g.title+countLabel+' · 點擊查看詳情')}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span>${count>1?`<span class="unit-status-count" aria-hidden="true">${count}</span>`:''}</button>`;
+    return `<button type="button" class="unit-status-icon tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" title="${esc(g.title+countLabel+turnLabel+' · 點擊查看詳情')}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span>${Number.isFinite(g.actions)?`<span class="unit-status-turns is-actions" aria-hidden="true">${g.actions}</span>`:Number.isFinite(g.seconds)?`<span class="unit-status-turns is-seconds" aria-hidden="true">${g.seconds}</span>`:''}${count>1?`<span class="unit-status-count" aria-hidden="true">${count}</span>`:''}</button>`;
    }
-   return `<button type="button" class="unit-status-icon is-labeled tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span><span class="unit-status-name">${esc(g.title)}${count>1?' ×'+count:''}</span></button>`;
+   return `<button type="button" class="unit-status-icon is-labeled tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span><span class="unit-status-name">${esc(g.title)}${count>1?' ×'+count:''}${turnLabel.replace('，',' · ')}</span></button>`;
   }).join('');
  }
  function statusBadges(x,compact=false){

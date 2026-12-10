@@ -40,3 +40,12 @@ test('a potion cooldown residue below one microsecond counts as expired instead 
  assert.equal(r.run('EmberwildOffline.failed'),false);assert.deepEqual(r.errors,[]);
 });
 test('imbue potion text shows its seconds duration, never legacy battle turns',()=>{const r=game();for(const id of JSON.parse(r.run('JSON.stringify(SHOP.filter(x=>x.type==="imbue").map(x=>x.id))'))){r.ctx.id=id;const text=r.run('supplyDetail(SHOP.find(x=>x.id===id))'),seconds=r.run('SHOP.find(x=>x.id===id).timing.durationSeconds');assert.match(text,new RegExp('持續 '+seconds+' 秒'));assert.doesNotMatch(text,/回合/);}assert.deepEqual(r.errors,[]);});
+test('變形 spends the enemy\'s actions while its bar keeps running; 冰凍 pauses the bar for its seconds',()=>{const r=game();r.run(`EmberwildSecondsCombat.encounterSize=()=>1;resetEncounter();spawnGroup();foes=foes.slice(0,1);foes[0].hp=foes[0].maxhp=1e9;foes[0].atk=0;foes[0].kind='normal';state.shield=1e9;{const C=EmberwildSecondsCombat;C.step();C.timeline.handlers.canAct=v=>v.id===foes[0].id;
+ globalThis.acts=0;const base=performEnemyAction;performEnemyAction=function(e){acts++;return base(e);};
+ __EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[0],1e9,{duration:2});C.step();globalThis.steps=0;while(__EMBERWILD_CONTROL_TEST_API.states[foes[0].id]?.polymorph&&steps++<200)C.step();}`);
+ assert.equal(r.run('acts'),0,'polymorphed enemy did not act');assert.equal(r.run('!!__EMBERWILD_CONTROL_TEST_API.states[foes[0].id]?.polymorph'),false,'polymorph ends after its actions');
+ assert(r.run('EmberwildSecondsCombat.timeline.statuses.every(s=>!String(s.id).includes(":polymorph"))'),'polymorph has no seconds timer');
+ r.run(`{const C=EmberwildSecondsCombat,id=foes[0].id;__EMBERWILD_CONTROL_TEST_API.applyFreeze(foes[0],{duration:2,bossDuration:2});C.step();globalThis.left=C.timeline.actor(id).actionReadyInSeconds;globalThis.st=C.timeline.statuses.find(s=>s.id==='control:'+id+':freeze');}`);
+ assert.equal(r.run('st.pausesBar'),true);const left=r.run('left');
+ r.run(`{const C=EmberwildSecondsCombat;globalThis.steps=0;while(__EMBERWILD_CONTROL_TEST_API.states[foes[0].id]?.freeze&&steps++<200)C.step();globalThis.after=C.timeline.actor(foes[0].id).actionReadyInSeconds;}`);
+ assert(Math.abs(r.run('after')-left)<.2,'bar resumes where it stopped: '+left+' → '+r.run('after'));assert.deepEqual(r.errors,[]);});

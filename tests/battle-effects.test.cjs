@@ -21,8 +21,8 @@ test('successful enemy casts use the actual damage, healing, shield, enhancement
  const r=game();r.run(`const doc=exportableBalance();doc.statusDefinitions.push({id:'audit-status',name:'測試弱化',tags:['modifier'],polarity:'debuff',duration:3,modifiers:[{kind:'weaken',value:.1}]});const oldFoes=foes;running=false;foes=[];if(applyBalanceConfig(doc,{persist:false})===false)throw Error('fixture config rejected');foes=oldFoes;running=true;foes.forEach((e,i)=>{e.id='fx-'+i;e.hp=e.maxhp=10000;e.shield=0;});enemy=foes[0];`);
  for(const [effect,category,meta] of [['damage','damage',{}],['drain','damage',{}],['heal','recovery',{}],['shield','shield',{}],['applyStatus','debuff',{statusId:'audit-status',statusTarget:'enemy'}]]){
   const events=capture(r,`for(const h of heroes()){h.hp=stats(h).hp;h.shield=0;}foes[0].hp=100;castEnemySharedSkill(foes[0],{id:'audit-${effect}',name:'測試',effect:'${effect}',activation:'active',element:'physical',power:1,maxTargets:1,meta:${JSON.stringify(meta)}})`);
-  // v0.253: shield, enhancement and status casts no longer play a cast glow; the status icon strip shows their result.
-  if(['shield','buff','debuff'].includes(category))assert(!events.some(e=>e.type==='cast'),effect);else assert.equal(events.find(e=>e.type==='cast')?.category,category,effect);
+  // Every successful cast plays its cast effect, shield and status casts included.
+  assert.equal(events.find(e=>e.type==='cast')?.category,category,effect);
  }
 });
 test('v0.253: shield absorption, breaking and dissolving show no card effect; HP damage keeps its hit',()=>{
@@ -44,9 +44,9 @@ test('healing, regeneration, potions and lifesteal are emitted once per actual r
  events=capture(r,`resolveHit(foes[1],50,state,'physical',false)`);assert.equal(events.filter(e=>e.type==='drain').length,1);
  r.run('state.hp=stats(state).hp');events=capture(r,`resolveHit(foes[1],50,state,'physical',false)`);assert(!events.some(e=>['heal','drain','regen'].includes(e.type)));
 });
-test('v0.253: status additions and expiry play no buff/debuff card effect',()=>{
+test('a status plays its effect when it is added; its expiry plays nothing',()=>{
  const r=game();let events=capture(r,`__EMBERWILD_STATUS_TEST_API.apply({id:'fx-buff',name:'增益',polarity:'buff',duration:2,modifiers:[{kind:'guard',value:.1}]},state,state);__EMBERWILD_STATUS_TEST_API.apply({id:'fx-debuff',name:'減益',polarity:'debuff',duration:2,modifiers:[{kind:'weaken',value:.1}]},state,foes[1])`);
- assert(!events.some(e=>e.type==='buff'||e.type==='debuff'));
+ assert(events.some(e=>e.type==='buff'&&e.label==='增益'));assert(events.some(e=>e.type==='debuff'&&e.label==='減益'));
  events=capture(r,'partyClock+=3');assert(!events.some(e=>e.type==='buff'||e.type==='debuff'));
 });
 test('actual evasion branch emits dodge without hit or shield effects',()=>{
@@ -131,4 +131,9 @@ test('polymorph proxy keeps the primary hit and each follow-up as separate shiel
  const numbers=JSON.parse(r.run('JSON.stringify(EmberwildBattleEffects.pendingNumbers)')).filter(e=>e.target==='fx-1');
  assert.equal(numbers.length,2);assert(numbers.every(e=>e.kind==='absorb'));assert.equal(numbers.reduce((n,e)=>n+e.amount,0),r.run('polyBefore-EmberwildControlState.states[foes[1].id].polymorph.shield'));
  assert.equal(r.run('foes[1].hp'),10000);assert.deepEqual(r.errors,[]);
+});
+test('control statuses play their own visual when applied: freeze, polymorph, taunt',()=>{
+ const r=game();r.run(`foes.forEach(e=>{e.hp=e.maxhp=1e6;e.kind='normal';});`);
+ const events=capture(r,`__EMBERWILD_CONTROL_TEST_API.applyFreeze(foes[0],{duration:2,bossDuration:2});__EMBERWILD_CONTROL_TEST_API.applyPolymorph(foes[1],50,{duration:2});__EMBERWILD_CONTROL_TEST_API.applyRage(foes[2]||foes[0],{},state.job)`);
+ for(const [type,label] of [['freeze','冰凍'],['polymorph','變形'],['tauntRage','嘲諷']])assert(events.some(e=>e.type===type&&e.label===label),type);
 });

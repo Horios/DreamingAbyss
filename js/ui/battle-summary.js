@@ -152,13 +152,13 @@
  }
  function specialStatusMeta(entry){
   if(entry.sourceType==='control'){
-   const map={polymorph:{icon:'wand-sparkles',tone:'control'},freeze:{icon:'snowflake',tone:'freeze'},frost:{icon:'droplet',tone:'freeze'},fear:{icon:'ghost',tone:'control'},tauntRage:{icon:'swords',tone:'taunt'},rage:{icon:'flame',tone:'rage'}};
-   const m=map[entry.controlKind]||{icon:'shield-alert',tone:'control'};
-   return {key:'control:'+entry.controlKind,icon:m.icon,tone:m.tone,title:entry.name};
+   const map={polymorph:{icon:'rabbit',tone:'control'},freeze:{icon:'snowflake',tone:'freeze'},frost:{icon:'thermometer-snowflake',tone:'freeze'},fear:{icon:'ghost',tone:'control'},tauntRage:{icon:'megaphone',tone:'taunt'},rage:{icon:'flame',tone:'rage'}};
+   const kind=entry.controlKind==='rage'&&entry.taunted?'tauntRage':entry.controlKind,m=map[kind]||{icon:'shield-alert',tone:'control'};
+   return {key:'control:'+kind,icon:m.icon,tone:m.tone,title:entry.name};
   }
   if(entry.sourceType==='effect'){
    if(entry.effectKind==='regen')return {key:'effect:regen',icon:'heart-pulse',tone:'regen',title:entry.name||'持續恢復'};
-   if(entry.effectKind==='skillTaunt')return {key:'effect:taunt',icon:'crosshair',tone:'taunt',title:entry.name||'嘲諷'};
+   if(entry.effectKind==='skillTaunt')return {key:'effect:taunt',icon:'megaphone',tone:'taunt',title:entry.name||'嘲諷'};
    if(entry.effectKind==='followup')return {key:'effect:followup',icon:'flame',tone:'followup',title:entry.name||'追打'};
    return {key:'effect:'+entry.effectKind,icon:'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
   }
@@ -202,7 +202,7 @@
     time:'持續至護盾耗盡或遭遇結束',remaining:null
    }]});
   }
-  for(const g of specials.values())out.push(g);
+  for(const g of specials.values()){const acts=g.items.map(e=>e.actions).filter(Number.isFinite);if(acts.length)g.actions=Math.max(0,Math.min(...acts));else{const secs=g.items.filter(e=>e.clockType!=='wall'&&Number.isFinite(e.remaining)).map(e=>e.remaining);if(secs.length)g.seconds=Math.max(1,Math.ceil(Math.min(...secs)));}out.push(g);}
   return out;
  }
  function formatStatusDuration(entry){
@@ -255,7 +255,7 @@
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
    const taunt=e.kind==='skillTaunt',source=party.members.find(h=>memberKey(h)===(e.sourceKey??e.source)),target=taunt?party.members.find(h=>String(memberKey(h))===String(e.value)):null;
    const valText=e.kind==='speedPct'||e.kind==='haste'?fmt(e.value)+'%'+(e.stacks>1?'（'+e.stacks+' 層）':''):pct(e.value);
-   statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup'].includes(e.kind)?'debuff':'buff',detail:taunt?'優先攻擊 '+(target?characterName(target):String(e.value)):(effectLabels[e.kind]||e.kind)+' '+valText,remaining:Number.isFinite(e.actionsLeft)?null:Math.max(0,e.until-partyClock),time:Number.isFinite(e.actionsLeft)?'剩 '+e.actionsLeft+' 次行動':null,source:source?characterName(source):'',sourceType:'effect',effectKind:e.kind});
+   statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup'].includes(e.kind)?'debuff':'buff',detail:taunt?'優先攻擊 '+(target?characterName(target):String(e.value)):(effectLabels[e.kind]||e.kind)+' '+valText,remaining:Number.isFinite(e.actionsLeft)?null:Math.max(0,e.until-partyClock),time:Number.isFinite(e.actionsLeft)?'剩 '+e.actionsLeft+' 次行動':null,actions:Number.isFinite(e.actionsLeft)?e.actionsLeft:undefined,source:source?characterName(source):'',sourceType:'effect',effectKind:e.kind});
   }
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
    const api=globalThis.__EMBERWILD_STATUS_TEST_API;
@@ -263,7 +263,8 @@
   }
   if(!ally)for(const [kind,c] of Object.entries(globalThis.EmberwildControlState?.states?.[u.id]||{}))if(c&&(c.turns===undefined||c.turns>0)){
    const bits=[];if(c.shield!==undefined)bits.push('變形護盾 '+fmt(c.shield));if(c.slowPct!==undefined)bits.push('速度降低 '+pct(c.slowPct));if(c.damageReduction!==undefined)bits.push('傷害降低 '+pct(c.damageReduction));if(c.skipChance!==undefined)bits.push('無法行動機率 '+pct(c.skipChance));if(c.basicAttackBonus!==undefined)bits.push('普攻加成 '+pct(c.basicAttackBonus));
-   statuses.push({name:controlLabels[kind]||kind,polarity:kind==='rage'?'buff':'debuff',detail:bits.join(' · '),remaining:c.turns??null,sourceType:'control',controlKind:kind});
+   const taunted=kind==='rage'&&Number.isInteger(c.tauntHeroJob),byActions=taunted||kind==='polymorph';
+   statuses.push({name:taunted?controlLabels.tauntRage:controlLabels[kind]||kind,polarity:kind==='rage'?'buff':'debuff',detail:bits.join(' · '),remaining:byActions?null:Number.isFinite(c.secondsUntil)?Math.max(0,c.secondsUntil-partyClock):c.turns??null,time:byActions?'剩 '+c.turns+' 次行動':null,actions:byActions?c.turns:undefined,sourceType:'control',controlKind:kind,taunted});
   }
   if(ally)for(const kind of ['imbue','ward','elementTonic'])for(const b of (EmberwildTimedBoosts.ELEMENTAL_TYPES.includes(kind)?EmberwildTimedBoosts.buffRows(u[kind]):u[kind]?[u[kind]]:[])){
    if(EmberwildTimedBoosts.ELEMENTAL_TYPES.includes(kind)?!(b.enabled&&EmberwildTimedBoosts.remainingMs(b)>0):!(b.remainingTurns>0))continue;

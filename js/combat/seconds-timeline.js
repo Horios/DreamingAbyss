@@ -116,7 +116,7 @@
     actor(actorId){
       const a=this.find(actorId);
       return {id:actorId,alive:a.alive,speed:a.speed,speedPct:a.speedPct,mp:this.mana(a,this.now),maxMp:a.definition.maxMp,
-        intervalSeconds:seconds(this.interval(a)),minIntervalSeconds:this.minInterval(a),actionReadyInSeconds:seconds(Math.max(0,a.barAt-this.now)),actionTotalSeconds:seconds(a.barTotal),
+        intervalSeconds:seconds(this.interval(a)),minIntervalSeconds:this.minInterval(a),actionReadyInSeconds:seconds(this.pausedBar(a)?.barLeft??Math.max(0,a.barAt-this.now)),actionTotalSeconds:seconds(a.barTotal),
         casting:a.casting?{skillId:a.casting.skillId,remainingSeconds:seconds(Math.max(0,a.casting.at-this.now))}:null,
         skills:a.definition.skills.map(s=>({...copy(s),readyInSeconds:seconds(Math.max(0,a.ready[s.id]-this.now))}))};
     }
@@ -149,6 +149,13 @@
     // v0.226 纏藤 / 束縛: the action bar starts over from now.
     resetBar(actorId){this.startBar(this.find(actorId));}
     context(){return {timeSeconds:seconds(this.now),timeline:this};}
+    // A status with pausesBar (冰凍) freezes the action bar: the time left is kept while it lasts and resumes after it ends.
+    pausedBar(a){return this.statuses.find(s=>s.actorId===a.definition.id&&s.pausesBar)||null;}
+    resumeBar(s){
+      if(!s?.pausesBar||this.statuses.some(x=>x!==s&&x.actorId===s.actorId&&x.pausesBar))return;
+      const a=this.actors.find(x=>x.definition.id===s.actorId);if(!a)return;
+      a.barAt=safeAdd(this.now,s.barLeft);a.barLockAt=Math.min(a.barAt,safeAdd(this.now,s.lockLeft));
+    }
     controlled(a){return this.statuses.some(s=>s.actorId===a.definition.id&&s.preventsAction);}
     allowed(a,s,at){return !this.handlers.canUse||this.handlers.canUse(this.actor(a.definition.id),s,{...this.context(),timeSeconds:seconds(at)})!==false;}
     canStart(a){
@@ -184,6 +191,7 @@
       if(this.statuses.some(x=>x.id===s.id))fail('duplicate status id');
       if(s.durationSeconds!==null)positiveTime(s.durationSeconds,'durationSeconds');
       if(typeof s.preventsAction!=='boolean')fail('preventsAction missing');
+      if(s.pausesBar!==undefined&&(typeof s.pausesBar!=='boolean'||s.pausesBar&&(!Number.isSafeInteger(s.barLeft??0)||!Number.isSafeInteger(s.lockLeft??0))))fail('pausesBar invalid');
       if(s.tickEverySeconds!==null)positiveTime(s.tickEverySeconds,'tickEverySeconds');
       if(s.tickPriority!==undefined&&(!Number.isSafeInteger(s.tickPriority)||s.tickPriority<0||s.tickPriority>99))fail('tickPriority invalid');
       return s;
@@ -192,9 +200,13 @@
       const s=this.validateStatus(input);
       s.until=s.durationSeconds===null?null:safeAdd(this.now,time(s.durationSeconds));
       s.next=s.tickEverySeconds===null?null:safeAdd(this.now,time(s.tickEverySeconds));
+      if(s.pausesBar){
+        const a=this.find(s.actorId),held=this.pausedBar(a);
+        s.barLeft=held?held.barLeft:Math.max(0,a.barAt-this.now);s.lockLeft=held?held.lockLeft:Math.max(0,(a.barLockAt||0)-this.now);
+      }
       this.statuses.push(s);if(s.preventsAction)this.interrupt(s.actorId);return copy(s);
     }
-    removeStatus(statusId){const i=this.statuses.findIndex(s=>s.id===statusId);if(i>=0)this.statuses.splice(i,1);}
+    removeStatus(statusId){const i=this.statuses.findIndex(s=>s.id===statusId);if(i>=0)this.resumeBar(this.statuses.splice(i,1)[0]);}
     interrupt(actorId){
       const a=this.find(actorId),cast=a.casting;if(!cast)return false;
       a.casting=null;this.emit('interrupt',{actorId,skillId:cast.skillId});return true;

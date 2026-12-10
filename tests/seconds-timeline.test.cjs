@@ -179,3 +179,11 @@ test('max MP equipment changes clamp without refilling and survive checkpoint re
 
 test('unequipping and re-equipping between encounters retains the running skill cooldown',()=>{const {timeline:t}=setup([actor('h',{skills:[active('long',{cooldownSeconds:10})]})]);t.advanceTo(2);t.syncActors([actor('h')]);t.advanceTo(5);t.syncActors([actor('h',{skills:[active('long',{cooldownSeconds:10})]})]);assert.equal(t.actor('h').skills[0].readyInSeconds,7);assert.equal(Engine.restore(t.snapshot()).actor('h').skills[0].readyInSeconds,7);});
 test('historical seconds imports validate without mutating comparison data; unknown capability versions fail',()=>{const S=require('../js/combat/seconds-schema.js'),d=structuredClone(require('../data/balance.json'));delete d.balanceSettings.combat.seconds.actionModel;delete d.balanceSettings.combat.seconds.recovery;delete d.balanceSettings.meta.independentActionsVersion;delete d.balanceSettings.meta.continuousExplorationVersion;const before=JSON.stringify(d);assert.equal(S.validateImport(d),d);assert.equal(JSON.stringify(d),before);d.balanceSettings.meta.continuousExplorationVersion=2;assert.throws(()=>S.validateImport(d),/未知/);assert.throws(()=>S.validateImport({balanceSettings:{meta:{combatTimingVersion:1}}}),/版本/);});
+test('冰凍 (pausesBar) holds the action bar: the time left resumes after the freeze, it does not run during it',()=>{
+ const {timeline:t,events}=setup([actor('h')]);
+ t.advanceTo(2.5);t.addStatus(status('freeze','h',{preventsAction:true,pausesBar:true,durationSeconds:3}));
+ assert.equal(t.actor('h').actionReadyInSeconds,1.5,'paused bar shows the time it had left');
+ t.advanceTo(5);assert.equal(t.actor('h').actionReadyInSeconds,1.5);
+ t.advanceTo(7);assert.deepEqual(events.filter(e=>e.type==='basic').map(e=>e.timeSeconds),[2,7],'1.5 s left at 2.5, freeze ends at 5.5, action at 7');
+ const back=Engine.restore(t.snapshot());assert.equal(back.actor('h').actionReadyInSeconds,t.actor('h').actionReadyInSeconds);
+});
