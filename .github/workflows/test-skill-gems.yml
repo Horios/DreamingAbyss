@@ -223,7 +223,7 @@ jobs:
           retention-days: 90
 
   preview-version:
-    name: Preview version must increase for every commit
+    name: Preview version must increase for every commit (major or minor step)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -232,7 +232,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Verify one version increment from previous commit
+      - name: Verify one version step from previous commit
         run: node scripts/check-preview-version.cjs
 
   material-economy:
