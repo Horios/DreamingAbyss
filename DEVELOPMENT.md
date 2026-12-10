@@ -2476,3 +2476,17 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `index.html`：上述四個檔案的快取參數改為 `20261210-v0298-fx`。
 
 測試：`battle-effects`、`battle-effects.browser`、`skill-effects` 41 項通過（`battle-effects.browser` 的護盾、減益與抵抗配色斷言已依新配色更新）。
+
+## v0.299 施法與控制狀態特效、冰凍／變形計時、狀態圖示角標
+
+合併 `claude/loving-rubin-1rm233` 的 `be9bdd3`（施法與控制狀態特效正常播放；冰凍暫停行動條、變形改按行動次數；狀態圖示改版並加上剩餘行動數／秒數角標）與 `130cdfb`（更新狀態特效測試）。
+
+- `battle-effects.js`：施法特效不再略過護盾、增益、減益與控制類技能。檢查點比對前後狀態清單，新掛上的狀態在目標身上播放對應特效（嘲諷、冰凍、變形、結霜、恐懼、狂暴、增益、減益）；狀態到期不播放。
+- `seconds-timeline.js`：狀態新增 `pausesBar`。掛上時記錄行動條剩餘時間，移除或到期時從剩餘時間續跑；`actor()` 的剩餘時間在暫停期間顯示暫停值。快照可還原。
+- `seconds-runtime.js`：冰凍的控制計時帶 `pausesBar`。變形不再建立秒數計時，改由 `beforeAction` 每次行動扣 1 次，行動條照常累積，次數用完解除。`cleanTimers` 改用 `removeStatus`，讓被移除的冰凍恢復行動條。
+- `control-status-summon.js`：變形的說明與戰鬥紀錄改為「次行動」，冰凍說明加註行動條暫停。
+- `battle-summary.js`：狀態圖示改為嘲諷擴音器、變形兔子、冰凍雪花、結霜溫度計、恐懼幽靈、狂暴火焰；嘲諷狂暴與一般狂暴分開。狀態群組帶上剩餘行動數（嘲諷、嘲諷狂暴、變形）或剩餘秒數。
+- `seconds-battle.js`、`seconds-battle.css`：圖示右下角標顯示剩餘量，橘色為行動數、藍色為秒數；多項數量角標移到左下。標籤模式與提示文字加上剩餘量。
+- `index.html`：上述七個檔案的快取參數改為 `20261210-v0299-control`。
+
+測試：新增冰凍暫停行動條、變形按次數、控制狀態特效的測試；`battle-effects`、`battle-effects.browser`、`inventory-wear-inspector` 中依舊行為寫的斷言已更新。完整套件 1023 項通過，唯一失敗的舊斷言已修正並單獨通過。
