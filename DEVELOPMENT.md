@@ -2490,3 +2490,13 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `index.html`：上述七個檔案的快取參數改為 `20261210-v0299-control`。
 
 測試：新增冰凍暫停行動條、變形按次數、控制狀態特效的測試；`battle-effects`、`battle-effects.browser`、`inventory-wear-inspector` 中依舊行為寫的斷言已更新。完整套件 1023 項通過，唯一失敗的舊斷言已修正並單獨通過。
+
+## v0.300 總覽每日委託、裝備詳情強化入口、整備選單、技能名稱位置
+
+合併 `claude/wizardly-hopper-ldj3c3` 的 `7947f4c`。
+
+- `daily-commissions.js`、`side-docks.js`、`side-docks.css`：左側欄「總覽」在背包空間下方加入精簡的每日委託清單（標題、狀態、進度、獎勵、開始或交付按鈕）。
+- `gear-modal.js`：裝備詳情操作列加回「強化」，關閉詳情後開啟強化視窗。怪物專屬裝備已有技能框時，屬性區不再重複顯示裝備技能說明。
+- `navigation-tree.js`：分類按鈕跳過目前顯示在左側欄的頁面，避免「整備」在左側開著裝備或背包時只把該頁開回左側欄而中央沒有變化。
+- `seconds-battle.js`、`battle-effects.js`、`seconds-battle.css`：施放字樣從卡片底部與頭像內移除，改在頭像上方顯示；詠唱中顯示施放計時，技能發動時跳出技能名稱。
+- `index.html`：上述檔案的快取參數改為 `20261210-v0300-dock`。
