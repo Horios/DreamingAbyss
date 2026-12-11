@@ -1,7 +1,7 @@
 .character-avatar-control,.character-avatar-option{--avatar-color:#d7b889;color:var(--avatar-color);border:1px solid var(--line,#48615b);background:var(--panel,#192327)}
 .avatar-guardian{--avatar-color:#d9bc87}.avatar-mage{--avatar-color:#bdb1ed}.avatar-ranger{--avatar-color:#9dcc9e}.avatar-healer{--avatar-color:#f1dca2}.avatar-wanderer{--avatar-color:#9fced5}.avatar-phoenix{--avatar-color:#eeaa85}
-button.character-avatar-control{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:2px;border-radius:50%;margin:0;vertical-align:middle}
-.character-avatar-control svg{display:block;width:30px;height:30px;flex:none}.character-avatar-control:hover{border-color:var(--avatar-color);background:#263537}
+span.character-avatar-control{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:2px;border-radius:50%;margin:0;vertical-align:middle}
+.character-avatar-control svg{display:block;width:30px;height:30px;flex:none}
 .character-avatar-control:focus-visible,.character-avatar-option:focus-visible{outline:3px solid var(--avatar-color);outline-offset:3px}
 .roster-row .member-identity:has(.character-avatar-control){align-items:center;gap:8px}
 .squad-allies .unit-title:has(.character-avatar-control){height:auto;min-height:36px;flex:0 0 auto;overflow:visible;justify-content:flex-start;white-space:normal;gap:7px}
@@ -16,7 +16,7 @@ button.character-avatar-option{display:flex;flex-direction:column;align-items:ce
 @media(max-width:480px){.character-avatar-options{gap:7px}.character-avatar-option svg{width:54px;height:54px}button.character-avatar-option{min-height:116px;padding:7px}.squad-allies .unit-title:has(.character-avatar-control){flex-wrap:wrap}.squad-allies .unit-title:has(.character-avatar-control)>span{flex-basis:100%;margin-left:43px}}
 .avatar-guardian-f,.avatar-veteran{--avatar-color:#d9bc87}.avatar-mage-f{--avatar-color:#bdb1ed}.avatar-ranger-f{--avatar-color:#9dcc9e}.avatar-healer-f{--avatar-color:#f1dca2}
 .character-avatar-control img.avatar-img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%}
-button.character-avatar-control:has(img.avatar-img){padding:1px;overflow:hidden}
+span.character-avatar-control:has(img.avatar-img){padding:1px;overflow:hidden}
 .character-avatar-option img.avatar-img{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%}
 .battle-enemy-icon .enemy-icon-art img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .battle-enemy-icon .enemy-icon-art img.monster-img{object-fit:contain;border-radius:0}
@@ -26,3 +26,5 @@ button.character-avatar-control:has(img.avatar-img){padding:1px;overflow:hidden}
 @media(min-width:760px){.character-portrait-layout:has(>.character-full-portrait){display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:16px;align-items:start}.character-portrait-layout>.character-full-portrait{grid-row:1/span 50;position:sticky;top:12px}
 .companion-roster-details:has(>.character-full-portrait){display:grid;grid-template-columns:minmax(160px,220px) repeat(auto-fit,minmax(0,1fr));gap:14px;align-items:start}}
 @media(max-width:480px){.character-avatar-option img.avatar-img{width:58px;height:58px}.character-full-portrait img{max-height:260px}}
+.character-full-portrait{flex-direction:column;align-items:center;gap:10px}
+.character-avatar-picker-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.character-full-portrait .character-avatar-picker-row{margin:0;justify-content:center}

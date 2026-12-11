@@ -10,8 +10,10 @@
     Object.freeze({id:'wanderer',name:'旅人',art:svg('<path d="m19 24 7-10h12l7 10M13 27c12-4 26-4 38 0M23 29v10a9 9 0 0 0 18 0V29M18 51c5-7 23-7 28 0M27 34h2m6 0h2"/><circle cx="44" cy="46" r="9" fill="var(--panel,#192327)"/><path d="m41 49 1-5 5-1-1 5Z" fill="currentColor" fill-opacity=".3"/>')}),
     Object.freeze({id:'phoenix',name:'鳳凰',art:svg('<path d="M31 25c-3-6-1-11 5-15l-1 10 7-3-4 11M29 30 13 19l5 16-8-2 15 13M36 30l15-11-5 16 8-2-15 13M26 36l6 8 6-8M25 46l-2 9 9-6 9 6-2-9" fill="currentColor" fill-opacity=".14"/><path d="m27 30 5 5 5-5m-9-5 3 1m5-1-3 1"/>')})
 ,
-    ...['guardian','mage','ranger','healer'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠',healer:'女療癒者'}[base],base})),
-    Object.freeze({id:'veteran',name:'老兵',base:'guardian'})
+    ...['guardian','mage','ranger'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠'}[base],base})),
+    // Character designs of the story companions 艾琳 (13) and 洛恩 (10); with paintings on they belong to them only.
+    Object.freeze({id:'healer-f',name:'艾琳',base:'healer',owner:13}),
+    Object.freeze({id:'veteran',name:'洛恩',base:'guardian',owner:10})
   ]);
   const byId=new Map(catalog.map(x=>[x.id,x]));
   const defaults=['guardian','mage','ranger','healer'];
@@ -23,15 +25,20 @@
   const svgOf=c=>c.art||byId.get(c.base).art;
   const art=c=>painted()&&PAINTED.has(c.id)?`<img class="avatar-img" src="assets/portraits/${c.id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:svgOf(c);
   const fullArt=c=>PAINTED.has(c.id)?`<img src="assets/portraits/${c.id}-full.webp" alt="${esc(c.name)}完整立繪" loading="lazy" decoding="async">`:'';
-  // Companions alternate between the male and female painting of their class.
-  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return Number.isInteger(h?.companionId)&&h.companionId%2===1?base+'-f':base;};
-  const resolved=h=>byId.get(h?.avatarId)||byId.get(defaultId(h));
+  const allowed=c=>!painted()||c.owner===undefined;
+  const choices=()=>catalog.filter(c=>painted()?c.owner===undefined:!!c.art);
+  // Companions alternate between the male and female painting of their class (healer-f is 艾琳's own).
+  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return base!=='healer'&&Number.isInteger(h?.companionId)&&h.companionId%2===1?base+'-f':base;};
+  const resolved=h=>{
+    if(painted()){const own=catalog.find(c=>c.owner!==undefined&&c.owner===h?.companionId);if(own)return own;}
+    const c=byId.get(h?.avatarId);return c&&allowed(c)?c:byId.get(defaultId(h));
+  };
   let picker=null;
 
   function control(h){
     const key=memberKey(h);if(!Number.isInteger(key))return '';
-    const choice=resolved(h),label=`${characterName(h)}的代表圖示：${choice.name}；點選更換`;
-    return `<button type="button" class="character-avatar-control avatar-${choice.id}" data-avatar-owner="${key}" data-avatar-id="${choice.id}" onclick="showCharacterAvatarPicker(${key})" aria-label="${esc(label)}" title="${esc(label)}">${art(choice)}</button>`;
+    const choice=resolved(h),label=`${characterName(h)}的代表圖示：${choice.name}`;
+    return `<span class="character-avatar-control avatar-${choice.base||choice.id}" data-avatar-owner="${key}" data-avatar-id="${choice.id}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${art(choice)}</span>`;
   }
 
   function restorePickerFocus(){
@@ -44,23 +51,23 @@
       // The pointer guard may still have a redraw queued after the dialog closes.
       // Restore focus only after that redraw has replaced the original trigger.
       if(globalThis.isEmberwildUIInteracting?.()){requestAnimationFrame(focusTrigger);return;}
-      document.querySelector(`[data-avatar-owner="${previous.key}"]`)?.focus({preventScroll:true});
+      document.querySelector(`.character-avatar-picker-row button`)?.focus({preventScroll:true});
     });
   }
 
   globalThis.showCharacterAvatarPicker=function(key){
-    key=Number(key);const h=partyMember(key);if(!h)return false;
+    key=Number(key);const h=partyMember(key);if(!h||h!==party.members[0])return false;
     const modal=$('modal'),current=resolved(h);
     picker={key,label:picker?picker.label:modal.getAttribute('aria-labelledby')};
     modal.classList.add('character-avatar-dialog');modal.dataset.view='character-avatar';
     modal.setAttribute('aria-labelledby','character-avatar-title');
-    modal.innerHTML=`<h2 id="character-avatar-title">${esc(characterName(h))} · 角色代表圖示</h2><p class="small">選擇喜歡的代表圖示，會跟著這位角色保存。</p><div class="character-avatar-options" aria-label="角色代表圖示選項">${catalog.map(choice=>`<button type="button" class="character-avatar-option avatar-${choice.id}" data-avatar-choice="${choice.id}" aria-pressed="${current.id===choice.id}" onclick="setCharacterAvatar(${key},'${choice.id}')">${art(choice)}<span>${choice.name}</span>${current.id===choice.id?'<small>目前使用</small>':'<small>選擇圖示</small>'}</button>`).join('')}</div><div class="actions"><button type="button" onclick="setCharacterAvatar(${key},'')">使用職業預設圖示</button><button type="button" onclick="closeModal()">取消</button></div>`;
+    modal.innerHTML=`<h2 id="character-avatar-title">${esc(characterName(h))} · 角色代表圖示</h2><p class="small">選擇主角的代表圖示，探索畫面會同步顯示。</p><div class="character-avatar-options" aria-label="角色代表圖示選項">${choices().map(choice=>`<button type="button" class="character-avatar-option avatar-${choice.base||choice.id}" data-avatar-choice="${choice.id}" aria-pressed="${current.id===choice.id}" onclick="setCharacterAvatar(${key},'${choice.id}')">${art(choice)}<span>${choice.name}</span>${current.id===choice.id?'<small>目前使用</small>':'<small>選擇圖示</small>'}</button>`).join('')}</div><div class="actions"><button type="button" onclick="setCharacterAvatar(${key},'')">使用職業預設圖示</button><button type="button" onclick="closeModal()">取消</button></div>`;
     if(!modal.open)modal.showModal();
     modal.querySelector('[aria-pressed="true"]')?.focus();return true;
   };
 
   globalThis.setCharacterAvatar=function(key,id){
-    const h=partyMember(Number(key));if(!h||id!==''&&!byId.has(id))return false;
+    const h=partyMember(Number(key));if(!h||h!==party.members[0]||id!==''&&!(byId.has(id)&&allowed(byId.get(id))))return false;
     const existed=Object.prototype.hasOwnProperty.call(h,'avatarId'),previous=h.avatarId;
     if(id==='')delete h.avatarId;else h.avatarId=id;
     try{
@@ -85,12 +92,15 @@
   };
   function fullPortrait(h){
     if(!painted()||!h)return '';const c=resolved(h),img=fullArt(c);
-    return img?`<figure class="character-full-portrait avatar-${c.base||c.id}" data-avatar-id="${c.id}">${img}</figure>`:'';
+    return img?`<figure class="character-full-portrait avatar-${c.base||c.id}" data-avatar-id="${c.id}">${img}${h===party.members[0]?pickerRow(h):''}</figure>`:'';
   }
+  // The protagonist chooses an avatar on the 角色能力 page only; exploration shows the same choice.
+  const pickerRow=h=>`<div class="character-avatar-picker-row">${control(h)}<button type="button" onclick="showCharacterAvatarPicker(${memberKey(h)})">更換代表圖示</button></div>`;
   const characterBase=characterView;
   characterView=function(){
     const h=typeof pageHero==='function'?pageHero('character'):state;
-    return characterBase().replace('<div class="page-owner-content">','<div class="page-owner-content character-portrait-layout">'+fullPortrait(h));
+    const top=fullPortrait(h)||(h===party.members[0]?pickerRow(h):'');
+    return characterBase().replace('<div class="page-owner-content">','<div class="page-owner-content character-portrait-layout">'+top);
   };
   const partnerBase=globalThis.partnerRosterView;
   if(partnerBase)globalThis.partnerRosterView=function(){
