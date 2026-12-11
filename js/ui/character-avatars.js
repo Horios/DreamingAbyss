@@ -23,8 +23,8 @@
   let style='artwork';try{const v=localStorage.getItem(STYLE_KEY);if(STYLES.includes(v))style=v;}catch{}
   const painted=()=>style==='artwork';
   const svgOf=c=>c.art||byId.get(c.base).art;
-  const art=c=>painted()&&PAINTED.has(c.id)?`<img class="avatar-img" src="assets/portraits/${c.id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:svgOf(c);
-  const fullArt=c=>PAINTED.has(c.id)?`<img src="assets/portraits/${c.id}-full.webp" alt="${esc(c.name)}完整立繪" loading="lazy" decoding="async">`:'';
+  const art=c=>painted()&&PAINTED.has(c.id)?`<img class="avatar-img" src="data/art/portraits/${c.id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:svgOf(c);
+  const fullArt=c=>PAINTED.has(c.id)?`<img src="data/art/portraits/${c.id}-full.webp" alt="${esc(c.name)}完整立繪" loading="lazy" decoding="async">`:'';
   const allowed=c=>!painted()||c.owner===undefined;
   const choices=()=>catalog.filter(c=>painted()?c.owner===undefined:!!c.art);
   // Companions alternate between the male and female painting of their class .

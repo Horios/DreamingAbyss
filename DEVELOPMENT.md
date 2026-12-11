@@ -2607,3 +2607,8 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 
 - 卡片層級的受擊／施法特效原本以卡片正中央定位，角色圖片模式的頭像位在卡片偏上，特效看起來偏下。`character-avatars.js` 在特效出現時把特效圖示的中心對齊頭像中心。
 - `character-avatars.css`：有實際頭像時，卡片與頭像上的特效圖層 z-index 提高到頭像之上。
+
+### v0.307.10 圖片移到 data/art 修正測試版 404
+
+- 測試版部署由 `main` 分支的 `deploy-preview.yml` 執行（`gh workflow run --ref main`），v0.307.05 在 `chatgpt-dev` 改的部署流程不會生效，`assets/` 一直沒上傳。圖片改放 `data/art/portraits`、`data/art/monsters`，部署本來就會複製 `data/`。`character-avatars.js`、`battle-summary.js` 路徑同步修改。
+- `chatgpt-dev` 上的 `deploy-preview.yml` 仍保留複製 `assets/` 的兩行（目前無作用，資料夾已不存在時會略過）。
