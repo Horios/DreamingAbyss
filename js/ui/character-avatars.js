@@ -10,15 +10,15 @@
     Object.freeze({id:'wanderer',name:'旅人',art:svg('<path d="m19 24 7-10h12l7 10M13 27c12-4 26-4 38 0M23 29v10a9 9 0 0 0 18 0V29M18 51c5-7 23-7 28 0M27 34h2m6 0h2"/><circle cx="44" cy="46" r="9" fill="var(--panel,#192327)"/><path d="m41 49 1-5 5-1-1 5Z" fill="currentColor" fill-opacity=".3"/>')}),
     Object.freeze({id:'phoenix',name:'鳳凰',art:svg('<path d="M31 25c-3-6-1-11 5-15l-1 10 7-3-4 11M29 30 13 19l5 16-8-2 15 13M36 30l15-11-5 16 8-2-15 13M26 36l6 8 6-8M25 46l-2 9 9-6 9 6-2-9" fill="currentColor" fill-opacity=".14"/><path d="m27 30 5 5 5-5m-9-5 3 1m5-1-3 1"/>')})
 ,
-    ...['guardian','mage','ranger'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠'}[base],base})),
+    ...['guardian','mage','ranger','healer'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠',healer:'女療癒者'}[base],base})),
     // Character designs of the story companions 艾琳 (13) and 洛恩 (10); with paintings on they belong to them only.
-    Object.freeze({id:'healer-f',name:'艾琳',base:'healer',owner:13}),
+    Object.freeze({id:'erin',name:'艾琳',base:'wanderer',owner:13}),
     Object.freeze({id:'veteran',name:'洛恩',base:'guardian',owner:10})
   ]);
   const byId=new Map(catalog.map(x=>[x.id,x]));
   const defaults=['guardian','mage','ranger','healer'];
   // Painted artwork in assets/portraits; phoenix has no painting and keeps its icon.
-  const PAINTED=new Set(['guardian','guardian-f','mage','mage-f','ranger','ranger-f','healer','healer-f','wanderer','veteran']);
+  const PAINTED=new Set(['guardian','guardian-f','mage','mage-f','ranger','ranger-f','healer','healer-f','erin','veteran']);
   const STYLE_KEY='emberwild-art-style',STYLES=['artwork','simple'];
   let style='artwork';try{const v=localStorage.getItem(STYLE_KEY);if(STYLES.includes(v))style=v;}catch{}
   const painted=()=>style==='artwork';
@@ -27,8 +27,8 @@
   const fullArt=c=>PAINTED.has(c.id)?`<img src="assets/portraits/${c.id}-full.webp" alt="${esc(c.name)}完整立繪" loading="lazy" decoding="async">`:'';
   const allowed=c=>!painted()||c.owner===undefined;
   const choices=()=>catalog.filter(c=>painted()?c.owner===undefined:!!c.art);
-  // Companions alternate between the male and female painting of their class (healer-f is 艾琳's own).
-  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return base!=='healer'&&Number.isInteger(h?.companionId)&&h.companionId%2===1?base+'-f':base;};
+  // Companions alternate between the male and female painting of their class .
+  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return Number.isInteger(h?.companionId)&&h.companionId%2===1?base+'-f':base;};
   const resolved=h=>{
     if(painted()){const own=catalog.find(c=>c.owner!==undefined&&c.owner===h?.companionId);if(own)return own;}
     const c=byId.get(h?.avatarId);return c&&allowed(c)?c:byId.get(defaultId(h));
