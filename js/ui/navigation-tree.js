@@ -81,8 +81,7 @@
   function pageReminder(page){
     if(page.id==='town'){
       const lake=globalThis.wishingLakeReminder?.()?.ready||0;
-      const mail=globalThis.numberReminderCount?.('mailbox')||0;
-      const count=lake+mail;
+      const count=lake;
       return {isNew:false,count,html:count?`<span class="number-badge" aria-label="城鎮提醒 ${count}">${count}</span>`:''};
     }
     if(taskPages.has(page.id)){

@@ -2612,3 +2612,10 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 
 - 測試版部署由 `main` 分支的 `deploy-preview.yml` 執行（`gh workflow run --ref main`），v0.307.05 在 `chatgpt-dev` 改的部署流程不會生效，`assets/` 一直沒上傳。圖片改放 `data/art/portraits`、`data/art/monsters`，部署本來就會複製 `data/`。`character-avatars.js`、`battle-summary.js` 路徑同步修改。
 - `chatgpt-dev` 上的 `deploy-preview.yml` 仍保留複製 `assets/` 的兩行（目前無作用，資料夾已不存在時會略過）。
+
+### v0.307.11 經驗券、收益合併同一封信、信箱回到上方功能表
+
+- 新增道具「經驗券（100 經驗）」，存在 `party.regionVouchers.xpTickets`。使用收益券時每張依「上陣人數 × 一名人物的預估擊殺經驗」計算（鎖定的敵人分布 × 目前的擊殺經驗設定），整批加總後每 100 經驗發一張，不足 100 的部分捨去。
+- 使用經驗券時列出主角與所有夥伴（上陣與未上陣），顯示使用後等級預覽與經驗溢出警告。主角只增加目前職業的經驗，預覽時會提示。限時經驗加成不套用。
+- 收益券的收益（金幣、經驗券、道具、裝備）改為一封 `voucher-reward-` 信件，不再拆成多封；舊的 `voucher-gold-`、`voucher-items-` 信件照常可領。
+- 信箱入口從城鎮移回上方功能表，城鎮選單的紅點不再計入信箱。

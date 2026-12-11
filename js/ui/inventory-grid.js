@@ -99,6 +99,8 @@
     if(t.id==='items'){
       const v=globalThis.EmberwildRegionVouchers?.ledger?.()?.stacks||[],cap=I.definition('item:region-voucher').maxStack;
       for(const s of v)chunks(s.count,cap).forEach((n,i)=>list.push({ref:'v:'+s.id+':'+i,id:'item:region-voucher',kind:'item',key:'region-voucher:'+s.id,qty:n,total:s.count,def:{name:s.mapName+' '+s.minutes+' 分鐘收益券',category:'consumable'},order:1e6+list.length}));
+      const xp=globalThis.EmberwildRegionVouchers?.ledger?.()?.xpTickets||0;
+      chunks(xp,I.definition('item:xp-voucher').maxStack).forEach((n,i)=>list.push({ref:'x:'+i,id:'item:xp-voucher',kind:'item',key:'xp-voucher',qty:n,total:xp,def:{name:'經驗券（100 經驗）',category:'consumable'},order:1e6+list.length}));
     }
     if(t.id==='special'){
       for(const [c,n] of Object.entries(party?.achievements?.tickets||{})){if(!(n>0))continue;const id='item:companion-ticket-'+c,d=I.definition(id);chunks(n,d.occupiesSlot?d.maxStack:n).forEach((q,i)=>list.push({ref:'t:'+c+':'+i,id,kind:'item',key:'companion-ticket-'+c,qty:q,total:n,def:d,order:1e6+list.length,ticket:c}));}

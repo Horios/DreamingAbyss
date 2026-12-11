@@ -208,6 +208,7 @@
     const r=store(),loose=gearBag().filter(g=>!wearer(g)),tokens=loose.filter(g=>globalThis.EmberwildTokens?.isToken(g)).length,extra={};
     const add=([tab,n])=>{if(n)extra[tab]=(extra[tab]||0)+n;};
     add(ledgerSlots('item:region-voucher',(party?.regionVouchers?.stacks||[]).map(v=>v?.count)));
+    add(ledgerSlots('item:xp-voucher',[party?.regionVouchers?.xpTickets||0]));
     for(const [t,n] of Object.entries(tickets()))add(ledgerSlots('item:companion-ticket-'+t,[n]));
     const usage=M.slotUsage(r.store,{tabOf:id=>{const d=definition(id);return d.occupiesSlot?d.tab:null;},instances:{equipment:loose.length-tokens,token:tokens},extra,settings:gameplaySettingsRef()?.inventory});
     return {...usage,enforced:true};

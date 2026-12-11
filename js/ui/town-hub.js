@@ -35,7 +35,6 @@
     const bossUnlocked = stages ? stages.isUnlocked('bossCraft') : true;
     const lakeUnlocked = stages ? stages.isUnlocked('wishingLake') : !!party?.wishingLake?.unlocked;
     const lakeRem = globalThis.__EMBERWILD_WISHING_LAKE?.remaining?.() ?? 0;
-    const mailUnread = (party?.mailbox?.messages || []).filter(m => !m.read || !m.claimed).length;
     const dust = typeof materialCount === 'function' ? materialCount('粉塵') : Number(h?.dust || 0);
     const ore = typeof materialCount === 'function' ? materialCount('鍛鐵') : Number(h?.ore || 0);
     const ether = typeof materialCount === 'function' ? materialCount('以太鍛鐵') : 0;
@@ -96,17 +95,6 @@
         lockFeature: null,
         action: `openTownHub('shop')`,
         btnLabel: '進入商店'
-      },
-      {
-        id: 'mailbox',
-        icon: 'mail',
-        title: '冒險信箱',
-        desc: '領取系統獎勵、首通賀禮與保護中的溢出專屬裝備。',
-        meta: mailUnread > 0 ? `尚有 ${mailUnread} 封未領取／未讀信件` : '目前沒有未領取信件',
-        locked: false,
-        lockFeature: null,
-        action: `openUtilityPanel('mailbox')`,
-        btnLabel: mailUnread > 0 ? `開啟信箱（${mailUnread}）` : '開啟信箱'
       }
     ];
     // Place unlocked features first and not-yet-unlocked features at the end.
