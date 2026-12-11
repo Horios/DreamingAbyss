@@ -71,3 +71,4 @@
 .equipment-shop .item-slot-art{flex:0 0 32px;width:32px;height:32px}
 .shop-catalog-scroll:has(.equipment-shop){overflow:visible;max-height:none}
 #equipment-shop-quantity{width:80px}
+details.shop-section>summary{cursor:pointer;list-style:none}details.shop-section>summary::-webkit-details-marker{display:none}details.shop-section>summary>h2::before{content:'▾ ';color:var(--muted)}details.shop-section:not([open])>summary>h2::before{content:'▸ '}details.shop-section:not([open])>summary{margin-bottom:0}.shop-fixed-section{margin-top:10px}
