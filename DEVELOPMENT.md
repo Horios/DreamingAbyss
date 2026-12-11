@@ -2507,3 +2507,9 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `gear-modal.js`：洗鍊、鑲嵌、萃取內容輸出給強化視窗使用，操作後同步更新強化視窗。
 - `town-hub.js`：城鎮新增「強化工坊」卡片開啟強化視窗。
 - `index.html`：上述檔案的快取參數改為 `20261211-v0302-workshop`。
+
+### v0.302 測試整理
+
+- 刪除已標記跳過、不再相容舊存檔的測試：`legacy-save-corpus`、`legacy-progression.browser` 整檔，以及 `initial-clearing-skills`、`level-removal`、`skill-gems`、`skill-system-runtime`、`team-save-compatibility` 中的舊存檔項目；連同只被它們使用的 `fixtures/saves/` 與 `legacy-skills-job0~2.json`。
+- 刪除模組拆分時期的位置檢查：`core-catalog-split`、`core-journal-split`、`core-services-split`、`core-ui-split`。
+- 刪除測試已移除功能（成就與商店發放夥伴招募券，v0.179 起遊戲關閉，只靠測試開關重新打開）的項目：`achievements` 3 項、`companion-unlocks` 2 項、`mailbox` 1 項。

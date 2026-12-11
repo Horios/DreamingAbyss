@@ -35,23 +35,6 @@ test('five identities, three tiers, color mappings and reduced first-tier drop t
 
 
 
-// 只保留第一張地圖時刪除了 hidden 夥伴技能，技能位置編號改變；依決定不再相容此版本以前的舊存檔。
-test('legacy three-kind gems refund from shared skill instances once and survive validated reloads',{skip:'舊存檔的技能位置編號已失效（不再相容）'},()=>{
- const r=game(0);
- r.ctx.legacy=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/legacy-skills-job0.json'),'utf8'));
- const out=json(r,`(()=>{
-  const raw=structuredClone(legacy),h=raw.members[0],b=raw.buildSystem;
-  h.gems=[4,8,12];h.sockets[0]=2;
-  b.permanent.gemInstances={'old-red':0,'old-green':1,'old-resonance':2};
-  const plan=b.plans[0];plan.sockets[0]='old-resonance';plan.sockets[2]='old-green';plan.sockets[4]='old-red';
-  const converted=migrateLegacyGemSave(raw),valid=validateParty(raw);
-  loadParty(raw);const first=[...state.gems];save();loadParty(structuredClone(packParty()));
-  return {converted:converted.buildSystem.permanent.gemInstances,valid:valid.members[0].gems,first,again:state.gems,sockets:state.sockets,instances:party.buildSystem.permanent.gemInstances,rawStock:raw.members[0].gems,rawInstances:raw.buildSystem.permanent.gemInstances};
- })()`);
- assert.deepEqual(out.converted,{'old-red':0,'old-green':2,'old-resonance':3});
- assert.deepEqual(out.valid,[5,8,13,1,...Array(11).fill(0)]);assert.deepEqual(out.first,out.valid);assert.deepEqual(out.again,out.valid);
- assert(out.sockets.every(id=>id===null));assert.deepEqual(out.instances,{});assert.deepEqual(out.rawStock,[4,8,12]);assert.deepEqual(out.rawInstances,{'old-red':0,'old-green':1,'old-resonance':2});assert.deepEqual(r.errors,[]);
-});
 
 test('socket picker opens on click, lists only owned stock and removes depleted choices without selecting another gem',()=>{
  const r=game(0);

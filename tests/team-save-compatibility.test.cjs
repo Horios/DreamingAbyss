@@ -46,39 +46,6 @@ test('real pre-ownership saves retain plans, progression and gems while gaining 
  }
  assert.deepEqual(r.errors,[]);
 });
-// 只保留第一張地圖時刪除了 hidden 夥伴技能，技能位置編號改變；依決定不再相容此版本以前的舊存檔。
-test('exact browser boot bytes reload without duplicating progression or skill grants',{skip:'舊存檔的技能位置編號已失效（不再相容）'},()=>{
- const r=loadRuntime(root,'index.html',{'emberwild-save-v1':JSON.stringify(legacy)});
- assert.equal(r.run('Boolean(party)'),true);
- assert.equal(r.run('globalThis.__EMBERWILD_BOOT_SAVE_ERROR??null'),null);
- const expected=canonicalPlans(json(r,'party.buildSystem.plans'));
- assertLegacyRetained(expected,legacy.buildSystem.plans,json(r,'__EMBERWILD_SKILLS.system()'));
- const before=json(r,'__EMBERWILD_TEAMS.budgets()'),gems=json(r,'playerHero().gems'),permanent=json(r,'party.buildSystem.permanent');
- r.run('for(let i=0;i<3;i++){loadParty(packParty());save();}');
- assert.deepEqual(canonicalPlans(json(r,'party.buildSystem.plans')),expected);
- assert.deepEqual(json(r,'__EMBERWILD_TEAMS.budgets()'),before);
- assert.deepEqual(json(r,'playerHero().gems'),gems);
- assert.deepEqual(json(r,'party.buildSystem.permanent'),permanent);
- const cold=loadRuntime(root,'index.html',Object.fromEntries(r.values));
- const actual=canonicalPlans(json(cold,'party.buildSystem.plans'));
- const expectedAfterMigration=structuredClone(expected),originalInstances=json(r,'party.buildSystem.permanent.gemInstances');
- const expectedRefunds=[];
- for(const p of expectedAfterMigration){
-  if(p.job===null)continue;
-  for(let i=0;i<p.sockets.length;i++){
-   const id=p.sockets[i];if(id===null||p.skills[i]||!Object.hasOwn(originalInstances,id))continue;
-   p.sockets[i]=null;expectedRefunds.push(id);
-  }
- }
- assert.deepEqual(actual,expectedAfterMigration,'only now-invalid skill socket positions are released on cold reload');
- const afterInstances=json(cold,'party.buildSystem.permanent.gemInstances');
- const afterGems=json(cold,'playerHero().gems');
- for(const id of expectedRefunds)assert.equal(afterInstances[id],undefined,'displaced gem instance returns to inventory');
- const tally=(inventory,instances)=>{const result=Array.from({length:15},(_,i)=>inventory[i]||0);for(const type of Object.values(instances))result[type]++;return result;};
- assert.deepEqual(tally(afterGems,afterInstances),tally(gems,originalInstances),'gem ownership is conserved over cold reload');
- assert.deepEqual(cold.errors,[]);
- assert(!cold.warnings.some(s=>s.includes('載入失敗')));
-});
 test('migration rejects malformed skill and equipment data while ignoring obsolete AP before replacing the current party',()=>{
  const r=loadRuntime(root);r.run('start(0);closeModal();globalThis.liveParty=party;');const before=json(r,'packParty()');
  for(const edit of [d=>d.buildSystem.plans[0].skills[0]=2,d=>d.buildSystem.plans[0].skills=null,d=>d.buildSystem.plans[0].sockets[0]='gem-999',d=>d.buildSystem.plans[0].skills=Array(65).fill(0),d=>d.buildSystem.plans[0].active=[34,null]]){

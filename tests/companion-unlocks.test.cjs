@@ -19,15 +19,6 @@ test('Region unlock uses the player gate; elite progress counts only elites in t
  const reload=loadRuntime(root,'index.html',Object.fromEntries(r.values));assert.equal(reload.run('party.companionUnlocks.eliteKills[0]'),50);assert.equal(reload.run('companionUnlocked(12)'),true);
  assert.deepEqual(r.errors,[]);assert.deepEqual(reload.errors,[]);
 });
-test('Random recruitment offers purchase once, survive load, stop spawning and roll back on save failure',()=>{
- const r=game();rules(r);r.run('party.market=generateMarket();save();loadParty(structuredClone(packParty()));globalThis.offer=party.market.offers.find(o=>o.ruleId==="companion-recruit-14");');assert.equal(r.run('!!offer'),true);
- r.run('playerHero().gold=99;buyMarketOffer(offer.id)');assert.equal(r.run('companionUnlocked(14)'),false);assert.equal(r.run('offer.sold'),false);
- r.run('playerHero().gold=100;globalThis.origSave=save;save=()=>false;buyMarketOffer(offer.id);save=origSave');assert.equal(r.run('companionUnlocked(14)'),false);assert.equal(r.run('playerHero().gold'),100);assert.equal(r.run('offer.sold'),false);
- r.run('buyMarketOffer(offer.id);buyMarketOffer(offer.id)');assert.equal(r.run('companionUnlocked(14)'),false);assert.equal(r.run('companionTicketCount(14)'),1);r.run('useCompanionRecruitmentTicket(14)');assert.equal(r.run('companionUnlocked(14)'),true);assert.equal(r.run('playerHero().gold'),0);assert.equal(r.run('offer.sold'),true);assert.equal(r.run('generateMarket().offers.some(o=>o.ruleId==="companion-recruit-14")'),false);
- r.run('save();');const reload=loadRuntime(root,'index.html',Object.fromEntries(r.values));assert.equal(reload.run('companionUnlocked(14)'),true);assert.equal(reload.run('party.companionUnlocks.eliteKills[0]||0'),0);assert.deepEqual(reload.errors,[]);
- const other=game();rules(other);assert.equal(other.run('companionUnlocked(14)'),false);
- r.run("const h=exportableBalance();h.companions.find(p=>p.id===14).availability='hidden';applyBalanceConfig(h);acquireCompanion(14)");assert.equal(r.run('party.members.filter(h=>h.companionId===14).length'),1,'v0.178: the ticket brought 14; hiding it never adds a second copy');assert.equal(r.run('generateMarket().offers.some(o=>o.ruleId==="companion-recruit-14")'),false);
-});
 test('Malformed conditions and account progress fail atomically; acquired legacy companions remain unlocked',()=>{
  const r=game();const before=r.run('JSON.stringify(exportableBalance())');
  for(const c of [{type:'bad'},{type:'region',mapIndex:900},{type:'elite',mapIndex:0,count:0},{type:'ticket',chance:2,price:10}]){r.ctx.bad=c;assert.throws(()=>r.run('{const d=exportableBalance();d.companions[0].unlockCondition=bad;applyBalanceConfig(d)}'),/夥伴/);assert.equal(r.run('JSON.stringify(exportableBalance())'),before);}
@@ -35,7 +26,3 @@ test('Malformed conditions and account progress fail atomically; acquired legacy
  const saveBefore=r.run('JSON.stringify(packParty())');r.run('globalThis.badSave=structuredClone(packParty());badSave.companionUnlocks.eliteKills[0]=-1');assert.throws(()=>r.run('loadParty(badSave)'),/夥伴解鎖進度無效/);assert.equal(r.run('JSON.stringify(packParty())'),saveBefore);
 });
 
-test('Recruitment-only shop can refresh and malformed saved progress remains available for recovery',()=>{
- const r=game();rules(r);r.run("{const d=exportableBalance();d.shopSettings.randomOffers.entries=[];applyBalanceConfig(d);}playerHero().gold=10000;globalThis.serial=party.market.serial;refreshMarket();");assert.equal(r.run('party.market.serial'),r.run('serial+1'));assert.equal(r.run('party.market.offers.length'),1);
- r.run('save();globalThis.raw=JSON.parse(localStorage.getItem(KEY));raw.companionUnlocks.eliteKills[0]=-1;localStorage.setItem(KEY,JSON.stringify(raw));');const reload=loadRuntime(root,'index.html',Object.fromEntries(r.values));assert.equal(reload.run('party'),null);assert.match(reload.run('String(__EMBERWILD_BOOT_SAVE_ERROR)'),/夥伴解鎖進度/);assert.equal(reload.run('JSON.parse(localStorage.getItem(KEY)).companionUnlocks.eliteKills[0]'),-1);
-});

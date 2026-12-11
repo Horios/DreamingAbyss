@@ -78,19 +78,6 @@ test('maps open by defeating the previous boss; recommended gear level is advice
  r.run('chooseMap(1)');assert.equal(r.run('party.map'),1,'a higher recommended gear level does not block entry');
 });
 
-// 只保留第一張地圖時刪除了 hidden 夥伴技能，技能位置編號改變；依決定不再相容此版本以前的舊存檔。
-test('an old save keeps its maps, skills and gear; level, XP and level scrolls are removed once',{skip:'舊存檔的技能位置編號已失效（不再相容）'},()=>{
- const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/saves/main-0402f4b-job2-lv16.json'),'utf8'));
- const members=raw.version===3?raw.members:[raw];members[0].materials={...(members[0].materials||{}),'升級卷軸':3};
- const r=loadRuntime(root,'index.html',{[KEY]:JSON.stringify(raw)});assert.equal(r.ctx.__EMBERWILD_BOOT_SAVE_ERROR,null);
- const a=json(r,'({lv:playerHero().lv,xp:playerHero().xp,legacy:party.legacySkillLevel,access:playerHero().mapAccess,scrolls:materialCount("升級卷軸"),gold:playerHero().gold,gear:playerHero().bag.length})');
- assert.equal(a.lv,undefined);assert.equal(a.xp,undefined);assert.equal(a.legacy,16);assert.equal(a.scrolls,0);
- assert(a.access.includes(0)&&a.access.includes(3)&&!a.access.includes(6),'maps the old level could enter stay open');
- // Skills the old level had unlocked stay usable (Lv.1 with legacy LV16 meets requirements up to Lv.16).
- assert.equal(r.run('levelRequirementMet(playerHero(),16)'),true);assert.equal(r.run('levelRequirementMet(playerHero(),17)'),false);
- r.run('save()');const again=loadRuntime(root,'index.html',{[KEY]:r.values.get(KEY)});
- assert.deepEqual(json(again,'({legacy:party.legacySkillLevel,gold:playerHero().gold,scrolls:materialCount("升級卷軸")})'),{legacy:16,gold:a.gold,scrolls:0},'reloading does not refund again');
-});
 
 for(const hours of [1,8,24]){
  test(`offline ${hours}h: character XP and loot, no old level`,async()=>{

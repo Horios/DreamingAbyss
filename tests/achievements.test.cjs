@@ -20,27 +20,6 @@ test('Real kills count their own region and category once; staged achievements s
  r.run('party.achievements.eliteKills[0]=999');kill(r,'elite');assert.equal(r.run('party.achievements.completed.includes("region-0-elite-1000")'),true);assert.equal(r.run('party.achievements.completed.filter(id=>id.startsWith("region-0-elite-")).length'),20);
  r.run('party.achievements.bossKills[2]=49;setCharacterLevel(30,playerHero());syncParty()');kill(r,'final',2);assert.equal(r.run('party.achievements.completed.includes("region-2-boss-50")'),true);assert.deepEqual(r.errors,[]);
 });
-test('Achievement awards a named ticket once, not immediate unlock; actual inventory use unlocks and later stages do not award again',()=>{
- const r=game();bind(r,11,['region-0-elite-50','region-0-elite-100']);r.run('party.achievements.eliteKills[0]=49');kill(r,'elite');
- assert.equal(r.run('companionUnlocked(11)'),false);assert.equal(r.run('companionTicketCount(11)'),1);assert.equal(r.run('party.achievements.rewardCompanions.includes(11)'),true);assert.match(r.run('accountItemsView()'),/夥伴招募券 - 測試夥伴11/);assert.match(r.elements.get('toast').textContent,/已領取.*道具已放入背包/);
- r.run('acquireCompanion(11)');assert.equal(r.run('partyMember(11)'),undefined);
- r.run('party.achievements.eliteKills[0]=99');kill(r,'elite');assert.equal(r.run('companionTicketCount(11)'),1);
- assert.equal(r.run('useCompanionRecruitmentTicket(11)'),true);assert.equal(r.run('companionUnlocked(11)'),true);assert.equal(r.run('!!partyMember(11)'),true,'v0.178: the ticket brings the companion');assert.equal(r.run('companionTicketCount(11)'),0);assert.equal(r.run('useCompanionRecruitmentTicket(11)'),false);
- r.run('recruitCompanion(11);closeModal();save();loadParty(structuredClone(packParty()));save()');assert.equal(r.run('partyMember(11).name'),'測試夥伴11');assert.equal(r.run('companionTicketCount(11)'),0);
- const reload=loadRuntime(root,'index.html',Object.fromEntries(r.values));assert.equal(reload.run('party.achievements.eliteKills[0]'),100);assert.equal(reload.run('companionTicketCount(11)'),0);assert.equal(reload.run('partyMember(11).name'),'測試夥伴11');assert.deepEqual(reload.errors,[]);
-});
-test('Region completion and retroactive linking issue tickets; hidden companions wait, owned companions keep their unlocks',()=>{
- const r=game();bind(r,11,['region-2-open']);assert.equal(r.run('companionTicketCount(11)'),0);r.run('for(let i=0;i<2;i++)playerHero().kills[MAPS[i].boss[2]]=1;syncParty();save();claimAllMailboxAttachments()');assert.equal(r.run('companionTicketCount(11)'),1);assert.equal(r.run('companionUnlocked(11)'),false);
- bind(r,12,['region-0-open']);assert.equal(r.run('companionTicketCount(12)'),1);
- r.run("{const d=exportableBalance(),p=d.companions.find(p=>p.id===14);p.unlockCondition={type:'achievement',achievementIds:['region-0-open']};applyBalanceConfig(d)}");assert.equal(r.run('companionTicketCount(14)'),0);
- r.run("{const d=exportableBalance();d.companions.find(p=>p.id===14).availability='visible';applyBalanceConfig(d);claimAllMailboxAttachments()}");assert.equal(r.run('companionTicketCount(14)'),1);
- r.run('acquireCompanion(10);closeModal()');bind(r,10,['region-0-boss-1000']);assert.equal(r.run('companionUnlocked(10)'),true);assert.equal(r.run('companionTicketCount(10)'),0);
-});
-test('Shop tickets enter inventory, pending tickets stop refresh, failed purchase/use do not consume gold or tickets',()=>{
- const r=game();r.run("{const d=exportableBalance(),p=d.companions.find(p=>p.id===11);p.availability='visible';p.unlockCondition={type:'ticket',chance:1,price:100};applyBalanceConfig(d);}playerHero().gold=100;globalThis.offer=party.market.offers.find(o=>o.ruleId==='companion-recruit-11');globalThis.saved=save;save=()=>false;buyMarketOffer(offer.id);save=saved");assert.equal(r.run('playerHero().gold'),100);assert.equal(r.run('companionTicketCount(11)'),0);assert.equal(r.run('offer.sold'),false);
- r.run('buyMarketOffer(offer.id);buyMarketOffer(offer.id)');assert.equal(r.run('companionTicketCount(11)'),1);assert.equal(r.run('companionUnlocked(11)'),false);assert.equal(r.run('playerHero().gold'),0);assert.equal(r.run('generateMarket().offers.some(o=>o.ruleId==="companion-recruit-11")'),false);
- r.run('save=()=>false');assert.equal(r.run('useCompanionRecruitmentTicket(11)'),false);assert.equal(r.run('companionTicketCount(11)'),1);assert.equal(r.run('companionUnlocked(11)'),false);r.run('save=saved');bind(r,11,['region-0-open']);assert.equal(r.run('companionTicketCount(11)'),1);assert.equal(r.run('party.achievements.rewardCompanions.includes(11)'),true);assert.equal(r.run('useCompanionRecruitmentTicket(11)'),true);
-});
 test('Claimed mail persists without duplicate prizes on reload; invalid data fails atomically and player saves are isolated',()=>{
  const r=game(),initialMail=r.run('party.mailbox.messages.length');
  bind(r,11,['region-0-open']);r.run('save()');
