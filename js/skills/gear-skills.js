@@ -28,7 +28,7 @@
       if(S().passiveEnabled?.(h,id)===false)continue;
       for(const e of sk.effects||[])if(e.key==='regenPerSecond')total+=Number(e.value)||0;
     }
-    return total;
+    return total*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1);
   }
   // 古木之心: the strongest threshold among worn gear skills, and the cooldown of that skill.
   function revival(h){
@@ -36,7 +36,7 @@
     for(const id of gearSkillIds(h)){
       const sk=S()?.byId(id);if(!sk||sk.disabled||sk.type!=='passive')continue;
       if(S().passiveEnabled?.(h,id)===false)continue;
-      for(const e of sk.effects||[])if(e.key==='lowHpFullHeal'&&(!best||e.value>best.threshold))best={id,name:sk.name,threshold:Number(e.value)||0,cooldown:Math.max(0,Number(sk.timing?.cooldownSeconds)||0)};
+      for(const e of sk.effects||[])if(e.key==='lowHpFullHeal'&&(!best||e.value>best.threshold))best={id,name:sk.name,threshold:Math.min(100,(Number(e.value)||0)*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1)),cooldown:Math.max(0,Number(sk.timing?.cooldownSeconds)||0)};
     }
     return best;
   }
@@ -70,7 +70,7 @@
     const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
     if(sk.systemEffect==='haste'){
       const key=heroKey(h);effects=effects.filter(e=>!(e.target===key&&e.kind===HASTE&&e.skill===sk.id));
-      const pct=EmberwildActionSpeed.checkPct(sk.speedPct);
+      const pct=EmberwildActionSpeed.checkPct(Math.round(sk.speedPct*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1)*100)/100);
       effects.push({source:memberKey(h),skill:sk.id,target:key,kind:HASTE,value:pct,until:partyClock+sk.duration,name:HASTE_NAME});
       note(characterName(h)+'・'+sk.name+'：獲得「'+HASTE_NAME+'」，速度 +'+pct+'%，持續 '+sk.duration+' 秒');
     }else{

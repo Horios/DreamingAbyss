@@ -10726,6 +10726,10 @@
             "label": "技能"
           },
           {
+            "id": "talents",
+            "label": "天賦樹"
+          },
+          {
             "id": "character",
             "label": "角色能力"
           },

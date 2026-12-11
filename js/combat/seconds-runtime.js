@@ -34,7 +34,8 @@
   const c=config().mana;if(!Object.hasOwn(h,'job')){const t=source.balanceSettings.monsters.catalog.find(m=>m.id===h.monsterId)?.timing||{};return {maxMp:t.maxMp??c.maxMp,regen:t.regenPerSecond??c.regenPerSecond,cost:t.costMultiplier??c.costMultiplier};}const extras=equipment(h).map(g=>g.mana??itemForm(g)?.mana).filter(Boolean);
   return {maxMp:Math.max(1,(h.mana?.maxMp??c.maxMp)+extras.reduce((n,x)=>n+(Number(x.maxMp)||0),0)),regen:Math.max(0,(h.mana?.regenPerSecond??c.regenPerSecond)+extras.reduce((n,x)=>n+(Number(x.regenPerSecond)||0),0)),cost:Math.max(0,(h.mana?.costMultiplier??c.costMultiplier)-extras.reduce((n,x)=>n+(Number(x.costReduction)||0),0))};
  }
- function skillCooldownSeconds(h,s){return reducedCooldown(h,s);}
+ // 天賦樹 fixed cuts (seconds) apply after every other reduction and never go below the minimum action interval.
+ function skillCooldownSeconds(h,s){const base=reducedCooldown(h,s),cut=Number(globalThis.__EMBERWILD_TALENT_COOLDOWN_CUT?.(h,s))||0;return cut>0?Math.max(Math.min(base,config().minimumActionIntervalSeconds||0),base-cut):base;}
  // The total speed bonus of a hero or companion (percent points), from the finished battle stats.
  function heroSpeedPct(h){return EmberwildActionSpeed.checkPct(battleStats(h).speedPct??0);}
  const engineConfig=()=>({minimumActionIntervalSeconds:config().minimumActionIntervalSeconds,referenceSpeed:config().referenceSpeed,speed:copy(config().speedRule)});
@@ -414,6 +415,8 @@
   // Enemy-death passives cut the remaining cooldowns by their rule: fixed seconds, or a percent of each skill's reuse cooldown.
   reduceCooldowns(h,points){if(!engine?.actors.some(a=>a.definition.id===key(h)))return;const r=cdr().sources.enemyDeath,a=engine.find(key(h)),now=engine.now;
    for(const box of [a.ready,a.readyArchive])for(const id of Object.keys(box)){const sk=a.definition.skills.find(x=>x.id===id),amount=r.mode==='percent'?(sk?.cooldownSeconds||0)*points*r.value/100:points*r.value;box[id]=Math.max(now,box[id]-Math.round(amount*1e6));}},
+  // 天賦樹 法力湧動: every remaining cooldown of the hero is cut by a fixed number of seconds.
+  reduceCooldownSeconds(h,seconds){if(!engine?.actors.some(a=>a.definition.id===key(h))||!(seconds>0))return false;const a=engine.find(key(h)),now=engine.now;for(const box of [a.ready,a.readyArchive])for(const id of Object.keys(box))box[id]=Math.max(now,box[id]-Math.round(seconds*1e6));return true;},
   cooldownReductionText(source,points){return Schema.cooldownReductionText(source,points,cdr());},
   cooldownReductionSummary(points){const t=Schema.cooldownReductionTotals(points,cdr()),r=n=>Math.round(n*1e6)/1e6,parts=[];if(t.percent>0)parts.push('−'+r(t.percent)+'%');if(t.flat>0)parts.push('−'+r(t.flat)+' 秒');return parts.join(' ')||'−0 秒';},
   bossMultiplier(e){const f=GAMEPLAY_SETTINGS.combat.finalBoss,schedule=config().finalBoss,elapsed=partyClock-encounterStart;if(elapsed>schedule.enrageAfterSeconds)return f.enrageMultiplier;e.secondsSpecialAt??=encounterStart+schedule.specialIntervalSeconds;if(partyClock>=e.secondsSpecialAt){while(e.secondsSpecialAt<=partyClock)e.secondsSpecialAt+=schedule.specialIntervalSeconds;return f.specialMultiplier;}return 1;}

@@ -168,6 +168,8 @@
     const bonus=(v.elementDamage[element]||0)+(element==='physical'?0:v.elementBonus)+supplyEffect(h,'elementTonic',element);
     const amp=effectTotal(e.id,'damageAmp');
     d=Math.max(minimumDamage,Math.round(d*elementFactor(element,e.element)*(1+bonus)*(1+(v.raceDamage[e.race]||0))*(1+amp)));
+    // 天賦樹 final multipliers (talent-tree.js): independent of every other bonus.
+    const talent=Number(globalThis.__EMBERWILD_TALENT_DAMAGE?.(e,h,element,options))||1;if(talent!==1)d=Math.max(minimumDamage,Math.round(d*talent));
     const guard=Math.min(GAMEPLAY_SETTINGS.combat.caps.guard,effectTotal(e.id,'guard'));
     if(guard)d=Math.max(minimumDamage,Math.round(d*(1-guard)));
     const resistance=Math.min(GAMEPLAY_SETTINGS.combat.caps.resistance,enemyStats?.resist?.[element]||0);

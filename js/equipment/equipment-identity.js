@@ -180,8 +180,10 @@
     if(EmberwildTokens.isToken(g))return EmberwildTokens.effectsFor(g);
     ensureGearIdentityMeta(g);
     // BOSS exclusive percent effects apply once to the fixed base, never to enhancement gains.
-    if(g.boss!==undefined)return (bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'}));
-    return baseEffectEntries(g);
+    const list=g.boss!==undefined?(bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'})):baseEffectEntries(g);
+    // 天賦樹 怪物裝備強化: numeric effects of monster gear worn by the protagonist are scaled.
+    const scale=Number(globalThis.__EMBERWILD_TALENT_GEAR_EFFECT_SCALE?.(g))||1;
+    return scale===1?list:list.map(e=>typeof e.value==='number'?{...e,value:e.value*scale}:e);
   }
   function identityEffectsForHero(h){return equipment(h).flatMap(identityEffectEntriesForGear);}
   function effectNumberForHero(h,key){return identityEffectsForHero(h).filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);}

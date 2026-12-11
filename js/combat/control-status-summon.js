@@ -110,7 +110,7 @@
   }
   function applyFear(e,meta){
     if(!e||e.hp<=0)return false;meta=normalizeControlMeta(meta,'fear');
-    const turns=Math.max(1,meta.duration),chance=isBossEnemy(e)?meta.bossSkipChance:meta.skipChance;
+    const turns=Math.max(1,meta.duration),chance=Math.min(1,(isBossEnemy(e)?meta.bossSkipChance:meta.skipChance)+(Number(globalThis.__EMBERWILD_TALENT_STATUS_CHANCE?.())||0));
     const s=stateFor(e.id);s.fear={turns,total:turns,damageReduction:meta.damageReduction,skipChance:chance};
     note(combatEnemyName(e)+' 陷入畏懼 '+turns+' 回合：傷害 -'+Math.round(meta.damageReduction*100)+'%，每回合 '+Math.round(chance*100)+'% 機率無法行動。');return true;
   }

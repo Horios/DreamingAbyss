@@ -5,7 +5,7 @@
   const VERSION=1,copy=value=>structuredClone(value);
   const PAGES={
     battle:'荒野探索',bestiary:'怪物圖鑑',
-    roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',
+    roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',talents:'天賦樹',
     equipment:'背包',worn:'裝備',town:'城鎮',
     'story-main':'主線','story-side':'支線','story-npc':'NPC 任務',quests:'委託'
   };
@@ -13,7 +13,7 @@
   const TOWN_SUBVIEWS=new Set(['town','crafting','shop','wishingLake']);
   const DEFAULTS={version:VERSION,groups:[
     {id:'explore',label:'探索',expanded:false,pages:[['battle','荒野探索']]},
-    {id:'team',label:'整備',expanded:false,pages:[['roster','隊伍編成'],['worn','裝備'],['equipment','背包'],['skills','技能'],['character','角色能力'],['partnerRoster','夥伴名冊']]},
+    {id:'team',label:'整備',expanded:false,pages:[['roster','隊伍編成'],['worn','裝備'],['equipment','背包'],['skills','技能'],['talents','天賦樹'],['character','角色能力'],['partnerRoster','夥伴名冊']]},
     {id:'town',label:'城鎮',expanded:false,pages:[['town','城鎮']]},
     {id:'missions',label:'任務',expanded:false,pages:[['story-main','主線'],['story-side','支線'],['story-npc','NPC 任務'],['quests','委託']]},
     {id:'codex',label:'圖鑑',expanded:false,pages:[['bestiary','怪物圖鑑']]}
@@ -39,6 +39,8 @@
       for(let i=groups.length-1;i>=0;i--)if(!groups[i].pages.length)groups.splice(i,1);
     }
     if(!pageIds.has('bestiary')){let g=groups.find(x=>x.id==='codex');if(!g){g={id:'codex',label:'圖鑑',expanded:false,pages:[]};groups.push(g);}g.pages.unshift({id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
+    // v0.309 天賦樹 joins 整備 right after 技能.
+    if(!pageIds.has('talents')){const g=groups.find(x=>x.pages.some(p=>p.id==='skills'))||groups.find(x=>x.id==='team')||groups[0];const at=g.pages.findIndex(p=>p.id==='skills');g.pages.splice(at<0?g.pages.length:at+1,0,{id:'talents',label:'天賦樹'});pageIds.add('talents');}
     if(!pageIds.has('town')){groups.splice(Math.min(2,groups.length),0,{id:'town',label:'城鎮',expanded:false,pages:[{id:'town',label:'城鎮'}]});pageIds.add('town');}
     const missing=Object.keys(PAGES).filter(id=>!pageIds.has(id));
     if(missing.length)throw Error('導覽列表缺少頁籤：'+missing.join('、'));
