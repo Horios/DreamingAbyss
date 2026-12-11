@@ -30,3 +30,7 @@
 .tutorial-tip-steps{margin:8px 0;padding:0;list-style:none;display:grid;gap:8px}
 .tutorial-tip-steps p{margin:2px 0 0;line-height:1.6}
 @media(max-width:640px){#tutorial-tip{right:8px;left:8px;bottom:72px;width:auto}}
+/* v0.306.02: foldable guide popup; 關閉 sits on the title row. */
+#tutorial-tip .tutorial-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}#tutorial-tip .tutorial-tip-close{flex:0 0 auto;font-size:12px;padding:4px 10px;min-height:0}
+.tutorial-tip-body>summary{cursor:pointer;margin-top:6px;color:#e0bd79;font-size:12px}
+@media(max-width:640px){#tutorial-tip{max-height:45vh;padding:10px 12px}}

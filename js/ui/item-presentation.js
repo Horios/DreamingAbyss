@@ -205,7 +205,11 @@
     const rect=node.getBoundingClientRect(),tip=tooltip.getBoundingClientRect();
     const left=rect.right+10+tip.width<=innerWidth-8?rect.right+10:rect.left-tip.width-10;
     tooltip.style.left=Math.max(8,Math.min(left,innerWidth-tip.width-8))+'px';
-    tooltip.style.top=Math.max(8,Math.min(rect.top,innerHeight-tip.height-8))+'px';
+    // v0.306.02: on phones the bottom navigation (the fixed layout aside) stays uncovered.
+    const nav=document.querySelector('#app>.layout>aside'),navTop=nav&&getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight;
+    const floor=Math.min(innerHeight,navTop)-8;
+    if(tip.height>floor-8){tooltip.style.maxHeight=Math.max(120,floor-8)+'px';tooltip.style.overflow='auto';}else{tooltip.style.maxHeight='';tooltip.style.overflow='';}
+    tooltip.style.top=Math.max(8,Math.min(rect.top,floor-Math.min(tip.height,floor-8)))+'px';
   }
   function itemAtPointer(){
     return lastPointer?document.elementFromPoint(lastPointer.x,lastPointer.y)?.closest?.('[data-item-kind]'):null;

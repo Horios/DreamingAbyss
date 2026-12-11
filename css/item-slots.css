@@ -103,3 +103,4 @@
 :root:not(#tier-override) .effect-quality-2{color:#7cb8ff}
 :root:not(#tier-override) .effect-quality-3{color:#f0cc6a}
 .shop-poor{color:#e08a7a}
+.shop-product-effect{margin:4px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}

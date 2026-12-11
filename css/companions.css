@@ -111,3 +111,5 @@
 .companion-skill-list>.skill-candidate.companion-skill-card{margin:0}
 .companion-skill-card .skill-slot-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .companion-skill-card .skill-slot-name .skill-state{margin-left:auto}
+/* v0.306.02: the roster arrow uses the same ▸／▾ characters as every other fold. */
+.companion-roster-chevron{width:auto;height:auto;border:0;transform:none!important;margin:0 4px;color:var(--muted);line-height:1}.companion-roster-chevron::before{content:'▸'}.companion-roster-entry[open] .companion-roster-chevron::before{content:'▾'}

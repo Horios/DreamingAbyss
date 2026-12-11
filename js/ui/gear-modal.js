@@ -442,3 +442,10 @@
     refresh: refreshModal
   });
 })();
+
+// v0.306.02: #modal is reused by many windows; its accessible name follows the heading of whatever it shows now.
+(function syncModalLabel(){
+  const d=document.getElementById('modal');if(!d||typeof MutationObserver!=='function')return;
+  const sync=()=>{const h=d.querySelector('h1,h2,h3');const t=h?.textContent.replace(/\s+/g,' ').trim();if(t)d.setAttribute('aria-label',t);else d.removeAttribute('aria-label');};
+  new MutationObserver(sync).observe(d,{childList:true});
+})();

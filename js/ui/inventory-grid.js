@@ -268,7 +268,7 @@
   function usageHTML(t,usage){
     const u=usage?.tabs?.[t.tab];if(!u)return '';
     const over=u.used>u.capacity;
-    return `<span class="bag-usage${over?' is-over':''}" data-inventory-tab="${t.tab}" data-inventory-slots="${u.used}" title="${t.label}格數：已開放 ${u.capacity} 格，上限 ${u.maxCapacity} 格"><b>${u.used}</b>／${u.capacity}</span>${usage.enforced===false?'<span class="small bag-usage-note">容量尚未限制</span>':''}`;
+    return `<span class="bag-usage${over?' is-over':''}" data-inventory-tab="${t.tab}" data-inventory-slots="${u.used}" title="${t.label}分類格數：已使用 ${u.used} 格，已開放 ${u.capacity} 格">${t.label}格數 <b>${u.used}</b>／${u.capacity}</span>${usage.enforced===false?'<span class="small bag-usage-note">容量尚未限制</span>':''}`;
   }
 
   /* ---------- page ---------- */
@@ -281,7 +281,9 @@
     const cap=usage?.tabs?.[t.tab]?.capacity||0,used=usage?.tabs?.[t.tab]?.used||0;
     const cells=list.map(x=>x.g?gearCell(x.g,{picked:picked.has(x.g.id),disabled:batch&&!(t.id==='tokens'?T().actionable(x.g):G().actionable(x.g))}):stackCell(x.ref,x.kind,x.key,x.qty,P().name(x.kind,x.key),{tier:x.kind==='gem'?(GEMS[Number(x.key)]?.tier?GEMS[Number(x.key)].tier+'階':''):'',picked:gemMulti&&gemPicked.has(x.ref)})).join('');
     // Empty slots only describe the real bag: never while a filter hides items.
-    const pad=filtered?0:Math.max(0,cap-Math.max(used,list.length));
+    const n=Math.max(used,list.length),free=Math.max(0,cap-n);
+    // v0.306.02: show the filled slots, the rest of their row and one more row (rows of 10 fit 5- and 10-column grids), not all 100.
+    const pad=filtered?0:Math.min(free,Math.max(20,Math.ceil(n/10)*10+10)-n);
     const tools=t.id==='equipment'?equipmentTools():t.id==='tokens'?tokenTools():stackTools(t);
     const full=t.id==='equipment'&&state.bag.length>=RULES.bagCapacity?'<p class="gear-overflow-note" role="status">裝備已達保存上限，後續掉落的裝備會自動分解。</p>':'';
     const cmp='';/* v0.276: the comparison opens when 穿戴 is chosen */

@@ -134,6 +134,8 @@
     if(g&&!fit(g)){g=null;gearId=null;}
     const html=`<div class="enhance-window-body">${sideHTML()}${mainHTML(g)}</div>`;
     if(d.dataset.html!==html){d.innerHTML=html;d.dataset.html=html;}
+    // v0.306.02: screen readers hear the current tab and item, not the label the window was created with.
+    d.setAttribute('aria-label',(OPS.find(([id])=>id===op)?.[1]||'裝備強化')+(g?' · '+equipmentDisplayName(g):''));
     return true;
   }
   function wornList(){const h=typeof playerHero==='function'?playerHero():null;return h?(h.equipped||[]).map(id=>findGear(id)).filter(Boolean):[];}

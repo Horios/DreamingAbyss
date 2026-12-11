@@ -1,7 +1,7 @@
 
 .heal-auto-panel{flex:0 0 34px!important;height:34px!important;min-height:34px!important;padding:3px 7px!important;overflow:hidden!important}.heal-auto-panel .heal-auto-title{height:100%;display:flex;align-items:center;gap:7px;min-width:0}.heal-auto-panel .heal-auto-title h2{margin:0;font-size:12px;white-space:nowrap}.heal-auto-state{font-size:10px;color:var(--muted);white-space:nowrap}.heal-auto-summary{display:flex;align-items:center;gap:4px;min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.heal-auto-chip{display:inline-block;max-width:130px;flex:0 0 auto;padding:1px 5px;border:1px solid var(--line);border-radius:999px;font-size:10px;color:#cfc4d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.heal-auto-chip.off{opacity:.55}.heal-auto-settings-button{height:24px!important;min-height:24px!important;padding:2px 7px!important;font-size:10px!important}
 /* Auto-potion settings use a dedicated compact dialog instead of inheriting the legacy fixed dialog box. */
-dialog[data-view="healing-settings"]{width:min(720px,calc(100vw - 28px))!important;max-width:720px!important;height:auto!important;min-height:0!important;max-height:min(540px,calc(100dvh - 28px))!important;padding:14px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;scrollbar-gutter:auto}
+dialog[data-view="healing-settings"]{width:min(720px,calc(100vw - 28px))!important;max-width:720px!important;height:fit-content!important;min-height:0!important;max-height:min(540px,calc(100dvh - 28px))!important;padding:14px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;scrollbar-gutter:auto}
 dialog[data-view="healing-settings"]>h2{margin:0 0 3px;font-size:17px}
 dialog[data-view="healing-settings"]>p.small{margin:0 0 9px;line-height:1.45}
 dialog[data-view="healing-settings"]>.actions{margin-top:10px;justify-content:flex-end}
@@ -15,3 +15,5 @@ dialog[data-view="healing-settings"]>.actions button:first-child{flex:0 0 auto;m
 .heal-priority-list{display:grid;gap:4px;margin-top:6px}.heal-priority-list>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .heal-auto-row>.heal-recovery-skill{display:flex;flex-wrap:wrap;gap:4px 8px;white-space:normal;font-size:12px;color:var(--text)}.heal-recovery-skill .small{color:var(--muted);font-size:11px}
 .heal-mana-settings select[multiple]{min-width:180px;min-height:60px}
+/* v0.306.02: phone rows stack one setting per line; labels, inputs and "%" stay on one line. */
+@media(max-width:700px){.heal-auto-row{display:flex!important;flex-direction:column;align-items:stretch;gap:6px}.heal-auto-row>label{display:flex!important;align-items:center;gap:6px;white-space:nowrap;width:auto!important;writing-mode:horizontal-tb}.heal-auto-row>label select{flex:1 1 auto;min-width:0;width:auto!important}.heal-auto-row>label input[type=number]{width:72px!important;flex:0 0 72px}}

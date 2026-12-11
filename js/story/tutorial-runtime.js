@@ -447,7 +447,8 @@
   const box=layer('tutorial-tip'),m=tip&&byId(tip.id);
   box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.setAttribute('aria-label','說明');
   if(!m||!playing()){box.hidden=true;return;}
-  const html=`<div class="tutorial-card-head"><span>${M.CATEGORIES[m.category]&&M.CATEGORIES[m.category]!==m.title?esc2(M.CATEGORIES[m.category])+' · ':''}${esc2(m.title)}</span></div><ul class="tutorial-tip-steps">${m.steps.map(s=>`<li><b>${esc2(s.title)}</b><p>${esc2(s.text)}</p></li>`).join('')}</ul><div class="tutorial-card-actions"><button type="button" onclick="tutorialCloseTip()">關閉</button></div>`;
+  const html=`<div class="tutorial-card-head"><span>${M.CATEGORIES[m.category]&&M.CATEGORIES[m.category]!==m.title?esc2(M.CATEGORIES[m.category])+' · ':''}${esc2(m.title)}</span><button type="button" class="tutorial-tip-close" onclick="tutorialCloseTip()">關閉</button></div><details class="tutorial-tip-body"${matchMedia('(max-width:640px)').matches?'':' open'}><summary>說明 ${m.steps.length} 項</summary><ul class="tutorial-tip-steps">${m.steps.map(s=>`<li><b>${esc2(s.title)}</b><p>${esc2(s.text)}</p></li>`).join('')}</ul></details>`;
+  // v0.306.02: on phones the popup starts folded to its title row, so it does not cover the page; 說明 N 項 opens it.
   if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html;box.dataset.tutorialTip=m.id;}
   // Inside an open dialog (the wishing lake) the popup joins it, so it is not under the dialog.
   const dlg=modal(),host=dlg||document.body;if(box.parentElement!==host)host.appendChild(box);
