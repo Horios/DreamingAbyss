@@ -11,6 +11,9 @@
   if(!out||typeof out.unlocked!=='boolean'||typeof out.notified!=='boolean'||typeof out.day!=='string'||out.day!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(out.day)||!Number.isSafeInteger(out.used)||out.used<0||out.used>100000)throw Error('許願湖存檔無效');
   for(const k of ['festivalClaims','fairyEvents','companionTriggers','questCompletions']){out[k]??={};if(!out[k]||typeof out[k]!=='object'||Array.isArray(out[k])||Object.keys(out[k]).length>1000)throw Error('許願湖預留紀錄無效');}
   if(out.lastReward!==null&&(typeof out.lastReward!=='object'||!['gold','item','equipment'].includes(out.lastReward.type)||typeof out.lastReward.day!=='string'))throw Error('許願湖回贈紀錄無效');
+  // Recent rewards per offering (last five each), shown when that offering is selected.
+  out.history??={};
+  if(!out.history||typeof out.history!=='object'||Array.isArray(out.history)||Object.keys(out.history).length>1000||Object.values(out.history).some(v=>!Array.isArray(v)||v.length>5||v.some(x=>!x||typeof x!=='object'||!['gold','item','equipment'].includes(x.type))))throw Error('許願湖回贈歷史無效');
   return out;
  }
  function ensure(p=party){
@@ -57,13 +60,16 @@
  function current(){const rows=choices();return rows.find(r=>r.choice===selection)||null;}
  globalThis.selectLakeOffering=function(id){const r=choices().find(r=>r.choice===id);selection=r?.choice||'';quantity=r?.min||0;refresh();};
  globalThis.setLakeQuantity=function(n){quantity=Number(n);refresh();};
+ function historyText(x){return x.type==='gold'?esc(x.amount)+' G':x.type==='item'?esc((x.kind==='item'?(typeof SHOP!=='undefined'?SHOP.find(i=>i.id===x.key)?.name:null):null)||x.key)+' ×'+esc(x.quantity):esc(x.name||'裝備');}
+ function historyHTML(r){const list=(ensure()?.history?.[r.id]||[]).slice().reverse();
+  return '<div class="lake-history"><h3>最近五次回贈</h3>'+(list.length?'<ol>'+list.map(x=>'<li><span>'+historyText(x)+'</span><small>'+esc(x.day||'')+'</small></li>').join('')+'</ol>':'<p class="small">無</p>')+'</div>';}
  function resultHTML(r){if(!r)return '<p class="small">湖面平靜，尚未收到回贈。</p>';
   const response={gold:'水面泛起金色漣漪，幾枚金幣接連浮出。',item:'湖底的微光緩緩升起，將一份禮物送到岸邊。',equipment:'一道微光劃過水面，一件裝備被輕輕推向岸邊。'};
   let reward=r.type==='gold'?'<strong>'+esc(r.amount)+' G</strong>':r.type==='item'?itemSlotHTML(r.kind,r.key,{count:r.quantity}):r.gear?gearSlotHTML(r.gear,{count:1,preview:r.gear}):esc(r.name||'裝備');
   return '<div class="lake-result" role="status"><p>'+response[r.type]+'</p>'+reward+'<p class="small">'+esc(r.day)+'</p></div>';
  }
  function view(){const s=ensure(),r=current(),n=remaining(),locked=!s?.unlocked;
-  return '<div class="utility-dialog-controls"><button onclick="closeModal()">關閉</button></div><section class="lake-panel"><div class="eyebrow">SPECIAL PLACE</div><h1>許願湖</h1><p>林間的湖泊安靜映著天光。據說，沉入湖底的小小心意，有時也會得到回應。</p>'+(locked?'<p>通過第一片冒險區域後，或許就能找到那座傳說中的湖。</p>':'<p>今日剩餘 <b>'+n+'</b>／'+design.dailyLimit+' 次 · 台灣時間 00:00 重置</p>'+(!design.enabled?'<p>湖泊今日暫不接受投入。</p>':'')+(!n?'<p class="lake-complete">今日投入已完成，明天再來看看。</p>':'')+'<div class="lake-offerings">'+choices().map(x=>'<button class="lake-choice '+(x.choice===selection?'selected':'')+'" onclick="selectLakeOffering('+esc(JSON.stringify(x.choice))+')">'+(x.gear?gearSlotHTML(x.gear,{count:1}):itemSlotHTML(x.kind,x.key,{count:x.held}))+'<small>每次投入 '+x.min+(x.max!==x.min?'～'+x.max:'')+'</small></button>').join('')+'</div>'+(choices().length?'':'<p>尚未持有可投入的物品。</p>')+(r?'<div class="lake-confirm">'+(r.gear?gearSlotHTML(r.gear):itemSlotHTML(r.kind,r.key,{count:r.held}))+'<p>持有 '+r.held+' · 本次消耗 '+quantity+' · 今日剩餘 '+n+' 次</p>'+(r.quantityMode==='range'?'<label>投入數量 <input type="number" min="'+r.min+'" max="'+Math.min(r.max,r.held)+'" value="'+quantity+'" onchange="setLakeQuantity(this.value)"></label>':'')+'<button class="primary" onclick="confirmLakeOffering()" '+(!design.enabled||!n||busy||!Number.isInteger(quantity)||quantity<r.min||quantity>r.max||quantity>r.held?'disabled':'')+'>確認投入並領取回贈</button></div>':'')+'<h2>最近一次回贈</h2>'+resultHTML(s.lastReward))+'</section>';
+  return '<div class="utility-dialog-controls"><button onclick="closeModal()">關閉</button></div><section class="lake-panel"><div class="eyebrow">SPECIAL PLACE</div><h1>許願湖</h1><p>林間的湖泊安靜映著天光。據說，沉入湖底的小小心意，有時也會得到回應。</p>'+(locked?'<p>通過第一片冒險區域後，或許就能找到那座傳說中的湖。</p>':'<p>今日剩餘 <b>'+n+'</b>／'+design.dailyLimit+' 次 · 台灣時間 00:00 重置</p>'+(!design.enabled?'<p>湖泊今日暫不接受投入。</p>':'')+(!n?'<p class="lake-complete">今日投入已完成，明天再來看看。</p>':'')+'<div class="lake-offerings">'+choices().map(x=>'<button class="lake-choice '+(x.choice===selection?'selected':'')+'" onclick="selectLakeOffering('+esc(JSON.stringify(x.choice))+')">'+(x.gear?gearSlotHTML(x.gear,{count:1}):itemSlotHTML(x.kind,x.key,{count:x.held}))+'<small>每次投入 '+x.min+(x.max!==x.min?'～'+x.max:'')+'</small></button>').join('')+'</div>'+(choices().length?'':'<p>尚未持有可投入的物品。</p>')+(r?'<div class="lake-confirm">'+(r.gear?gearSlotHTML(r.gear):itemSlotHTML(r.kind,r.key,{count:r.held}))+'<p>持有 '+r.held+' · 本次消耗 '+quantity+' · 今日剩餘 '+n+' 次</p>'+(r.quantityMode==='range'?'<label>投入數量 <input type="number" min="'+r.min+'" max="'+Math.min(r.max,r.held)+'" value="'+quantity+'" onchange="setLakeQuantity(this.value)"></label>':'')+'<button class="primary" onclick="confirmLakeOffering()" '+(!design.enabled||!n||busy||!Number.isInteger(quantity)||quantity<r.min||quantity>r.max||quantity>r.held?'disabled':'')+'>確認投入並領取回贈</button>'+historyHTML(r)+'</div>':'')+'<h2>最近一次回贈</h2>'+resultHTML(s.lastReward))+'</section>';
  }
  function refresh(){const modal=$('modal');if(!modal.open||modal.dataset.view!=='wishing-lake')return;const html=view();if(html!==lastHTML){modal.innerHTML=html;lastHTML=html;}}
  globalThis.openWishingLake=function(){if(!party||!state||isEmberwildTitleOpen())return false;notify();const modal=$('modal');modal.dataset.view='wishing-lake';modal.classList.add('utility-dialog');modal.setAttribute('aria-label','許願湖');lastHTML='';if(!modal.open)modal.showModal();refresh();return true;};
@@ -95,6 +101,8 @@
     result.gear=copy(g);result.name=equipmentDisplayName(g);
    }
    s.used++;s.lastReward={...result,day:s.day,at:Date.now(),txId:crypto.randomUUID()};
+   {const x={type:result.type,day:s.day};if(result.type==='gold')x.amount=result.amount;else if(result.type==='item')Object.assign(x,{kind:result.kind,key:result.key,quantity:result.quantity});else x.name=result.name;
+    const hist=s.history??={};hist[r.id]=[...(hist[r.id]||[]),x].slice(-5);}
    key=ledgerKey(party);oldJournal=localStorage.getItem(key);
    localStorage.setItem(key,JSON.stringify({day:s.day,used:s.used,txId:s.lastReward.txId,pending:JSON.stringify(packParty())}));
    if(save()!==true)throw Error('無法儲存，本次投入已取消');
