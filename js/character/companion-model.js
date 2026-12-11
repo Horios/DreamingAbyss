@@ -1,7 +1,7 @@
 /* Shared game/editor contract. Ratings classify design; budgets only emit warnings. */
 (function(root,factory){const node=typeof module==='object'&&module.exports,api=factory(node?require('../balance/progression-model.js'):root.EmberwildProgression);if(node)module.exports=api;else root.EmberwildCompanions=api;})(globalThis,function(Progression){
   const ratings=['D','C','B','A','S','SS','SSS'],statKeys=['hp','atk','def','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'];
-  const copy=x=>JSON.parse(JSON.stringify(x));
+  const copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x)));
   const defaultPlans=[
     {id:10,job:0,role:'攻擊戰士',description:'劍術輸出、戰吼與破甲；優先提升攻擊。',names:['洛恩'],core:[0,2,4],active:[4,0],proc:[2],support:[0,2],weapon:'sword'},
     {id:13,job:3,role:'祭司',description:'治癒禱言、晨光祝福與聖光庇護；偏重續航。',names:['艾琳'],core:[0,1,3,5],active:[1,0],proc:[3,5],support:[0,1],weapon:'holyStaff'},

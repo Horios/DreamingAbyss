@@ -1,5 +1,5 @@
 (()=>{
-const clone=v=>JSON.parse(JSON.stringify(v));
+const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
 const WEAPON_TYPE_LABELS={sword:'劍',axe:'斧',hammer:'槌',bow:'弓',crossbow:'弩',staff:'法杖',grimoire:'法書',prayerBook:'祈禱書',holyStaff:'聖杖'};
 const WEAPON_TYPES=new Set(Object.keys(WEAPON_TYPE_LABELS));
 const SKILL_ICON_TYPES=new Set(['auto',...globalThis.__EMBERWILD_SKILL_ICONS.keys]);

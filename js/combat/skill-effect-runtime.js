@@ -1,7 +1,7 @@
 /* Common optional effects. Old skills delegate to their existing implementation. */
 (()=>{
   'use strict';
-  const schema=EmberwildSkillEffects,copy=x=>JSON.parse(JSON.stringify(x)),status=()=>globalThis.__EMBERWILD_STATUS_TEST_API;
+  const schema=EmberwildSkillEffects,copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x))),status=()=>globalThis.__EMBERWILD_STATUS_TEST_API;
   const configured=def=>schema.EFFECTS.includes(def?.effect)&&(def.effect==='revive'||(def.commonEffectKeys||[]).length>0);
   const options=meta=>({...meta,target:meta.commonEffectKeys?.includes('target')?meta.target:undefined});
   const isHero=t=>t&&Object.prototype.hasOwnProperty.call(t,'job');

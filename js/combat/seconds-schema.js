@@ -2,7 +2,7 @@
    retained for old import validators, never used by the seconds scheduler. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildSecondsSchema=api;})(globalThis,()=>{
  'use strict';
- const VERSION=1,copy=x=>JSON.parse(JSON.stringify(x)),round=n=>Math.round(n*1e6)/1e6;
+ const VERSION=1,copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x))),round=n=>Math.round(n*1e6)/1e6;
  const finite=(v,min=0,max=1e9)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
  const fail=s=>{throw Error('秒數戰鬥設定：'+s);};
  // The browser and the editor load action-speed.js first; Node loads it next to this file (.cjs where the folder is ESM).

@@ -2513,3 +2513,9 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - 刪除已標記跳過、不再相容舊存檔的測試：`legacy-save-corpus`、`legacy-progression.browser` 整檔，以及 `initial-clearing-skills`、`level-removal`、`skill-gems`、`skill-system-runtime`、`team-save-compatibility` 中的舊存檔項目；連同只被它們使用的 `fixtures/saves/` 與 `legacy-skills-job0~2.json`。
 - 刪除模組拆分時期的位置檢查：`core-catalog-split`、`core-journal-split`、`core-services-split`、`core-ui-split`。
 - 刪除測試已移除功能（成就與商店發放夥伴招募券，v0.179 起遊戲關閉，只靠測試開關重新打開）的項目：`achievements` 3 項、`companion-unlocks` 2 項、`mailbox` 1 項。
+
+## v0.303 設定載入加速
+
+- `apply-guard.js`：一次 `applyBalanceConfig` 內，驗證過的文件不再重複驗證（原本整份文件驗證約 14 次）。驗證開始時複製呼叫端文件一次，期間各模組的複製函式遇到這份私有文件直接沿用（`__EMBERWILD_OWNED_DOC`）。
+- 40 個模組的整份文件複製改為上述判斷。
+- Node 測試環境量測：套用一次設定約 1.6 秒降到 0.6 秒，載入一次遊戲約 2.0 秒降到 1.3 秒。

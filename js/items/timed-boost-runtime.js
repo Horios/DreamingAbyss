@@ -1,6 +1,6 @@
 /* Timed effects and the persisted expedition clock share the offline event timeline. */
 (function installTimedBoostRuntime(){
-  const api=EmberwildTimedBoosts,copy=v=>JSON.parse(JSON.stringify(v));
+  const api=EmberwildTimedBoosts,copy=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
   let clockParty=null,lastClockAt=Date.now(),wasActive=false,pacePausedAt=null,lastStatusKey='';
   const isActive=()=>!!party&&running&&!$('modal')?.open;
   function session(){if(!party)return null;return party.combatSession??={idleTimeMs:0,reportPaused:false,filter:'all'};}

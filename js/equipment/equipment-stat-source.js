@@ -262,7 +262,7 @@ refreshMarket=function(){ensureMarket();if(state.gold<MARKET_REFRESH_COST)return
 
 // Later wrappers replaced validation/reset after the first Update 12 hook; restore normalization here.
 const update12FinalValidate=validateBalanceConfig;
-validateBalanceConfig=function(input){const copy=JSON.parse(JSON.stringify(input));copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;};
+validateBalanceConfig=function(input){const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input)));copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;};
 const UPDATE12_DEFAULT_BALANCE=JSON.parse(JSON.stringify(typeof UPDATE11_DEFAULT_BALANCE!=='undefined'?UPDATE11_DEFAULT_BALANCE:exportableBalance()));
 UPDATE12_DEFAULT_BALANCE.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS_DEFAULTS);
 resetBalanceJSON=function(){localStorage.removeItem(BALANCE_KEY);applyBalanceConfig(UPDATE12_DEFAULT_BALANCE,{persist:false});toast('已恢復 HTML 內建預設設定');};

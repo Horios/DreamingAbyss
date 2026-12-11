@@ -1,7 +1,7 @@
 /* Shared, side-effect-free lake rules. The editor simulator calls this same draw. */
 (function(root){
  'use strict';
- const copy=x=>JSON.parse(JSON.stringify(x)),types=['gold','item','equipment'];
+ const copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x))),types=['gold','item','equipment'];
  const DEFAULTS={version:1,enabled:true,unlock:{source:'mapClears',mapId:'map0'},dailyLimit:1,reset:{timezone:'Asia/Taipei',hour:0},allowEquipment:false,allowTokens:false,allowSpecial:false,
   typeWeights:{gold:50,item:30,equipment:20},
   gold:{min:500,max:20000,bands:[{min:500,max:1999,weight:50},{min:2000,max:4999,weight:30},{min:5000,max:9999,weight:15},{min:10000,max:20000,weight:5}]},

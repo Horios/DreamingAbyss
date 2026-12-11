@@ -5,7 +5,7 @@
 (function installHealingPotionSystem(){
   const HEAL_POTION_TYPE='healPotion';
   const HEAL_POTION_DEFAULTS=EmberwildHealingPotions.defaults;
-  const clone=v=>JSON.parse(JSON.stringify(v));
+  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
   const isHealPotion=item=>item?.type===HEAL_POTION_TYPE;
   const healPotionItems=()=>SHOP.filter(isHealPotion);
   const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);

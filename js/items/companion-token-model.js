@@ -1,7 +1,7 @@
 /* Shared token contract; loaded before save validation and embedded in the editor. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberwildTokens=api;})(globalThis,function(){
   'use strict';
-  const TYPE='companionToken',VERSION=1,copy=x=>JSON.parse(JSON.stringify(x));
+  const TYPE='companionToken',VERSION=1,copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x)));
   const stats=['hp','atk','def','crit','critDamage','speedPct','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'];
   const effectKeys=['flatAttack','flatHp','flatDefense','attackPct','hpPct','defensePct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamagePct','speedPct','allCooldownReduction','dropRateBonus','basicElement','elementDamagePct','elementResistPct','raceDamagePct','skillEffectPct','skillCooldownReduction'];
   const events=['battleStart','kill','receivedHit','basicHit','activeSkill','procSkill','skillCast','sameTarget','lowHealth','damage','round'];

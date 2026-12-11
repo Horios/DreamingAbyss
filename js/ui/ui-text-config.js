@@ -51,12 +51,12 @@ const uiTextExportBase=exportableBalance;
 exportableBalance=function(){const out=uiTextExportBase();out.uiText=structuredClone(UI_TEXT);return out;};
 const uiTextValidateBase=validateBalanceConfig;
 validateBalanceConfig=function(input){
-  const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
+  const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input)));copy.uiText=normalizeUIText(copy.uiText);
   const out=uiTextValidateBase(copy);out.uiText=copy.uiText;return out;
 };
 const uiTextApplyBase=applyBalanceConfig;
 applyBalanceConfig=function(input,{persist=true}={}){
-  const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
+  const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input)));copy.uiText=normalizeUIText(copy.uiText);
   const nextText=structuredClone(copy.uiText);
   const result=uiTextApplyBase(copy,{persist:false});
   UI_TEXT=nextText;

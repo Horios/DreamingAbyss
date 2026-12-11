@@ -124,7 +124,7 @@
   if(typeof validateBalanceConfig==='function'){
     const debuffValidateBalanceBase=validateBalanceConfig;
     validateBalanceConfig=function(input){
-      const copy=JSON.parse(JSON.stringify(input));
+      const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input)));
       const allowedKinds=new Set(['attack','critical','fracture','guard','power','regen','weaken','followup','damageAmp','applyStatus']);
       const allowedTargets=new Set(['allies','enemy','enemies','weakest','rankedAllies','rankedEnemies']);
       for(const [job,list] of (copy.supportSkills||[]).entries())for(const [i,sk] of (list||[]).entries()){
@@ -147,7 +147,7 @@
   if(typeof applyBalanceConfig==='function'){
     const debuffApplyBalanceBase=applyBalanceConfig;
     applyBalanceConfig=function(input,{persist=true}={}){
-      const copy=JSON.parse(JSON.stringify(input));
+      const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input)));
       for(const list of copy.supportSkills||[])for(const sk of list||[])normalizeSupportDebuffSkill(sk);
       const out=debuffApplyBalanceBase(copy,{persist:false});
       normalizeAllSupportDebuffs();

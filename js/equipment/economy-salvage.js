@@ -69,7 +69,7 @@
   };
   const economyValidateBalanceBase=validateBalanceConfig;
   validateBalanceConfig=function(input){
-    const copy=normalizeItemSellPrices(JSON.parse(JSON.stringify(input)));
+    const copy=normalizeItemSellPrices((globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input))));
     const out=economyValidateBalanceBase(copy);
     normalizeItemSellPrices(out);
     for(const item of out.items||[])if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)throw Error('道具賣出價格無效：'+(item.id||'未知'));
@@ -77,7 +77,7 @@
   };
   const economyApplyBalanceBase=applyBalanceConfig;
   applyBalanceConfig=function(input,{persist=true}={}){
-    const copy=normalizeItemSellPrices(JSON.parse(JSON.stringify(input)));
+    const copy=normalizeItemSellPrices((globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input))));
     const out=economyApplyBalanceBase(copy,{persist:false});
     for(const item of SHOP)if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
@@ -93,7 +93,7 @@
     else GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);
   }catch(e){console.warn('販售／分解設定載入失敗，使用預設值',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);}
 
-  const economyClone=v=>JSON.parse(JSON.stringify(v));
+  const economyClone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
   function economySettings(){return GAMEPLAY_SETTINGS.economy;}
   function equipmentSellPrice(g){const identity=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g),custom=identity&&globalThis.__EMBERWILD_ITEM_DETAILS?.(identity.kind,identity.key)?.sellPrice;if(custom!==undefined)return custom;const q=Math.max(0,Math.min(3,gearQualityRank(g)));return Math.max(0,Math.round(Number(economySettings().equipmentSellPriceByQuality[q])||0));}
   function materialSellPrice(key){const custom=globalThis.__EMBERWILD_ITEM_DETAILS?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)?.sellPrice;if(custom!==undefined)return custom;const e=economySettings(),row=(e.materialPrices||[]).find(x=>x.key===key);return Math.max(0,Math.round(Number(row?.sellPrice??e.materialDefaultSellPrice)||0));}

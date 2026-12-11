@@ -116,12 +116,12 @@ const exportBase=exportableBalance;
 exportableBalance=function(){const out=exportBase();if(entries.length)out.textOverrides={version:VERSION,entries:entries.map(x=>({...x}))};else delete out.textOverrides;return out;};
 const validateBase=validateBalanceConfig;
 validateBalanceConfig=function(input){
- const copy=JSON.parse(JSON.stringify(input)),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
+ const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input))),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
  const out=validateBase(copy);if(overrides.entries.length)out.textOverrides=overrides;return out;
 };
 const applyBase=applyBalanceConfig;
 applyBalanceConfig=function(input,options){
- const copy=JSON.parse(JSON.stringify(input)),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
+ const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input))),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
  const result=applyBase(copy,options);
  install(overrides);
  return result;

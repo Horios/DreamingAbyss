@@ -1,7 +1,7 @@
 /* Shared, versioned quest contract. The standalone editor embeds this file verbatim. */
 (function(root){
   'use strict';
-  const copy=v=>JSON.parse(JSON.stringify(v)),ID=/^[a-zA-Z0-9_-]{1,80}$/,TYPES=['material','potion','item','kill','totalKills','region','bossKill','eliteKill','nearKill','salvage','enhance'];
+  const copy=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v))),ID=/^[a-zA-Z0-9_-]{1,80}$/,TYPES=['material','potion','item','kill','totalKills','region','bossKill','eliteKill','nearKill','salvage','enhance'];
   const int=(v,min=0,max=1e9)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
   const text=(v,max=80)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[<>\u0000-\u001f]/.test(v)&&!['__proto__','constructor','prototype'].includes(v);
   const reward=()=>({gold:0,goldPerTier:0,ore:0,orePerTier:0,dust:0,randomGems:0,gemCounts:[0,0,0],materials:[],potions:[],items:[],gear:[],choice:'all',gearChance:.5});

@@ -1,7 +1,7 @@
 /* Permanent place; consumes and grants through the existing account stores. */
 (()=>{
  'use strict';
- const M=EmberwildWishingLake,copy=x=>JSON.parse(JSON.stringify(x));
+ const M=EmberwildWishingLake,copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x)));
  let design=M.normalize(JSON.parse(balanceSourceText()||'null')?.wishingLake,exportableBalance()),busy=false,selection='',quantity=0,lastHTML='';
  const doc=()=>exportableBalance(),stock=()=>globalThis.__EMBERWILD_INVENTORY_STOCK;
  const ledgerKey=p=>KEY+'-wishing-lake-'+p.members[0].created;

@@ -1,7 +1,7 @@
 
 /* Update 26: normal-map bosses are manual fixed stages unlocked by kill progress. */
 (function installManualBossChallengeSystem(){
-  const clone=v=>JSON.parse(JSON.stringify(v));
+  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
   const isFinalMapIndex=mi=>typeof worldIsFinalMap==='function'?worldIsFinalMap(mi):(GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.mapType==='final'||mi===6);
   const mapConfig=mi=>typeof worldMapConfig==='function'?worldMapConfig(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi];
   const mapKey=mi=>String(mapConfig(mi)?.id||('map'+mi));
