@@ -40,7 +40,7 @@ test('streamlined design: all 5 sections work end-to-end with zero runtime error
   assert.match(townHtml, /data-stage-lock="bossCraft"/);
   assert.match(townHtml, /data-stage-lock="wishingLake"/);
   const townOrder = [...townHtml.matchAll(/data-town-card="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(townOrder, ['materials', 'shop', 'mailbox', 'boss', 'wishingLake'], 'locked Town Hub features must appear after unlocked ones');
+  assert.deepEqual(townOrder, ['enhance', 'materials', 'shop', 'mailbox', 'boss', 'wishingLake'], 'locked Town Hub features must appear after unlocked ones');
 
   // Battlefield hides inline contribution panel and moves statistics into top-right button modal
   const bHtml = r.run('battleView()');
