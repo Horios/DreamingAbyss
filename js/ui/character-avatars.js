@@ -21,10 +21,14 @@
   const PAINTED=new Set(['guardian','guardian-f','mage','mage-f','ranger','ranger-f','healer','healer-f','erin','veteran']);
   const STYLE_KEY='emberwild-art-style',STYLES=['artwork','simple'];
   let style='artwork';try{const v=localStorage.getItem(STYLE_KEY);if(STYLES.includes(v))style=v;}catch{}
+  const ART_VER='20261211-v0315';
   const painted=()=>style==='artwork';
   const svgOf=c=>c.art||byId.get(c.base).art;
-  const art=c=>painted()&&PAINTED.has(c.id)?`<img class="avatar-img" src="data/art/portraits/${c.id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:svgOf(c);
-  const fullArt=c=>PAINTED.has(c.id)?`<img src="data/art/portraits/${c.id}-full.webp" alt="${esc(c.name)}完整立繪" loading="lazy" decoding="async">`:'';
+  const retryHandler=`onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=${ART_VER}&r='+Date.now();}else{this.onerror=null;const p=this.parentElement;if(p&&globalThis.EmberwildAvatars?.svgFallback){p.innerHTML=globalThis.EmberwildAvatars.svgFallback(this.dataset.avatarKey||'');}}"`;
+  const art=c=>painted()&&PAINTED.has(c.id)?`<img class="avatar-img" data-avatar-key="${c.id}" src="data/art/portraits/${c.id}.webp?v=${ART_VER}" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" ${retryHandler}>`:svgOf(c);
+  const fullArt=c=>PAINTED.has(c.id)?`<img src="data/art/portraits/${c.id}-full.webp?v=${ART_VER}" alt="${esc(c.name)}完整立繪" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=${ART_VER}&r='+Date.now();}">`:'';
+  const svgFallback=id=>{const c=byId.get(id);return c?svgOf(c):'';};
+  if(typeof Image==='function'){for(const id of PAINTED){const img=new Image();img.referrerPolicy='no-referrer';img.src=`data/art/portraits/${id}.webp?v=${ART_VER}`;}}
   const allowed=c=>!painted()||c.owner===undefined;
   const choices=()=>catalog.filter(c=>painted()?c.owner===undefined:!!c.art);
   // Companions alternate between the male and female painting of their class .
@@ -113,7 +117,7 @@
   };
   globalThis.artStyleOptionsView=()=>`<section class="panel option-row"><div><h2>角色與怪物圖示</h2><p class="small">角色圖片：顯示繪製的頭像、怪物圖與夥伴、角色能力頁的完整立繪。簡單圖示：使用原本的線條圖示。</p></div><select data-art-style aria-label="角色與怪物圖示" onchange="setArtStyle(this.value)">${STYLES.map(v=>`<option value="${v}" ${style===v?'selected':''}>${v==='artwork'?'角色圖片':'簡單圖示'}</option>`).join('')}</select></section>`;
   addEventListener('storage',e=>{if(e.key===STYLE_KEY||e.key===null){const v=e.newValue;style=STYLES.includes(v)?v:'artwork';if(party)render();}});
-  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,fullPortrait,get style(){return style;},isKnownId:id=>typeof id==='string'&&byId.has(id)});
+  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,fullPortrait,svgFallback,get style(){return style;},isKnownId:id=>typeof id==='string'&&byId.has(id)});
   // Card-wide hit effects are centred on the card; with a painting the portrait sits higher, so centre them on it.
   const fxObserver=new MutationObserver(list=>{
     for(const m of list)for(const n of m.addedNodes){

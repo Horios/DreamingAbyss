@@ -57,7 +57,7 @@
     const cards=wornIds.map(id=>{
       const sk=S().byId(id);if(!sk)return '';
       const active=slotted.includes(id);
-      return `<article class="gear-skill-slot-card ${active?'is-active':''}" data-gear-skill-id="${attr(id)}"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><b>${attr(sk.name)}</b><span class="tag">${TYPE[slotType(sk)]||sk.type}</span></div><p class="small" style="margin:0">${attr(oneLine(sk))}</p><button type="button" class="${active?'':'primary'}" onclick="toggleGearSkillSlot('${attr(id)}')" ${!unlocked?'disabled':''}>${active?'已裝載（點擊卸下）':'裝載至裝備技能格'}</button></article>`;
+      return `<article class="gear-skill-slot-card ${active?'is-active':''}" data-gear-skill-id="${attr(id)}"><div class="gear-skill-slot-title-row"><span class="gear-skill-slot-title">${U().icon(sk)}<b>${attr(sk.name)}</b></span><span class="tag">${TYPE[slotType(sk)]||sk.type}</span></div><p class="small" style="margin:0">${attr(oneLine(sk))}</p><button type="button" class="${active?'':'primary'}" onclick="toggleGearSkillSlot('${attr(id)}')" ${!unlocked?'disabled':''}>${active?'已裝載（點擊卸下）':'裝載至裝備技能格'}</button></article>`;
     }).join('');
     return `<section class="gear-skill-slot-panel" aria-label="裝備技能格"><div class="gear-skill-slot-head"><div><b>裝備技能格（${slotted.length} / ${cap}）</b><p class="small" style="margin:2px 0 0">穿戴多件怪物專屬裝備時白字屬性全部疊加；附帶技能須裝載至裝備技能格才會生效（Lv.1→1格、Lv.10→2格、Lv.20→3格）。</p></div>${lockHTML}</div>${cards?`<div class="gear-skill-slot-list">${cards}</div>`:'<p class="small" style="margin:0">目前未穿戴附帶專屬技能的怪物裝備。可至「圖鑑 → 怪物圖鑑」查看各地怪物專屬裝備與技能。</p>'}</section>`;
   }

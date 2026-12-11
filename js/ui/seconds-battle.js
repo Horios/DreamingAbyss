@@ -29,7 +29,7 @@
   // A horizontal charge row: the bar fills as the action becomes ready. The action bar row names the next action.
   return `<div class="seconds-charge ${s?'seconds-charge-skill':'seconds-charge-action'}${reserve?' is-reserve':''}" data-seconds-actor="${esc(id(x))}" data-seconds-skill="${esc(s?.id||'action')}" data-duration="${total}" title="${esc(s?.name||'行動間隔讀條')}"><span class="seconds-charge-name">${s?esc(s.name):'<b class="seconds-next-action" data-next-action="'+esc(id(x))+'">'+esc(next||'—')+'</b>'}</span><small class="seconds-charge-time">${reserve?'候補':remaining>0?fmt(remaining)+'s':'就緒'}</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(${Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))})"></span></span></div>`;
  }
- function portrait(x){const art=hero(x)?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span>').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${hero(x)?'battle-ally-icon':''}" ${hero(x)?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${hero(x)?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
+ function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+esc(artKey)+'">').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
  const preferenceKey=environmentStorageKey('emberwild-seconds-ui-v1');
  // v0.063: the hide-cooldown button is gone, so the cooldown page is always available; an older hidden preference is ignored.
  const showCooldowns=true;
@@ -86,6 +86,20 @@
  // Card and battlefield colors come from the balance editor (js/ui/visual-colors.js); values are validated #RRGGBB.
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
  const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
+ const FIELD_BACKGROUNDS=Object.freeze({
+  map0:{normal:'map0',boss:'map0-boss'}
+ });
+ function fieldBackground(){
+  const mapIdx=party?.map??0;
+  const mapId=(typeof worldMapConfig==='function'?worldMapConfig(mapIdx)?.id:null)||('map'+mapIdx);
+  const art=FIELD_BACKGROUNDS[mapId];
+  if(!art)return null;
+  const bossActive=!!(party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mapIdx)||foes.some(e=>e.kind==='boss'||e.kind==='final');
+  const bossPreview=!running&&!foes.length&&globalThis.selectedExplorationCategory?.()==='boss'&&(globalThis.selectedExplorationMap?.()??mapIdx)===mapIdx;
+  const boss=bossActive||bossPreview;
+  const key=boss?art.boss:art.normal;
+  return {key,url:`data/art/backgrounds/${key}.webp`,boss};
+ }
  function displayHp(x,elapsed=viewElapsed()){
   if(!x)return null;
   const h=hero(x),max=Math.max(1,h?stats(x).hp:(Number(x.maxhp)||1));
@@ -117,9 +131,13 @@
  }
  function fieldBody(){
   const all=heroes(),leader=playerHero(),members=party.members.filter(h=>all.includes(h)),others=members.filter(h=>h!==leader),left=Math.floor(others.length/2),ordered=members.includes(leader)?[...others.slice(0,left),leader,...others.slice(left)]:others,alive=foes.filter(e=>e.hp>0).length;
+  const partyHpShown=all.reduce((n,h)=>n+(displayHp(h)?.shown||0),0),partyHpMax=all.reduce((n,h)=>n+Math.ceil(stats(h).hp),0);
+  const bg=fieldBackground();
+  const fieldClasses='squad-field seconds-battlefield'+(bg?' has-field-art'+(bg.boss?' is-boss-field':''):'');
+  const fieldAttr=bg?` data-field-bg="${esc(bg.key)}"`:'';
   // Display only: the protagonist sits in the middle of the row. Turn order, effects and
   // party.members keep the protagonist first.
-  return `<div class="squad-field seconds-battlefield" style="--vs-field:${fieldColor()}"><section class="seconds-side seconds-side-enemy" aria-label="敵方陣列"><header class="seconds-side-head"><span class="seconds-side-title">敵方陣列</span><span>${foes.length?'存活 '+alive+' / '+foes.length:'尚無遭遇'}</span></header><div id="battleEnemyIcons" class="squad-enemies seconds-enemies" aria-label="敵方戰場">${foes.length?foes.map(x=>card(x)).join(''):'<p class="empty">開始探索後將出現敵人。</p>'}</div></section><div class="seconds-divider" aria-hidden="true"></div><section class="seconds-side seconds-side-ally" aria-label="我方隊伍"><header class="seconds-side-head"><span class="seconds-side-title">我方隊伍</span></header><div id="battleAllyIcons" class="squad-allies seconds-allies" aria-label="主角與夥伴戰場">${ordered.map(h=>card(h,{main:h===leader})).join('')}</div></section><div class="seconds-field-foot"><p class="seconds-side-note" data-seconds-phase>${running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停'}</p>${faceBar()}</div></div>`;
+  return `<div class="${fieldClasses}"${fieldAttr} style="--vs-field:${fieldColor()}"><section class="seconds-side seconds-side-enemy" aria-label="敵方陣列"><header class="seconds-side-head"><span class="seconds-side-title">敵方陣列</span><span>${foes.length?'存活 '+alive+' / '+foes.length:'尚無遭遇'}</span></header><div id="battleEnemyIcons" class="squad-enemies seconds-enemies" aria-label="敵方戰場">${foes.length?foes.map(x=>card(x)).join(''):'<p class="empty">開始探索後將出現敵人。</p>'}</div></section><div class="seconds-divider" aria-hidden="true"></div><section class="seconds-side seconds-side-ally" aria-label="我方隊伍"><header class="seconds-side-head"><span class="seconds-side-title">我方隊伍</span></header><div id="battleAllyIcons" class="squad-allies seconds-allies" aria-label="主角與夥伴戰場">${ordered.map(h=>card(h,{main:h===leader})).join('')}</div></section><div class="seconds-field-foot"><p class="seconds-side-note" data-seconds-phase>${running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停'}</p>${faceBar()}</div><div class="seconds-party-hp">隊伍生命 <span data-party-hp>${partyHpShown.toLocaleString()} / ${partyHpMax.toLocaleString()}</span> · 戰鬥時間 <span id="seconds-clock">${fmt(partyClock)}s</span><details class="seconds-field-help"><summary>戰鬥說明</summary><small>每名單位的 HP、MP、普攻及技能冷卻各自運作；狀態欄位以小圖示即時顯示目前狀態（綠色向上箭頭為純數值增益、紅色向下箭頭為純數值減益，護盾與其他特殊狀態各有獨立圖示），點擊任一圖示可暫停並查看詳情。點擊敵我資訊卡可切換查看冷卻與狀態，點擊頭像可查看完整數據。</small></details></div></div>`;
  }
  function field(){return EmberwildBattleConfiguration.combat(fieldBody);}
  function replaceField(html){
@@ -173,8 +191,7 @@
  const pct=v=>{const n=(Number(v)||0)*100;return (n>=10?Math.round(n):n>=1?Math.round(n*10)/10:Math.round(n*100)/100)+'%';};
  const times=v=>'×'+Math.round((Number(v)||0)*100)/100;
  function difficultyPanel(){
-  // v0.308 只開放一種難度時不顯示難度選擇。
-  if(!Array.isArray(MODES)||!MODES.length||DIFFICULTY_OPEN.length<2)return '';
+  if(!Array.isArray(MODES)||!MODES.length)return '';
   const mode=party.difficulty||0,m=MODES[mode]||MODES[0],g=GAMEPLAY_SETTINGS.difficulty?.modes?.[mode]||{},eq=m.equip||[],gem=m.gem||[];
   const buttons=MODES.map((x,i)=>`<button type="button" data-difficulty="${i}" aria-pressed="${i===mode}" class="${i===mode?'primary':''}" onclick="setMapDifficulty(${i})" ${DIFFICULTY_OPEN.includes(i)?'':'disabled title="暫未開放"'}>${esc(x.name)}${DIFFICULTY_OPEN.includes(i)?'':'（暫未開放）'}</button>`).join('');
   // One item at the end of the destination bar; its panel opens over the page so the battlefield keeps its height.
@@ -262,9 +279,20 @@
    }
   }
   for(const node of document.querySelectorAll('[data-mp-actor]')){const mpInfo=displayMpById(node.dataset.mpActor,elapsed);if(!mpInfo)continue;const fill=node.querySelector('span');if(fill)fill.style.width=mpInfo.pct+'%';setText(node.querySelector('small'),'MP '+Math.floor(mpInfo.shown)+' / '+Math.floor(mpInfo.maxMp));}
+  const partyHpNode=document.querySelector('[data-party-hp]');
+  if(partyHpNode){const all=heroes();setText(partyHpNode,all.reduce((n,h)=>n+(displayHp(h,elapsed)?.shown||0),0).toLocaleString()+' / '+all.reduce((n,h)=>n+Math.ceil(stats(h).hp),0).toLocaleString());}
   for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){let v;try{v=e.actor(node.dataset.enemyTimer||node.dataset.castActor);}catch{continue;}const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);setText(node,cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds-elapsed))+'s':'');}
   syncStatusStrips();
+  const fieldNode=document.querySelector('#app .seconds-battlefield');
+  if(fieldNode){
+   const bg=fieldBackground();
+   fieldNode.classList.toggle('has-field-art',!!bg);
+   fieldNode.classList.toggle('is-boss-field',!!bg?.boss);
+   if(bg){if(fieldNode.getAttribute('data-field-bg')!==bg.key)fieldNode.setAttribute('data-field-bg',bg.key);}
+   else fieldNode.removeAttribute('data-field-bg');
+  }
   for(const n of document.querySelectorAll('[data-seconds-phase]'))setText(n,running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停');
+  setText($('seconds-clock'),fmt(now)+'s');
  }
  const baseGuide=guideView;guideView=function(){return baseGuide().replace(/每次遭遇結束（勝利或全隊戰敗）後，全隊含候補回滿生命。/g,'一般探索勝利後保留生命、魔力與可跨戰鬥的效果，脫戰恢復至設定的隊伍門檻再繼續；下一場的技能冷卻重新初始化。全隊戰敗及特殊關卡依原有恢復規則。').replace(/<p>主動技能只受冷卻時間限制；[\s\S]*?<\/p>/,'<p>行動讀條結束時，從冷卻完成、MP 足夠且符合條件的主動技能中選一個施放（救援技能優先，其次冷卻較長者）；沒有可用技能時普攻。每次讀條只做一個動作。被動與觸發技能不占行動。</p>').replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒。普攻每回合一次；[\s\S]*?不搶佔普攻。/,'每個單位依自己的行動間隔讀條行動，技能冷卻在背景獨立倒數；詠唱與動作時間會延長該次讀條。冷卻、增減益與持續傷害依戰鬥秒數推進。').replace(/單體或群怪|群怪 · 3～6 隻/g,'單怪 1 隻／群怪 3～5 隻')
   
@@ -295,7 +323,7 @@
  // The full-data dialog repeats the card's portrait; cooldown bars stay on the card only.
  function unitArt(unitId){const x=party?.members.find(h=>heroKey(h)===unitId||String(memberKey(h))===String(unitId))||foes.find(e=>e.id===unitId);if(!x)return '';return hero(x)?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span>').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);}
  const show=EmberwildBattleSummary.showUnit;EmberwildBattleSummary.showUnit=function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace('<div class="battle-unit-inspector"><h2>','<div class="battle-unit-inspector"><div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div><h2>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;};
- globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
+ globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,fieldBackground,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
  applyPreference();
  // v0.081: the 生效效果 panel is removed from the battle page; status icons open click-to-inspect details.
  if(typeof battleBuffPanel==='function')battleBuffPanel=function(){return '';};

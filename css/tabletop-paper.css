@@ -1,0 +1,2326 @@
+/* Tabletop Paper Board-Game Theme & Linen Cardstock Character Cards.
+   Loaded last in index.html so every page, modal, dock, grid slot, and character card
+   shares one cohesive archival-parchment tabletop board-game aesthetic. */
+
+/* ============================================================================
+   1. TABLETOP PAPER COLORWAYS (3 authentic paper-board editions; default = paper)
+   ============================================================================ */
+:root,
+:root[data-ui-theme="paper"],
+.theme-choice[data-theme-choice="paper"]{
+  color-scheme:light;
+  --font-serif:'Noto Serif TC','Songti TC','PMingLiU',Georgia,serif;
+  --font-sans:'Noto Sans TC',system-ui,-apple-system,sans-serif;
+  --bg:#e5dac5;
+  --panel:#f6f0e1;
+  --surface:#ebe2ce;
+  --inset:#ded2ba;
+  --chrome:#d9ccb3;
+  --line:#a89679;
+  --line-strong:#6e5b41;
+  --ink-rule:rgba(82,64,42,.22);
+  --muted:#655642;
+  --text:#292016;
+  --text-soft:#4a3c2c;
+  --gold:#946418;
+  --green:#286141;
+  --control:#f7f1e3;
+  --control-hover:#ece2cd;
+  --control-border:#8b795d;
+  --selected:#dce4d3;
+  --primary:#2d5a42;
+  --on-primary:#fbf7ee;
+  --primary-hover:#214632;
+  --focus:#8f5e14;
+  --positive:#21643d;
+  --negative:#a33128;
+  --info:#1f5a94;
+  --violet:#69428f;
+  --backdrop:rgba(44,34,22,.52);
+  --progress-track:#d6cab1;
+  --progress-fill:#3b7350;
+  --progress-text:#231b12;
+  --paper-card:#faf6eb;
+  --paper-card-edge:#cbbca3;
+  --paper-card-ink:#54432e;
+  --paper-slot-bg:#dfd3bb;
+  --paper-slot-empty:#d8cab0;
+  --paper-grid-ink:rgba(92,74,48,.075);
+}
+
+/* Dark Walnut Tabletop Board Edition (胡桃夜盤 — 預設) */
+:root[data-ui-theme="night"],
+.theme-choice[data-theme-choice="night"]{
+  color-scheme:dark;
+  --bg:#191410;
+  --panel:#251e18;
+  --surface:#2f2720;
+  --inset:#17120e;
+  --chrome:#1e1813;
+  --line:#6b573f;
+  --line-strong:#9e8054;
+  --ink-rule:rgba(218,188,136,.18);
+  --muted:#c7b89f;
+  --text:#f5ede0;
+  --text-soft:#e2d6c1;
+  --gold:#e5ba62;
+  --green:#78c291;
+  --control:#342b22;
+  --control-hover:#43372b;
+  --control-border:#8a704c;
+  --selected:#403624;
+  --primary:#c48f38;
+  --on-primary:#1b130a;
+  --primary-hover:#d9a64c;
+  --focus:#e5ba62;
+  --positive:#74cc92;
+  --negative:#f08278;
+  --info:#7eb8f0;
+  --violet:#c59ef0;
+  --backdrop:rgba(10,8,6,.72);
+  --progress-track:#15110d;
+  --progress-fill:#4f8c64;
+  --progress-text:#f5eedc;
+  --paper-card:#35271c;
+  --paper-card-edge:#241a12;
+  --paper-card-ink:#140e09;
+  --paper-slot-bg:#17120e;
+  --paper-slot-empty:#14100c;
+  --paper-grid-ink:rgba(218,184,124,.065);
+}
+
+.theme-choices{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+@media(max-width:640px){
+  .theme-choices{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* ============================================================================
+   2. GLOBAL TABLETOP BOARD CANVAS & TYPOGRAPHY
+   ============================================================================ */
+body{
+  font-family:var(--font-sans);
+  color:var(--text);
+  background-color:var(--bg)!important;
+  background-image:
+    linear-gradient(var(--paper-grid-ink) 1px,transparent 1px),
+    linear-gradient(90deg,var(--paper-grid-ink) 1px,transparent 1px),
+    radial-gradient(ellipse 100% 80% at 50% 0%,rgba(255,251,240,.42),transparent 72%),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:28px 28px,28px 28px,100% 100%,380px 380px!important;
+  background-attachment:fixed!important;
+  font-variant-numeric:tabular-nums;
+}
+
+h1,h2,h3,.brand span,.title-screen-card h1,.prologue-head h1,.prologue-chapter-title{
+  font-family:var(--font-serif);
+  color:var(--text);
+  letter-spacing:.02em;
+}
+h1,h2{text-wrap:balance}
+p,small,.small{color:var(--muted)}
+strong,b{color:var(--text)}
+summary{color:var(--text)}
+
+/* ============================================================================
+   3. HEADER, BOTTOM/SIDE NAVIGATION RAILS, SIDE DOCKS & BATTLE JOURNAL
+   ============================================================================ */
+header{
+  background-color:var(--chrome)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,252,244,.38),rgba(0,0,0,.04)),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:100% 100%,320px 320px!important;
+  border-bottom:2px solid var(--line-strong)!important;
+  box-shadow:inset 0 -1px 0 rgba(255,252,244,.65),0 2px 8px rgba(58,42,22,.14)!important;
+}
+.brand{color:var(--gold)!important}
+.brand span{color:var(--text)!important}
+.brand small,.chapter,.chapter b{color:var(--muted)!important}
+#wallet{color:var(--gold)!important;font-weight:700}
+
+#app>.layout>aside,
+:root[data-menu-position] #app>.layout>aside,
+.party-picker{
+  background-color:var(--chrome)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,252,244,.35),rgba(0,0,0,.04)),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:100% 100%,320px 320px!important;
+  border-color:var(--line-strong)!important;
+  box-shadow:inset 0 1px 0 rgba(255,252,244,.7),0 -2px 10px rgba(58,42,22,.12)!important;
+}
+
+#app>.layout>aside nav button,
+#app>.layout>aside nav .game-menu-item{
+  color:var(--text-soft)!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  border-radius:5px!important;
+  box-shadow:none!important;
+}
+#app>.layout>aside nav button:hover,
+#app>.layout>aside nav .game-menu-item:hover{
+  background:color-mix(in srgb,var(--panel) 78%,transparent)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+#app>.layout>aside nav button.active,
+#app>.layout>aside nav .game-menu-item.active{
+  background:var(--primary)!important;
+  color:var(--on-primary)!important;
+  border-color:color-mix(in srgb,var(--primary) 80%,#000)!important;
+  box-shadow:0 2px 0 color-mix(in srgb,var(--primary) 60%,#000),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+#app>.layout>aside nav .game-menu-item.active svg{color:var(--on-primary)!important}
+
+/* Side docks & Battle journal as bound parchment ledgers */
+#app>.layout>main.side-dock,
+#globalBattleJournal,
+.global-battle-journal{
+  background-color:color-mix(in srgb,var(--panel) 94%,var(--bg))!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,253,247,.32),transparent 40%),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:100% 100%,340px 340px!important;
+  border-color:var(--line-strong)!important;
+  color:var(--text)!important;
+}
+body:not(.journal-collapsed) #globalBattleJournal>.journal-collapse-toggle,
+body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{
+  background:var(--panel)!important;
+  color:var(--gold)!important;
+  border:1.5px solid var(--gold)!important;
+  box-shadow:0 2px 6px rgba(58,42,22,.18)!important;
+}
+.journal-toolbar-tip{
+  background:var(--panel)!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--line-strong)!important;
+  box-shadow:0 6px 18px rgba(48,36,20,.22)!important;
+}
+
+/* ============================================================================
+   4. PRINTED PAPER PANELS, DIALOGS, TOOLTIPS & TUTORIALS
+   ============================================================================ */
+.panel,
+.card,
+.title-screen-card,
+dialog,
+#modal,
+#enhance-window,
+#enhance-picker,
+#item-sell-confirm,
+.item-hover-tooltip,
+.seconds-pop[open]>.seconds-pop-body,
+.seconds-adventure-toolbar,
+.seconds-boss-meter{
+  background-color:var(--panel)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,253,247,.45),rgba(0,0,0,.02)),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:100% 100%,360px 360px!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--line-strong)!important;
+  border-radius:7px!important;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb,var(--line) 22%,transparent),
+    inset 0 1px 0 rgba(255,253,248,.85),
+    0 2px 0 color-mix(in srgb,var(--line-strong) 34%,transparent),
+    0 5px 14px rgba(54,40,22,.10)!important;
+}
+
+dialog::backdrop,
+#enhance-window::backdrop,
+#enhance-picker::backdrop,
+#item-sell-confirm::backdrop{
+  background:var(--backdrop)!important;
+  backdrop-filter:blur(2px);
+}
+
+/* Tutorials, notices & toast as printed tabletop index cards */
+.tutorial,
+#tutorial-card,
+#tutorial-tip,
+.tutorial-notice{
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:240px 240px!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--gold)!important;
+  border-radius:7px!important;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent),
+    0 3px 0 color-mix(in srgb,var(--line-strong) 40%,transparent),
+    0 10px 26px rgba(48,34,18,.22)!important;
+}
+.tutorial p,#tutorial-card p,#tutorial-tip p{color:var(--text-soft)!important}
+
+#toast{
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:220px 220px!important;
+  color:var(--text)!important;
+  border:2px solid var(--gold)!important;
+  border-radius:6px!important;
+  box-shadow:0 3px 0 var(--line-strong),0 8px 22px rgba(42,30,16,.26)!important;
+  font-weight:700;
+}
+
+/* ============================================================================
+   5. TACTILE TABLETOP BUTTONS, INPUTS, TABS & TAGS
+   ============================================================================ */
+button:not(.item-slot):not(.bag-cell):not(.skill-cell):not(.seconds-charge):not(.battle-enemy-icon):not(.unit-status-icon):not(.talent-dot):not(.theme-choice):not(.save-slot-select):not(.lake-choice),
+.button,
+select{
+  background-color:var(--control)!important;
+  background-image:linear-gradient(180deg,rgba(255,253,247,.72),rgba(0,0,0,.04))!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--control-border)!important;
+  border-radius:5px!important;
+  box-shadow:inset 0 1px 0 rgba(255,253,248,.9),0 2px 0 color-mix(in srgb,var(--line-strong) 48%,transparent)!important;
+  transition:transform .12s cubic-bezier(0.16,1,0.3,1),background-color .15s ease,border-color .15s ease,box-shadow .12s ease;
+}
+button:not(.item-slot):not(.bag-cell):not(.skill-cell):not(.seconds-charge):not(.battle-enemy-icon):not(.unit-status-icon):not(.talent-dot):not(.theme-choice):not(.save-slot-select):not(.lake-choice):not(:disabled):hover,
+.button:hover,
+select:hover{
+  background-color:var(--control-hover)!important;
+  border-color:var(--line-strong)!important;
+}
+button:not(.item-slot):not(.bag-cell):not(.skill-cell):not(.seconds-charge):not(.battle-enemy-icon):not(.unit-status-icon):not(.talent-dot):not(.theme-choice):not(.save-slot-select):not(.lake-choice):not(:disabled):active,
+.button:active{
+  transform:translateY(1px);
+  box-shadow:inset 0 1px 2px rgba(48,36,20,.2),0 1px 0 color-mix(in srgb,var(--line-strong) 48%,transparent)!important;
+}
+button:disabled{
+  opacity:.46!important;
+  box-shadow:none!important;
+}
+
+button.primary,
+.button.primary{
+  background-color:var(--primary)!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.08))!important;
+  color:var(--on-primary)!important;
+  border-color:color-mix(in srgb,var(--primary) 75%,#000)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 color-mix(in srgb,var(--primary) 55%,#000)!important;
+  font-weight:700;
+}
+button.primary:not(:disabled):hover,
+.button.primary:hover{
+  background-color:var(--primary-hover)!important;
+  border-color:color-mix(in srgb,var(--primary-hover) 70%,#000)!important;
+}
+button.danger{
+  color:var(--negative)!important;
+  border-color:color-mix(in srgb,var(--negative) 55%,var(--line-strong))!important;
+}
+
+/* Fillable character-sheet inputs */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea{
+  background:var(--paper-slot-bg)!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--control-border)!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 2px 3px rgba(68,52,32,.14),0 1px 0 rgba(255,253,247,.8)!important;
+}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
+
+/* Clean printed metadata tags (no neon/glossy pills) */
+.tag{
+  background:color-mix(in srgb,var(--surface) 80%,transparent)!important;
+  border:1px solid var(--line)!important;
+  border-radius:3px!important;
+  color:var(--text-soft)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+:root:not(#tabletop-none) .tag[class*="item-quality-"]{
+  background:color-mix(in srgb,var(--item-quality-color) 11%,var(--panel))!important;
+  border:1.5px solid var(--item-quality-color)!important;
+  color:var(--item-quality-color)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  font-weight:700;
+}
+
+/* Sub-tabs & segmented paper tabs */
+#app .bag-tab,
+#app .skill-page-tab,
+#app .game-subtabs>button{
+  background:transparent!important;
+  border:1.5px solid transparent!important;
+  border-radius:5px!important;
+  box-shadow:none!important;
+  color:var(--muted)!important;
+}
+#app .bag-tab.is-active,
+#app .skill-page-tab.is-active,
+#app .game-subtabs>button.active,
+#app .game-subtabs>button[aria-pressed="true"]{
+  background:var(--panel)!important;
+  border-color:var(--line-strong)!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,253,248,.9),0 2px 0 color-mix(in srgb,var(--line-strong) 35%,transparent)!important;
+  font-weight:700;
+}
+
+/* ============================================================================
+   6. RECESSED DIE-CUT TABLETOP SLOTS & GRID SPACES (「空格UI」)
+   ============================================================================ */
+/* Inventory Bag Grid: die-cut cardboard sockets */
+#app .bag-grid-pane{
+  padding:8px!important;
+  border:1.5px solid var(--line)!important;
+  border-radius:6px!important;
+  background:color-mix(in srgb,var(--inset) 70%,var(--bg))!important;
+  box-shadow:inset 0 2px 6px rgba(64,48,28,.16)!important;
+}
+#app .bag-grid{gap:6px!important}
+#app .bag-cell{
+  border:1.5px solid var(--line-strong)!important;
+  border-radius:5px!important;
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:160px 160px!important;
+  color:var(--text)!important;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,253,248,.85),
+    0 2px 0 color-mix(in srgb,var(--line-strong) 48%,transparent)!important;
+  transition:transform .14s cubic-bezier(0.16,1,0.3,1),box-shadow .14s ease,border-color .14s ease;
+}
+#app .bag-cell:not(.is-empty):not(.is-disabled):hover{
+  transform:translateY(-1px);
+  box-shadow:
+    inset 0 0 0 2px rgba(255,253,248,.92),
+    0 3px 0 color-mix(in srgb,var(--line-strong) 55%,transparent),
+    0 4px 8px rgba(48,34,18,.16)!important;
+}
+#app .bag-cell[class*="item-quality-"]{
+  border-width:2px!important;
+  border-color:var(--item-quality-color)!important;
+  background-image:
+    linear-gradient(155deg,color-mix(in srgb,var(--item-quality-color) 14%,transparent),transparent 60%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+}
+#app .bag-cell.is-empty{
+  background-color:var(--paper-slot-empty)!important;
+  background-image:
+    repeating-linear-gradient(-45deg,transparent,transparent 5px,rgba(92,74,48,.045) 5px,rgba(92,74,48,.045) 6px)!important;
+  border:1.5px dashed color-mix(in srgb,var(--line-strong) 58%,transparent)!important;
+  box-shadow:
+    inset 0 2px 5px rgba(66,50,30,.18),
+    0 1px 0 rgba(255,252,244,.75)!important;
+  opacity:.9!important;
+}
+#app .bag-cell.is-selected,
+#app .bag-cell.is-picked{
+  outline:2px solid var(--gold)!important;
+  outline-offset:1px;
+}
+#app .bag-cell-tl{
+  color:#fbf7ee!important;
+  background:rgba(52,38,24,.84);
+  padding:1px 3px;
+  border-radius:3px;
+  text-shadow:none!important;
+}
+#app .bag-count{
+  background:rgba(46,35,23,.86)!important;
+  color:#fbf7ee!important;
+}
+#app .bag-cell-q{
+  color:var(--text)!important;
+  text-shadow:0 1px 0 rgba(255,253,248,.9)!important;
+}
+#app .bag-cell.is-unidentified{
+  background-color:var(--inset)!important;
+  border-style:dashed!important;
+}
+#app .bag-detail,
+#app .bag-filters,
+#app .inventory-compare-pane,
+:root .inventory-master-pane,
+:root .inventory-detail-wrap{
+  background-color:var(--surface)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:320px 320px!important;
+  border:1.5px solid var(--line-strong)!important;
+  box-shadow:inset 0 2px 5px rgba(68,52,32,.12)!important;
+}
+:root .inventory-master-heading{
+  background:var(--chrome)!important;
+  border-bottom:1.5px solid var(--line-strong)!important;
+}
+
+/* Worn Equipment Slot Housing & Die-Cut Equipment Plaques (「裝備材質」) */
+.worn-slot-choice{
+  background-color:var(--surface)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,252,244,.32),rgba(0,0,0,.04)),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:100% 100%,300px 300px!important;
+  border:1.5px solid var(--line-strong)!important;
+  border-radius:8px!important;
+  padding:10px 12px!important;
+  box-shadow:
+    inset 0 2px 5px rgba(56,42,24,.12),
+    inset 0 0 0 2px color-mix(in srgb,var(--line) 18%,transparent),
+    0 2px 0 color-mix(in srgb,var(--line-strong) 34%,transparent)!important;
+}
+.worn-slot-choice .slot-label{
+  font-family:var(--font-serif);
+  font-weight:700;
+  font-size:12px;
+  letter-spacing:.05em;
+  color:var(--gold)!important;
+  margin-bottom:6px;
+}
+.worn-slot.selected-slot .worn-slot-choice{
+  border-color:var(--gold)!important;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb,var(--gold) 28%,transparent),
+    0 2px 0 color-mix(in srgb,var(--gold) 55%,#4a320a)!important;
+}
+
+/* Shared Item Slots (equipment, shop, mailbox, forge recipes, worn loadout) */
+.item-slot{
+  position:relative;
+  background-color:var(--paper-card)!important;
+  background-image:
+    radial-gradient(ellipse 90% 90% at 50% 50%,transparent 55%,rgba(112,86,52,.11) 100%),
+    linear-gradient(180deg,rgba(255,253,248,.42) 0%,rgba(232,220,196,.12) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,100% 100%,170px 170px!important;
+  color:#271e14!important;
+  border:1.5px solid #6b583f!important;
+  border-radius:6px!important;
+  padding:8px 10px 8px 12px!important;
+  box-shadow:
+    inset 4px 0 0 var(--item-quality-color,#7a654a),
+    inset 0 0 0 1.5px rgba(255,253,248,.78),
+    inset 0 -1px 0 rgba(92,72,46,.22),
+    0 2px 0 #c6b69b,
+    0 3px 0 #5b4935,
+    0 4px 9px rgba(42,30,16,.14)!important;
+  transition:transform .14s cubic-bezier(0.16,1,0.3,1),box-shadow .14s ease,border-color .14s ease;
+}
+button.item-slot:not(.item-slot-empty):hover,
+.worn-slot-choice:hover .item-slot{
+  box-shadow:
+    inset 4px 0 0 var(--item-quality-color,#8f6420),
+    inset 0 0 0 1.5px rgba(255,253,248,.9),
+    inset 0 -1px 0 rgba(92,72,46,.26),
+    0 2px 0 #c6b69b,
+    0 4px 0 #5b4935,
+    0 6px 12px rgba(42,30,16,.18)!important;
+}
+.item-slot[class*="item-quality-"]{
+  border-width:1.5px!important;
+  border-color:color-mix(in srgb,var(--item-quality-color) 78%,#4a3b28)!important;
+  background-image:
+    radial-gradient(ellipse 90% 90% at 50% 50%,transparent 52%,color-mix(in srgb,var(--item-quality-color) 10%,rgba(112,86,52,.12)) 100%),
+    linear-gradient(125deg,color-mix(in srgb,var(--item-quality-color) 16%,transparent) 0%,transparent 58%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+}
+.item-slot-name{
+  font-weight:600;
+  color:#261d13!important;
+  letter-spacing:.01em;
+}
+.item-slot-art{
+  background:
+    radial-gradient(circle at 32% 28%,rgba(255,253,247,.88),rgba(232,221,197,.92) 62%,rgba(198,181,150,.96) 100%)!important;
+  border:1.5px solid color-mix(in srgb,var(--item-quality-color,#7a654a) 62%,#5b4832)!important;
+  border-radius:6px!important;
+  padding:2px;
+  box-sizing:border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,253,248,.92),
+    inset 0 -2px 4px rgba(72,54,32,.24),
+    0 1px 2px rgba(48,34,18,.18)!important;
+}
+.item-slot-art svg{
+  filter:drop-shadow(0 1px 1px rgba(46,32,16,.24));
+}
+/* Hand-painted item artwork sizing across every slot, grid cell, modal & dock */
+.item-art-img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  pointer-events:none;
+  user-select:none;
+  filter:drop-shadow(0 1px 2px rgba(24,16,8,.28));
+}
+.item-slot-art .item-art-img{width:30px;height:30px}
+#app .bag-cell-art:has(.item-art-img){width:82%!important;height:82%!important}
+#app .bag-cell-art .item-art-img{width:100%;height:100%;max-width:46px;max-height:46px}
+#app .bag-detail-art .item-art-img,
+#modal .bag-item-detail .bag-detail-art .item-art-img,
+.item-detail-art .item-art-img{width:56px;height:56px}
+#app .tracked-item-art .item-art-img{width:28px;height:28px}
+.mail-title-icon .item-art-img{width:24px;height:24px}
+.inventory-item-icon .item-art-img{width:22px;height:22px}
+.skill-gem-icon .item-art-img{width:28px;height:28px}
+.enhance-item-frame .item-art-img{width:64px;height:64px}
+.enhance-target .enhance-item-frame .item-art-img{width:46px;height:46px}
+.enhance-worn button .item-art-img{width:30px;height:30px}
+.enhance-pick .item-art-img{width:36px;height:36px}
+.enhance-gem .item-art-img,
+.enhance-socket .item-art-img{width:36px;height:36px}
+.equipment-skill-icon:has(.item-art-img){
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+}
+.gear-unidentified-art .item-art-img,
+.bag-cell-unknown .item-art-img{
+  filter:saturate(.45) brightness(.72) drop-shadow(0 1px 2px rgba(0,0,0,.45));
+}
+@media(max-width:560px){
+  .enhance-item-frame .item-art-img{width:44px;height:44px}
+}
+.item-slot-empty{
+  background-color:var(--paper-slot-empty)!important;
+  background-image:repeating-linear-gradient(-45deg,transparent,transparent 6px,rgba(92,74,48,.05) 6px,rgba(92,74,48,.05) 7px)!important;
+  border:1.5px dashed color-mix(in srgb,var(--line-strong) 55%,transparent)!important;
+  box-shadow:inset 0 2px 5px rgba(64,48,28,.18)!important;
+  opacity:.88!important;
+}
+.item-slot-count{
+  background:var(--chrome)!important;
+  color:var(--text)!important;
+  border:1px solid var(--line);
+}
+.item-slot-worn{color:var(--positive)!important}
+
+/* --- CARVED METAL BEZEL GEM SOCKETS & FACETED CABOCHON GEMS (「寶石鑲嵌孔材質」) --- */
+.equipment-socket-badge{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  flex:0 0 auto;
+}
+.equipment-socket-badge.worn-socket-badge{
+  margin-left:auto!important;
+  padding:4px 8px!important;
+  border-radius:5px!important;
+  background:linear-gradient(180deg,#d8cbb2 0%,#e9dfc9 100%)!important;
+  border:1px solid #8a7558!important;
+  box-shadow:
+    inset 0 2px 4px rgba(52,38,20,.26),
+    inset 0 -1px 0 rgba(255,253,248,.85),
+    0 1px 0 rgba(255,253,248,.82)!important;
+}
+.gem-socket-pip{
+  position:relative;
+  display:inline-block;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  box-sizing:border-box;
+  flex:0 0 auto;
+}
+/* Empty carved bronze/stone jewel socket well */
+.gem-socket-pip.is-empty{
+  border:2px solid #877153;
+  background:
+    radial-gradient(circle at 62% 65%,rgba(148,128,100,.42) 0%,rgba(74,59,41,.86) 52%,rgba(34,26,18,.98) 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(14,10,6,.75),
+    inset 0 -1px 1px rgba(255,244,220,.32),
+    0 1px 0 rgba(255,253,246,.82),
+    0 0 0 1px rgba(64,48,28,.45);
+}
+.gem-socket-pip.is-empty::after{
+  content:'';
+  position:absolute;
+  inset:2px;
+  border-radius:50%;
+  border:1px dashed rgba(226,208,176,.26);
+}
+/* Filled faceted cabochon gemstone inside gold-bronze bezel */
+.gem-socket-pip.is-filled{
+  border:2px solid #9c7c44;
+  background:
+    radial-gradient(circle at 33% 27%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 16%,transparent 34%),
+    radial-gradient(circle at 68% 76%,rgba(255,255,255,.38) 0%,transparent 30%),
+    radial-gradient(circle at 46% 42%,color-mix(in srgb,var(--socket-gem,#d85a5a) 88%,#fff) 0%,var(--socket-gem,#d85a5a) 52%,color-mix(in srgb,var(--socket-gem,#d85a5a) 52%,#1c0e0c) 100%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255,255,255,.55),
+    inset 0 -2px 3px rgba(24,12,8,.5),
+    0 1px 2px rgba(42,28,12,.38),
+    0 0 0 1px rgba(74,54,24,.55);
+}
+/* Compact sockets on inventory grid cells */
+#app .bag-sockets{
+  gap:2px!important;
+  padding:1px 2px;
+  border-radius:3px;
+  background:rgba(46,35,23,.52);
+}
+#app .bag-sockets .gem-socket-pip{
+  width:10px;
+  height:10px;
+  border-width:1.5px;
+}
+#app .bag-sockets .gem-socket-pip.is-empty::after{display:none}
+
+/* Skill Loadout Recessed Slots & Skill Pages */
+#app .skill-cell-art{
+  border:2px solid var(--skill-color)!important;
+  border-radius:7px!important;
+  background-color:var(--paper-card)!important;
+  background-image:
+    linear-gradient(155deg,color-mix(in srgb,var(--skill-color) 14%,transparent),transparent 60%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,180px 180px!important;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,253,248,.85),
+    0 2px 0 color-mix(in srgb,var(--line-strong) 48%,transparent),
+    0 4px 8px rgba(52,38,20,.12)!important;
+}
+#app .skill-cell.is-empty .skill-cell-art{
+  border:1.5px dashed color-mix(in srgb,var(--line-strong) 62%,transparent)!important;
+  background-color:var(--paper-slot-empty)!important;
+  background-image:repeating-linear-gradient(-45deg,transparent,transparent 5px,rgba(92,74,48,.045) 5px,rgba(92,74,48,.045) 6px)!important;
+  box-shadow:inset 0 2px 5px rgba(64,48,28,.18),0 1px 0 rgba(255,253,248,.75)!important;
+  opacity:.92!important;
+}
+#app .skill-cell-proc{--skill-color:#9e6218}
+#app .skill-cell-passive{--skill-color:#266b43}
+#app .skill-slot,
+.skill-available-item,
+.skill-pick,
+.passive-manager-row,
+#app .skill-page .skill-new-guide,
+#app .skill-catalog-page .skill-catalog-detail,
+.skill-list-row,
+.team-skill-row,
+.team-plan-card{
+  background-color:var(--surface)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:320px 320px!important;
+  border:1.5px solid var(--line)!important;
+  border-radius:6px!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,253,248,.75)!important;
+}
+.skill-cell-clear{
+  background:var(--panel)!important;
+  color:var(--text-soft)!important;
+  border:1.5px solid var(--line-strong)!important;
+}
+.player-skill-class-tabs{background:transparent!important}
+.skill-icon-tooltip,.lv-icon-tooltip,.skill-rules-help::after{
+  background:var(--panel)!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--line-strong)!important;
+  box-shadow:0 6px 18px rgba(48,34,18,.22)!important;
+}
+
+/* Forge, Enhance Window & Crafting Altar Sockets */
+.forge-preview,.forge-action,.forge-detail-pane,.forge-power-reroll,.inline-affix-comparison,
+.lv-card,.level-dev-box,.skill-level-row,.lv-icon-box,.heal-auto-row,
+.inventory-control-fold,.inventory-control-fold[open]>summary{
+  background-color:var(--surface)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:320px 320px!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+.enhance-side{
+  background:var(--surface)!important;
+  border-right:1.5px solid var(--line-strong)!important;
+}
+.enhance-window-title{
+  background:var(--chrome);
+  border-bottom:1.5px solid var(--line-strong)!important;
+  color:var(--text)!important;
+}
+.enhance-side-block,.enhance-box{
+  background:var(--panel)!important;
+  border:1.5px solid var(--line)!important;
+}
+.enhance-item{
+  background:var(--paper-slot-bg)!important;
+  border:1.5px solid var(--line-strong)!important;
+  box-shadow:inset 0 2px 6px rgba(64,48,28,.16)!important;
+}
+.enhance-item-frame{
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:160px 160px!important;
+  border:2px dashed var(--line-strong)!important;
+  box-shadow:inset 0 2px 5px rgba(64,48,28,.16),0 1px 0 rgba(255,253,248,.8)!important;
+}
+.enhance-item-frame[class*="item-quality-"]{
+  border-style:solid!important;
+  border-color:var(--item-quality-color)!important;
+}
+.enhance-item-name,.enhance-stars,.enhance-step{
+  background:var(--panel)!important;
+  border:1px solid var(--line)!important;
+  border-radius:5px!important;
+  color:var(--text)!important;
+}
+.enhance-stars span{color:var(--line)!important}
+.enhance-stars span.is-on{color:var(--gold)!important;text-shadow:none!important}
+.enhance-step{color:var(--gold)!important}
+.enhance-delta b,.enhance-rate li:first-child b{color:var(--positive)!important}
+.enhance-rate li:last-child b,.enhance-owned li.is-short b{color:var(--negative)!important}
+.enhance-warning{
+  background:color-mix(in srgb,var(--negative) 12%,var(--panel))!important;
+  border-color:var(--negative)!important;
+  color:var(--negative)!important;
+}
+.enhance-gem,.enhance-pick{
+  background-color:var(--paper-slot-bg)!important;
+  border-color:var(--gem-color,var(--line-strong))!important;
+  box-shadow:inset 0 2px 4px rgba(64,48,28,.18)!important;
+}
+.enhance-socket{
+  border-radius:10px!important;
+  border:2px solid #8c7452!important;
+  border-style:solid!important;
+  background:
+    radial-gradient(circle at 50% 54%,color-mix(in srgb,var(--gem-color,#594833) 22%,rgba(44,34,22,.18)) 0%,rgba(44,34,22,.34) 78%,rgba(28,20,12,.48) 100%),
+    var(--paper-slot-bg)!important;
+  box-shadow:
+    inset 0 3px 7px rgba(32,22,12,.42),
+    inset 0 0 0 3px color-mix(in srgb,var(--gem-color,#8c7452) 30%,rgba(255,248,232,.25)),
+    0 1px 0 rgba(255,253,246,.75)!important;
+}
+.enhance-socket.is-active{
+  border-color:var(--gold)!important;
+  box-shadow:
+    inset 0 3px 7px rgba(32,22,12,.38),
+    0 0 0 2px var(--gold)!important;
+}
+.enhance-gem-tier,.enhance-gem-count{
+  background:rgba(46,35,23,.84);
+  color:#fbf7ee!important;
+  padding:0 3px;
+  border-radius:3px;
+  text-shadow:none!important;
+}
+
+/* Stat Boxes, Tracked Items, Daily Commissions, Shop, Wishing Lake, Quests, Achievements, Save Slots */
+.stat-grid span,
+.detail-stat,
+.companion-key-stats span,
+.companion-extra-stats span,
+.companion-skill-slot-group,
+.statistics-member,
+.dock-daily-item,
+#app .tracked-items>li.tracked-item,
+#app .tracked-quests>li.tracked-quest,
+.shop-product-row,
+.account-item-row,
+.account-material-row,
+.equipment-shop-stage,
+.achievement-row,
+.mailbox-detail,
+.mailbox-list-item,
+.mailbox-attachment,
+.story-dialogue,
+.story-encounter,
+.story-vip,
+.lake-confirm,
+.lake-result,
+.title-save-help,
+.companion-roster-details>details,
+.companion-roster-details>section,
+.companion-skill-card,
+.seconds-recovery-healers,
+.seconds-recovery-settings>div{
+  background-color:var(--surface)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:320px 320px!important;
+  border:1.5px solid var(--line)!important;
+  border-radius:6px!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 3px rgba(64,48,28,.12),0 1px 0 rgba(255,253,248,.75)!important;
+}
+.story-encounter{border-left:1.5px solid var(--line)!important;border-color:var(--gold)!important}
+.save-slot-select,
+.lake-choice,
+.theme-choice{
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:220px 220px!important;
+  color:var(--text)!important;
+  border:1.5px solid var(--line-strong)!important;
+  border-radius:7px!important;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,253,248,.82),
+    0 2px 0 color-mix(in srgb,var(--line-strong) 45%,transparent)!important;
+}
+.save-slot-select:hover,
+.lake-choice:hover,
+.theme-choice:hover{
+  background-color:var(--control-hover)!important;
+  border-color:var(--gold)!important;
+}
+.lake-choice.selected,
+.theme-choice[aria-pressed="true"]{
+  border:2px solid var(--gold)!important;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb,var(--gold) 28%,transparent),
+    0 2px 0 color-mix(in srgb,var(--gold) 65%,#000)!important;
+}
+.lake-complete,.story-met{color:var(--positive)!important}
+
+/* ============================================================================
+   7. AUTHENTIC TABLETOP CHARACTER & MONSTER CARDS (「人物卡片更像卡牌」)
+   ============================================================================ */
+/* Battlefield illustrated board playmat */
+#app .seconds-battlefield{
+  border:2px solid var(--line-strong)!important;
+  border-radius:10px!important;
+  background-color:var(--surface)!important;
+  background-image:
+    linear-gradient(var(--paper-grid-ink) 1px,transparent 1px),
+    linear-gradient(90deg,var(--paper-grid-ink) 1px,transparent 1px),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:24px 24px,24px 24px,360px 360px!important;
+  box-shadow:
+    inset 0 0 0 3px rgba(255,252,244,.5),
+    inset 0 2px 10px rgba(56,42,22,.16),
+    0 3px 0 color-mix(in srgb,var(--line-strong) 42%,transparent)!important;
+}
+#app .seconds-battlefield.has-field-art[data-field-bg="map0"]{
+  background:
+    linear-gradient(180deg,rgba(244,238,224,.36) 0%,rgba(244,238,224,.10) 48%,rgba(244,238,224,.42) 100%),
+    radial-gradient(ellipse 92% 86% at 50% 50%,transparent 48%,rgba(62,48,30,.28) 100%),
+    url('../data/art/backgrounds/map0.webp') center/cover no-repeat!important;
+  border:2px solid #5c4b34!important;
+  box-shadow:
+    inset 0 0 0 3px rgba(250,245,233,.42),
+    inset 0 0 28px rgba(46,34,20,.26),
+    0 3px 0 rgba(92,75,52,.42)!important;
+}
+#app .seconds-battlefield.has-field-art[data-field-bg="map0-boss"]{
+  background:
+    linear-gradient(180deg,rgba(32,38,36,.34) 0%,rgba(24,30,28,.12) 48%,rgba(32,38,36,.42) 100%),
+    radial-gradient(ellipse 90% 84% at 50% 50%,transparent 44%,rgba(26,32,30,.36) 100%),
+    url('../data/art/backgrounds/map0-boss.webp') center/cover no-repeat!important;
+  border:2px solid #494235!important;
+  box-shadow:
+    inset 0 0 0 3px rgba(244,236,218,.32),
+    inset 0 0 32px rgba(22,26,24,.34),
+    0 3px 0 rgba(73,66,53,.46)!important;
+}
+
+/* Battlefield headers & footer labels stay crisp over map art */
+#app .seconds-battlefield .seconds-side-head{
+  background:color-mix(in srgb,var(--panel) 84%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--line-strong) 55%,transparent)!important;
+  border-image:none!important;
+  border-radius:5px!important;
+  padding:3px 10px!important;
+  color:var(--text)!important;
+  font-weight:700;
+  text-shadow:none!important;
+  box-shadow:0 1px 3px rgba(42,30,16,.14);
+}
+#app .seconds-battlefield .seconds-field-foot,
+#app .seconds-battlefield .seconds-party-hp{
+  background:color-mix(in srgb,var(--panel) 88%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--line-strong) 50%,transparent)!important;
+  border-radius:6px!important;
+  padding:5px 10px!important;
+  color:var(--text)!important;
+  text-shadow:none!important;
+}
+#app .seconds-battlefield .seconds-side-note,
+#app .seconds-battlefield .seconds-party-hp small{
+  color:var(--text-soft)!important;
+  text-shadow:none!important;
+}
+#app .seconds-battlefield .empty{
+  background:color-mix(in srgb,var(--panel) 90%,transparent)!important;
+  color:var(--text-soft)!important;
+  border:1.5px dashed var(--line-strong)!important;
+  border-radius:6px!important;
+}
+#app .seconds-divider{
+  background:none!important;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:14px;
+  margin:2px 0;
+}
+#app .seconds-divider::before,
+#app .seconds-divider::after{
+  content:'';
+  flex:1;
+  height:10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23f6f0e1' stroke='%235c4b34' stroke-width='1.5'/%3E%3C/svg%3E") center/10px 10px no-repeat,
+    linear-gradient(90deg,transparent,rgba(92,75,52,.72) 15%,rgba(92,75,52,.72) 85%,transparent) center/100% 1.5px no-repeat!important;
+}
+#app .seconds-divider::before{background-position:right center,center!important}
+#app .seconds-divider::after{background-position:left center,center!important}
+
+/* --- PHYSICAL LINEN-CARDSTOCK PLAYING CARDS (Battlefield Units) --- */
+/* High specificity (:root:not(#tabletop-none)) ensures visual-standard.css never overrides
+   enemy or ally cards in any theme (paper, night, forest, ember). */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit,
+:root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit{
+  --card-accent:var(--vs-card,#6e5b41);
+  position:relative;
+  border-radius:11px!important;
+  border:2px solid #473826!important;
+  background-color:#f4ecdb!important;
+  background-image:
+    radial-gradient(circle at 10px 10px,color-mix(in srgb,var(--card-accent) 72%,#473826) 1.6px,transparent 2.1px),
+    radial-gradient(circle at calc(100% - 10px) 10px,color-mix(in srgb,var(--card-accent) 72%,#473826) 1.6px,transparent 2.1px),
+    radial-gradient(circle at 10px calc(100% - 10px),color-mix(in srgb,var(--card-accent) 72%,#473826) 1.6px,transparent 2.1px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),color-mix(in srgb,var(--card-accent) 72%,#473826) 1.6px,transparent 2.1px),
+    radial-gradient(ellipse 92% 92% at 50% 48%,transparent 52%,rgba(104,78,44,.18) 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--card-accent) 18%,transparent) 0%,color-mix(in srgb,var(--card-accent) 6%,transparent) 32%,rgba(120,92,54,.05) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,175px 175px!important;
+  background-blend-mode:normal,normal,normal,normal,multiply,normal,multiply!important;
+  color:#251c12!important;
+  box-shadow:
+    inset 0 0 0 3.5px #fcf9f0,
+    inset 0 0 0 5px color-mix(in srgb,var(--card-accent) 68%,#4c3c28),
+    inset 0 0 0 6.5px rgba(255,253,246,.78),
+    inset 0 12px 18px -12px rgba(255,253,247,.75),
+    0 2px 0 #d4c6ac,
+    0 4px 0 #584632,
+    0 9px 18px rgba(26,18,10,.30)!important;
+  transition:transform .16s cubic-bezier(0.16,1,0.3,1),box-shadow .16s ease!important;
+}
+
+/* Class accent color harmonization for printed ink on linen cardstock */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-0{--card-accent:#a84432}
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-1{--card-accent:#5d469e}
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-2{--card-accent:#2d6e44}
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-3{--card-accent:#9e7620}
+
+/* Enemy cards: weathered antique parchment-umber deck cards with high-contrast dark ink */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit:not(.fallen){
+  --card-accent:var(--vs-card,#6e3e34);
+  background-color:#ebe0c9!important;
+  border-color:#4b3528!important;
+  background-image:
+    radial-gradient(circle at 10px 10px,color-mix(in srgb,var(--card-accent) 78%,#4b3528) 1.6px,transparent 2.1px),
+    radial-gradient(circle at calc(100% - 10px) 10px,color-mix(in srgb,var(--card-accent) 78%,#4b3528) 1.6px,transparent 2.1px),
+    radial-gradient(circle at 10px calc(100% - 10px),color-mix(in srgb,var(--card-accent) 78%,#4b3528) 1.6px,transparent 2.1px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),color-mix(in srgb,var(--card-accent) 78%,#4b3528) 1.6px,transparent 2.1px),
+    radial-gradient(ellipse 90% 90% at 50% 48%,transparent 48%,rgba(84,58,36,.22) 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--card-accent) 22%,transparent) 0%,color-mix(in srgb,var(--card-accent) 7%,transparent) 34%,rgba(92,66,42,.08) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,175px 175px!important;
+  background-blend-mode:normal,normal,normal,normal,multiply,normal,multiply!important;
+  box-shadow:
+    inset 0 0 0 3.5px #f7efe0,
+    inset 0 0 0 5px color-mix(in srgb,var(--card-accent) 74%,#4d372a),
+    inset 0 0 0 6.5px rgba(255,250,238,.72),
+    0 2px 0 #cbba9d,
+    0 4px 0 #543e30,
+    0 9px 18px rgba(26,18,10,.30)!important;
+}
+
+/* Protagonist Hero Foil Card */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-protagonist{
+  --card-accent:#9e701e;
+  border-color:#785314!important;
+  background-color:#f7f0dd!important;
+  background-image:
+    radial-gradient(circle at 10px 10px,#9e701e 1.8px,transparent 2.3px),
+    radial-gradient(circle at calc(100% - 10px) 10px,#9e701e 1.8px,transparent 2.3px),
+    radial-gradient(circle at 10px calc(100% - 10px),#9e701e 1.8px,transparent 2.3px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#9e701e 1.8px,transparent 2.3px),
+    radial-gradient(ellipse 90% 90% at 50% 46%,transparent 52%,rgba(146,104,34,.18) 100%),
+    linear-gradient(180deg,rgba(196,149,54,.22) 0%,rgba(196,149,54,.07) 34%,rgba(146,104,34,.05) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,175px 175px!important;
+  background-blend-mode:normal,normal,normal,normal,multiply,normal,multiply!important;
+  box-shadow:
+    inset 0 0 0 3.5px #fdfaf1,
+    inset 0 0 0 5.5px #b68428,
+    inset 0 0 0 7px rgba(255,252,242,.82),
+    0 2px 0 #d9c59c,
+    0 4px 0 #6b4a13,
+    0 10px 20px rgba(42,28,10,.34)!important;
+}
+
+/* Gentle tactile tabletop lift on hover */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit:hover,
+:root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit:not(.fallen):hover{
+  transform:translateY(-2px)!important;
+}
+
+/* Active casting highlight in antique brass glow */
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-casting{
+  box-shadow:
+    inset 0 0 0 3.5px #fdfaf2,
+    inset 0 0 0 5.5px #c48c24,
+    0 0 0 2px rgba(196,140,36,.52),
+    0 4px 0 #6b4d16,
+    0 10px 22px rgba(76,52,16,.38)!important;
+}
+
+/* Defeated / tapped card */
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.fallen{
+  opacity:.62!important;
+  filter:sepia(.45) grayscale(.55)!important;
+}
+
+/* Card inner padding gives generous breathing room inside the double cardstock border */
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{
+  padding:11px 13px 8px!important;
+  gap:5px!important;
+}
+
+/* Card Nameplate Header (centered printed tabletop banner cartouche) */
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title{
+  display:flex!important;
+  flex-direction:row!important;
+  flex:0 0 auto!important;
+  flex-basis:auto!important;
+  height:auto!important;
+  min-height:29px!important;
+  max-height:none!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  margin:2px 0 4px!important;
+  padding:5px 10px!important;
+  line-height:1.25!important;
+  overflow:visible!important;
+  border-radius:5px!important;
+  background:
+    linear-gradient(180deg,rgba(255,253,247,.90) 0%,color-mix(in srgb,var(--card-accent) 10%,rgba(235,224,200,.82)) 100%)!important;
+  border:1px solid color-mix(in srgb,var(--card-accent) 44%,rgba(88,68,44,.42))!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,254,250,.96),
+    inset 0 -1px 0 rgba(92,72,44,.16),
+    0 1px 2px rgba(48,34,18,.12)!important;
+}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title b{
+  font-family:var(--font-serif);
+  color:#21180f!important;
+  font-weight:700;
+  line-height:1.25!important;
+  margin:0!important;
+  padding:0!important;
+}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title span{
+  color:#584836!important;
+  font-weight:600;
+  line-height:1.25!important;
+  margin:0!important;
+  padding:0!important;
+}
+
+/* Printed Card Artwork Window for Portraits & Monsters */
+:root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img),
+:root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-elite,
+:root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-acting{
+  margin:2px auto 4px!important;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(255,253,247,.75),rgba(224,210,182,.92) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,140px 140px!important;
+  border:1.5px solid color-mix(in srgb,var(--card-accent,#6e5b41) 66%,#52402c)!important;
+  border-radius:7px!important;
+  padding:4px!important;
+  box-shadow:
+    inset 0 2px 5px rgba(52,38,22,.24),
+    inset 0 0 0 1px rgba(255,253,248,.65),
+    0 1px 0 rgba(255,253,248,.92)!important;
+}
+:root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:not(:has(img)){
+  margin:2px auto 4px!important;
+  background:linear-gradient(180deg,#f5eedf 0%,#e5d9c0 100%)!important;
+  border:1.5px solid #6e5b41!important;
+  border-radius:7px!important;
+  box-shadow:inset 0 2px 5px rgba(52,38,22,.24)!important;
+}
+
+/* Card Readouts, HP/MP/Charge Gauges & Status Chits (Paper default = high-contrast dark ink) */
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-numbers,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-numbers b,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-mp>small,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge-name,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-face-title,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-face-title>b{
+  color:#251b11!important;
+  text-shadow:none!important;
+}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge-name{
+  font-weight:600;
+}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge-time,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-face-title>span{
+  color:#524230!important;
+  text-shadow:none!important;
+}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-status-strip .seconds-state-empty,
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-state-empty{
+  color:#63523e!important;
+  opacity:1!important;
+}
+
+#app .seconds-battlefield .battle-health-bar,
+.battle-health-bar{
+  background:#dbd0ba!important;
+  border:1px solid #756248!important;
+  border-radius:3px!important;
+  box-shadow:inset 0 1px 2px rgba(48,34,18,.22);
+}
+.battle-health-fill{background:linear-gradient(90deg,#2e6e48,#489162)!important}
+.battle-shield-fill{background:rgba(130,168,204,.62)!important;box-shadow:inset 0 0 0 1px #3a648f!important}
+
+#app .seconds-mp-track{
+  background:#d7d2c4!important;
+  border:1px solid #61748a;
+  border-radius:3px!important;
+  box-shadow:inset 0 1px 2px rgba(36,48,64,.18);
+}
+#app .seconds-mp-track>span{background:linear-gradient(90deg,#2f669e,#4f8cc7)!important}
+
+/* Action & Skill Cooldown Charge Bars (Paper mode: crisp readable 8px bar, never squashed by 1px border) */
+#app .seconds-battlefield .seconds-face-main>.seconds-charge-action{
+  padding:0 0 11px!important;
+}
+#app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-track,
+#app .seconds-charge-track{
+  height:8px!important;
+  box-sizing:border-box!important;
+  background:#d8cbb2!important;
+  border:1px solid #7f6a4b!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 1px 2px rgba(48,34,18,.24)!important;
+  overflow:hidden!important;
+}
+#app .seconds-charge-fill{
+  height:100%!important;
+  min-height:6px!important;
+  background:linear-gradient(90deg,#b87914,#e2a92e)!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,204,.55)!important;
+}
+#app .seconds-charge-skill .seconds-charge-fill{
+  background:linear-gradient(90deg,#6444a3,#8f6ed1)!important;
+}
+#app .seconds-charge.needs-mp .seconds-charge-fill{
+  background:linear-gradient(90deg,#5f6e96,#8293bd)!important;
+}
+
+#app .seconds-battlefield .seconds-cast-slot .seconds-cast-label{color:#8c5a10!important}
+#app .seconds-battlefield .seconds-cast-pop{
+  color:#7c4a08!important;
+  text-shadow:0 1px 0 rgba(255,253,248,.95),0 0 6px rgba(255,248,224,.9)!important;
+}
+
+#app .seconds-battlefield #battleAllyIcons>.unit.seconds-stack>.seconds-face-dots>i,
+#app .seconds-battlefield #battleEnemyIcons>.unit.seconds-stack>.seconds-face-dots>i{
+  background:#c5b79f!important;
+}
+#app .seconds-battlefield #battleAllyIcons>.unit.seconds-stack>.seconds-face-dots>i.on,
+#app .seconds-battlefield #battleEnemyIcons>.unit.seconds-stack>.seconds-face-dots>i.on{
+  background:#8f5e14!important;
+}
+
+/* Status chits / miniature cardboard tokens inside unit cards */
+#app .unit-status-icon{
+  border-radius:4px!important;
+  border-width:1.5px!important;
+  background:#f4ecdb!important;
+  color:var(--text)!important;
+  box-shadow:0 1px 0 rgba(74,58,36,.35)!important;
+}
+#app .unit-status-icon.tone-stat-buff,.battle-status-detail-icon.tone-stat-buff{
+  color:#1d663b!important;border-color:#2e8550!important;background:#e3f0e5!important;
+}
+#app .unit-status-icon.tone-stat-debuff,.battle-status-detail-icon.tone-stat-debuff{
+  color:#9c2920!important;border-color:#c24438!important;background:#f5e2df!important;
+}
+#app .unit-status-icon.tone-shield,.battle-status-detail-icon.tone-shield{
+  color:#1d558a!important;border-color:#3a7ab8!important;background:#e1ecf5!important;
+}
+#app .unit-status-icon.tone-regen,.battle-status-detail-icon.tone-regen{
+  color:#1f694e!important;border-color:#2f8c6a!important;background:#e0f1ea!important;
+}
+#app .unit-status-icon.tone-taunt,.battle-status-detail-icon.tone-taunt{
+  color:#8f5a10!important;border-color:#b87b22!important;background:#f5ebd6!important;
+}
+#app .unit-status-icon.tone-control,.battle-status-detail-icon.tone-control{
+  color:#66398f!important;border-color:#8859b3!important;background:#ede3f5!important;
+}
+#app .unit-status-icon.tone-freeze,.battle-status-detail-icon.tone-freeze{
+  color:#195985!important;border-color:#3581b5!important;background:#dfeef7!important;
+}
+#app .unit-status-icon.tone-rage,.battle-status-detail-icon.tone-rage,
+#app .unit-status-icon.tone-followup,.battle-status-detail-icon.tone-followup{
+  color:#9c4416!important;border-color:#c96730!important;background:#f7e7dc!important;
+}
+#app .unit-status-icon.tone-special,.battle-status-detail-icon.tone-special{
+  color:#225b8c!important;border-color:#447dad!important;background:#e3edf5!important;
+}
+#app .unit-status-icon.tone-special-buff,.battle-status-detail-icon.tone-special-buff{
+  color:#8a5e0d!important;border-color:#b88422!important;background:#f7eed6!important;
+}
+#app .unit-status-icon.tone-special-debuff,.battle-status-detail-icon.tone-special-debuff{
+  color:#7e2b80!important;border-color:#a84aa8!important;background:#f2e2f2!important;
+}
+#app .unit-status-count,#app .unit-status-turns{
+  background:#f8f3e6!important;
+  border-color:currentColor!important;
+  color:inherit!important;
+}
+#app .unit-status-turns.is-actions{color:#9e4b14!important}
+#app .unit-status-turns.is-seconds{color:#1d5d8f!important}
+.battle-status-detail-item[data-polarity="debuff"] .battle-status-detail-row span{color:var(--negative)!important}
+.seconds-state{
+  background:var(--surface)!important;
+  color:var(--text-soft)!important;
+  border:1px solid var(--line)!important;
+}
+.seconds-state.buff{
+  color:var(--gold)!important;
+  border-color:var(--gold)!important;
+  background:color-mix(in srgb,var(--gold) 12%,var(--panel))!important;
+}
+
+/* --- CHARACTER CARDS ON OTHER PAGES (Class Select, Party, Companions, Bestiary) --- */
+.start .card,
+.companion-character-card,
+.roster-team-slot,
+.bestiary-card{
+  background-color:var(--paper-card)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,253,248,.6),rgba(218,204,178,.18)),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,220px 220px!important;
+  border:2px solid var(--paper-card-ink)!important;
+  border-radius:10px!important;
+  box-shadow:
+    inset 0 0 0 3px #fbf8f0,
+    inset 0 0 0 4.5px color-mix(in srgb,var(--line-strong) 48%,transparent),
+    0 2px 0 var(--paper-card-edge),
+    0 4px 0 var(--paper-card-ink),
+    0 7px 14px rgba(42,30,16,.16)!important;
+}
+.bestiary-card.bestiary-boss{
+  border-color:#7d5816!important;
+  box-shadow:
+    inset 0 0 0 3px #fdfaf2,
+    inset 0 0 0 4.5px #b38328,
+    0 2px 0 #d9c59c,
+    0 4px 0 #704f15,
+    0 7px 14px rgba(56,40,16,.2)!important;
+}
+.bestiary-art{
+  background:linear-gradient(180deg,#f3ecdc 0%,#e5d9c2 100%)!important;
+  border:1.5px solid var(--line-strong)!important;
+  border-radius:6px!important;
+  box-shadow:inset 0 1px 4px rgba(52,38,22,.2)!important;
+}
+.bestiary-map-accordion{
+  background-color:var(--panel)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:340px 340px!important;
+  border:1.5px solid var(--line-strong)!important;
+}
+.bestiary-map-summary{background:color-mix(in srgb,var(--chrome) 55%,var(--panel))!important}
+.bestiary-map-summary:hover{background:var(--control-hover)!important}
+
+/* Character full portrait plate */
+.character-full-portrait{
+  background-color:var(--paper-card)!important;
+  background-image:
+    radial-gradient(ellipse at 50% 60%,rgba(255,253,247,.75),rgba(222,208,182,.35)),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,220px 220px!important;
+  border:2px solid var(--paper-card-ink)!important;
+  border-radius:10px!important;
+  box-shadow:
+    inset 0 0 0 3px #fbf8f0,
+    inset 0 0 0 4.5px color-mix(in srgb,var(--gold) 55%,var(--line-strong)),
+    0 3px 0 var(--paper-card-edge),
+    0 5px 14px rgba(42,30,16,.16)!important;
+}
+.character-avatar-control,
+.character-avatar-option{
+  background:var(--paper-card)!important;
+  border:1.5px solid var(--line-strong)!important;
+  color:var(--text)!important;
+}
+.character-avatar-option[aria-pressed="true"]{
+  border:2px solid var(--gold)!important;
+  background:var(--selected)!important;
+}
+
+/* ============================================================================
+   8. TALENT TREE BOARD & STORY / PROLOGUE BOOK WINDOW
+   ============================================================================ */
+#app .talent-root{
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:200px 200px!important;
+  border:2px solid var(--gold)!important;
+  box-shadow:
+    inset 0 0 0 2px #fbf8f0,
+    0 3px 0 color-mix(in srgb,var(--gold) 55%,#5c4214),
+    0 6px 14px rgba(48,34,16,.16)!important;
+}
+#app .talent-avatar{
+  width:72px!important;
+  height:72px!important;
+  padding:0!important;
+  background:var(--surface)!important;
+  border:2px solid var(--gold)!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.32);
+}
+#app .talent-avatar .character-avatar-control{
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  flex:1 1 auto!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+#app .talent-avatar img,
+#app .talent-avatar img.avatar-img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:50% 18%!important;
+  border-radius:50%!important;
+}
+#app .talent-avatar svg{
+  width:100%!important;
+  height:100%!important;
+}
+#app .talent-dot{
+  background:var(--paper-slot-empty)!important;
+  border:2px solid var(--line-strong)!important;
+  color:var(--muted)!important;
+  box-shadow:inset 0 2px 4px rgba(64,48,28,.2),0 1px 0 rgba(255,253,248,.8)!important;
+}
+#app .talent-node.lit .talent-dot{
+  background:linear-gradient(145deg,#f5e3b3,#dfb862)!important;
+  border-color:#7d5514!important;
+  color:#3c2708!important;
+  box-shadow:inset 0 1px 0 rgba(255,253,246,.85),0 2px 0 #704d12!important;
+}
+
+/* Prologue & Story Campaign Book Window */
+.story-window{
+  background-color:var(--panel)!important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(255,253,246,.7),transparent 65%),
+    url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:100% 100%,340px 340px!important;
+  color:var(--text)!important;
+  border:2px solid var(--line-strong)!important;
+  box-shadow:
+    inset 0 0 0 4px color-mix(in srgb,var(--gold) 28%,transparent),
+    0 14px 40px rgba(34,24,12,.36)!important;
+}
+.story-window-controls{
+  background:var(--chrome)!important;
+  border-top:1.5px solid var(--line-strong)!important;
+}
+.prologue-head h1,.prologue-chapter-title{color:var(--text)!important}
+.prologue-head .eyebrow,.prologue-narration,.prologue-hint,.story-window-speed,.prologue-box label,.prologue-option span{color:var(--muted)!important}
+.prologue-speaker{color:var(--gold)!important;font-weight:700}
+.prologue-player .prologue-speaker{color:var(--info)!important}
+.story-window-confirm{color:var(--negative)!important;font-weight:700}
+.prologue-notice{color:var(--positive)!important;font-weight:700}
+.prologue-task{
+  background:var(--paper-card)!important;
+  border:1.5px solid var(--gold)!important;
+}
+.prologue-task-done{
+  border-color:var(--positive)!important;
+  background:color-mix(in srgb,var(--positive) 10%,var(--paper-card))!important;
+}
+.prologue-light::before{opacity:.25}
+
+/* ============================================================================
+   9. HIGH-CONTRAST INK SEMANTIC COLORS ON PAPER (WCAG AA)
+   ============================================================================ */
+:root:not(#tabletop-none) .item-quality-none{--item-quality-color:#72685b}
+:root:not(#tabletop-none) .item-quality-0{--item-quality-color:#443a2d}
+:root:not(#tabletop-none) .item-quality-1{--item-quality-color:#1f6b41}
+:root:not(#tabletop-none) .item-quality-2{--item-quality-color:#1d5aa0}
+:root:not(#tabletop-none) .item-quality-3{--item-quality-color:#966212}
+
+:root:not(#tabletop-none) .effect-quality-none{color:#72685b!important}
+:root:not(#tabletop-none) .effect-quality-0,
+:root:not(#tabletop-none) .rank-0,
+:root:not(#tabletop-none) .loot-rarity-0{color:#3c3226!important}
+:root:not(#tabletop-none) .effect-quality-1,
+:root:not(#tabletop-none) .rank-1,
+:root:not(#tabletop-none) .loot-rarity-1{color:#1f6b41!important}
+:root:not(#tabletop-none) .effect-quality-2,
+:root:not(#tabletop-none) .rank-2,
+:root:not(#tabletop-none) .loot-rarity-2{color:#1d5aa0!important}
+:root:not(#tabletop-none) .effect-quality-3,
+:root:not(#tabletop-none) .rank-3,
+:root:not(#tabletop-none) .loot-rarity-3{color:#966212!important}
+
+/* White gem icon contrast on light paper */
+.item-slot[data-item-kind="gem"][data-item-key="3"] .item-slot-art,
+.item-slot[data-item-kind="gem"][data-item-key="8"] .item-slot-art,
+.item-slot[data-item-kind="gem"][data-item-key="13"] .item-slot-art,
+.bag-cell[data-item-kind="gem"][data-item-key="3"] .bag-cell-art,
+.bag-cell[data-item-kind="gem"][data-item-key="8"] .bag-cell-art,
+.bag-cell[data-item-kind="gem"][data-item-key="13"] .bag-cell-art{
+  color:#586575!important;
+}
+
+/* Elements & Ratings */
+.element-fire,.event-damage{color:#9e3c1f!important}
+.element-ice{color:#1e5d87!important}
+.element-wind{color:#216840!important}
+.element-light,.event-loot{color:#8f6012!important}
+.element-shadow{color:#663c8c!important}
+.shop-poor{color:var(--negative)!important}
+.member-tags .member-rating-d{color:#6e6559!important}
+.member-tags .member-rating-c{color:#3d3428!important}
+.member-tags .member-rating-b{color:#1f6b41!important}
+.member-tags .member-rating-a{color:#663c8c!important}
+.member-tags .member-rating-s{color:#966212!important}
+.shop-vip-tag.vip-none{border-color:#786f62!important;color:#5f5649!important}
+.shop-vip-tag.vip-bronze{border-color:#9e531d!important;color:#914916!important;box-shadow:none!important}
+.shop-vip-tag.vip-silver{border-color:#647080!important;color:#4a5666!important;box-shadow:none!important}
+.shop-vip-tag.vip-gold{border-color:#9e6d14!important;color:#8a5b0c!important;box-shadow:none!important}
+
+/* Battle log rows & charts on parchment */
+.battle-log-line{color:var(--text)!important}
+.battle-log-line:not(.battle-log-empty)::before{box-shadow:none!important}
+.battle-log-line.log-kind-system{--vs-log:#7d7160}
+.battle-log-line.log-kind-encounter{--vs-log:#3f6382}
+.battle-log-line.log-kind-skill{--vs-log:#2b5fa3}
+.battle-log-line.log-kind-kill{--vs-log:#246e44}
+.battle-log-line[data-event-type="playerDamage"]{--vs-log:#b34c22}
+.battle-log-line[data-event-type="enemyDamage"]{--vs-log:#a82d38}
+.battle-log-line[data-event-type="exp"]{--vs-log:#467a2a}
+.battle-log-line[data-event-type="item"]{--vs-log:#9e6c16}
+
+.combat-chart-track{
+  background:var(--progress-track)!important;
+  border:1px solid var(--line);
+}
+.combat-chart-fill.metric-damage{background:#b85233!important}
+.combat-chart-fill.metric-taken{background:#5d5e9e!important}
+.combat-chart-fill.metric-healing{background:#2d7d4d!important}
+
+/* Progress bars & tables */
+.bar{
+  background:var(--progress-track)!important;
+  border:1px solid var(--line);
+  border-radius:3px;
+}
+.bar i{background:var(--progress-fill)!important}
+.bar.red i{background:#a84238!important}
+.bar.gold i{background:#a87822!important}
+.player-exp-bar{
+  background:var(--progress-track)!important;
+  border:1px solid var(--line-strong)!important;
+}
+.player-exp-fill{background:var(--progress-fill)!important}
+.player-exp-text{color:var(--progress-text)!important;font-weight:700}
+
+.buff-table th,.mode-table th,.equip-delta-table th{
+  background:var(--chrome)!important;
+  color:var(--text)!important;
+  border-bottom:1.5px solid var(--line-strong)!important;
+}
+.buff-table td,.mode-table td,.equip-delta-table td{
+  border-bottom:1px solid var(--ink-rule)!important;
+}
+
+/* Hover / Selected rows */
+.inventory-row:hover,.forge-gear-item:hover,.worn-character-item:hover,:root .inventory-list-item:hover{
+  background:var(--control-hover)!important;
+}
+.map.selected,.map-list-row.selected,.forge-gear-item.selected,.worn-character-item.selected,:root .inventory-list-item.selected{
+  background:var(--selected)!important;
+  color:var(--text)!important;
+  border-color:var(--primary)!important;
+}
+
+/* ============================================================================
+   10. TOWN HUB, GEAR MODALS, OFFLINE SETTLEMENT, QUESTS & FLOATING TAGS
+   ============================================================================ */
+.town-hub-card{
+  background-color:var(--paper-card)!important;
+  background-image:
+    linear-gradient(180deg,rgba(255,253,248,.62),rgba(218,204,178,.16)),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,220px 220px!important;
+  border:2px solid var(--paper-card-ink)!important;
+  border-radius:9px!important;
+  color:var(--text)!important;
+  box-shadow:
+    inset 0 0 0 3px #fbf8f0,
+    inset 0 0 0 4px color-mix(in srgb,var(--line-strong) 42%,transparent),
+    0 2px 0 var(--paper-card-edge),
+    0 4px 0 var(--paper-card-ink),
+    0 6px 12px rgba(42,30,16,.14)!important;
+}
+.town-hub-card:not(.is-stage-locked):hover{
+  border-color:var(--gold)!important;
+  transform:translateY(-2px);
+}
+.town-hub-card-meta{color:var(--gold)!important;font-weight:700}
+
+.char-milestone-card,
+.gear-op-drawer,
+.gear-modal-section,
+.gear-modal-skill-box,
+.gear-modal-reforge-compare,
+.gear-skill-slot-panel,
+.gear-skill-slot-card,
+.bestiary-unique-gear-row,
+.battle-summary,
+.offline-summary>div{
+  background-color:var(--surface)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:320px 320px!important;
+  border:1.5px solid var(--line)!important;
+  border-radius:6px!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 3px rgba(64,48,28,.12),0 1px 0 rgba(255,253,248,.75)!important;
+}
+.char-milestone-card.is-reached,
+.gear-op-drawer.is-ready,
+.gear-modal-skill-box,
+.gear-modal-reforge-compare,
+.gear-skill-slot-panel,
+.bestiary-unique-gear-row{
+  border-color:var(--gold)!important;
+  background-color:color-mix(in srgb,var(--gold) 8%,var(--panel))!important;
+}
+.gear-skill-slot-card.is-active{
+  border-color:var(--positive)!important;
+  background-color:color-mix(in srgb,var(--positive) 10%,var(--panel))!important;
+}
+.stage-lock-badge,
+.gear-extract-badge.is-unextracted{
+  background:var(--inset)!important;
+  border:1px solid var(--line)!important;
+  color:var(--muted)!important;
+}
+.gear-extract-badge.is-extracted{
+  background:color-mix(in srgb,var(--positive) 14%,var(--panel))!important;
+  border:1px solid var(--positive)!important;
+  color:var(--positive)!important;
+}
+.gear-unique-badge{
+  background:color-mix(in srgb,var(--gold) 15%,var(--panel))!important;
+  border:1px solid var(--gold)!important;
+  color:var(--gold)!important;
+}
+.bestiary-unique-gear-skill{color:var(--text)!important}
+
+.offline-settlement{background:var(--backdrop)!important;backdrop-filter:blur(2px)}
+.offline-settlement>section{
+  background-color:var(--panel)!important;
+  background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
+  background-size:360px 360px!important;
+  color:var(--text)!important;
+  border:2px solid var(--line-strong)!important;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb,var(--line) 24%,transparent),
+    0 12px 36px rgba(34,24,12,.34)!important;
+}
+
+.quest-objectives .quest-met{color:var(--positive)!important;font-weight:700}
+
+.mail-title-icon{
+  background:var(--paper-slot-bg)!important;
+  border:1.5px solid var(--line-strong)!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 1px 3px rgba(64,48,28,.16);
+}
+.lv-bar-track,
+.class-level-bar,
+.boss-meter{
+  background:var(--progress-track)!important;
+  border:1px solid var(--line-strong)!important;
+  box-shadow:inset 0 1px 2px rgba(48,34,18,.18)!important;
+}
+.class-level-bar>small{color:var(--progress-text)!important;font-weight:700;text-shadow:none!important}
+
+/* Floating loot drop tags & combat callouts on tabletop */
+.loot-fx-name{
+  background-color:var(--paper-card)!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:180px 180px!important;
+  border:2px solid var(--loot-color,var(--line-strong))!important;
+  color:var(--loot-color,var(--text))!important;
+  box-shadow:0 2px 0 rgba(56,42,24,.35),0 6px 14px rgba(42,30,16,.24)!important;
+  font-weight:700;
+}
+.battle-fx>b{
+  background:rgba(250,245,233,.94)!important;
+  border:1px solid var(--fx-color,var(--line-strong));
+  border-radius:4px;
+  text-shadow:0 1px 0 rgba(255,253,248,.95)!important;
+}
+
+/* ============================================================================
+   11. DARK WALNUT TABLETOP BOARD OVERRIDES (「胡桃夜盤」深色桌盤)
+   ============================================================================ */
+:root[data-ui-theme="night"] body{
+  background-color:#18130f!important;
+  background-image:
+    linear-gradient(var(--paper-grid-ink) 1px,transparent 1px),
+    linear-gradient(90deg,var(--paper-grid-ink) 1px,transparent 1px),
+    radial-gradient(ellipse 90% 70% at 50% 0%,rgba(196,148,74,.14),transparent 68%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,transparent 48%,rgba(6,4,2,.64) 100%)!important;
+  background-size:28px 28px,28px 28px,100% 100%,100% 100%!important;
+}
+:root[data-ui-theme="night"] header,
+:root[data-ui-theme="night"] #app>.layout>aside,
+:root[data-ui-theme="night"] .party-picker{
+  background-color:var(--chrome)!important;
+  background-image:linear-gradient(180deg,rgba(218,184,124,.07),rgba(0,0,0,.22))!important;
+  border-color:var(--line-strong)!important;
+  box-shadow:inset 0 1px 0 rgba(235,204,148,.14),0 4px 16px rgba(0,0,0,.45)!important;
+}
+:root[data-ui-theme="night"] .panel,
+:root[data-ui-theme="night"] .card,
+:root[data-ui-theme="night"] .title-screen-card,
+:root[data-ui-theme="night"] dialog,
+:root[data-ui-theme="night"] #modal,
+:root[data-ui-theme="night"] #enhance-window,
+:root[data-ui-theme="night"] #enhance-picker,
+:root[data-ui-theme="night"] #item-sell-confirm,
+:root[data-ui-theme="night"] .item-hover-tooltip,
+:root[data-ui-theme="night"] .seconds-pop[open]>.seconds-pop-body,
+:root[data-ui-theme="night"] .seconds-adventure-toolbar,
+:root[data-ui-theme="night"] .seconds-boss-meter,
+:root[data-ui-theme="night"] #app>.layout>main.side-dock,
+:root[data-ui-theme="night"] #globalBattleJournal,
+:root[data-ui-theme="night"] .global-battle-journal,
+:root[data-ui-theme="night"] .story-window,
+:root[data-ui-theme="night"] .offline-settlement>section,
+:root[data-ui-theme="night"] .bestiary-map-accordion{
+  background-color:var(--panel)!important;
+  background-image:linear-gradient(180deg,rgba(226,192,132,.06),rgba(0,0,0,.14))!important;
+  border-color:var(--line-strong)!important;
+  color:var(--text)!important;
+  box-shadow:
+    inset 0 0 0 2.5px rgba(218,184,124,.08),
+    inset 0 1px 0 rgba(242,216,166,.14),
+    0 3px 0 rgba(8,6,4,.72),
+    0 8px 22px rgba(0,0,0,.42)!important;
+}
+:root[data-ui-theme="night"] .stat-grid span,
+:root[data-ui-theme="night"] .detail-stat,
+:root[data-ui-theme="night"] .companion-key-stats span,
+:root[data-ui-theme="night"] .companion-extra-stats span,
+:root[data-ui-theme="night"] .companion-skill-slot-group,
+:root[data-ui-theme="night"] .statistics-member,
+:root[data-ui-theme="night"] .dock-daily-item,
+:root[data-ui-theme="night"] #app .tracked-items>li.tracked-item,
+:root[data-ui-theme="night"] #app .tracked-quests>li.tracked-quest,
+:root[data-ui-theme="night"] .shop-product-row,
+:root[data-ui-theme="night"] .account-item-row,
+:root[data-ui-theme="night"] .account-material-row,
+:root[data-ui-theme="night"] .equipment-shop-stage,
+:root[data-ui-theme="night"] .achievement-row,
+:root[data-ui-theme="night"] .mailbox-detail,
+:root[data-ui-theme="night"] .mailbox-list-item,
+:root[data-ui-theme="night"] .mailbox-attachment,
+:root[data-ui-theme="night"] .story-dialogue,
+:root[data-ui-theme="night"] .story-encounter,
+:root[data-ui-theme="night"] .story-vip,
+:root[data-ui-theme="night"] .lake-confirm,
+:root[data-ui-theme="night"] .lake-result,
+:root[data-ui-theme="night"] .title-save-help,
+:root[data-ui-theme="night"] .companion-roster-details>details,
+:root[data-ui-theme="night"] .companion-roster-details>section,
+:root[data-ui-theme="night"] .companion-skill-card,
+:root[data-ui-theme="night"] .seconds-recovery-healers,
+:root[data-ui-theme="night"] .seconds-recovery-settings>div,
+:root[data-ui-theme="night"] .worn-slot-choice,
+:root[data-ui-theme="night"] #app .bag-detail,
+:root[data-ui-theme="night"] #app .bag-filters,
+:root[data-ui-theme="night"] #app .inventory-compare-pane,
+:root[data-ui-theme="night"] .inventory-master-pane,
+:root[data-ui-theme="night"] .inventory-detail-wrap,
+:root[data-ui-theme="night"] #app .skill-slot,
+:root[data-ui-theme="night"] .skill-available-item,
+:root[data-ui-theme="night"] .skill-pick,
+:root[data-ui-theme="night"] .passive-manager-row,
+:root[data-ui-theme="night"] #app .skill-page .skill-new-guide,
+:root[data-ui-theme="night"] #app .skill-catalog-page .skill-catalog-detail,
+:root[data-ui-theme="night"] .skill-list-row,
+:root[data-ui-theme="night"] .team-skill-row,
+:root[data-ui-theme="night"] .team-plan-card,
+:root[data-ui-theme="night"] .forge-preview,
+:root[data-ui-theme="night"] .forge-action,
+:root[data-ui-theme="night"] .forge-detail-pane,
+:root[data-ui-theme="night"] .forge-power-reroll,
+:root[data-ui-theme="night"] .inline-affix-comparison,
+:root[data-ui-theme="night"] .lv-card,
+:root[data-ui-theme="night"] .level-dev-box,
+:root[data-ui-theme="night"] .skill-level-row,
+:root[data-ui-theme="night"] .lv-icon-box,
+:root[data-ui-theme="night"] .heal-auto-row,
+:root[data-ui-theme="night"] .inventory-control-fold,
+:root[data-ui-theme="night"] .inventory-control-fold[open]>summary,
+:root[data-ui-theme="night"] .mailbox-attachment,
+:root[data-ui-theme="night"] .bestiary-map-accordion,
+:root[data-ui-theme="night"] .story-window,
+:root[data-ui-theme="night"] .offline-settlement>section,
+:root[data-ui-theme="night"] .char-milestone-card,
+:root[data-ui-theme="night"] .gear-op-drawer,
+:root[data-ui-theme="night"] .gear-modal-section,
+:root[data-ui-theme="night"] .gear-modal-skill-box,
+:root[data-ui-theme="night"] .gear-modal-reforge-compare,
+:root[data-ui-theme="night"] .gear-skill-slot-panel,
+:root[data-ui-theme="night"] .gear-skill-slot-card,
+:root[data-ui-theme="night"] .bestiary-unique-gear-row,
+:root[data-ui-theme="night"] .battle-summary,
+:root[data-ui-theme="night"] .offline-summary>div{
+  background-color:var(--surface)!important;
+  background-image:linear-gradient(180deg,rgba(226,192,132,.04),rgba(0,0,0,.12))!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.32),0 1px 0 rgba(235,204,148,.08)!important;
+}
+:root[data-ui-theme="night"] button:not(.item-slot):not(.bag-cell):not(.skill-cell):not(.seconds-charge):not(.battle-enemy-icon):not(.unit-status-icon):not(.talent-dot):not(.theme-choice):not(.save-slot-select):not(.lake-choice),
+:root[data-ui-theme="night"] .button,
+:root[data-ui-theme="night"] select{
+  background-color:var(--control)!important;
+  background-image:linear-gradient(180deg,rgba(242,216,166,.08),rgba(0,0,0,.22))!important;
+  color:var(--text)!important;
+  border-color:var(--control-border)!important;
+  box-shadow:inset 0 1px 0 rgba(242,216,166,.16),0 2px 0 rgba(8,6,4,.75)!important;
+}
+:root[data-ui-theme="night"] button.primary,
+:root[data-ui-theme="night"] .button.primary{
+  background-color:var(--primary)!important;
+  color:var(--on-primary)!important;
+  border-color:#e2b65e!important;
+}
+:root[data-ui-theme="night"] .save-slot-select,
+:root[data-ui-theme="night"] .lake-choice,
+.theme-choice[data-theme-choice="night"]{
+  background-color:#261f18!important;
+  background-image:linear-gradient(180deg,rgba(226,192,132,.08),rgba(0,0,0,.2))!important;
+  color:#f5ede0!important;
+  border-color:#9e8054!important;
+  box-shadow:inset 0 0 0 2px rgba(226,192,132,.14),0 2px 0 #100c08!important;
+}
+.theme-choice[data-theme-choice="paper"]{
+  background-color:#faf6eb!important;
+  background-image:url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:220px 220px!important;
+  color:#292016!important;
+  border-color:#6e5b41!important;
+  box-shadow:inset 0 0 0 2px rgba(255,253,248,.85),0 2px 0 rgba(110,91,65,.45)!important;
+}
+.theme-choice[data-theme-choice="paper"] strong{color:#292016!important}
+.theme-choice[data-theme-choice="paper"] .theme-choice-description{color:#5e4f3c!important}
+.theme-choice[data-theme-choice="paper"] .theme-choice-state{color:#946418!important}
+.theme-choice[data-theme-choice="night"] strong{color:#f5ede0!important}
+.theme-choice[data-theme-choice="night"] .theme-choice-description{color:#c7b89f!important}
+.theme-choice[data-theme-choice="night"] .theme-choice-state{color:#e5ba62!important}
+:root[data-ui-theme="night"] .tutorial,
+:root[data-ui-theme="night"] #tutorial-card,
+:root[data-ui-theme="night"] #tutorial-tip,
+:root[data-ui-theme="night"] .tutorial-notice,
+:root[data-ui-theme="night"] #toast,
+:root[data-ui-theme="night"] .prologue-task{
+  background-color:#2c241c!important;
+  background-image:linear-gradient(180deg,rgba(226,192,132,.08),rgba(0,0,0,.18))!important;
+  color:var(--text)!important;
+  border-color:var(--gold)!important;
+}
+:root[data-ui-theme="night"] #app .bag-cell.is-empty,
+:root[data-ui-theme="night"] #app .skill-cell.is-empty .skill-cell-art,
+:root[data-ui-theme="night"] .item-slot-empty{
+  background-color:#15110d!important;
+  background-image:repeating-linear-gradient(-45deg,transparent,transparent 5px,rgba(218,184,124,.045) 5px,rgba(218,184,124,.045) 6px)!important;
+  border-color:rgba(158,128,84,.48)!important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 1px 0 rgba(235,204,148,.08)!important;
+}
+/* Dark walnut equipment plaques & inventory cells keep crisp tactile dark-leather & brass styling */
+:root[data-ui-theme="night"] .item-slot:not(.item-slot-empty),
+:root[data-ui-theme="night"] #app .bag-cell:not(.is-empty),
+:root[data-ui-theme="night"] #app .skill-cell:not(.is-empty) .skill-cell-art,
+:root[data-ui-theme="night"] .enhance-item-frame{
+  background-color:#332a21!important;
+  background-image:
+    linear-gradient(135deg,color-mix(in srgb,var(--item-quality-color,var(--skill-color,#c49648)) 18%,transparent) 0%,transparent 62%),
+    linear-gradient(180deg,rgba(242,216,166,.07),rgba(0,0,0,.18))!important;
+  color:#f3ead9!important;
+  border-color:color-mix(in srgb,var(--item-quality-color,var(--skill-color,#9e8054)) 82%,#3a2c1e)!important;
+  box-shadow:
+    inset 4px 0 0 var(--item-quality-color,var(--skill-color,#9e8054)),
+    inset 0 1px 0 rgba(242,216,166,.18),
+    0 2px 0 #140f0b,
+    0 4px 10px rgba(0,0,0,.42)!important;
+}
+:root[data-ui-theme="night"] #app .bag-cell:not(.is-empty),
+:root[data-ui-theme="night"] #app .skill-cell:not(.is-empty) .skill-cell-art{
+  box-shadow:
+    inset 0 1px 0 rgba(242,216,166,.18),
+    0 2px 0 #140f0b,
+    0 4px 10px rgba(0,0,0,.38)!important;
+}
+:root[data-ui-theme="night"] .item-slot-name{color:#f3ead9!important}
+:root[data-ui-theme="night"] .item-slot-art{
+  background:radial-gradient(circle at 35% 30%,#3d3227,#241d16 70%,#17120e 100%)!important;
+  border-color:color-mix(in srgb,var(--item-quality-color,#9e8054) 70%,#5c4830)!important;
+}
+:root[data-ui-theme="night"] .equipment-socket-badge.worn-socket-badge{
+  background:linear-gradient(180deg,#1b1510 0%,#282018 100%)!important;
+  border-color:#7d6646!important;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.65),0 1px 0 rgba(235,204,148,.14)!important;
+}
+:root[data-ui-theme="night"] .start .card,
+:root[data-ui-theme="night"] .companion-character-card,
+:root[data-ui-theme="night"] .roster-team-slot,
+:root[data-ui-theme="night"] .bestiary-card,
+:root[data-ui-theme="night"] .town-hub-card,
+:root[data-ui-theme="night"] .character-full-portrait,
+:root[data-ui-theme="night"] #app .talent-root{
+  background-color:#2b231b!important;
+  background-image:linear-gradient(180deg,rgba(235,204,148,.08),rgba(0,0,0,.2))!important;
+  border-color:#9e8054!important;
+  color:var(--text)!important;
+  box-shadow:
+    inset 0 0 0 3px #1d1712,
+    inset 0 0 0 4.5px rgba(212,172,102,.48),
+    0 3px 0 #120e0a,
+    0 8px 18px rgba(0,0,0,.46)!important;
+}
+:root[data-ui-theme="night"] .bestiary-art{
+  background:radial-gradient(ellipse at 50% 45%,#3c3226,#241d16)!important;
+  border-color:#8a704c!important;
+}
+/* Battlefield playmat & semantic contrast tuned for dark walnut board */
+:root[data-ui-theme="night"] #app .seconds-battlefield{
+  background-color:#1f1914!important;
+  border-color:#8a704c!important;
+  box-shadow:inset 0 0 0 3px rgba(226,192,132,.12),inset 0 4px 20px rgba(0,0,0,.55),0 4px 0 #0e0b08!important;
+}
+:root[data-ui-theme="night"] #app .seconds-battlefield.has-field-art[data-field-bg="map0"]{
+  background:
+    linear-gradient(180deg,rgba(22,17,13,.48) 0%,rgba(22,17,13,.16) 48%,rgba(22,17,13,.54) 100%),
+    radial-gradient(ellipse 92% 86% at 50% 50%,transparent 44%,rgba(14,10,7,.52) 100%),
+    url('../data/art/backgrounds/map0.webp') center/cover no-repeat!important;
+  border-color:#8a704c!important;
+}
+:root[data-ui-theme="night"] #app .seconds-battlefield.has-field-art[data-field-bg="map0-boss"]{
+  background:
+    linear-gradient(180deg,rgba(16,18,18,.52) 0%,rgba(16,18,18,.18) 48%,rgba(16,18,18,.58) 100%),
+    radial-gradient(ellipse 90% 84% at 50% 50%,transparent 42%,rgba(10,12,12,.58) 100%),
+    url('../data/art/backgrounds/map0-boss.webp') center/cover no-repeat!important;
+  border-color:#9e8054!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-none{--item-quality-color:#8c8376}
+:root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-0{--item-quality-color:#d8cbb6}
+:root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-1{--item-quality-color:#74cc92}
+:root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-2{--item-quality-color:#78b7f5}
+:root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-3{--item-quality-color:#e8be62}
+:root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-0,
+:root[data-ui-theme="night"]:not(#tabletop-none) .rank-0,
+:root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-0{color:#e6dcc8!important}
+:root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-1,
+:root[data-ui-theme="night"]:not(#tabletop-none) .rank-1,
+:root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-1{color:#74cc92!important}
+:root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-2,
+:root[data-ui-theme="night"]:not(#tabletop-none) .rank-2,
+:root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-2{color:#78b7f5!important}
+:root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-3,
+:root[data-ui-theme="night"]:not(#tabletop-none) .rank-3,
+:root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-3{color:#e8be62!important}
+:root[data-ui-theme="night"] .item-slot[data-item-kind="gem"][data-item-key="3"] .item-slot-art,
+:root[data-ui-theme="night"] .item-slot[data-item-kind="gem"][data-item-key="8"] .item-slot-art,
+:root[data-ui-theme="night"] .item-slot[data-item-kind="gem"][data-item-key="13"] .item-slot-art,
+:root[data-ui-theme="night"] .bag-cell[data-item-kind="gem"][data-item-key="3"] .bag-cell-art,
+:root[data-ui-theme="night"] .bag-cell[data-item-kind="gem"][data-item-key="8"] .bag-cell-art,
+:root[data-ui-theme="night"] .bag-cell[data-item-kind="gem"][data-item-key="13"] .bag-cell-art{
+  color:#e8edf7!important;
+}
+:root[data-ui-theme="night"] .element-fire,:root[data-ui-theme="night"] .event-damage{color:#f08866!important}
+:root[data-ui-theme="night"] .element-ice{color:#7ec2f0!important}
+:root[data-ui-theme="night"] .element-wind{color:#78cc98!important}
+:root[data-ui-theme="night"] .element-light,:root[data-ui-theme="night"] .event-loot{color:#ebbf65!important}
+:root[data-ui-theme="night"] .element-shadow{color:#caa0f0!important}
+:root[data-ui-theme="night"] .loot-fx-name{
+  background-color:#2a221a!important;
+  background-image:none!important;
+  box-shadow:0 2px 0 #0e0b08,0 6px 16px rgba(0,0,0,.52)!important;
+}
+
+/* --- DARK WALNUT-WOOD CHARACTER & ENEMY CARDS IN NIGHT MODE (棕木色卡牌 + 高對比亮字) --- */
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit{
+  --card-accent:var(--vs-card,#b88c4a);
+  background-color:#38281c!important;
+  border:2px solid #8a6c44!important;
+  background-image:
+    radial-gradient(circle at 10px 10px,color-mix(in srgb,var(--card-accent) 75%,#e5c178) 1.6px,transparent 2.2px),
+    radial-gradient(circle at calc(100% - 10px) 10px,color-mix(in srgb,var(--card-accent) 75%,#e5c178) 1.6px,transparent 2.2px),
+    radial-gradient(circle at 10px calc(100% - 10px),color-mix(in srgb,var(--card-accent) 75%,#e5c178) 1.6px,transparent 2.2px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),color-mix(in srgb,var(--card-accent) 75%,#e5c178) 1.6px,transparent 2.2px),
+    repeating-linear-gradient(92deg,rgba(255,228,184,.025) 0,rgba(255,228,184,.025) 2px,transparent 2px,transparent 9px),
+    radial-gradient(ellipse 92% 92% at 50% 42%,rgba(235,192,130,.10) 0%,rgba(16,10,6,.42) 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--card-accent) 22%,rgba(74,52,34,.55)) 0%,rgba(44,31,21,.72) 44%,rgba(30,21,14,.86) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,180px 180px!important;
+  background-blend-mode:normal,normal,normal,normal,normal,normal,normal,soft-light!important;
+  color:#f7eedc!important;
+  box-shadow:
+    inset 0 0 0 3.5px #22170f,
+    inset 0 0 0 5px color-mix(in srgb,var(--card-accent) 68%,#b89052),
+    inset 0 0 0 6.5px rgba(242,214,162,.20),
+    0 2px 0 #261b12,
+    0 4px 0 #120c08,
+    0 10px 22px rgba(0,0,0,.58)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-0{--card-accent:#d96b52}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-1{--card-accent:#9f84e8}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-2{--card-accent:#5ec282}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-3{--card-accent:#e0b454}
+
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit:not(.fallen){
+  --card-accent:var(--vs-card,#b56452);
+  background-color:#2d201a!important;
+  border-color:#7d5744!important;
+  background-image:
+    radial-gradient(circle at 10px 10px,color-mix(in srgb,var(--card-accent) 78%,#d49b6a) 1.6px,transparent 2.2px),
+    radial-gradient(circle at calc(100% - 10px) 10px,color-mix(in srgb,var(--card-accent) 78%,#d49b6a) 1.6px,transparent 2.2px),
+    radial-gradient(circle at 10px calc(100% - 10px),color-mix(in srgb,var(--card-accent) 78%,#d49b6a) 1.6px,transparent 2.2px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),color-mix(in srgb,var(--card-accent) 78%,#d49b6a) 1.6px,transparent 2.2px),
+    repeating-linear-gradient(92deg,rgba(255,216,178,.02) 0,rgba(255,216,178,.02) 2px,transparent 2px,transparent 9px),
+    radial-gradient(ellipse 92% 92% at 50% 42%,rgba(218,162,118,.08) 0%,rgba(12,8,6,.48) 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--card-accent) 24%,rgba(58,38,30,.58)) 0%,rgba(37,26,20,.76) 46%,rgba(24,17,13,.88) 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,180px 180px!important;
+  background-blend-mode:normal,normal,normal,normal,normal,normal,normal,soft-light!important;
+  box-shadow:
+    inset 0 0 0 3.5px #1c130f,
+    inset 0 0 0 5px color-mix(in srgb,var(--card-accent) 72%,#8c6248),
+    inset 0 0 0 6.5px rgba(242,202,158,.18),
+    0 2px 0 #211711,
+    0 4px 0 #100a07,
+    0 10px 22px rgba(0,0,0,.58)!important;
+}
+
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-protagonist{
+  --card-accent:#e0b252;
+  background-color:#402e1e!important;
+  border-color:#c99b44!important;
+  box-shadow:
+    inset 0 0 0 3.5px #24190e,
+    inset 0 0 0 5.5px #d4a246,
+    inset 0 0 0 7px rgba(255,232,172,.26),
+    0 2px 0 #2e2012,
+    0 4px 0 #140e08,
+    0 12px 24px rgba(0,0,0,.64)!important;
+}
+
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-casting{
+  box-shadow:
+    inset 0 0 0 3.5px #24190e,
+    inset 0 0 0 5.5px #ebb84e,
+    0 0 0 2px rgba(235,184,78,.58),
+    0 4px 0 #140e08,
+    0 12px 26px rgba(0,0,0,.68)!important;
+}
+
+/* Dark Walnut Card Nameplate Banner & High-Contrast Ivory Text */
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card-accent) 18%,#4a3625) 0%,#2d2015 100%)!important;
+  border:1px solid color-mix(in srgb,var(--card-accent) 52%,#9e7d4c)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,236,196,.22),
+    inset 0 -1px 0 rgba(0,0,0,.48),
+    0 2px 4px rgba(0,0,0,.35)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title b{
+  color:#fbf3e3!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.65)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title span{
+  color:#dfd0b4!important;
+}
+
+/* Warm illuminated parchment artwork window inside dark walnut cards so ink portraits stay vivid */
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img),
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-elite,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-acting,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:not(:has(img)){
+  background:
+    radial-gradient(ellipse at 50% 44%,#f3ead7 0%,#d9c7a8 100%),
+    url('../data/art/ui/cardstock-linen.webp')!important;
+  border:1.5px solid color-mix(in srgb,var(--card-accent,#c29a58) 65%,#a6844c)!important;
+  box-shadow:
+    inset 0 2px 6px rgba(38,24,12,.34),
+    0 0 0 1px rgba(18,12,7,.7),
+    0 3px 8px rgba(0,0,0,.42)!important;
+}
+
+/* Crisp High-Contrast Readouts on Dark Walnut Cards */
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-numbers,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-numbers b,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-mp>small,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge-name,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-face-title,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-face-title>b{
+  color:#f7eedc!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-charge-time,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-face-title>span{
+  color:#dfd0b4!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.48)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-status-strip{
+  border-top-color:rgba(218,184,124,.24)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-status-strip .seconds-state-empty,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .seconds-state-empty{
+  color:#c9b89c!important;
+  opacity:1!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-cast-slot .seconds-cast-label,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-cast-pop{
+  color:#f5cf78!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.85)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .battle-health-bar,
+:root[data-ui-theme="night"] .battle-health-bar{
+  background:#1c140e!important;
+  border-color:#6b553b!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-mp-track{
+  background:#161b22!important;
+  border-color:#4b6785!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-track,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-charge-track{
+  height:8px!important;
+  box-sizing:border-box!important;
+  background:#140e09!important;
+  border:1px solid #8a6e46!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.72)!important;
+  overflow:hidden!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-charge-fill{
+  height:100%!important;
+  min-height:6px!important;
+  background:linear-gradient(90deg,#e0a028,#ffd466)!important;
+  box-shadow:0 0 6px rgba(255,212,102,.45),inset 0 1px 0 rgba(255,248,214,.65)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-charge-skill .seconds-charge-fill{
+  background:linear-gradient(90deg,#9470de,#c4a8ff)!important;
+  box-shadow:0 0 6px rgba(196,168,255,.4)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-charge.needs-mp .seconds-charge-fill{
+  background:linear-gradient(90deg,#5b76b0,#89a7e6)!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-stack>.seconds-face-dots>i,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-stack>.seconds-face-dots>i{
+  background:#6b573f!important;
+}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-stack>.seconds-face-dots>i.on,
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-stack>.seconds-face-dots>i.on{
+  background:#ebb84e!important;
+}
+/* High-contrast status chits inside dark walnut cards */
+:root[data-ui-theme="night"] #app .unit-status-icon{
+  background:#221912!important;
+  color:#f5ede0!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-stat-buff,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-stat-buff{
+  color:#78e09e!important;border-color:#4eb574!important;background:#193625!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-stat-debuff,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-stat-debuff{
+  color:#ff8a80!important;border-color:#d95b50!important;background:#3d1b18!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-shield,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-shield{
+  color:#9cd4ff!important;border-color:#5395cc!important;background:#182e42!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-regen,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-regen{
+  color:#7ce8c2!important;border-color:#44ad88!important;background:#16382d!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-taunt,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-taunt{
+  color:#ffd06b!important;border-color:#cc9433!important;background:#3d2c12!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-freeze,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-freeze{
+  color:#7fd4ff!important;border-color:#479ec9!important;background:#143242!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-control,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-control{
+  color:#d4a6ff!important;border-color:#9e69cc!important;background:#2f1c42!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-rage,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-rage,
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-followup,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-followup{
+  color:#ffaa6b!important;border-color:#cf7438!important;background:#402210!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-special,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-special{
+  color:#8cc8ff!important;border-color:#4f8ec7!important;background:#1a2f42!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-special-buff,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-special-buff{
+  color:#ffe075!important;border-color:#cfa536!important;background:#3d3012!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-icon.tone-special-debuff,
+:root[data-ui-theme="night"] .battle-status-detail-icon.tone-special-debuff{
+  color:#f29cf5!important;border-color:#bd63c2!important;background:#3b183d!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-count,
+:root[data-ui-theme="night"] #app .unit-status-turns{
+  background:#1a130e!important;
+}
+:root[data-ui-theme="night"] #app .unit-status-turns.is-actions{color:#ffb370!important}
+:root[data-ui-theme="night"] #app .unit-status-turns.is-seconds{color:#7cd4ff!important}
+
+/* Mobile bottom bar & inline journal consistency */
+@media(max-width:900px){
+  #app>.layout>aside nav button.game-menu-item.active{
+    background:var(--primary)!important;
+    color:var(--on-primary)!important;
+  }
+  #app>.layout>aside nav .mobile-more-pages{
+    background:var(--panel)!important;
+    border-color:var(--line-strong)!important;
+  }
+  .mobile-journal-toggle,.mobile-loot-toggle{
+    background:var(--surface)!important;
+    color:var(--text)!important;
+    border-color:var(--line-strong)!important;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit,
+  #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit,
+  #app .bag-cell,
+  .item-slot,
+  button{
+    transition:none!important;
+    transform:none!important;
+  }
+}
+
+/* ===== Hand-Painted Skill Icons (data/art/skills/*.webp) ===== */
+.skill-art-glyph{
+  display:inline-grid!important;
+  place-items:center!important;
+  flex:none;
+  line-height:0;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+.skill-art-img{
+  display:block;
+  width:28px;
+  height:28px;
+  object-fit:contain;
+  filter:drop-shadow(0 1px 1.5px rgba(32,21,11,.36));
+  user-select:none;
+  pointer-events:none;
+}
+:root[data-ui-theme="night"] .skill-art-img{
+  filter:drop-shadow(0 1px 2.5px rgba(0,0,0,.62));
+}
+#app .skill-cell-art .skill-art-img{width:46px;height:46px}
+#app .skill-pick-art .skill-art-img{width:38px;height:38px}
+#app .skill-catalog-icon .skill-art-img{width:34px;height:34px}
+#app .skill-slot-name .skill-art-img,
+#modal .skill-slot-name .skill-art-img{width:34px;height:34px}
+#app .skill-passive-detail .skill-art-img,
+#modal .skill-passive-detail .skill-art-img{width:32px;height:32px}
+#app .skill-new-guide .skill-art-img{width:28px;height:28px}
+#app .skill-list-title .skill-art-img,
+#app .companion-skill-card .skill-art-img{width:30px;height:30px}
+.gear-skill-slot-title-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.gear-skill-slot-title{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.gear-skill-slot-title .skill-art-img{
+  width:34px;
+  height:34px;
+}
+@media(max-width:600px){
+  #app .skill-cell-art .skill-art-img{width:38px;height:38px}
+  #app .skill-pick-art .skill-art-img{width:32px;height:32px}
+}
+
+/* Portrait medallion img sizing safeguard so portraits always fill the square window cleanly */
+#app .seconds-battlefield .battle-enemy-icon .enemy-icon-art>span{
+  width:100%!important;
+  height:100%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#app .seconds-battlefield .battle-enemy-icon .enemy-icon-art img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+}
+
+/* Bag material/gem modal: float close button cleanly in corner with no extra top blank row */
+#modal:has(>.bag-item-dialog-top){
+  position:relative!important;
+}
+#modal>.bag-item-dialog-top{
+  position:absolute!important;
+  top:12px!important;
+  right:12px!important;
+  margin:0!important;
+  z-index:2;
+}
+#modal .bag-item-detail .bag-detail-head{
+  padding-right:48px!important;
+}
+

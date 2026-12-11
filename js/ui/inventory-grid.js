@@ -57,7 +57,7 @@
     // Same socket rule as the existing badge (skill-system-ui.js): one circle per socket, filled with the gem's colour.
     const gems=g.skillSockets?.count>0?g.skillSockets.gems.slice(0,g.skillSockets.count):[];
     const socketLabel=gems.map((x,i)=>'第 '+(i+1)+' 孔：'+(GEMS[x]?.name||'空孔')).join('、');
-    const sockets=gems.length?`<span class="bag-cell-br bag-sockets equipment-socket-badge" role="img" aria-label="${attr(socketLabel)}">${gems.map(x=>`<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="${attr(GEMS[x]?.color||'none')}" stroke="currentColor"/></svg>`).join('')}</span>`:'';
+    const sockets=gems.length?`<span class="bag-cell-br bag-sockets equipment-socket-badge" role="img" aria-label="${attr(socketLabel)}">${gems.map(x=>{const c=GEMS[x]?.color;return c?`<span class="gem-socket-pip is-filled" style="--socket-gem:${attr(c)}" aria-hidden="true"></span>`:`<span class="gem-socket-pip is-empty" aria-hidden="true"></span>`;}).join('')}</span>`:'';
     const plus=g.plus>0?`<span class="bag-cell-tl">+${g.plus}</span>`:'';
     const lock=g.locked?`<span class="bag-cell-tr bag-lock">${lockSvg}</span>`:'';
     const isUnique=!!globalThis.EmberwildStages?.isUniqueSkillGear?.(g);

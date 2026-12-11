@@ -104,6 +104,8 @@ function skillIconHTML(type,options={},inline=false){
 // currently selected elsewhere. Auto icons stay compact; configured appearance
 // keeps its own size unless a small loadout preview explicitly requests one.
 function skillIconFor(job,kind,index,options={}){
+  const painted=globalThis.EmberwildSkillArt?.skillIconFor?.(job,kind,index);
+  if(painted)return painted;
   const sk=kind==='core'?CLASSES[job]?.skills?.[index]:kind==='support'?SUPPORT[job]?.[index]:null;
   if(!sk)return '';
   const meta=kind==='core'?M.coreMeta(job,index):sk;

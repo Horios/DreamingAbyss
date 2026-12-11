@@ -43,7 +43,7 @@
  function artwork(e){
   if(artworkOwner!==party){monsterArtwork.clear();usedArtwork.clear();artworkOwner=party;}
   if(globalThis.EmberwildAvatars?.style==='artwork'){const id=String(e.monsterId||''),boss=e.kind==='boss'||e.kind==='final';
-   if(MONSTER_PAINTINGS.has(id)){const file=id+(e.kind==='elite'&&!boss&&id!=='map0_boss'?'-elite':'');return `<img class="monster-img" src="data/art/monsters/${file}.webp" alt="" loading="lazy" decoding="async" draggable="false">`;}}
+   if(MONSTER_PAINTINGS.has(id)){const file=id+(e.kind==='elite'&&!boss&&id!=='map0_boss'?'-elite':'');return `<img class="monster-img" src="data/art/monsters/${file}.webp?v=20261211-v0315" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=20261211-v0315&r='+Date.now();}">`;}}
   const name=baseMonsterName(e);if(monsterArtwork.has(name))return monsterArtwork.get(name);
   let html=enemyArt(e);
   // Cache visual assignments only. Different names never share the same SVG;
