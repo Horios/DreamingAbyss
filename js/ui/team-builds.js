@@ -78,7 +78,7 @@
   globalThis.individualSkillsView=function(){
     if(state!==T.player()||!T.build())return skillBase();
     T.capture();const p=T.plan(),job=viewedSkillClass(),current=p.job===job,h=current?T.player():previewHero(job),tot=T.budgets();
-    const summary=current?`<p>技能沒有技能點成本；符合取得方式後即可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>免費重置本隊技能</button></div>${globalThis.__EMBERWILD_SKILL_UI.loadout()}`:`<p>檢視此職業的主角技能與取得方式。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
+    const summary=current?`<p>技能沒有技能點成本；符合取得方式後可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>重置本隊技能</button></div>${globalThis.__EMBERWILD_SKILL_UI.loadout()}`:`<p>檢視此職業的主角技能與取得方式。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
     return classTabs(job)+`<section class="panel player-class-skills" data-player-skill-class="${job}"><h2>${esc(CLASSES[job].name)} · 主角技能</h2>${summary}</section>`+withHero(h,()=>teamSkillRows(job,h,current))+(current?globalThis.__EMBERWILD_SKILL_UI.devTools():'');
   };
   const skillsBase=skillsView;

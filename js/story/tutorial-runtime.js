@@ -397,7 +397,7 @@
  function layer(id,tag='div'){let n=document.getElementById(id);if(!n){n=document.createElement(tag);n.id=id;n.hidden=true;document.body.appendChild(n);}return n;}
  function cardHTML(c){
   const {m,step}=c,i=session.index,n=m.steps.length,unavail=stepUnavailable(c),target=resolve(step.target),explainOnly=replayExplain(step);
-  const wait=explainOnly||step.advance.type==='next'?'':step.advance.type==='event'?'完成「'+(M.EVENTS[step.advance.key]||step.advance.key)+'」後自動繼續':step.advance.type==='click'?'點擊高亮的位置後自動繼續，也可以直接按「下一步」':step.advance.type==='page'?'前往「'+(M.PAGES[step.advance.key]||'')+'」後自動繼續':'達成「'+label(step.advance.condition)+'」後自動繼續';
+  const wait=explainOnly||step.advance.type==='next'?'':step.advance.type==='event'?'完成「'+(M.EVENTS[step.advance.key]||step.advance.key)+'」後自動繼續':step.advance.type==='click'?'點擊高亮的位置後自動繼續，也可以按「下一步」':step.advance.type==='page'?'前往「'+(M.PAGES[step.advance.key]||'')+'」後自動繼續':'達成「'+label(step.advance.condition)+'」後自動繼續';
   const missing=step.target&&target.state!=='found'?`<p class="tutorial-warn">${target.state==='missing'?'畫面上找不到要說明的位置。':'要說明的位置目前看不到或無法操作。'}可以按「下一步」或結束教學。</p>`:'';
   const mode=session.mode==='test'?'<span class="tutorial-mode">測試</span>':session.mode==='replay'?'<span class="tutorial-mode">重播</span>':'';
   const buttons=[];

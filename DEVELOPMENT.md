@@ -2561,3 +2561,8 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - 選項 → 一般 新增「角色與怪物圖示」：角色圖片／簡單圖示，存於 localStorage `emberwild-art-style`，預設角色圖片。
 - `battle-summary.js`：角色圖片模式下怪物以 monsterId 對應圖片，菁英用菁英版。
 - `save-validation.js`：接受新的 avatarId。
+
+### v0.307.01 介面文字精簡
+
+- 去除冗詞：沒有花費就不寫「免費」（寶石拆除替換、鑑定、許願湖投入、重置本隊技能）；遊戲沒有體力系統，刪除「零體力」「不耗體力」；「即可」「直接」「完全」等在不改意思時刪除。教學文字同步改 `data/balance/systems/tutorials.json` 並重建 `data/balance.json`。
+- `data/preview-version.json` 改回單行、檔尾無換行。

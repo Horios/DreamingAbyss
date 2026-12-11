@@ -236,7 +236,7 @@
                 <button type="button" class="primary" onclick="unifiedGearExtract('${esc(g.id)}','${esc(t.id)}')">萃取給此信物</button>
               </div>`;
             }).join('')
-          : '<p class="small">尚未持有夥伴信物，招募或獲得信物後即可在此萃取。</p>');
+          : '<p class="small">尚未持有夥伴信物，取得信物後可在此萃取。</p>');
     }
 
     if (bare) return body;

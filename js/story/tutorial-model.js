@@ -182,7 +182,7 @@
    // v0.305.01: the lesson uses the enhancement window's 寶石鑲嵌 tab, opened by the worn slot's 「鑲嵌」 button.
    step('move','打開鑲嵌','女神另外給了一顆赤焰石。按護符的「鑲嵌」打開強化視窗的寶石鑲嵌。',{page:'worn',target:'worn.socketOpen',advance:{type:'event',key:'socketsOpened'}}),
    step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'enhance.socketSlot',advance:{type:'event',key:'socketSelected'}}),
-   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'enhance.gemChoice',advance:{type:'event',key:'gemSocketed'}})
+   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'enhance.gemChoice',advance:{type:'event',key:'gemSocketed'}})
   ]}),
   makeModule({id:'onboarding_practice',title:'首次探索戰鬥',category:'battle',description:'新手引導：開始探索並完成第一場戰鬥。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueStage','practice')]),skippable:false,steps:[
@@ -243,7 +243,7 @@
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone'),condition('socketGearWorn')]),steps:[
    step('badge','鑲嵌孔','裝備名稱旁的圓圈是鑲嵌孔。空心是空孔，有顏色的圓圈代表已放入的寶石。',{page:'worn',target:'worn.socketBadge'}),
    step('move','打開鑲嵌','按裝備的「鑲嵌」打開強化視窗的寶石鑲嵌。',{page:'worn',target:'worn.socketOpen'}),
-   step('gem','放入寶石','在強化視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketOpen'})
+   step('gem','放入寶石','在強化視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketOpen'})
   ]}),
   makeModule({id:'boss_basics',title:'BOSS 製作',category:'equipment',description:'用首領材料製作職業專屬裝備。第一次進入 BOSS 製作時開始。',
    trigger:{type:'pageEnter',page:'crafting'},prerequisites:group([condition('prologueDone')]),steps:[
