@@ -64,7 +64,9 @@
   }
 
   const icons={bestiary:'book-open-text',wishingLake:'waves',battle:'swords',statistics:'chart-no-axes-combined',shop:'store',guide:'book-open',roster:'users',partnerRoster:'contact',character:'user-round',skills:'sparkles',equipment:'backpack',worn:'shield',forge:'hammer',crafting:'anvil',town:'anvil','story-main':'scroll-text','story-side':'scroll','story-npc':'message-circle',quests:'clipboard-list'};
-  const navIcon=id=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(icons[id]||'folder'),[],{size:18});
+  // v0.309.01 天賦樹: an evolution tree, one root node splitting into three branches that end in nodes.
+  const TALENT_ICON='<svg class="talent-tree-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.2"/><path d="M12 6.2v4.3"/><path d="M12 10.5c-3.5 0-7 1.6-7 5.3"/><path d="M12 10.5c3.5 0 7 1.6 7 5.3"/><path d="M12 10.5v5.3"/><circle cx="5" cy="18.3" r="2.2"/><circle cx="12" cy="18.3" r="2.2"/><circle cx="19" cy="18.3" r="2.2"/></svg>';
+  const navIcon=id=>id==='talents'?TALENT_ICON:__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(icons[id]||'folder'),[],{size:18});
   // Top menu categories use the same Lucide line icons as the rest of the interface.
   const groupIcons={explore:'swords',team:'users',town:'anvil',codex:'book-open-text','adventure-config':'users',skills:'scroll-text',gear:'swords',bag:'backpack',partners:'handshake',character:'user-round',missions:'clipboard-list',map:'compass',shop:'store',crafting:'anvil',adventure:'compass',equipment:'backpack'};
   // 城鎮: several houses side by side, drawn in the same 24-unit line style as the Lucide icons.
