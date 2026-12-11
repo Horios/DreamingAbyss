@@ -63,14 +63,12 @@
           const sid=skillIdForForm(info);if(!sid)continue;
           const dedup=info.formId+':'+sid;if(seen.has(dedup))continue;seen.add(dedup);
           const sk=globalThis.__EMBERWILD_SKILLS?.byId?.(sid);
-          const extracted=!!(globalThis.EmberwildStages?.isSkillExtractedToToken?.(sid)||globalThis.__EMBERWILD_SKILL_EXTRACTION?.isSkillExtracted?.(sid));
           const skillDesc=sk?(typeof globalThis.skillDisplayDesc==='function'?globalThis.skillDisplayDesc(sk):(sk.summary||sk.description||sk.desc||'')):'';
           out.push({
             gearName:info.form.name||r.name||info.formId,
             skillId:sid,
             skillName:sk?.name||sid,
-            skillDesc:String(skillDesc||'').trim()||'穿戴或萃取至夥伴信物後可於戰鬥中啟用。',
-            extracted
+            skillDesc:String(skillDesc||'').trim()||'穿戴或萃取至夥伴信物後可於戰鬥中啟用。'
           });
         }
       }
@@ -79,7 +77,7 @@
   }
   function uniqueGearGuideHTML(entries){
     if(!entries.length)return '';
-    return `<div class="bestiary-unique-guide">${entries.map(e=>`<div class="bestiary-unique-gear-row" data-bestiary-unique-skill="${esc(e.skillId)}"><div class="bestiary-unique-gear-head"><strong>${esc(e.gearName)}</strong><span class="gear-extract-badge ${e.extracted?'is-extracted':'is-unextracted'}">${e.extracted?'已萃取至夥伴信物':'未萃取'}</span></div><div class="bestiary-unique-gear-skill"><b>${esc(e.skillName)}</b>：${esc(e.skillDesc)}</div></div>`).join('')}</div>`;
+    return `<div class="bestiary-unique-guide">${entries.map(e=>`<div class="bestiary-unique-gear-row" data-bestiary-unique-skill="${esc(e.skillId)}"><div class="bestiary-unique-gear-head"><strong>${esc(e.gearName)}</strong></div><div class="bestiary-unique-gear-skill"><b>${esc(e.skillName)}</b>：${esc(e.skillDesc)}</div></div>`).join('')}</div>`;
   }
   const dropHTML=g=>Object.entries(g).filter(([,v])=>v.length).map(([k,v])=>`<p class="bestiary-drop"><b>${k}</b>${v.map(x=>esc(x)).join('、')}</p>`).join('')||'<p class="bestiary-drop">沒有額外掉落。</p>';
   function card(m){
