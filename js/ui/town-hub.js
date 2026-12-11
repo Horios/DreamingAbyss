@@ -112,11 +112,7 @@
     // Place unlocked features first and not-yet-unlocked features at the end.
     cards.sort((a, b) => Number(a.locked) - Number(b.locked));
 
-    const stageInfo = stages ? stages.status() : { currentStage: 1 };
-    const stageNames = ['', '階段一・開局掛機期', '階段二・首次構築期', '階段三・鍛造過渡期', '階段四・深度微調期'];
-
-    return heading('TOWN / 城鎮', '城鎮', `<span class="tag">${esc(stageNames[stageInfo.currentStage] || '')}</span>`) +
-      `<p class="small">所有副系統皆為零體力、單向收斂至裝備與角色成長。裝備強化、洗鍊、鑲嵌與夥伴信物萃取都在強化工坊進行。</p>` +
+    return heading('TOWN / 城鎮', '城鎮') +
       `<section class="town-hub-grid" aria-label="城鎮入口">${cards.map(card => `
         <article class="town-hub-card ${card.locked ? 'is-stage-locked' : ''}" data-town-card="${card.id}">
           <div>
