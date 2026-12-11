@@ -146,7 +146,7 @@
   function productRow(input,rule,random){
     const offer=resolvedOffer(input),name=offerName(offer,rule),description=offerDescription(offer,rule),effect=offerEffect(offer),slot=stockSlot(offer),stock=Number(slot?.object?.[slot.key])||0;
     const kind=['ore','dust'].includes(offer.kind)?'material':offer.kind,key=offer.kind==='ore'?'鍛鐵':offer.kind==='dust'?'粉塵':offer.key;
-    return `<article class="shop-product-row icon-product ${random?'random-shop-row':'fixed-shop-row'}"><div class="shop-product-visual">${itemSlotHTML(kind,key,{count:offer.qty,displayName:name!==rawOfferName(offer)?name:undefined,extra:description+' '+effect,context:'shop',detailLabel:'商品數量',price:globalThis.shopPayablePrice?.(offer.price)??offer.price,shopType:random?'market':'fixed',shopId:random?input.id:rule.id,sold:!!input.sold,lockedReason:healingPotionShopLock(offerItem(offer))})}<span class="shop-product-stock">庫存<br><b>${stock.toLocaleString()}</b></span></div><small class="shop-product-label">${esc(name)}</small></article>`;
+    return `<article class="shop-product-row icon-product ${random?'random-shop-row':'fixed-shop-row'}"><div class="shop-product-visual">${itemSlotHTML(kind,key,{count:offer.qty,displayName:name!==rawOfferName(offer)?name:undefined,extra:effect,context:'shop',detailLabel:'商品數量',price:globalThis.shopPayablePrice?.(offer.price)??offer.price,shopType:random?'market':'fixed',shopId:random?input.id:rule.id,sold:!!input.sold,lockedReason:healingPotionShopLock(offerItem(offer))})}<span class="shop-product-stock">庫存<br><b>${stock.toLocaleString()}</b></span></div><small class="shop-product-label">${esc(name)}</small></article>`;
   }
   marketCards=function(){const offers=party.market?.offers?.filter(marketOfferIsListed)||[];return offers.length?offers.map(o=>productRow(o,marketRule(resolvedOffer(o)),true)).join(''):'<div class="shop-empty">本批沒有隨機商品。</div>';};
   const baseValidateParty=validateParty;
@@ -155,9 +155,10 @@
       for(const [i,offer] of p.market.offers.entries()){if(offer.kind==='item'&&!SHOP.some(x=>x.id===offer.key))throw Error('商店存檔引用不存在的道具：'+offer.key);if(typeof raw.offers?.[i]?.ruleId==='string')offer.ruleId=raw.offers[i].ruleId;}
     }return p;
   };
-  const SHOP_CATEGORIES=[['equipment','裝備商店'],['random','隨機商品'],['fixed','固定商品']];
-  let shopCategory='random';
+  const SHOP_CATEGORIES=[['equipment','裝備商店'],['general','雜貨商店']];
+  let shopCategory='general';
   globalThis.setShopCategory=function(id){
+    if(id==='random'||id==='fixed')id='general';
     if(!SHOP_CATEGORIES.some(([key])=>key===id))return false;
     shopCategory=id;if(state)render();return true;
   };
@@ -167,11 +168,13 @@
     const tabs=`<nav class="shop-category-tabs" aria-label="商店分類">${SHOP_CATEGORIES.map(([id,name])=>`<button class="${shopCategory===id?'primary':''}" aria-pressed="${shopCategory===id}" onclick="setShopCategory('${id}')">${name}</button>`).join('')}</nav>`;
     let section;
     if(shopCategory==='equipment')section=globalThis.equipmentShopView?.()||'<div class="shop-empty">裝備商店尚未載入。</div>';
-    else if(shopCategory==='fixed'){
+    else{
       const fixed=SHOP_SETTINGS.fixedOffers.entries.filter(x=>x.enabled).map(rule=>productRow(fixedOffer(rule),rule,false)).join('');
-      section=`<section class="shop-section shop-fixed-section"><div class="shop-section-head"><h2>固定商品</h2><span class="small">購買後進入共用背包；使用請到「背包 → 消耗品」。</span></div><div class="shop-product-grid">${fixed||'<div class="shop-empty">目前沒有上架固定商品。</div>'}</div></section>`;
-    }else section=`<section class="shop-section shop-random-section"><div class="shop-section-head"><h2>隨機商品</h2><div class="shop-refresh-meta"><span>第 ${party.market.serial} 批</span><span>今日已刷新 <b>${rc}</b> 次</span><span>每日 0 點重置刷新價格</span></div><div class="actions"><button onclick="refreshMarket()" ${state.gold<cost||!hasRandomRules()?'disabled':''}>刷新 · ${cost} 金幣</button></div></div><div class="shop-product-grid">${marketCards()}</div></section>`;
-    return heading('SUPPLIES / 全隊共用','商店')+tabs+`<div class="shop-catalog-scroll" data-shop-category="${shopCategory}">${section}</div>`;
+      section=`<details class="shop-section shop-random-section" open><summary class="shop-section-head"><h2>隨機商品</h2><div class="shop-refresh-meta"><span>第 ${party.market.serial} 批</span><span>今日已刷新 <b>${rc}</b> 次</span><span>每日 0 點重置刷新價格</span></div><div class="actions"><button onclick="event.preventDefault();refreshMarket()" ${state.gold<cost||!hasRandomRules()?'disabled':''}>刷新 · ${cost} 金幣</button></div></summary><div class="shop-product-grid">${marketCards()}</div></details>`
+        +`<details class="shop-section shop-fixed-section" open><summary class="shop-section-head"><h2>固定商品</h2><span class="small">購買後進入共用背包；使用請到「背包 → 消耗品」。</span></summary><div class="shop-product-grid">${fixed||'<div class="shop-empty">目前沒有上架固定商品。</div>'}</div></details>`;
+    }
+    const vip=Math.max(0,Math.floor(Number(party?.story?.vip)||0)),vipTier=['none','bronze','silver','gold'][Math.min(vip,3)],vipName=['','銅級','銀級','金級'][vip]||'VIP '+vip+' 級',vipTag=`<span class="shop-vip-tag vip-${vipTier}">${vip?vipName+' VIP 優惠套用中':'無套用中的 VIP 優惠'}</span>`;
+    return heading('SUPPLIES / 全隊共用','商店'+vipTag)+tabs+`<div class="shop-catalog-scroll" data-shop-category="${shopCategory}">${section}</div>`;
   };
 
   const LEVEL_SCROLL={id:'level_scroll',name:'升級卷軸',type:'levelScroll',get description(){return globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('item','level_scroll')??'';}};

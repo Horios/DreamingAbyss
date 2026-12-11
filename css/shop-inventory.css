@@ -71,3 +71,5 @@
 .equipment-shop .item-slot-art{flex:0 0 32px;width:32px;height:32px}
 .shop-catalog-scroll:has(.equipment-shop){overflow:visible;max-height:none}
 #equipment-shop-quantity{width:80px}
+details.shop-section>summary{cursor:pointer;list-style:none}details.shop-section>summary::-webkit-details-marker{display:none}details.shop-section>summary>h2::before{content:'▾ ';color:var(--muted)}details.shop-section:not([open])>summary>h2::before{content:'▸ '}details.shop-section:not([open])>summary{margin-bottom:0}.shop-fixed-section{margin-top:10px}
+.shop-vip-tag{display:inline-block;margin-left:10px;padding:2px 8px;border:1px solid;border-radius:4px;font-size:12px;font-weight:500;vertical-align:middle;letter-spacing:0}.shop-vip-tag.vip-none{border-color:#5a5a66;color:#9a9aa6}.shop-vip-tag.vip-bronze{border-color:#e08a4a;color:#f0a066;box-shadow:0 0 6px rgba(224,138,74,.45)}.shop-vip-tag.vip-silver{border-color:#d4dae4;color:#e8edf5;box-shadow:0 0 6px rgba(212,218,228,.45)}.shop-vip-tag.vip-gold{border-color:#f2c44e;color:#ffd970;box-shadow:0 0 6px rgba(242,196,78,.5)}
