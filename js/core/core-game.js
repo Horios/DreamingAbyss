@@ -941,7 +941,7 @@ const speedReset=resetEncounter;resetEncounter=function(){speedReset();lastActio
 
 let battleRate=1,nextActionAt=0;
 const beforePaceReset=resetEncounter;resetEncounter=function(){nextActionAt=0;beforePaceReset();};
-const beforePaceBattle=battleView;battleView=function(){return beforePaceBattle().replace('<div class="text-battle-layout">',`<div class="panel pace-controls"><button onclick="setTab('guide')">戰鬥說明</button></div><div class="text-battle-layout">`);};
+const beforePaceBattle=battleView;battleView=function(){return beforePaceBattle().replace('<div class="text-battle-layout">',`<div class="text-battle-layout">`);};
 
 
 

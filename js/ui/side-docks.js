@@ -198,10 +198,11 @@
     if(main&&on&&centrePage()!=='battle'&&!main.querySelector(':scope>.dock-return-bar'))main.insertAdjacentHTML('afterbegin',backBarHTML());
     let el=layout.querySelector(':scope>main.side-dock');
     if(!on){el?.remove();return;}
-    if(el)scrollTop=el.scrollTop;
     const html=headerHTML()+`<div class="side-dock-body">${viewHTML(dock)}</div>`;
-    if(!el){el=document.createElement('main');el.className='side-dock';el.dataset.dock='left';el.setAttribute('role','complementary');el.setAttribute('aria-label','左側欄');layout.appendChild(el);}
-    if(el.__html!==html){el.innerHTML=html;el.__html=html;el.scrollTop=scrollTop;}
+    // v0.310: a redraw rebuilds the layout, so the column is new each time; its scroll position is kept by a listener.
+    if(!el){el=document.createElement('main');el.className='side-dock';el.dataset.dock='left';el.setAttribute('role','complementary');el.setAttribute('aria-label','左側欄');el.addEventListener('scroll',()=>{scrollTop=el.scrollTop;},{passive:true});layout.appendChild(el);}
+    if(el.__html!==html){el.innerHTML=html;el.__html=html;}
+    if(el.scrollTop!==scrollTop)el.scrollTop=scrollTop;
     // Item details float beside the column (full size) after a bag slot is chosen; ✕, Esc or switching pages closes them.
     const pane=el.querySelector('.inventory-detail-wrap');
     if(pane&&!pane.querySelector(':scope>.dock-detail-close'))pane.insertAdjacentHTML('afterbegin','<button type="button" class="dock-detail-close" aria-label="關閉道具詳情" onclick="closeDockDetail()">✕</button>');

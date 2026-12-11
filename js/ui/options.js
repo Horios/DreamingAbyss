@@ -1,5 +1,5 @@
 /* Account actions live in Options.
-   Options are grouped into 一般 (appearance), 教學回顧 (js/story/tutorial-runtime.js), 存檔 (save, export, import, title) and 其他 (codes, test data). */
+   Options are grouped into 一般, 視覺 (appearance), 存檔 (save, export, import, title) and 其他 (codes, test data). */
 (function(){
   /* v0.283: the game menu is a fixed bar along the bottom of the screen; the old left/top/bottom choice is gone.
      A previously saved choice is ignored and removed. */
@@ -8,11 +8,12 @@
   globalThis.getMenuPosition=()=>'bottom';
   globalThis.setMenuPosition=id=>id==='bottom';
 
-  const tabs=[['general','一般'],['tutorials','教學回顧'],['save','存檔'],['other','其他']];
+  const tabs=[['general','一般'],['visual','視覺'],['save','存檔'],['other','其他']];
   let current='general';
   globalThis.setOptionsTab=function(id){if(!tabs.some(([key])=>key===id))return false;current=id;render();return true;};
   const row=(title,text,action)=>`<section class="panel option-row"><div><h2>${title}</h2><p class="small">${text}</p></div>${action}</section>`;
-  function general(){return `${globalThis.uiThemeOptionsView?.()||''}${globalThis.itemDisplayOptionsView?.()||''}${globalThis.artStyleOptionsView?.()||''}${globalThis.numberReminderOptionsView?.()||''}${globalThis.battleEffectsOptionsView?.()||''}${globalThis.storyTextOptionsView?.()||''}`;}
+  function general(){return `${globalThis.numberReminderOptionsView?.()||''}${globalThis.storyTextOptionsView?.()||''}`;}
+  function visual(){return `${globalThis.uiThemeOptionsView?.()||''}${globalThis.itemDisplayOptionsView?.()||''}${globalThis.artStyleOptionsView?.()||''}${globalThis.battleEffectsOptionsView?.()||''}`;}
   function saves(){
     const help=`<section class="panel option-row option-save-help"><div><h2>什麼時候要匯出或匯入？</h2><p class="small">平常進度會自動保存，不需要操作。只有兩種情況要用：<br>・<b>搬移存檔</b>：換電腦、換瀏覽器，或在正式版與測試版之間移動。先在原本的地方「匯出存檔」，再到新的地方「匯入存檔」。<br>・<b>遊戲無法載入</b>：回到標題畫面點該存檔欄位，依提示先匯出備份，再匯入可用的 JSON 備份。</p></div></section>`;
     const copy=IS_PREVIEW?row('從正式版複製存檔',`把正式版欄位 ${ACTIVE_SAVE_SLOT} 的存檔複製到測試版欄位 ${ACTIVE_SAVE_SLOT}，取代目前的測試版進度。正式版存檔不會改變。`,'<button onclick="copyProductionSave()">從正式版複製存檔</button>'):'';
@@ -44,7 +45,7 @@
     return row('兌換碼','輸入兌換碼並領取獎勵。','<button onclick="showTestCodes()">兌換碼</button>');
   }
   globalThis.optionsView=function(){
-    const body={general,tutorials:()=>globalThis.tutorialReviewView?.()||'',save:saves,other}[current]();
+    const body={general,visual,save:saves,other}[current]();
     return heading('OPTIONS / 選項','選項')+`<div class="options-tabs" role="tablist" aria-label="設定分類">${tabs.map(([key,label])=>`<button type="button" role="tab" data-options-tab="${key}" aria-selected="${key===current}" class="${key===current?'primary':''}" onclick="setOptionsTab('${key}')">${label}</button>`).join('')}</div><div class="options-list" role="tabpanel" data-options-panel="${current}">${body}</div>`;
   };
 })();

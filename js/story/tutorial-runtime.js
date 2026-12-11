@@ -278,7 +278,8 @@
   if(mode==='replay'&&!unlocked(m))return {ok:false,error:'這個功能尚未解鎖'};
   if(mode==='replay'&&!m.replayable)return {ok:false,error:'這個教學不提供重播'};
   if(!Number.isSafeInteger(step)||step<0||step>=m.steps.length)return {ok:false,error:'步驟不存在'};
-  if(m.type==='notice'&&mode!=='test'){if(tip&&tip.id!==id&&mode==='normal')return {ok:false,error:'另一個說明正在顯示'};session=null;tip={id,mode};notices.delete(id);if(mode==='normal')rec(id).triggered=true;draw();return {ok:true};}
+  // v0.310: every guide is a one-time popup in the bottom-right corner listing its steps; no step-by-step walkthrough.
+  if(mode!=='test'){if(tip&&tip.id!==id&&mode==='normal')return {ok:false,error:'另一個說明正在顯示'};session=null;tip={id,mode};notices.delete(id);if(mode==='normal'){const r=rec(id);r.triggered=true;r.completed=true;r.skipped=false;r.step=-1;r.revision=m.revision;persist();}draw();return {ok:true};}
   session={id,index:step,mode,paused:false,reason:''};notices.delete(id);
   if(mode==='normal'){const r=rec(id);r.triggered=true;}
   enter(step);return {ok:true};
@@ -350,15 +351,15 @@
    if(!live(m)||!met(m.prerequisites))continue;
    const r=peek(m.id);
    // Revised content: offer it once to players who completed an older revision; never force it.
-   if(m.reprompt&&r?.completed&&(r.revision||1)<m.revision&&(r.notifiedRevision||0)<m.revision&&m.replayable){notices.set(m.id,{kind:'revision'});rec(m.id).notifiedRevision=m.revision;dirty=true;continue;}
+   if(false&&m.reprompt&&r?.completed&&(r.revision||1)<m.revision&&(r.notifiedRevision||0)<m.revision&&m.replayable){notices.set(m.id,{kind:'revision'});rec(m.id).notifiedRevision=m.revision;dirty=true;continue;}
    if(r?.completed||r?.skipped)continue;
-   if(m.trigger.notify&&!r?.notified&&!(m.trigger.type==='pageEnter'&&page===m.trigger.page)){notices.set(m.id,{kind:'unlock'});rec(m.id).notified=true;dirty=true;}
-   if(m.trigger.type==='unlock'&&!r?.notified){notices.set(m.id,{kind:'unlock'});rec(m.id).notified=true;dirty=true;}
+   // v0.310: no 新功能 cards; an unlock guide opens its corner popup once, when nothing else is shown.
+   if(m.trigger.type==='unlock'&&!r?.notified&&!tip&&!session&&!blocked()){rec(m.id).notified=true;dirty=true;begin(m.id,'normal');}
   }
   if(dirty)persist();
   if(session){const c=current();if(c&&stageOver(c.m))return finish(true);if(c&&!session.paused)watch(c);return;}
   // A guide popup belongs to its page: leaving the page puts it away unread, and it shows again on the next visit.
-  if(tip){const m=byId(tip.id);if(tip.mode==='normal'&&m&&page!==m.trigger.page){tip=null;draw();}else return;}
+  if(tip){const m=byId(tip.id);if(tip.mode==='normal'&&m&&m.trigger.type==='pageEnter'&&page!==m.trigger.page){tip=null;draw();}else return;}
   if(blocked())return;
   // One guide at a time: the first eligible module in list order whose page is open starts (or resumes).
   for(const m of design.modules){

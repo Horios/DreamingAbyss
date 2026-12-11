@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>夢淵 · Dreaming Abyss</title><meta name="description" content="即時戰鬥的掛機角色扮演網頁遊戲。"><meta property="og:title" content="夢淵 · Dreaming Abyss"><meta property="og:description" content="即時戰鬥的掛機角色扮演網頁遊戲。"><script src="js/ui/themes.js?v=20261016-themes1"></script><link rel="stylesheet" href="css/base.css?v=20261118-v0158-merge1"><link rel="stylesheet" href="css/navigation-tree.css?v=20261021-group-reminders1"><body><header><a class="brand" href="#" onclick="event.preventDefault();if(typeof returnToTitle==='function')returnToTitle();" title="返回標題畫面"> <span>夢淵<small>DREAMING ABYSS</small></span></a><div id="utilityNavigation" class="utility-navigation" hidden></div><div id="wallet" hidden></div><label class="button title-save-import">匯入存檔<input type="file" accept=".json" onchange="importSave(event)" hidden></label></header><div id="app"><section class="panel" style="margin:32px"><h1>正在啟動夢淵…</h1><p>正在載入遊戲資料，請稍候。原有存檔保留。</p></section></div><noscript><p style="padding:24px">目前環境未允許 JavaScript。請下載 HTML 後使用瀏覽器開啟。</p></noscript><div id="toast" role="status"></div><dialog id="modal"></dialog><link rel="stylesheet" href="css/seconds-battle.css?v=20261210-v0300-dock"><link rel="stylesheet" href="css/top-menu.css?v=20261118-v0158-merge1"><script data-startup-guard src="js/core/startup-guard.js"></script>
+<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>夢淵 · Dreaming Abyss</title><meta name="description" content="即時戰鬥的掛機角色扮演網頁遊戲。"><meta property="og:title" content="夢淵 · Dreaming Abyss"><meta property="og:description" content="即時戰鬥的掛機角色扮演網頁遊戲。"><script src="js/ui/themes.js?v=20261016-themes1"></script><link rel="stylesheet" href="css/base.css?v=20261211-v0310-guide"><link rel="stylesheet" href="css/navigation-tree.css?v=20261021-group-reminders1"><body><header><a class="brand" href="#" onclick="event.preventDefault();if(typeof returnToTitle==='function')returnToTitle();" title="返回標題畫面"> <span>夢淵<small>DREAMING ABYSS</small></span></a><div id="utilityNavigation" class="utility-navigation" hidden></div><div id="wallet" hidden></div><label class="button title-save-import">匯入存檔<input type="file" accept=".json" onchange="importSave(event)" hidden></label></header><div id="app"><section class="panel" style="margin:32px"><h1>正在啟動夢淵…</h1><p>正在載入遊戲資料，請稍候。原有存檔保留。</p></section></div><noscript><p style="padding:24px">目前環境未允許 JavaScript。請下載 HTML 後使用瀏覽器開啟。</p></noscript><div id="toast" role="status"></div><dialog id="modal"></dialog><link rel="stylesheet" href="css/seconds-battle.css?v=20261210-v0300-dock"><link rel="stylesheet" href="css/top-menu.css?v=20261118-v0158-merge1"><script data-startup-guard src="js/core/startup-guard.js"></script>
 <script data-balance-src="js/balance/progression-model.js?v=20261204-v0266-fixed-gear"></script>
 <script data-balance-src="js/items/companion-token-model.js?v=20261204-v0264-speed"></script>
 <script data-balance-src="js/character/companion-model.js?v=20261123-v0196-aspd"></script>
@@ -22,10 +22,10 @@
 <script data-balance-src="js/core/save-validation.js?v=20261211-v030703-erin"></script>
 <script data-balance-src="js/skills/skill-presentation-metadata.js?v=20261022-core-services1"></script>
 <script data-balance-src="js/balance/gameplay-settings-schema.js?v=20261128-v0228-bag-capacity"></script>
-<script data-balance-src="js/ui/core-screen-views.js?v=20261211-diffhide1"></script>
+<script data-balance-src="js/ui/core-screen-views.js?v=20261211-v0310-guide"></script>
 <script data-balance-src="js/ui/core-equipment-views.js?v=20261119-v0169"></script>
 <script data-balance-src="js/ui/core-battle-journal.js?v=20261210-v0296-perf"></script>
-<script data-balance-src="js/core/core-game.js?v=20261211-v030903-enhance"></script>
+<script data-balance-src="js/core/core-game.js?v=20261211-v0310-guide"></script>
 <script data-balance-src="js/core/progression-stages.js?v=20261211-v030712-enhance"></script>
 <link rel="stylesheet" href="css/text-rarity.css?v=20261118-v0158-merge1">
 <script data-balance-src="js/ui/text-rarity-style.js"></script>
@@ -160,7 +160,7 @@
 <script id="shop-inventory-overhaul-system" data-balance-src="js/items/shop-inventory.js?v=20261211-v0304-03-vip"></script>
 <link rel="stylesheet" href="css/options.css?v=20261201-menu-pos">
 <script data-balance-src="js/equipment/equipment-shop.js?v=20261211-v030714-shopsort"></script>
-<script data-balance-src="js/ui/options.js?v=20261211-v0307-art"></script>
+<script data-balance-src="js/ui/options.js?v=20261211-v0310-guide"></script>
 <link rel="stylesheet" href="css/battle-journal-controls.css?v=20261012-stop-dispose1">
 <script data-balance-src="js/items/timed-boost-runtime.js?v=20261119-v0169"></script>
 <script data-balance-src="js/combat/skill-effect-runtime.js?v=20261119-v0173"></script>
@@ -242,7 +242,7 @@
 <script data-balance-src="js/combat/battle-configuration.js?v=20261119-v0169"></script>
 <script data-balance-src="js/combat/seconds-runtime.js?v=20261211-v030901-talents"></script><script data-balance-src="js/combat/online-idle-statistics.js?v=20261204-v0266-fixed-gear"></script><script data-balance-src="js/world/region-vouchers.js?v=20261211-v030711-xpvoucher"></script><script data-balance-src="js/character/level-removal.js?v=20261120-v0179"></script>
 
-<script data-balance-src="js/ui/seconds-battle.js?v=20261211-diffhide1"></script>
+<script data-balance-src="js/ui/seconds-battle.js?v=20261211-v0310-guide"></script>
 <script data-balance-src="js/ui/visual-colors.js?v=20261105-v0079-field1"></script>
 
 <script data-balance-src="js/ui/text-overrides.js?v=20261128-v0229-reset-text"></script>
@@ -254,7 +254,7 @@
 <script data-balance-src="js/ui/skill-page.js?v=20261126-v0220-upstream-fix"></script>
 <script data-balance-src="js/ui/inventory-grid.js?v=20261211-v030711-xpvoucher"></script>
 <script data-balance-src="js/ui/gear-modal.js?v=20261211-v030701-text"></script>
-<script data-balance-src="js/story/tutorial-runtime.js?v=20261211-v030701-text"></script>
+<script data-balance-src="js/story/tutorial-runtime.js?v=20261211-v0310-guide"></script>
 <script data-balance-src="js/ui/bestiary.js?v=20261211-v030717-noextract"></script>
 <script data-balance-src="js/ui/loot-effects.js?v=20261126-v0217-gem-dust"></script>
 <script data-balance-src="js/ui/enhance-window.js?v=20261211-v030715-owned"></script>
@@ -264,10 +264,11 @@
 <script data-balance-src="js/ui/town-hub.js?v=20261211-v030711-xpvoucher"></script>
 <script data-balance-src="js/balance/apply-guard.js?v=20261204-v0264-speed"></script>
 <script data-balance-src="js/ui/responsive-shell.js?v=20261209-v0286-gold"></script>
-<script data-balance-src="js/ui/side-docks.js?v=20261211-v030701-text"></script>
+<script data-balance-src="js/ui/side-docks.js?v=20261211-v0310-guide"></script>
 <script data-balance-src="js/ui/gold-icon.js?v=20261209-v0286-gold"></script>
 <link rel="stylesheet" href="css/talent-tree.css?v=20261211-v0309-talents">
 <script data-balance-src="js/character/talent-model.js?v=20261211-v0309-talents"></script>
 <script data-balance-src="js/character/talent-tree.js?v=20261211-v030902-text"></script>
+<script data-balance-src="js/ui/adventure-guide.js?v=20261211-v0310-guide"></script>
 <script src="js/ui/preview-version.js"></script><script src="js/balance/published-loader.js?v=20261123-v0190-styles"></script>
 </body></html>
