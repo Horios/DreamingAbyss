@@ -45,3 +45,5 @@ span.character-avatar-control:has(img.avatar-img){padding:1px;overflow:hidden}
 /* v0.307.08: effect overlays on painted portraits draw no frame, fill or glow either. */
 #app .battle-enemy-icon:has(img)>.battle-fx,#app .battle-enemy-icon:has(img)>.battle-fx::before,#app .battle-enemy-icon:has(img)>.battle-fx::after{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
 #app .battle-enemy-icon:has(img){outline:0!important}
+#app .seconds-battlefield .unit:has(.battle-enemy-icon img)>.battle-fx{z-index:6!important}
+#app .seconds-battlefield .battle-enemy-icon:has(img)>.battle-fx{z-index:6!important}
