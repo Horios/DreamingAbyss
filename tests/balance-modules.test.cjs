@@ -96,9 +96,3 @@ test('one monster HP edit runs only the field rules of that record, not other mo
  for(const b of ['drops','story','catalogue','wishingLake'])assert(r2.blocks.includes(b),'deleting a monster checks '+b);
 });
 
-test('test selection follows the data a test reads and widens for key changes',()=>{
- const value=[...tool.testsFor(['world/monsters']).keys()],widened=[...tool.testsFor(['world/monsters',...M.dependents('world/monsters')]).keys()];
- assert(value.length>0&&value.length<tool.gateTests().length/3,'a monster value change selects a small subset ('+value.length+')');
- assert(widened.length>value.length);assert(value.every(f=>widened.includes(f)));
- assert(!value.includes('tests/wishing-lake.test.cjs'));
-});

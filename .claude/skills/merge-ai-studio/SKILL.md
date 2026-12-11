@@ -43,11 +43,11 @@ CI 逐一檢查推送範圍內的提交。推送前若遠端多了別人的提�
 
 5. **驗證**
    版號檢查腳本比對的是工作目錄與 `HEAD^`，所以要在**提交之後**執行（見步驟 6），提交前跑會得到錯誤的結果。
-   這一步先挑和這次改動有關的測試跑：新增或修改的 `tests/*.cjs`，加上改到的模組對應的測試（用 `grep -l <模組檔名> tests/*.cjs` 找）。改到 CSS 版面時加跑 `tests/responsive-shell.browser.test.cjs tests/mobile-layout.browser.test.cjs tests/ui-layout.browser.test.cjs`。
+   跑 `npm test`（只有底層測試，約 2 秒）：
    ```bash
-   timeout 500 node --test --test-concurrency=2 <測試檔...> 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"
+   npm test 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"
    ```
-   - 不要跑 `npm test` 完整套件，這個環境會逾時。
+   - ai-studio 帶進來的高階測試（瀏覽器、載入完整遊戲）不要加回；依 `docs/TESTING_POLICY.md` 刪除或改寫成底層測試。
    - 其他失敗：用 `git stash` 或切到合併前的提交跑同一個測試，判斷是 ai-studio 帶進來的還是原本就壞。ai-studio 帶進來的過時斷言可以修正，並寫進開發紀錄。
 
 6. **提交並推送**

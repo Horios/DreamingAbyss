@@ -2525,3 +2525,20 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `enhance-window.js`、`enhance-window.css`：中央裝備格下方加入「點擊中央裝備格可更換裝備」。選擇裝備彈窗的格子掛上道具介紹（滑鼠移上顯示）。裝備屬性顯示鑲嵌孔數與已鑲寶石加成。寶石鑲嵌改為點選孔位再點寶石圖示；寶石圖示有屬性顏色、左上階次（I、II、III、IV）、右下持有數量，滑鼠移上顯示加成。信物萃取改為點選目標格開啟同樣的選擇彈窗（背包／裝備欄），選好後按「萃取」。
 - 修正選擇格中「裝備技能」星星被放大蓋住圖示（啟程護符等）。
 - `index.html`：快取參數改為 `20261211-v0303-workshop`；`data/preview-version.json` 改為 v0.303。
+
+## 測試調整：預設只跑底層測試（2026-12-11）
+
+- `npm test` 改為只跑 14 個底層測試檔（107 項，約 1 秒），不載入完整遊戲、不開瀏覽器。`test:unit` 改為同一組的別名。原本的全部測試改名為 `npm run test:all`。規範見 `docs/TESTING_POLICY.md`。
+- 刪除一直被跳過的 24 項測試：23 項舊存檔相容測試（舊存檔已不再相容），以及 1 項需要正式版 checkout 才會執行的比對測試。`legacy-save-corpus.test.cjs`、`legacy-progression.browser.test.cjs` 整檔刪除，CI 清單同步移除；只被這些測試使用的存檔樣本（`tests/fixtures/saves/`、`legacy-skills-job0~2.json`、`player-before-tokens.json`）一併刪除。
+- 驗證：`npm test` 107 項通過；被修改的 6 個測試檔共 36 項通過。
+
+## 測試調整：刪除高階測試、CI 只跑底層測試（2026-12-11）
+
+- 刪除全部瀏覽器測試（`*.browser.test.cjs`）與載入完整遊戲的整合測試，共 158 個測試檔。其中 21 個檔有不需載入遊戲的測試案例，抽出後以原檔名保留（共 39 項）；依賴版面文字、CSS 或寫死內容數量的案例沒有保留。
+- 刪除跨倉庫完整流程 `scripts/full-test.cjs` 與 `docs/FULL_TEST_FLOW.md`、長時間模擬 `offline-fast-validation.cjs`／`realtime-combat-validation.cjs`、只被高階測試使用的輔助檔與 `tests/fixtures/`。
+- `npm test` 改為 `node --test tests/*.test.cjs`（35 檔、145 項，約 2 秒）；移除 `test:all` 與各分組 `test:*` 指令；`lint` 只檢查 `server.js` 語法。
+- CI：`test-skill-gems.yml` 只保留平衡模組檢查、`npm test` 與預覽版號檢查（部署前檢查沿用此流程）；刪除 `regression-nightly.yml`、`seconds-consistency.yml`。`scripts/balance-modules.cjs` 的測試選擇改為列出 `tests/*.test.cjs`，刪除對應的 CI 選擇測試。
+
+### v0.303.02 合併測試精簡
+
+- 合併 `claude/peaceful-feynman-ezap9b`（刪除高階測試、CI 只跑底層測試）；本分支修改過的高階測試檔依該分支刪除。
