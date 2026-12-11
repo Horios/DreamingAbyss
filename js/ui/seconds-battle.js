@@ -174,7 +174,8 @@
  const pct=v=>{const n=(Number(v)||0)*100;return (n>=10?Math.round(n):n>=1?Math.round(n*10)/10:Math.round(n*100)/100)+'%';};
  const times=v=>'×'+Math.round((Number(v)||0)*100)/100;
  function difficultyPanel(){
-  if(!Array.isArray(MODES)||!MODES.length)return '';
+  // v0.308 只開放一種難度時不顯示難度選擇。
+  if(!Array.isArray(MODES)||!MODES.length||DIFFICULTY_OPEN.length<2)return '';
   const mode=party.difficulty||0,m=MODES[mode]||MODES[0],g=GAMEPLAY_SETTINGS.difficulty?.modes?.[mode]||{},eq=m.equip||[],gem=m.gem||[];
   const buttons=MODES.map((x,i)=>`<button type="button" data-difficulty="${i}" aria-pressed="${i===mode}" class="${i===mode?'primary':''}" onclick="setMapDifficulty(${i})" ${DIFFICULTY_OPEN.includes(i)?'':'disabled title="暫未開放"'}>${esc(x.name)}${DIFFICULTY_OPEN.includes(i)?'':'（暫未開放）'}</button>`).join('');
   // One item at the end of the destination bar; its panel opens over the page so the battlefield keeps its height.
