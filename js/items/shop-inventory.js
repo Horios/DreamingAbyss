@@ -173,7 +173,8 @@
       section=`<details class="shop-section shop-random-section" open><summary class="shop-section-head"><h2>隨機商品</h2><div class="shop-refresh-meta"><span>第 ${party.market.serial} 批</span><span>今日已刷新 <b>${rc}</b> 次</span><span>每日 0 點重置刷新價格</span></div><div class="actions"><button onclick="event.preventDefault();refreshMarket()" ${state.gold<cost||!hasRandomRules()?'disabled':''}>刷新 · ${cost} 金幣</button></div></summary><div class="shop-product-grid">${marketCards()}</div></details>`
         +`<details class="shop-section shop-fixed-section" open><summary class="shop-section-head"><h2>固定商品</h2><span class="small">購買後進入共用背包；使用請到「背包 → 消耗品」。</span></summary><div class="shop-product-grid">${fixed||'<div class="shop-empty">目前沒有上架固定商品。</div>'}</div></details>`;
     }
-    return heading('SUPPLIES / 全隊共用','商店')+tabs+`<div class="shop-catalog-scroll" data-shop-category="${shopCategory}">${section}</div>`;
+    const vip=Math.max(0,Math.floor(Number(party?.story?.vip)||0)),vipTier=['none','bronze','silver','gold'][Math.min(vip,3)],vipName=['','銅級','銀級','金級'][vip]||'VIP '+vip+' 級',vipTag=`<span class="shop-vip-tag vip-${vipTier}">${vip?vipName+' VIP 優惠套用中':'無套用中的 VIP 優惠'}</span>`;
+    return heading('SUPPLIES / 全隊共用','商店'+vipTag)+tabs+`<div class="shop-catalog-scroll" data-shop-category="${shopCategory}">${section}</div>`;
   };
 
   const LEVEL_SCROLL={id:'level_scroll',name:'升級卷軸',type:'levelScroll',get description(){return globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('item','level_scroll')??'';}};
