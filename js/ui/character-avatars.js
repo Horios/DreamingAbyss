@@ -12,7 +12,7 @@
 ,
     ...['guardian','mage','ranger','healer'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠',healer:'女療癒者'}[base],base})),
     // Character designs of the story companions 艾琳 (13) and 洛恩 (10); with paintings on they belong to them only.
-    Object.freeze({id:'erin',name:'艾琳',base:'wanderer',owner:13}),
+    Object.freeze({id:'erin',name:'艾琳',base:'healer',owner:13}),
     Object.freeze({id:'veteran',name:'洛恩',base:'guardian',owner:10})
   ]);
   const byId=new Map(catalog.map(x=>[x.id,x]));
