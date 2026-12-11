@@ -101,3 +101,7 @@
 .reforge-radiant input{width:auto;margin-top:3px}
 /* v0.306: the centre frame takes the item's display tier colour. */
 .enhance-item-frame[class*="item-quality-"]{border-style:solid;border-color:var(--item-quality-color)}
+.enhance-owned{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px;justify-content:center;font-size:.9em}
+.enhance-owned li{display:flex;gap:10px;justify-content:space-between;min-width:180px}
+.enhance-owned li span::after{content:' 持有'}
+.enhance-owned li.is-short b{color:#e07070}

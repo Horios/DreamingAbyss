@@ -69,10 +69,18 @@
       const delta=statDelta(g),ready=typeof canEnhance==='function'?canEnhance(g):false,rate=Math.round((r.rate??1)*10000)/100;
       body=`<section class="enhance-box"><h3>上升數值</h3>${delta.length?`<ul class="enhance-delta">${delta.map(([k,v])=>`<li><span>${k}</span><b>${v}</b></li>`).join('')}</ul>`:'<p class="small">數值無變化</p>'}</section>
         <section class="enhance-box"><h3>成功機率</h3><ul class="enhance-rate"><li><span>成功</span><b>${rate.toFixed(2)}%</b></li><li><span>失敗</span><b>${(100-rate).toFixed(2)}%</b></li></ul><p class="small">${failText(r)}</p></section>
-        <section class="enhance-box"><h3>使用材料</h3><div class="enhance-cost">${typeof itemCostHTML==='function'?itemCostHTML(g):''}</div></section>
+        <section class="enhance-box"><h3>使用材料</h3><div class="enhance-cost">${typeof itemCostHTML==='function'?itemCostHTML(g):''}</div>${ownedHTML(g)}</section>
         <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowEnhance()" ${ready?'':'disabled'}>強化</button>${ready?'':'<p class="small">材料不足</p>'}</div>`;
     }
     return `<div class="enhance-step"><span>★ +${plus}</span>${r?`<span class="enhance-arrow">›››</span><span>★ +${target}</span>`:''}</div>${body}`;
+  }
+  // Owned amount of each material this enhance needs.
+  function ownedHTML(g){
+    if(typeof upgradeMaterials!=='function')return '';
+    const c=upgradeMaterials(g),x=c.exclusive,have=k=>typeof materialCount==='function'?materialCount(k):Number(state?.materials?.[k])||0;
+    const list=[['鍛鐵',c.ore],['粉塵',c.dust],['以太鍛鐵',c.ether],...(x?[[x.material,x.quantity]]:[])].filter(([,n])=>n>0);
+    if(!list.length)return '';
+    return `<ul class="enhance-owned">${list.map(([k,n])=>{const h=have(k);return `<li class="${h<n?'is-short':''}"><span>${esc(k)}</span><b>${h.toLocaleString()} / ${Number(n).toLocaleString()}</b></li>`;}).join('')}</ul>`;
   }
   const ROMAN=['','I','II','III','IV','V','VI'];
   // Item hover description (the shared item tooltip reads these attributes).
