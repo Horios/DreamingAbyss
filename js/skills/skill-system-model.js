@@ -2,7 +2,7 @@
    the existing effect engine and legacy affixes, never a second skill catalog. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildSkillSystem=api;})(globalThis,()=>{
   'use strict';
-  const VERSION=1,copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x)));
+  const VERSION=1,copy=x=>JSON.parse(JSON.stringify(x));
   const types=['active','proc','support','passive'],sources=['class','quest','equipment','advanced','companion'];
   const emptyConditions=()=>({characterLevel:0,quests:[],materials:[],bossKills:[],eliteKills:[],bossEquipment:[]});
   const integer=(v,min=0,max=1e12)=>Number.isSafeInteger(v)&&v>=min&&v<=max;

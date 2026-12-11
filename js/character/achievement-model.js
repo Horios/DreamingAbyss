@@ -1,6 +1,6 @@
 /* Shared achievement identities, staged goals and player-save validation. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberwildAchievements=api;})(globalThis,function(){
-  const copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x))),STEP=50,MAX=1000;
+  const copy=x=>JSON.parse(JSON.stringify(x)),STEP=50,MAX=1000;
   const id=(map,kind,count=0)=>`region-${map}-${kind}${kind==='open'?'':'-'+count}`;
   function parse(value){const m=typeof value==='string'&&value.match(/^region-(0|[1-9]\d{0,2})-(open|elite|boss)(?:-(\d+))?$/);if(!m)return null;const count=Number(m[3]||0);if(m[2]==='open'?!!m[3]:count<STEP||count>MAX||count%STEP!==0||m[3]!==String(count))return null;return {mapIndex:Number(m[1]),kind:m[2],count};}
   function catalog(maps){return (maps||[]).flatMap((m,i)=>{

@@ -9,7 +9,7 @@
   const COMPRESSION_VERSION=1;
   const SKILL_META_DEFAULTS={baseCritRate:0,baseCritDamage:1.5,defensePenetration:0,defenseIgnore:0};
   const ITEM_STAT_KEYS=['hp','attack','defense','attackPct','critRate','critDamage','defensePenetration','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage','speedPct'];
-  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const clone=v=>JSON.parse(JSON.stringify(v));
 
   function ensureCompressionSettings(s){
     if(!s||typeof s!=='object')return s;

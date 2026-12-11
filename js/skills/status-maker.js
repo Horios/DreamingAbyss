@@ -49,7 +49,7 @@ function statusAllowedTargetsForDefinition(def){
 let statusDefinitions=[];
 let activeStatuses=[];
 let lastStatusTickClock=-1;
-const deepClone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+const deepClone=v=>JSON.parse(JSON.stringify(v));
 const normalizeStatusList=list=>Array.isArray(list)?list.map((x,i)=>normalizeStatusDefinition(x,i)):[];
 function statusById(id){return statusDefinitions.find(x=>x.id===id)||null;}
 function statusTargetKey(target){return target&&Object.prototype.hasOwnProperty.call(target,'job')?heroKey(target):target?.id||null;}

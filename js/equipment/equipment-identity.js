@@ -5,7 +5,7 @@
    Boss gear: one exclusive profile supplies three fixed effects alongside rerollable affixes.
 */
 (()=>{
-  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const clone=v=>JSON.parse(JSON.stringify(v));
   // v0.266: the strength-grade reroll item (強度重鑄石) is gone; old saves and documents drop it.
   const LEGACY_REROLL_TYPE='gearTierReroll',LEGACY_REROLL_ID='power_tier_reroll';
   const legacyReroll=x=>x?.id===LEGACY_REROLL_ID||x?.type===LEGACY_REROLL_TYPE||x?.key===LEGACY_REROLL_ID;

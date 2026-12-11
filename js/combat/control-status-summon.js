@@ -304,7 +304,7 @@
 
   const controlValidateBase=validateBalanceConfig;
   validateBalanceConfig=function(input){
-    const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input)));
+    const copy=JSON.parse(JSON.stringify(input));
     for(const c of copy?.classes||[])for(const sk of c?.skills||[])if(CONTROL_EFFECTS.has(sk?.effect)){
       sk.duration=int0(sk.duration,sk.effect==='freeze'?2:3);sk.bossDuration=int0(sk.bossDuration,sk.effect==='freeze'||sk.effect==='rage'||sk.effect==='tauntRage'?1:sk.effect==='polymorph'?0:sk.duration);
       sk.slowPct=clamp01(sk.slowPct,.30);sk.basicAttackBonus=clamp01(sk.basicAttackBonus,.20);sk.skipChance=clamp01(sk.skipChance,.30);sk.bossSkipChance=clamp01(sk.bossSkipChance,.15);sk.damageReduction=clamp01(sk.damageReduction,.20);sk.trapHp=Math.max(1,int0(sk.trapHp,sk.effect==='summonFreezeTrap'?2:1));
@@ -314,7 +314,7 @@
 
   const controlApplyBase=applyBalanceConfig;
   applyBalanceConfig=function(input,options={}){
-    const copy=(globalThis.__EMBERWILD_OWNED_DOC===input?input:JSON.parse(JSON.stringify(input))),extras=(copy.classes||[]).map(c=>(c.skills||[]).map(sk=>Object.fromEntries(CONTROL_META_KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]]))));
+    const copy=JSON.parse(JSON.stringify(input)),extras=(copy.classes||[]).map(c=>(c.skills||[]).map(sk=>Object.fromEntries(CONTROL_META_KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]]))));
     const out=controlApplyBase(copy,options);
     for(let job=0;job<extras.length;job++)for(let i=0;i<extras[job].length;i++){
       const sk=CLASSES[job]?.skills?.[i];if(!sk)continue;sk[6]??={};Object.assign(sk[6],extras[job][i]);normalizeControlMeta(sk[6],sk[5]);

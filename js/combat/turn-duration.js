@@ -6,7 +6,7 @@
   const SUPPLY_KEYS=['imbue','ward','elementTonic'];
   const api=EmberwildTimedBoosts;
   const roundReferenceMs=cfg=>Math.max(1,Number(cfg?.balanceSettings?.combat?.pacing?.roundMinimumMs ?? (typeof GS==='function'?GS('combat.pacing.roundMinimumMs',6000):6000))||6000);
-  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const clone=v=>JSON.parse(JSON.stringify(v));
   function turnsFromLegacySeconds(seconds,cfg){return Math.max(1,Math.ceil(Math.max(0,Number(seconds)||0)/(roundReferenceMs(cfg)/1000)));}
   function normalizeTurnConfig(input){
     const out=clone(input||{}),legacyItems=out?.timeUnits?.itemDuration!=='battleRounds';

@@ -1,7 +1,7 @@
 /* Shared, DOM-free contract. Embedded verbatim in the private balance editor. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildTeams=api;})(globalThis,()=>{
   'use strict';
-  const VERSION=1,copy=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const VERSION=1,copy=v=>JSON.parse(JSON.stringify(v));
   const defaults={maxPlans:6};
   const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const int=(v,min=0,max=1e12)=>Number.isSafeInteger(v)&&v>=min&&v<=max;

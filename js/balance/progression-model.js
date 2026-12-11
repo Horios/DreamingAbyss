@@ -161,7 +161,7 @@
     1.72
   ]
 };
-  const copy=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const copy=v=>JSON.parse(JSON.stringify(v));
   function mergeDefaults(target,source){
     for(const [key,value] of Object.entries(source)){
       if(Array.isArray(value)){target[key]??=[];value.forEach((row,i)=>{target[key][i]??={};mergeDefaults(target[key][i],row);});}

@@ -1,6 +1,6 @@
 /* Standard equipment reuses global forms, the shop transaction and boss progress. */
 (()=>{
-  const C=EmberwildShopCatalog,copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x)));
+  const C=EmberwildShopCatalog,copy=x=>JSON.parse(JSON.stringify(x));
   const stages=()=>globalThis.__EMBERWILD_SHOP_SETTINGS.equipmentStages;
   const mapId=i=>GAMEPLAY_SETTINGS.maps.catalog[i]?.id;
   let folded=new Map(),latest=null,viewOwner=null;

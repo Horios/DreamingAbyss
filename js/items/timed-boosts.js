@@ -7,7 +7,7 @@
   // from catalogs and saves without compensation.
   const REMOVED_KINDS=['speed2','speed4'],REMOVED_ITEM=/^speed[24]_/;
   const removedItem=item=>REMOVED_KINDS.includes(item?.boostType)||REMOVED_ITEM.test(String(item?.id??item?.itemId??item?.key??''));
-  const copy=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const copy=v=>JSON.parse(JSON.stringify(v));
   const isItem=item=>item?.type===TYPE;
   const ELEMENTAL_TYPES=['ward','elementTonic'];
   const isElementalItem=item=>ELEMENTAL_TYPES.includes(item?.type);

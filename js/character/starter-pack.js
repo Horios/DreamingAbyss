@@ -1,5 +1,5 @@
 (function starterModule(){
-  const clone=value=>(globalThis.__EMBERWILD_OWNED_DOC===value?value:JSON.parse(JSON.stringify(value)));
+  const clone=value=>JSON.parse(JSON.stringify(value));
   const SLOT_BY_POSITION=[0];
   const POSITION_NAMES=['武器'];
   const SKILL_EFFECT_KEYS=new Set(['skillEffectPct','skillCooldownReduction']);

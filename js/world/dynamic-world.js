@@ -2,7 +2,7 @@
 /* Update 22/24: data-driven maps, reusable final-map type, and dedicated elite/BOSS controls. */
 (function installDynamicWorldMapMonsterSystem(){
   const LEGACY_GATE_INDEX=6;
-  const cloneWorld=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const cloneWorld=v=>JSON.parse(JSON.stringify(v));
   function rawMapType(row,i){return row?.mapType==='final'?'final':row?.mapType==='normal'?'normal':i===LEGACY_GATE_INDEX?'final':'normal';}
   function catalogForHelpers(){return GAMEPLAY_SETTINGS?.maps?.catalog||GAMEPLAY_SETTINGS_DEFAULTS.maps?.catalog||[];}
   function worldMapTypeAt(i,catalog=catalogForHelpers()){return rawMapType(catalog?.[i],i);}

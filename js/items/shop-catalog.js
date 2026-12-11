@@ -3,7 +3,7 @@
   'use strict';
   const TYPES=['ore','dust','gem','material','item'];
   const DEFAULT_UNLISTED_TYPES=new Set(['ward','elementTonic']);
-  const copy=value=>(globalThis.__EMBERWILD_OWNED_DOC===value?value:JSON.parse(JSON.stringify(value)));
+  const copy=value=>JSON.parse(JSON.stringify(value));
   const own=(value,key)=>Object.prototype.hasOwnProperty.call(value||{},key);
   const field=(value,key,fallback)=>own(value,key)?value[key]:fallback;
   const DEFAULT_RANDOM={offerCount:6,refreshBaseCost:100,refreshCostStep:50,entries:[

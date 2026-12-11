@@ -7,7 +7,7 @@
   'use strict';
   const HOURS=72,EXPIRY_MS=HOURS*3600000,MERGE_MS=3600000,MAX_ATTACHMENTS=100,KEY=/^overflow-(\d+)$/;
   const items=()=>globalThis.EmberwildItems;
-  const copy=x=>(globalThis.__EMBERWILD_OWNED_DOC===x?x:JSON.parse(JSON.stringify(x)));
+  const copy=x=>JSON.parse(JSON.stringify(x));
   const isOverflow=m=>typeof m?.rewardKey==='string'&&KEY.test(m.rewardKey);
   const gearBag=()=>{if(typeof ensureSharedGear==='function')ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];};
   const worn=g=>typeof gearWearer==='function'&&!!gearWearer(g.id);

@@ -10,7 +10,7 @@
 (()=>{
   'use strict';
   const D=EmberwildDropRework,SLOT_NAMES=['武器','護甲','副手','飾品'];
-  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const clone=v=>JSON.parse(JSON.stringify(v));
   const isToken=g=>!!globalThis.EmberwildTokens?.isToken(g);
   const hidden=g=>!!g?.unidentified;
   const unidentifiedName=g=>'未鑑定'+(SLOT_NAMES[g?.unidentified?.slot??g?.slot]||'裝備');

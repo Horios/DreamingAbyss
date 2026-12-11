@@ -1,6 +1,6 @@
 /* Shop pools, compact descriptions/effects, daily refresh prices and account inventory. */
 (function installShopInventoryOverhaul(){
-  const clone=v=>(globalThis.__EMBERWILD_OWNED_DOC===v?v:JSON.parse(JSON.stringify(v)));
+  const clone=v=>JSON.parse(JSON.stringify(v));
   const catalog=globalThis.EmberwildShopCatalog;
   const catalogOptions=items=>({items:items||SHOP,equipmentForms:ITEM_FORMS,maps:GAMEPLAY_SETTINGS.maps.catalog,classes:CLASSES});
   let SHOP_SETTINGS=catalog.validate(undefined,catalogOptions());

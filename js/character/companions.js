@@ -1,7 +1,7 @@
 /* Recruitable people have their own identity, name and fixed growth plan. */
 (()=>{
   const Model=EmberwildCompanions,Passive=EmberwildPassives,DEFAULT_PLANS=Model.defaultPlans;
-  const copy=value=>(globalThis.__EMBERWILD_OWNED_DOC===value?value:JSON.parse(JSON.stringify(value)));
+  const copy=value=>JSON.parse(JSON.stringify(value));
   function checkPlan(p,{classes=CLASSES,supportSkills=SUPPORT,checkSkills=true}={}){
     if(!p||!Number.isInteger(p.id)||p.id<10||p.id>1000000000||!Number.isInteger(p.job)||p.job<0||p.job>=classes.length)throw Error('夥伴 ID 或職業無效');
     if(typeof p.description!=='string'||p.description.length>200||typeof p.weapon!=='string'||p.weapon.length>80)throw Error('夥伴說明或武器無效：'+p.id);
