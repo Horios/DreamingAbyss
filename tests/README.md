@@ -11,7 +11,7 @@ npx playwright install --with-deps chromium
 
 遊戲測試不需要平衡器倉庫。平衡器（單檔版）的測試在 DreamingAbyss-BalanceEditor 執行 `npm test`。
 
-只有純公式測試時可執行 `npm run test:unit`。已有 Chromium／Chrome 的環境，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定瀏覽器執行檔。
+預設 `npm test` 只跑底層測試（純函式、資料契約，不載入完整遊戲、不開瀏覽器），規範見 `../docs/TESTING_POLICY.md`。完整套件改用 `npm run test:all`，以下各分組指令仍可單獨執行。已有 Chromium／Chrome 的環境，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定瀏覽器執行檔。
 
 - 整合測試載入 `index.html` 的完整 script 順序，檢查最終的 `stats`、怪物生成、BOSS／突破關卡、EXP 分配、設計器欄位、JSON 往返、舊存檔重載與恢復預設。
 - 夥伴透過真正的招募流程取得固定配點與技能；沒有另外建造模擬版戰鬥 AI。

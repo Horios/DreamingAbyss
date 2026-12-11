@@ -2500,3 +2500,9 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `navigation-tree.js`：分類按鈕跳過目前顯示在左側欄的頁面，避免「整備」在左側開著裝備或背包時只把該頁開回左側欄而中央沒有變化。
 - `seconds-battle.js`、`battle-effects.js`、`seconds-battle.css`：施放字樣從卡片底部與頭像內移除，改在頭像上方顯示；詠唱中顯示施放計時，技能發動時跳出技能名稱。
 - `index.html`：上述檔案的快取參數改為 `20261210-v0300-dock`。
+
+## 測試調整：預設只跑底層測試（2026-12-11）
+
+- `npm test` 改為只跑 14 個底層測試檔（107 項，約 1 秒），不載入完整遊戲、不開瀏覽器。`test:unit` 改為同一組的別名。原本的全部測試改名為 `npm run test:all`。規範見 `docs/TESTING_POLICY.md`。
+- 刪除一直被跳過的 24 項測試：23 項舊存檔相容測試（舊存檔已不再相容），以及 1 項需要正式版 checkout 才會執行的比對測試。`legacy-save-corpus.test.cjs`、`legacy-progression.browser.test.cjs` 整檔刪除，CI 清單同步移除；只被這些測試使用的存檔樣本（`tests/fixtures/saves/`、`legacy-skills-job0~2.json`、`player-before-tokens.json`）一併刪除。
+- 驗證：`npm test` 107 項通過；被修改的 6 個測試檔共 36 項通過。

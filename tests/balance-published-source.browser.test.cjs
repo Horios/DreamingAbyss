@@ -21,26 +21,6 @@ test('production ignores old browser balance and player-save design snapshots; p
   const updated=structuredClone(published);updated.items[0].cost+=9;await preview.page.route('http://localhost/preview/data/balance.json?*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(updated)}));await preview.page.reload();assert.equal(await preview.page.evaluate(()=>exportableBalance().items[0].cost),updated.items[0].cost);assert.deepEqual(preview.errors,[]);
  }finally{await preview.browser.close();}
 });
-// v0.228: the production checkout (main branch) is found through EMBERWILD_MAIN_ROOT, ../Emberwild-main or ../DreamingAbyss-main.
-const mainRoot=[process.env.EMBERWILD_MAIN_ROOT,path.resolve(root,'../Emberwild-main'),path.resolve(root,'../DreamingAbyss-main')].filter(Boolean).find(dir=>fs.existsSync(path.join(dir,'index.html')));
-test('older production fails closed on expanded life data; upgraded runtime retains every effective field',{skip:mainRoot?false:'Production checkout is not available; set EMBERWILD_MAIN_ROOT to a checkout of the main branch'},async()=>{
- const r=await openRuntime(mainRoot);try{await r.page.route('http://localhost/data/balance.json?*',route=>route.fulfill({contentType:'application/json',body:JSON.stringify(published)}));await r.page.reload();
-  // The loader is asynchronous: wait until the older runtime either refuses the document or finishes booting.
-  await r.page.waitForFunction(()=>/資料載入失敗/.test(document.getElementById('app')?.innerText||'')||window.emberwildBootComplete===true,{},{timeout:30000});
-  const version=await r.page.evaluate(()=>/資料載入失敗/.test(document.getElementById('app').innerText)?0:EmberwildBalanceDocument.lifeProductsVersion||0);
-  // Since v0.161 the older runtime refuses the class-mastery skill gates (skillSystem) before it reaches lifeSkills; either way it fails closed.
-  /* v0.280 removed hpFractionPerSecond, so an older runtime may reject the seconds settings before it reaches lifeSkills. */
-  if(version<1){assert.match(await r.page.locator('#app').innerText(),/資料載入失敗[^]*(lifeSkills|skillSystem|balanceSettings\.combat\.seconds)/);assert.equal(await r.page.evaluate(()=>typeof exportableBalance),'undefined');}
-  else retainsPublished(await r.page.evaluate(()=>exportableBalance()),await r.page.evaluate(()=>({tutorialsVersion:EmberwildBalanceDocument.tutorialsVersion||0})));
-  assert.deepEqual(r.errors,[]);
- }finally{await r.browser.close();}
- const updated=await openRuntime(root);try{
-  // The current runtime keeps every published value. It adds derived fields (seconds timing, defaults) and applies two
-  // deliberate normalizations: legacy five-item starter packs keep only the weapon, and the cooldown-floor migration
-  // marker is consumed. Nothing else may be removed and no published value may change; the export round-trips.
-  const exported=await updated.page.evaluate(()=>exportableBalance());retainsPublished(exported);
-  const again=await updated.page.evaluate(doc=>{applyBalanceConfig(doc,{persist:false});return exportableBalance();},exported);assert.equal(D.diff(exported,again).total,0,'the export round-trips unchanged');assert.equal(await updated.page.evaluate(()=>!!GAMEPLAY_SETTINGS.quests.design),true);assert.deepEqual(updated.errors,[]);}finally{await updated.browser.close();}
-});
 test('unsupported published schema stops before game scripts and keeps saved bytes intact',async()=>{
  const r=await openRuntime(root);try{const before=await r.page.evaluate(()=>{localStorage.setItem('emberwild-save-probe','unchanged');return localStorage.getItem('emberwild-save-probe');});await r.page.route('http://localhost/data/balance.json?*',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({...published,schemaVersion:999})}));await r.page.reload();assert.match(await r.page.locator('#app').innerText(),/資料載入失敗/);assert.equal(await r.page.evaluate(()=>typeof selectSaveSlot),'undefined');assert.equal(await r.page.evaluate(()=>localStorage.getItem('emberwild-save-probe')),before);}finally{await r.browser.close();}
 });

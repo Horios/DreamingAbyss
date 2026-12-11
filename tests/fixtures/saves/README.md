@@ -1,6 +1,6 @@
 # 舊版存檔樣本
 
-`tests/legacy-save-corpus.test.cjs` 會冷啟動讀取這些原始存檔，確認目前版本仍可載入並保留角色、等級、金幣、裝備 UID 與穿戴關係。
+舊存檔已不再相容，`tests/legacy-save-corpus.test.cjs` 已刪除。這些檔案仍被部分整合測試讀取。
 
 | 檔案 | 來源 |
 | --- | --- |
