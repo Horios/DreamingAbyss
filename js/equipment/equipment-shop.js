@@ -53,7 +53,8 @@
       const open=!folded.get(s.id),content=open?s.entries.map(e=>{
         const g=createEquipmentShopGear(s.id,e.id,{preview:true});if(!g)return '';
         const key=s.id+'/'+e.id,price=globalThis.shopPayablePrice?.(e.unitPrice*e.quantity)??e.unitPrice*e.quantity;
-        return '<article class="shop-product-row icon-product fixed-shop-row">'+gearSlotHTML(g,{preview:g,count:e.quantity,context:'shop',shopType:'equipment',shopId:key,price,detailLabel:'每份件數'})+'<small class="shop-product-label">'+esc(typeof gearWearableJobsText==='function'?gearWearableJobsText(g):CLASSES[e.job].name)+' · '+esc(SLOTS[g.slot])+' · '+price.toLocaleString()+' 金幣</small></article>';
+        const wearable=typeof gearWearableJobs!=='function'||gearWearableJobs(g).includes(Number(state?.job));
+        return '<article class="shop-product-row icon-product fixed-shop-row'+(wearable?'':' is-unwearable" title="目前職業無法穿戴，仍可購買')+'">'+gearSlotHTML(g,{preview:g,count:e.quantity,context:'shop',shopType:'equipment',shopId:key,price,detailLabel:'每份件數'})+'<small class="shop-product-label">'+esc(typeof gearWearableJobsText==='function'?gearWearableJobsText(g):CLASSES[e.job].name)+' · '+esc(SLOTS[g.slot])+' · '+price.toLocaleString()+' 金幣</small></article>';
       }).join(''):'';
       return '<section class="equipment-shop-stage" data-equipment-stage="'+esc(s.id)+'"><button type="button" class="equipment-stage-toggle" aria-expanded="'+open+'" onclick="setEquipmentShopFold(\''+s.id+'\','+!open+')">'+(open?'▼ ':'▶ ')+esc(s.name)+' · LV '+s.level+'</button>'+(open?'<div class="shop-product-grid">'+content+'</div>':'')+'</section>';
     }).join('')+'</section>';

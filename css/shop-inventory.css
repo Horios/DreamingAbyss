@@ -68,6 +68,8 @@
 .equipment-stage-toggle{display:block;width:100%;text-align:left;font-weight:700;margin-bottom:8px;white-space:normal}
 .equipment-shop .shop-product-row{min-width:0;max-width:100%}
 .equipment-shop .shop-product-row .item-slot{width:100%;max-width:100%}
+.equipment-shop .shop-product-row.is-unwearable .item-slot,.equipment-shop .shop-product-row.is-unwearable .shop-product-label{filter:grayscale(1);opacity:.55}
+.equipment-shop .shop-product-row.is-unwearable:hover .item-slot{opacity:.8}
 .equipment-shop .item-slot-art{flex:0 0 32px;width:32px;height:32px}
 .shop-catalog-scroll:has(.equipment-shop){overflow:visible;max-height:none}
 #equipment-shop-quantity{width:80px}
