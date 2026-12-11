@@ -42,3 +42,6 @@ span.character-avatar-control:has(img.avatar-img){padding:1px;overflow:hidden}
 #app .seconds-battlefield .battle-enemy-icon:has(img),#app .seconds-battlefield .battle-enemy-icon:has(img).is-elite,#app .seconds-battlefield .battle-enemy-icon:has(img).is-acting{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
 #app .seconds-battlefield .battle-enemy-icon:has(img)>.enemy-icon-art,#app .seconds-battlefield .battle-enemy-icon:has(img)>.enemy-icon-art>span{background:transparent!important;border:0!important;box-shadow:none!important}
 .battle-unit-inspector>.battle-unit-portrait:has(img){border:0;background:none;padding:0}
+/* v0.307.08: effect overlays on painted portraits draw no frame, fill or glow either. */
+#app .battle-enemy-icon:has(img)>.battle-fx,#app .battle-enemy-icon:has(img)>.battle-fx::before,#app .battle-enemy-icon:has(img)>.battle-fx::after{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}
+#app .battle-enemy-icon:has(img){outline:0!important}
