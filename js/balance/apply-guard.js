@@ -19,7 +19,7 @@
   if(out===false&&running)base(running,{persist:false});
   return out;
  };
- /* v0.303: every module in the applyBalanceConfig chain validates the document again before passing it on, so one apply
+ /* v0.302: every module in the applyBalanceConfig chain validates the document again before passing it on, so one apply
     validated the full document about 14 times. During one apply, a document returned by validation is passed back
     unchanged instead of being validated again. Each apply starts with an empty record, and a document a module copies
     or changes is a new object, so it is still validated.*/

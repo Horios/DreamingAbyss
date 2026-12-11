@@ -2514,7 +2514,7 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - 刪除模組拆分時期的位置檢查：`core-catalog-split`、`core-journal-split`、`core-services-split`、`core-ui-split`。
 - 刪除測試已移除功能（成就與商店發放夥伴招募券，v0.179 起遊戲關閉，只靠測試開關重新打開）的項目：`achievements` 3 項、`companion-unlocks` 2 項、`mailbox` 1 項。
 
-## v0.303 設定載入加速
+### v0.302 設定載入加速
 
 - `apply-guard.js`：一次 `applyBalanceConfig` 內，驗證過的文件不再重複驗證（原本整份文件驗證約 14 次）。
 - 曾試過讓各模組共用同一份文件省去複製，但部分模組會刪改自己的複製品（文字覆寫、秒數戰鬥設定），已撤回。

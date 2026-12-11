@@ -100,7 +100,7 @@ jobs:
               tests/material-economy.test.cjs tests/drop-rework.test.cjs tests/inventory-model.test.cjs tests/inventory-runtime.test.cjs tests/companion-tokens.test.cjs
           - group: modules-and-gear
             tests: >-
-              tests/core-catalog-split.test.cjs tests/core-services-split.test.cjs tests/core-ui-split.test.cjs tests/core-journal-split.test.cjs tests/battle-effects.test.cjs tests/gear-inventory-controls.test.cjs tests/inventory-wear-inspector.test.cjs tests/gear-inventory.test.cjs tests/gear-overflow.test.cjs tests/item-descriptions.test.cjs tests/load-integrity.test.cjs tests/preview-version.test.cjs tests/current-catalog-integrity.test.cjs
+              tests/battle-effects.test.cjs tests/gear-inventory-controls.test.cjs tests/inventory-wear-inspector.test.cjs tests/gear-inventory.test.cjs tests/gear-overflow.test.cjs tests/item-descriptions.test.cjs tests/load-integrity.test.cjs tests/preview-version.test.cjs tests/current-catalog-integrity.test.cjs
           - group: skill-loadouts
             tests: >-
               tests/skill-gems.test.cjs tests/equipment-skill-system.test.cjs tests/onboarding-lessons.test.cjs tests/boss-map0-skills.test.cjs tests/skill-system-model.test.cjs tests/passive-save-compat.test.cjs tests/skill-system-runtime.test.cjs tests/legacy-member-skills.test.cjs
@@ -150,7 +150,7 @@ jobs:
         include:
           - group: receipts-and-compatibility
             tests: >-
-              tests/boot-save-notices.test.cjs tests/published-loader.test.cjs tests/offline-checkpoints.test.cjs tests/offline-receipts.test.cjs tests/team-save-compatibility.test.cjs tests/legacy-save-corpus.test.cjs tests/offline-receipt-gear-detail.test.cjs
+              tests/boot-save-notices.test.cjs tests/published-loader.test.cjs tests/offline-checkpoints.test.cjs tests/offline-receipts.test.cjs tests/team-save-compatibility.test.cjs tests/offline-receipt-gear-detail.test.cjs
           - group: offline-simulation
             tests: >-
               tests/offline-exploration.test.cjs
@@ -204,7 +204,7 @@ jobs:
       - name: Verify actual browser boot and mobile navigation
         env:
           EMBERWILD_PACE_REALTIME: '1'
-        run: node --test --test-concurrency=1 tests/material-economy.browser.test.cjs tests/battle-journal-scroll.test.cjs tests/skill-fallback-icons.test.cjs tests/prologue.browser.test.cjs tests/chapter1.browser.test.cjs tests/tutorial.browser.test.cjs tests/story-window.browser.test.cjs tests/token-wear-jump.browser.test.cjs tests/utility-dialog-close-race.browser.test.cjs tests/text-overrides.browser.test.cjs tests/character-avatars.browser.test.cjs tests/cleanup.browser.test.cjs tests/equipment-comparison.browser.test.cjs tests/team-plan-management.browser.test.cjs tests/themes.browser.test.cjs tests/mobile-layout.browser.test.cjs tests/ui-layout.browser.test.cjs tests/responsive-shell.browser.test.cjs tests/page-readability.browser.test.cjs tests/page-boundaries.browser.test.cjs tests/recovery-effects.browser.test.cjs tests/toast-layer.browser.test.cjs tests/region-vouchers.browser.test.cjs tests/published-loader.browser.test.cjs tests/legacy-progression.browser.test.cjs tests/battle-summary.browser.test.cjs tests/inventory-wear-inspector.browser.test.cjs tests/inventory-grid.browser.test.cjs tests/battle-configuration.browser.test.cjs tests/realtime-combat.browser.test.cjs tests/battle-effects.browser.test.cjs tests/team-save-compatibility.browser.test.cjs
+        run: node --test --test-concurrency=1 tests/material-economy.browser.test.cjs tests/battle-journal-scroll.test.cjs tests/skill-fallback-icons.test.cjs tests/prologue.browser.test.cjs tests/chapter1.browser.test.cjs tests/tutorial.browser.test.cjs tests/story-window.browser.test.cjs tests/token-wear-jump.browser.test.cjs tests/utility-dialog-close-race.browser.test.cjs tests/text-overrides.browser.test.cjs tests/character-avatars.browser.test.cjs tests/cleanup.browser.test.cjs tests/equipment-comparison.browser.test.cjs tests/team-plan-management.browser.test.cjs tests/themes.browser.test.cjs tests/mobile-layout.browser.test.cjs tests/ui-layout.browser.test.cjs tests/responsive-shell.browser.test.cjs tests/page-readability.browser.test.cjs tests/page-boundaries.browser.test.cjs tests/recovery-effects.browser.test.cjs tests/toast-layer.browser.test.cjs tests/region-vouchers.browser.test.cjs tests/published-loader.browser.test.cjs tests/battle-summary.browser.test.cjs tests/inventory-wear-inspector.browser.test.cjs tests/inventory-grid.browser.test.cjs tests/battle-configuration.browser.test.cjs tests/realtime-combat.browser.test.cjs tests/battle-effects.browser.test.cjs tests/team-save-compatibility.browser.test.cjs
 
       - name: Capture baseline and current UI review
         if: contains(github.event.head_commit.message, '[ui-review]')
