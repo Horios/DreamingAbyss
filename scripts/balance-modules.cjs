@@ -94,10 +94,9 @@ const PATTERNS={
  'items/items':/\.items\b|healPotion/,'items/inventory-icons':/inventoryIcons/,'items/starter-packs':/starterPack/,
  'systems/economy':/balanceSettings\.economy|materialPrices/,'systems/rewards':/balanceSettings\.rewards|regionVouchers/,'systems/quests':/balanceSettings\.quests|quests\.design/,'systems/story':/\.story\b|EmberwildStory/,'systems/shop':/shopSettings/,'systems/crafting':/crafting/,'systems/wishing-lake':/wishingLake/
 };
-// Tests the regression gate runs (headless vs browser), parsed from the workflow so the two lists cannot drift.
+// Tests the regression gate runs: every tests/*.test.cjs (the gate runs npm test, see docs/TESTING_POLICY.md).
 function gateTests(){
- const yml=['test-skill-gems.yml','regression-nightly.yml'].map(f=>fs.readFileSync(path.join(root,'.github/workflows',f),'utf8')).join('\n'),all=new Set(yml.match(/tests\/[\w.-]+\.test\.cjs/g)||[]);
- return [...all].filter(f=>fs.existsSync(path.join(root,f))).sort();
+ return fs.readdirSync(path.join(root,'tests')).filter(f=>f.endsWith('.test.cjs')).map(f=>'tests/'+f).sort();
 }
 const isBrowser=file=>/\.browser\.test\.cjs$/.test(file)||/require\(['"]\.\/runtime\.cjs['"]\)|openRuntime\(/.test(fs.readFileSync(path.join(root,file),'utf8'));
 function testsFor(modules){

@@ -23,13 +23,12 @@
 - 截圖比對、介面文字與 DOM 結構斷言。
 - 跨倉庫測試（遊戲與平衡器同時載入）。
 
-## 既有高階測試的處理
+## 目前狀態（2026-12-11）
 
-- 不再為新功能擴充既有高階測試。
-- 既有高階測試因玩法改動而失敗時，可以刪除或移出預設 `npm test`，不必為了讓它通過而改動遊戲。刪除時在 commit 訊息註明原因。
-- 預設的 `npm test` 只列底層測試檔（package.json 中明列），每次修改都要通過，約 1 秒內跑完。`test:unit` 是同一組的別名。
-- 新增底層測試檔時，同時加進 `npm test` 的清單。
-- `npm run test:all` 跑 tests/ 下全部測試（含瀏覽器與整合測試，約 20 分鐘），只在需要時手動執行。
+- 高階測試已全部刪除：瀏覽器測試、載入完整遊戲的整合測試、跨倉庫完整流程（`scripts/full-test.cjs`）與長時間模擬。原本混在整合測試檔裡、不需載入遊戲的測試案例已抽出保留。
+- `npm test` 跑 `tests/*.test.cjs` 全部檔案，每個檔都必須是底層測試。新增測試檔放在 `tests/` 即自動納入。
+- CI（`.github/workflows/test-skill-gems.yml`）只跑平衡模組一致性檢查、`npm test` 與預覽版號檢查，部署前也以此為檢查。
+- `tests/runtime.cjs`、`tests/headless-runtime.cjs` 保留給 `tools/perf-probe.cjs` 與 `scripts/audit-seconds-migration.cjs` 手動使用，測試檔不得引用。
 - 跳過的測試（`{skip:...}`）直接刪除，不保留在套件中。
 
 ## 何時重新評估
