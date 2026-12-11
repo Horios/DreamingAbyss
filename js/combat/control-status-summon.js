@@ -118,6 +118,9 @@
     meta=normalizeControlMeta(meta,kind);
     const hp=kind==='summonFreezeTrap'?Math.max(1,meta.trapHp):1;
     const trap={id:'summon-'+uid(),name:kind==='summonFreezeTrap'?'冰凍陷阱':'變形陷阱',kind,ownerJob:owner.job,ownerKey:memberKey(owner),hp,maxhp:hp,power:Math.max(0,skillPower(CLASSES[owner.job].skills.findIndex(sk=>sk?.[6]?.controlId===meta.controlId),owner)||0),meta:{...meta},__controlSummon:true};
+    // v0.312 我方戰場上限 5 格，英雄最多 3 名，其餘格子給召喚物；滿了就替換最舊的召喚物。
+    const summonCap=Math.max(1,5-(typeof heroes==='function'?heroes().length:3));
+    combatSummons=combatSummons.filter(x=>x.hp>0);while(combatSummons.length>=summonCap)combatSummons.shift();
     combatSummons.push(trap);note(characterName(owner)+' 召喚 '+trap.name+'（生命 '+hp+'）。');return true;
   }
   function onTrapHit(trap,attacker){
