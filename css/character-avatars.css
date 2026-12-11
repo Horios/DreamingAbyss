@@ -28,3 +28,13 @@ span.character-avatar-control:has(img.avatar-img){padding:1px;overflow:hidden}
 @media(max-width:480px){.character-avatar-option img.avatar-img{width:58px;height:58px}.character-full-portrait img{max-height:260px}}
 .character-full-portrait{flex-direction:column;align-items:center;gap:10px}
 .character-avatar-picker-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.character-full-portrait .character-avatar-picker-row{margin:0;justify-content:center}
+/* v0.307.06: paintings need a larger frame on the exploration cards; simple icons keep the old size. */
+#app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main>.battle-enemy-icon:has(img),#app .seconds-battlefield .seconds-unit .battle-enemy-icon:has(img){width:88px!important;height:88px!important;min-height:88px!important;flex:0 0 88px!important;zoom:1!important;padding:3px!important;border-radius:10px;overflow:hidden}
+#app .seconds-battlefield .battle-enemy-icon:has(img) .character-avatar-control{width:100%!important;height:100%!important;min-width:0;min-height:0;padding:0!important;border:0;border-radius:8px;background:transparent}
+#app .seconds-battlefield .battle-enemy-icon .enemy-icon-art img{object-fit:contain!important;border-radius:8px!important}
+@media(max-width:700px){#app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main>.battle-enemy-icon:has(img),#app .seconds-battlefield .seconds-unit .battle-enemy-icon:has(img){width:64px!important;height:64px!important;min-height:64px!important;flex-basis:64px!important}}
+/* Unit detail dialog: show the whole painted head instead of the small round crop. */
+.battle-unit-inspector>.battle-unit-portrait:has(img){width:160px;height:160px;padding:4px;border:1px solid var(--line,#48615b);border-radius:10px;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.06),transparent 70%);box-sizing:border-box}
+.battle-unit-inspector>.battle-unit-portrait:has(img)>span,.battle-unit-inspector>.battle-unit-portrait .character-avatar-control{width:100%!important;height:100%!important;min-width:0;min-height:0;padding:0!important;border:0!important;border-radius:0;background:transparent;display:block;overflow:visible}
+.battle-unit-inspector>.battle-unit-portrait img{display:block;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:6px!important}
+@media(max-width:480px){.battle-unit-inspector>.battle-unit-portrait:has(img){width:112px;height:112px}}
