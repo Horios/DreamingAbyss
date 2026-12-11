@@ -18,10 +18,6 @@
   #app>.layout>main.side-dock{grid-row:1!important;width:var(--dock-width)!important;max-width:none!important;min-width:0;overflow-x:hidden;overflow-y:auto;padding:0 12px 12px!important;border-left:1px solid var(--line);border-right:1px solid var(--line);background:color-mix(in srgb,var(--panel,#111a15) 70%,transparent)}
   #app>.layout>main.side-dock[data-dock="left"]{grid-column:1!important}
   #app>.layout>main.side-dock[data-dock="right"]{grid-column:-2!important}
-  .side-dock-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 -12px 8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel,#111a15)}
-  .side-dock-tabs,.side-dock-actions{display:flex;gap:4px}
-  .side-dock-head button{min-height:30px;padding:3px 10px;font-size:var(--fs-sm)}
-  .side-dock-tabs button.active{border-color:var(--gold);color:var(--gold)}
   /* Pages inside a dock are a narrow column: list and detail stack. */
   .side-dock .heading{margin-bottom:8px}
   .side-dock .heading h1{font-size:var(--fs-xl)}
@@ -40,8 +36,6 @@
   :root[data-menu-position] #app>.layout>aside nav .game-menu-item .number-badge,:root[data-menu-position] #app>.layout>aside nav .game-menu-item .quest-new{position:static!important;margin-left:2px}
 }
 @media(min-width:901px){
-  .side-dock-tabs{flex-wrap:wrap}
-  .side-dock-head .side-dock-expand{flex:0 0 auto}
   .dock-return-bar{display:flex;margin-bottom:4px}
   .dock-return-bar button{min-height:30px;padding:3px 12px;border-color:var(--gold);color:var(--gold)}
   .dock-overview{display:grid;gap:10px}

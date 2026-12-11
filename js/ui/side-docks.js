@@ -1,26 +1,15 @@
 /* v0.285 Left column: on desktop screens with room, a fixed-width column sits left of the game area.
-   Its default page is 總覽 (character summary, gold, bag use, tracked items, tracked quests and the foldable daily
-   commissions); its tabs also show 裝備、背包、角色能力、技能、商店.
-   v0.301: only shortcuts (the side menu, through openFromShortcut) open those pages here and keep the centre page.
-   Buttons on the centre page (for example 城鎮 → 商店) open the page in the centre; when the column shows the same page
-   it returns to 總覽. 「擴大到中央」 moves the page to the
-   centre (the exploration page steps aside, with a 返回探索 bar) and the column returns to 總覽, so the column never
-   disappears and the centre does not move. The report column stays on the right and only folds by its own button.
+   v0.305: it shows only 總覽 and has no tabs; pages always open in the centre.
+   總覽 holds the character summary, gold, bag use, tracked items, tracked quests and the foldable daily commissions.
+   When the centre is not the exploration page it shows a 返回探索 bar. The report column stays on the right and only
+   folds by its own button.
    The column is a second <main> after the real one, so page styles written for `#app>.layout>main` apply to it; scripts
    that look up `.layout>main` still find the real one first.
    Item tracking: stackable items can be tracked (at most MAX_TRACKED kinds, kept in the save as party.trackedItems). */
 (()=>{
   const MIN_MAIN=760,MIN_VIEWPORT=901,MAX_TRACKED=8;
-  const PAGES=[['overview','總覽'],['worn','裝備'],['equipment','背包'],['character','角色能力'],['skills','技能'],['shop','商店']];
-  const VIEWS={
-    overview:()=>overviewHTML(),
-    worn:()=>globalThis.wornEquipmentView?.()||'',
-    equipment:()=>globalThis.equipmentView?.()||'',
-    character:()=>typeof characterView==='function'?characterView():'',
-    skills:()=>typeof skillsView==='function'?skillsView():'',
-    shop:()=>globalThis.shopView?.()||''
-  };
-  const isDockPage=page=>page!=='overview'&&Object.hasOwn(VIEWS,page);
+  // v0.305: the column shows only 總覽. Every page opens from the centre's own entries; the column has no tabs.
+  const VIEWS={overview:()=>overviewHTML()};
   let dock='overview',scrollTop=0;
   const desktop=matchMedia(`(min-width:${MIN_VIEWPORT}px)`);
   const safe=s=>typeof esc==='function'?esc(String(s)):String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -36,10 +25,6 @@
     // before that report arrives, so the cache only counts when it was taken at the current viewport width.
     if(!observedWidth||observedViewport!==innerWidth){observedWidth=j.getBoundingClientRect().width||0;observedViewport=innerWidth;}
     return observedWidth;
-  }
-  function blocked(){
-    // A running lesson points at controls on the centre page; keep its pages there.
-    return !!document.querySelector('#app .lesson-task, #app .prologue-task, body[data-prologue]');
   }
   function available(){
     if(!desktop.matches||typeof state==='undefined'||!state)return false;
@@ -200,11 +185,7 @@
     catch(e){console.warn(e);return '<p class="small">無法顯示此頁面。</p>';}
     finally{tab=saved;}
   }
-  function headerHTML(){
-    const buttons=PAGES.map(([id,name])=>`<button type="button" class="${id===dock?'active':''}" aria-pressed="${id===dock}" onclick="setSideDock('left','${id}')">${name}</button>`).join('');
-    const expand=dock!=='overview'?`<button type="button" class="side-dock-expand" title="擴大到中央" aria-label="擴大到中央" onclick="moveSideDockToCentre('left')">⇱ 擴大</button>`:'';
-    return `<div class="side-dock-head"><div class="side-dock-tabs" role="group" aria-label="左側欄">${buttons}</div>${expand}</div>`;
-  }
+  function headerHTML(){return '';}
   function backBarHTML(){
     return `<div class="dock-return-bar"><button type="button" onclick="returnToExploration()">← 返回探索</button></div>`;
   }
@@ -237,53 +218,14 @@
     closeDockDetail();
   },true);
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDockDetail();});
-  function settle(){if(dock!=='overview'&&dock===centrePage())dock='overview';}
   const renderBase=render;
   render=function(...args){
     const out=renderBase.apply(this,args);
     if(typeof state==='undefined'||!state)return out;
-    settle();apply(available());placeHandles();return out;
-  };
-  globalThis.setSideDock=function(side,page){
-    if(side!=='left')return false;
-    const next=page||'overview';
-    if(!Object.hasOwn(VIEWS,next))return false;
-    if(!available())return false;
-    dock=next;scrollTop=0;closeDockDetail();render();return true;
+    apply(available());placeHandles();return out;
   };
   globalThis.getSideDocks=()=>({left:available()?dock:'',right:''});
-  globalThis.moveSideDockToCentre=function(){
-    const page=dock;if(page==='overview')return false;
-    dock='overview';scrollTop=0;
-    if(page==='shop')return openTownHubBase?openTownHubBase('shop'):false;
-    return setTabBase(page);
-  };
-  globalThis.returnToExploration=function(){return setTabBase('battle');};
-  let shortcut=false;
-  // The side menu and other shortcuts open pages through this; everything else opens them in the centre.
-  globalThis.openFromShortcut=function(page){
-    shortcut=true;
-    try{return page==='shop'?globalThis.openTownHub('shop'):setTab(page);}
-    finally{shortcut=false;}
-  };
-  const setTabBase=setTab;
-  setTab=function(id,...rest){
-    if(!shortcut||!isDockPage(id)||typeof tab==='undefined'||tab===id||isDockPage(centrePage())||blocked()||!available())return setTabBase.call(this,id,...rest);
-    const previous=tab;
-    // The normal path still runs first so page locks and per-page resets apply; the centre page then returns.
-    const result=setTabBase.call(this,id,...rest);
-    if(result===false||tab!==id)return result;
-    tab=previous;dock=id;scrollTop=0;
-    render();return result;
-  };
-  globalThis.setTab=setTab;
-  const openTownHubBase=globalThis.openTownHub;
-  if(typeof openTownHubBase==='function'){
-    globalThis.openTownHub=function(mode=''){
-      if(!shortcut||mode!=='shop'||centrePage()==='shop'||blocked()||!available())return openTownHubBase(mode);
-      dock='shop';scrollTop=0;render();return true;
-    };
-  }
+  globalThis.returnToExploration=function(){return setTab('battle');};
   const toggleJournalBase=globalThis.toggleJournalCollapsed;
   if(typeof toggleJournalBase==='function')globalThis.toggleJournalCollapsed=function(...args){const out=toggleJournalBase.apply(this,args);render();return out;};
   let wasAvailable=null;

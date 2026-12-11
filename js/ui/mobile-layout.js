@@ -5,7 +5,8 @@
   const primary=['battle','roster','town','story-main','bestiary'];
   // Top-menu category buttons point at their last visited sub-page, so the four
   // shortcuts are matched by the category that owns each primary page.
-  const groupOf=id=>globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id===id))?.id;
+  // The story pages render under the shared tab id 'story'; it belongs to the 任務 category like story-main.
+  const groupOf=id=>globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id===(id==='story'?'story-main':id)))?.id;
   const shortcutIndex=button=>{const group=button.dataset.navGroup;return group?primary.findIndex(id=>groupOf(id)===group):primary.indexOf(button.dataset.page);};
   // reportOpen (v0.087): on phones the battle journal is not part of the page; a 戰況 button in the header opens it as a full-screen dialog.
   let reportOpen=false,menuOpen=false,journalOpen=false,lootOpen=false,lootScroll=0,menuScroll=0,pendingSkill=null,journalSeen=false;
@@ -38,6 +39,8 @@
       nav.classList.toggle('mobile-menu-open',menuOpen);
       const more=nav.querySelector('.mobile-more-toggle');
       if(more){more.setAttribute('aria-expanded',String(menuOpen));const label=menuOpen?'收起':'更多';if(more.dataset.label!==label){more.dataset.label=label;more.innerHTML='<span class="game-nav-label">'+(globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+(menuOpen?'chevron-down':'ellipsis'),[],{size:18})||'')+label+'</span>';}more.classList.toggle('active',!primary.some(id=>id===tab||groupOf(id)&&groupOf(id)===groupOf(tab)));}
+      // When every page already has a shortcut the 更多 list is empty: the toggle is hidden instead of opening a blank row.
+      const extra=nav.querySelector('.mobile-more-pages')?.children.length||0;if(more){more.hidden=!extra;nav.classList.toggle('mobile-more-empty',!extra);if(!extra&&menuOpen){menuOpen=false;nav.classList.remove('mobile-menu-open');more.setAttribute('aria-expanded','false');}}
       for(const b of nav.querySelectorAll('[data-page]')){
         if(b.dataset.page===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
       }

@@ -464,7 +464,9 @@
   place(card,el?el.getBoundingClientRect():null,c.step.placement);
  }
  let scrolledFor='';
- function scrollTarget(){const c=current();if(!c||session.paused)return;const key=session.id+':'+session.index;if(scrolledFor===key)return;const {el,state}=resolve(c.step.target);if(state==='found'){scrolledFor=key;el.scrollIntoView?.({block:'center',behavior:'smooth'});}}
+ function scrollTarget(){const c=current();if(!c||session.paused)return;const key=session.id+':'+session.index;if(scrolledFor===key)return;const {el,state}=resolve(c.step.target);if(state==='found'){scrolledFor=key;
+  // A target taller than the screen (the whole bag grid) is aligned by its top: centring it showed only empty slots.
+  const tall=(el.getBoundingClientRect?.().height||0)>innerHeight*.6;el.scrollIntoView?.({block:tall?'start':'center',behavior:'smooth'});}}
 
  // ---------- review (Settings → 教學回顧) ----------
  let reviewOpen='';

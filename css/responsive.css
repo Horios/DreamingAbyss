@@ -10,7 +10,8 @@
 
 .utility-more-button,.utility-more-menu{display:none}
 /* A status toast never takes a tap meant for the control under it. */
-#toast{pointer-events:none}
+/* Toasts stay above the prologue, title and tutorial layers (z-index up to 10000), so validation messages there are visible. */
+#toast{pointer-events:none;z-index:10050!important}
 
 @media(max-width:900px){
   :root{--control-height:44px}
@@ -49,12 +50,11 @@
   #app>.layout>aside nav .mobile-more-pages .game-menu-item{flex-direction:row!important}
   #app>.layout>aside nav .mobile-more-pages .game-nav-label{flex-direction:row;gap:6px;font-size:var(--fs-sm)}
 
-  /* Sub-pages: up to four share the width; more than that scroll sideways with a faded edge. */
-  #app>.layout>main>.game-subtabs{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;scrollbar-width:none}
-  #app>.layout>main>.game-subtabs::-webkit-scrollbar{display:none}
-  #app>.layout>main>.game-subtabs>button{flex:0 0 auto;min-height:44px;padding:6px 12px;font-size:var(--fs-sm)}
-  #app>.layout>main>.game-subtabs:not(:has(>button:nth-of-type(5)))>button{flex:1 1 0;justify-content:center;min-width:0}
-  #app>.layout>main>.game-subtabs:has(>button:nth-of-type(5)){padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  /* Sub-pages (v0.305): the tabs wrap onto a second row instead of scrolling sideways, so no label is cut off,
+     and the reminder badges sit inline after the label instead of covering it. */
+  #app>.layout>main>.game-subtabs{flex-wrap:wrap;overflow:visible;gap:6px;margin:0}
+  #app>.layout>main>.game-subtabs>button{flex:1 1 auto;justify-content:center;min-width:0;min-height:44px;padding:6px 10px;font-size:var(--fs-sm);white-space:nowrap}
+  #app>.layout>main>.game-subtabs>button .number-badge,#app>.layout>main>.game-subtabs>button .quest-new{position:static!important;margin-left:2px}
 
   /* Shop: one product per row — item on the left, price under it, the buy button on the right. */
   #app .shop-product-grid{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -605,3 +605,21 @@
 @media(max-width:900px){.journal-toolbar-wrap{display:none}}
 /* Narrow desktop: the open report column leaves little room, so the button shows its icon only. */
 @media(min-width:901px) and (max-width:1100px){body:not(.journal-collapsed) .journal-toggle-label{display:none}}
+
+/* v0.305: on phones the exploration toolbar is fixed above the bottom menu. The page blocks used to shrink inside the flex column
+   and the battlefield overflowed past the bottom padding; they keep their height now and a spacer keeps the last line (「戰鬥說明」) reachable above the toolbar. */
+@media(max-width:900px){
+  #app>.layout>main:has(.seconds-toolbar-actions)>*{flex-shrink:0}
+  #app>.layout>main:has(.seconds-toolbar-actions)>.text-battle-layout{flex:0 0 auto!important}
+  #app>.layout>main:has(.seconds-toolbar-actions)::after{content:"";display:block;flex:0 0 auto;height:96px}
+}
+
+/* v0.305: on phones the map list takes its own row under 一般／BOSS and the difficulty, so the map name and the
+   recommended level are not cut off. */
+@media(max-width:900px){
+  #app .seconds-destination-bar{flex-wrap:wrap}
+  #app .seconds-destination-bar>select{order:3;flex:1 1 100%!important;width:100%!important}
+}
+
+/* v0.305: a number input holding a value outside its range is outlined in red until it is corrected. */
+input.input-out-of-range{border-color:#e06c6c!important;outline:1px solid #e06c6c}

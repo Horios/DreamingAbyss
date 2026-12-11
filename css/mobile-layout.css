@@ -26,6 +26,7 @@
   #app>.layout>aside nav>[data-page="equipment"]{order:2}
   #app>.layout>aside nav>[data-page="character"]{order:3}
   #app>.layout>aside nav>.mobile-more-toggle{display:flex;order:4}
+  #app>.layout>aside nav>.mobile-more-toggle[hidden]{display:none!important}
   #app>.layout>aside nav>button.active{border-top:3px solid var(--gold);background:#293631}
   #app>.layout>aside nav>button .number-badge{position:absolute;top:3px;right:3px}
   #app>.layout>aside nav .mobile-more-pages{display:none;position:absolute;bottom:100%;left:0;right:0;max-height:60dvh;overflow:auto;padding:12px;gap:8px;background:#19242a;border:1px solid var(--line);box-shadow:0 -12px 32px #0007;grid-template-columns:repeat(3,minmax(0,1fr))}

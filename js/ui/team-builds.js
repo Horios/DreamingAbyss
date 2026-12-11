@@ -87,7 +87,8 @@
     const h=T.player();pageHeroSelection.set('skills',memberKey(h));
     return heading('PLAYER SKILLS / 主角技能','主角技能',`<span class="tag">${esc(characterName(h))}</span>`)+`<div class="player-skill-page">${ownerControls(withHero(h,globalThis.individualSkillsView),memberKey(h))}</div>`;
   };
-  const rosterBase=rosterView;rosterView=function(){return panel()+rosterBase().replace('調整上陣會放棄目前遭遇。','請先停止探索再調整本隊編成。');};
+  const rosterBase=rosterView;// The warning shows only while exploring or in an encounter; otherwise the line is removed.
+  rosterView=function(){const busy=!!(running||(typeof partyBusy!=='undefined'&&partyBusy)||foes.some(e=>e.hp>0));return panel()+rosterBase().replace('<p class="small">調整上陣會放棄目前遭遇。</p>',busy?'<p class="small">探索中調整的上陣名單會在下一場戰鬥生效。</p>':'');};
   const battleBase=battleView;battleView=function(){return T.plan()?.job===null?`<section class="panel"><h2>建立此隊的探索配置</h2>${playerProgressView('team')}<p>尚未選擇主角職業。先選擇職業，再配置能力、技能、裝備及夥伴。</p><button onclick="setTab('roster')">前往隊伍編成</button></section>`:battleBase();};
   const journalBase=sharedBattleJournal;sharedBattleJournal=function(){
     const html=journalBase();return T.plan()?.job===null?html.replace('onclick="toggleBattle()"','onclick="toggleBattle()" disabled title="請先為本隊選擇主角職業"'):html;

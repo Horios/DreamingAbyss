@@ -52,9 +52,10 @@
     if(page.id==='town')return TOWN_SUBVIEWS.has(current);
     return current===page.id;
   }
+  // v0.305: every entry opens its page in the centre; the left column only shows 總覽.
   function action(page){
     if(page.id.startsWith('story-'))return `openStory('','${page.id.slice(6)}')`;
-    return `(globalThis.openFromShortcut||setTab)('${page.id}')`;
+    return `setTab('${page.id}')`;
   }
   function rememberOpenState(){
     document.querySelectorAll?.('#app>.layout>aside nav details[data-nav-group]').forEach(group=>openState.set(group.dataset.navGroup,group.open));
@@ -102,10 +103,8 @@
     const items=orderedGroups().map(group=>{
       const pages=group.pages.map(page=>({page,reminder:pageReminder(page)})),activePage=group.pages.find(page=>active(page,current));
       if(activePage)lastPage.set(group.id,activePage.id);
-      // A page shown in the left column opens there and leaves the centre unchanged, so the category button
-      // would seem dead; it opens the category's other pages instead.
-      const docked=globalThis.getSideDocks?.()?.left||'',open=page=>page.id!==docked||activePage;
-      const target=group.pages.find(page=>page.id===lastPage.get(group.id)&&open(page))||group.pages.find(open)||group.pages[0];
+      // The category button opens its last visited page in the centre (the left column then returns to 總覽 if it showed it).
+      const target=group.pages.find(page=>page.id===lastPage.get(group.id))||group.pages[0];
       return `<button type="button" class="game-menu-item ${activePage?'active':''}" data-nav-group="${esc(group.id)}" data-page="${esc(target.id)}" onclick="${action(target)}" ${activePage?'aria-current="page"':''}><span class="game-nav-label">${groupIcon(group)}${esc(group.label)}</span>${groupBadge(pages)}</button>`;
     }).join('');
     return `<span class="game-menu-title">遊戲選單</span>${items}`;
