@@ -52,7 +52,8 @@
     let rows;
     if(isToken(g))rows=[['信物加成',`+${Math.round((E().bonusAt(g.plus||0)||0)*100)}%`]];
     else{const t=gearStatBreakdown(g).total;rows=Object.keys(STAT_LABELS).filter(k=>t[k]).map(k=>[STAT_LABELS[k],typeof num==='function'?num(t[k]):t[k]]);
-      for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=typeof affixLabel==='function'?affixLabel(a,g):'';}catch{}if(label)rows.push(['附加',label]);}}
+      for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=typeof affixLabel==='function'?affixLabel(a,g):'';}catch{}if(label)rows.push(['附加',label]);}
+      const sock=g.skillSockets;if(sock?.count){const gems=(sock.gems||[]).filter(x=>x!==null&&x!==undefined);rows.push(['鑲嵌孔',`${gems.length} / ${sock.count}`]);for(const id of gems)if(GEMS[id])rows.push([GEMS[id].name,GEMS[id].desc||'']);}}
     return `<section class="enhance-box enhance-gear-stats"><h3>裝備屬性</h3>${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="small">沒有數值屬性</p>'}</section>`;
   }
   function enhanceBody(g){
@@ -69,19 +70,56 @@
     }
     return `<div class="enhance-step"><span>★ +${plus}</span>${r?`<span class="enhance-arrow">›››</span><span>★ +${target}</span>`:''}</div>${body}`;
   }
+  const ROMAN=['','I','II','III','IV','V','VI'];
+  // Item hover description (the shared item tooltip reads these attributes).
+  function hoverData(x){const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(x)||(isToken(x)?{kind:'token',key:x.tokenId}:{kind:'equipment',key:''});return `data-item-kind="${esc(id.kind)}" data-item-key="${esc(id.key)}" data-item-gear="${esc(x.id)}" data-item-context="reference"`;}
+  function gemIcon(idx,{count,cls='',onclick='',disabled=false,label=''}={}){
+    const gem=GEMS[idx];if(!gem)return '';let svg='';try{svg=globalThis.__EMBERWILD_ITEM_PRESENTATION?.icon('gem',String(idx))||'';}catch{}
+    return `<button type="button" class="enhance-gem ${cls}" style="--gem-color:${esc(gem.color||'#ccc')}" data-item-kind="gem" data-item-key="${idx}" data-item-context="reference" aria-label="${esc(label||gem.name)}：${esc(gem.desc||'')}" ${onclick?`onclick="${onclick}"`:''} ${disabled?'disabled':''}>${svg}<span class="enhance-gem-tier">${ROMAN[gem.tier]||gem.tier}</span>${count!==undefined?`<span class="enhance-gem-count">${count}</span>`:''}</button>`;
+  }
+  let sockIdx=0;
+  function socketBody(g){
+    if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('socket'))return `<section class="enhance-box enhance-op enhance-op-socket"><p class="small">${EmberwildStages.lockBadgeHTML('socket',{compact:true})}</p></section>`;
+    const sock=g.skillSockets,h=playerHero();if(sockIdx>=sock.count)sockIdx=0;
+    const slots=sock.gems.map((id,n)=>id===null||id===undefined?`<button type="button" class="enhance-socket${n===sockIdx?' is-active':''}" onclick="enhanceWindowSocket(${n})" aria-label="第 ${n+1} 孔：空孔">空</button>`:gemIcon(id,{cls:'enhance-socket'+(n===sockIdx?' is-active':''),onclick:`enhanceWindowSocket(${n})`,label:`第 ${n+1} 孔：${GEMS[id]?.name}`})).join('');
+    const owned=GEMS.map((gem,idx)=>({idx,count:h?.gems?.[idx]||0})).filter(x=>x.count>0);
+    const cur=sock.gems[sockIdx];
+    return `<section class="enhance-box enhance-op enhance-op-socket"><h3>鑲嵌孔（第 ${sockIdx+1} 孔已選）</h3><div class="enhance-socket-row">${slots}</div>
+      <h3>持有寶石 · 點擊鑲入選取的孔</h3>${owned.length?`<div class="enhance-gem-grid">${owned.map(x=>gemIcon(x.idx,{count:x.count,onclick:`enhanceWindowGem(${x.idx})`,disabled:cur===x.idx})).join('')}</div>`:'<p class="small">目前沒有可鑲嵌的寶石。</p>'}
+      ${cur!==null&&cur!==undefined?`<div class="enhance-go"><button type="button" onclick="enhanceWindowGem(-1)">免費拆除第 ${sockIdx+1} 孔寶石</button></div>`:''}</section>`;
+  }
+  let targetId=null,pickFor='main';
+  const skillOf=g=>!g||isToken(g)||!g.skillId?null:globalThis.__EMBERWILD_SKILLS?.byId?.(g.skillId)||null;
+  const sharedBag=()=>party?.sharedGear?.items||state?.bag||[];
+  // Extraction pairs the item in the window with a token (or, for a token, with a skill gear) picked the same way.
+  const targetFits=g=>{const main=findGear(gearId);return !!g&&!g.unidentified&&(isToken(main)?!!skillOf(g):isToken(g));};
+  function extractBody(g){
+    if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('tokenExtraction'))return `<section class="enhance-box enhance-op enhance-op-extract"><p class="small">${EmberwildStages.lockBadgeHTML('tokenExtraction',{compact:true})}</p></section>`;
+    let t=targetId?findGear(targetId):null;if(t&&!targetFits(t)){t=null;targetId=null;}
+    const token=isToken(g),src=token?t:g,tok=token?g:t,sk=skillOf(src);
+    const label=token?'技能裝備':'夥伴信物';
+    const frame=t?`<button type="button" class="enhance-item-frame enhance-target-frame item-quality-${isToken(t)?Math.max(0,Math.min(3,Number(t.rar)||0)):gearQualityRank(t)}" ${hoverData(t)} onclick="enhanceWindowOpenPicker('target')" aria-label="更換${label}">${icon(t)}</button>`:`<button type="button" class="enhance-item-frame enhance-target-frame is-empty" onclick="enhanceWindowOpenPicker('target')" aria-label="選擇${label}">＋</button>`;
+    const cur=tok?.extractedSkillId&&globalThis.__EMBERWILD_SKILLS?.byId?.(tok.extractedSkillId);
+    return `<section class="enhance-box enhance-op enhance-op-extract"><h3>萃取對象：${label}</h3>
+      <div class="enhance-target">${frame}<div><div class="enhance-item-name">${t?esc(equipmentDisplayName(t)):'點擊選擇'+label}</div><p class="enhance-hint">點擊左側格子選擇${label}</p></div></div>
+      ${sk&&tok?`<p class="small">「${esc(sk.name)}」將永久萃取到「${esc(equipmentDisplayName(tok))}」，原裝備會消耗${cur?`；信物原有技能「${esc(cur.name)}」會被覆蓋`:''}。</p>`:''}
+      <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowExtract()" ${sk&&tok?'':'disabled'}>萃取</button></div></section>`;
+  }
   function opBody(g){
     if(op==='enhance')return enhanceBody(g);
+    if(op==='socket')return socketBody(g);
+    if(op==='extract')return extractBody(g);
     const html=globalThis.__EMBERWILD_GEAR_OPS?.[op]?.(g)||'';
     return `<section class="enhance-box enhance-op enhance-op-${op}">${html||'<p class="small">這件道具不能進行此操作。</p>'}</section>`;
   }
   function mainHTML(g){
     const title=OPS.find(x=>x[0]===op)?.[1]||'裝備強化';
     const head=`<div class="enhance-window-title"><span>${esc(title)}</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">×</button></div>`;
-    if(!g)return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div></div>${candidates().length?'':'<p class="enhance-note small">背包與裝備欄沒有可進行此操作的道具。</p>'}</section>`;
+    if(!g)return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div><p class="enhance-hint">點擊中央裝備格選擇要改造的裝備</p></div>${candidates().length?'':'<p class="enhance-note small">背包與裝備欄沒有可進行此操作的道具。</p>'}</section>`;
     const name=esc(equipmentDisplayName(g)),q=isToken(g)?Math.max(0,Math.min(3,Number(g.rar)||0)):(typeof gearQualityRank==='function'?gearQualityRank(g):0);
     const quality=isToken(g)?'夥伴信物':(typeof qualityTag==='function'?qualityTag(g):'');
     return `<section class="enhance-main">${head}
-      <div class="enhance-item"><button type="button" class="enhance-item-frame item-quality-${q}" onclick="enhanceWindowOpenPicker()" aria-label="更換裝備" title="點擊更換裝備">${icon(g)}</button><div class="enhance-item-name">${name}</div></div>
+      <div class="enhance-item"><button type="button" class="enhance-item-frame item-quality-${q}" onclick="enhanceWindowOpenPicker()" aria-label="更換裝備" title="點擊更換裝備">${icon(g)}</button><div class="enhance-item-name">${name}</div><p class="enhance-hint">點擊中央裝備格可更換裝備</p></div>
       <div class="enhance-quality effect-quality-${q}">${esc(quality)}</div>
       ${gearStatsHTML(g)}
       ${opBody(g)}</section>`;
@@ -104,16 +142,29 @@
   }
   function pickerHTML(){
     const worn=new Set(wornList().map(g=>g.id));
-    const list=pickTab==='worn'?wornList().filter(fit):(state?.bag||[]).filter(g=>fit(g)&&!worn.has(g.id));
-    const cells=list.map(x=>{const q=isToken(x)?Math.max(0,Math.min(3,Number(x.rar)||0)):(typeof gearQualityRank==='function'?gearQualityRank(x):0);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===gearId?' is-current':''}" data-gear-id="${esc(x.id)}" onclick="enhanceWindowPick('${esc(x.id)}')" title="${esc(equipmentDisplayName(x))}" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span>+${x.plus||0}</span></button>`;}).join('');
-    return `<div class="enhance-window-title"><span>選擇裝備</span><button type="button" class="enhance-close" onclick="enhanceWindowClosePicker()" aria-label="關閉選擇視窗">×</button></div>
+    const wornAny=g=>worn.has(g.id)||(typeof gearWearer==='function'&&!!gearWearer(g.id));
+    const list=pickFor==='target'?sharedBag().filter(g=>targetFits(g)&&(pickTab==='worn')===wornAny(g)):pickTab==='worn'?wornList().filter(fit):(state?.bag||[]).filter(g=>fit(g)&&!worn.has(g.id));
+    const cells=list.map(x=>{const q=isToken(x)?Math.max(0,Math.min(3,Number(x.rar)||0)):(typeof gearQualityRank==='function'?gearQualityRank(x):0);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;}).join('');
+    return `<div class="enhance-window-title"><span>${pickFor==='target'?(isToken(findGear(gearId))?'選擇技能裝備':'選擇夥伴信物'):'選擇裝備'}</span><button type="button" class="enhance-close" onclick="enhanceWindowClosePicker()" aria-label="關閉選擇視窗">×</button></div>
       <div class="enhance-pick-tabs" role="tablist">${[['bag','背包'],['worn','裝備欄']].map(([id,l])=>`<button type="button" role="tab" aria-selected="${id===pickTab}" class="${id===pickTab?'is-active':''}" onclick="enhanceWindowPickerTab('${id}')">${l}</button>`).join('')}</div>
       ${cells?`<div class="enhance-pick-grid">${cells}</div>`:'<p class="enhance-note small">沒有可放入的道具。</p>'}`;
   }
-  globalThis.enhanceWindowOpenPicker=function(){const d=picker();d.innerHTML=pickerHTML();if(!d.open)d.showModal();return true;};
+  globalThis.enhanceWindowOpenPicker=function(kind){pickFor=kind==='target'?'target':'main';const d=picker();d.innerHTML=pickerHTML();if(!d.open)d.showModal();return true;};
   globalThis.enhanceWindowPickerTab=function(t){pickTab=t==='worn'?'worn':'bag';const d=picker();d.innerHTML=pickerHTML();};
   globalThis.enhanceWindowClosePicker=function(){const d=document.getElementById('enhance-picker');if(d?.open)d.close();};
-  globalThis.enhanceWindowPick=function(id){if(!fit(findGear(id)))return false;gearId=String(id);enhanceWindowClosePicker();draw();return true;};
+  globalThis.enhanceWindowPick=function(id){
+    if(pickFor==='target'){if(!targetFits(findGear(id)))return false;targetId=String(id);}
+    else{if(!fit(findGear(id)))return false;if(gearId!==String(id)){targetId=null;sockIdx=0;}gearId=String(id);}
+    enhanceWindowClosePicker();draw();return true;};
+  globalThis.enhanceWindowSocket=function(n){sockIdx=Number(n)||0;draw();return true;};
+  globalThis.enhanceWindowGem=function(idx){if(!gearId)return false;const ok=socketEquipmentGem(gearId,sockIdx,Number(idx));draw();return ok;};
+  globalThis.enhanceWindowExtract=function(){
+    const g=findGear(gearId),t=findGear(targetId);if(!g||!t)return false;
+    const [src,tok]=isToken(g)?[t,g]:[g,t];
+    const ok=extractSkillToToken(src.id,tok.id);
+    if(ok){gearId=tok.id;targetId=null;op='extract';}
+    if(!document.getElementById('enhance-window')?.open)dialog().showModal();
+    draw();return ok;};
   // Opened from the town workshop, the bag or the gear window; without an id it starts on the first item that fits.
   globalThis.openEnhanceWindow=function(id,kind){
     if(kind&&OPS.some(x=>x[0]===kind))op=kind;else if(id!=null)op='enhance';

@@ -64,3 +64,27 @@ test('the gear window opens the shared enhancement window: stars, next stat, rat
   assert.deepEqual(g.errors,[]);
  }finally{await g.browser.close();}
 });
+
+test('v0.303: hint, hover data, gem icons socket into the chosen hole, extraction picks its token in the picker',async()=>{
+ const g=await openRuntime(root),p=g.page;
+ try{
+  const id=await p.evaluate(()=>{selectSaveSlot(1);start(0);closeModal();clearInterval(timer);EmberwildStages.isUnlocked=()=>true;const h=playerHero(),x=gear(3,0,h.job);x.skillSockets={count:2,gems:[null,null]};x.skillId=__EMBERWILD_SKILLS.system().definitions.find(s=>s.sources?.some(q=>q.type==='equipment')).id;addGear(x);h.gems[0]=2;h.gems[1]=3;state.bag.push(__EMBERWILD_TOKEN_TEST.makeToken('arcane',1));return x.id;});
+  await p.evaluate(id=>openEnhanceWindow(id,'socket'),id);const w=p.locator('#enhance-window');
+  assert.match(await w.locator('.enhance-hint').first().innerText(),/點擊中央裝備格/);
+  assert.match(await w.locator('.enhance-gear-stats').innerText(),/鑲嵌孔\s*0 \/ 2/);
+  const gems=w.locator('.enhance-gem-grid .enhance-gem');assert.equal(await gems.count(),2);
+  assert.equal(await gems.first().getAttribute('data-item-kind'),'gem');assert.match(await gems.first().innerText(),/I[\s\S]*2/);
+  await w.locator('.enhance-socket').nth(1).click();await gems.nth(1).click();
+  assert.deepEqual(await p.evaluate(id=>findGear(id).skillSockets.gems,id),[null,1]);
+  await w.locator('.enhance-item-frame').first().click();
+  assert.equal(await p.locator('#enhance-picker .enhance-pick').first().getAttribute('data-item-kind'),'equipment','picker cells carry hover data');
+  await p.evaluate(()=>enhanceWindowClosePicker());
+  await w.locator('.enhance-menu button',{hasText:'信物萃取'}).click();
+  await w.locator('.enhance-target-frame').click();
+  await p.locator('#enhance-picker .enhance-pick').first().click();
+  p.on('dialog',d=>d.accept());await w.locator('.enhance-op-extract .enhance-go button').click();
+  assert.equal(await p.evaluate(id=>!!findGear(id),id),false,'the skill gear is consumed');
+  assert.equal(await w.isVisible(),true);
+  assert.deepEqual(g.errors,[]);
+ }finally{await g.browser.close();}
+});

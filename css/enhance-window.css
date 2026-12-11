@@ -14,14 +14,14 @@
 .enhance-side-block dt{color:var(--muted,#a49eb0)}.enhance-side-block dd{margin:0;text-align:right}
 .enhance-worn{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .enhance-worn button{position:relative;min-height:40px!important;padding:2px!important;display:flex;align-items:center;justify-content:center;border-radius:6px}
-.enhance-worn button svg{width:24px;height:24px}
+.enhance-worn button svg:not(.equipment-skill-star svg){width:24px;height:24px}
 .enhance-worn button span{position:absolute;right:2px;bottom:0;font-size:10px;color:var(--gold,#d8b45a)}
 .enhance-worn button.is-current{border-color:var(--gold,#d8b45a)}
 .enhance-main{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;min-width:0}
 .enhance-main>:not(.enhance-window-title){margin-inline:14px}
 .enhance-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid var(--line,#3a3546);border-radius:10px;background:color-mix(in srgb,#000 18%,transparent)}
 .enhance-item-frame{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border:2px dashed currentColor;border-radius:10px;color:var(--muted,#a49eb0)}
-.enhance-item-frame svg{width:52px;height:52px;color:var(--text,#e8e4da)}
+.enhance-item-frame svg:not(.equipment-skill-star svg){width:52px;height:52px;color:var(--text,#e8e4da)}
 .enhance-item-name{padding:4px 18px;border-radius:999px;background:color-mix(in srgb,#000 30%,transparent);font-weight:700;text-align:center}
 .enhance-quality{padding:4px;border-radius:6px;text-align:center;font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}
 .enhance-stars{display:flex;justify-content:center;gap:4px;padding:6px;border-radius:999px;background:color-mix(in srgb,#000 30%,transparent);font-size:18px;line-height:1}
@@ -52,7 +52,7 @@
   .enhance-main{gap:8px}
   .enhance-main>:not(.enhance-window-title){margin-inline:8px}
   .enhance-item{padding:8px;flex-direction:row;justify-content:center}
-  .enhance-item-frame{width:56px;height:56px}.enhance-item-frame svg{width:34px;height:34px}
+  .enhance-item-frame{width:56px;height:56px}.enhance-item-frame svg:not(.equipment-skill-star svg){width:34px;height:34px}
   .enhance-stars{font-size:15px}.enhance-step{font-size:15px;gap:10px;padding:4px}
   .enhance-box{padding:6px 8px}
   .enhance-delta li,.enhance-rate li{grid-template-columns:48px 70px}
@@ -75,6 +75,21 @@
 .enhance-pick-tabs button.is-active{border-color:var(--gold,#d8b45a);color:var(--gold,#d8b45a)}
 .enhance-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;padding:0 12px 12px;max-height:60dvh;overflow:auto}
 .enhance-pick{position:relative;aspect-ratio:1;min-height:0!important;padding:4px!important;display:flex;align-items:center;justify-content:center;border-radius:8px}
-.enhance-pick svg{width:30px;height:30px}
-.enhance-pick span{position:absolute;right:3px;bottom:1px;font-size:10px;color:var(--gold,#d8b45a)}
+.enhance-pick svg:not(.equipment-skill-star svg){width:30px;height:30px}
+.enhance-pick .enhance-pick-plus{position:absolute;right:3px;bottom:1px;font-size:10px;color:var(--gold,#d8b45a)}
 .enhance-pick.is-current{border-color:var(--gold,#d8b45a)}
+/* v0.303: change-item hint, socket and gem icons, extraction target slot. */
+.enhance-hint{margin:0;font-size:12px;color:var(--muted,#a49eb0);text-align:center}
+.enhance-op h3{margin:8px 0 6px}
+.enhance-socket-row,.enhance-gem-grid{display:flex;flex-wrap:wrap;gap:6px}
+.enhance-gem,.enhance-socket{position:relative;width:52px!important;min-width:0!important;height:52px;min-height:0!important;padding:4px!important;display:flex;align-items:center;justify-content:center;border-radius:8px;border:2px solid var(--gem-color,var(--line,#3a3546))!important;background:color-mix(in srgb,var(--gem-color,#000) 16%,transparent)!important;color:var(--gem-color,var(--muted,#a49eb0))}
+.enhance-socket{border-style:dashed!important;font-size:12px}
+.enhance-socket.is-active{box-shadow:0 0 0 2px var(--gold,#d8b45a)}
+.enhance-gem svg:not(.equipment-skill-star svg){width:28px;height:28px;color:var(--gem-color)}
+.enhance-gem[disabled]{opacity:.45}
+.enhance-gem-tier{position:absolute;left:3px;top:1px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
+.enhance-gem-count{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}
+.enhance-target{display:flex;align-items:center;gap:12px}
+.enhance-target .enhance-item-frame{width:64px;height:64px;flex:0 0 auto}
+.enhance-target .enhance-item-frame svg:not(.equipment-skill-star svg){width:38px;height:38px}
+.enhance-target .enhance-hint{text-align:left;margin-top:4px}
