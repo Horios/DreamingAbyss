@@ -51,23 +51,8 @@ const IS_PREVIEW=/(?:^|\/)preview(?:\/|$)/.test(location.pathname);
 // Preview path or the deployment banner injected into /preview/index.html.
 function isPreviewBuild(){return IS_PREVIEW||!!document.getElementById('preview-build-banner');}
 const environmentStorageKey=key=>IS_PREVIEW?key.replace(/^emberwild-/,'emberwild-preview-'):key;
-if(IS_PREVIEW){
- try{
-  const marker=environmentStorageKey('emberwild-storage-initialized-v1');
-  if(!localStorage.getItem(marker)){
-   const keys=['emberwild-balance-test-v1'];
-   for(const slot of [1,2,3]){
-    const suffix=slot===1?'':'-slot-'+slot;
-    keys.push('emberwild-save-v1'+suffix,'emberwild-save-v1'+suffix+'-backup','emberwild-battle-statistics-v1'+suffix,'emberwild-play-time-v1-slot-'+slot);
-   }
-   const written=[];
-   try{
-    for(const key of keys){const value=localStorage.getItem(key),target=environmentStorageKey(key);if(value!==null&&localStorage.getItem(target)===null){localStorage.setItem(target,value);written.push(target);}}
-    localStorage.setItem(marker,'1');
-   }catch(e){for(const key of written)localStorage.removeItem(key);throw e;}
-  }
- }catch(e){console.warn('無法建立獨立的預覽版存檔；正式版原始存檔保留',e);}
-}
+// v0.304: the preview no longer copies production saves on its own. 選項 → 存檔 → 從正式版複製存檔 does it on request
+// (js/ui/options.js), one slot at a time.
 const SAVE_SLOT_SESSION_KEY=environmentStorageKey('emberwild-selected-slot-v1'),SAVE_SLOT_INTENT_KEY=environmentStorageKey('emberwild-slot-intent-v1');
 const ACTIVE_SAVE_SLOT=(()=>{try{const slot=Number(sessionStorage.getItem(SAVE_SLOT_SESSION_KEY));return [1,2,3].includes(slot)?slot:1;}catch{return 1;}})();
 const saveKeyForSlot=slot=>environmentStorageKey('emberwild-save-v1'+(slot===1?'':'-slot-'+slot));

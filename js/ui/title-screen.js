@@ -61,14 +61,14 @@
     const snapshot=slotSnapshot(slot),info=slotInfo(snapshot,slot),occupied=snapshot&&hasSave(snapshot);
     const members=info?.members?.map(h=>esc((typeof h.name==='string'&&h.name.trim()?h.name.trim():CLASSES[h.job].name).slice(0,20))+' · '+CLASSES[h.job].name).join('、');
     const details=!snapshot?'無法檢查本地存檔':!occupied?'空欄位 · 點選建立角色':info?`隊伍等級：${members}<br>遊玩總時間：${playTimeText(info.playTimeMs)}`:'存檔資料無法判讀 · 點選查看備份方式';
-    return `<div class="save-slot"><button class="save-slot-select" onclick="selectSaveSlot(${slot})" ${snapshot?'':'disabled'}><strong>存檔欄位 ${slot}</strong><span>${details}</span></button><button class="danger save-slot-delete" onclick="requestDeleteSlot(${slot})" ${occupied?'':'disabled'} aria-label="刪除存檔欄位 ${slot}">刪除存檔</button></div>`;
+    return `<div class="save-slot"><button class="save-slot-select" onclick="selectSaveSlot(${slot})" ${snapshot?'':'disabled'}><strong>存檔欄位 ${slot}</strong><span>${details}</span></button><div class="save-slot-actions"><label class="button save-slot-import" aria-label="匯入存檔到欄位 ${slot}">匯入<input type="file" accept=".json,application/json" onchange="importSaveToSlot(event,${slot})" hidden></label>${occupied?`<button class="save-slot-export" onclick="downloadRawLocalSave('${bestRawSave(snapshot)}',${slot})" aria-label="匯出存檔欄位 ${slot}">匯出</button>`:''}<button class="danger save-slot-delete" onclick="requestDeleteSlot(${slot})" ${occupied?'':'disabled'} aria-label="刪除存檔欄位 ${slot}">刪除存檔</button></div></div>`;
   }
   function titleView(){
     const previewBuild=isPreviewBuild();
     const missingTestForm=previewBuild&&!state&&String(globalThis.__EMBERWILD_BOOT_SAVE_ERROR||'').startsWith('裝備類型無效：');
     const testImport=missingTestForm?`<div class="title-actions"><button type="button" onclick="document.getElementById('title-test-json-import')?.click()">匯入測試 JSON</button><input id="title-test-json-import" type="file" accept=".json,application/json" onchange="importTestJSONFromTitle(event)" hidden></div><p class="small">只套用測試設定，不會匯入角色存檔。</p>${missingTestForm?'<p class="small">目前存檔使用測試 JSON 中的自訂裝備類型。請先匯入建立該存檔時使用的測試 JSON；原存檔仍保留，不會被覆寫。</p>':''}`:'';
     $('wallet').textContent='';
-    $('app').innerHTML=`<section class="title-screen"><div class="title-screen-card"><span class="eyebrow">${esc(resolveUIText(UI_TEXT.gameSubtitle))}</span><h1>${esc(resolveUIText(UI_TEXT.gameTitle))}</h1><div class="save-slots">${[1,2,3].map(slotRow).join('')}</div><p class="small">${IS_PREVIEW?'預覽版首次複製既有存檔，之後獨立保存；正式版進度保留。':'舊存檔保留在欄位 1。遊玩時間從本次更新後開始累計。'}</p>${testImport}</div></section>`;
+    $('app').innerHTML=`<section class="title-screen"><div class="title-screen-card"><span class="eyebrow">${esc(resolveUIText(UI_TEXT.gameSubtitle))}</span><h1>${esc(resolveUIText(UI_TEXT.gameTitle))}</h1><div class="save-slots">${[1,2,3].map(slotRow).join('')}</div><section class="title-save-help"><h2>存檔匯出與匯入</h2><p class="small">平常不需要操作。只有兩種情況要用：<br>・<b>遊戲無法載入</b>：點該存檔欄位，依跳出的提示先「匯出存檔」備份，再用 JSON 備份「匯入存檔」。<br>・<b>搬移存檔</b>（換電腦、換瀏覽器、正式版與測試版之間）：在這裡按欄位右側的「匯出」，到新的地方按任一欄位的「匯入」。進入遊戲後也可以在 選項 → 存檔 匯出或匯入。${IS_PREVIEW?'<br>測試版也可以在 選項 → 存檔 直接「從正式版複製存檔」。':''}</p></section>${testImport}</div></section>`;
     applyUITextDOM();
   }
   render=function(){
@@ -155,11 +155,14 @@
     if(current.primary!==pendingCreation.primary||current.backup!==pendingCreation.backup){closeModal();pendingCreation=null;openCharacterCreation();return;}
     showCharacterSelection(current);
   };
+  // One export button: the newest readable copy of the slot (主存檔 → 備份 → 開機驗證). Unreadable bytes download as text.
+  function bestRawSave(snapshot){
+    const order=['primary','backup','verified'].filter(which=>(snapshot?.[which]??null)!==null);
+    return order.find(which=>{try{JSON.parse(snapshot[which]);return true;}catch{return false;}})||order[0]||null;
+  }
   function rawDownloadButtons(slot,snapshot){
-    return ['primary','backup','verified'].filter(which=>(snapshot[which]??null)!==null).map(which=>{
-      let validJSON=false;try{JSON.parse(snapshot[which]);validJSON=true;}catch{}
-      return `<button onclick="downloadRawLocalSave('${which}',${slot})">${validJSON?'匯出':'下載'}${which==='primary'?'主':which==='backup'?'備份':'開機驗證'}存檔${validJSON?' JSON':'原始文字'}</button>`;
-    }).join('');
+    const which=bestRawSave(snapshot);if(!which)return '';
+    return `<button onclick="downloadRawLocalSave('${which}',${slot})">匯出存檔</button>`;
   }
   window.downloadRawLocalSave=function(which,slot=ACTIVE_SAVE_SLOT){
     if(![1,2,3].includes(slot)||!['primary','backup','verified'].includes(which))return;
@@ -171,16 +174,33 @@
     link.download=`dreaming-abyss-slot-${slot}-${which}-raw-${new Date().toISOString().slice(0,10)}.${validJSON?'json':'txt'}`;
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   };
+  function importButton(slot){return `<label class="button primary">匯入存檔 JSON<input type="file" accept=".json,application/json" onchange="importSaveToSlot(event,${slot})" hidden></label>`;}
   function showLoadFailure(slot){
     const snapshot=slotSnapshot(slot),reason=globalThis.__EMBERWILD_BOOT_SAVE_ERROR;
     const previewBuild=isPreviewBuild();
     const missingTestForm=previewBuild&&String(reason||'').startsWith('裝備類型無效：');
-    const help=missingTestForm?'這份存檔使用目前尚未載入的測試裝備類型。原始存檔仍保留，請先匯入建立這份存檔時使用的測試 JSON；匯入成功後會自動重新讀取。':'原始資料仍保留在瀏覽器。若能匯出 JSON，可以先下載備份，再從 JSON 匯入重試。若資料不是合法 JSON，請下載原始文字留存；它無法直接匯入。';
-    const retry=missingTestForm?'<button class="primary" onclick="closeModal();document.getElementById(\'title-test-json-import\')?.click()">匯入測試 JSON 後重試</button>':'<button class="primary" onclick="retryImportFromTitle()">匯入存檔 JSON 重試</button>';
+    const help=missingTestForm?'這份存檔使用目前尚未載入的測試裝備類型。原始存檔仍保留，請先匯入建立這份存檔時使用的測試 JSON；匯入成功後會自動重新讀取。':'遊戲無法讀取這個欄位的存檔，原始資料仍保留在瀏覽器裡。<br>1. 先按「匯出存檔」下載一份備份。<br>2. 有可用的 JSON 備份（例如之前匯出的檔案）時，按「匯入存檔 JSON」放回這個欄位。<br>匯出的檔案若是 .txt，代表資料已損壞，無法直接匯入，請保留檔案回報問題。';
+    const retry=missingTestForm?'<button class="primary" onclick="closeModal();document.getElementById(\'title-test-json-import\')?.click()">匯入測試 JSON 後重試</button>':importButton(slot);
     $('modal').innerHTML=`<h2>欄位 ${slot} 存檔讀取失敗</h2><p>${help}</p>${reason?`<p class="small">讀取錯誤：${esc(reason)}</p>`:''}<div class="actions">${snapshot?rawDownloadButtons(slot,snapshot):''}${retry}${snapshot&&hasSave(snapshot)?'<button onclick="closeModal();openCharacterCreation()">在此欄新建角色</button>':''}<button onclick="closeModal()">關閉</button></div>`;
     $('modal').showModal();
   }
-  window.retryImportFromTitle=function(){closeModal();document.querySelector('header input[type="file"]')?.click();};
+  // Title import: the file is checked first, then written into that slot's save and the slot opens.
+  window.importSaveToSlot=async function(ev,slot){
+    const f=ev.target.files?.[0];ev.target.value='';if(!f||![1,2,3].includes(slot))return false;closeModal();
+    try{
+      if(f.size>8e6)throw Error('存檔過大');
+      const data=migrateWorldSave(JSON.parse(await f.text())),preview=validateParty(structuredClone(data));
+      const names=preview.members.map(h=>characterName(h)).join('、'),snapshot=slotSnapshot(slot);
+      if(snapshot&&hasSave(snapshot)&&!confirm(`欄位 ${slot} 已有存檔，匯入「${names}」會取代它。\n確定匯入？`))return false;
+      const raw=JSON.stringify(data);
+      localStorage.setItem(saveKeyForSlot(slot),raw);localStorage.setItem(backupKeyForSlot(slot),raw);localStorage.removeItem(verifiedKeyForSlot(slot));
+      try{localStorage.removeItem(playTimeKey(slot));}catch{}
+      toast(`已匯入到欄位 ${slot}`);
+      if(slot===ACTIVE_SAVE_SLOT){sessionStorage.setItem(SAVE_SLOT_SESSION_KEY,String(slot));sessionStorage.setItem(SAVE_SLOT_INTENT_KEY,'open:'+slot);location.reload();return true;}
+      selectSaveSlot(slot);return true;
+    }catch(e){console.warn('標題匯入存檔失敗',e);toast('匯入失敗：'+e.message);return false;}
+  };
+  window.retryImportFromTitle=function(){closeModal();const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=e=>importSave(e);input.click();};
   window.backToTitle=function(){
     if(state)return;
     choosingCharacter=false;approvedCreation=null;titleOpen=true;render();

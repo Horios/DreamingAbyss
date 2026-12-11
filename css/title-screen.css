@@ -13,3 +13,11 @@
 .save-slot-delete{align-self:center;min-height:36px;white-space:nowrap}
 @media(max-width:480px){.save-slot{grid-template-columns:1fr}.save-slot-delete{justify-self:end}}
 .title-back{margin:0 0 12px}
+/* v0.304: per-slot 匯入／匯出／刪除 and the export/import explanation. */
+.save-slot-actions{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:92px}
+.save-slot-actions>*{min-height:30px;padding:4px 10px;text-align:center;white-space:nowrap;font-size:13px}
+.title-save-help{margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-align:left}
+.title-save-help h2{margin:0 0 6px;font-size:14px}
+.title-save-help p{margin:0;line-height:1.7}
+@media(max-width:480px){.save-slot-actions{flex-direction:row;justify-content:flex-end}}
+.save-slot-actions .save-slot-delete{align-self:stretch;min-height:30px}
