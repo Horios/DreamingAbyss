@@ -115,11 +115,6 @@
       title: '夥伴信物萃取',
       requirement: '獲得第一件怪物專屬裝備或累積滿 1 次 BOSS 挑戰進度解鎖'
     },
-    enhance: {
-      stage: 3,
-      title: '裝備強化（上限 +5）',
-      requirement: '通關地圖一 BOSS 或開啟第二張地圖後解鎖'
-    },
     bossCraft: {
       stage: 3,
       title: 'BOSS 素材鍛造',

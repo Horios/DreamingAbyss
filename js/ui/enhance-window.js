@@ -40,7 +40,7 @@
   const identified=g=>!!g&&!g.unidentified;
   const enhanceable=g=>identified(g)&&(isToken(g)||g.canEnhance!==false);
   // Which items each tab can work on.
-  const fits={enhance:enhanceable,reforge:g=>identified(g)&&!isToken(g),socket:g=>identified(g)&&!isToken(g)&&g.skillSockets?.count>0,extract:g=>identified(g)&&(isToken(g)||!!g.skillId)};
+  const fits={enhance:enhanceable,reforge:g=>identified(g)&&!isToken(g),socket:g=>identified(g)&&!isToken(g)&&g.skillSockets?.count>0,extract:g=>identified(g)&&!isToken(g)&&!!g.skillId};
   const fit=g=>(fits[op]||enhanceable)(g);
   function sideHTML(){
     return `<aside class="enhance-side"><div class="enhance-window-title">ENHANCE</div>
@@ -96,7 +96,7 @@
   const skillOf=g=>!g||isToken(g)||!g.skillId?null:globalThis.__EMBERWILD_SKILLS?.byId?.(g.skillId)||null;
   const sharedBag=()=>party?.sharedGear?.items||state?.bag||[];
   // Extraction pairs the item in the window with a token (or, for a token, with a skill gear) picked the same way.
-  const targetFits=g=>{const main=findGear(gearId);return !!g&&!g.unidentified&&(isToken(main)?!!skillOf(g):isToken(g));};
+  const targetFits=g=>{const main=findGear(gearId);return !!g&&!g.unidentified&&isToken(g);};
   function extractBody(g){
     if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('tokenExtraction'))return `<section class="enhance-box enhance-op enhance-op-extract"><p class="small">${EmberwildStages.lockBadgeHTML('tokenExtraction',{compact:true})}</p></section>`;
     let t=targetId?findGear(targetId):null;if(t&&!targetFits(t)){t=null;targetId=null;}
@@ -167,7 +167,7 @@
     const g=findGear(gearId),t=findGear(targetId);if(!g||!t)return false;
     const [src,tok]=isToken(g)?[t,g]:[g,t];
     const ok=extractSkillToToken(src.id,tok.id);
-    if(ok){gearId=tok.id;targetId=null;op='extract';}
+    if(ok){gearId=null;targetId=null;op='extract';}
     if(!document.getElementById('enhance-window')?.open)dialog().showModal();
     draw();return ok;};
   // Opened from the town workshop, the bag or the gear window; without an id it starts on the first item that fits.
@@ -182,12 +182,12 @@
   globalThis.enhanceWindowRefresh=function(){if(document.getElementById('enhance-window')?.open)draw();};
   globalThis.enhanceWindowEnhance=function(){if(!gearId)return false;const id=gearId;const out=enhance(id);if(!findGear(id))gearId=null;draw();if(typeof render==='function')render();return out;};
   // Extracting uses up the source item: follow the token that received the skill.
-  globalThis.enhanceWindowExtracted=function(from,to){if(gearId===String(from)&&findGear(to))gearId=String(to);enhanceWindowRefresh();};
+  globalThis.enhanceWindowExtracted=function(from,to){if(gearId===String(from))gearId=null;enhanceWindowRefresh();};
   // The four operations are tabs of this window.
   globalThis.enhanceWindowOpenDrawer=function(kind){
     if(!OPS.some(x=>x[0]===kind))return false;op=kind;
-    if(!gearId||!fit(findGear(gearId)))gearId=candidates()[0]?.id??null;
-    draw();return true;
+    if(gearId&&!fit(findGear(gearId)))gearId=null;
+    targetId=null;draw();return true;
   };
   globalThis.isEnhanceWindowOpen=()=>!!document.getElementById('enhance-window')?.open;
   const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);if(document.getElementById('enhance-window')?.open)draw();return out;};
