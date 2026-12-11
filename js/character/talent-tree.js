@@ -183,6 +183,26 @@
   const baseSpawn=spawnGroup;spawnGroup=function(...args){blessingUsed=false;return baseSpawn.apply(this,args);};
   const baseReset=resetEncounter;resetEncounter=function(...args){blessingUsed=false;regens=[];return baseReset.apply(this,args);};
 
+  // ---- skill text: show the values after talents ----
+  function scaleRatio(text,label,mult,note){return text.replace(new RegExp(label+' (\\d+(?:\\.\\d+)?)%'),(_,n)=>label+' '+Math.round(Number(n)*mult*10)/10+'%（'+note+'）');}
+  function talentText(sk,h,text){
+    if(!party||!sk||!isPlayer(h)||typeof text!=='string')return text;const f=fx(),notes=[];let out=text;
+    const damage=sk.effect==='damage'||sk.effect==='drain';
+    if(f.flags.heavyStrike&&sk.id===SKILL.heavyStrike){out=scaleRatio(out,'傷害倍率',1.2,'天賦 +20%');notes.push('天賦・斬擊強化：傷害倍率 +20%、再使用冷卻 -1 秒（已計入）。');}
+    if(f.flags.focusBlast&&sk.id===SKILL.focusBlast)notes.push('天賦・魔爆聚焦：對生命最高的敵人傷害 +20%，其餘目標 +10%。');
+    if(f.skillDamagePct&&damage&&['active','proc'].includes(sk.type)){out=scaleRatio(out,'傷害倍率',1+f.skillDamagePct/100,'技能傷害 +'+f.skillDamagePct+'%');out=scaleRatio(out,'傷害／吸血倍率',1+f.skillDamagePct/100,'技能傷害 +'+f.skillDamagePct+'%');}
+    if(f.flags.chaseShot&&sk.id===SKILL.chaseShot)notes.push('天賦・連射追擊：連射結束後追加 1 發普攻；目標已死亡時改打另一名隨機敵人。');
+    if(f.healPct&&sk.effect==='heal')out=scaleRatio(out,'治療倍率',1+f.healPct/100,'治療效果 +'+f.healPct+'%');
+    if(f.flags.mending&&sk.id===SKILL.mending)notes.push('天賦・癒合：額外附加 5 秒持續恢復，總計恢復本次治療量的 50%。');
+    const monster=monsterSkillIds(h).some(id=>matchesSkill(sk,id));
+    if(monster&&f.flags.monsterCooldown&&sk.type==='active')notes.push('天賦・怪物裝備冷卻：再使用冷卻 -1 秒（已計入）。');
+    if(monster&&f.flags.monsterEffect)notes.push('天賦・怪物裝備強化：此裝備技能效果 +20%。');
+    return notes.length?out+' · '+notes.join(' · '):out;
+  }
+  const baseCoreDetail=coreSkillDetail;
+  coreSkillDetail=function(job,i,h=state){return talentText(S()?.byPosition?.(job,'core',i),h,baseCoreDetail.apply(this,arguments));};
+  if(globalThis.EmberwildSecondsUI?.detail){const ui=globalThis.EmberwildSecondsUI,base=ui.detail;try{Object.defineProperty(ui,'detail',{value:function(sk,h=state){return talentText(sk,h,base.call(this,sk,h));},configurable:true,writable:true});}catch{}}
+
   // ---- allocation ----
   function editable(){const p=plan();return !!party&&!!p&&p.job!==null&&!T().busy();}
   function commit(change){
