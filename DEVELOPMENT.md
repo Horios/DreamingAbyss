@@ -2652,3 +2652,9 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 
 - 選擇投入物品後，確認區塊下方列出該投入項目（依 `inputs` 的 id）最近五次的回贈，新的在前；沒有紀錄時顯示「無」。
 - 存檔新增 `party.wishingLake.history`：`{ [inputId]: [{type, day, amount | kind,key,quantity | name}] }`，每項最多 5 筆。舊存檔沒有此欄位時補成空物件，所以本版之前的投入不會出現在列表中。
+
+### v0.308 暫時關閉困難、地獄難度（含 v0.307.14～v0.307.18 合併上測試版）
+
+- `game-catalog.js` 新增 `DIFFICULTY_OPEN=[0]`，目前只開放普通。`MODES` 與 `GAMEPLAY_SETTINGS.difficulty` 的困難、地獄數值不動。
+- `changeDifficulty`、`setMapDifficulty` 拒絕未開放的難度；難度選單與按鈕顯示「（暫未開放）」並停用。
+- `syncParty` 遇到未開放的難度會改回普通，所以停在困難、地獄的舊存檔讀取後回到普通。要重新開放時把難度加回 `DIFFICULTY_OPEN` 即可。

@@ -176,7 +176,7 @@
  function difficultyPanel(){
   if(!Array.isArray(MODES)||!MODES.length)return '';
   const mode=party.difficulty||0,m=MODES[mode]||MODES[0],g=GAMEPLAY_SETTINGS.difficulty?.modes?.[mode]||{},eq=m.equip||[],gem=m.gem||[];
-  const buttons=MODES.map((x,i)=>`<button type="button" data-difficulty="${i}" aria-pressed="${i===mode}" class="${i===mode?'primary':''}" onclick="setMapDifficulty(${i})">${esc(x.name)}</button>`).join('');
+  const buttons=MODES.map((x,i)=>`<button type="button" data-difficulty="${i}" aria-pressed="${i===mode}" class="${i===mode?'primary':''}" onclick="setMapDifficulty(${i})" ${DIFFICULTY_OPEN.includes(i)?'':'disabled title="暫未開放"'}>${esc(x.name)}${DIFFICULTY_OPEN.includes(i)?'':'（暫未開放）'}</button>`).join('');
   // One item at the end of the destination bar; its panel opens over the page so the battlefield keeps its height.
   return `<details class="seconds-pop seconds-difficulty" aria-label="地圖難度"><summary><span class="pop-long">難度：</span>${esc(m.name)}</summary><div class="seconds-pop-body">`+
    `<div class="seconds-difficulty-modes" role="group" aria-label="切換難度">${buttons}</div>`+
@@ -185,7 +185,7 @@
    `<p class="small">切換難度會停止探索並放棄目前遭遇。怪物與掉落一覽在「圖鑑 → 怪物圖鑑」。</p></div></details>`;
  }
  globalThis.setMapDifficulty=function(i){
-  i=Number(i);if(![0,1,2].includes(i)||i===(party.difficulty||0))return false;
+  i=Number(i);if(!DIFFICULTY_OPEN.includes(i)||i===(party.difficulty||0))return false;
   if((running||foes?.some?.(e=>e.hp>0))&&!confirm('切換難度會停止探索並放棄目前遭遇，確定切換為「'+MODES[i].name+'」？'))return false;
   changeDifficulty(i);return (party.difficulty||0)===i;
  };
