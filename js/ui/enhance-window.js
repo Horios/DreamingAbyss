@@ -101,6 +101,7 @@
     const frame=t?`<button type="button" class="enhance-item-frame enhance-target-frame item-quality-${isToken(t)?Math.max(0,Math.min(3,Number(t.rar)||0)):gearQualityRank(t)}" ${hoverData(t)} onclick="enhanceWindowOpenPicker('target')" aria-label="更換${label}">${icon(t)}</button>`:`<button type="button" class="enhance-item-frame enhance-target-frame is-empty" onclick="enhanceWindowOpenPicker('target')" aria-label="選擇${label}">＋</button>`;
     const cur=tok?.extractedSkillId&&globalThis.__EMBERWILD_SKILLS?.byId?.(tok.extractedSkillId);
     return `<section class="enhance-box enhance-op enhance-op-extract"><h3>萃取對象：${label}</h3>
+      <p class="enhance-warning" role="note">注意：萃取後技能裝備會被破壞，無法復原。</p>
       <div class="enhance-target">${frame}<div><div class="enhance-item-name">${t?esc(equipmentDisplayName(t)):'點擊選擇'+label}</div><p class="enhance-hint">點擊左側格子選擇${label}</p></div></div>
       ${sk&&tok?`<p class="small">「${esc(sk.name)}」將永久萃取到「${esc(equipmentDisplayName(tok))}」，原裝備會消耗${cur?`；信物原有技能「${esc(cur.name)}」會被覆蓋`:''}。</p>`:''}
       <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowExtract()" ${sk&&tok?'':'disabled'}>萃取</button></div></section>`;

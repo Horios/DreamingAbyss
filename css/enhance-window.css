@@ -93,3 +93,4 @@
 .enhance-target .enhance-item-frame{width:64px;height:64px;flex:0 0 auto}
 .enhance-target .enhance-item-frame svg:not(.equipment-skill-star svg){width:38px;height:38px}
 .enhance-target .enhance-hint{text-align:left;margin-top:4px}
+.enhance-warning{margin:0 0 8px;padding:6px 10px;border:1px solid #c0504d;border-radius:6px;background:color-mix(in srgb,#c0504d 18%,transparent);color:#ff9a8a;font-size:13px;font-weight:700;text-align:center}

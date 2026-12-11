@@ -80,6 +80,7 @@ test('v0.303: hint, hover data, gem icons socket into the chosen hole, extractio
   assert.equal(await p.locator('#enhance-picker .enhance-pick').first().getAttribute('data-item-kind'),'equipment','picker cells carry hover data');
   await p.evaluate(()=>enhanceWindowClosePicker());
   await w.locator('.enhance-menu button',{hasText:'信物萃取'}).click();
+  assert.match(await w.locator('.enhance-warning').innerText(),/技能裝備會被破壞/);
   await w.locator('.enhance-target-frame').click();
   await p.locator('#enhance-picker .enhance-pick').first().click();
   p.on('dialog',d=>d.accept());await w.locator('.enhance-op-extract .enhance-go button').click();
