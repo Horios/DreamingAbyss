@@ -113,7 +113,7 @@ function aggregateCurrentMapStatistics(){
 // The session-only 累積戰利品 list duplicated 掉落道具 (same kill drops, narrower scope), so only 掉落道具 is shown.
 function statisticsCombatDataPanel(){
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
-  const rows=globalThis.combatContributionData?.()||[],metrics=[['damage','傷害'],['taken','承傷'],['healing','治療']];
+  const rows=globalThis.combatContributionData?.()||[],metrics=[['damage','傷害'],['taken','承傷'],['healing','治療'],['mitigation','減傷']];
   const chart=metrics.map(([key,label])=>{const max=Math.max(0,...rows.map(r=>r[key]));return `<div class="combat-chart-metric" data-metric="${key}"><h3>${label}</h3>${rows.map(r=>{const width=max>0?Math.max(r[key]>0?2:0,r[key]/max*100):0;return `<div class="combat-chart-row"><span class="combat-chart-name" title="${esc(r.name)}">${esc(r.name)}</span><span class="combat-chart-track" role="img" aria-label="${esc(r.name)} ${label} ${fmt(r[key])}"><i class="combat-chart-fill metric-${key}" style="width:${width.toFixed(1)}%"></i></span><b class="combat-chart-value">${fmt(r[key])}</b></div>`;}).join('')}</div>`;}).join('');
   return `<section class="panel statistics-combat-data"><div class="statistics-panel-head"><h2>戰鬥數據</h2><button type="button" onclick="resetCombatContribution()" ${rows.some(r=>r.damage||r.taken||r.healing||r.mitigation)?'':'disabled'}>重置</button></div>${rows.length?`<div class="combat-chart">${chart}</div><p class="small">統計目前出戰的主角與夥伴；承傷包含護盾吸收。更換出戰隊伍會自動重置。</p>`:'<p class="statistics-empty">組成出戰隊伍後開始統計。</p>'}</section>`;
 }

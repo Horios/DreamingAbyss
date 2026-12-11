@@ -623,3 +623,8 @@
 
 /* v0.305: a number input holding a value outside its range is outlined in red until it is corrected. */
 input.input-out-of-range{border-color:#e06c6c!important;outline:1px solid #e06c6c}
+
+/* v0.305.01: the dialog close button sits in its own sticky bar at the top instead of floating over the content,
+   so it no longer covers the title, 重置, the 已暫停 tag or a commission checkbox. */
+#modal.utility-dialog>.utility-dialog-controls{position:sticky!important;top:0;z-index:5;display:flex;justify-content:flex-end;height:auto!important;margin:-4px 0 8px!important;padding:4px 0;background:inherit;overflow:visible}
+#modal.utility-dialog>.utility-dialog-controls>button{position:static!important;min-width:64px}

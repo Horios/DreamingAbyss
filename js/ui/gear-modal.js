@@ -107,6 +107,12 @@
     </section>`;
   }
 
+  // The enhancement window's 光輝碎塊 checkbox: the next 洗鍊 keeps the affix rarity (see reroll in core-game.js).
+  function radiantShardHTML(curAffix) {
+    const n = globalThis.radiantShardCount?.() || 0, on = !!globalThis.rerollKeepsRank?.() && n > 0;
+    const rank = curAffix ? (AFFIX_RANK[curAffix.rank ?? 0] || '普通') : '';
+    return `<label class="reforge-radiant"><input type="checkbox" ${on ? 'checked' : ''} ${n > 0 && curAffix ? '' : 'disabled'} onchange="setRerollKeepRank(this.checked)">使用光輝碎塊（持有 ${n}）：下次洗鍊稀有度不低於目前${rank ? '的「' + esc(rank) + '」' : ''}</label>`;
+  }
   function reforgeDrawerHTML(g, bare) {
     if (g.unidentified || isToken(g)) return '';
     const unlocked = stageUnlocked('reforge');
@@ -126,7 +132,7 @@
     if (!unlocked) {
       body = `<p class="small">${lockBadge('reforge')}</p>`;
     } else {
-      body = `<p class="small">目前單條附加能力：<b>${esc(curLabel)}</b></p>`;
+      body = `<p class="small">目前附加能力：<b>${esc(curLabel)}</b></p>`;
       if (draft && draft[0]) {
         const nextLabel = `[${AFFIX_RANK[draft[0].rank ?? 0] || '普通'}] ${affixLabel(draft[0], g)}`;
         body += `<div class="gear-modal-reforge-compare">
@@ -138,13 +144,14 @@
         </div>`;
       } else {
         body += `<p class="small">每次洗鍊消耗：金幣 ${cost.gold.toLocaleString()} ◈ ＋ 粉塵 ${cost.dust.toLocaleString()}（持有：金幣 ${(h?.gold || 0).toLocaleString()}、粉塵 ${(h?.dust || 0).toLocaleString()}）</p>
-          <div><button type="button" class="${canAfford ? 'primary' : ''}" onclick="unifiedGearAction(()=>reroll('${esc(g.id)}'))" ${canAfford ? '' : 'disabled'}>單條洗鍊</button></div>`;
+          ${bare ? radiantShardHTML(curAffix) : ''}
+          <div><button type="button" class="${canAfford ? 'primary' : ''}" onclick="unifiedGearAction(()=>reroll('${esc(g.id)}'))" ${canAfford ? '' : 'disabled'}>洗鍊</button></div>`;
       }
     }
 
     if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="reforge" ${draft ? 'open' : ''}>
-      <summary><span>單條屬性洗鍊</span><span class="gear-op-status">${esc(statusText)}</span></summary>
+      <summary><span>洗鍊</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
     </details>`;
   }
@@ -175,7 +182,7 @@
         `<button type="button" onclick="unifiedGearAction(()=>socketEquipmentGem('${esc(g.id)}',${activeSocketIndex},${idx}))" ${currentGemId === idx ? 'disabled' : ''}>${esc(gem.name)} ×${count}</button>`
       ).join('') || '<span class="small">目前背包沒有可鑲嵌的寶石。</span>';
       const removeBtn = currentGemId !== null && currentGemId !== undefined
-        ? `<button type="button" onclick="unifiedGearAction(()=>socketEquipmentGem('${esc(g.id)}',${activeSocketIndex},-1))">免費拆除第 ${activeSocketIndex + 1} 孔寶石</button>`
+        ? `<button type="button" onclick="unifiedGearAction(()=>socketEquipmentGem('${esc(g.id)}',${activeSocketIndex},-1))">拆除第 ${activeSocketIndex + 1} 孔寶石</button>`
         : '';
       body = `<div class="gear-modal-socket-row">${slotBtns}</div>
         <div class="gear-modal-socket-row">${gemChoices}</div>
@@ -268,7 +275,7 @@
           <div>
             <h2>${g.unidentified ? '未鑑定裝備' : equipmentNameHTML(g)}</h2>
             <div class="gear-modal-meta">
-              <span>${token ? '夥伴信物' : `${esc(gearWearableJobsText(g))} · 裝等 ${gearRequiredLevel(g)}`}</span>
+              <span>${token ? '夥伴信物' : `${g.unidentified ? '' : `<b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b> · `}${esc(gearWearableJobsText(g))} · 裝等 ${gearRequiredLevel(g)}`}</span>
               ${wearer ? `<span class="gold">· ${esc(characterName(wearer))}穿戴中</span>` : ''}
               ${g.locked ? '<span>· 已鎖定</span>' : ''}
             </div>
@@ -287,7 +294,7 @@
         ${summaryHTML}
       </section>
       ${[
-        { html: reforgeDrawerHTML(g), locked: !stageUnlocked('reforge') },
+        // v0.306: 洗鍊 is done only in the enhancement window, not in this details window.
         { html: socketDrawerHTML(g), locked: !stageUnlocked('socket') },
         { html: extractDrawerHTML(g), locked: !stageUnlocked('tokenExtraction') }
       ].filter(d => d.html).sort((a, b) => Number(a.locked) - Number(b.locked)).map(d => d.html).join('')}`;

@@ -46,7 +46,7 @@
         id: 'enhance',
         icon: 'hammer',
         title: '強化工坊',
-        desc: '裝備強化、單條洗鍊、寶石鑲嵌與信物萃取都在同一個視窗完成。',
+        desc: '裝備強化、洗鍊、寶石鑲嵌與信物萃取都在同一個視窗完成。',
         meta: enhanceUnlocked ? '點擊中央裝備格選擇要改造的道具' : '可先進行洗鍊、鑲嵌與萃取',
         locked: false,
         lockFeature: null,
@@ -152,9 +152,10 @@
 
   function buildBattleStatisticsModalHTML() {
     const statsPart = typeof globalThis.statisticsView === 'function' ? globalThis.statisticsView() : '';
-    const contribPart = typeof globalThis.combatContributionPanel === 'function' ? globalThis.combatContributionPanel() : '';
+    // The 戰鬥數據 section of statisticsView already lists damage / taken / healing / mitigation per member, so the
+    // contribution meter is no longer repeated above it (v0.305.01).
     return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()" aria-label="關閉戰鬥統計">關閉</button></div>` +
-      `<div class="battle-stats-modal-stack">${contribPart}${statsPart}</div>`;
+      `<div class="battle-stats-modal-stack">${statsPart}</div>`;
   }
 
   function refreshBattleStatisticsModal() {

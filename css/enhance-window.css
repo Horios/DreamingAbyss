@@ -94,3 +94,10 @@
 .enhance-target .enhance-item-frame svg:not(.equipment-skill-star svg){width:38px;height:38px}
 .enhance-target .enhance-hint{text-align:left;margin-top:4px}
 .enhance-warning{margin:0 0 8px;padding:6px 10px;border:1px solid #c0504d;border-radius:6px;background:color-mix(in srgb,#c0504d 18%,transparent);color:#ff9a8a;font-size:13px;font-weight:700;text-align:center}
+/* v0.306: the gem icons' count badges hang below the icon; the remove button keeps clear of them. */
+.enhance-op-socket .enhance-gem-grid{padding-bottom:6px;margin-bottom:12px}
+.enhance-op-socket .enhance-go{margin-top:8px}
+.reforge-radiant{display:flex;align-items:flex-start;gap:6px;margin:6px 0 10px;font-size:13px;line-height:1.5}
+.reforge-radiant input{width:auto;margin-top:3px}
+/* v0.306: the centre frame takes the item's display tier colour. */
+.enhance-item-frame[class*="item-quality-"]{border-style:solid;border-color:var(--item-quality-color)}

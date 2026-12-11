@@ -942,7 +942,7 @@
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "新手引導：在裝備視窗把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。",
+      "description": "新手引導：在強化視窗的寶石鑲嵌把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。",
       "trigger": {
         "type": "pageEnter",
         "page": "worn",
@@ -962,10 +962,10 @@
       "steps": [
         {
           "id": "move",
-          "title": "裝備詳情",
-          "text": "女神另外給了一顆赤焰石。按護符的「詳情」打開裝備視窗。",
+          "title": "打開鑲嵌",
+          "text": "女神另外給了一顆赤焰石。按護符的「鑲嵌」打開強化視窗的寶石鑲嵌。",
           "page": "worn",
-          "target": "worn.socketButton",
+          "target": "worn.socketOpen",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -987,7 +987,7 @@
           "title": "選擇孔位",
           "text": "點選第一孔。",
           "page": "worn",
-          "target": "gear.socketSlot",
+          "target": "enhance.socketSlot",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -1009,7 +1009,7 @@
           "title": "放入寶石",
           "text": "點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。",
           "page": "worn",
-          "target": "gear.gemChoice",
+          "target": "enhance.gemChoice",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -1939,10 +1939,10 @@
         },
         {
           "id": "move",
-          "title": "裝備詳情鑲嵌",
-          "text": "按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。",
+          "title": "打開鑲嵌",
+          "text": "按裝備的「鑲嵌」打開強化視窗的寶石鑲嵌。",
           "page": "worn",
-          "target": "worn.socketButton",
+          "target": "worn.socketOpen",
           "placement": "auto",
           "advance": {
             "type": "next"
@@ -1961,9 +1961,9 @@
         {
           "id": "gem",
           "title": "放入寶石",
-          "text": "在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。",
+          "text": "在強化視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。",
           "page": "worn",
-          "target": "worn.socketButton",
+          "target": "worn.socketOpen",
           "placement": "auto",
           "advance": {
             "type": "next"

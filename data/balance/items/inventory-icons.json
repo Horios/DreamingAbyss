@@ -342,7 +342,7 @@
     "kind": "material",
     "key": "光輝碎塊",
     "iconType": "auto",
-    "description": "洗鍊時用於保留指定詞條。"
+    "description": "在強化視窗勾選「使用光輝碎塊」後，下次洗鍊的詞條稀有度不會低於目前稀有度（例如傳說只在傳說詞條內抽取）。每次洗鍊消耗 1 個。"
   },
   {
     "kind": "material",

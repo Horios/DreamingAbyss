@@ -132,7 +132,7 @@
     },
     reforge: {
       stage: 4,
-      title: '單條屬性洗鍊',
+      title: '洗鍊',
       requirement: '進入地圖二且人物達 Lv.10，或獲得第一顆寶石後解鎖'
     },
     socket: {

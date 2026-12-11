@@ -35,7 +35,7 @@
     return Object.keys(STAT_LABELS).filter(k=>(b[k]||0)!==(a[k]||0)).map(k=>[STAT_LABELS[k],`${b[k]-a[k]>0?'+':''}${b[k]-a[k]}`]);
   }
   function failText(r){return r.fail==='destroy'?'失敗時裝備損毀':Number.isInteger(r.fail)?`失敗時降至 +${r.fail}`:'失敗不降級';}
-  const OPS=[['enhance','裝備強化'],['reforge','單條洗鍊'],['socket','寶石鑲嵌'],['extract','信物萃取']];
+  const OPS=[['enhance','裝備強化'],['reforge','洗鍊'],['socket','寶石鑲嵌'],['extract','信物萃取']];
   let op='enhance',pickTab='bag';
   const identified=g=>!!g&&!g.unidentified;
   const enhanceable=g=>identified(g)&&(isToken(g)||g.canEnhance!==false);
@@ -86,7 +86,7 @@
     const cur=sock.gems[sockIdx];
     return `<section class="enhance-box enhance-op enhance-op-socket"><h3>鑲嵌孔（第 ${sockIdx+1} 孔已選）</h3><div class="enhance-socket-row">${slots}</div>
       <h3>持有寶石 · 點擊鑲入選取的孔</h3>${owned.length?`<div class="enhance-gem-grid">${owned.map(x=>gemIcon(x.idx,{count:x.count,onclick:`enhanceWindowGem(${x.idx})`,disabled:cur===x.idx})).join('')}</div>`:'<p class="small">目前沒有可鑲嵌的寶石。</p>'}
-      ${cur!==null&&cur!==undefined?`<div class="enhance-go"><button type="button" onclick="enhanceWindowGem(-1)">免費拆除第 ${sockIdx+1} 孔寶石</button></div>`:''}</section>`;
+      ${cur!==null&&cur!==undefined?`<div class="enhance-go"><button type="button" onclick="enhanceWindowGem(-1)">拆除第 ${sockIdx+1} 孔寶石</button></div>`:''}</section>`;
   }
   let targetId=null,pickFor='main';
   const skillOf=g=>!g||isToken(g)||!g.skillId?null:globalThis.__EMBERWILD_SKILLS?.byId?.(g.skillId)||null;
@@ -98,7 +98,7 @@
     let t=targetId?findGear(targetId):null;if(t&&!targetFits(t)){t=null;targetId=null;}
     const token=isToken(g),src=token?t:g,tok=token?g:t,sk=skillOf(src);
     const label=token?'技能裝備':'夥伴信物';
-    const frame=t?`<button type="button" class="enhance-item-frame enhance-target-frame item-quality-${isToken(t)?Math.max(0,Math.min(3,Number(t.rar)||0)):gearQualityRank(t)}" ${hoverData(t)} onclick="enhanceWindowOpenPicker('target')" aria-label="更換${label}">${icon(t)}</button>`:`<button type="button" class="enhance-item-frame enhance-target-frame is-empty" onclick="enhanceWindowOpenPicker('target')" aria-label="選擇${label}">＋</button>`;
+    const frame=t?`<button type="button" class="enhance-item-frame enhance-target-frame item-quality-${gearTierKey(t)}" ${hoverData(t)} onclick="enhanceWindowOpenPicker('target')" aria-label="更換${label}">${icon(t)}</button>`:`<button type="button" class="enhance-item-frame enhance-target-frame is-empty" onclick="enhanceWindowOpenPicker('target')" aria-label="選擇${label}">＋</button>`;
     const cur=tok?.extractedSkillId&&globalThis.__EMBERWILD_SKILLS?.byId?.(tok.extractedSkillId);
     return `<section class="enhance-box enhance-op enhance-op-extract"><h3>萃取對象：${label}</h3>
       <p class="enhance-warning" role="note">注意：萃取後技能裝備會被破壞，無法復原。</p>
@@ -117,7 +117,7 @@
     const title=OPS.find(x=>x[0]===op)?.[1]||'裝備強化';
     const head=`<div class="enhance-window-title"><span>${esc(title)}</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">×</button></div>`;
     if(!g)return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div><p class="enhance-hint">點擊中央裝備格選擇要改造的裝備</p></div>${candidates().length?'':'<p class="enhance-note small">背包與裝備欄沒有可進行此操作的道具。</p>'}</section>`;
-    const name=esc(equipmentDisplayName(g)),q=isToken(g)?Math.max(0,Math.min(3,Number(g.rar)||0)):(typeof gearQualityRank==='function'?gearQualityRank(g):0);
+    const name=esc(equipmentDisplayName(g)),q=gearTierKey(g);
     const quality=isToken(g)?'夥伴信物':(typeof qualityTag==='function'?qualityTag(g):'');
     return `<section class="enhance-main">${head}
       <div class="enhance-item"><button type="button" class="enhance-item-frame item-quality-${q}" onclick="enhanceWindowOpenPicker()" aria-label="更換裝備" title="點擊更換裝備">${icon(g)}</button><div class="enhance-item-name">${name}</div><p class="enhance-hint">點擊中央裝備格可更換裝備</p></div>
@@ -145,7 +145,7 @@
     const worn=new Set(wornList().map(g=>g.id));
     const wornAny=g=>worn.has(g.id)||(typeof gearWearer==='function'&&!!gearWearer(g.id));
     const list=pickFor==='target'?sharedBag().filter(g=>targetFits(g)&&(pickTab==='worn')===wornAny(g)):pickTab==='worn'?wornList().filter(fit):(state?.bag||[]).filter(g=>fit(g)&&!worn.has(g.id));
-    const cells=list.map(x=>{const q=isToken(x)?Math.max(0,Math.min(3,Number(x.rar)||0)):(typeof gearQualityRank==='function'?gearQualityRank(x):0);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;}).join('');
+    const cells=list.map(x=>{const q=gearTierKey(x);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;}).join('');
     return `<div class="enhance-window-title"><span>${pickFor==='target'?(isToken(findGear(gearId))?'選擇技能裝備':'選擇夥伴信物'):'選擇裝備'}</span><button type="button" class="enhance-close" onclick="enhanceWindowClosePicker()" aria-label="關閉選擇視窗">×</button></div>
       <div class="enhance-pick-tabs" role="tablist">${[['bag','背包'],['worn','裝備欄']].map(([id,l])=>`<button type="button" role="tab" aria-selected="${id===pickTab}" class="${id===pickTab?'is-active':''}" onclick="enhanceWindowPickerTab('${id}')">${l}</button>`).join('')}</div>
       ${cells?`<div class="enhance-pick-grid">${cells}</div>`:'<p class="enhance-note small">沒有可放入的道具。</p>'}`;
@@ -157,7 +157,7 @@
     if(pickFor==='target'){if(!targetFits(findGear(id)))return false;targetId=String(id);}
     else{if(!fit(findGear(id)))return false;if(gearId!==String(id)){targetId=null;sockIdx=0;}gearId=String(id);}
     enhanceWindowClosePicker();draw();return true;};
-  globalThis.enhanceWindowSocket=function(n){sockIdx=Number(n)||0;draw();return true;};
+  globalThis.enhanceWindowSocket=function(n){sockIdx=Number(n)||0;draw();globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketSelected');return true;};
   globalThis.enhanceWindowGem=function(idx){if(!gearId)return false;const ok=socketEquipmentGem(gearId,sockIdx,Number(idx));draw();return ok;};
   globalThis.enhanceWindowExtract=function(){
     const g=findGear(gearId),t=findGear(targetId);if(!g||!t)return false;
@@ -172,7 +172,7 @@
     if(id!=null&&findGear(id)&&!fit(findGear(id)))return false;
     if(id==null||!fit(findGear(id)))id=candidates()[0]?.id??null;
     gearId=id==null?null:String(id);const d=dialog();draw();
-    if(!d.open)d.showModal();return true;
+    if(!d.open)d.showModal();if(op==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
   };
   globalThis.closeEnhanceWindow=function(){enhanceWindowClosePicker();const d=document.getElementById('enhance-window');gearId=null;if(d?.open)d.close();if(d)delete d.dataset.html;};
   globalThis.enhanceWindowRefresh=function(){if(document.getElementById('enhance-window')?.open)draw();};

@@ -969,17 +969,27 @@ var equipmentNameHTML;
 const inlineAffixDrafts=new Map();
 const autoRerollMeta=new Map();
 var affixDraftKey;
+// 光輝碎塊 (v0.306): with the enhancement window's checkbox on, one shard keeps the next 洗鍊 at or above the current
+// affix rarity (a 傳說 affix rolls again from the 傳說 pool). The checkbox state is per session, not saved.
+const RADIANT_SHARD='光輝碎塊';let rerollKeepRank=false;
+globalThis.radiantShardCount=()=>Math.max(0,Math.floor(Number(state?.materials?.[RADIANT_SHARD])||0));
+globalThis.rerollKeepsRank=()=>rerollKeepRank;
+globalThis.setRerollKeepRank=function(on){rerollKeepRank=!!on&&radiantShardCount()>0;if(typeof render==='function')render();return rerollKeepRank;};
 reroll=function(id){
  const g=findGear(id);if(!g)return;const key=affixDraftKey(g);
  if(inlineAffixDrafts.has(key))return toast('請先採用或保留這件裝備的詞條');
  const cost=rerollCostFor(g);if(state.gold<cost.gold||state.dust<cost.dust)return toast('金幣或粉塵不足');
+ const current=Array.isArray(g.affix)&&g.affix[0]?Number(g.affix[0].rank)||0:null;
+ const useShard=rerollKeepRank&&current!==null;
+ if(useShard&&radiantShardCount()<1){rerollKeepRank=false;render();return toast('光輝碎塊不足');}
  const oldRerolled=g.rerolled,oldLock=g.affixLock;
  if(g.affixLock!==undefined)delete g.affixLock;
- const draft=rollAffixes(g);
+ const draft=rollAffixes(g,useShard?{minRank:current}:undefined);
  autoRerollMeta.delete(key);
- state.gold-=cost.gold;state.dust-=cost.dust;
+ state.gold-=cost.gold;state.dust-=cost.dust;if(useShard)state.materials[RADIANT_SHARD]-=1;
  inlineAffixDrafts.set(key,draft);g.rerolled=true;
- if(!save()){state.gold+=cost.gold;state.dust+=cost.dust;inlineAffixDrafts.delete(key);if(oldRerolled===undefined)delete g.rerolled;else g.rerolled=oldRerolled;if(oldLock!==undefined)g.affixLock=oldLock;}
+ if(!save()){state.gold+=cost.gold;state.dust+=cost.dust;if(useShard)state.materials[RADIANT_SHARD]+=1;inlineAffixDrafts.delete(key);if(oldRerolled===undefined)delete g.rerolled;else g.rerolled=oldRerolled;if(oldLock!==undefined)g.affixLock=oldLock;}
+ else if(useShard&&radiantShardCount()<1)rerollKeepRank=false;
  render();
 };
 function resolveInlineAffix(id,accept){const g=findGear(id);if(!g)return;const key=affixDraftKey(g),draft=inlineAffixDrafts.get(key);if(!draft)return;const old=g.affix;const vitals=party.members.map(h=>[h,h.hp,h.shield]);if(accept)g.affix=draft;inlineAffixDrafts.delete(key);autoRerollMeta.delete(key);for(const h of party.members)withHero(h,clampVitals);if(!save()){g.affix=old;inlineAffixDrafts.set(key,draft);for(const [h,hp,shield] of vitals)Object.assign(h,{hp,shield});}render();}
@@ -1019,7 +1029,7 @@ function wornEquipmentView(){
  const characters=members.map(h=>`<button type="button" class="worn-character-item ${h===selected?'selected':''}" data-member-key="${memberKey(h)}" aria-pressed="${h===selected}" aria-controls="worn-equipment-detail" onclick="selectPageHero('worn',${memberKey(h)})"><span class="worn-character-heading"><b>${esc(characterName(h))}</b>${memberStatusTag(h)}</span><span class="worn-character-meta">${memberIdentityTags(h,{includeStatus:false})}</span></button>`).join('');
  const slots=EQUIP_POSITION_NAMES.map((name,position)=>{
   const g=selected.bag.find(x=>x.id===selected.equipped[position]);
-  return `<article class="worn-slot ${position===selectedPosition?'selected-slot':''}"><button class="worn-slot-choice" onclick="selectWornSlot(${key},${position})" data-equip-position="${position}" aria-pressed="${position===selectedPosition}"><span class="slot-label">${esc(name)}</span>${g?gearSlotHTML(g,{contentOnly:true}):'<span>未穿戴</span>'}</button>${g?`<div class="actions"><button onclick="unequipSharedGear('${g.id}')">卸下</button><button type="button" onclick="showWornEquipmentDetail('${g.id}')">詳情</button></div>`:''}</article>`;
+  return `<article class="worn-slot ${position===selectedPosition?'selected-slot':''}"><button class="worn-slot-choice" onclick="selectWornSlot(${key},${position})" data-equip-position="${position}" aria-pressed="${position===selectedPosition}"><span class="slot-label">${esc(name)}</span>${g?gearSlotHTML(g,{contentOnly:true}):'<span>未穿戴</span>'}</button>${g?`<div class="actions"><button onclick="unequipSharedGear('${g.id}')">卸下</button><button type="button" onclick="showWornEquipmentDetail('${g.id}')">詳情</button>${g.skillSockets?.count>0&&!g.unidentified?`<button type="button" class="worn-socket-open" onclick="openEnhanceWindow('${g.id}','socket')">鑲嵌</button>`:''}</div>`:''}</article>`;
  }).join('');
  const candidates=selectedPosition===null?[]:selected.bag.filter(g=>!gearWearer(g.id)&&eligibleWearers(g).includes(selected)&&gearEquipPositions(g).includes(selectedPosition)&&!inlineAffixDrafts.has(affixDraftKey(g)));
  const candidatePane=`<section class="worn-candidate-pane" aria-label="背包候選裝備"><h3>${selectedPosition===null?'選擇裝備欄位':esc(EQUIP_POSITION_NAMES[selectedPosition])+' · 可用裝備 '+candidates.length+' 件'}</h3><p class="small">${selectedPosition===null?'點選左側部位，查看符合職業與部位限制的背包裝備。':'選擇裝備查看換裝比較。'}</p><div class="worn-candidate-list">${candidates.map(g=>gearSlotHTML(g,{className:'worn-candidate',onclick:`previewEquip('${g.id}',${key},${selectedPosition})`})).join('')|| (selectedPosition===null?'':'<p class="empty">背包沒有符合此欄位的可用裝備。</p>')}</div></section>`;
@@ -1612,9 +1622,15 @@ try{
 render();window.emberwildBootComplete=true;timer=setInterval(()=>{if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)tick();},50);setInterval(()=>{if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)save();},5000);window.addEventListener('beforeunload',()=>{if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)save();});
 
 /* Unified equipment quality: equipment itself has no rarity; quality comes from highest affix rank. */
+// v0.306 display tier: the colour and the rarity shown for a piece of gear come from its highest affix rarity
+// (普通 white, 精良 green, 稀有 blue, 傳說 gold); gear without an affix is grey ('none', 無詞綴). Tokens keep their rarity.
+// gearQualityRank stays the economy rank (sell price, salvage), which also counts BOSS gear as 稀有 or better.
+function gearAffixTier(g){if(!g)return -1;if(globalThis.EmberwildTokens?.isToken?.(g))return Math.max(0,Math.min(3,Number(g.rar)||0));return Array.isArray(g.affix)&&g.affix.some(Boolean)?Math.max(...g.affix.filter(Boolean).map(a=>Math.max(0,Math.min(3,Number(a.rank)||0)))):-1;}
+function gearTierKey(g){const t=gearAffixTier(g);return t<0?'none':String(t);}
+function gearTierName(g){const t=gearAffixTier(g);return t<0?'無詞綴':AFFIX_RANK[t];}
 function gearQualityRank(g){return Array.isArray(g.affix)&&g.affix.length?Math.max(...g.affix.map(a=>Math.max(0,Math.min(3,Number(a.rank)||0)))):0;}
-equipmentNameClass=function(g){const rank=gearQualityRank(g);return rank===3&&(g.plus||0)>=RULES.enhanceMax?'effect-rainbow':'effect-quality-'+rank;};
-equipmentNameHTML=function(g){const rank=gearQualityRank(g);return `<span class="enhanced-name ${equipmentNameClass(g)}" title="最高詞條：${AFFIX_RANK[rank]}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;};
+equipmentNameClass=function(g){const rank=gearAffixTier(g);return rank===3&&(g.plus||0)>=RULES.enhanceMax?'effect-rainbow':'effect-quality-'+gearTierKey(g);};
+equipmentNameHTML=function(g){const rank=gearQualityRank(g);return `<span class="enhanced-name ${equipmentNameClass(g)}" title="附加能力：${gearTierName(g)}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;};
 
 // Legacy rar is retained only for save compatibility. It no longer changes equipment power or presentation.
 
@@ -1629,7 +1645,7 @@ filters={slot:normalizedSlot,job:normalizedJob,boss:'all',effectRank:normalizedE
 filteredGear=function(){const members=party?.members?.length?party.members:[state],equippedIds=filters.hideEquipped?new Set(members.flatMap(h=>Array.isArray(h.equipped)?h.equipped.filter(Boolean):[])):null;return state.bag.filter(g=>(typeof isPartnerEnlisted!=='function'||!gearWearer(g.id)||isPartnerEnlisted(gearWearer(g.id)))&&(filters.slot==='all'||g.slot===Number(filters.slot))&&(filters.job==='all'||gearWearableJobs(g).includes(Number(filters.job)))&&(filters.boss==='all'||(filters.boss==='boss')===(g.boss!==undefined))&&(filters.effectRank==='all'||gearQualityRank(g)===Number(filters.effectRank))&&(!equippedIds||!equippedIds.has(g.id))).sort((a,b)=>Number(!!gearWearer(b.id))-Number(!!gearWearer(a.id))||gearQualityRank(b)-gearQualityRank(a));};
 gearFilters=function(){return `<div class="filters"><label>部位<select onchange="setFilter('slot',this.value)">${[['all','全部部位'],[0,'武器'],[1,'護甲'],[2,'副手'],[3,'飾品']].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.slot)?'selected':''}>${n}</option>`).join('')}</select></label><label>職業<select onchange="setFilter('job',this.value)">${[['all','全部職業'],...CLASSES.map((c,i)=>[i,c.name])].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.job)?'selected':''}>${n}</option>`).join('')}</select></label><label>BOSS裝<select onchange="setFilter('boss',this.value)">${[['all','全部'],['normal','非 BOSS 裝'],['boss','BOSS 專屬裝']].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.boss)?'selected':''}>${n}</option>`).join('')}</select></label><label>最高詞條<select onchange="setFilter('effectRank',this.value)">${[['all','全部'],...AFFIX_RANK.map((n,i)=>[i,n])].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.effectRank)?'selected':''}>${n}</option>`).join('')}</select></label></div>`;};
 
-function qualityTag(g){return `${AFFIX_RANK[gearQualityRank(g)]}${g.boss!==undefined?' · BOSS 專屬':''}`;}
+function qualityTag(g){return `${gearTierName(g)}${g.boss!==undefined?' · BOSS 專屬':''}`;}
 
 
 forgeEquipmentOptions=function(selectedId){const worn=[],spare=[];for(const g of state.bag)(gearWearer(g.id)?worn:spare).push(g);worn.sort((a,b)=>gearWearer(a.id).job-gearWearer(b.id).job||a.slot-b.slot);const option=g=>{const wearer=gearWearer(g.id);return `<option value="${g.id}" ${g.id===selectedId?'selected':''}>${wearer?'【'+esc(characterName(wearer))+'穿戴】':'【'+gearWearableJobsText(g)+'】'} ${esc(equipmentDisplayName(g))} · ${AFFIX_RANK[gearQualityRank(g)]}${g.boss!==undefined?' · BOSS':''}</option>`;};return (worn.length?`<optgroup label="全隊已穿戴（${worn.length}）">${worn.map(option).join('')}</optgroup>`:'')+(spare.length?`<optgroup label="未穿戴（${spare.length}）">${spare.map(option).join('')}</optgroup>`:'');};

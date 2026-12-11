@@ -148,7 +148,8 @@
     return a;
   }
   globalThis.rollAffixFromPool=rollAffixFromPool;
-  rollAffixes=function(g){return [rollAffixFromPool(g)];};
+  // opts.minRank (v0.306, 光輝碎塊): the rolled rarity is never below this rank; the type is drawn from that rank's pool.
+  rollAffixes=function(g,opts){const min=Number.isInteger(opts?.minRank)?Math.max(0,Math.min(AFFIX_POOL_RANK_COUNT-1,opts.minRank)):null;return [rollAffixFromPool(g,min===null?undefined:Math.max(min,rankRoll()))];};
   const affixPoolReferenceBase=balanceReference;
   balanceReference=function(){
     const r=affixPoolReferenceBase();

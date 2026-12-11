@@ -135,7 +135,7 @@
  // ---------- targets ----------
  const $q=(sel,root=document)=>root.querySelector?.(sel)||null;
  // v0.178: the bag's item details are their own dialog; a step pointing into it is shown there.
- const modal=()=>{for(const id of ['modal','item-detail-dialog']){const d=document.getElementById(id);if(d?.open)return d;}return null;};
+ const modal=()=>{for(const id of ['enhance-window','modal','item-detail-dialog']){const d=document.getElementById(id);if(d?.open)return d;}return null;};
  // The companion whose ticket the running guide is about (its companionTicket prerequisite), or the priest's in the onboarding.
  const ticketFor=()=>{const m=session&&byId(session.id),c=m?.prerequisites.conditions.find(c=>c.type==='companionTicket');return c?Number(c.key):m?.id==='onboarding_helper'?13:null;};
  // The first of these that is on screen (a section can be present but empty and collapsed).
@@ -187,6 +187,11 @@
   'character.level':()=>$q('main .char-level-panel'),
   'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?($q(`main [onclick*="showWornEquipmentDetail('${g.id}')"]`)||$q(`main [onclick*="moveToWorkshop('${g.id}')"]`)):null;},
   'gear.socketSlot':()=>$q('#modal[open] [onclick^="unifiedGearSelectSocket("]'),
+  'worn.socketOpen':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];if(!g)return null;const pos=h.equipped.indexOf(g.id);
+   // On phones a slot's buttons appear in its sheet after the slot is tapped, so the slot itself is pointed at until then.
+   return shown(`[onclick*="openEnhanceWindow('${g.id}','socket')"]`,`main [onclick="selectWornSlot(${memberKey(h)},${pos})"]`);},
+  'enhance.socketSlot':()=>$q('#enhance-window[open] .enhance-socket'),
+  'enhance.gemChoice':()=>$q('#enhance-window[open] .enhance-gem-grid [onclick*="enhanceWindowGem("]:not([disabled])'),
   'gear.gemChoice':()=>$q('#modal[open] [onclick*="socketEquipmentGem("]:not([disabled]):not([onclick*=",-1)"])'),
   'worn.socketSlot':()=>$q('main .equipment-socket-editor .equipment-socket-slot'),
   'worn.gemChoices':()=>$q('main .equipment-socket-choices')||$q('main .equipment-socket-editor'),
@@ -519,6 +524,8 @@
  }
  function moduleReport(id){const m=byId(id);if(!m||!party)return null;return {id,trigger:{type:m.trigger.type,page:m.trigger.page,notify:m.trigger.notify},prerequisites:{met:met(m.prerequisites),conditions:explain(m.prerequisites)},completion:{type:m.completion.type,met:m.completion.type==='condition'?met(m.completion.condition):null,conditions:m.completion.type==='condition'?explain(m.completion.condition):[]},record:copy(peek(id)||null),status:status(m)};}
  globalThis.__EMBERWILD_TUTORIAL=Object.freeze({
+  // Windows loaded after this file (the enhancement window) report lesson events here; only known counters count.
+  notify(kind){if(COUNTERS.includes(kind))count(kind);},
   get design(){return copy(design);},
   records:()=>copy(party?.tutorials||null),
   status:report,module:moduleReport,
