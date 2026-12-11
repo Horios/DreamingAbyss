@@ -17,8 +17,7 @@ test('the gear window opens the shared enhancement window: stars, next stat, rat
   // Before map one is cleared the window explains the lock and offers no 強化.
   assert.match(await w.innerText(),/通關地圖一/);assert.equal(await w.locator('.enhance-go button').count(),0);
   await p.evaluate(()=>{party.mapClears={map0:true};render();});
-  assert.equal(await w.locator('.enhance-stars span.is-on').count(),2);
-  assert.equal(await w.locator('.enhance-stars span').count(),await p.evaluate(()=>__EMBERWILD_ENHANCE.max));
+  assert.equal(await w.locator('.enhance-stars').count(),0,'no star row');
   assert.match(await w.locator('.enhance-step').innerText(),/\+2[\s\S]*\+3/);
   assert.match(await w.locator('.enhance-delta').innerText(),/攻擊\s*\+\d+/);
   assert.match(await w.locator('.enhance-rate').innerText(),/成功\s*100\.00%[\s\S]*失敗\s*0\.00%/);
@@ -26,11 +25,34 @@ test('the gear window opens the shared enhancement window: stars, next stat, rat
   await p.evaluate(()=>{state.ore=1e5;state.dust=1e5;state.materials['以太鍛鐵']=1e5;render();});
   await w.locator('.enhance-go button').click();
   assert.equal(await p.evaluate(id=>findGear(id).plus,id),3);
-  assert.equal(await w.locator('.enhance-stars span.is-on').count(),3,'the window follows the result');
-  // The other operations open the gear window at that section.
+  assert.match(await w.locator('.enhance-step').innerText(),/\+3[\s\S]*\+4/,'the window follows the result');
+  // v0.302: only the item's own numbers, no hero totals or worn list.
+  assert.match(await w.locator('.enhance-gear-stats').innerText(),/攻擊/);
+  assert.equal(await w.locator('.enhance-side-block').count(),0);
+  assert.equal(await w.locator('.enhance-picker select').count(),0,'no dropdown picker');
+  // The other operations are tabs of this window.
   await w.locator('.enhance-menu button',{hasText:'單條洗鍊'}).click();
-  assert.equal(await w.isVisible(),false);
-  assert.equal(await p.evaluate(()=>document.querySelector('#modal [data-gear-drawer="reforge"]')?.open),true);
+  assert.equal(await w.isVisible(),true);
+  assert.equal(await p.evaluate(()=>document.getElementById('modal').open),false,'the gear window stays closed');
+  assert.match(await w.locator('.enhance-op-reforge').innerText(),/洗鍊|解鎖/);
+  await w.locator('.enhance-menu button',{hasText:'寶石鑲嵌'}).click();assert.equal(await w.locator('.enhance-item-frame').count(),1,'socket tab shows an item frame (empty when nothing has sockets)');
+  await w.locator('.enhance-menu button',{hasText:'信物萃取'}).click();assert.equal(await w.locator('.enhance-main').count(),1);
+  // Clicking the item frame opens the picker with 背包 / 裝備欄.
+  await w.locator('.enhance-menu button',{hasText:'裝備強化'}).click();
+  const other=await p.evaluate(()=>{const x=gear(0,0,playerHero().job);addGear(x);return x.id;});
+  await w.locator('.enhance-item-frame').click();
+  const pk=p.locator('#enhance-picker');await pk.waitFor();
+  await pk.locator('.enhance-pick-tabs button',{hasText:'裝備欄'}).click();
+  assert.equal(await pk.locator(`[data-gear-id="${id}"]`).count(),1,'worn item in 裝備欄');
+  await pk.locator('.enhance-pick-tabs button',{hasText:'背包'}).click();
+  await pk.locator(`[data-gear-id="${other}"]`).click();
+  assert.equal(await pk.isVisible(),false);
+  assert.match(await w.locator('.enhance-step').innerText(),/\+0/);
+  await p.evaluate(id=>openEnhanceWindow(id),id);
+  // The town has a 強化工坊 card that opens the window.
+  await p.evaluate(()=>{closeEnhanceWindow();openTownHub('');});
+  await p.locator('[data-town-card="enhance"] button').click();
+  assert.equal(await w.isVisible(),true);
   // Phones: the window fits the screen.
   await p.evaluate(id=>{closeModal();openEnhanceWindow(id);},id);await p.setViewportSize({width:320,height:640});
   assert(await w.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1;}));

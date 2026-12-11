@@ -107,7 +107,7 @@
     </section>`;
   }
 
-  function reforgeDrawerHTML(g) {
+  function reforgeDrawerHTML(g, bare) {
     if (g.unidentified || isToken(g)) return '';
     const unlocked = stageUnlocked('reforge');
     const key = typeof affixDraftKey === 'function' ? affixDraftKey(g) : ('shared:' + g.id);
@@ -142,13 +142,14 @@
       }
     }
 
+    if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="reforge" ${draft ? 'open' : ''}>
       <summary><span>單條屬性洗鍊</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
     </details>`;
   }
 
-  function socketDrawerHTML(g) {
+  function socketDrawerHTML(g, bare) {
     if (g.unidentified || isToken(g)) return '';
     const sock = g.skillSockets;
     if (!sock || !sock.count) return '';
@@ -181,13 +182,14 @@
         ${removeBtn ? `<div>${removeBtn}</div>` : ''}`;
     }
 
+    if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="socket" ${ready && ownedGems.length > 0 && filledCount < sock.count ? 'open' : ''}>
       <summary><span>寶石鑲嵌（${filledCount} / ${sock.count}）</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
     </details>`;
   }
 
-  function extractDrawerHTML(g) {
+  function extractDrawerHTML(g, bare) {
     if (g.unidentified) return '';
     const token = isToken(g);
     const sk = skillOfGear(g);
@@ -231,6 +233,7 @@
           : '<p class="small">尚未持有夥伴信物，招募或獲得信物後即可在此萃取。</p>');
     }
 
+    if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="extract">
       <summary><span>夥伴信物萃取（跨職業）</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
@@ -326,8 +329,12 @@
     return true;
   };
 
+  // v0.278: the enhancement window shows these bodies as its own tabs.
+  globalThis.__EMBERWILD_GEAR_OPS = { reforge: g => reforgeDrawerHTML(g, true), socket: g => socketDrawerHTML(g, true), extract: g => extractDrawerHTML(g, true) };
+
   globalThis.unifiedGearSelectSocket = function (idx) {
     activeSocketIndex = Number(idx) || 0;
+    globalThis.enhanceWindowRefresh?.();
     lastRenderedHTML = '';
     refreshModal();
   };
@@ -336,6 +343,7 @@
     try { fn(); } catch (e) { console.warn(e); }
     lastRenderedHTML = '';
     refreshModal();
+    globalThis.enhanceWindowRefresh?.();
   };
 
   globalThis.unifiedGearWear = function (gearId) {
@@ -369,6 +377,7 @@
       return false;
     }
     const ok = extractSkillToToken(gearId, tokenId);
+    if (ok) globalThis.enhanceWindowExtracted?.(gearId, tokenId);
     if (ok && findGear(activeGearId)) {
       lastRenderedHTML = '';
       refreshModal();

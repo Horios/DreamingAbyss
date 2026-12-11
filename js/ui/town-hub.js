@@ -40,7 +40,19 @@
     const ore = typeof materialCount === 'function' ? materialCount('鍛鐵') : Number(h?.ore || 0);
     const ether = typeof materialCount === 'function' ? materialCount('以太鍛鐵') : 0;
 
+    const enhanceUnlocked = stages ? stages.isUnlocked('enhance') : true;
     const cards = [
+      {
+        id: 'enhance',
+        icon: 'hammer',
+        title: '強化工坊',
+        desc: '裝備強化、單條洗鍊、寶石鑲嵌與信物萃取都在同一個視窗完成。',
+        meta: enhanceUnlocked ? '點擊中央裝備格選擇要改造的道具' : '可先進行洗鍊、鑲嵌與萃取',
+        locked: false,
+        lockFeature: null,
+        action: `openEnhanceWindow()`,
+        btnLabel: '開啟強化工坊'
+      },
       {
         id: 'materials',
         icon: 'anvil',
@@ -78,7 +90,7 @@
         id: 'shop',
         icon: 'store',
         title: '城鎮商店',
-        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請直接在背包點擊裝備操作。',
+        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
         meta: `目前金幣 ${(h?.gold || 0).toLocaleString()} ◈`,
         locked: false,
         lockFeature: null,
@@ -104,7 +116,7 @@
     const stageNames = ['', '階段一・開局掛機期', '階段二・首次構築期', '階段三・鍛造過渡期', '階段四・深度微調期'];
 
     return heading('TOWN / 城鎮', '城鎮', `<span class="tag">${esc(stageNames[stageInfo.currentStage] || '')}</span>`) +
-      `<p class="small">所有副系統皆為零體力、單向收斂至裝備與角色成長。裝備強化、洗鍊、鑲嵌與夥伴信物萃取請直接在背包或已穿戴清單點擊裝備操作。</p>` +
+      `<p class="small">所有副系統皆為零體力、單向收斂至裝備與角色成長。裝備強化、洗鍊、鑲嵌與夥伴信物萃取都在強化工坊進行。</p>` +
       `<section class="town-hub-grid" aria-label="城鎮入口">${cards.map(card => `
         <article class="town-hub-card ${card.locked ? 'is-stage-locked' : ''}" data-town-card="${card.id}">
           <div>
