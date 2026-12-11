@@ -2,3 +2,7 @@
 /* v0.184: quest battle entry on the stage card */
 .story-encounter{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px}
 .story-encounter h4{margin:0 0 4px;font-size:14px}.story-encounter p{margin:0 0 6px}
+
+/* v0.301 quest tracking button sits just left of the status tag */
+#app .story-card>.row:first-child>.quest-track-button{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+#app .story-card>.row:first-child>.quest-track-button+.tag{margin-left:0}
