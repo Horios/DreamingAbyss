@@ -12,7 +12,7 @@
   let current='general';
   globalThis.setOptionsTab=function(id){if(!tabs.some(([key])=>key===id))return false;current=id;render();return true;};
   const row=(title,text,action)=>`<section class="panel option-row"><div><h2>${title}</h2><p class="small">${text}</p></div>${action}</section>`;
-  function general(){return `${globalThis.uiThemeOptionsView?.()||''}${globalThis.itemDisplayOptionsView?.()||''}${globalThis.numberReminderOptionsView?.()||''}${globalThis.battleEffectsOptionsView?.()||''}${globalThis.storyTextOptionsView?.()||''}`;}
+  function general(){return `${globalThis.uiThemeOptionsView?.()||''}${globalThis.itemDisplayOptionsView?.()||''}${globalThis.artStyleOptionsView?.()||''}${globalThis.numberReminderOptionsView?.()||''}${globalThis.battleEffectsOptionsView?.()||''}${globalThis.storyTextOptionsView?.()||''}`;}
   function saves(){
     const help=`<section class="panel option-row option-save-help"><div><h2>什麼時候要匯出或匯入？</h2><p class="small">平常進度會自動保存，不需要操作。只有兩種情況要用：<br>・<b>搬移存檔</b>：換電腦、換瀏覽器，或在正式版與測試版之間移動。先在原本的地方「匯出存檔」，再到新的地方「匯入存檔」。<br>・<b>遊戲無法載入</b>：回到標題畫面點該存檔欄位，依提示先匯出備份，再匯入可用的 JSON 備份。</p></div></section>`;
     const copy=IS_PREVIEW?row('從正式版複製存檔',`把正式版欄位 ${ACTIVE_SAVE_SLOT} 的存檔複製到測試版欄位 ${ACTIVE_SAVE_SLOT}，取代目前的測試版進度。正式版存檔不會改變。`,'<button onclick="copyProductionSave()">從正式版複製存檔</button>'):'';

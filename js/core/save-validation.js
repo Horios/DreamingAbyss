@@ -121,7 +121,7 @@ function validateSave(input,{companion=false}={}) {
   if(s.companionMastery!==undefined){if(s.companionLevel===undefined)s.companionLevel=s.companionMastery;delete s.companionMastery;}
   delete s.mastery;
   if(s.companionLevel!==undefined&&(!object(s.companionLevel)||!int(s.companionLevel.xp,0,1e12)||Object.keys(s.companionLevel).some(k=>k!=='xp')))fail('夥伴人物經驗資料無效');
-  if(s.avatarId!==undefined&&s.avatarId!==null&&s.avatarId!==''&&!['guardian','mage','ranger','healer','wanderer','phoenix'].includes(s.avatarId))fail('角色圖示無效');
+  if(s.avatarId!==undefined&&s.avatarId!==null&&s.avatarId!==''&&!['guardian','mage','ranger','healer','wanderer','phoenix','guardian-f','mage-f','ranger-f','healer-f','veteran'].includes(s.avatarId))fail('角色圖示無效');
   for(const k of ['gold','ore','dust','totalKills','repeat','potions'])if(!int(s[k]))fail('資源數值無效');
   for(const k of ['hp','shield'])if(!num(s[k]))fail('生命資料無效');
   const skillCount=CLASSES[s.job].skills.length,MAX_SAVE_SKILLS=64;

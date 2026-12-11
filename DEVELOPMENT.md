@@ -2553,3 +2553,11 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 ### v0.304.01 合併城鎮頁精簡
 
 - 合併 `claude/confident-maxwell-tmyfh8`（v0.303.03：城鎮頁移除副系統說明與階段標記）。
+
+## v0.307 角色與怪物圖片
+
+- 新增 `assets/portraits/`：守衛、秘法師、遊俠、療癒者各有男女版，另有旅人、老兵，共 10 組頭像與完整立繪。`assets/monsters/`：苔原史萊姆、林間野狼、迷路樹精各有普通與菁英版，以及古木守望者。
+- `character-avatars.js`：保留原本 6 個線條圖示，新增 `guardian-f`、`mage-f`、`ranger-f`、`healer-f`、`veteran` 五個選項（簡單圖示模式下沿用同職業線條圖示）。預設圖示依職業；夥伴依 companionId 單雙數分男女版。夥伴名冊展開內容與角色能力頁顯示完整立繪。
+- 選項 → 一般 新增「角色與怪物圖示」：角色圖片／簡單圖示，存於 localStorage `emberwild-art-style`，預設角色圖片。
+- `battle-summary.js`：角色圖片模式下怪物以 monsterId 對應圖片，菁英用菁英版。
+- `save-validation.js`：接受新的 avatarId。

@@ -9,16 +9,29 @@
     Object.freeze({id:'healer',name:'療癒者',art:svg('<ellipse cx="32" cy="14" rx="13" ry="4"/><path d="M22 29c0-7 4-11 10-11s10 4 10 11v9a10 10 0 0 1-20 0ZM17 52c2-8 8-12 15-12s13 4 15 12" fill="currentColor" fill-opacity=".12"/><path d="M27 29h2m6 0h2M29 36h6M29 47h6m-3-3v7"/>')}),
     Object.freeze({id:'wanderer',name:'旅人',art:svg('<path d="m19 24 7-10h12l7 10M13 27c12-4 26-4 38 0M23 29v10a9 9 0 0 0 18 0V29M18 51c5-7 23-7 28 0M27 34h2m6 0h2"/><circle cx="44" cy="46" r="9" fill="var(--panel,#192327)"/><path d="m41 49 1-5 5-1-1 5Z" fill="currentColor" fill-opacity=".3"/>')}),
     Object.freeze({id:'phoenix',name:'鳳凰',art:svg('<path d="M31 25c-3-6-1-11 5-15l-1 10 7-3-4 11M29 30 13 19l5 16-8-2 15 13M36 30l15-11-5 16 8-2-15 13M26 36l6 8 6-8M25 46l-2 9 9-6 9 6-2-9" fill="currentColor" fill-opacity=".14"/><path d="m27 30 5 5 5-5m-9-5 3 1m5-1-3 1"/>')})
+,
+    ...['guardian','mage','ranger','healer'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠',healer:'女療癒者'}[base],base})),
+    Object.freeze({id:'veteran',name:'老兵',base:'guardian'})
   ]);
   const byId=new Map(catalog.map(x=>[x.id,x]));
   const defaults=['guardian','mage','ranger','healer'];
-  const resolved=h=>byId.get(h?.avatarId)||byId.get(defaults[h?.job]||'wanderer');
+  // Painted artwork in assets/portraits; phoenix has no painting and keeps its icon.
+  const PAINTED=new Set(['guardian','guardian-f','mage','mage-f','ranger','ranger-f','healer','healer-f','wanderer','veteran']);
+  const STYLE_KEY='emberwild-art-style',STYLES=['artwork','simple'];
+  let style='artwork';try{const v=localStorage.getItem(STYLE_KEY);if(STYLES.includes(v))style=v;}catch{}
+  const painted=()=>style==='artwork';
+  const svgOf=c=>c.art||byId.get(c.base).art;
+  const art=c=>painted()&&PAINTED.has(c.id)?`<img class="avatar-img" src="assets/portraits/${c.id}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:svgOf(c);
+  const fullArt=c=>PAINTED.has(c.id)?`<img src="assets/portraits/${c.id}-full.webp" alt="${esc(c.name)}完整立繪" loading="lazy" decoding="async">`:'';
+  // Companions alternate between the male and female painting of their class.
+  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return Number.isInteger(h?.companionId)&&h.companionId%2===1?base+'-f':base;};
+  const resolved=h=>byId.get(h?.avatarId)||byId.get(defaultId(h));
   let picker=null;
 
   function control(h){
     const key=memberKey(h);if(!Number.isInteger(key))return '';
     const choice=resolved(h),label=`${characterName(h)}的代表圖示：${choice.name}；點選更換`;
-    return `<button type="button" class="character-avatar-control avatar-${choice.id}" data-avatar-owner="${key}" data-avatar-id="${choice.id}" onclick="showCharacterAvatarPicker(${key})" aria-label="${esc(label)}" title="${esc(label)}">${choice.art}</button>`;
+    return `<button type="button" class="character-avatar-control avatar-${choice.id}" data-avatar-owner="${key}" data-avatar-id="${choice.id}" onclick="showCharacterAvatarPicker(${key})" aria-label="${esc(label)}" title="${esc(label)}">${art(choice)}</button>`;
   }
 
   function restorePickerFocus(){
@@ -41,7 +54,7 @@
     picker={key,label:picker?picker.label:modal.getAttribute('aria-labelledby')};
     modal.classList.add('character-avatar-dialog');modal.dataset.view='character-avatar';
     modal.setAttribute('aria-labelledby','character-avatar-title');
-    modal.innerHTML=`<h2 id="character-avatar-title">${esc(characterName(h))} · 角色代表圖示</h2><p class="small">選擇喜歡的代表圖示，會跟著這位角色保存。</p><div class="character-avatar-options" aria-label="角色代表圖示選項">${catalog.map(choice=>`<button type="button" class="character-avatar-option avatar-${choice.id}" data-avatar-choice="${choice.id}" aria-pressed="${current.id===choice.id}" onclick="setCharacterAvatar(${key},'${choice.id}')">${choice.art}<span>${choice.name}</span>${current.id===choice.id?'<small>目前使用</small>':'<small>選擇圖示</small>'}</button>`).join('')}</div><div class="actions"><button type="button" onclick="setCharacterAvatar(${key},'')">使用職業預設圖示</button><button type="button" onclick="closeModal()">取消</button></div>`;
+    modal.innerHTML=`<h2 id="character-avatar-title">${esc(characterName(h))} · 角色代表圖示</h2><p class="small">選擇喜歡的代表圖示，會跟著這位角色保存。</p><div class="character-avatar-options" aria-label="角色代表圖示選項">${catalog.map(choice=>`<button type="button" class="character-avatar-option avatar-${choice.id}" data-avatar-choice="${choice.id}" aria-pressed="${current.id===choice.id}" onclick="setCharacterAvatar(${key},'${choice.id}')">${art(choice)}<span>${choice.name}</span>${current.id===choice.id?'<small>目前使用</small>':'<small>選擇圖示</small>'}</button>`).join('')}</div><div class="actions"><button type="button" onclick="setCharacterAvatar(${key},'')">使用職業預設圖示</button><button type="button" onclick="closeModal()">取消</button></div>`;
     if(!modal.open)modal.showModal();
     modal.querySelector('[aria-pressed="true"]')?.focus();return true;
   };
@@ -70,6 +83,26 @@
       const h=party?.members.find(x=>heroKey(x)===id);return h?prefix+control(h):prefix;
     });
   };
-  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id,control,isKnownId:id=>typeof id==='string'&&byId.has(id)});
+  function fullPortrait(h){
+    if(!painted()||!h)return '';const c=resolved(h),img=fullArt(c);
+    return img?`<figure class="character-full-portrait avatar-${c.base||c.id}" data-avatar-id="${c.id}">${img}</figure>`:'';
+  }
+  const characterBase=characterView;
+  characterView=function(){
+    const h=typeof pageHero==='function'?pageHero('character'):state;
+    return characterBase().replace('<div class="page-owner-content">','<div class="page-owner-content character-portrait-layout">'+fullPortrait(h));
+  };
+  const partnerBase=globalThis.partnerRosterView;
+  if(partnerBase)globalThis.partnerRosterView=function(){
+    return partnerBase().replace(/(<article\b[^>]*\bdata-member-key="(\d+)"[^>]*>[\s\S]*?<div class="companion-roster-details">)/g,(html,prefix,key)=>prefix+fullPortrait(partyMember(Number(key))));
+  };
+  globalThis.setArtStyle=function(value){
+    if(!STYLES.includes(value))return false;style=value;
+    try{localStorage.setItem(STYLE_KEY,value);}catch{}
+    render();return true;
+  };
+  globalThis.artStyleOptionsView=()=>`<section class="panel option-row"><div><h2>角色與怪物圖示</h2><p class="small">角色圖片：顯示繪製的頭像、怪物圖與夥伴、角色能力頁的完整立繪。簡單圖示：使用原本的線條圖示。</p></div><select data-art-style aria-label="角色與怪物圖示" onchange="setArtStyle(this.value)">${STYLES.map(v=>`<option value="${v}" ${style===v?'selected':''}>${v==='artwork'?'角色圖片':'簡單圖示'}</option>`).join('')}</select></section>`;
+  addEventListener('storage',e=>{if(e.key===STYLE_KEY||e.key===null){const v=e.newValue;style=STYLES.includes(v)?v:'artwork';if(party)render();}});
+  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,fullPortrait,get style(){return style;},isKnownId:id=>typeof id==='string'&&byId.has(id)});
   if(party)render();
 })();
