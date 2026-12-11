@@ -117,3 +117,19 @@ dialog#item-sell-confirm{position:fixed!important;inset:0!important;margin:auto!
 .dock-daily .quest-objectives li{display:flex;justify-content:space-between;gap:8px;font-size:.85em}
 .dock-daily-item p{margin:0}
 .dock-daily-item button{justify-self:start}
+/* v0.301 foldable 每日委託 and tracked quests in 總覽 */
+#app .dock-fold>summary{list-style:none;cursor:pointer}
+#app .dock-fold>summary::-webkit-details-marker{display:none}
+#app .dock-fold>summary>h3::before{content:'▾ ';color:var(--muted)}
+#app .dock-fold:not([open])>summary>h3::before{content:'▸ '}
+#app .dock-fold[open]>summary{margin-bottom:6px}
+#app .tracked-quests{list-style:none!important;margin:0;padding:0!important;display:grid;gap:8px}
+#app .tracked-quests>li.tracked-quest{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inset,transparent)}
+#app .tracked-quests>li.tracked-quest.is-ready{border-color:var(--gold,#d7b46a)}
+#app .tracked-quest-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#app .tracked-quest-items{display:grid;gap:4px}
+#app .tracked-quest-item{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#app .tracked-quest .actions{display:flex;flex-wrap:wrap;gap:6px}
+#app .dock-fold>summary>h3{justify-content:flex-start;gap:4px}
+#app .dock-fold>summary>h3>.small{margin-left:auto}
+#app .tracked-quest .actions>.tracked-quest-remove{margin-left:auto;width:32px!important;min-width:0!important;flex:0 0 32px!important;padding:0!important;color:var(--muted)}

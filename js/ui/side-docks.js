@@ -1,6 +1,9 @@
 /* v0.285 Left column: on desktop screens with room, a fixed-width column sits left of the game area.
-   Its default page is 總覽 (character summary, gold, bag use and tracked items); its tabs also show 裝備、背包、任務、委託、商店.
-   Opening one of those pages from the menu shows it here and keeps the centre page. 「擴大到中央」 moves the page to the
+   Its default page is 總覽 (character summary, gold, bag use, tracked items, tracked quests and the foldable daily
+   commissions); its tabs also show 裝備、背包、角色能力、技能、商店.
+   v0.301: only shortcuts (the side menu, through openFromShortcut) open those pages here and keep the centre page.
+   Buttons on the centre page (for example 城鎮 → 商店) open the page in the centre; when the column shows the same page
+   it returns to 總覽. 「擴大到中央」 moves the page to the
    centre (the exploration page steps aside, with a 返回探索 bar) and the column returns to 總覽, so the column never
    disappears and the centre does not move. The report column stays on the right and only folds by its own button.
    The column is a second <main> after the real one, so page styles written for `#app>.layout>main` apply to it; scripts
@@ -8,13 +11,13 @@
    Item tracking: stackable items can be tracked (at most MAX_TRACKED kinds, kept in the save as party.trackedItems). */
 (()=>{
   const MIN_MAIN=760,MIN_VIEWPORT=901,MAX_TRACKED=8;
-  const PAGES=[['overview','總覽'],['worn','裝備'],['equipment','背包'],['story','任務'],['quests','委託'],['shop','商店']];
+  const PAGES=[['overview','總覽'],['worn','裝備'],['equipment','背包'],['character','角色能力'],['skills','技能'],['shop','商店']];
   const VIEWS={
     overview:()=>overviewHTML(),
     worn:()=>globalThis.wornEquipmentView?.()||'',
     equipment:()=>globalThis.equipmentView?.()||'',
-    story:()=>globalThis.storyView?.()||'',
-    quests:()=>globalThis.questView?.()||'',
+    character:()=>typeof characterView==='function'?characterView():'',
+    skills:()=>typeof skillsView==='function'?skillsView():'',
     shop:()=>globalThis.shopView?.()||''
   };
   const isDockPage=page=>page!=='overview'&&Object.hasOwn(VIEWS,page);
@@ -157,6 +160,18 @@
     validateParty=function(data){const p=validateBase(data);const list=normalizeTracked(data?.trackedItems);if(list.length)p.trackedItems=list;else delete p.trackedItems;return p;};
   }
 
+  /* ---------- folded sections of 總覽 (kept for this browser) ---------- */
+  const FOLD_KEY='dreamingAbyss.dockFolds',folds={};
+  try{Object.assign(folds,JSON.parse(localStorage.getItem(FOLD_KEY)||'{}'));}catch{}
+  globalThis.setDockFold=function(id,folded){
+    if(typeof id!=='string')return false;
+    if(!!folds[id]===!!folded)return true;
+    if(folded)folds[id]=true;else delete folds[id];
+    try{localStorage.setItem(FOLD_KEY,JSON.stringify(folds));}catch{}
+    const el=document.querySelector('#app>.layout>main.side-dock');if(el)el.__html='';
+    return true;
+  };
+
   function overviewHTML(){
     const h=typeof playerHero==='function'?playerHero():null;
     const name=h&&typeof characterName==='function'?characterName(h):'';
@@ -172,7 +187,9 @@
       <h3>追蹤物品 <span class="small">${list.length} / ${MAX_TRACKED}</span></h3>
       ${rows?`<ul class="tracked-items">${rows}</ul>`:'<p class="small">在背包點選有數量的物品，按「☆ 追蹤」即可在這裡看到目前數量。</p>'}
       ${bag?`<h3>背包空間</h3><ul class="dock-overview-bag">${bag}</ul>`:''}
-      ${(()=>{try{return globalThis.dailyCommissionSummaryHTML?.()||'';}catch(e){console.warn(e);return '';}})()}
+      <h3>追蹤任務 <span class="small">${(party?.trackedQuests||[]).length} / ${globalThis.trackedQuestsMax?.()||0}</span></h3>
+      ${(()=>{try{return globalThis.trackedQuestSummaryHTML?.()||'';}catch(e){console.warn(e);return '';}})()}
+      ${(()=>{try{const html=globalThis.dailyCommissionSummaryHTML?.()||'';return html?`<details class="dock-fold" data-fold="daily" ${folds.daily?'':'open'} ontoggle="setDockFold('daily',!this.open)">${html.replace(/^<h3>([\s\S]*?)<\/h3>/,'<summary><h3>$1</h3></summary>')}</details>`:'';}catch(e){console.warn(e);return '';}})()}
     </section>`;
   }
 
@@ -242,9 +259,16 @@
     return setTabBase(page);
   };
   globalThis.returnToExploration=function(){return setTabBase('battle');};
+  let shortcut=false;
+  // The side menu and other shortcuts open pages through this; everything else opens them in the centre.
+  globalThis.openFromShortcut=function(page){
+    shortcut=true;
+    try{return page==='shop'?globalThis.openTownHub('shop'):setTab(page);}
+    finally{shortcut=false;}
+  };
   const setTabBase=setTab;
   setTab=function(id,...rest){
-    if(!isDockPage(id)||typeof tab==='undefined'||tab===id||isDockPage(centrePage())||blocked()||!available())return setTabBase.call(this,id,...rest);
+    if(!shortcut||!isDockPage(id)||typeof tab==='undefined'||tab===id||isDockPage(centrePage())||blocked()||!available())return setTabBase.call(this,id,...rest);
     const previous=tab;
     // The normal path still runs first so page locks and per-page resets apply; the centre page then returns.
     const result=setTabBase.call(this,id,...rest);
@@ -256,7 +280,7 @@
   const openTownHubBase=globalThis.openTownHub;
   if(typeof openTownHubBase==='function'){
     globalThis.openTownHub=function(mode=''){
-      if(mode!=='shop'||centrePage()==='shop'||blocked()||!available())return openTownHubBase(mode);
+      if(!shortcut||mode!=='shop'||centrePage()==='shop'||blocked()||!available())return openTownHubBase(mode);
       dock='shop';scrollTop=0;render();return true;
     };
   }

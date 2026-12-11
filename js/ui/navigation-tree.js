@@ -54,7 +54,7 @@
   }
   function action(page){
     if(page.id.startsWith('story-'))return `openStory('','${page.id.slice(6)}')`;
-    return `setTab('${page.id}')`;
+    return `(globalThis.openFromShortcut||setTab)('${page.id}')`;
   }
   function rememberOpenState(){
     document.querySelectorAll?.('#app>.layout>aside nav details[data-nav-group]').forEach(group=>openState.set(group.dataset.navGroup,group.open));
