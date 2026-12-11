@@ -572,93 +572,79 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 4
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 6
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 18,
-              "max": 18,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 8,
               "max": 8
             },
             {
               "type": 7,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 8,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 9,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 4,
               "max": 4
             },
             {
               "type": 12,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 13,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 14,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 17,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 5,
               "max": 5
             },
             {
               "type": 18,
-              "chance": 8.78,
+              "chance": 10.52,
               "min": 4,
               "max": 4
             }
@@ -666,105 +652,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 2,
               "max": 6
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 4,
               "max": 8
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 30,
-              "max": 30,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 12,
               "max": 12
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 3,
               "max": 3
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 1,
               "max": 1
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 10,
               "max": 10
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 8,
               "max": 8
             }
@@ -772,105 +744,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 8
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 5,
               "max": 10
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 45,
-              "max": 45,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 2,
-              "max": 2,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 16,
               "max": 16
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 8,
               "max": 8
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 12,
               "max": 12
             }
@@ -948,93 +906,79 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 4
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 6
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 18,
-              "max": 18,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 8,
               "max": 8
             },
             {
               "type": 7,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 8,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 9,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 4,
               "max": 4
             },
             {
               "type": 12,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 13,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 14,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 17,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 5,
               "max": 5
             },
             {
               "type": 18,
-              "chance": 8.78,
+              "chance": 10.52,
               "min": 4,
               "max": 4
             }
@@ -1042,105 +986,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 2,
               "max": 6
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 4,
               "max": 8
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 30,
-              "max": 30,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 12,
               "max": 12
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 3,
               "max": 3
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 1,
               "max": 1
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 10,
               "max": 10
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 8,
               "max": 8
             }
@@ -1148,105 +1078,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 8
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 5,
               "max": 10
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 45,
-              "max": 45,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 2,
-              "max": 2,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 16,
               "max": 16
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 8,
               "max": 8
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 12,
               "max": 12
             }
@@ -1324,93 +1240,79 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 4
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 6
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 18,
-              "max": 18,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 8,
               "max": 8
             },
             {
               "type": 7,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 8,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 9,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 4,
               "max": 4
             },
             {
               "type": 12,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 13,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 14,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 17,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 5,
               "max": 5
             },
             {
               "type": 18,
-              "chance": 8.78,
+              "chance": 10.52,
               "min": 4,
               "max": 4
             }
@@ -1418,105 +1320,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 2,
               "max": 6
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 4,
               "max": 8
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 30,
-              "max": 30,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 12,
               "max": 12
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 3,
               "max": 3
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 1,
               "max": 1
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 10,
               "max": 10
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 8,
               "max": 8
             }
@@ -1524,105 +1412,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 8
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 5,
               "max": 10
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 45,
-              "max": 45,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 2,
-              "max": 2,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 16,
               "max": 16
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 8,
               "max": 8
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 12,
               "max": 12
             }
@@ -1700,93 +1574,79 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 4
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 1
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 6
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 18,
-              "max": 18,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 8,
               "max": 8
             },
             {
               "type": 7,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 8,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 2,
               "max": 2
             },
             {
               "type": 9,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 4,
               "max": 4
             },
             {
               "type": 12,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 13,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 14,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 10,
               "max": 10
             },
             {
               "type": 17,
-              "chance": 6.27,
+              "chance": 7.5,
               "min": 5,
               "max": 5
             },
             {
               "type": 18,
-              "chance": 8.78,
+              "chance": 10.52,
               "min": 4,
               "max": 4
             }
@@ -1794,105 +1654,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 2,
               "max": 6
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 2
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 4,
               "max": 8
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 30,
-              "max": 30,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 1,
-              "max": 1,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 12,
               "max": 12
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 3,
               "max": 3
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 15,
               "max": 15
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 1,
               "max": 1
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 10,
               "max": 10
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 8,
               "max": 8
             }
@@ -1900,105 +1746,91 @@
           [
             {
               "type": 0,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 1,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 3,
               "max": 8
             },
             {
               "type": 2,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 1,
               "max": 3
             },
             {
               "type": 3,
-              "chance": 6.16,
+              "chance": 7.37,
               "min": 5,
               "max": 10
             },
             {
-              "type": 4,
-              "chance": 11.82,
-              "min": 45,
-              "max": 45,
-              "skill": -1
-            },
-            {
-              "type": 5,
-              "chance": 4.6,
-              "min": 2,
-              "max": 2,
-              "skill": -1
-            },
-            {
               "type": 6,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 16,
               "max": 16
             },
             {
               "type": 7,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 6,
               "max": 6
             },
             {
               "type": 8,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 9,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 8,
               "max": 8
             },
             {
               "type": 12,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 13,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 14,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 15,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 4,
               "max": 4
             },
             {
               "type": 16,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 2,
               "max": 2
             },
             {
               "type": 17,
-              "chance": 5.02,
+              "chance": 6.01,
               "min": 20,
               "max": 20
             },
             {
               "type": 18,
-              "chance": 8.74,
+              "chance": 10.42,
               "min": 12,
               "max": 12
             }

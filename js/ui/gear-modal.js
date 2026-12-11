@@ -55,11 +55,10 @@
       if (wearer) {
         actions.push(`<button type="button" onclick="unifiedGearAction(()=>unequipSharedGear('${esc(g.id)}'))">卸下裝備</button>`);
       } else if (eligibleWearers(g).includes(h)) {
-        actions.push(`<button type="button" class="primary" onclick="unifiedGearWear('${esc(g.id)}')">穿戴裝備</button>`);
+        actions.push(`<button type="button" class="primary" onclick="unifiedGearWear('${esc(g.id)}')">穿戴</button>`);
       }
     }
 
-    if (!g.unidentified && typeof openEnhanceWindow === 'function') actions.push(`<button type="button" onclick="closeModal?.();openEnhanceWindow('${esc(g.id)}')">強化</button>`);
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
 
     const canDispose = !wearer && !g.locked && !g.lock && !globalThis.__EMBERWILD_STORY?.protectedGear?.(g);
@@ -273,7 +272,7 @@
         <div class="gear-modal-title-group">
           ${iconHTML ? `<span style="flex:0 0 auto">${iconHTML}</span>` : ''}
           <div>
-            <h2>${g.unidentified ? '未鑑定裝備' : equipmentNameHTML(g)}</h2>
+            <h2>${g.unidentified ? '未鑑定裝備' : (globalThis.equipmentPlainNameHTML || equipmentNameHTML)(g)}</h2>
             <div class="gear-modal-meta">
               <span>${token ? '夥伴信物' : `${g.unidentified ? '' : `<b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b> · `}${esc(gearWearableJobsText(g))} · 裝等 ${gearRequiredLevel(g)}`}</span>
               ${wearer ? `<span class="gold">· ${esc(characterName(wearer))}穿戴中</span>` : ''}
@@ -293,11 +292,7 @@
         <h3>裝備屬性與能力</h3>
         ${summaryHTML}
       </section>
-      ${[
-        // v0.306: 洗鍊 is done only in the enhancement window, not in this details window.
-        { html: socketDrawerHTML(g), locked: !stageUnlocked('socket') },
-        { html: extractDrawerHTML(g), locked: !stageUnlocked('tokenExtraction') }
-      ].filter(d => d.html).sort((a, b) => Number(a.locked) - Number(b.locked)).map(d => d.html).join('')}`;
+      ${/* v0.306.01: the details window has no enhancement actions; 強化、洗鍊、鑲嵌、萃取 are done in the enhancement window. */''}`;
   }
 
   function refreshModal() {

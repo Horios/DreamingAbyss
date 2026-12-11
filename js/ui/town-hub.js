@@ -91,7 +91,7 @@
         icon: 'store',
         title: '城鎮商店',
         desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
-        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()} ◈`,
+        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()}`,
         locked: false,
         lockFeature: null,
         action: `openTownHub('shop')`,

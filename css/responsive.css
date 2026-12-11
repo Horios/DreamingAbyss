@@ -628,3 +628,8 @@ input.input-out-of-range{border-color:#e06c6c!important;outline:1px solid #e06c6
    so it no longer covers the title, 重置, the 已暫停 tag or a commission checkbox. */
 #modal.utility-dialog>.utility-dialog-controls{position:sticky!important;top:0;z-index:5;display:flex;justify-content:flex-end;height:auto!important;margin:-4px 0 8px!important;padding:4px 0;background:inherit;overflow:visible}
 #modal.utility-dialog>.utility-dialog-controls>button{position:static!important;min-width:64px}
+
+/* v0.306.01: dialogs were fixed at min(700px,86dvh) on wide screens, leaving a large empty area under short content
+   (gear details, redeem code). They now fit their content up to the same maximum; dialogs that need a fixed size
+   (the skill catalogue) set their own height. */
+dialog#modal,#item-detail-dialog{height:fit-content}

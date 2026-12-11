@@ -86,12 +86,12 @@
     return slot+(context==='shop'&&!options.contentOnly?shopInlineControls(options):'');
   };
   function shopInlineControls(o){
-    const id=attr(JSON.stringify(o.shopId)),price=Number(o.price)||0,disabled=o.sold||state.gold<price,off=disabled?'disabled':'';
+    const id=attr(JSON.stringify(o.shopId)),price=Number(o.price)||0,poor=!o.sold&&state.gold<price,disabled=o.sold||poor,off=disabled?(poor?'disabled title="金幣不足"':'disabled'):'';
     if(o.lockedReason)return `<span class="shop-inline-controls"><span class="small">${price.toLocaleString()} 金幣 · ${attr(o.lockedReason)}</span></span>`;
     let action='';
     if(o.shopType==='equipment')action=`<input type="number" min="1" max="100" step="1" value="1" aria-label="購買份數"><button onclick="buyEquipmentShopOffer(${id},Number(this.previousElementSibling.value))" ${off}>購買</button>`;
     else if(['market','fixed'].includes(o.shopType))action=`<button onclick="${o.shopType==='market'?'buyMarketOffer':'buyFixedShopOffer'}(${id})" ${off}>${o.sold?attr(o.soldLabel||'已售完'):'購買'}</button>`;
-    return `<span class="shop-inline-controls"><span class="small">${attr(o.detailLabel||'商品數量')} ${attr(o.detailQuantity??o.count??1)} · ${price.toLocaleString()} 金幣</span><span class="shop-inline-actions">${action}</span></span>`;
+    return `<span class="shop-inline-controls"><span class="small">${attr(o.detailLabel||'商品數量')} ${attr(o.detailQuantity??o.count??1)} · ${price.toLocaleString()} 金幣${poor?' · <span class="shop-poor">金幣不足</span>':''}</span><span class="shop-inline-actions">${action}</span></span>`;
   }
   globalThis.gearSlotHTML=(g,options={})=>itemSlotHTML('equipment','',{...options,gear:g});
   globalThis.itemCostHTML=function(g){const c=upgradeMaterials(g),x=c.exclusive;return '<span class="item-cost-line">'+[['鍛鐵',c.ore],['粉塵',c.dust],['以太鍛鐵',c.ether],...(x?[[x.material,x.quantity]]:[])].filter(([,n])=>n>0).map(([key,count])=>itemSlotHTML('material',key,{count,detailLabel:'所需數量'})).join(' ＋ ')+'</span>'+(x?`<span class="small exclusive-enhance-note">專屬素材「${attr(x.material)}」本次需要 ${x.quantity}，持有 ${state.materials[x.material]||0}；來源：${attr(globalThis.monsterCatalogEntry?.(x.monster)?.name||x.monster)}</span>`:'');};

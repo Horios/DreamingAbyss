@@ -44,12 +44,8 @@
       if(type===4||type===5)row.skill=-1;
       rows.push(row);
     };
-    const baseEach=rank===0?.45/4:.45*(1-.40)/4;
+    const baseEach=.45/4;
     for(const type of [0,1,2,3])add(type,baseEach);
-    if(rank>0){
-      add(4,.45*.40*.72);
-      add(5,.45*.40*.28);
-    }
     const extended=[6,7,8,9,12,13,14];
     if(rank>=2)extended.push(15,16);
     if(rank>=1)extended.push(17);
@@ -162,4 +158,18 @@
     current:()=>JSON.parse(JSON.stringify(GAME_BALANCE.affixes.poolBySlotRank)),
     roll:g=>rollAffixes(g)
   };
+})();
+
+// v0.306.01: 核心技能效果 (type 4) and 核心技能冷卻/觸發 (type 5) affixes are retired. Each class can use only one core
+// skill index, so a random skill target almost never applied. Existing affixes reroll at the same rarity on load (called from core-game's validateParty).
+(function retireSkillAffixes(){
+  const RETIRED=new Set([4,5]);
+  function walk(node,seen){
+    if(!node||typeof node!=='object'||seen.has(node))return;seen.add(node);
+    if(Array.isArray(node.affix)&&Number.isFinite(Number(node.slot))){
+      node.affix=node.affix.map(a=>a&&RETIRED.has(a.type)?rollAffixFromPool(node,Math.max(0,Math.min(3,Number(a.rank)||0))):a);
+    }
+    for(const v of Array.isArray(node)?node:Object.values(node))walk(v,seen);
+  }
+  globalThis.retireSkillAffixes=root=>{try{const pend=root?.pendingAffixes;if(pend&&typeof pend==='object')for(const [id,list] of Object.entries(pend))if(Array.isArray(list)&&list.some(a=>RETIRED.has(a?.type)))delete pend[id];walk(root,new WeakSet());}catch(e){console.warn('技能詞條轉換失敗',e);}return root;};
 })();

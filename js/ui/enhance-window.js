@@ -51,10 +51,14 @@
   function gearStatsHTML(g){
     let rows;
     if(isToken(g))rows=[['信物加成',`+${Math.round((E().bonusAt(g.plus||0)||0)*100)}%`]];
-    else{const t=gearStatBreakdown(g).total;rows=Object.keys(STAT_LABELS).filter(k=>t[k]).map(k=>[STAT_LABELS[k],typeof num==='function'?num(t[k]):t[k]]);
-      for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=typeof affixLabel==='function'?affixLabel(a,g):'';}catch{}if(label)rows.push(['附加',label]);}
-      const sock=g.skillSockets;if(sock?.count){const gems=(sock.gems||[]).filter(x=>x!==null&&x!==undefined);rows.push(['鑲嵌孔',`${gems.length} / ${sock.count}`]);for(const id of gems)if(GEMS[id])rows.push([GEMS[id].name,GEMS[id].desc||'']);}}
-    return `<section class="enhance-box enhance-gear-stats"><h3>裝備屬性</h3>${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="small">沒有數值屬性</p>'}</section>`;
+    // v0.306.01: the same totals as the gear details window (body, enhancement, affix and gems together), so the two
+    // windows show the same numbers; the affix line names its rarity.
+    else{let values=[];try{values=globalThis.equipmentAbilitySummary?.(g)?.values||[];}catch{}
+      if(values.length)rows=values.map(v=>{const m=String(v).match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',String(v)];});
+      else{const t=gearStatBreakdown(g).total;rows=Object.keys(STAT_LABELS).filter(k=>t[k]).map(k=>[STAT_LABELS[k],typeof num==='function'?num(t[k]):t[k]]);}
+      if(!values.length)for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=typeof affixLabel==='function'?affixLabel(a,g):'';}catch{}if(label)rows.push(['附加（'+(AFFIX_RANK[a.rank??0]||'普通')+'）',label]);}
+      const sock=g.skillSockets;if(sock?.count){const gems=(sock.gems||[]).filter(x=>x!==null&&x!==undefined);rows.push(['鑲嵌孔',`${gems.length} / ${sock.count}`]);if(!values.length)for(const id of gems)if(GEMS[id])rows.push([GEMS[id].name,GEMS[id].desc||'']);}}
+    return `<section class="enhance-box enhance-gear-stats"><h3>裝備屬性（總計）</h3>${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="small">沒有數值屬性</p>'}</section>`;
   }
   function enhanceBody(g){
     const max=E().max,plus=g.plus||0,target=plus+1,r=plus<max?E().row(target):null;
