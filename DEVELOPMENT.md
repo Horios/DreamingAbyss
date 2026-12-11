@@ -2658,3 +2658,18 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `game-catalog.js` 新增 `DIFFICULTY_OPEN=[0]`，目前只開放普通。`MODES` 與 `GAMEPLAY_SETTINGS.difficulty` 的困難、地獄數值不動。
 - `changeDifficulty`、`setMapDifficulty` 拒絕未開放的難度；難度選單與按鈕顯示「（暫未開放）」並停用。
 - `syncParty` 遇到未開放的難度會改回普通，所以停在困難、地獄的舊存檔讀取後回到普通。要重新開放時把難度加回 `DIFFICULTY_OPEN` 即可。
+
+## v0.311 合併 ai-studio 桌遊紙質配色與手繪圖示
+
+合併 `ai-studio` 的 `b618560`（refactor: add Tabletop Paper theme and update layout styles）。該提交在解衝突時蓋掉了部分既有改動，這次補回。
+
+- `css/tabletop-paper.css`：新增桌遊紙質主題，配色只保留胡桃夜盤（`night`，預設暗系）與羊皮紙桌盤（`paper`，亮系）。
+- `js/ui/themes.js`：配色選項改為上述兩種，儲存鍵改為 `emberwild-ui-theme-v3`。
+- `js/ui/item-art.js`、`js/ui/skill-art.js`：新增道具與技能手繪圖示登錄，掛在既有圖示函式上；`data/art/items`、`data/art/skills`、`data/art/backgrounds`、`data/art/ui` 及 `public/assets/aistudio` 的圖片全數保留。
+- `js/ui/seconds-battle.js`：地圖 0 戰場背景（一般與首領）。
+- `js/ui/character-avatars.js`、`js/ui/battle-summary.js`：立繪與怪物圖加上版本參數與載入失敗重試。
+- `js/ui/inventory-grid.js`、`js/ui/skill-system-ui.js`、`js/ui/skill-page.js`、`css/inventory-grid.css`、`css/visual-standard.css`：鑲嵌孔圖示、技能卡圖示、物品對話框關閉鈕位置。
+- `server.js`：`data/art` 圖片快取一小時。
+- 補回被蓋掉的部分：
+  - `index.html`：ai-studio 提交沒有載入新檔，補上 `tabletop-paper.css`、`item-art.js`、`skill-art.js`，並更新改動檔的快取參數。
+  - `js/ui/seconds-battle.js`：恢復 v0.308「只開放一種難度時隱藏難度選擇」；移除 v0.310 已刪掉、又被帶回的隊伍生命與戰鬥時間列。
