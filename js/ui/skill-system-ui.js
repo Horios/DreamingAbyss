@@ -104,7 +104,7 @@
  };
  globalThis.equipmentSkillEntryHTML=function(sk,{title=''}={}){
   const text=String(sk.description||'').replace(/^開場\s*[\d.]+\s*秒後施放[：:]\s*/,'');
-  return `<div class="equipment-skill-entry" data-equipment-skill="${esc(sk.id)}"><b class="equipment-skill-name">${title?esc(title)+'：':''}${esc(sk.name)}</b><dl class="equipment-skill-facts">${globalThis.equipmentSkillFacts(sk).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="equipment-skill-effect">${esc(text)}</p></div>`;
+  return `<div class="equipment-skill-entry" data-equipment-skill="${esc(sk.id)}"><b class="equipment-skill-name">${title?esc(title)+'：':''}${esc(sk.name)}</b><div class="equipment-skill-facts">${globalThis.equipmentSkillFacts(sk).map(([k,v])=>`<div class="equipment-skill-fact"><span class="equipment-skill-fact-label">${esc(k)}</span>：${esc(v)}</div>`).join('')}</div><p class="equipment-skill-effect">${esc(text)}</p></div>`;
  };
  const attributeBase=globalThis.equipmentAttributeDetailsHTML;
  globalThis.equipmentAttributeDetailsHTML=function(g,...args){

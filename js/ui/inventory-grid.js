@@ -61,9 +61,9 @@
     const plus=g.plus>0?`<span class="bag-cell-tl">+${g.plus}</span>`:'';
     const lock=g.locked?`<span class="bag-cell-tr bag-lock">${lockSvg}</span>`:'';
     const isUnique=!!globalThis.EmberwildStages?.isUniqueSkillGear?.(g);
-    const extracted=!token&&g.skillId&&!!globalThis.EmberwildStages?.isSkillExtractedToToken?.(g.skillId);
-    const extractDot=extracted?'<span class="inventory-cell-extracted-dot" title="已萃取至夥伴信物">萃</span>':'';
-    const label=equipmentDisplayName(g)+(g.plus>0?' +'+g.plus:'')+(extracted?'，已萃取至夥伴信物':'')+(gems.length?'，'+socketLabel:'')+(g.locked?'，已鎖定':'');
+    const tokenSkill=token&&!!g.extractedSkillId;
+    const extractDot=tokenSkill?'<span class="inventory-cell-extracted-dot" title="擁有萃取技能">技</span>':'';
+    const label=equipmentDisplayName(g)+(g.plus>0?' +'+g.plus:'')+(tokenSkill?'，擁有萃取技能':'')+(gems.length?'，'+socketLabel:'')+(g.locked?'，已鎖定':'');
     return cell(ref,`<span class="bag-cell-art">${P().icon(id.kind,id.key,g)}</span>${plus}${extractDot}${lock}${sockets}`,'item-quality-'+(token?q:gearTierKey(g))+(isUnique?' inventory-cell-unique-ring':''),label,sel,picked,disabled,` data-item-kind="${attr(id.kind)}" data-item-key="${attr(id.key)}" data-item-gear="${attr(g.id)}" data-item-context="reference"`);
   }
   function stackCell(ref,kind,key,qty,label,{tier,picked=false}={}){

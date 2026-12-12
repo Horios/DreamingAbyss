@@ -103,4 +103,4 @@
 .lv-class-table th,.lv-class-table td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
 .lv-class-table .lv-main-row td,.lv-class-table .level-sub-row td{color:var(--gold,#e0bd79)}
 @media(max-width:640px){.lv-class-table{font-size:12px}.lv-class-table th,.lv-class-table td{padding:4px 3px}}
-.equipment-skill-facts{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0 0;font-size:12px}.equipment-skill-facts dt{color:var(--muted)}.equipment-skill-facts dd{margin:0}
+.equipment-skill-facts{display:block;margin:4px 0 0;font-size:12px;line-height:1.6}.equipment-skill-fact{display:block;margin:0;padding:0}.equipment-skill-fact-label{color:var(--muted)}

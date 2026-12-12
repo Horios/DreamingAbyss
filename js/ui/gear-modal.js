@@ -96,7 +96,7 @@
     return `<section class="gear-modal-skill-box">
       <div class="gear-modal-skill-box-head">
         <b>怪物專屬技能：${esc(sk.name)}（${esc(kindLabel)}）</b>
-        <span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">${extracted ? '已萃取至夥伴信物' : '未萃取'}</span>
+        ${extracted ? '' : '<span class="gear-extract-badge is-unextracted">未萃取</span>'}
       </div>
       <p class="small" style="margin:6px 0">${esc(sk.description || '')}</p>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -284,7 +284,7 @@
       </div>
       ${unique || sk ? `<div class="gear-modal-badges">
         <span class="gear-unique-badge">怪物專屬裝備（預設保護）</span>
-        ${sk ? `<span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">${extracted ? '已萃取至夥伴信物' : '未萃取'}</span>` : ''}
+        ${sk && !extracted ? `<span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">未萃取</span>` : ''}
       </div>` : ''}
       ${primaryActionsHTML(g)}
       ${gearSkillBlockHTML(g)}
@@ -403,7 +403,7 @@
       const sk = skillOfGear(g);
       if (sk) {
         const extracted = isExtracted(sk.id);
-        const badge = `<p style="margin:6px 0"><span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">${extracted ? '已萃取至夥伴信物' : '未萃取'}</span></p>`;
+        const badge = extracted ? '' : `<p style="margin:6px 0"><span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">未萃取</span></p>`;
         html = html.replace(/(<div class="inventory-detail-heading">[\s\S]*?<\/div>)/, '$1' + badge);
       }
       if (!html.includes('openUnifiedGearModal')) {
