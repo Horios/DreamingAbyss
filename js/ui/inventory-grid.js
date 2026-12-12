@@ -196,8 +196,7 @@
     if(e.kind==='material'){const maps=[...(globalThis.inventoryMaterialRegions?.().get(e.key)||[])].sort((a,b)=>a-b);ref.extra='取得地區：'+(maps.length?maps.map(i=>MAPS[i].name).join('、'):'非地區來源／未指定');}
     let body=p.info(ref),actions=p.controls(ref);
     if(e.kind==='gem'){
-      const i=Number(e.key),q=globalThis.gemUpgradeQuote?.(i),have=state.gems[i]||0,one=globalThis.gemSalvageQuote?.({[i]:1});
-      actions+=`<div class="actions">${q&&!q.max?`<button type="button" onclick="openGemUpgrade(${i})" ${q.count>0?'':'disabled'}>寶石粉塵升級 · ${q.cost} 寶石粉塵</button>`:''}${one?.rows.length?`<button type="button" onclick="openGemSalvage({${i}:1})" ${have>0?'':'disabled'}>分解 1 顆 · ${one.dust} 粉塵</button><button type="button" onclick="openGemSalvage({${i}:${have}})" ${have>1?'':'disabled'}>全部分解</button>`:''}</div>`;
+      actions+=`<p class="small">寶石的升級與分解請到城鎮的素材製作。</p><div class="actions"><button type="button" onclick="if(document.getElementById('modal')?.open)closeModal();openTownHub('materials')">前往素材製作</button></div>`;
     }
     const stack='';/* v0.286: the per-slot quantity / stack limit line is gone (it repeated the stock line) */
     return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${e.ref.startsWith('s:')&&e.id?globalThis.itemTrackButtonHTML?.(e.id)||'':''}${actions}</div></div>`;
@@ -258,7 +257,7 @@
     const opts={materials:[['kind','種類'],['name','名稱'],['qty','數量']],gems:[['kind','種類'],['tier','等級'],['qty','數量']],items:[['kind','種類'],['name','名稱'],['qty','數量']]}[t.id];
     if(t.id==='gems'&&gemMulti){const c=gemCounts(),n=Object.values(c).reduce((a,b)=>a+b,0),q=n?globalThis.gemSalvageQuote?.(c):null;
       return `<div class="bag-batch" role="group" aria-label="批次分解寶石"><b>批次分解 · 已選 ${n} 顆${q?' · '+q.dust+' 寶石粉塵':''}</b>${choose('依等級',gemTier,[['all','全部等級'],['1','1 階'],['2','2 階'],['3','3 階']],'setGemBatchTier(this.value)')}<button type="button" onclick="pickGemBatch(false)">選取符合條件</button><button type="button" onclick="pickGemBatch(true)">全選</button><button type="button" onclick="clearGemBatch()" ${n?'':'disabled'}>清除</button><button type="button" class="danger" onclick="requestGemBatchSalvage()" ${n?'':'disabled'}>批次分解</button><button type="button" onclick="toggleGemBatch()">取消</button><span class="small">選取的格子整格分解；分解前會顯示明細並確認。</span></div>`;}
-    let html=opts?`<div class="bag-actions">${t.id==='gems'?'<button type="button" onclick="toggleGemBatch()">批次分解</button>':''}${choose('排序',stackSort[t.id],opts,'setBagStackSort(this.value)')}`:'<div class="bag-actions">';
+    let html=opts?`<div class="bag-actions">${t.id==='gems'?'<button type="button" onclick="openTownHub(\'materials\')">寶石升級／分解</button>':''}${choose('排序',stackSort[t.id],opts,'setBagStackSort(this.value)')}`:'<div class="bag-actions">';
     if(t.id==='items'){
       const target=pageHero('equipment')||party.members[0],heroes=typeof enlistedHeroes==='function'?enlistedHeroes():party.members;
       if(heroes.length>1)html+=`<label class="bag-field"><span>使用角色</span><select aria-label="使用角色" onchange="selectPageHero('equipment',Number(this.value))">${heroes.map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${attr(characterName(h))}</option>`).join('')}</select></label>`;
