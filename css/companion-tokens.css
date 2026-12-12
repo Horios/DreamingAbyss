@@ -26,3 +26,4 @@
 .skill-extraction-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--line);border-radius:8px}
 .skill-extraction-row p{margin:2px 0 0}
 .token-slot-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:3px}.token-slot-meta .token-job-tag{white-space:nowrap;flex:none;margin:0}.token-slot-meta .token-wearer{white-space:nowrap}
+.token-skill-tag{white-space:nowrap;flex:none;margin:0 0 0 4px;background:rgba(16,185,129,.9);color:#06281e;border-color:transparent;font-weight:700}.token-slot-meta .token-skill-tag{margin:0}

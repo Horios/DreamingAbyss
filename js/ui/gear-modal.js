@@ -286,7 +286,7 @@
         <span class="gear-unique-badge">怪物專屬裝備（預設保護）</span>
         ${sk && !extracted ? `<span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">未萃取</span>` : ''}
       </div>` : ''}
-      ${primaryActionsHTML(g)}
+      ${isToken(g) ? '' : primaryActionsHTML(g)}
       ${gearSkillBlockHTML(g)}
       <section class="gear-modal-section">
         <h3>裝備屬性與能力</h3>
