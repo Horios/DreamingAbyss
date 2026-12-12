@@ -2859,3 +2859,9 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 - `js/equipment/equipment-identity.js`：v0.315 的飾品白值程式碼誤插進 `equipmentStatContributions`，在那裡 `rows` 是陣列，`rows.set` 拋錯，背包排序與裝備能力摘要因此中斷。移除誤插的兩行，該函式的基礎白值改讀 `gearStatBreakdown` 的 `raw`，飾品與副手的專屬白值也能正確顯示。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.315.02 陷阱召喚物受擊機率提高
+
+- `js/combat/control-status-summon.js`：敵方普攻在無嘲諷、狂暴指定時改為加權隨機選目標，陷阱類召喚物（冰凍陷阱、變形陷阱）權重 1.3，其他目標 1；戰鬥說明同步更新。
+- `js/ui/seconds-battle.js`：兩種陷阱的狀態詳情新增「誘敵：此單位受到攻擊機率增加 30%」。
+- `index.html`：更新上列檔案的快取參數。
