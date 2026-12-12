@@ -146,6 +146,11 @@
   }
   function wornList(){const h=typeof playerHero==='function'?playerHero():null;return h?(h.equipped||[]).map(id=>findGear(id)).filter(Boolean):[];}
   function candidates(){const seen=new Set();return [...wornList(),...(state?.bag||[])].filter(g=>fit(g)&&!seen.has(g.id)&&seen.add(g.id));}
+  function companionTokenGroups(){
+    const lead=typeof playerHero==='function'?playerHero():null,members=(party?.members||[]).filter(h=>h!==lead&&h.tokenId!==undefined);
+    const tokens=hs=>hs.map(h=>h.tokenId&&findGear(h.tokenId)).filter(Boolean),active=new Set(party?.active||[]);
+    return [tokens(members.filter(h=>active.has(memberKey(h)))),tokens(members.filter(h=>!active.has(memberKey(h))))];
+  }
   // The item picker: a second window with the bag and the worn slots.
   function picker(){
     let d=document.getElementById('enhance-picker');
@@ -156,8 +161,10 @@
   function pickerHTML(){
     const worn=new Set(wornList().map(g=>g.id));
     const wornAny=g=>worn.has(g.id)||(typeof gearWearer==='function'&&!!gearWearer(g.id));
-    const list=pickFor==='target'?sharedBag().filter(g=>targetFits(g)&&(pickTab==='worn')===wornAny(g)):pickTab==='worn'?wornList().filter(fit):(state?.bag||[]).filter(g=>fit(g)&&!worn.has(g.id));
-    const cells=list.map(x=>{const q=gearTierKey(x);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;}).join('');
+    // Main picker's worn tab: the protagonist's gear, then the two active companions' tokens, then the reserve companions' tokens, each group on its own row.
+    const groups=pickFor==='target'?[sharedBag().filter(g=>targetFits(g)&&(pickTab==='worn')===wornAny(g))]:pickTab==='worn'?[wornList().filter(fit),...companionTokenGroups().map(l=>l.filter(fit))]:[(state?.bag||[]).filter(g=>fit(g)&&!wornAny(g))];
+    const cell=x=>{const q=gearTierKey(x);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;};
+    const cells=groups.filter(l=>l.length).map(l=>l.map(cell).join('')).join('<span class="enhance-pick-break" aria-hidden="true"></span>');
     return `<div class="enhance-window-title"><span>${pickFor==='target'?(isToken(findGear(gearId))?'選擇技能裝備':'選擇夥伴信物'):'選擇裝備'}</span><button type="button" class="enhance-close" onclick="enhanceWindowClosePicker()" aria-label="關閉選擇視窗">×</button></div>
       <div class="enhance-pick-tabs" role="tablist">${[['bag','背包'],['worn','裝備欄']].map(([id,l])=>`<button type="button" role="tab" aria-selected="${id===pickTab}" class="${id===pickTab?'is-active':''}" onclick="enhanceWindowPickerTab('${id}')">${l}</button>`).join('')}</div>
       ${cells?`<div class="enhance-pick-grid">${cells}</div>`:'<p class="enhance-note small">沒有可放入的道具。</p>'}`;

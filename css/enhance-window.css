@@ -105,3 +105,4 @@
 .enhance-owned li{display:flex;gap:10px;justify-content:space-between;min-width:180px}
 .enhance-owned li span::after{content:' 持有'}
 .enhance-owned li.is-short b{color:#e07070}
+.enhance-pick-break{grid-column:1/-1;height:10px}
