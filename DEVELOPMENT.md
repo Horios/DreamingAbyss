@@ -2693,3 +2693,10 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `js/ui/battle-summary.js`：敵人身上的結霜與冰凍，點開狀態詳情時改顯示完整效果說明。
 - `css/tabletop-paper.css`：移除 v0.312 的召喚物小卡樣式，召喚物卡改用人物卡樣式並以冰藍色區分。
 - `index.html`：更新上述檔案的快取參數。
+
+## v0.313.01 召喚物行動條接上戰鬥計時
+
+- `js/ui/seconds-battle.js`：召喚物卡的行動條改依戰鬥秒數讀條，從召喚當下開始，每輪長度為行動基準秒數（`actionReferenceSeconds`），顯示剩餘秒數；探索暫停或開啟詳情時跟著停。冰凍陷阱讀滿時不行動，直接重新讀條，標籤由「不行動」改為「待命」。
+- `js/combat/control-status-summon.js`：召喚物記錄召喚時的戰鬥秒數 `summonedAt`。
+- `js/ui/battle-summary.js`：修正頭像同步把召喚物卡的圖像當成多餘節點移除，導致陷阱受擊重繪後圖片消失。
+- `index.html`：更新上述檔案的快取參數。

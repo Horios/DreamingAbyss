@@ -82,7 +82,7 @@
  function updateRoster(root,s,ally=false){
   const rows=ally?s.allies:s.units,attribute=ally?'heroId':'enemyId';
   const integrated=root.classList.contains('squad-allies')||root.classList.contains('squad-enemies');
-  const nodes=new Map([...root.querySelectorAll(integrated?'.unit > .battle-enemy-icon, .unit > .seconds-face-main > .battle-enemy-icon':':scope > .battle-enemy-icon')].map(n=>[n.dataset[attribute],n]));
+  const nodes=new Map([...root.querySelectorAll(integrated?'.unit:not(.seconds-summon) > .battle-enemy-icon, .unit:not(.seconds-summon) > .seconds-face-main > .battle-enemy-icon':':scope > .battle-enemy-icon')].map(n=>[n.dataset[attribute],n]));
   const names=new Map();for(const row of rows)names.set(row.unit.name,(names.get(row.unit.name)||0)+1);
   const indices=new Map();
   rows.forEach((row,index)=>{

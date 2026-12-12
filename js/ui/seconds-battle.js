@@ -129,7 +129,8 @@
   const face=currentFace(id(x)),label=esc(title(x)),side=h?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(id(x),side)||[],sig=esc(statusSignature(groups));
   return `<article class="unit seconds-unit seconds-stack ${h&&Number.isInteger(x.job)?'seconds-job-'+x.job:''} ${main?'seconds-protagonist':''} ${x.hp<=0?'fallen':''} ${h&&!heroes().includes(x)?'seconds-reserve':''}" style="--vs-card:${cardColor(x,h)}" data-combat-id="${esc(id(x))}" data-face="${face}" role="button" tabindex="0" aria-label="${label}，${FACE_NAMES[face]}，點擊切換卡片" onclick="EmberwildSecondsUI.cycle('${esc(id(x))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();EmberwildSecondsUI.cycle('${esc(id(x))}');}"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${esc(title(x))}</b><span>${h?'Lv.'+(globalThis.EmberwildStages?.characterLevel?.(x)??characterLevel(x))+' · ':''}${kind}</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label" data-cast-actor="${esc(id(x))}"></span></div>${portrait(x)}<div class="unit-numbers"><span>HP <b>${hpInfo.shown} / ${Math.ceil(hpInfo.max)}</b></span><span>護盾 <b>${Math.round(x.shield||0)}</b></span></div>${battleHealthMeter(hpInfo.hp,hpInfo.max,battleShieldValue(x))}${showMp?`<div class="seconds-mp" data-mp-actor="${esc(id(x))}"><small>MP ${Math.floor(mpInfo.shown)} / ${Math.floor(mpInfo.maxMp)}</small><i class="seconds-mp-track" aria-hidden="true"><span style="width:${mpInfo.pct}%"></span></i></div>`:''}${x.hp>0?charge(x):''}<div class="unit-status-strip" data-status-strip="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}" role="group" aria-label="${label}目前狀態">${statusIconHTML(id(x),side,title(x),groups,{compact:true})}</div></div><div class="seconds-face seconds-face-charges" data-face-index="1"><div class="seconds-face-title"><b>${label}</b><span>冷卻</span></div><div class="seconds-charge-list">${charge(x)}${[...new Map(definitions.map(s=>[s.id,s])).values()].map(s=>charge(x,s)).join('')}</div></div><div class="seconds-face seconds-face-states" data-face-index="2"><div class="seconds-face-title"><b>${label}</b><span>生效中</span></div><div class="unit-effects seconds-states" data-status-face="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}">${statusIconHTML(id(x),side,title(x),groups,{compact:false})}</div></div><span class="seconds-face-dots" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n===face?'on':''}${n===1&&!showCooldowns?' off':''}"></i>`).join('')}</span></article>`;
  }
- // v0.313 召喚物卡：與人物卡同尺寸，所有召喚物共用。有血條與行動條，目前的召喚物不行動，行動條固定為「不行動」。
+ // v0.313 召喚物卡：與人物卡同尺寸，所有召喚物共用。有血條與行動條。
+ // v0.313.01 行動條接上戰鬥秒數：從召喚當下起依行動基準秒數讀條，暫停探索時跟著停；冰凍陷阱讀滿時不行動，重新讀條。
  // 之後會行動的召喚物只要在 SUMMON_KINDS 補上資料並接上行動計時即可。
  const SUMMON_KINDS={
   summonFreezeTrap:{art:'data/art/skills/sk_frost_trap.webp',status:{key:'freeze',title:'冰凍',icon:'snowflake',tone:'freeze'},
@@ -146,7 +147,16 @@
   const k=SUMMON_KINDS[x.kind]||{status:{key:'summon',title:'召喚',icon:'sparkles',tone:'special-buff'},items:()=>[]};
   const max=Math.max(1,Number(x.maxhp)||1),hp=Math.max(0,Number(x.hp)||0),st=k.status,label=esc(x.name);
   const art=k.art?`<img class="monster-img" src="${esc(k.art)}" alt="" decoding="async" draggable="false">`:'';
-  return `<article class="unit seconds-unit seconds-stack seconds-summon" data-summon-id="${esc(x.id)}" data-face="0" aria-label="${label}，召喚物"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${label}</b><span>召喚物</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label"></span></div><span class="battle-enemy-icon battle-summon-icon"><span class="enemy-icon-art">${art}</span></span><div class="unit-numbers"><span>HP <b>${hp} / ${max}</b></span><span>護盾 <b>0</b></span></div>${battleHealthMeter(hp,max,0)}<div class="seconds-charge seconds-charge-action is-idle" title="召喚物不行動"><span class="seconds-charge-name"><b class="seconds-next-action">不行動</b></span><small class="seconds-charge-time">—</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(0)"></span></span></div><div class="unit-status-strip" role="group" aria-label="${label}目前狀態"><button type="button" class="unit-status-icon tone-${esc(st.tone)}" data-status-key="${esc(st.key)}" title="${esc(st.title)} · 點擊查看詳情" aria-label="${label} · ${esc(st.title)}，點擊查看詳情" onclick="event.stopPropagation();EmberwildSecondsUI.showSummonStatus('${esc(x.id)}')">${statusGlyph(st.icon,14)}</button></div></div></article>`;
+  return `<article class="unit seconds-unit seconds-stack seconds-summon" data-summon-id="${esc(x.id)}" data-face="0" aria-label="${label}，召喚物"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${label}</b><span>召喚物</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label"></span></div><span class="battle-enemy-icon battle-summon-icon"><span class="enemy-icon-art">${art}</span></span><div class="unit-numbers"><span>HP <b>${hp} / ${max}</b></span><span>護盾 <b>0</b></span></div>${battleHealthMeter(hp,max,0)}<div class="seconds-charge seconds-charge-action is-idle" data-summon-charge="${esc(x.id)}" data-summon-start="${Number(x.summonedAt)||0}" title="召喚物行動條依戰鬥秒數讀條；冰凍陷阱讀滿時不行動"><span class="seconds-charge-name"><b class="seconds-next-action">待命</b></span><small class="seconds-charge-time">—</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(0)"></span></span></div><div class="unit-status-strip" role="group" aria-label="${label}目前狀態"><button type="button" class="unit-status-icon tone-${esc(st.tone)}" data-status-key="${esc(st.key)}" title="${esc(st.title)} · 點擊查看詳情" aria-label="${label} · ${esc(st.title)}，點擊查看詳情" onclick="event.stopPropagation();EmberwildSecondsUI.showSummonStatus('${esc(x.id)}')">${statusGlyph(st.icon,14)}</button></div></div></article>`;
+ }
+ function summonInterval(){try{return Math.max(.1,Number(C.config?.().actionReferenceSeconds)||1);}catch{return 1;}}
+ function paintSummonCharges(now){
+  const total=summonInterval();
+  for(const node of document.querySelectorAll('[data-summon-charge]')){
+   const elapsed=Math.max(0,now-(Number(node.dataset.summonStart)||0)),remaining=total-(elapsed%total);
+   node.dataset.chargeReadyAt=String(now+remaining);node.dataset.chargeTotal=String(total);paintChargeBar(node,now);
+   setText(node.querySelector('.seconds-charge-time'),fmt(remaining)+'s');
+  }
  }
  function summonsHTML(){return liveSummons().map(summonCard).join('');}
  function showSummonStatus(summonId){
@@ -275,7 +285,7 @@
  function paintChargeBars(){
   requestAnimationFrame(paintChargeBars);
   if(!showCooldowns||tab!=='battle'||!party||document.hidden||!C.timeline||globalThis.EmberwildOffline?.busy||globalThis.__EMBERWILD_OFFLINE_SILENT)return;
-  let now;try{now=viewTime();}catch{return;}for(const node of document.querySelectorAll('[data-seconds-actor][data-charge-ready-at]'))paintChargeBar(node,now);
+  let now;try{now=viewTime();}catch{return;}for(const node of document.querySelectorAll('[data-seconds-actor][data-charge-ready-at]'))paintChargeBar(node,now);paintSummonCharges(now);
  }
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(paintChargeBars);
  function sync(){
@@ -308,6 +318,7 @@
   for(const node of document.querySelectorAll('[data-mp-actor]')){const mpInfo=displayMpById(node.dataset.mpActor,elapsed);if(!mpInfo)continue;const fill=node.querySelector('span');if(fill)fill.style.width=mpInfo.pct+'%';setText(node.querySelector('small'),'MP '+Math.floor(mpInfo.shown)+' / '+Math.floor(mpInfo.maxMp));}
   for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){let v;try{v=e.actor(node.dataset.enemyTimer||node.dataset.castActor);}catch{continue;}const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);setText(node,cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds-elapsed))+'s':'');}
   syncStatusStrips();
+  paintSummonCharges(now);
   const allyRow=$('battleAllyIcons');
   if(allyRow){const sig=summonSignature();if((allyRow.dataset.summonSig??'')!==sig){allyRow.dataset.summonSig=sig;for(const n of allyRow.querySelectorAll(':scope>.seconds-summon'))n.remove();allyRow.insertAdjacentHTML('beforeend',summonsHTML());}}
   const fieldNode=document.querySelector('#app .seconds-battlefield');
