@@ -167,29 +167,19 @@
     const q=gemSalvageQuote(p.counts);if(JSON.stringify(q)!==p.signature){toast('寶石數量已變更，請重新確認');return openGemSalvage(p.counts);}
     return salvageGems(p.counts);
   };
-  globalThis.upgradeGemWithDust=function(i){
-    i=Number(i);const q=gemUpgradeQuote(i);if(!q)return false;
+  /* Upgrade n gems of one stack: n gems and n × cost dust leave together, n higher-tier gems join their stack. */
+  globalThis.gemUpgradeMax=function(i){const q=gemUpgradeQuote(Number(i));if(!q||q.max||!q.cost)return 0;return Math.min(q.count,Math.floor(q.have/q.cost));};
+  globalThis.upgradeGemWithDust=function(i,n=1){
+    i=Number(i);n=Number(n);const q=gemUpgradeQuote(i);if(!q)return false;
     if(q.max){toast('已是最高等級的寶石');return false;}
-    if(!q.ok){toast(q.count<1?'沒有這種寶石':'需要 '+q.cost+' 寶石粉塵');return false;}
-    // All or nothing: one gem of the stack and the dust leave together, then the higher-tier gem joins its own stack.
+    if(!Number.isSafeInteger(n)||n<1){toast('升級數量無效');return false;}
+    const cost=q.cost*n;
+    if(q.count<n){toast('寶石數量不足');return false;}
+    if(q.have<cost){toast('需要 '+cost+' 寶石粉塵');return false;}
     const items=globalThis.EmberwildItems;
-    if(!items.removeMany({['gem:'+i]:1,'material:寶石粉塵':q.cost})){toast('材料不足');return false;}
-    items.add('gem:'+q.target,1);
-    if(save()===false){items.remove('gem:'+q.target,1);items.add('gem:'+i,1);items.add('material:寶石粉塵',q.cost);toast('無法儲存，升級未完成');return false;}
-    closeModal();render();toast(`${GEMS[i].name} 升級為 ${GEMS[q.target].name}（消耗 ${q.cost} 寶石粉塵）`);return true;
+    if(!items.removeMany({['gem:'+i]:n,'material:寶石粉塵':cost})){toast('材料不足');return false;}
+    items.add('gem:'+q.target,n);
+    if(save()===false){items.remove('gem:'+q.target,n);items.add('gem:'+i,n);items.add('material:寶石粉塵',cost);toast('無法儲存，升級未完成');return false;}
+    render();toast(`${GEMS[i].name} ×${n} 升級為 ${GEMS[q.target].name}（消耗 ${cost} 寶石粉塵）`);return true;
   };
-  globalThis.openGemUpgrade=function(i){
-    i=Number(i);const q=gemUpgradeQuote(i);if(!q)return false;
-    const g=GEMS[i],next=q.max?null:GEMS[q.target];
-    $('modal').innerHTML=`<h2>寶石粉塵升級 · ${esc(g.name)}</h2>${q.max?'<p>已是最高等級，無法再升級。</p>':`<table class="gem-upgrade-table"><tbody><tr><th>等級</th><td>${g.tier} 階 → ${next.tier} 階</td></tr><tr><th>效果</th><td>${esc(g.desc)} → ${esc(next.desc)}</td></tr><tr><th>所需寶石粉塵</th><td>${q.cost}</td></tr><tr><th>目前持有寶石粉塵</th><td>${q.have}</td></tr><tr><th>持有此寶石</th><td>${q.count}</td></tr></tbody></table><p class="small">每次只升級 1 顆寶石；升級後的寶石放入對應等級的堆疊。</p>`}<div class="actions">${q.max?'':`<button class="primary" onclick="upgradeGemWithDust(${i})" ${q.ok?'':'disabled'}>升級</button>`}<button onclick="closeModal()">取消</button></div>`;
-    if(!$('modal').open)$('modal').showModal();return true;
-  };
-  if(typeof accountGemsView==='function'){
-    const base=accountGemsView;
-    accountGemsView=function(...args){
-      const html=base.apply(this,args);
-      const rows=GEMS.map((g,i)=>({g,i})).filter(({i})=>(state.gems[i]||0)>0).map(({g,i})=>{const q=gemUpgradeQuote(i);return `<li data-gem-upgrade="${i}"><span>${esc(g.name)} ×${state.gems[i]}</span>${q.max?'<span class="small">最高等級</span>':`<button type="button" onclick="openGemUpgrade(${i})">粉塵升級 · ${q.cost} 寶石粉塵</button>`}</li>`;}).join('');
-      return html+`<section class="panel gem-dust-upgrade"><h3>寶石粉塵升級</h3><p class="small">消耗寶石粉塵，將 1 顆寶石直接提升一個等級。</p><ul class="gem-upgrade-list">${rows||'<li class="empty">目前沒有可升級的寶石。</li>'}</ul></section>`;
-    };
-  }
 })();
