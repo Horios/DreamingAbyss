@@ -2734,3 +2734,12 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 
 - `js/world/daily-commissions.js`：新抽出的每日委託直接是進行中，舊存檔中未開始的委託載入時也改為進行中；達成條件即可交付，移除「開始任務」按鈕、「未開始」標籤與 NEW! 提示；擊殺、分解與強化進度從委託刷新後開始累計。`startDailyCommission` 保留以相容舊呼叫。
 - `index.html`：更新快取參數。
+
+## v0.313.07 強化工坊顯示夥伴信物、信物說明移除洗鍊行
+
+合併 `claude/stoic-franklin-r16hyf`（強化工坊選擇裝備的裝備欄顯示出戰與候補夥伴的信物；信物說明移除尚未洗鍊一行）。
+
+- `js/ui/enhance-window.js`：選擇裝備的「裝備欄」分頁依序列出主角裝備、出戰夥伴信物、候補夥伴信物，各組之間空一行，只列當前操作可用的道具；「背包」分頁不再列出夥伴穿戴中的信物。
+- `css/enhance-window.css`：新增 `.enhance-pick-break` 分組空行。
+- `js/ui/item-presentation.js`：信物說明不再顯示「尚未洗鍊／無隨機詞綴」與品質行。
+- `index.html`：更新上列檔案的快取參數。
