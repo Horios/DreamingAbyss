@@ -2721,3 +2721,11 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `js/combat/skill-effect-runtime.js`：技能傷害行標示暴擊與閃避，多段攻擊顯示次數。
 - `js/combat/control-status-summon.js`、`js/combat/shared-skill-runtime.js`：敵方普攻標示暴擊；英雄閃避改為「怪物 → 角色 閃避」格式。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.313.05 尋怪門檻新增「等待隊友時繼續休息」
+
+合併 `claude/affectionate-mendel-9hkew9` 的 `37d741a`（新增「等待隊友時繼續休息」尋怪設定）。
+
+- `js/combat/seconds-runtime.js`：新增 `restWhileWaiting` 判斷，設定開啟時，已達尋怪門檻但 HP／MP 未滿的角色在隊友未達門檻期間繼續休息（不喝藥）；新增 `setRestWhileWaiting()`；`setRecoveryThresholds` 保留既有欄位；存檔驗證 `restWhileWaiting` 須為布林值。
+- `js/ui/seconds-battle.js`：尋怪門檻面板加入勾選框與說明。
+- `index.html`：更新上列檔案的快取參數。
