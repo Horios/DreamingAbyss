@@ -341,6 +341,12 @@
     resetBalanceJSON=function(){const out=controlResetBalanceBase();ensureControlSkills();if(state)render();return out;};
   }
 
+  // v0.313 結霜／冰凍的完整說明，召喚物卡與敵方狀態詳情共用。
+  globalThis.EmberwildControlText=Object.freeze({
+    frost:slowPct=>'結霜：速度降低 '+Math.round(clamp01(slowPct,.30)*100)+'%，行動讀條變慢。持續到本場遭遇結束；結霜中的敵人若再次被冰凍陷阱觸發，結霜會解除並轉為冰凍。',
+    freeze:()=>'冰凍：無法行動，行動讀條與技能施放暫停，時間到後從暫停處繼續。冰凍期間仍會正常受到傷害。由冰凍陷阱轉成的冰凍持續 1 次行動的基準秒數；技能造成的冰凍依技能設定秒數，BOSS 使用較短的首領秒數。',
+    freezeTrap:hp=>'冰凍陷阱：生命 '+hp+' 點，每次被敵人普攻固定失去 1 點生命，生命歸零時消失。每次受擊都會觸發：敵方全體中沒有結霜的敵人獲得結霜，已結霜的敵人改為冰凍。'
+  });
   globalThis.EmberwildControlCombatState={pack:()=>({states:controlStates,summons:combatSummons}),restore:v=>{controlStates=v?.states||Object.create(null);combatSummons=v?.summons||[];}};
   // Production name for live control/summon state. The historical test name stays an alias of the same object.
   globalThis.EmberwildControlState=globalThis.__EMBERWILD_CONTROL_TEST_API={

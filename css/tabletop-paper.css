@@ -2339,41 +2339,12 @@ button.item-slot:not(.item-slot-empty):hover,
 #app .seconds-battlefield .seconds-divider{margin:0!important;height:10px!important}
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title{min-height:20px!important;padding:1px 8px!important}
 
-/* v0.312 召喚物小卡（我方隊伍列尾端，最多佔用英雄以外的 2 格） */
-#app .seconds-battlefield .seconds-summons{display:contents}
-#app .seconds-battlefield .seconds-summons:empty{display:none}
-:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons .seconds-summon-card{
-  flex:0 0 128px!important;width:128px!important;min-width:0!important;height:auto!important;min-height:0!important;align-self:center;
-  display:flex!important;flex-direction:column;gap:4px;padding:7px 9px 8px!important;
-  border-radius:9px!important;border:2px solid #3f5f73!important;
-  background:linear-gradient(180deg,rgba(214,232,240,.92),rgba(236,240,236,.95)),url('../data/art/ui/cardstock-linen.webp')!important;
-  background-size:100% 100%,175px 175px!important;background-blend-mode:normal,multiply!important;
-  color:#1e2a30!important;box-shadow:inset 0 0 0 3px rgba(250,253,255,.7),0 2px 0 #b9c9d0,0 3px 0 #3f5f73,0 5px 8px rgba(20,32,40,.3)!important;
-}
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title{
-  min-height:0!important;padding:1px 6px!important;margin:0!important;font-size:12px;
-  background:rgba(250,253,255,.85)!important;border:1px solid rgba(63,95,115,.45)!important;
-}
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title b{color:#1e3a4a!important;font-size:12px}
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title span{color:#3f5f73!important;font-size:10px}
-#app .seconds-battlefield .seconds-summon-card .seconds-summon-hp{margin:0;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-#app .seconds-battlefield .seconds-summon-card .seconds-summon-hp small{font-size:10px;font-weight:600;opacity:.8}
-#app .seconds-battlefield .seconds-summon-card .battle-health-bar{height:7px;position:relative;overflow:hidden}
-#app .seconds-battlefield .seconds-summon-card .battle-health-fill{display:block;height:100%;background:linear-gradient(90deg,#3a7fa8,#6fb3d6)!important}
-#app .seconds-battlefield .seconds-summon-buff{display:block;font-size:10.5px;line-height:1.35;padding:3px 5px;border-radius:5px;background:rgba(58,127,168,.14);border:1px solid rgba(58,127,168,.4);color:#1e3a4a}
-#app .seconds-battlefield .seconds-summon-buff b{display:inline-block;margin-right:4px;padding:0 4px;border-radius:3px;background:#3a7fa8;color:#fff;font-size:10px}
-:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons .seconds-summon-card{
-  border-color:#7fb0c9!important;background:linear-gradient(180deg,rgba(30,48,58,.94),rgba(22,32,38,.96))!important;color:#e4f0f5!important;
-  box-shadow:inset 0 0 0 3px rgba(127,176,201,.25),0 3px 0 #10181c,0 5px 8px rgba(0,0,0,.45)!important;
-}
-:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title{background:rgba(16,26,32,.8)!important;border-color:rgba(127,176,201,.4)!important}
-:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title b{color:#cfe6f2!important}
-:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title span{color:#8fbcd2!important}
-:root[data-ui-theme="night"] #app .seconds-battlefield .seconds-summon-buff{background:rgba(111,179,214,.14);border-color:rgba(111,179,214,.4);color:#d6eaf3}
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title span{display:inline!important;visibility:visible!important;white-space:nowrap}
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;height:auto!important;flex:0 0 auto!important}
-
 /* v0.312.01 主卡讀條：軌道貼在這一行底部，底部留白要大於軌道高度，文字才不會壓到讀條。 */
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-face-main>.seconds-charge-action{padding:0 0 10px!important}
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-track{height:6px!important;bottom:0!important}
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main{gap:1px!important}
+
+/* v0.313 召喚物卡：與人物卡同尺寸，冰藍邊框區分；行動條固定為不行動。 */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-summon{--card-accent:#3a7fa8;cursor:default}
+#app .seconds-battlefield .seconds-summon .seconds-charge.is-idle .seconds-next-action{opacity:.7}
+#app .seconds-battlefield .seconds-summon .battle-summon-icon{display:grid;place-items:center}

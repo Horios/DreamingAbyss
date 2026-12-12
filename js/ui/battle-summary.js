@@ -267,7 +267,8 @@
   if(!ally)for(const [kind,c] of Object.entries(globalThis.EmberwildControlState?.states?.[u.id]||{}))if(c&&(c.turns===undefined||c.turns>0)){
    const bits=[];if(c.shield!==undefined)bits.push('變形護盾 '+fmt(c.shield));if(c.slowPct!==undefined)bits.push('速度降低 '+pct(c.slowPct));if(c.damageReduction!==undefined)bits.push('傷害降低 '+pct(c.damageReduction));if(c.skipChance!==undefined)bits.push('無法行動機率 '+pct(c.skipChance));if(c.basicAttackBonus!==undefined)bits.push('普攻加成 '+pct(c.basicAttackBonus));
    const taunted=kind==='rage'&&Number.isInteger(c.tauntHeroJob),byActions=taunted||kind==='polymorph';
-   statuses.push({name:taunted?controlLabels.tauntRage:controlLabels[kind]||kind,polarity:kind==='rage'?'buff':'debuff',detail:bits.join(' · '),remaining:byActions?null:Number.isFinite(c.secondsUntil)?Math.max(0,c.secondsUntil-partyClock):c.turns??null,time:byActions?'剩 '+c.turns+' 次行動':null,actions:byActions?c.turns:undefined,sourceType:'control',controlKind:kind,taunted});
+   const T=globalThis.EmberwildControlText,full=kind==='frost'&&T?T.frost(c.slowPct):kind==='freeze'&&T?T.freeze():'';
+   statuses.push({name:taunted?controlLabels.tauntRage:controlLabels[kind]||kind,polarity:kind==='rage'?'buff':'debuff',detail:full||bits.join(' · '),remaining:byActions?null:Number.isFinite(c.secondsUntil)?Math.max(0,c.secondsUntil-partyClock):c.turns??null,time:byActions?'剩 '+c.turns+' 次行動':null,actions:byActions?c.turns:undefined,sourceType:'control',controlKind:kind,taunted});
   }
   if(ally)for(const kind of ['imbue','ward','elementTonic'])for(const b of (EmberwildTimedBoosts.ELEMENTAL_TYPES.includes(kind)?EmberwildTimedBoosts.buffRows(u[kind]):u[kind]?[u[kind]]:[])){
    if(EmberwildTimedBoosts.ELEMENTAL_TYPES.includes(kind)?!(b.enabled&&EmberwildTimedBoosts.remainingMs(b)>0):!(b.remainingTurns>0))continue;
