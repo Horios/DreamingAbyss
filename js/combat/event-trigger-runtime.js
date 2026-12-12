@@ -76,7 +76,7 @@
     if(sk)for(let n=0;n<sk.eventPassive.maxAttacks;n++){
      const target=foes.filter(e=>e.hp>0).sort((a,b)=>a.hp-b.hp||String(a.id).localeCompare(String(b.id)))[0];if(!target)break;
      const dealt=resolveHit(target,battleStats(actor).atk*sk.eventPassive.power,actor,sk.element||'physical',false),killed=target.hp<=0;
-     note(characterName(actor)+'・'+sk.name+' '+(n+1)+' → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');
+     note(characterName(actor)+'・'+sk.name+' '+(n+1)+' → '+combatEnemyName(target)+' '+combatHitText(target,dealt,false),'playerDamage');
      scanDeaths();drain();if(!killed)break;
     }
    }

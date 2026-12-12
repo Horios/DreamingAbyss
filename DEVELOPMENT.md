@@ -2710,3 +2710,14 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 ## v0.313.03 刪除未使用的圖片資料夾
 
 - 刪除 `src/assets/images/`（11 張道具與技能圖示原始拼圖，約 6.8MB）與 `public/assets/aistudio/`（9 張開發參考截圖，約 1.2MB）。程式碼沒有引用這兩個資料夾，遊戲使用的是 `data/art` 下切好的圖。
+
+## v0.313.04 戰報標示暴擊與閃避；纏藤法杖限法師
+
+上一個提交（纏藤法杖職業限制）漏了升版號，併入本版記錄。
+
+- `data/balance/equipment/forms.json`：纏藤法杖 `wearableJobs` 改為只有法師（1）。
+- `js/balance/numeric-compression-formula.js`：新增 `combatHitText`，被閃避時顯示「閃避」，暴擊時在傷害後加「（暴擊）」；`resolveHit` 不再另外寫一行「閃避了」，改由呼叫端顯示在同一行。
+- `js/core/core-game.js`、`js/character/talent-tree.js`、`js/items/companion-tokens.js`、`js/combat/event-trigger-runtime.js`：普攻、天賦追擊、信物追擊、事件觸發技能改用 `combatHitText`。
+- `js/combat/skill-effect-runtime.js`：技能傷害行標示暴擊與閃避，多段攻擊顯示次數。
+- `js/combat/control-status-summon.js`、`js/combat/shared-skill-runtime.js`：敵方普攻標示暴擊；英雄閃避改為「怪物 → 角色 閃避」格式。
+- `index.html`：更新上列檔案的快取參數。

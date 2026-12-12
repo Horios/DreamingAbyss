@@ -108,7 +108,7 @@
   };
   function followHit(h,target,label){
     const previous=ctx;followDepth++;ctx={h,kind:'basic',followup:true,cleaveUsed:true};
-    try{const v=battleStats(h),dealt=resolveHit(target,v.atk,h,weaponElement(h),Math.random()<v.crit,{});note(characterName(h)+'・'+label+' → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');return dealt;}
+    try{const v=battleStats(h),crit=Math.random()<v.crit,dealt=resolveHit(target,v.atk,h,weaponElement(h),crit,{});note(characterName(h)+'・'+label+' → '+combatEnemyName(target)+' '+combatHitText(target,dealt,crit),'playerDamage');return dealt;}
     finally{ctx=previous;followDepth--;}
   }
   function enemyDied(e){

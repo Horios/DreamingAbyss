@@ -47,12 +47,15 @@
         if(isHero(target))applyPureShield(target,raw);else target.shield=Math.max(Number(target.shield)||0,Math.max(0,Math.round(raw)));
         note(name(caster)+'・'+sk.name+' → '+name(target)+' 護盾 '+Math.round(target.shield));continue;
       }
-      let dealt=0;
+      let dealt=0,crits=0,evades=0;
       for(let n=0;n<(meta.hitCount??1)&&target.hp>0;n++){
-        dealt+=isHero(caster)?resolveHit(target,raw,caster,sk.element,Math.random()<profile.critChance,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore}):sharedEnemySkillDamage(caster,target,raw,sk.element,sk);
+        const crit=isHero(caster)&&Math.random()<profile.critChance;if(crit)crits++;
+        const part=isHero(caster)?resolveHit(target,raw,caster,sk.element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore}):sharedEnemySkillDamage(caster,target,raw,sk.element,sk);
+        if(isHero(caster)&&!part&&globalThis.__EMBERWILD_LAST_EVADED===target)evades++;dealt+=part;
       }
+      const hits=meta.hitCount??1,tags=[];if(crits)tags.push(hits>1?'暴擊 '+crits+' 次':'暴擊');if(evades&&dealt>0)tags.push('閃避 '+evades+' 次');
       total+=dealt;
-      note(name(caster)+'・'+sk.name+' → '+name(target)+' '+dealt+' 傷害'+((meta.hitCount??1)>1?'（'+meta.hitCount+' 段）':''),isHero(caster)?'playerDamage':'enemyDamage');
+      note(name(caster)+'・'+sk.name+' → '+name(target)+' '+(evades&&!dealt?'閃避':dealt+' 傷害')+(hits>1?'（'+hits+' 段）':'')+(tags.length?'（'+tags.join('，')+'）':''),isHero(caster)?'playerDamage':'enemyDamage');
     }
     if(effect==='drain')healing(caster,caster,total);
     return true;

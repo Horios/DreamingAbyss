@@ -154,10 +154,13 @@
   globalThis.skillCombatProfile=skillCombatProfile;
 
   // Final player-hit formula. Defense ignore is applied before flat penetration.
+  // 戰報用：記錄最後一次被閃避的目標，呼叫端以 combatHitText 顯示「閃避」或「N 傷害（暴擊）」。
+  globalThis.combatHitText=function(target,dealt,crit){if(!dealt&&globalThis.__EMBERWILD_LAST_EVADED===target)return '閃避';return dealt+' 傷害'+(crit&&dealt>0?'（暴擊）':'');};
   resolveHit=function(e,amount,h,element,crit,options={}){
+    globalThis.__EMBERWILD_LAST_EVADED=null;
     const v=battleStats(h),formula=GAMEPLAY_SETTINGS.combat.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:(GAMEPLAY_SETTINGS.combat.defenseEffectiveness??.55),minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const enemyStats=typeof enemyBattleStats==='function'?enemyBattleStats(e):null;
-    if(enemyStats?.evasion>0&&Math.random()<enemyStats.evasion){globalThis.EmberwildBattleEffects?.result('evade',e,h);note(combatEnemyName(e)+'閃避了'+characterName(h)+'的攻擊');return 0;}
+    if(enemyStats?.evasion>0&&Math.random()<enemyStats.evasion){globalThis.EmberwildBattleEffects?.result('evade',e,h);globalThis.__EMBERWILD_LAST_EVADED=e;return 0;}
     const bossBonus=(e?.kind==='boss'||e?.kind==='final')?(v.bossDamage||0):0;
     const rawAmount=amount*(1+bossBonus),fracture=Math.min(GAMEPLAY_SETTINGS.combat.caps.fracture,effectTotal(e.id,'fracture'));
     const ignore=Math.min(GAME_BALANCE.combat.statCaps.defenseIgnore??.75,Math.max(0,Number.isFinite(options.defenseIgnore)?options.defenseIgnore:(v.defenseIgnore||0)));
@@ -190,7 +193,7 @@
     const basePower=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),power=basePower,element=coreSkillElement(h.job,i),profile=skillCombatProfile(h,i,v);let success=false;
     if(sk[5]==='heal'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const maxHp=stats(ally).hp,beforeHp=ally.hp;ally.hp=Math.min(maxHp,beforeHp+Math.round(healingAmount(h,basePower)));const recovered=Math.max(0,ally.hp-beforeHp);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 恢復 '+Math.round(recovered)+' 生命');success=true;}
     else if(sk[5]==='shield'){const shieldResult=applyPureShield(h,basePower);note(pureShieldCastLog(h,sk[0],shieldResult));success=true;}
-    else{const targets=coreSkillTargets(sk);if(!targets.length)return false;let total=0;const results=[];for(const e of targets){const crit=Math.random()<profile.critChance,d=resolveHit(e,power,h,element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore});total+=d;results.push(combatEnemyName(e)+' '+d+(crit?'（暴擊）':''));}if(sk[5]==='drain'){const beforeDrain=h.hp;h.hp=Math.min(v.hp,h.hp+healingAmount(h,total));const recovered=Math.max(0,h.hp-beforeDrain);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}note(characterName(h)+'・'+sk[0]+' ['+ELEMENTS[element]+'] → '+results.join('、')+' 傷害','playerDamage');success=true;}
+    else{const targets=coreSkillTargets(sk);if(!targets.length)return false;let total=0;const results=[];for(const e of targets){const crit=Math.random()<profile.critChance,d=resolveHit(e,power,h,element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore});total+=d;results.push(combatEnemyName(e)+' '+combatHitText(e,d,crit));}if(sk[5]==='drain'){const beforeDrain=h.hp;h.hp=Math.min(v.hp,h.hp+healingAmount(h,total));const recovered=Math.max(0,h.hp-beforeDrain);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}note(characterName(h)+'・'+sk[0]+' ['+ELEMENTS[element]+'] → '+results.join('、'),'playerDamage');success=true;}
     if(success&&h.sockets[i]===2&&sk[1]==='active'){const beforeGem=h.hp;h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.atk*GS('skills.gems.hybridActiveHealAttack',.10))));const recovered=Math.max(0,h.hp-beforeGem);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}
     return success;
   };

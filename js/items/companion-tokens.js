@@ -19,7 +19,7 @@
     }else if(a.action==='heal'){h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.hp*a.value)));if(h.hp>before)recordCombatContribution(h,'healing',h.hp-before);}
     else if(a.action==='shield')applyPureShield(h,v.hp*a.value);
     else if(a.action==='extraDamage'&&target?.hp>0&&!extraDepth){
-      extraDepth++;try{const dealt=resolveHit(target,v.atk*a.value,h,weaponElement(h),false,{tokenExtra:true});note(g.snapshot.name+'・追擊 → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');}finally{extraDepth--;}
+      extraDepth++;try{const dealt=resolveHit(target,v.atk*a.value,h,weaponElement(h),false,{tokenExtra:true});note(g.snapshot.name+'・追擊 → '+combatEnemyName(target)+' '+combatHitText(target,dealt,false),'playerDamage');}finally{extraDepth--;}
     }
     note(characterName(h)+'・'+g.snapshot.name+' 觸發','playerAction');return true;
   }
