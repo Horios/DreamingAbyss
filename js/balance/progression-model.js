@@ -223,6 +223,22 @@
     const total=enhancedGearStats(body,plus,profile,levels),enhance=Object.fromEntries(['hp','atk','def'].map(k=>[k,total[k]-body[k]]));
     return {raw:rounded(raw),body,enhance,total};
   }
-  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile};
+  // 飾品與法師／弓箭手／牧師副手各自的白值、強化成長與固定效果。restHp/restMp 為戰鬥外每次休息額外回復的固定值。
+  const ACCESSORY_RULES={
+    'job3-slot3-form0':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'crit',value:1+Math.floor(p/2)}]},
+    'job2-slot3-form0':{base:{atk:3,hp:0},perPlus:{atk:1},effects:()=>[]},
+    'job3-slot2-form0':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restHp',value:1+.5*p}]},
+    'job1-slot3-form0':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restMp',value:1+.5*p}]},
+    'job1-slot2-form0':{base:{atk:3,hp:0},perPlus:{atk:1},effects:()=>[]},
+    'job2-slot2-form0':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'speedPct',value:5+Math.floor(p/2)}]},
+    'job0-slot3-form0':{base:{atk:0,hp:6},perPlus:{hp:2},effects:()=>[]}
+  };
+  function accessoryStats(formId,plus){
+    const r=ACCESSORY_RULES[formId];if(!r)return null;
+    const p=Math.max(0,Math.floor(Number(plus)||0)),raw={atk:r.base.atk||0,hp:r.base.hp||0,def:0};
+    const enhance={atk:(r.perPlus.atk||0)*p,hp:(r.perPlus.hp||0)*p,def:0};
+    return {raw,body:{...raw},enhance,total:{atk:raw.atk+enhance.atk,hp:raw.hp+enhance.hp,def:0},effects:r.effects(p)};
+  }
+  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile,accessoryStats};
   return api;
 });

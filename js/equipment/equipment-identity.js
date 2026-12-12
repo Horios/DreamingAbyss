@@ -10,11 +10,11 @@
   const LEGACY_REROLL_TYPE='gearTierReroll',LEGACY_REROLL_ID='power_tier_reroll';
   const legacyReroll=x=>x?.id===LEGACY_REROLL_ID||x?.type===LEGACY_REROLL_TYPE||x?.key===LEGACY_REROLL_ID;
   const VALID_ELEMENTS=new Set(['physical','fire','ice','wind','light','shadow']);
-  const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','speedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
+  const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','speedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','restHp','restMp','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
   const BOSS_EFFECT_KEYS=new Set([...REGULAR_EFFECT_KEYS,'gearAtkPct','gearHpPct','gearDefPct','bossDamagePct']);
   const EFFECT_LABELS={
     flatAttack:'此裝備攻擊力',flatHp:'此裝備最大生命',flatDefense:'此裝備防禦',basicElement:'此武器攻擊屬性',basicAttackSpeedStack:'普攻後疾行',gearAtkPct:'此裝備基底攻擊力',gearHpPct:'此裝備基底生命',gearDefPct:'此裝備基底防禦',hpPct:'角色最大生命',defensePct:'角色總防禦',
-    attackPct:'角色總攻擊力',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',speedPct:'速度',
+    attackPct:'角色總攻擊力',restHp:'戰鬥外回血',restMp:'戰鬥外回魔',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',speedPct:'速度',
     allCooldownReduction:'全主動技能冷卻',dropRateBonus:'掉寶率',elementDamagePct:'屬性傷害',elementResistPct:'屬性抗性',raceDamagePct:'種族增傷',skillEffectPct:'核心技能效果',skillCooldownReduction:'核心技能冷卻／觸發',skillDamagePct:'技能傷害',cooldownPct:'技能冷卻'
   };
   // v0.239: only the first map ships, and its BOSS gear (region 0, family 0, low tier) reads legacy_low_0.
@@ -180,11 +180,13 @@
     if(EmberwildTokens.isToken(g))return EmberwildTokens.effectsFor(g);
     ensureGearIdentityMeta(g);
     // BOSS exclusive percent effects apply once to the fixed base, never to enhancement gains.
-    const list=g.boss!==undefined?(bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'})):baseEffectEntries(g);
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    const list=g.boss!==undefined?(bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'})):[...baseEffectEntries(g).filter(e=>!(acc&&e.key==='flatAttack'&&!e.value)),...(acc?.effects||[]).map(e=>({...e,source:'base'}))];
     // 天賦樹 怪物裝備強化: numeric effects of monster gear worn by the protagonist are scaled.
     const scale=Number(globalThis.__EMBERWILD_TALENT_GEAR_EFFECT_SCALE?.(g))||1;
     return scale===1?list:list.map(e=>typeof e.value==='number'?{...e,value:e.value*scale}:e);
   }
+  globalThis.restRecoveryBonus=h=>({hp:effectNumberForHero(h,'restHp'),mp:effectNumberForHero(h,'restMp')});
   function identityEffectsForHero(h){return equipment(h).flatMap(identityEffectEntriesForGear);}
   function effectNumberForHero(h,key){return identityEffectsForHero(h).filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);}
 
@@ -194,6 +196,7 @@
     if(key==='basicElement')return '此武器攻擊屬性：'+(ELEMENTS[value]||value);
     if(key==='basicAttackSpeedStack'){const r=basicStackRule();return '普攻後獲得「疾行」，每層速度 +'+Number(value)+'%，持續 '+r.durationSeconds+' 秒，最多 '+r.maxStacks+' 層';}
     if(key==='allCooldownReduction'||key==='skillCooldownReduction')return (key==='skillCooldownReduction'?'核心技能 '+((effect.skill??0)+1)+' ':'')+label+' '+cdText(key==='skillCooldownReduction'?'fixedSkill':'fixedAll',Number(value));
+    if(key==='restHp'||key==='restMp')return label+' +'+Number(value);
     if(['flatAttack','flatHp','flatDefense','pierce'].includes(key))return label+' '+(Number(value)>=0?'+':'')+Number(value);
     if(key==='elementDamagePct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
     if(key==='elementResistPct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
@@ -259,6 +262,8 @@
     if(hit&&hit.plus===g.plus)return hit.value;
     if(EmberwildTokens.isToken(g)){const zero={atk:0,hp:0,def:0};return {raw:{...zero},body:{...zero},enhance:{...zero},total:{...zero},bossProfile:null};}
     ensureGearIdentityMeta(g);
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    if(acc){const value={raw:acc.raw,body:acc.body,enhance:acc.enhance,total:acc.total,bossProfile:null};rows?.set(g,{plus:g.plus,value});return value;}
     const raw=rawTierStats(g),pct={atk:baseStatPct(g,'gearAtkPct'),hp:baseStatPct(g,'gearHpPct'),def:baseStatPct(g,'gearDefPct')};
     const P=EmberwildProgression;
     const s=P.gearStats(raw,pct,g.plus||0,P.enhanceProfile(g.slot,raw),GAMEPLAY_SETTINGS.equipment.enhance.levels);
@@ -411,6 +416,8 @@
 
     // Allocate integer rounding in source order. The displayed contribution is
     // the change at this step, so rows sum exactly even for small/negative rules.
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    if(acc){const value={raw:acc.raw,body:acc.body,enhance:acc.enhance,total:acc.total,bossProfile:null};rows?.set(g,{plus:g.plus,value});return value;}
     const raw=rawTierStats(g),pct={atk:0,hp:0,def:0},body={...b.raw},current={...emptyPanel(),...b.total};
     for(const row of effectRows){
       const e=row.effect,n=Number(e.value)||0,k=PCT_PANEL_KEYS[e.key];
