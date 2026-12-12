@@ -2854,3 +2854,8 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/ui/item-presentation.js`：裝備詳細顯示部位；移除「固定商店基底」字樣。
 - `tests/progression-model.test.cjs`：新增上列數值的底層測試。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.315.01 修正背包與整備頁打不開
+
+- `js/equipment/equipment-identity.js`：v0.315 的飾品白值程式碼誤插進 `equipmentStatContributions`，在那裡 `rows` 是陣列，`rows.set` 拋錯，背包排序與裝備能力摘要因此中斷。移除誤插的兩行，該函式的基礎白值改讀 `gearStatBreakdown` 的 `raw`，飾品與副手的專屬白值也能正確顯示。
+- `index.html`：更新上列檔案的快取參數。

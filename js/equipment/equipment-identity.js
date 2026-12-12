@@ -416,9 +416,7 @@
 
     // Allocate integer rounding in source order. The displayed contribution is
     // the change at this step, so rows sum exactly even for small/negative rules.
-    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
-    if(acc){const value={raw:acc.raw,body:acc.body,enhance:acc.enhance,total:acc.total,bossProfile:null};rows?.set(g,{plus:g.plus,value});return value;}
-    const raw=rawTierStats(g),pct={atk:0,hp:0,def:0},body={...b.raw},current={...emptyPanel(),...b.total};
+    const raw=b.raw,pct={atk:0,hp:0,def:0},body={...b.raw},current={...emptyPanel(),...b.total};
     for(const row of effectRows){
       const e=row.effect,n=Number(e.value)||0,k=PCT_PANEL_KEYS[e.key];
       if(k){
