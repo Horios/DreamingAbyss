@@ -138,9 +138,9 @@
     {name:'觸發條件',detail:T?T.freezeTrap(x.maxhp):'每次受擊觸發。',time:'剩餘生命 '+x.hp+' / '+x.maxhp},
     {name:'結霜',detail:T?T.frost(slow):'速度降低。',time:'持續至遭遇結束或轉為冰凍'},
     {name:'冰凍',detail:T?T.freeze():'無法行動。',time:'依控制秒數'},
-    {name:'誘敵',detail:'此單位受到攻擊機率增加 30%。',time:'持續至陷阱消失'}];}},
+    {name:'誘敵',detail:'此單位受到攻擊機率增加 100%。',time:'持續至陷阱消失'}];}},
   summonMorphTrap:{art:'data/art/skills/sk_polymorph_trap.webp',status:{key:'morph',title:'變形',icon:'rabbit',tone:'control'},
-   items:x=>[{name:'觸發條件',detail:'被擊破時，使最後一次攻擊它的敵人變形並獲得護盾；變形期間無法行動。',time:'剩餘生命 '+x.hp+' / '+x.maxhp},{name:'誘敵',detail:'此單位受到攻擊機率增加 30%。',time:'持續至陷阱消失'}]}
+   items:x=>[{name:'觸發條件',detail:'被擊破時，使最後一次攻擊它的敵人變形並獲得護盾；變形期間無法行動。',time:'剩餘生命 '+x.hp+' / '+x.maxhp},{name:'誘敵',detail:'此單位受到攻擊機率增加 100%。',time:'持續至陷阱消失'}]}
  };
  function liveSummons(){return (globalThis.EmberwildControlState?.summons||[]).filter(x=>x&&x.hp>0);}
  function summonSignature(){return liveSummons().map(x=>x.id+':'+x.hp+'/'+x.maxhp).join('|');}

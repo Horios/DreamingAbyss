@@ -287,7 +287,16 @@
  function automaticSupplies(){}
  // Heroes who fell during a won encounter get back up at 25% HP; recovery then heals them like everyone else.
  function reviveFallen(){const down=heroes().filter(h=>h.hp<=0);for(const h of down){h.hp=Math.max(1,Math.round(stats(h).hp*GS('combat.victoryReviveHpRatio',.25)));h.shield=0;}if(down.length)note(down.map(h=>characterName(h)).join('、')+'在戰鬥結束後復活。');}
+ // 地圖 BOSS（kind==='boss'）全數倒下時，剩下的小怪直接撤離，視為勝利；撤離的小怪不給獎勵。
+ function retreatMinionsAfterBoss(){
+  const bosses=foes.filter(e=>e.kind==='boss');
+  if(!bosses.length||bosses.some(e=>e.hp>0))return;
+  const rest=foes.filter(e=>e.hp>0);if(!rest.length)return;
+  for(const e of rest){e.hp=0;e.rewarded=true;}
+  note('首領倒下，其餘敵人撤退。');
+ }
  function finish(){
+  if(!ended&&living().length)retreatMinionsAfterBoss();
   if(ended||!foes.length||living().length&&foes.some(e=>e.hp>0))return false;
   ended=true;const victory=living().length>0,finalAttempt=foes.some(e=>e.kind==='final');
   EmberwildBattleSummary.finish(victory?'victory':'wipe');
