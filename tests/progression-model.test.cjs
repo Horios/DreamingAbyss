@@ -17,4 +17,13 @@ test('Direct equipment stats and each displayed contribution are integral and mo
     for(const k of ['atk','hp','def'])assert(enhanced.total[k]>=base.total[k]);
     assert(curve.gearStats(raw,{},1.72,10,1).total.atk<200);
   }
+});test('accessory forms each have their own base and enhancement rule',()=>{
+  const A=(id,p)=>curve.accessoryStats(id,p);
+  assert.deepEqual(A('job3-slot3-form0',0).total,{atk:0,hp:0,def:0});assert.deepEqual(A('job3-slot3-form0',0).effects,[{key:'crit',value:1}]);
+  assert.deepEqual(A('job3-slot3-form0',3).total,{atk:3,hp:0,def:0});assert.equal(A('job3-slot3-form0',4).effects[0].value,3);
+  assert.deepEqual(A('job2-slot3-form0',2).total,{atk:5,hp:0,def:0});
+  assert.equal(A('job3-slot2-form0',3).effects[0].key,'restHp');assert.equal(A('job3-slot2-form0',3).effects[0].value,2.5);
+  assert.equal(A('job1-slot3-form0',1).effects[0].key,'restMp');assert.equal(A('job1-slot3-form0',1).effects[0].value,1.5);
+  assert.deepEqual(A('job0-slot3-form0',5).total,{atk:0,hp:16,def:0});
+  assert.equal(A('job0-slot0-form0',1),null);
 });

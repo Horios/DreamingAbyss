@@ -75,7 +75,7 @@
   const action=recoveryAction(h);if(!action)return false;
   if(action==='potion'&&useAutoHealingPotion(h,{ignoreThreshold:true})){recordAction(key(h),characterName(h),'喝藥');return true;}
   const r=config().recovery,max=stats(h).hp,m=heroMp(h);
-  const apply=()=>{h.hp=Math.min(max,h.hp+max*(r.restHpFraction??.05));if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)));h.mp=engine.actor(key(h)).mp;}};
+  const bonus=globalThis.restRecoveryBonus?.(h)||{hp:0,mp:0};const apply=()=>{h.hp=Math.min(max,h.hp+max*(r.restHpFraction??.05)+bonus.hp);if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)+bonus.mp));h.mp=engine.actor(key(h)).mp;}};
   const fx=globalThis.EmberwildBattleEffects;if(fx?.quiet)fx.quiet(apply);else apply();
   recordAction(key(h),characterName(h),'休息');
   return true;
