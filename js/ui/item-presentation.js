@@ -114,6 +114,8 @@
     const virtual=virtualItem(ref.kind,ref.key);if(virtual)return `<h3>${esc(virtual.name)}</h3><p>${esc(virtual.description||'')}</p>${virtual.detail?.(ref)||''}`;
     const {kind,key,g}=ref,item=definition(kind,key),description=globalThis.EmberwildTokens?.isToken(g)?companionTokenDescription(g):globalThis.__EMBERWILD_ITEM_DESCRIPTION?.(kind,key)||'';
     let detail='';
+    // Tokens show three lines only: base stats, special effect and wearer.
+    if(g&&globalThis.EmberwildTokens?.isToken(g)){const wearer=gearWearer(g.id);return `<h3>${esc(ref.displayName||name(kind,key,g))}</h3><p>基礎屬性：${esc(gearDesc(g))}</p><p>特殊屬性：${esc(globalThis.companionTokenAbilityText?.(g)||'')}</p><p>${esc(companionTokenJobLabel(g))}：${wearer?esc(characterName(wearer))+'已裝備':'未裝備'}</p>${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;}
     if(g)detail=gearInfoDetail(g);
     else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=Number(key.slice(17)),p=exportableBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
     else if(item&&key!=='level_scroll'&&ref.context!=='shop')detail='<p>'+esc(supplyDetail(item))+'</p>';

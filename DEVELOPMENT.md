@@ -2743,3 +2743,10 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `css/enhance-window.css`：新增 `.enhance-pick-break` 分組空行。
 - `js/ui/item-presentation.js`：信物說明不再顯示「尚未洗鍊／無隨機詞綴」與品質行。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.313.08 信物說明改為三行
+
+合併 `claude/stoic-franklin-r16hyf` 的 `2e23d8d`（信物說明改為基礎屬性、特殊屬性、穿戴者三行）。
+
+- `js/ui/item-presentation.js`：信物的懸停說明與詳情只顯示「基礎屬性」、「特殊屬性」與「通用：某某已裝備／未裝備」三行，移除信物描述、總覽「—」與詳細數值來源。
+- `index.html`：更新快取參數。
