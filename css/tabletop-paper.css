@@ -3,7 +3,7 @@
    shares one cohesive archival-parchment tabletop board-game aesthetic. */
 
 /* ============================================================================
-   1. TABLETOP PAPER COLORWAYS (3 authentic paper-board editions; default = paper)
+   1. TABLETOP PAPER COLORWAYS (2 paper-board editions: night default, paper light)
    ============================================================================ */
 :root,
 :root[data-ui-theme="paper"],
@@ -972,7 +972,7 @@ button.item-slot:not(.item-slot-empty):hover,
 
 /* --- PHYSICAL LINEN-CARDSTOCK PLAYING CARDS (Battlefield Units) --- */
 /* High specificity (:root:not(#tabletop-none)) ensures visual-standard.css never overrides
-   enemy or ally cards in any theme (paper, night, forest, ember). */
+   enemy or ally cards in any theme (paper, night). */
 :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit,
 :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit{
   --card-accent:var(--vs-card,#6e5b41);

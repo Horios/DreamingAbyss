@@ -1,19 +1,11 @@
 /* Appearance only. Loaded last so the same palette reaches legacy UI surfaces. */
-:root,:root[data-ui-theme="ember"],.theme-choice[data-theme-choice="ember"]{
+:root{
   color-scheme:dark;--bg:#15131d;--panel:#211e2c;--surface:#292534;--inset:#1a1723;--chrome:#1c1925;
   --line:#484050;--muted:#b6aebe;--text:#eee8e2;--text-soft:#d3c9d8;--gold:#e6bf7c;--green:#b9ceae;
   --control:#302a3b;--control-hover:#40364d;--control-border:#74647e;--selected:#443447;
   --primary:#e6bf7c;--on-primary:#261b16;--primary-hover:#f2d39b;--focus:#e6bf7c;
   --positive:#9ed9b5;--negative:#f4a49d;--info:#92caff;--violet:#ceaff5;--backdrop:#100d19c9;
   --progress-track:#302a39;--progress-fill:#4f6740;--progress-text:#f4f5e9;
-}
-:root[data-ui-theme="forest"],.theme-choice[data-theme-choice="forest"]{
-  color-scheme:dark;--bg:#101a17;--panel:#192823;--surface:#22362d;--inset:#13211c;--chrome:#14211b;
-  --line:#3e5548;--muted:#a9bdb0;--text:#e7eee4;--text-soft:#c5d6c7;--gold:#dcc58d;--green:#aad3a2;
-  --control:#273d31;--control-hover:#34513d;--control-border:#647e69;--selected:#324b37;
-  --primary:#b1cf9a;--on-primary:#16251b;--primary-hover:#c8dfb3;--focus:#d9c98f;
-  --positive:#a9d9b4;--negative:#f3aaa0;--info:#9bcde0;--violet:#d0b5ed;--backdrop:#07140ec9;
-  --progress-track:#1a2b22;--progress-fill:#4b6941;--progress-text:#f4f5e9;
 }
 :root[data-ui-theme="paper"],.theme-choice[data-theme-choice="paper"]{
   color-scheme:light;--bg:#eee9df;--panel:#faf7ef;--surface:#e9e3d6;--inset:#f2ede3;--chrome:#e2dccf;

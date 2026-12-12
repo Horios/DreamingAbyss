@@ -2700,3 +2700,9 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `js/combat/control-status-summon.js`：召喚物記錄召喚時的戰鬥秒數 `summonedAt`。
 - `js/ui/battle-summary.js`：修正頭像同步把召喚物卡的圖像當成多餘節點移除，導致陷阱受擊重繪後圖片消失。
 - `index.html`：更新上述檔案的快取參數。
+
+## v0.313.02 移除舊配色樣式
+
+- `css/themes.css`：刪除已選不到的「苔林暮色」（`forest`）配色變數；「餘燼夜色」（`ember`）的選擇器移除，原本的變數保留為 `:root` 預設值，供胡桃夜盤的基礎色使用。
+- `css/tabletop-paper.css`：更新註解，只列出胡桃夜盤與羊皮紙桌盤。
+- `index.html`：更新 `themes.css` 快取參數。
