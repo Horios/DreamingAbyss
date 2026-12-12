@@ -13,16 +13,31 @@
   catch(e){if(before.inventory)EmberwildItems.restore(before.inventory);h.dust=before.dust;h.ore=before.ore;for(const k of Object.keys(h.materials))delete h.materials[k];Object.assign(h.materials,before.materials);toast(e.message);return false;}finally{busy=false;}
   render();toast('製作完成：以太鍛鐵 ×'+q.output);return true;
  };
- /* Gem upgrade and salvage with a free amount per gem stack. */
- function gemCraftingHTML(){
-  const rows=GEMS.map((g,i)=>({g,i,have:state.gems[i]||0})).filter(r=>r.have>0).map(({g,i,have})=>{
-   const up=globalThis.gemUpgradeQuote?.(i),upMax=globalThis.gemUpgradeMax?.(i)||0,each=globalThis.gemSalvageQuote?.({[i]:1})?.dust||0;
-   const upCell=up&&!up.max?`<label>升級 <input id="gem-up-${i}" type="number" min="1" max="${Math.max(1,upMax)}" value="1" aria-label="${esc(g.name)} 升級數量"></label><button type="button" onclick="setGemAmount('up',${i},${upMax})" ${upMax?'':'disabled'}>最大</button><button type="button" class="primary" onclick="upgradeGemWithDust(${i},Number(document.getElementById('gem-up-${i}').value))" ${upMax?'':'disabled'}>升級</button><span class="small">每顆 ${up.cost} 寶石粉塵 → ${esc(GEMS[up.target].name)}</span>`:'<span class="small">最高等級</span>';
-   const salCell=each?`<label>分解 <input id="gem-sal-${i}" type="number" min="1" max="${have}" value="1" aria-label="${esc(g.name)} 分解數量"></label><button type="button" onclick="setGemAmount('sal',${i},${have})">最大</button><button type="button" class="danger" onclick="openGemSalvage({${i}:Number(document.getElementById('gem-sal-${i}').value)})">分解</button><span class="small">每顆 → ${each} 寶石粉塵</span>`:'';
-   return `<li class="gem-craft-row" data-gem-craft="${i}"><b>${esc(g.name)} ×${have}</b><div class="actions">${upCell}</div>${salCell?`<div class="actions">${salCell}</div>`:''}</li>`;}).join('');
-  return `<section class="panel crafting-gems"><h2>寶石升級與分解</h2><p>持有寶石粉塵 ${materialCount('寶石粉塵').toLocaleString()}</p><ul class="gem-upgrade-list">${rows||'<li class="empty">目前沒有寶石。</li>'}</ul></section>`;
+ /* Gem upgrade and salvage: pick a gem from a bag-style picker, then an amount (same layout as 以太鍛鐵). */
+ const gemCraft={up:{gem:null,amount:1},sal:{gem:null,amount:1}};
+ const gemHave=i=>state.gems[i]||0;
+ function gemMax(kind,i){if(i===null||!(gemHave(i)>0))return 0;return kind==='up'?(globalThis.gemUpgradeMax?.(i)||0):gemHave(i);}
+ function gemValid(kind,i){if(i===null||!(gemHave(i)>0))return false;if(kind==='up'){const q=globalThis.gemUpgradeQuote?.(i);return !!q&&!q.max;}return (globalThis.gemSalvageQuote?.({[i]:1})?.dust||0)>0;}
+ function gemSync(kind){const c=gemCraft[kind];if(!gemValid(kind,c.gem))c.gem=null;const m=gemMax(kind,c.gem);if(c.amount>Math.max(1,m))c.amount=Math.max(1,m);}
+ globalThis.openCraftGemPicker=function(kind){
+  if(!gemCraft[kind])return false;const list=GEMS.map((g,i)=>i).filter(i=>gemValid(kind,i));
+  $('modal').innerHTML=`<h2>${kind==='up'?'選擇要升級的寶石':'選擇要分解的寶石'}</h2><div class="craft-gem-picker">${list.map(i=>itemSlotHTML('gem',String(i),{count:gemHave(i),context:'inventory',onclick:`pickCraftGem('${kind}',${i})`})).join('')||'<p class="empty">沒有可選擇的寶石。</p>'}</div><div class="actions"><button type="button" onclick="closeModal()">取消</button></div>`;
+  if(!$('modal').open)$('modal').showModal();return true;
+ };
+ globalThis.pickCraftGem=(kind,i)=>{const c=gemCraft[kind];if(!c)return;c.gem=Number(i);c.amount=1;closeModal();render();};
+ globalThis.setCraftGemAmount=(kind,v)=>{const c=gemCraft[kind];if(!c)return;const n=v==='max'?gemMax(kind,c.gem):Number(v);c.amount=Number.isSafeInteger(n)&&n>=1?n:1;render();};
+ globalThis.runCraftGem=function(kind,n){const c=gemCraft[kind];if(c?.gem===null)return false;n=Number(n??c.amount);if(kind==='up'){const ok=upgradeGemWithDust(c.gem,n);gemSync('up');if(ok)render();return ok;}return openGemSalvage({[c.gem]:n});};
+ function gemPanel(kind){
+  gemSync(kind);const c=gemCraft[kind],i=c.gem,title=kind==='up'?'寶石升級':'寶石分解',dust=materialCount('寶石粉塵');
+  const pick=`<button type="button" onclick="openCraftGemPicker('${kind}')">${i===null?'選擇寶石':'更換寶石'}</button>`;
+  if(i===null)return `<section class="panel crafting-gems crafting-gem-${kind}"><h2>${title}</h2><p>${kind==='up'?'消耗寶石粉塵，把寶石提升一個等級。':'把寶石分解成寶石粉塵，分解後無法復原。'}</p><p>持有寶石粉塵 ${dust.toLocaleString()}</p><div class="actions">${pick}</div></section>`;
+  const g=GEMS[i],max=gemMax(kind,i),n=c.amount,ok=n>=1&&n<=max;let info,total,label;
+  if(kind==='up'){const q=globalThis.gemUpgradeQuote(i),t=GEMS[q.target];info=`<p>每次需要：${esc(g.name)} ×1 ＋ 寶石粉塵 ×${q.cost} → ${esc(t.name)} ×1</p><p>持有寶石粉塵 ${dust.toLocaleString()} · ${esc(g.name)} ${gemHave(i)} · 可升級 ${max} 次</p>`;total=`總消耗：${esc(g.name)} ×${n} ＋ 寶石粉塵 ×${q.cost*n} · 預計產出：${esc(t.name)} ×${n}`;label='升級';}
+  else{const each=globalThis.gemSalvageQuote({[i]:1}).dust;info=`<p>每顆分解：${esc(g.name)} ×1 → 寶石粉塵 ×${each}</p><p>持有 ${esc(g.name)} ${gemHave(i)} · 寶石粉塵 ${dust.toLocaleString()}</p>`;total=`總消耗：${esc(g.name)} ×${n} · 預計產出：寶石粉塵 ×${each*n}`;label='分解';}
+  const btns=n===1?`<button type="button" class="${kind==='up'?'primary':'danger'}" onclick="runCraftGem('${kind}',1)" ${max>=1?'':'disabled'}>${label} 1 個</button>`:`<button type="button" onclick="runCraftGem('${kind}',1)" ${max>=1?'':'disabled'}>${label} 1 個</button><button type="button" class="${kind==='up'?'primary':'danger'}" onclick="runCraftGem('${kind}')" ${ok?'':'disabled'}>${label} ${n} 個</button>`;
+  return `<section class="panel crafting-gems crafting-gem-${kind}"><h2>${title}</h2><div class="actions">${itemSlotHTML('gem',String(i),{count:gemHave(i),context:'inventory'})}${pick}</div>${info}<label>${label}數量 <input aria-label="${label}數量" type="number" min="1" max="${Math.max(1,max)}" value="${n}" onchange="setCraftGemAmount('${kind}',this.value)"></label><button type="button" onclick="setCraftGemAmount('${kind}','max')" ${max?'':'disabled'}>最大數量</button><p aria-live="polite">${total}</p><div class="actions">${btns}</div></section>`;
  }
- globalThis.setGemAmount=(kind,i,n)=>{const el=document.getElementById('gem-'+kind+'-'+i);if(el)el.value=Math.max(1,n);};
+ function gemCraftingHTML(){return gemPanel('up')+gemPanel('sal');}
  globalThis.craftingView=function(){
   const tabs=`<div class="actions" role="group" aria-label="製作分類">${[['materials','素材製作'],['boss','BOSS 裝備製作']].map(([id,label])=>`<button type="button" aria-pressed="${section===id}" class="${section===id?'primary':''}" onclick="setCraftingSection('${id}')">${label}</button>`).join('')}</div>`;
   if(section==='boss')return tabs+bossCraftView();const r=recipe(),q=quote();
