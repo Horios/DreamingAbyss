@@ -2813,3 +2813,12 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 - `js/items/companion-tokens.js`：信物管理視窗的候選清單排除該夥伴目前穿戴的信物（上方已顯示），空清單提示改為「背包目前沒有其他可穿戴的信物。」
 - `index.html`：更新 `companion-tokens.js` 快取參數。
+
+## v0.314 寶石升級與分解移到素材製作
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `887fa68`（寶石升級與分解移到素材製作，可自由填數量；物品欄改為跳轉）。
+
+- `js/items/crafting.js`：素材製作頁新增「寶石升級與分解」區塊，每種持有的寶石可填入升級與分解數量，各有「最大」按鈕；分解沿用確認視窗。
+- `js/world/drop-rework.js`：`upgradeGemWithDust(i,n)` 支援一次升級 n 顆，新增 `gemUpgradeMax`；移除單顆升級視窗與寶石頁的粉塵升級清單。
+- `js/ui/inventory-grid.js`：寶石詳情移除升級、分解 1 顆、全部分解按鈕，改為「前往素材製作」；寶石分頁的「批次分解」改為跳轉到素材製作的「寶石升級／分解」。
+- `index.html`：更新上列檔案的快取參數。
