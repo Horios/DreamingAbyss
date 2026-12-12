@@ -30,7 +30,7 @@
   }
   function icon(g){const P=globalThis.__EMBERWILD_ITEM_PRESENTATION,id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:''});try{return P&&id?P.icon(id.kind,id.key,g):'';}catch{return '';}}
   function statDelta(g){
-    if(isToken(g)){const r=E().row((g.plus||0)+1),now=E().bonusAt(g.plus||0),next=r?.tokenBonus||0;return next>now?[['信物加成',`+${Math.round((next-now)*100)}%`]]:[];}
+    if(isToken(g)){const t=E().tokenGainText(g,g.plus||0);return t.includes('+')?t.split(' / ').map(x=>x.split(' ')):[];}
     const a=gearStatBreakdown(g).total,b=gearStatBreakdown({...g,plus:(g.plus||0)+1}).total;
     return Object.keys(STAT_LABELS).filter(k=>(b[k]||0)!==(a[k]||0)).map(k=>[STAT_LABELS[k],`${b[k]-a[k]>0?'+':''}${b[k]-a[k]}`]);
   }
@@ -50,7 +50,7 @@
   // Only the numbers of the item in the window, never the hero's totals.
   function gearStatsHTML(g){
     let rows;
-    if(isToken(g))rows=[['信物加成',`+${Math.round((E().bonusAt(g.plus||0)||0)*100)}%`]];
+    if(isToken(g))rows=String(gearDesc(g)||'').split(' / ').filter(Boolean).map(v=>{const m=v.match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',v];});
     // v0.306.01: the same totals as the gear details window (body, enhancement, affix and gems together), so the two
     // windows show the same numbers; the affix line names its rarity.
     else{let values=[];try{values=globalThis.equipmentAbilitySummary?.(g)?.values||[];}catch{}

@@ -26,7 +26,7 @@
   globalThis.__EMBERWILD_CAN_SELL_GEAR=g=>{const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g);return globalThis.__EMBERWILD_CAN_SELL(id.kind,id.key);};
   const baseGearName=gearName,baseGearDisplay=equipmentDisplayName;
   gearName=function(g){const out=baseGearName(g),id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g);return globalThis.__EMBERWILD_ITEM_NAME(id.kind,id.key,out);};
-  equipmentDisplayName=function(g){const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g),name=lookup.get(id.kind+':'+id.key)?.displayName;return name?'+'+(g.plus||0)+' '+name:baseGearDisplay(g);};
+  equipmentDisplayName=function(g){if(globalThis.EmberwildTokens?.isToken?.(g))return baseGearDisplay(g);const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g),name=lookup.get(id.kind+':'+id.key)?.displayName;return name?'+'+(g.plus||0)+' '+name:baseGearDisplay(g);};
   globalThis.inventoryGemSellPrice=i=>lookup.get('gem:'+String(i))?.sellPrice??0;
   globalThis.sellCatalogueGem=function(i,quantity=1){
     if(!party||!state||!Number.isInteger(i)||i<0||i>=GEMS.length||!globalThis.__EMBERWILD_CAN_SELL('gem',i))return false;

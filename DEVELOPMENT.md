@@ -2750,3 +2750,13 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 
 - `js/ui/item-presentation.js`：信物的懸停說明與詳情只顯示「基礎屬性」、「特殊屬性」與「通用：某某已裝備／未裝備」三行，移除信物描述、總覽「—」與詳細數值來源。
 - `index.html`：更新快取參數。
+
+## v0.313.09 信物強化改用固定白值、名稱加上稀有度
+
+合併 `claude/stoic-franklin-r16hyf` 的 `a8d7e34`（信物強化改用固定白值、數值取整，名稱加上稀有度）。
+
+- `js/equipment/enhancement-rules.js`：信物屬性為基礎值 × 品質倍率後四捨五入取整；強化不再用 `tokenBonus` 比例加成，改與角色裝備相同，在信物原本就有的攻擊、生命加上 attackHp 欄位的固定白值，防禦加上 defense 欄位的固定白值，其他屬性與特殊能力不強化。強化面板改顯示每級增加的白值。
+- `js/ui/enhance-window.js`：強化工坊的信物屬性與下一級增量改列實際數值。
+- `js/items/companion-tokens.js`：信物名稱加上稀有度（普通／精良／稀有／傳說），例如「+0 稀有 魔導信物」。
+- `js/ui/inventory-icons-runtime.js`：信物名稱交給信物模組處理，保留稀有度與萃取前綴。
+- `index.html`：更新上列檔案的快取參數。
