@@ -2372,3 +2372,8 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] #app .seconds-battlefield .seconds-summon-buff{background:rgba(111,179,214,.14);border-color:rgba(111,179,214,.4);color:#d6eaf3}
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title span{display:inline!important;visibility:visible!important;white-space:nowrap}
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-summon-card .unit-title{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;height:auto!important;flex:0 0 auto!important}
+
+/* v0.312.01 主卡讀條：軌道貼在這一行底部，底部留白要大於軌道高度，文字才不會壓到讀條。 */
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-face-main>.seconds-charge-action{padding:0 0 10px!important}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-face-main>.seconds-charge-action .seconds-charge-track{height:6px!important;bottom:0!important}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face-main{gap:1px!important}
