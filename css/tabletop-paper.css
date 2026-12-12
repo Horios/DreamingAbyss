@@ -1007,6 +1007,8 @@ button.item-slot:not(.item-slot-empty):hover,
 :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-1{--card-accent:#5d469e}
 :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-2{--card-accent:#2d6e44}
 :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-3{--card-accent:#9e7620}
+/* Ally frame in the class color so every member of a job shares one card color */
+:root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit:not(.fallen){border-color:color-mix(in srgb,var(--card-accent) 70%,#2e2012)!important}
 
 /* Enemy cards: weathered antique parchment-umber deck cards with high-contrast dark ink */
 :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit:not(.fallen){
@@ -1034,7 +1036,6 @@ button.item-slot:not(.item-slot-empty):hover,
 
 /* Protagonist card: same class color as other members of the job, with a thicker frame */
 :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-protagonist{
-  border-color:color-mix(in srgb,var(--card-accent) 70%,#2e2012)!important;
   box-shadow:
     inset 0 0 0 3.5px #fdfaf1,
     inset 0 0 0 5.5px color-mix(in srgb,var(--card-accent) 82%,#4c3c28),
@@ -1991,6 +1992,7 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-1{--card-accent:#9f84e8}
 :root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-2{--card-accent:#5ec282}
 :root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.seconds-job-3{--card-accent:#e0b454}
+:root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit:not(.fallen){border-color:color-mix(in srgb,var(--card-accent) 80%,#2a1d12)!important}
 
 :root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit:not(.fallen){
   --card-accent:var(--vs-card,#b56452);
@@ -2017,7 +2019,6 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 
 :root[data-ui-theme="night"]:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-protagonist{
-  border-color:color-mix(in srgb,var(--card-accent) 80%,#e5c178)!important;
   box-shadow:
     inset 0 0 0 3.5px #24190e,
     inset 0 0 0 5.5px color-mix(in srgb,var(--card-accent) 82%,#b89052),
