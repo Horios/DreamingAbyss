@@ -2836,3 +2836,21 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 合併 `claude/serene-cerf-wvb5n0` 的 `45d5234`（樣式表全部移到開頭載入）。
 
 - `index.html`：58 個樣式表原本夾在兩百多個腳本之間，瀏覽器等腳本時先用前段樣式畫面，配色樣式（`themes.css`、`visual-standard.css`、`tabletop-paper.css`）還沒到，造成閃現舊配色。全部移到 `themes.js` 之後，彼此順序不變。
+
+## v0.315 合併 ai-studio 裝備排序與信物操作、飾品與副手專屬數值
+
+合併 `ai-studio` 的 `b3dfeb9`（refactor(inventory): improve gear sorting and companion token UX）。
+
+- `js/equipment/gear-inventory.js`：品質排序同品質時強化值高者在前；從背包穿戴改走統一穿戴流程，不符職業或有待確認詞綴時提示。
+- `js/items/companion-tokens.js`：新增 `wearInventoryToken`、`openTokenEnhanceWorkshop`，信物可從背包直接穿戴與強化。
+- `js/ui/gear-modal.js`、`js/ui/enhance-window.js`、`js/core/core-game.js`、`js/ui/battle-effects.js`、`js/ui/seconds-battle.js`：對應的介面調整。
+- `index.html`：更新上列檔案的快取參數。
+
+合併 `claude/funny-hypatia-bsoiio` 的 `e73c340`、`1e58b4a`（飾品與副手專屬數值）。
+
+- `js/balance/progression-model.js`：新增 `accessoryStats`，依裝備型態給專屬白值、強化成長與固定效果：手鍊暴擊率 +1%（每強化 +1 攻擊 +1，每 +2 暴擊率 +1%）、木戒指攻擊 +3（每 +1 攻擊 +1）、聖徽戰鬥外回血 +1（每 +1 再 +0.5）、硬木符印戰鬥外回魔 +1（每 +1 再 +0.5）、木腕甲生命 +6（每 +1 生命 +2）、法書攻擊 +3（每 +1 攻擊 +1）、皮箭袋速度 +5%（每 +1 攻擊 +1，每 +2 速度 +1%）。皮盾與 BOSS 裝備不變。
+- `js/equipment/equipment-identity.js`：上列裝備改用 `accessoryStats` 計算面板與固定效果；新增效果「戰鬥外回血」「戰鬥外回魔」與 `restRecoveryBonus`。
+- `js/combat/seconds-runtime.js`：脫戰休息每次額外回復上述固定值。
+- `js/ui/item-presentation.js`：裝備詳細顯示部位；移除「固定商店基底」字樣。
+- `tests/progression-model.test.cjs`：新增上列數值的底層測試。
+- `index.html`：更新上列檔案的快取參數。
