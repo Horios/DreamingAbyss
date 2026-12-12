@@ -48,12 +48,12 @@
       const objectives=resolveObjectives(q,mi),rewards=resolveRewards(q.rewards,mi),o=objectives[0],g=rewards.gear[0],rewardPool=d.daily.materialRewards,pick=rewardPool[rand(rewardPool.length)];
       const amount=pick.min+rand(pick.max-pick.min+1);if(pick.key==='鍛鐵')rewards.ore+=amount;else if(pick.key==='粉塵')rewards.dust+=amount;else {const old=rewards.materials.find(x=>x.key===pick.key);if(old)old.quantity+=amount;else rewards.materials.push({key:pick.key,quantity:amount});}
       const source=o.type==='potion'?'potion':o.type==='material'?'monster':'design';
-      board.tasks.push({id:uid(),designVersion:1,templateId:q.id,title:q.title,description:q.description,objectives,rewards,map:mi,mat:o.type==='potion'?itemName(o.key):String(o.key),n:o.quantity,source,...(o.type==='potion'?{item:o.key}:{}),kind:g?'gear':'gem',gem:rand(3),slot:g?.slot??0,rar:g?.rar??2,job:g?.job??0,done:false,started:false});
+      board.tasks.push({id:uid(),designVersion:1,templateId:q.id,title:q.title,description:q.description,objectives,rewards,map:mi,mat:o.type==='potion'?itemName(o.key):String(o.key),n:o.quantity,source,...(o.type==='potion'?{item:o.key}:{}),kind:g?'gear':'gem',gem:rand(3),slot:g?.slot??0,rar:g?.rar??2,job:g?.job??0,done:false,started:true});
     }return board;
   }
   ensureBoard=function(){
-    if(!party||!state)return false;ensureAccountQuests();const h=playerHero();if(current(h.board))return true;
-    const old=h.board;try{h.board=generate();if(old?.dailyVersion===2&&old.day===h.board.day&&C.validBoard(old)){const kept=old.tasks.filter(q=>!retiredTask(q)).map(q=>{const row=copy(q);row.rewards.materials=row.rewards.materials.filter(x=>!REMOVED_CRAFT_MATERIALS.has(x.key));return row;});h.board.tasks=[...kept,...h.board.tasks.filter(q=>!kept.some(x=>x.templateId===q.templateId))].slice(0,5);h.board.bonusClaimed=old.bonusClaimed;}if(old?.dailyVersion===1&&old.day===h.board.day&&old.tasks[0]){const previous=copy(old.tasks[0]);if(previous.designVersion!==1)Object.assign(previous,legacyTask(previous),{designVersion:1,templateId:'legacy_daily',title:previous.mat+'募集',description:'更新前接取的每日委託。'});previous.started=true;h.board.tasks=[previous,...h.board.tasks.filter(q=>q.templateId!==previous.templateId)].slice(0,5);}if(save()!==true)throw Error('儲存失敗');return true;}catch(e){h.board=old;return false;}
+    if(!party||!state)return false;ensureAccountQuests();const h=playerHero();if(current(h.board)){/* 每日委託不需接取：舊存檔中未開始的任務直接視為進行中 */if(h.board.tasks.some(q=>!q.started)){h.board.tasks.forEach(q=>q.started=true);save();}return true;}
+    const old=h.board;try{h.board=generate();if(old?.dailyVersion===2&&old.day===h.board.day&&C.validBoard(old)){const kept=old.tasks.filter(q=>!retiredTask(q)).map(q=>{const row=copy(q);row.rewards.materials=row.rewards.materials.filter(x=>!REMOVED_CRAFT_MATERIALS.has(x.key));return row;});h.board.tasks=[...kept,...h.board.tasks.filter(q=>!kept.some(x=>x.templateId===q.templateId))].slice(0,5);h.board.bonusClaimed=old.bonusClaimed;}h.board.tasks.forEach(q=>q.started=true);if(old?.dailyVersion===1&&old.day===h.board.day&&old.tasks[0]){const previous=copy(old.tasks[0]);if(previous.designVersion!==1)Object.assign(previous,legacyTask(previous),{designVersion:1,templateId:'legacy_daily',title:previous.mat+'募集',description:'更新前接取的每日委託。'});previous.started=true;h.board.tasks=[previous,...h.board.tasks.filter(q=>q.templateId!==previous.templateId)].slice(0,5);}if(save()!==true)throw Error('儲存失敗');return true;}catch(e){h.board=old;return false;}
   };
   buildBoard=function(){return ensureBoard();};
   refreshBoard=confirmRefresh=function(){toast('每天五項選四項完成，台灣時間 00:00 更新');return false;};
@@ -68,7 +68,7 @@
     for(const [key,type] of [['materials','material'],['potions','potion'],['items','item']])for(const x of r[key])if(count({type,key:x.key})+x.quantity>1e9)return '獎勵庫存已達上限。';
     return '';
   }
-  function ready(q){if(!q||q.done||!q.started||playerHero().board.tasks.filter(x=>x.done).length>=4)return false;const req=requirements(q);return req.objectives.every(o=>count(o)>=o.quantity)&&!blocked(req);}
+  function ready(q){if(!q||q.done||playerHero().board.tasks.filter(x=>x.done).length>=4)return false;const req=requirements(q);return req.objectives.every(o=>count(o)>=o.quantity)&&!blocked(req);}
   function sideReady(q){return q&&M.eligible(q,context())&&!playerHero().claimed.includes(q.id)&&q.objectives.every(o=>count(o)>=o.quantity)&&!blocked({...q,rewards:{...q.rewards,gold:q.rewards.gold+q.rewards.goldPerTier*tier(questRegion(playerHero())),ore:q.rewards.ore+q.rewards.orePerTier*tier(questRegion(playerHero()))}});}
   function grant(r){
     const h=playerHero();h.gold+=r.gold;h.ore+=r.ore;h.dust+=r.dust;
@@ -86,7 +86,7 @@
   }
   globalThis.startDailyCommission=function(id){if(!ensureBoard())return false;const q=playerHero().board.tasks.find(q=>q.id===id);if(!q||q.started||q.done||playerHero().board.tasks.filter(x=>x.done).length>=4)return false;const old=q.started;q.started=true;if(save()!==true){q.started=old;return false;}render();return true;};
   globalThis.recordDailyProgress=function(type,key='',quantity=1,level=0){
-    if(!party||!state||!current(playerHero().board))return;for(const q of playerHero().board.tasks){if(!q.started||q.done)continue;for(const o of q.objectives)if(o.type===type&&(type!=='nearKill'||o.key===key&&level>=o.levelMin&&level<=o.levelMax))o.progress=Math.min(o.quantity,(o.progress||0)+quantity);}
+    if(!party||!state||!current(playerHero().board))return;for(const q of playerHero().board.tasks){if(q.done)continue;for(const o of q.objectives)if(o.type===type&&(type!=='nearKill'||o.key===key&&level>=o.levelMin&&level<=o.levelMax))o.progress=Math.min(o.quantity,(o.progress||0)+quantity);}
   };
   claimBoard=function(id){if(!ensureBoard())return false;const board=playerHero().board,q=board.tasks.find(q=>q.id===id);if(!ready(q))return false;const req=requirements(q);if(!transaction(req,()=>{q.done=true;playerHero().repeat++;}))return false;toast('每日委託完成，已領取素材獎勵');return true;};
   claimQuest=function(id){
@@ -96,7 +96,7 @@
   };
   globalThis.questReadyCount=function(){if(!party||!state)return 0;ensureBoard();return (current(playerHero().board)?playerHero().board.tasks.filter(ready).length:0);};
   globalThis.sideQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:design().side.filter(sideReady).length,new:design().side.filter(q=>M.eligible(q,context())&&!playerHero().claimed.includes(q.id)&&!sideReady(q)&&!party.story?.flags['side_started_'+q.id]).length};};
-  globalThis.dailyQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:questReadyCount(),new:current(playerHero().board)&&playerHero().board.tasks.filter(q=>q.done).length<4?playerHero().board.tasks.filter(q=>!q.started).length:0};};
+  globalThis.dailyQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:questReadyCount(),new:0};};
   globalThis.startSideQuest=function(id){const q=design().side.find(q=>q.id===id);if(!q||!M.eligible(q,context()))return false;party.story??={version:1,quests:{},flags:{},unlocks:{},vip:0,autoBuy:false};const key='side_started_'+id,old=party.story.flags[key];party.story.flags[key]=true;if(!save()){if(old===undefined)delete party.story.flags[key];else party.story.flags[key]=old;return false;}render();return true;};
   function objectiveName(o){if(o.type==='nearKill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===o.key);return (m?.name||o.key)+' · '+(MAPS[m?.mapIndex]?.name||'未知地區');}if(o.type==='salvage')return '分解裝備件數';if(o.type==='enhance')return '成功強化次數';if(['potion','item'].includes(o.type))return itemName(o.key);if(o.type==='totalKills')return '累計擊殺';if(o.type==='kill')return '擊敗掉落「'+o.key+'」的怪物';if(o.type==='region')return '開放 '+(MAPS[o.key]?.name||o.key);if(['bossKill','eliteKill'].includes(o.type))return (o.key===-1?'全部地區':MAPS[o.key]?.name||o.key)+(o.type==='bossKill'?' BOSS 擊殺':' 菁英擊殺');return o.key;}
   function progressHTML(q){return `<ul class="quest-objectives">${q.objectives.map(o=>`<li class="${count(o)>=o.quantity?'quest-met':''}"><span>${esc(objectiveName(o))}</span><span>${count(o)} / ${o.quantity} ${o.consume?'· 交付消耗':'· 不消耗'}</span></li>`).join('')}</ul>`;}
@@ -110,13 +110,13 @@
   let sideFilter='available';globalThis.setQuestSideFilter=function(value){if(['available','locked','done','all'].includes(value)){sideFilter=value;render();}};
   questView=function(){
     ensureBoard();const h=playerHero(),board=h.board,tasks=current(board)?board.tasks:[],done=tasks.filter(q=>q.done).length;
-    const daily=tasks.map(q=>{const req=requirements(q);return `<article class="card quest-design-card"><span class="tag">${q.done?'今日已完成':q.started?'進行中':'未開始'}</span>${!q.started&&done<4?'<span class="quest-new quest-new-detail" aria-label="有未開始任務">NEW!</span>':''}<h2>${esc(q.title)}</h2><p>${esc(q.description)}</p>${progressHTML(req)}<p class="gold">${esc(rewardText(req.rewards))}</p>${q.started?`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${q.done?'今日已完成':done>=4?'今日已完成四項':'交付並領獎'}</button>`:`<button onclick="startDailyCommission('${q.id}')" ${done>=4?'disabled':''}>開始任務</button>`}</article>`;}).join('');
-    return heading('COMMISSIONS / 每日委託','委託')+`<section class="panel"><b>每日委託 · 今日 ${done} / 4（五選四）</b><p class="small">每天隨機五項，最多完成四項，全隊共用。台灣時間 00:00 更新；切換角色、地圖或匯入設計不會重抽。擊殺、分解與強化從開始任務後計算；收集道具交付時會實際扣除。每項隨機素材獎勵已抽定。</p></section><div class="cards">${daily||'<p>目前沒有可接取的每日委託。</p>'}</div>`;
+    const daily=tasks.map(q=>{const req=requirements(q);return `<article class="card quest-design-card"><span class="tag">${q.done?'今日已完成':'進行中'}</span><h2>${esc(q.title)}</h2><p>${esc(q.description)}</p>${progressHTML(req)}<p class="gold">${esc(rewardText(req.rewards))}</p><button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${q.done?'今日已完成':done>=4?'今日已完成四項':'交付並領獎'}</button></article>`;}).join('');
+    return heading('COMMISSIONS / 每日委託','委託')+`<section class="panel"><b>每日委託 · 今日 ${done} / 4（五選四）</b><p class="small">每天隨機五項，最多完成四項，全隊共用。台灣時間 00:00 更新；切換角色、地圖或匯入設計不會重抽。不需接取，達成條件即可交付；擊殺、分解與強化從委託刷新後計算；收集道具交付時會實際扣除。每項隨機素材獎勵已抽定。</p></section><div class="cards">${daily||'<p>目前沒有可接取的每日委託。</p>'}</div>`;
   };
   // Compact list for the left column's 總覽 page.
   globalThis.dailyCommissionSummaryHTML=function(){
     ensureBoard();const board=playerHero().board,tasks=current(board)?board.tasks:[],done=tasks.filter(q=>q.done).length;
-    const rows=tasks.map(q=>{const req=requirements(q);return `<li class="dock-daily-item${q.done?' is-done':''}"><div class="dock-daily-head"><b>${esc(q.title)}</b><span class="small">${q.done?'已完成':q.started?'進行中':'未開始'}</span></div>${progressHTML(req)}<p class="small gold">${esc(rewardText(req.rewards))}</p>${q.done?'':q.started?`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${done>=4?'今日已完成四項':'交付並領獎'}</button>`:`<button onclick="startDailyCommission('${q.id}')" ${done>=4?'disabled':''}>開始任務</button>`}</li>`;}).join('');
+    const rows=tasks.map(q=>{const req=requirements(q);return `<li class="dock-daily-item${q.done?' is-done':''}"><div class="dock-daily-head"><b>${esc(q.title)}</b><span class="small">${q.done?'已完成':'進行中'}</span></div>${progressHTML(req)}<p class="small gold">${esc(rewardText(req.rewards))}</p>${q.done?'':`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${done>=4?'今日已完成四項':'交付並領獎'}</button>`}</li>`;}).join('');
     return `<h3>每日委託 <span class="small">${done} / 4</span></h3>${rows?`<ul class="dock-daily">${rows}</ul>`:'<p class="small">目前沒有可接取的每日委託。</p>'}`;
   };
   globalThis.sideQuestListHTML=function(){const h=playerHero(),d=design();

@@ -2729,3 +2729,8 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `js/combat/seconds-runtime.js`：新增 `restWhileWaiting` 判斷，設定開啟時，已達尋怪門檻但 HP／MP 未滿的角色在隊友未達門檻期間繼續休息（不喝藥）；新增 `setRestWhileWaiting()`；`setRecoveryThresholds` 保留既有欄位；存檔驗證 `restWhileWaiting` 須為布林值。
 - `js/ui/seconds-battle.js`：尋怪門檻面板加入勾選框與說明。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.313.06 每日委託不需接取
+
+- `js/world/daily-commissions.js`：新抽出的每日委託直接是進行中，舊存檔中未開始的委託載入時也改為進行中；達成條件即可交付，移除「開始任務」按鈕、「未開始」標籤與 NEW! 提示；擊殺、分解與強化進度從委託刷新後開始累計。`startDailyCommission` 保留以相容舊呼叫。
+- `index.html`：更新快取參數。
