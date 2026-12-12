@@ -164,7 +164,7 @@
   function detail(g){const description=tokenDescription(g);return `${tokenIdentity(g)}${description?`<p>${esc(description)}</p>`:''}<p class="small">${esc(gearDesc(g))}</p><p class="token-special">${esc(abilityText(g))}</p>${extractedSkillHTML(g)}`;}
   function companionCards(){return `<section class="panel companion-token-panel"><h2>夥伴信物</h2><p class="small">夥伴只使用一件信物；後備與名冊夥伴保留穿戴。探索中更換或卸下信物，下一場戰鬥生效。</p><div class="token-grid">${party.members.filter(companion).map(h=>{const g=item(h);return `<article class="card token-slot" data-token-owner="${memberKey(h)}"><h3>${esc(characterName(h))} · ${esc(CLASSES[h.job].name)}</h3>${g?gearSlotHTML(g):'<p class="empty">未穿戴信物</p>'}<div class="actions"><button onclick="showCompanionTokens(${memberKey(h)})">更換信物</button>${g?`<button onclick="unequipCompanionToken(${memberKey(h)})">卸下</button><button type="button" onclick="showWornTokenDetail('${g.id}')">詳情</button>`:''}</div></article>`;}).join('')||'<p>招募夥伴後可使用信物。</p>'}</div></section>`;}
   globalThis.showWornTokenDetail=function(id){const g=findGear(id);if(!M.isToken(g)||!gearWearer(id))return false;if(typeof globalThis.openUnifiedGearModal==='function')return globalThis.openUnifiedGearModal(id);const modal=$('modal');modal.innerHTML=`<h2>信物詳情</h2>${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus} · ${esc(companionTokenJobLabel(g))}</p><div class="actions"><button type="button" onclick="closeModal()">關閉</button></div>`;if(!modal.open)modal.showModal();return true;};
-  globalThis.showCompanionTokens=function(key){const h=partyMember(key);if(!companion(h))return;const current=item(h);$('modal').innerHTML=`<div class="token-dialog-header"><h2>${esc(characterName(h))} · 信物管理</h2><button type="button" onclick="closeModal()">關閉</button></div>${current?detail(current):'<p>目前未穿戴信物</p>'}<div class="token-grid">${state.bag.filter(g=>g!==current&&M.canEquip(g,h)&&!gearWearer(g.id)).map(g=>`<article class="card">${detail(g)}${comparison(h,g)}<button data-token-id="${g.id}" onclick="if(equipCompanionToken('${g.id}',${key}))closeModal()">穿戴</button></article>`).join('')||'<p>背包目前沒有其他可穿戴的信物。</p>'}</div>`;$('modal').showModal();};
+  globalThis.showCompanionTokens=function(key){const h=partyMember(key);if(!companion(h))return;const current=item(h);const candidates=state.bag.map((g,index)=>({g,index})).filter(({g})=>g!==current&&M.canEquip(g,h)&&!gearWearer(g.id)).sort((a,b)=>(b.g.rar||0)-(a.g.rar||0)||(b.g.plus||0)-(a.g.plus||0)||a.index-b.index).map(({g})=>g);$('modal').innerHTML=`<div class="token-dialog-header"><h2>${esc(characterName(h))} · 信物管理</h2><button type="button" onclick="closeModal()">關閉</button></div>${current?detail(current):'<p>目前未穿戴信物</p>'}<div class="token-grid">${candidates.map(g=>`<article class="card">${detail(g)}${comparison(h,g)}<button data-token-id="${g.id}" onclick="if(equipCompanionToken('${g.id}',${key}))closeModal()">穿戴</button></article>`).join('')||'<p>背包目前沒有其他可穿戴的信物。</p>'}</div>`;$('modal').showModal();};
   function comparison(h,g){const before=stats(h),after=stats({...h,tokenId:g.id});return `<p class="small">換裝比較：${['hp','atk','def','crit','critDamage','speedPct','pierce','defenseIgnore','lifesteal','evasion'].filter(k=>(before[k]||0)!==(after[k]||0)).map(k=>`${({hp:'HP',atk:'攻擊',def:'防禦',crit:'暴擊',critDamage:'暴傷',speedPct:'速度 %',pierce:'穿透',defenseIgnore:'無視',lifesteal:'竊取',evasion:'閃避'})[k]} ${Number((before[k]||0).toFixed(3))} → ${Number((after[k]||0).toFixed(3))}`).join(' / ')||'面板相同，請比較特殊效果'}</p>`;}
   const tokenDefaults=()=>({name:'',job:'all',quality:'all',locked:'all',worn:'all',plusMin:'',plusMax:'',stat:'',op:'gte',value:'',upper:''});
   let tokenFilter=tokenDefaults(),tokenSort='quality',tokenDirection='desc',tokenMulti=false,tokenAdvanced=false,tokenSelected=new Set(),tokenReview=null,tokenDetailId=null;
@@ -246,11 +246,34 @@
     setTab('worn');markWearTarget();
     return true;
   };
+  globalThis.wearInventoryToken=function(id,ownerKey){
+    const g=findGear(id);if(!M.isToken(g))return false;
+    const targets=party.members.filter(h=>M.canEquip(g,h)&&(!gearWearer(g.id)||gearWearer(g.id)===h));
+    let h=Number.isFinite(Number(ownerKey))?partyMember(Number(ownerKey)):null;
+    if(!h||!targets.includes(h))h=targets[0]||null;
+    if(!h){toast('目前沒有可穿戴此信物的夥伴');return false;}
+    const ok=equipToken(g.id,memberKey(h));
+    if(!ok)return false;
+    if($('modal')?.open)closeModal();
+    if(!globalThis.EmberwildBattleConfiguration?.pending?.())toast(`已為 ${characterName(h)} 穿戴 ${equipmentDisplayName(g)}`);
+    return true;
+  };
+  globalThis.openTokenEnhanceWorkshop=function(id){
+    const g=findGear(id);if(!M.isToken(g)||typeof globalThis.openEnhanceWindow!=='function')return false;
+    if($('modal')?.open)closeModal();
+    return globalThis.openEnhanceWindow(g.id,'enhance');
+  };
   globalThis.selectInventoryToken=id=>{if(!M.isToken(findGear(id)))return false;tokenDetailId=id;tokenRedraw();return true;};
   function tokenInventoryDetail(g){
     if(!g)return '<div class="inventory-detail-empty">選擇左側信物查看詳細說明。</div>';
     const wearer=gearWearer(g.id),targets=party.members.filter(h=>M.canEquip(g,h)&&(!wearer||wearer===h)),can=tokenActionable(g);
-    return `<div class="inventory-detail-pane">${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus}${g.locked?' · 已鎖定':''}</p><div class="actions token-detail-actions"><select id="token-detail-owner" aria-label="信物穿戴對象">${targets.map(h=>`<option value="${memberKey(h)}">${esc(characterName(h))}</option>`).join('')}</select><button onclick="openTokenWearPage('${g.id}',Number(document.getElementById('token-detail-owner')?.value))" title="前往裝備與信物頁面穿戴">穿戴</button><button onclick="toggleGearLock('${g.id}')">${g.locked?'解除鎖定':'鎖定'}</button><button onclick="sellGear('${g.id}')" ${tokenActionable(g,'sell')?'':'disabled'}>出售 ${equipmentSellPrice(g)} 金幣</button><button class="danger" onclick="salvage('${g.id}')" ${can?'':'disabled'}>分解</button></div>${tokenOwned(g)?'<p class="small">已裝備或隊伍配置使用中的信物不會被批次出售或分解。</p>':''}</div>`;
+    const wearControls=wearer
+      ? `<button type="button" onclick="if(unequipCompanionToken(${memberKey(wearer)}))closeModal()">從 ${esc(characterName(wearer))} 卸下</button>`
+      : `${targets.length?`<select id="token-detail-owner" aria-label="信物穿戴對象">${targets.map(h=>`<option value="${memberKey(h)}">${esc(characterName(h))}</option>`).join('')}</select>`:''}<button type="button" class="primary" onclick="wearInventoryToken('${g.id}',Number(document.getElementById('token-detail-owner')?.value))" ${targets.length?'':'disabled'}>穿戴</button>`;
+    const enhanceBtn=typeof globalThis.openEnhanceWindow==='function'
+      ? `<button type="button" onclick="openTokenEnhanceWorkshop('${g.id}')" title="前往強化工坊並直接指定此信物為強化目標">放入強化工坊</button>`
+      : '';
+    return `<div class="inventory-detail-pane">${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus}${g.locked?' · 已鎖定':''}</p><div class="actions token-detail-actions">${wearControls}${enhanceBtn}<button type="button" onclick="toggleGearLock('${g.id}')">${g.locked?'解除鎖定':'鎖定'}</button><button type="button" onclick="sellGear('${g.id}')" ${tokenActionable(g,'sell')?'':'disabled'}>出售 ${equipmentSellPrice(g)} 金幣</button><button type="button" class="danger" onclick="salvage('${g.id}')" ${can?'':'disabled'}>分解</button></div>${tokenOwned(g)?'<p class="small">已裝備或隊伍配置使用中的信物不會被批次出售或分解。</p>':''}</div>`;
   }
   function tokenInventory(){
     const rows=tokenRows(),visible=new Set(rows.map(r=>r.g.id)),all=[['all','全部']],fields=equipmentNumericFields();

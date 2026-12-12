@@ -192,7 +192,9 @@
     if(kind&&OPS.some(x=>x[0]===kind))op=kind;else if(id!=null)op='enhance';
     if(id!=null&&findGear(id)&&!fit(findGear(id)))return false;
     if(id==null||!fit(findGear(id)))id=candidates()[0]?.id??null;
-    gearId=id==null?null:String(id);const d=dialog();draw();
+    const nextId=id==null?null:String(id);
+    if(gearId!==nextId){targetId=null;sockIdx=0;}
+    gearId=nextId;const d=dialog();draw();
     if(!d.open)d.showModal();if(op==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
   };
   globalThis.closeEnhanceWindow=function(){enhanceWindowClosePicker();const d=document.getElementById('enhance-window');gearId=null;if(d?.open)d.close();if(d)delete d.dataset.html;};

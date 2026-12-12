@@ -58,7 +58,7 @@
       const am=a.value===null||a.value===undefined,bm=b.value===null||b.value===undefined;
       if(am!==bm)return am?1:-1;
       const d=am?0:a.value-b.value;
-      return (d?(direction==='asc'?d:-d):0)||a.index-b.index||String(a.g.id).localeCompare(String(b.g.id));
+      return (d?(direction==='asc'?d:-d):0)||(sort==='quality'?(b.g.plus||0)-(a.g.plus||0):0)||a.index-b.index||String(a.g.id).localeCompare(String(b.g.id));
     });
     return result;
   }
@@ -143,8 +143,12 @@
   globalThis.openInventoryWear=function(id){
     const g=findGear(id),h=party?.members[0];if(!g||!h||EmberwildTokens.isToken(g))return false;
     wearTarget={owner:party,id};const positions=gearEquipPositions(g),position=positions.find(p=>h.equipped[p]===id)??positions.find(p=>!h.equipped[p])??positions[0];
-    wornSlotSelection={key:memberKey(h),position};pageHeroSelection.set('worn',memberKey(h));closeModal();setTab('worn');
-    if(!gearWearer(g.id)&&eligibleWearers(g).includes(h)&&!inlineAffixDrafts.has(affixDraftKey(g)))previewEquip(g.id,memberKey(h));
+    wornSlotSelection={key:memberKey(h),position};pageHeroSelection.set('worn',memberKey(h));closeModal();
+    if(gearWearer(g.id))return true;
+    if(!eligibleWearers(g).includes(h)){toast('此裝備不符合目前職業需求');return false;}
+    if(inlineAffixDrafts.has(affixDraftKey(g))){toast('此裝備有待確認詞綴，請先完成洗鍊');return false;}
+    if(typeof globalThis.unifiedGearWear==='function')return !!globalThis.unifiedGearWear(g.id);
+    equipSharedGear(g.id,memberKey(h),position);
     return true;
   };
   globalThis.openWornWearHelp=function(){

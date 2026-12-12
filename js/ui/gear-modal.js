@@ -57,6 +57,9 @@
       } else if (eligibleWearers(g).includes(h)) {
         actions.push(`<button type="button" class="primary" onclick="unifiedGearWear('${esc(g.id)}')">穿戴</button>`);
       }
+      if (g.canEnhance !== false && typeof globalThis.openEnhanceWindow === 'function') {
+        actions.push(`<button type="button" onclick="unifiedGearEnhance('${esc(g.id)}')" title="開啟強化工坊並直接指定此裝備為強化目標">放入強化工坊</button>`);
+      }
     }
 
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
@@ -348,21 +351,41 @@
     globalThis.enhanceWindowRefresh?.();
   };
 
+  globalThis.unifiedGearEnhance = function (gearId) {
+    const g = findGear(gearId);
+    if (!g || g.unidentified || typeof globalThis.openEnhanceWindow !== 'function') return false;
+    closeModal();
+    return globalThis.openEnhanceWindow(g.id, 'enhance');
+  };
+
   globalThis.unifiedGearWear = function (gearId) {
     const h = playerHero();
-    if (!h) return;
+    if (!h) return false;
     const g = findGear(gearId);
-    if (!g) return;
-    const positions = gearEquipPositions(g);
-    const hasEmpty = positions.some(p => !h.equipped[p]);
-    if (hasEmpty) {
-      equipSharedGear(gearId, memberKey(h));
-      lastRenderedHTML = '';
-      refreshModal();
-    } else {
-      closeModal();
-      previewEquip(gearId, memberKey(h));
+    if (!g || !eligibleWearers(g).includes(h)) return false;
+    if (inlineAffixDrafts.has(affixDraftKey(g))) {
+      toast('此裝備有待確認詞綴，請先完成洗鍊');
+      return false;
     }
+    const key = memberKey(h);
+    const positions = gearEquipPositions(g);
+    while (h.equipped.length < 5) h.equipped.push(null);
+    const emptyPos = positions.find(p => !h.equipped[p]);
+    if (g.slot === 3 && emptyPos === undefined && positions.length > 1 && positions.every(p => h.equipped[p] && h.equipped[p] !== g.id)) {
+      closeModal();
+      const modal = $('modal');
+      modal.innerHTML = `<h2>${esc(characterName(h))} · 選擇飾品欄位</h2><p>兩個飾品欄位都已裝備物品，請選擇要直接替換哪一格。</p><div class="actions">${positions.map(p => {
+        const current = h.bag.find(x => x.id === h.equipped[p]);
+        return `<button type="button" class="primary" onclick="confirmEquipComparison('${esc(g.id)}',${key},${p})">替換 ${esc(EQUIP_POSITION_NAMES[p])}${current ? ' · ' + esc(equipmentDisplayName(current)) : ''}</button>`;
+      }).join('')}<button type="button" onclick="closeModal()">取消</button></div>`;
+      if (!modal.open) modal.showModal();
+      return true;
+    }
+    const target = emptyPos !== undefined ? emptyPos : positions[0];
+    closeModal();
+    equipSharedGear(g.id, key, target);
+    if (gearWearer(g.id) === h) toast(`已穿戴 ${equipmentDisplayName(g)}`);
+    return true;
   };
 
   globalThis.unifiedGearDispose = function (kind, gearId) {
