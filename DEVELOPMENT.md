@@ -2786,3 +2786,13 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 - `css/tabletop-paper.css`：紙卡與夜間主題的隊員卡（未倒下）外框改由職業色混色；主角卡移除自己的外框色，只保留較粗的職業色內框。
 - `index.html`：更新 `tabletop-paper.css` 快取參數。
+
+## v0.313.13 裝備技能說明單行顯示、信物「技」標籤
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `3039fe2`（技能說明每項單行、信物技能標籤改為「技」、移除已萃取徽章）。
+
+- `js/ui/skill-system-ui.js`、`css/skill-system.css`：裝備技能的類型、冷卻、MP、首次施放改為每項一行（「類型：主動」）。
+- `js/items/companion-tokens.js`：信物萃取技能說明改為「穿戴的夥伴可不受職業限制使用此技能」。
+- `js/ui/gear-modal.js`：移除裝備詳情的「已萃取至夥伴信物」徽章，未萃取徽章保留。
+- `js/ui/inventory-grid.js`：背包格的標籤由被萃取裝備上的「萃」改為擁有萃取技能的夥伴信物上的「技」。
+- `index.html`：更新上列檔案的快取參數。
