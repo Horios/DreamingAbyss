@@ -58,12 +58,19 @@
  function heroMp(h){const m=mana(h);return {max:m.maxMp,now:engine?.actors.some(a=>a.definition.id===key(h))?engine.actor(key(h)).mp:h.mp??m.maxMp};}
  function recoveryTargetMet(h){const c=thresholds(),max=stats(h).hp,m=heroMp(h);return h.hp>=c.minimumHpRatio*max-1e-9&&m.now>=c.minimumMpRatio*m.max-1e-9;}
  function recoveryAction(h){
-  if(!h||!Object.hasOwn(h,'job')||h.hp<=0||recoveryTargetMet(h))return null;
+  if(!h||!Object.hasOwn(h,'job')||h.hp<=0)return null;
+  if(recoveryTargetMet(h))return restWhileWaiting(h)?'rest':null;
   const max=stats(h).hp,potionLine=Math.min(thresholds().minimumHpRatio,(h.recoveryPotionThresholdPct??50)/100);
   if(h.hp<potionLine*max-1e-9&&globalThis.healingPotionWanted?.(h,{ignoreThreshold:true}))return 'potion';
   return 'rest';
  }
- const recoveryPending=()=>living().some(h=>recoveryAction(h));
+ // 等待隊友時繼續休息：自己已達尋怪門檻但 HP 或 MP 未滿，且仍有隊友未達門檻時，休息而不是待命。
+ function restWhileWaiting(h){
+  if(thresholds().restWhileWaiting!==true)return false;
+  const m=heroMp(h);if(h.hp>=stats(h).hp-1e-9&&m.now>=m.max-1e-9)return false;
+  return living().some(o=>o!==h&&Object.hasOwn(o,'job')&&!recoveryTargetMet(o));
+ }
+ const recoveryPending=()=>living().some(h=>Object.hasOwn(h,'job')&&h.hp>0&&!recoveryTargetMet(h));
  function performRecoveryAction(h){
   const action=recoveryAction(h);if(!action)return false;
   if(action==='potion'&&useAutoHealingPotion(h,{ignoreThreshold:true})){recordAction(key(h),characterName(h),'喝藥');return true;}
@@ -403,8 +410,9 @@
  };
  const oldPack=packParty,oldPartyValidate=validateParty;
  packParty=function(){const out=oldPack();if(party){delete out.huntingMode;delete out.currentHuntingMode;if(party.explorationRecovery)out.explorationRecovery=copy(party.explorationRecovery);}return out;};
- validateParty=function(raw){const out=oldPartyValidate(raw);/* v0.215: the hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;};
- globalThis.setRecoveryThresholds=function(hp,mp){if(!party||![hp,mp].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;party.explorationRecovery={minimumHpRatio:hp,minimumMpRatio:mp};save();render();return true;};
+ validateParty=function(raw){const out=oldPartyValidate(raw);/* v0.215: the hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');if(r.restWhileWaiting!==undefined&&typeof r.restWhileWaiting!=='boolean')throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;};
+ globalThis.setRecoveryThresholds=function(hp,mp){if(!party||![hp,mp].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:hp,minimumMpRatio:mp};save();render();return true;};
+ globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
  globalThis.EmberwildSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // v0.264: the action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
   purgeRetiredSkills,previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
