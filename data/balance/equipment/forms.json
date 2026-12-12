@@ -307,10 +307,7 @@
         "id": "vine-staff",
         "name": "纏藤法杖",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          1
         ],
         "fixedEffects": [
           {
