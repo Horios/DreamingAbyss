@@ -2806,3 +2806,10 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/ui/item-presentation.js`、`css/companion-tokens.css`：擁有萃取技能的信物格在職業標籤旁加「技」標籤。
 - `js/ui/gear-modal.js`：夥伴信物詳情移除上排操作按鈕，只保留下排。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.313.15 更換信物視窗不重複列出已穿戴信物
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `7dc4254`（更換信物視窗不再重複列出已穿戴的信物）。
+
+- `js/items/companion-tokens.js`：信物管理視窗的候選清單排除該夥伴目前穿戴的信物（上方已顯示），空清單提示改為「背包目前沒有其他可穿戴的信物。」
+- `index.html`：更新 `companion-tokens.js` 快取參數。
