@@ -2760,3 +2760,14 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `js/items/companion-tokens.js`：信物名稱加上稀有度（普通／精良／稀有／傳說），例如「+0 稀有 魔導信物」。
 - `js/ui/inventory-icons-runtime.js`：信物名稱交給信物模組處理，保留稀有度與萃取前綴。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.313.10 裝備技能獨立說明、信物顯示萃取技能
+
+合併 `claude/stoic-franklin-r16hyf` 的 `b90896e`（裝備技能獨立顯示類型與冷卻、信物顯示萃取技能、通用標籤不換行、信物依稀有度排序）。
+
+- `js/ui/skill-system-ui.js`：新增 `equipmentSkillEntryHTML`，裝備技能列出類型、冷卻、MP、首次施放時間與效果；描述開頭的「開場 N 秒後施放：」移到首次施放欄。
+- `js/items/companion-tokens.js`：萃取技能改用同一格式，並公開 `companionTokenExtractedSkillHTML`。
+- `js/ui/item-presentation.js`：信物懸停說明顯示萃取技能；信物格子的職業標籤與穿戴者移到名稱下一行。
+- `js/ui/enhance-window.js`：選擇信物時依稀有度、種類、強化等級排序，信物排在一般裝備之後。
+- `css/companion-tokens.css`、`css/skill-system.css`：標籤不換行與技能欄位樣式。
+- `index.html`：更新上列檔案的快取參數。
