@@ -2771,3 +2771,11 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `js/ui/enhance-window.js`：選擇信物時依稀有度、種類、強化等級排序，信物排在一般裝備之後。
 - `css/companion-tokens.css`、`css/skill-system.css`：標籤不換行與技能欄位樣式。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.313.11 主角卡改用職業色
+
+主角卡原本在紙卡與夜間主題各有一組固定金色樣式，蓋過職業色，戰士主角顯示成牧師般的金色。改為沿用職業色（戰士紅、法師紫、弓箭手綠、牧師金），只保留較粗的內框作為主角辨識。
+
+- `css/tabletop-paper.css`：紙卡與夜間的主角規則移除 `--card-accent` 與底色覆蓋，外框與內框改由職業色混色。
+- `css/visual-standard.css`、`css/seconds-battle.css`：主角邊框由固定金色改為職業色。
+- `index.html`：更新上列檔案的快取參數。

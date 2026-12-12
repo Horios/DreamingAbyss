@@ -69,7 +69,7 @@ body.seconds-cooldowns-hidden #app .seconds-charge-list{display:none!important}
 #app .seconds-side-note{text-align:center;font-size:12px;color:var(--muted);margin:2px 0 0}
 #app .seconds-battlefield #battleEnemyIcons.seconds-enemies,#app .seconds-battlefield #battleAllyIcons.seconds-allies{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(176px,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:10px!important;justify-content:stretch!important;align-items:stretch!important;min-height:0!important;width:100%!important}
 #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit,#app .seconds-battlefield #battleEnemyIcons>.unit.seconds-unit{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:12px!important;width:auto!important;max-width:none!important;height:auto!important;flex:none!important;grid-column:auto!important;grid-row:auto!important;border-radius:12px!important;background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important;align-self:stretch!important}
-#app .seconds-battlefield .seconds-unit.seconds-protagonist{border-color:#c6a76b!important}
+#app .seconds-battlefield .seconds-unit.seconds-protagonist{border-color:color-mix(in srgb,var(--vs-card,#c6a76b) 75%,#fff)!important}
 #app .seconds-battlefield .seconds-unit .unit-title{flex-direction:row!important;justify-content:space-between!important;align-items:baseline!important;text-align:left!important;gap:6px!important}
 #app .seconds-battlefield .seconds-unit .unit-title b{font-size:14px!important}
 #app .seconds-battlefield .seconds-unit .unit-title span{font-size:11px!important;white-space:nowrap}
