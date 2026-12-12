@@ -2706,3 +2706,7 @@ v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿�
 - `css/themes.css`：刪除已選不到的「苔林暮色」（`forest`）配色變數；「餘燼夜色」（`ember`）的選擇器移除，原本的變數保留為 `:root` 預設值，供胡桃夜盤的基礎色使用。
 - `css/tabletop-paper.css`：更新註解，只列出胡桃夜盤與羊皮紙桌盤。
 - `index.html`：更新 `themes.css` 快取參數。
+
+## v0.313.03 刪除未使用的圖片資料夾
+
+- 刪除 `src/assets/images/`（11 張道具與技能圖示原始拼圖，約 6.8MB）與 `public/assets/aistudio/`（9 張開發參考截圖，約 1.2MB）。程式碼沒有引用這兩個資料夾，遊戲使用的是 `data/art` 下切好的圖。
