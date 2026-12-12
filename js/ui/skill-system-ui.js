@@ -93,12 +93,25 @@
   return `<section class="equipment-socket-editor" data-socket-equipment="${esc(g.id)}">${sk?'':'<h3>裝備技能</h3><p class="small">無附帶技能</p>'}${globalThis.__EMBERWILD_STORY?.protectedGear(g)?'<p class="small">教學進行中，完成後可出售或分解此裝備。</p>':''}<h3>鑲嵌孔 ${x.gems.filter(id=>id!==null).length}／${x.count}</h3><div class="equipment-socket-list">${slots||'<p class="small">此裝備沒有鑲嵌孔。</p>'}</div>${choices}<p class="small">點選孔位後選擇寶石。寶石提供屬性加成；出售或分解時寶石會退回庫存。</p></section>`;
  }
 
+ /* Equipment skills (worn gear or extracted into a token) as a standalone skill entry: type, cooldown, MP, first cast
+    and the effect text. The leading "開場 N 秒後施放：" of a description moves into the first-cast line. */
+ globalThis.equipmentSkillFacts=function(sk){
+  const t=sk.timing||{},rows=[['類型',labels[sk.type]||sk.type]];
+  if(sk.type==='proc')rows.push(['發動','普通攻擊時判定']);
+  if(Number(t.cooldownSeconds)>0)rows.push(['冷卻',t.cooldownSeconds+' 秒']);
+  if(sk.type!=='passive'&&sk.type!=='proc'){rows.push(['MP',(t.mpCost||0)+'']);if(Number(t.initialCooldownSeconds)>0)rows.push(['首次施放','開場 '+t.initialCooldownSeconds+' 秒後']);}
+  return rows;
+ };
+ globalThis.equipmentSkillEntryHTML=function(sk,{title=''}={}){
+  const text=String(sk.description||'').replace(/^開場\s*[\d.]+\s*秒後施放[：:]\s*/,'');
+  return `<div class="equipment-skill-entry" data-equipment-skill="${esc(sk.id)}"><b class="equipment-skill-name">${title?esc(title)+'：':''}${esc(sk.name)}</b><dl class="equipment-skill-facts">${globalThis.equipmentSkillFacts(sk).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="equipment-skill-effect">${esc(text)}</p></div>`;
+ };
  const attributeBase=globalThis.equipmentAttributeDetailsHTML;
  globalThis.equipmentAttributeDetailsHTML=function(g,...args){
   const html=attributeBase(g,...args),sk=!EmberwildTokens.isToken(g)&&S.byId(g?.skillId);
   if(!sk)return html;
   const h=party.members[0],active=S.worn(h).some(item=>item.id===g.id)&&S.learned(h,sk);
-  return html+`<section class="equipment-skill-description"><h3>裝備技能${active?' · 可配置':''}</h3><b class="equipment-skill-name">${esc(sk.name)} · ${labels[sk.type]}${usableBy(sk,h)?'':`（限${esc(skillJobsText(sk))}）`}</b>${usableBy(sk,h)?'':`<p class="small equipment-skill-limit">目前職業（${esc(CLASSES[h.job]?.name||'')}）無法啟用此裝備技能。</p>`}<p class="equipment-skill-effect">${esc(sk.description||detail(sk,h))}</p></section>`;
+  return html+`<section class="equipment-skill-description"><h3>裝備技能${active?' · 可配置':''}</h3>${globalThis.equipmentSkillEntryHTML(sk.description?sk:{...sk,description:detail(sk,h)})}${usableBy(sk,h)?'':`<p class="small equipment-skill-limit">限${esc(skillJobsText(sk))}；目前職業（${esc(CLASSES[h.job]?.name||'')}）無法啟用此裝備技能。</p>`}</section>`;
  };
  globalThis.showWornEquipmentDetail=function(id){
   const g=findGear(id);if(!g||EmberwildTokens.isToken(g)||!gearWearer(id))return false;
