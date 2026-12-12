@@ -27,3 +27,8 @@ test('Direct equipment stats and each displayed contribution are integral and mo
   assert.deepEqual(A('job0-slot3-form0',5).total,{atk:0,hp:16,def:0});
   assert.equal(A('job0-slot0-form0',1),null);
 });
+test('mage and archer off-hands have their own base and enhancement rule',()=>{
+  assert.deepEqual(curve.accessoryStats('job1-slot2-form0',2).total,{atk:5,hp:0,def:0});
+  const q=curve.accessoryStats('job2-slot2-form0',3);assert.deepEqual(q.total,{atk:3,hp:0,def:0});assert.deepEqual(q.effects,[{key:'speedPct',value:6}]);
+  assert.equal(curve.accessoryStats('job0-slot2-form0',1),null);
+});
