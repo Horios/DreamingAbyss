@@ -172,8 +172,8 @@
     if(!target){
       const candidates=[...living(),...combatSummons.filter(x=>x.hp>0)];
       if(!candidates.length)return;
-      // 冰凍陷阱受擊權重 1.3，其他目標為 1。
-      const weights=candidates.map(x=>x.__controlSummon&&x.kind==='summonFreezeTrap'?1.3:1);
+      // 陷阱類召喚物受擊權重 1.3，其他目標為 1。
+      const weights=candidates.map(x=>x.__controlSummon?1.3:1);
       let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
       target=candidates.find((x,i)=>(roll-=weights[i])<0)||candidates[candidates.length-1];
     }
@@ -335,7 +335,7 @@
       const meta=CLASSES[job]?.skills?.[i]?.[6]||{};if(!CONTROL_EFFECTS.has(CLASSES[job]?.skills?.[i]?.[5]))return;
       for(const k of CONTROL_META_KEYS)if(meta[k]!==undefined)sk[k]=meta[k];
     }));
-    out.notes=[...(out.notes||[]),'控制狀態依戰鬥秒數計時（技能 timing 設定；BOSS 使用 bossControlDurationSeconds）；結霜持續到遭遇結束或被冰凍陷阱轉為冰凍。','BOSS 對變形免疫；變形期間不會成為單體攻擊、隨機單體或依能力排序的單體指定目標，但仍會被範圍技能擊中；冰凍與狂暴使用 bossDuration；畏懼保留傷害降低與持續時間，但 BOSS 使用較低 bossSkipChance。','陷阱是可被敵方普通攻擊選中的召喚物，冰凍陷阱被選中的權重為其他目標的 1.3 倍；嘲諷中的敵人優先攻擊戰士。'];
+    out.notes=[...(out.notes||[]),'控制狀態依戰鬥秒數計時（技能 timing 設定；BOSS 使用 bossControlDurationSeconds）；結霜持續到遭遇結束或被冰凍陷阱轉為冰凍。','BOSS 對變形免疫；變形期間不會成為單體攻擊、隨機單體或依能力排序的單體指定目標，但仍會被範圍技能擊中；冰凍與狂暴使用 bossDuration；畏懼保留傷害降低與持續時間，但 BOSS 使用較低 bossSkipChance。','陷阱是可被敵方普通攻擊選中的召喚物，陷阱被選中的權重為其他目標的 1.3 倍；嘲諷中的敵人優先攻擊戰士。'];
     return out;
   };
 
