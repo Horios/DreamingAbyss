@@ -6,7 +6,7 @@
    The published cap is +5 (maxLevel); every level up to it always succeeds. Rows +6～+12 keep their cost, success rate
    and failure result, but their gains are null: no item can be enhanced past the last level with gains.
    Cost by item level: the listed materials × ceil(裝等 / costLevelStep).
-   Companion tokens grow their attribute effects by the row's tokenBonus instead.
+   Companion tokens use the same fixed gains: flat attack / HP use the attackHp profile, flat defense the defense profile.
    An attempt that can destroy the item asks for confirmation first. Materials are spent on every attempt. */
 (()=>{
   'use strict';
@@ -59,10 +59,14 @@
   const failText=f=>f===null?'—':f==='destroy'?'裝備損毀':'退至 +'+f;
   const pct=n=>Math.round(n*100)+'%';
 
-  // Companion tokens follow the same table: their attribute effects grow by the row's tokenBonus; special abilities keep
-  // their parameters.
+  /* Companion tokens follow the gear rule: base values × quality are rounded to whole numbers, and enhancement adds the
+     table's fixed gains to the flat attack / HP / defense the token already has (attackHp profile for attack and HP,
+     defense profile for defense). Other attributes and the special ability are not enhanced. */
   const TK=globalThis.EmberwildTokens;
-  if(TK?.effectsFor){const baseEffects=TK.effectsFor;TK.effectsFor=function(g){return baseEffects.call(this,{...g,plus:1},bonusAt(Number(g?.plus)||0));};}
+  const tokenGain=plus=>{const s=plus>0?row(plus)?.stats:null;return {flatAttack:s?.attackHp?.atk||0,flatHp:s?.attackHp?.hp||0,flatDefense:s?.defense?.def||0};};
+  const TOKEN_FIXED=['basicElement','allCooldownReduction','skillCooldownReduction'];
+  if(TK?.effectsFor){const baseEffects=TK.effectsFor;TK.effectsFor=function(g){const gain=tokenGain(Number(g?.plus)||0);return baseEffects.call(this,{...g,plus:0},0).map(e=>typeof e.value!=='number'||TOKEN_FIXED.includes(e.key)?e:{...e,value:Math.round(e.value)+(gain[e.key]||0)});};}
+  const tokenGainText=(g,plus)=>{const now=tokenGain(plus),next=tokenGain(plus+1),has=new Set((g.snapshot?.effects||[]).map(e=>e.key));return [['flatAttack','攻擊'],['flatHp','生命'],['flatDefense','防禦']].filter(([k])=>has.has(k)&&next[k]>now[k]).map(([k,l])=>l+' +'+(next[k]-now[k])).join(' / ')||'這一級沒有增加基礎白值';};
 
   upgradeMaterials=function(g){return costOf(g);};
   globalThis.upgradeMaterials=upgradeMaterials;
@@ -120,13 +124,13 @@
     const fail=r.fail===null?'':r.fail==='destroy'?`<p class="enhance-danger">失敗時裝備會損毀並消失（穿戴中與任務裝備也一樣），強化前會再次確認。</p>`:`<p class="small">失敗時：退至 +${r.fail}</p>`;
     return `<p class="green">強化至 +${target}：${gains}</p><p class="small">費用：${itemCostHTML(g)}${levelMultiplier(g)>1?'（裝等 '+gearRequiredLevel(g)+'，材料 ×'+levelMultiplier(g)+'）':''} · 成功率 ${pct(r.rate)}</p>${fail}<button class="${r.fail==='destroy'?'danger':'primary'}" onclick="enhance('${g.id}')" ${canEnhance(g)?'':'disabled'}>強化至 +${target}</button>`;
   }
-  // Token forge: the attribute effects (not the special ability) grow by the table's cumulative bonus.
+  // Token forge: flat attack / HP / defense gain the table's fixed values; the special ability is unchanged.
   function tokenControlsHTML(g){
     const plus=g.plus||0,MAX=itemMax(g);
-    if(plus>=MAX)return `<p class="gold">已達 +${MAX} 強化上限（信物屬性 +${pct(bonusAt(plus))}）。</p>`;
+    if(plus>=MAX)return `<p class="gold">已達 +${MAX} 強化上限。</p>`;
     const target=plus+1,r=row(target);
     const fail=r.fail===null?'':r.fail==='destroy'?`<p class="enhance-danger">失敗時信物會損毀並消失（穿戴中的信物也一樣），強化前會再次確認。</p>`:`<p class="small">失敗時：退至 +${r.fail}</p>`;
-    return `<p class="green">強化至 +${target}：信物屬性 +${pct(bonusAt(plus))} → +${pct(r.tokenBonus||0)}（特殊能力參數不變）</p><p class="small">費用：${itemCostHTML(g)} · 成功率 ${pct(r.rate)}</p>${fail}<button class="${r.fail==='destroy'?'danger':'primary'}" onclick="enhance('${g.id}')" ${canEnhance(g)?'':'disabled'}>強化至 +${target}</button>`;
+    return `<p class="green">強化至 +${target}：${tokenGainText(g,plus)}（特殊能力參數不變）</p><p class="small">費用：${itemCostHTML(g)} · 成功率 ${pct(r.rate)}</p>${fail}<button class="${r.fail==='destroy'?'danger':'primary'}" onclick="enhance('${g.id}')" ${canEnhance(g)?'':'disabled'}>強化至 +${target}</button>`;
   }
   function tableHTML(){
     const cost=c=>[c.dust?'粉塵 ×'+c.dust:'',c.ore?'鍛鐵 ×'+c.ore:'',c.ether?'以太鍛鐵 ×'+c.ether:''].filter(Boolean).join('、');
@@ -134,5 +138,5 @@
     const MAX=maxLevel();
     return `<p class="small">表中為裝等 1～${settings().costLevelStep||5} 的消耗；裝等每高 ${settings().costLevelStep||5} 級，材料增加 1 倍。白值只加在裝備原本就有的基礎屬性上；目前強化上限 +${MAX}。</p><table class="enhance-table"><thead><tr><th>強化目標</th><th>武器</th><th>防具</th><th>副手・飾品</th><th>防禦副手</th><th>每次消耗</th><th>成功率</th><th>失敗結果</th></tr></thead><tbody>${levels().slice(0,MAX).map(tableRow).map((r,i)=>`<tr${r.fail==='destroy'?' class="enhance-danger-row"':''}><td>+${i+1}</td><td>${gain(r,'weapon')}</td><td>${gain(r,'armor')}</td><td>${gain(r,'attackHp')}</td><td>${gain(r,'defense')}</td><td>${cost(r.cost)}</td><td>${pct(r.rate)}</td><td>${failText(r.fail)}</td></tr>`).join('')}</tbody></table>`;
   }
-  globalThis.__EMBERWILD_ENHANCE={get table(){return levels().map(tableRow);},get max(){return maxLevel();},itemMax,row,bonusAt,costOf,exclusiveCost,exclusiveKey,levelMultiplier,enhanceable,controlsHTML,tableHTML};
+  globalThis.__EMBERWILD_ENHANCE={get table(){return levels().map(tableRow);},get max(){return maxLevel();},itemMax,row,bonusAt,tokenGain,tokenGainText,costOf,exclusiveCost,exclusiveKey,levelMultiplier,enhanceable,controlsHTML,tableHTML};
 })();
