@@ -13,6 +13,9 @@
  const active=()=>creating()||runningGuide();
  const stage=()=>creating()?(draft()?.name?'calling':'creation'):runningGuide()?R().current:null;
  const worn=()=>{const h=playerHero();return h.bag.some(g=>g.starterPack&&h.equipped.includes(g.id));};
+ const charmWorn=()=>{const h=playerHero();if(!h)return false;const list=globalThis.__EMBERWILD_SKILLS?.worn?.(h);return list?list.some(g=>g.storyRewardKey==='initiation_charm'):(h.bag||[]).some(g=>g.storyRewardKey==='initiation_charm'&&(h.equipped||[]).includes(g.id));};
+ const guideTarget=s=>s?.id==='charm'&&charmWorn()?'skills':(s?.guides?.[0]||'');
+ const guideDescription=s=>s?.id==='charm'&&charmWorn()?'已穿戴「啟程護符」，請前往技能頁將附帶的「追擊」裝進觸發槽。':(s?.description||'');
  const priest=()=>party?.members.slice(1).find(h=>h.companionId===13||h.job===3&&![900000001,900000002,900000003,900000004].includes(h.companionId));
  // v0.226: the charm and gem lessons finish on their stage conditions (charm worn, 追擊 slotted, gem in the first socket).
  const stageMet=id=>{const s=Q()?.stages.find(x=>x.id===id);return !!s&&S().met(s.conditions,R());};
@@ -69,7 +72,7 @@
   if(!completeStoryStage('prologue','','calling'))return;
   clearDraft();chosenJob=null;setTab('equipment');
  };
- globalThis.prologueOpenTask=function(){const s=Q()?.stages.find(s=>s.id===stage());if(s?.guides[0])setTab(s.guides[0]);};
+ globalThis.prologueOpenTask=function(){const target=guideTarget(Q()?.stages.find(s=>s.id===stage()));if(target)setTab(target);};
  // v0.185: the goddess's opening lines type out quickly, one paragraph per sentence; the name box appears afterwards.
  // A tap on the dialogue shows everything at once.
  let introDone=false,introTimer=null;
@@ -99,7 +102,7 @@
    busy=true;try{
     for(let i=0;i<8&&runningGuide()&&satisfied();i++){
      const id=stage();if(!completeStoryStage('prologue','',id))break;
-     if(stage()==='charm'&&tab!=='equipment')setTab('equipment');
+     if(stage()==='charm'){const target=guideTarget(Q().stages.find(s=>s.id==='charm'));if(target&&tab!==target)setTab(target);}
      if(stage()==='gem'&&tab!=='worn')setTab('worn');
      if(stage()==='practice'&&tab!=='battle')setTab('battle');
      if(stage()==='helper'&&tab!=='equipment')setTab('equipment');
@@ -109,11 +112,16 @@
   W.render(S()?.dialogueView?.()||null);
   if(runningGuide()){
    const s=Q().stages.find(s=>s.id===stage());if(!s)return;
+   const target=guideTarget(s),label=EmberwildStory.GUIDES[target]||'前往背包';
    const host=document.getElementById('app').querySelector?.('.layout>main');
-   if(host&&!host.querySelector('.prologue-task'))host.insertAdjacentHTML('afterbegin',`<aside class="prologue-task" data-stage="${s.id}"><div><b>新手引導 · ${esc(s.name)}</b><p>${esc(s.description)}</p></div><button onclick="prologueOpenTask()">${esc(EmberwildStory.GUIDES[s.guides[0]]||'前往背包')}</button></aside>`);
+   if(host){
+    const prev=host.querySelector('.prologue-task');
+    if(prev&&(prev.dataset.stage!==s.id||prev.dataset.guide!==target))prev.remove();
+    if(!host.querySelector('.prologue-task'))host.insertAdjacentHTML('afterbegin',`<aside class="prologue-task" data-stage="${s.id}" data-guide="${esc(target)}"><div><b>新手引導 · ${esc(s.name)}</b><p>${esc(guideDescription(s))}</p></div><button onclick="prologueOpenTask()">${esc(label)}</button></aside>`);
+   }
   }
   if(party&&!globalThis.__EMBERWILD_TITLE?.open()&&R()?.done&&!party.story.flags.onboarding_story_notice){
-   if(S().transaction(()=>{party.story.flags.onboarding_story_notice=true;}))toast('主線任務已有「商隊事件」，可自行開始；也可繼續自由探索。');
+   if(S().transaction(()=>{party.story.flags.onboarding_story_notice=true;}))toast('主線任務「商隊遇襲」已開啟，可隨時前往救援，也能繼續自由探索。');
   }
   if(party?.story?.flags?.caravan_warrior_notice){if(S().transaction(()=>{delete party.story.flags.caravan_warrior_notice;}))toast('獲得夥伴招募券 - 洛恩，到背包 → 特殊使用');}
  }

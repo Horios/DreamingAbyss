@@ -1263,12 +1263,12 @@
     },
     {
       "id": "caravan_quest",
-      "title": "商隊事件",
+      "title": "商隊遇襲",
       "category": "quests",
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "新手引導結束後，到任務頁開始主線「商隊事件」。完成後可以取得「夥伴招募券 - 洛恩」。",
+      "description": "新手引導結束後，到任務頁開始主線「商隊遇襲」。完成後可取得「夥伴招募券 - 洛恩」。",
       "trigger": {
         "type": "pageEnter",
         "page": "equipment",
@@ -1299,7 +1299,7 @@
         {
           "id": "card",
           "title": "主線任務",
-          "text": "林間的商隊正被魔物襲擊，戰士洛恩在護衛商隊。主線任務「商隊事件」已經可以開始。",
+          "text": "無名密林的林道上有商隊被狼群圍困，護衛洛恩正孤身擋在車前。主線任務「商隊遇襲」已經可以開始。",
           "page": "story",
           "target": "story.card",
           "placement": "auto",
@@ -1320,7 +1320,7 @@
         {
           "id": "begin",
           "title": "閱讀劇情",
-          "text": "按「閱讀劇情」前往救援。完成後會取得「夥伴招募券 - 洛恩」。",
+          "text": "按「閱讀劇情」前往救援，完成後可獲得「夥伴招募券 - 洛恩」。",
           "page": "story",
           "target": "story.begin",
           "placement": "auto",
@@ -1360,7 +1360,7 @@
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "完成商隊事件後取得「夥伴招募券 - 洛恩」，在背包使用讓戰士洛恩加入隊伍。",
+      "description": "完成主線「商隊遇襲」後取得「夥伴招募券 - 洛恩」，在背包使用即可邀請戰士洛恩入隊。",
       "trigger": {
         "type": "pageEnter",
         "page": "equipment",

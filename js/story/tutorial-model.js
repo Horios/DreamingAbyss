@@ -107,7 +107,7 @@
   'bag.storyGear':{label:'尚未穿戴的任務裝備（啟程護符）',page:'equipment'},
   'skills.firstProcSlot':{label:'第一個觸發槽',page:'skills'},
   'skills.echoChoice':{label:'技能槽視窗中的「追擊」',page:'skills'},
-  'story.begin':{label:'商隊事件的「閱讀劇情」',page:'story'},
+  'story.begin':{label:'商隊遇襲的「閱讀劇情」',page:'story'},
   'lake.panel':{label:'許願湖說明',page:'wishingLake'},
   'lake.offerings':{label:'許願湖投入物品',page:'wishingLake'},
   'lake.confirm':{label:'許願湖「投入」',page:'wishingLake'},
@@ -199,12 +199,12 @@
    step('use','使用招募券','艾琳是牧師，專注隊伍治療，技能有治癒禱言、復活與神聖庇護。按「使用招募券」，艾琳就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
   ]}),
   // v0.226: right after the priest joins, the caravan story (which hands out 洛恩's ticket) is started from the quest page.
-  makeModule({id:'caravan_quest',title:'商隊事件',category:'quests',description:'新手引導結束後，到任務頁開始主線「商隊事件」。完成後可以取得「夥伴招募券 - 洛恩」。',
+  makeModule({id:'caravan_quest',title:'商隊遇襲',category:'quests',description:'新手引導結束後，到任務頁開始主線「商隊遇襲」。完成後可取得「夥伴招募券 - 洛恩」。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueDone'),condition('tutorialDone','onboarding_helper'),condition('questOffered','chapter1')]),steps:[
-   step('card','主線任務','林間的商隊正被魔物襲擊，戰士洛恩在護衛商隊。主線任務「商隊事件」已經可以開始。',{page:'story',target:'story.card'}),
-   step('begin','閱讀劇情','按「閱讀劇情」前往救援。完成後會取得「夥伴招募券 - 洛恩」。',{page:'story',target:'story.begin',advance:{type:'condition',condition:condition('questStarted','chapter1')}})
+   step('card','主線任務','無名密林的林道上有商隊被狼群圍困，護衛洛恩正孤身擋在車前。主線任務「商隊遇襲」已經可以開始。',{page:'story',target:'story.card'}),
+   step('begin','閱讀劇情','按「閱讀劇情」前往救援，完成後可獲得「夥伴招募券 - 洛恩」。',{page:'story',target:'story.begin',advance:{type:'condition',condition:condition('questStarted','chapter1')}})
   ]}),
-  makeModule({id:'recruit_lorne',title:'招募戰士',category:'companions',description:'完成商隊事件後取得「夥伴招募券 - 洛恩」，在背包使用讓戰士洛恩加入隊伍。',
+  makeModule({id:'recruit_lorne',title:'招募戰士',category:'companions',description:'完成主線「商隊遇襲」後取得「夥伴招募券 - 洛恩」，在背包使用即可邀請戰士洛恩入隊。',
    trigger:{type:'pageEnter',page:'equipment',notify:true,notifyText:'取得「夥伴招募券 - 洛恩」，到背包 → 特殊使用。'},prerequisites:group([condition('prologueDone'),condition('companionTicket','10')]),steps:[
    step('items','特殊分類','按「特殊」切換到特殊道具。夥伴招募券放在這個分類。',{page:'equipment',target:'bag.itemsCategory',advance:{type:'event',key:'itemsOpened'}}),
    step('ticket','夥伴招募券','點選「夥伴招募券 - 洛恩」查看詳細資料。',{page:'equipment',target:'bag.companionTicket',advance:{type:'event',key:'itemDetailsOpened'}}),

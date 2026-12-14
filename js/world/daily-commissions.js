@@ -88,17 +88,41 @@
   globalThis.recordDailyProgress=function(type,key='',quantity=1,level=0){
     if(!party||!state||!current(playerHero().board))return;for(const q of playerHero().board.tasks){if(q.done)continue;for(const o of q.objectives)if(o.type===type&&(type!=='nearKill'||o.key===key&&level>=o.levelMin&&level<=o.levelMax))o.progress=Math.min(o.quantity,(o.progress||0)+quantity);}
   };
+  function showSideQuestDialogue(q,mode,rewardSummary=''){
+    const line=mode==='complete'?q?.completeDialogue:q?.acceptDialogue;
+    if(!line||typeof document==='undefined')return;
+    const modal=document.getElementById('modal');
+    if(!modal||typeof modal.showModal!=='function')return;
+    const speaker=q.npc||'營地委託人';
+    const badge=mode==='complete'?'委託交付':'委託對白';
+    const actionLabel=mode==='complete'?'收下謝禮':'接下委託';
+    modal.dataset.view='side-quest-dialogue';
+    modal.className='side-quest-dialogue-modal';
+    modal.innerHTML=`<div class="side-quest-dialog"><div class="side-quest-dialog-head"><span class="tag">${badge}</span><span class="small">${esc(q.title)}</span></div><h3 class="side-quest-speaker">${esc(speaker)}</h3><p class="side-quest-line">「${esc(line)}」</p>${mode==='complete'&&rewardSummary?`<p class="side-quest-reward gold">獲得獎勵：${esc(rewardSummary)}</p>`:''}<div class="actions side-quest-dialog-actions"><button class="primary" onclick="closeModal()">${actionLabel}</button></div></div>`;
+    if(!modal.open)modal.showModal();
+  }
+  if(typeof closeModal==='function'){
+    const baseCloseModal=closeModal;
+    closeModal=function(...args){
+      const m=typeof document!=='undefined'?document.getElementById('modal'):null;
+      if(m)m.classList.remove('side-quest-dialogue-modal');
+      return baseCloseModal(...args);
+    };
+  }
   claimBoard=function(id){if(!ensureBoard())return false;const board=playerHero().board,q=board.tasks.find(q=>q.id===id);if(!ready(q))return false;const req=requirements(q);if(!transaction(req,()=>{q.done=true;playerHero().repeat++;}))return false;toast('每日委託完成，已領取素材獎勵');return true;};
   claimQuest=function(id){
     ensureAccountQuests();const q=design().side.find(q=>q.id===id);if(!sideReady(q)||playerHero().claimed.length>=200)return false;
     const resolved={...q,rewards:resolveRewards(q.rewards,questRegion(playerHero()))};if(blocked(resolved))return false;
-    if(!transaction(resolved,()=>playerHero().claimed.push(id)))return false;toast('支線完成，已領取獎勵');return true;
+    if(!transaction(resolved,()=>playerHero().claimed.push(id)))return false;
+    toast('支線完成，已領取獎勵');
+    showSideQuestDialogue(q,'complete',rewardText(resolved.rewards));
+    return true;
   };
   globalThis.questReadyCount=function(){if(!party||!state)return 0;ensureBoard();return (current(playerHero().board)?playerHero().board.tasks.filter(ready).length:0);};
   globalThis.sideQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:design().side.filter(sideReady).length,new:design().side.filter(q=>M.eligible(q,context())&&!playerHero().claimed.includes(q.id)&&!sideReady(q)&&!party.story?.flags['side_started_'+q.id]).length};};
   globalThis.dailyQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:questReadyCount(),new:0};};
-  globalThis.startSideQuest=function(id){const q=design().side.find(q=>q.id===id);if(!q||!M.eligible(q,context()))return false;party.story??={version:1,quests:{},flags:{},unlocks:{},vip:0,autoBuy:false};const key='side_started_'+id,old=party.story.flags[key];party.story.flags[key]=true;if(!save()){if(old===undefined)delete party.story.flags[key];else party.story.flags[key]=old;return false;}render();return true;};
-  function objectiveName(o){if(o.type==='nearKill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===o.key);return (m?.name||o.key)+' · '+(MAPS[m?.mapIndex]?.name||'未知地區');}if(o.type==='salvage')return '分解裝備件數';if(o.type==='enhance')return '成功強化次數';if(['potion','item'].includes(o.type))return itemName(o.key);if(o.type==='totalKills')return '累計擊殺';if(o.type==='kill')return '擊敗掉落「'+o.key+'」的怪物';if(o.type==='region')return '開放 '+(MAPS[o.key]?.name||o.key);if(['bossKill','eliteKill'].includes(o.type))return (o.key===-1?'全部地區':MAPS[o.key]?.name||o.key)+(o.type==='bossKill'?' BOSS 擊殺':' 菁英擊殺');return o.key;}
+  globalThis.startSideQuest=function(id){const q=design().side.find(q=>q.id===id);if(!q||!M.eligible(q,context()))return false;party.story??={version:1,quests:{},flags:{},unlocks:{},vip:0,autoBuy:false};const key='side_started_'+id,old=party.story.flags[key];party.story.flags[key]=true;if(!save()){if(old===undefined)delete party.story.flags[key];else party.story.flags[key]=old;return false;}render();showSideQuestDialogue(q,'accept');return true;};
+  function objectiveName(o){if(o.type==='nearKill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===o.key);return (m?.name||o.key)+' · '+(MAPS[m?.mapIndex]?.name||'未知地區');}if(o.type==='salvage')return '分解裝備件數';if(o.type==='enhance')return '成功強化次數';if(['potion','item'].includes(o.type))return itemName(o.key);if(o.type==='totalKills')return '累計擊殺';if(o.type==='kill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.material===o.key);return '擊敗 '+(m?.name||o.key);}if(o.type==='region')return '開放 '+(MAPS[o.key]?.name||o.key);if(['bossKill','eliteKill'].includes(o.type))return (o.key===-1?'全部地區':MAPS[o.key]?.name||o.key)+(o.type==='bossKill'?' BOSS 擊殺':' 菁英擊殺');return o.key;}
   function progressHTML(q){return `<ul class="quest-objectives">${q.objectives.map(o=>`<li class="${count(o)>=o.quantity?'quest-met':''}"><span>${esc(objectiveName(o))}</span><span>${count(o)} / ${o.quantity} ${o.consume?'· 交付消耗':'· 不消耗'}</span></li>`).join('')}</ul>`;}
   function rewardText(r){
     const list=[];for(const [k,name] of [['gold','金幣'],['ore','鍛鐵'],['dust','粉塵']])if(r[k]||r[k+'PerTier'])list.push((r[k]||0)+(r[k+'PerTier']?'＋每階 '+r[k+'PerTier']:'')+' '+name);
@@ -124,7 +148,11 @@
     const rows=d.side.filter(q=>q.enabled||h.claimed.includes(q.id)).map(q=>{const done=h.claimed.includes(q.id),unlocked=M.eligible(q,context()),status=done?'done':unlocked?'available':'locked';counts[status]++;return {q,done,unlocked,status};});
     const side=rows.filter(x=>sideFilter==='all'||x.status===sideFilter).map(({q,done,unlocked})=>{
       const missing=q.prerequisites.filter(id=>!h.claimed.includes(id)).map(id=>d.side.find(p=>p.id===id)?.title||id),locks=[...(!q.enabled?['任務已停用']:[]),...(q.mapIndices.length&&!q.mapIndices.includes(party.map)?['需在 '+q.mapIndices.map(i=>MAPS[i]?.name).join('、')]:[]),...(missing.length?['前置支線：'+missing.join('、')]:[])];
-      return `<article class="card quest-design-card"><span class="tag">${done?'已完成':unlocked?'一次性支線':'尚未解鎖'}</span><h2>${esc(q.title)}</h2>${!done&&unlocked&&!party.story?.flags['side_started_'+q.id]&&!sideReady(q)?`<span class="quest-new quest-new-detail" aria-label="有未開始任務">NEW!</span><button onclick="startSideQuest('${q.id}')">開始任務</button>`:''}<p>${esc(q.description)}</p>${locks.length&&!done?`<p class="small">${esc(locks.join(' · '))}</p>`:''}${progressHTML(q)}<p class="gold">${esc(rewardText(q.rewards))}${q.rewards.choice==='gearOrGems'?'（裝備／寶石二選一）':''}</p>${!done&&unlocked&&blocked(q)?`<p class="small">${esc(blocked(q))}</p>`:''}<button class="primary" onclick="claimQuest('${q.id}')" ${sideReady(q)?'':'disabled'}>${done?'已完成':unlocked?'完成並領獎':'尚未解鎖'}</button></article>`;
+      const speaker=q.npc||'營地委託人';
+      const dialogueBlock=done&&(q.acceptDialogue||q.completeDialogue)
+        ?`<div class="quest-dialogue-log">${q.acceptDialogue?`<blockquote class="quest-dialogue"><span class="quest-dialogue-tag">委託</span><b>${esc(speaker)}</b>：「${esc(q.acceptDialogue)}」</blockquote>`:''}${q.completeDialogue?`<blockquote class="quest-dialogue is-complete"><span class="quest-dialogue-tag">交付</span><b>${esc(speaker)}</b>：「${esc(q.completeDialogue)}」</blockquote>`:''}</div>`
+        :(!done&&unlocked&&q.acceptDialogue?`<blockquote class="quest-dialogue"><b>${esc(speaker)}</b>：「${esc(q.acceptDialogue)}」</blockquote>`:'');
+      return `<article class="card quest-design-card"><span class="tag">${done?'已完成':unlocked?'一次性支線':'尚未解鎖'}</span><h2>${esc(q.title)}</h2>${q.npc?`<p class="small quest-npc">委託人：${esc(q.npc)}</p>`:''}${!done&&unlocked&&!party.story?.flags['side_started_'+q.id]&&!sideReady(q)?`<span class="quest-new quest-new-detail" aria-label="有未開始任務">NEW!</span><button onclick="startSideQuest('${q.id}')">開始任務</button>`:''}<p>${esc(q.description)}</p>${dialogueBlock}${locks.length&&!done?`<p class="small">${esc(locks.join(' · '))}</p>`:''}${progressHTML(q)}<p class="gold">${esc(rewardText(q.rewards))}${q.rewards.choice==='gearOrGems'?'（裝備／寶石二選一）':''}</p>${!done&&unlocked&&blocked(q)?`<p class="small">${esc(blocked(q))}</p>`:''}<button class="primary" onclick="claimQuest('${q.id}')" ${sideReady(q)?'':'disabled'}>${done?'已完成':unlocked?'完成並領獎':'尚未解鎖'}</button></article>`;
     }).join('');
     return `<h2>一般支線</h2><div class="actions quest-filter">${[['available','可進行'],['locked','未解鎖'],['done','已完成'],['all','全部']].map(([id,label])=>`<button class="${sideFilter===id?'primary':''}" onclick="setQuestSideFilter('${id}')">${label} ${id==='all'?rows.length:counts[id]}</button>`).join('')}</div><div class="cards">${side||'<p>此分類沒有支線。</p>'}</div>`;
   };
