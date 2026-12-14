@@ -2909,3 +2909,13 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 - `js/balance/published-loader.js`：啟動時以 `cache:'reload'` 取得最新 index.html，腳本清單和目前頁面不同就重新載入一次（以 sessionStorage 記錄版本避免無限重載）。
 - `index.html`：更新載入器快取參數。
+
+## v0.317 多區塊頁面折疊、許願湖提醒、孔數篩選、支線排版
+
+合併 `claude/wonderful-fermat-jknlg0` 的 `b26bcf3`（介面：多區塊頁面改為可折疊、許願湖提醒圓點、批次選取孔數篩選、修正支線排版）。
+
+- `js/ui/collapsible-sections.js`、`css/collapsible-sections.css`：頁面有兩個以上以 h2 開頭的 `.panel` 時，點標題可折疊；區塊取消內部捲軸，改由整頁捲動。折疊狀態依頁面與標題記在本次執行期間。
+- `js/ui/town-hub.js`：許願湖卡片標題顯示可投入次數的提醒數字。
+- `js/ui/inventory-grid.js`：裝備批次選取新增「鑲嵌孔數 < N」篩選。
+- `css/responsive.css`：支線卡片的委託人、NPC 對話與條件提示指定排版位置，修正標題被擠成直排與文字重疊。
+- `index.html`：載入新檔案。
