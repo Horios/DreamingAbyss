@@ -103,3 +103,17 @@
 :root:not(#tier-override) .effect-quality-2{color:#7cb8ff}
 :root:not(#tier-override) .effect-quality-3{color:#f0cc6a}
 .shop-poor{color:#e08a7a}
+/* BOSS recipe card: equipment and region on the first line, details, cost line, then the button. */
+#app .boss-recipe{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 14px}
+#app .boss-recipe>*{margin:0}
+#app .boss-recipe>.item-slot{grid-column:1;grid-row:1;width:min(100%,320px);max-width:100%;margin:0}
+#app .boss-recipe>.tag{grid-column:2;grid-row:1;justify-self:end;align-self:start;position:static}
+#app .boss-recipe>p,#app .boss-recipe>.recipe-cost{grid-column:1/-1}
+#app .boss-recipe>.recipe-cost{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+#app .boss-recipe>.recipe-cost>span{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+#app .boss-recipe>.recipe-cost .item-slot{flex:0 0 auto;width:min(260px,60vw)}
+#app .boss-recipe>button{grid-column:1/-1;justify-self:start;min-width:120px}
+/* Battle header: name and character level stay whole; the XP bar shrinks instead. */
+#app .seconds-battle-xp{flex:1 1 auto;min-width:0}
+#app .seconds-battle-xp>b{flex:0 0 auto;white-space:nowrap;overflow:visible;text-overflow:clip}
+#app .seconds-battle-xp>progress{flex:1 1 60px;min-width:40px}
