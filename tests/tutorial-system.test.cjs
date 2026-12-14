@@ -5,8 +5,6 @@ const root=path.resolve(__dirname,'..');
 const M=require('../js/story/tutorial-model.js');
 const D=require('../js/balance/balance-document.js');
 const CORE=['explore_basics','equipment_basics','skill_basics','shop_basics','quest_basics'];
-const active=r=>r.json('__EMBERWILD_TUTORIAL.status().active');
-const step=r=>active(r)?.stepId||null;
 const records=r=>r.json('party.tutorials.records');
 function edit(r,fn){r.run('globalThis.__d=exportableBalance()');const t=r.json('__d.tutorials');fn(t);r.run('__d.tutorials='+JSON.stringify(t)+';applyBalanceConfig(__d,{persist:false})');}
 test('the built-in tutorials pass the shared rules and keep their exact form when normalized',()=>{

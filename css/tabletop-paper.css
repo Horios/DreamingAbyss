@@ -241,7 +241,6 @@ dialog::backdrop,
 
 /* Tutorials, notices & toast as printed tabletop index cards */
 .tutorial,
-#tutorial-card,
 #tutorial-tip,
 .tutorial-notice{
   background-color:var(--paper-card)!important;
@@ -255,7 +254,7 @@ dialog::backdrop,
     0 3px 0 color-mix(in srgb,var(--line-strong) 40%,transparent),
     0 10px 26px rgba(48,34,18,.22)!important;
 }
-.tutorial p,#tutorial-card p,#tutorial-tip p{color:var(--text-soft)!important}
+.tutorial p,#tutorial-tip p{color:var(--text-soft)!important}
 
 #toast{
   background-color:var(--paper-card)!important;
@@ -1833,7 +1832,6 @@ button.item-slot:not(.item-slot-empty):hover,
 .theme-choice[data-theme-choice="night"] .theme-choice-description{color:#c7b89f!important}
 .theme-choice[data-theme-choice="night"] .theme-choice-state{color:#e5ba62!important}
 :root[data-ui-theme="night"] .tutorial,
-:root[data-ui-theme="night"] #tutorial-card,
 :root[data-ui-theme="night"] #tutorial-tip,
 :root[data-ui-theme="night"] .tutorial-notice,
 :root[data-ui-theme="night"] #toast,

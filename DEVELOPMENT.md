@@ -2892,3 +2892,13 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/ui/enhance-window.js`：開啟強化視窗時送出 `enhanceOpened`，切到寶石鑲嵌分頁時送出 `socketsOpened`。
 - `js/ui/adventure-guide.js`：冒險指南的鑲嵌說明改成「強化」按鈕。
 - `data/balance.json`、`index.html`：重建平衡資料並更新快取參數。
+
+## v0.316.02 移除逐步教學卡片的殘留程式碼
+
+教學自 v0.310 起都改成一次列出全部步驟的說明視窗，逐步教學卡片只剩開發用的 `test()` 模式會用到，平衡編輯器也沒有呼叫。
+
+- `js/story/tutorial-runtime.js`：刪除逐步教學的流程狀態（`session`、`enter`、`advance`、`finish`、換頁暫停、點擊推進）、卡片繪製與定位、高亮光圈、自動捲動、`tutorialControl`、`__EMBERWILD_TUTORIAL.test()`／`control()` 與 `status().active`。`begin` 只保留開啟說明視窗。
+- `js/story/quest-lesson-runtime.js`：任務提示不再檢查已刪除的 `status().active`。
+- `css/tutorial.css`、`css/tabletop-paper.css`：刪除 `#tutorial-card`、`#tutorial-spotlight`、`.tutorial-ring` 等卡片樣式。
+- `tests/tutorial-system.test.cjs`：刪除未使用的 `active`／`step` 輔助函式。
+- `index.html`：更新上列檔案的快取參數。

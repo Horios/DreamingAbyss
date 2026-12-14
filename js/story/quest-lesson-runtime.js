@@ -70,7 +70,7 @@
   if(frame)return;
   const follow=()=>{
    frame=requestAnimationFrame(follow);
-   const layer=document.getElementById('prologue-layer'),busy=!!layer&&!layer.hidden||!!globalThis.__EMBERWILD_TUTORIAL?.status?.().active;
+   const layer=document.getElementById('prologue-layer'),busy=!!layer&&!layer.hidden;
    document.querySelectorAll('.lesson-spot-ring').forEach(n=>{if(n!==el||busy)n.classList.remove('lesson-spot-ring');});
    if(!el||!el.isConnected||busy){o.hidden=true;return;}
    if(el.closest('dialog')){o.hidden=true;el.classList.add('lesson-spot-ring');return;}
