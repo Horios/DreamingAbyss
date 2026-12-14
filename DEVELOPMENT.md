@@ -2872,3 +2872,14 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/ui/seconds-battle.js`：陷阱「誘敵」說明改為受到攻擊機率增加 100%。
 - `js/combat/seconds-runtime.js`：遭遇中的地圖 BOSS（如古木守望者）全數倒下時，其餘小怪撤退並直接判定勝利；撤退的小怪不給獎勵。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.316 合併 ai-studio 任務介面樣式與任務文字更新
+
+合併 `ai-studio` 的 `3a13484`（feat(quests): enhance quest UI styles and update quest text content）。
+
+- `css/quest-design.css`：新增任務介面樣式。
+- `data/balance/systems/quests.json`、`story.json`、`tutorials.json`、`data/balance.json`、`data/balance/manifest.json`、`data/balance/meta/document.json`：更新任務、劇情與教學文字。
+- `js/world/quest-design-model.js`、`js/world/daily-commissions.js`：配合任務資料調整。
+- `js/story/prologue-runtime.js`、`js/story/tutorial-model.js`、`js/core/game-catalog.js`：同步文字與資料欄位。
+- `index.html`：更新快取參數。
+- `package-lock.json`：依賴鎖檔更新。
