@@ -141,6 +141,7 @@
   globalThis.dailyCommissionSummaryHTML=function(){
     ensureBoard();const board=playerHero().board,tasks=current(board)?board.tasks:[],done=tasks.filter(q=>q.done).length;
     const rows=tasks.map(q=>{const req=requirements(q);return `<li class="dock-daily-item${q.done?' is-done':''}"><div class="dock-daily-head"><b>${esc(q.title)}</b><span class="small">${q.done?'已完成':'進行中'}</span></div>${progressHTML(req)}<p class="small gold">${esc(rewardText(req.rewards))}</p>${q.done?'':`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${done>=4?'今日已完成四項':'交付並領獎'}</button>`}</li>`;}).join('');
+    if(done>=4)return `<h3>每日委託 <span class="small">4 / 4</span></h3><p class="small dock-daily-complete">今日任務已完成</p>`;
     return `<h3>每日委託 <span class="small">${done} / 4</span></h3>${rows?`<ul class="dock-daily">${rows}</ul>`:'<p class="small">目前沒有可接取的每日委託。</p>'}`;
   };
   globalThis.sideQuestListHTML=function(){const h=playerHero(),d=design();
