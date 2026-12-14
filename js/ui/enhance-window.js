@@ -195,7 +195,7 @@
     const nextId=id==null?null:String(id);
     if(gearId!==nextId){targetId=null;sockIdx=0;}
     gearId=nextId;const d=dialog();draw();
-    if(!d.open)d.showModal();if(op==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
+    if(!d.open)d.showModal();if(gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('enhanceOpened');if(op==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
   };
   globalThis.closeEnhanceWindow=function(){enhanceWindowClosePicker();const d=document.getElementById('enhance-window');gearId=null;if(d?.open)d.close();if(d)delete d.dataset.html;};
   globalThis.enhanceWindowRefresh=function(){if(document.getElementById('enhance-window')?.open)draw();};
@@ -206,7 +206,7 @@
   globalThis.enhanceWindowOpenDrawer=function(kind){
     if(!OPS.some(x=>x[0]===kind))return false;op=kind;
     if(gearId&&!fit(findGear(gearId)))gearId=null;
-    targetId=null;draw();return true;
+    targetId=null;draw();if(kind==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
   };
   globalThis.isEnhanceWindowOpen=()=>!!document.getElementById('enhance-window')?.open;
   const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);if(document.getElementById('enhance-window')?.open)draw();return out;};

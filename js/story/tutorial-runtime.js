@@ -4,7 +4,7 @@
 (()=>{
  'use strict';
  const M=EmberwildTutorial,copy=M.copy,STORY=()=>globalThis.__EMBERWILD_STORY,PRO=()=>globalThis.__EMBERWILD_PROLOGUE;
- const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','socketSelected','gemSocketed','itemsOpened','itemDetailsOpened','ticketUsed'];
+ const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','enhanceOpened','socketSelected','gemSocketed','itemsOpened','itemDetailsOpened','ticketUsed'];
  let design=M.defaults();
  let session=null;            // {id, index, mode:'normal'|'replay'|'test', paused, reason, startedOn}
  // v0.176: a 說明彈窗 (type notice) guide shown as a popup: {id,mode}. It holds no step and takes no focus.
@@ -189,7 +189,8 @@
   'gear.socketSlot':()=>$q('#modal[open] [onclick^="unifiedGearSelectSocket("]'),
   'worn.socketOpen':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];if(!g)return null;const pos=h.equipped.indexOf(g.id);
    // On phones a slot's buttons appear in its sheet after the slot is tapped, so the slot itself is pointed at until then.
-   return shown(`[onclick*="openEnhanceWindow('${g.id}','socket')"]`,`main [onclick="selectWornSlot(${memberKey(h)},${pos})"]`);},
+   return shown(`[onclick*="openEnhanceWindow('${g.id}'"]`,`main [onclick="selectWornSlot(${memberKey(h)},${pos})"]`);},
+  'enhance.socketTab':()=>$q(`#enhance-window[open] .enhance-menu [onclick*="'socket'"]`),
   'enhance.socketSlot':()=>$q('#enhance-window[open] .enhance-socket'),
   'enhance.gemChoice':()=>$q('#enhance-window[open] .enhance-gem-grid [onclick*="enhanceWindowGem("]:not([disabled])'),
   'gear.gemChoice':()=>$q('#modal[open] [onclick*="socketEquipmentGem("]:not([disabled]):not([onclick*=",-1)"])'),

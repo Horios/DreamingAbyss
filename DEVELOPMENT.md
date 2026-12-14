@@ -2883,3 +2883,12 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/story/prologue-runtime.js`、`js/story/tutorial-model.js`、`js/core/game-catalog.js`：同步文字與資料欄位。
 - `index.html`：更新快取參數。
 - `package-lock.json`：依賴鎖檔更新。
+
+## v0.316.01 教學提示移到畫面中央、鑲嵌教學改用「強化」按鈕
+
+- `css/tutorial.css`：教學說明視窗由右下角改為置中顯示。
+- `js/story/tutorial-model.js`、`data/balance/systems/tutorials.json`：已穿戴欄位只剩「強化」按鈕，新手鑲嵌教學改為先按護符的「強化」打開強化視窗，再點選「寶石鑲嵌」分頁；寶石鑲嵌說明文字同步改寫。新增事件 `enhanceOpened` 與目標 `enhance.socketTab`。
+- `js/story/tutorial-runtime.js`：`worn.socketOpen` 改指向該裝備的「強化」按鈕；新增「寶石鑲嵌」分頁的目標。
+- `js/ui/enhance-window.js`：開啟強化視窗時送出 `enhanceOpened`，切到寶石鑲嵌分頁時送出 `socketsOpened`。
+- `js/ui/adventure-guide.js`：冒險指南的鑲嵌說明改成「強化」按鈕。
+- `data/balance.json`、`index.html`：重建平衡資料並更新快取參數。
