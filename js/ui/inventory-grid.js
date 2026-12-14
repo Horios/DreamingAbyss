@@ -18,7 +18,7 @@
   const SLOT_NAMES=['武器','護甲','副手','飾品'];
   const selection=new Map(),lastIndex=new Map(),scrolls=new Map();
   const stackSort={materials:'kind',gems:'kind',items:'kind'};
-  let identifyFilter='all',filtersOpen=false,tokenQuality='all',restoreScroll=null,gearKindSort=false,tokenKindSort=false,pickSlot='all',pickQuality='all',gemMulti=false,gemTier='all';
+  let identifyFilter='all',filtersOpen=false,tokenQuality='all',restoreScroll=null,gearKindSort=false,tokenKindSort=false,pickSlot='all',pickQuality='all',pickSockets='all',gemMulti=false,gemTier='all';
   const gemPicked=new Set();
   const svg=(glyph,size=18)=>globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+glyph,[],{size})||'';
   const P=()=>globalThis.__EMBERWILD_ITEM_PRESENTATION;
@@ -226,10 +226,10 @@
     if(!gemConfirmWrapped&&typeof globalThis.confirmGemSalvage==='function'){gemConfirmWrapped=true;const base=globalThis.confirmGemSalvage;globalThis.confirmGemSalvage=function(...a){const out=base.apply(this,a);if(out&&out.gems){gemMulti=false;gemPicked.clear();render();}return out;};}
     return Object.keys(gemCounts()).length?openGemSalvage(gemCounts()):false;
   };
-  globalThis.setBagPick=(key,v)=>{if(key==='slot')pickSlot=String(v);else if(key==='quality')pickQuality=String(v);else return false;render();return true;};
+  globalThis.setBagPick=(key,v)=>{if(key==='slot')pickSlot=String(v);else if(key==='quality')pickQuality=String(v);else if(key==='sockets')pickSockets=String(v);else return false;render();return true;};
   /* Batch pick: every listed, actionable item of the chosen part and rarity (protected items never join). */
   globalThis.pickBagBatch=function(){
-    const t=current(),match=g=>(pickQuality==='all'||String(t.id==='tokens'?g.rar:gearQualityRank(g))===pickQuality)&&(t.id==='tokens'||pickSlot==='all'||String(g.slot)===pickSlot);
+    const t=current(),match=g=>(pickQuality==='all'||String(t.id==='tokens'?g.rar:gearQualityRank(g))===pickQuality)&&(t.id==='tokens'||pickSlot==='all'||String(g.slot)===pickSlot)&&(t.id==='tokens'||pickSockets==='all'||Math.max(0,Number(g.skillSockets?.count)||0)<Number(pickSockets));
     const ids=entries(t).map(e=>e.g).filter(g=>g&&!g.unidentified&&match(g)).map(g=>g.id);
     const n=t.id==='equipment'?setGearInventorySelection(ids):t.id==='tokens'?setTokenSelection(ids):0;
     toast(n?'已選取 '+n+' 件':'沒有符合條件且可操作的道具');return n;
@@ -239,7 +239,7 @@
   function equipmentTools(){
     const f=G().filters(),s=G().sort(),multi=G().multi(),sel=G().selection();
     const hidden=(state?.bag||[]).filter(g=>g.unidentified&&!worn(g)).length;
-    if(multi)return `<div class="bag-batch" role="group" aria-label="批次選取"><b>批次選取 · 已選 ${sel.length} 件</b>${choose('依部位',pickSlot,[['all','全部部位'],...SLOT_NAMES.map((n,i)=>[i,n])],"setBagPick('slot',this.value)")}${choose('依稀有度',pickQuality,[['all','全部稀有度'],...AFFIX_RANK.map((n,i)=>[i,n])],"setBagPick('quality',this.value)")}<button type="button" onclick="pickBagBatch()">選取符合條件</button><button type="button" onclick="selectVisibleGear()">全選目前結果</button><button type="button" onclick="clearSelectedGear()" ${sel.length?'':'disabled'}>清除</button><button type="button" onclick="requestGearInventoryBatch('sell')" ${sel.length?'':'disabled'}>批次出售</button><button type="button" class="danger" onclick="requestGearInventoryBatch('salvage')" ${sel.length?'':'disabled'}>批次分解</button><button type="button" onclick="toggleGearInventoryMulti()">取消</button><span class="small">鎖定、已裝備、隊伍配置使用中、未鑑定與待確認洗鍊的裝備不可選取。</span></div>`;
+    if(multi)return `<div class="bag-batch" role="group" aria-label="批次選取"><b>批次選取 · 已選 ${sel.length} 件</b>${choose('依部位',pickSlot,[['all','全部部位'],...SLOT_NAMES.map((n,i)=>[i,n])],"setBagPick('slot',this.value)")}${choose('依稀有度',pickQuality,[['all','全部稀有度'],...AFFIX_RANK.map((n,i)=>[i,n])],"setBagPick('quality',this.value)")}${choose('鑲嵌孔數',pickSockets,[['all','不限孔數'],...[1,2,3,4].map(n=>[n,'孔數 < '+n])],"setBagPick('sockets',this.value)")}<button type="button" onclick="pickBagBatch()">選取符合條件</button><button type="button" onclick="selectVisibleGear()">全選目前結果</button><button type="button" onclick="clearSelectedGear()" ${sel.length?'':'disabled'}>清除</button><button type="button" onclick="requestGearInventoryBatch('sell')" ${sel.length?'':'disabled'}>批次出售</button><button type="button" class="danger" onclick="requestGearInventoryBatch('salvage')" ${sel.length?'':'disabled'}>批次分解</button><button type="button" onclick="toggleGearInventoryMulti()">取消</button><span class="small">鎖定、已裝備、隊伍配置使用中、未鑑定與待確認洗鍊的裝備不可選取。</span></div>`;
     const active=gearFiltersActive();
     const sortSel=choose('排序',gearKindSort?'kind':s.key,[['kind','種類'],['quality','稀有度'],['level','裝備等級'],['acquired','取得時間'],['price','出售價格']],'setBagGearSort(this.value)');
     const filters=filtersOpen?`<div class="bag-filters">${choose('部位',f.slot,[['all','全部'],...SLOT_NAMES.map((n,i)=>[i,n])],"setGearInventoryFilter('slot',this.value)")}${choose('稀有度',f.quality,[['all','全部'],...AFFIX_RANK.map((n,i)=>[i,n])],"setGearInventoryFilter('quality',this.value)")}${choose('鑑定狀態',identifyFilter,[['all','全部'],['identified','已鑑定'],['unidentified','未鑑定']],'setBagIdentifyFilter(this.value)')}<label class="bag-field"><span>裝等下限</span><input type="number" min="1" aria-label="裝等下限" value="${attr(f.levelMin)}" onchange="setGearInventoryFilter('levelMin',this.value)"></label><label class="bag-field"><span>裝等上限</span><input type="number" min="1" aria-label="裝等上限" value="${attr(f.levelMax)}" onchange="setGearInventoryFilter('levelMax',this.value)"></label><button type="button" onclick="clearBagFilters()">清除篩選</button></div>`:'';
@@ -309,6 +309,6 @@
   /* Tab switches restore each tab's own grid scroll; ordinary redraws keep the current one (SCROLL_REGIONS). */
   const after=globalThis.__EMBERWILD_AFTER_RENDER;
   globalThis.__EMBERWILD_AFTER_RENDER=function(...args){const out=after?.apply(this,args);{/* keep an open bag item dialog in step with the bag; another dialog that replaced it has no .bag-item-dialog-top */const m=$('modal');if(m?.open&&m.querySelector(':scope>.bag-item-dialog-top')){const html=bagItemDialogHTML();if(html){if(m.innerHTML!==html)m.innerHTML=html;}else closeModal();}}if(restoreScroll){const pane=document.querySelector('#app .bag-grid-pane');if(pane){pane.scrollTop=scrolls.get(restoreScroll)||0;restoreScroll=null;}}return out;};
-  const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);selection.clear();lastIndex.clear();scrolls.clear();identifyFilter='all';tokenQuality='all';filtersOpen=false;gemMulti=false;gemPicked.clear();gearKindSort=false;tokenKindSort=false;pickSlot='all';pickQuality='all';return out;};
+  const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);selection.clear();lastIndex.clear();scrolls.clear();identifyFilter='all';tokenQuality='all';filtersOpen=false;gemMulti=false;gemPicked.clear();gearKindSort=false;tokenKindSort=false;pickSlot='all';pickQuality='all';pickSockets='all';return out;};
   globalThis.resetSession=resetSession;
 })();

@@ -97,6 +97,8 @@
         btnLabel: '進入商店'
       }
     ];
+    const lakeReady = lakeUnlocked ? Math.max(0, Number(globalThis.wishingLakeReminder?.()?.ready) || 0) : 0;
+    const cardBadge = card => card.id === 'wishingLake' && !card.locked && lakeReady ? `<span class="number-badge town-card-badge" aria-label="許願湖提醒 ${lakeReady}">${lakeReady}</span>` : '';
     // Place unlocked features first and not-yet-unlocked features at the end.
     cards.sort((a, b) => Number(a.locked) - Number(b.locked));
 
@@ -105,7 +107,7 @@
         <article class="town-hub-card ${card.locked ? 'is-stage-locked' : ''}" data-town-card="${card.id}">
           <div>
             <div class="town-hub-card-head">
-              <h2 class="town-hub-card-title">${svg(card.icon, 18)}${esc(card.title)}</h2>
+              <h2 class="town-hub-card-title">${svg(card.icon, 18)}${esc(card.title)}${cardBadge(card)}</h2>
             </div>
             <p class="town-hub-card-desc">${esc(card.desc)}</p>
           </div>

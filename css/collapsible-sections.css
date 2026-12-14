@@ -1,0 +1,9 @@
+/* Folding panels: the page scrolls, panels grow to their content. */
+#app main.has-collapsible-panels .panel.is-collapsible{overflow:visible;max-height:none;height:auto;flex:0 0 auto;min-height:0;scrollbar-gutter:auto}
+#app main .is-collapsible>h2.collapsible-title{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}
+#app main .is-collapsible>h2.collapsible-title::before{content:'▾';font-size:.85em;color:var(--gold);transition:transform .15s}
+#app main .is-collapsed>h2.collapsible-title{margin-bottom:0}
+#app main .is-collapsed>h2.collapsible-title::before{transform:rotate(-90deg)}
+#app main .panel.is-collapsed>:not(h2:first-child){display:none!important}
+#app main .is-collapsible>h2.collapsible-title:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.town-card-badge{margin-left:6px;vertical-align:middle}
