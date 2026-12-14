@@ -2902,3 +2902,10 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `css/tutorial.css`、`css/tabletop-paper.css`：刪除 `#tutorial-card`、`#tutorial-spotlight`、`.tutorial-ring` 等卡片樣式。
 - `tests/tutorial-system.test.cjs`：刪除未使用的 `active`／`step` 輔助函式。
 - `index.html`：更新上列檔案的快取參數。
+
+## v0.316.03 舊版頁面快取造成教學驗證失敗
+
+新開網頁時瀏覽器可能沿用快取中的舊 index.html，載入舊版 `tutorial-model.js`，但平衡資料一律抓最新版，於是出現「遊戲不支援這個事件：enhanceOpened」「引導目標不存在：enhance.socketTab」。手動重新載入會重新驗證 HTML 所以正常。
+
+- `js/balance/published-loader.js`：啟動時以 `cache:'reload'` 取得最新 index.html，腳本清單和目前頁面不同就重新載入一次（以 sessionStorage 記錄版本避免無限重載）。
+- `index.html`：更新載入器快取參數。

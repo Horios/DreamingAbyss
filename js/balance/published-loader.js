@@ -79,6 +79,15 @@
   }
   try{
     const build=await readJSON('data/build.json?build='+Date.now(),'版本資訊'),runtimeVersion=build.commit==='development'?String(Date.now()):build.commit;
+    // A cached index.html can name older plain scripts (e.g. the tutorial contract) than the no-store
+    // balance data expects. Compare the script list with a fresh copy and reload once if it changed.
+    try{
+      const scriptsOf=doc=>Array.from(doc.querySelectorAll('script[src],script[data-balance-src]'),n=>n.getAttribute('src')||n.getAttribute('data-balance-src')).join('\n');
+      const response=await fetch(location.pathname+location.search,{cache:'reload'});
+      if(response.ok){const fresh=new DOMParser().parseFromString(await response.text(),'text/html');const flag='emberwild-stale-html-reload',mismatch=scriptsOf(fresh)!==scriptsOf(document);
+        if(mismatch&&sessionStorage.getItem(flag)!==build.commit){sessionStorage.setItem(flag,build.commit);location.reload();return;}
+        if(!mismatch)sessionStorage.removeItem(flag);}
+    }catch(error){console.warn('無法確認頁面版本',error);}
     update('正在確認戰鬥畫面樣式');
     await verifyBattleStyles(runtimeVersion);
     // data/balance.json is generated from data/balance/<module>.json; the manifest lists the modules and the
