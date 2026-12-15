@@ -2928,3 +2928,14 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `css/item-slots.css`：戰鬥標題列的「名字 · 人物等級」不再被截成「人物等…」，改由經驗條縮短。
 - `js/world/daily-commissions.js`：左側總覽在每日委託四項完成後，隱藏所有任務區塊，只顯示「今日任務已完成」。
 - `index.html`：更新快取參數。
+
+## v0.318 合併 ai-studio 城外荒野地圖背景與新技能
+
+合併 `ai-studio` 的 `b39efe4`（feat(battle): add map1 backgrounds and new skills）。
+
+- `data/art/`：新增城外荒野與 BOSS 戰場背景、地圖 2 怪物、裝備、材料與技能圖。
+- `data/balance.json`、`data/balance/`：新增地圖 2 城外荒野的怪物、掉落、專屬裝備型態、商店 Lv.10 套裝、技能（毒箭等）、被動、教學與經濟設定。
+- `css/tabletop-paper.css`、`css/visual-standard.css`：地圖 1 與 BOSS 戰場背景樣式。
+- `css/enhance-window.css`、`js/ui/enhance-window.js`：手機版強化選單排版調整。
+- `js/combat/`、`js/skills/gear-skills.js`、`js/equipment/equipment-identity.js`、`js/items/crafting.js` 等：支援中毒、致盲、順手牽羊、大地震顫、石心庇護與 BOSS 副手製作。
+- `tests/map1-wasteland.test.cjs`：依測試規範只保留資料契約測試，刪除載入完整遊戲的七個高階測試。
