@@ -211,7 +211,25 @@
     add(ledgerSlots('item:xp-voucher',[party?.regionVouchers?.xpTickets||0]));
     for(const [t,n] of Object.entries(tickets()))add(ledgerSlots('item:companion-ticket-'+t,[n]));
     const usage=M.slotUsage(r.store,{tabOf:id=>{const d=definition(id);return d.occupiesSlot?d.tab:null;},instances:{equipment:loose.length-tokens,token:tokens},extra,settings:gameplaySettingsRef()?.inventory});
+    const bought=M.normalizeExpansions(party?.bagExpansions);
+    for(const [k,t] of Object.entries(usage.tabs)){t.base=t.capacity;t.purchased=bought[k];t.capacity=M.expandedCapacity(t.base,bought[k],t.maxCapacity);t.free=Math.max(0,t.capacity-t.used);t.over=Math.max(0,t.used-t.capacity);}
     return {...usage,enforced:true};
+  }
+  /* Gold slot expansion: quote / buy `count` slots (multiple of 10) for one tab; the whole amount is paid at once. */
+  function expansionQuote(tab,count){
+    const t=slots().tabs[tab];if(!t)throw Error('未知的背包分頁：'+tab);
+    const limit=Math.min(M.EXPANSION.max,t.maxCapacity),room=Math.max(0,limit-t.capacity);
+    if(count===undefined)return {tab,capacity:t.capacity,room,gold:0};
+    if(count>room)throw RangeError(t.label+'最多還能擴充 '+room+' 格');
+    return {tab,capacity:t.capacity,room,count,after:t.capacity+count,gold:M.expansionCost(t.capacity,count)};
+  }
+  function expand(tab,count){
+    const q=expansionQuote(tab,count);
+    if(!(Number(state.gold)>=q.gold))throw Error('金幣不足：需要 '+q.gold.toLocaleString()+' 金幣');
+    const bought=M.normalizeExpansions(party.bagExpansions);bought[tab]+=count;
+    state.gold-=q.gold;party.bagExpansions=bought;
+    if(typeof save==='function')save();
+    return q;
   }
   function byCategory(category){
     if(!M.CATEGORIES[category])throw Error('未知的物品分類：'+category);
@@ -231,7 +249,7 @@
     const ids=new Set();for(const g of gearBag()){if(ids.has(g.id))problems.push('裝備識別碼重複 '+g.id);ids.add(g.id);}
     return problems;
   }
-  const api={VERSION:M.VERSION,audit,model:M,definition,gearDefinition,count,has,add,remove,removeMany,merge,split,stacks,snapshot,restore,getGear,createGear,addGear:addGearInstance,slots,byCategory,settings,
+  const api={VERSION:M.VERSION,audit,model:M,definition,gearDefinition,count,has,add,remove,removeMany,merge,split,stacks,snapshot,restore,getGear,createGear,addGear:addGearInstance,slots,expansionQuote,expand,byCategory,settings,
     ensure:ensureInventory,_debug:()=>parties.get(party)};
   globalThis.EmberwildItems=api;
   /* Existing bag page: show the computed slot usage next to the category tabs. */

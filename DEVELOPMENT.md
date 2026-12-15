@@ -3015,3 +3015,13 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 ## v0.324.07 背包紅點來源標示
 
 - 背包入口紅點的來源是「洗鍊結果尚未確認」的裝備。物品欄裝備格新增左下紅色「!」標記，滑鼠停在紅點上會顯示說明。
+
+## v0.325 背包格子金幣擴充
+
+合併 `claude/jolly-brown-2ew28y`。背包六個分頁各自用金幣擴充格子，每次 10 格為一階，每個分頁最多 1000 格。
+
+- `js/items/inventory-model.js`：新增 `EXPANSION`、`expansionBlockCost`、`expansionCost`、`normalizeExpansions`、`expandedCapacity`。第 k 階（101～110 格為第 1 階）約 12,210·k 金幣，由四捨五入的累計總額相減而得，每個分頁 100 → 1000 格總價剛好 50,000,000，每階都比前一階貴。
+- `js/items/inventory-runtime.js`：`slots()` 的開放格數加上已購買格數；新增 `expansionQuote(tab,count)` 與 `expand(tab,count)`，一次扣款。
+- `js/core/core-game.js`：存檔新增 `bagExpansions`（各分頁已購買格數）；`RULES.bagCapacity` 取平衡設定與「裝備＋信物分頁開放格數」的較大值，裝備保存上限隨擴充提高。
+- `js/ui/inventory-grid.js`：格數旁新增「擴充格子」按鈕，對話框可直接輸入格數（10 的倍數），即時顯示擴充後格數與總價。
+- `tests/inventory-model.test.cjs`：擴充價格、存檔整理與上限的底層測試。
