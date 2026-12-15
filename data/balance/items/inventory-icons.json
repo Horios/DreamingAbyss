@@ -322,6 +322,7 @@
   {
     "kind": "material",
     "key": "粉塵",
+    "maxStack": 9999,
     "iconType": "auto",
     "description": "基礎裝備強化與以太鍛鐵製作材料，不可販售。",
     "saleEnabled": false
@@ -569,6 +570,7 @@
   {
     "kind": "material",
     "key": "寶石粉塵",
+    "maxStack": 9999,
     "iconType": "lucide:gem",
     "description": "分解寶石取得，專供寶石製作；與裝備強化粉塵分開計算。",
     "saleEnabled": true
