@@ -545,7 +545,8 @@
       return row;
     };
     Object.assign(add(g.goddessBlessing==='wilderness'?'基底數值（女神恩賜・Lv.10）':'基底數值').stats,b.raw);
-    const effects=g.boss===undefined?baseEffectEntries(g):identityEffectEntriesForGear(g);
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    const effects=g.boss===undefined?[...baseEffectEntries(g).filter(e=>!(acc&&e.key==='flatAttack'&&!e.value)),...(acc?.effects||[]).map(e=>({...e,source:'base'}))]:identityEffectEntriesForGear(g);
     const baseCount=growth?growth.baseCount:effects.length;
     if(!baseCount)add('基底效果');
     effects.slice(0,baseCount).forEach((e,i)=>add((g.boss===undefined?'基底效果 ':'BOSS 專屬加成 ')+(i+1),effectText(e),e));

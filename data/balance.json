@@ -6849,12 +6849,8 @@
           ],
           "fixedEffects": [
             {
-              "key": "flatHp",
-              "value": 12
-            },
-            {
-              "key": "flatDefense",
-              "value": 1
+              "key": "flatAttack",
+              "value": 0
             }
           ]
         }
@@ -7022,15 +7018,7 @@
           "fixedEffects": [
             {
               "key": "flatAttack",
-              "value": 2
-            },
-            {
-              "key": "flatHp",
-              "value": 6
-            },
-            {
-              "key": "skillDamagePct",
-              "value": 4
+              "value": 0
             }
           ]
         }
@@ -7208,11 +7196,7 @@
           "fixedEffects": [
             {
               "key": "flatAttack",
-              "value": 4
-            },
-            {
-              "key": "crit",
-              "value": 2
+              "value": 0
             }
           ]
         }
@@ -7315,15 +7299,7 @@
           "fixedEffects": [
             {
               "key": "flatAttack",
-              "value": 2
-            },
-            {
-              "key": "flatHp",
-              "value": 6
-            },
-            {
-              "key": "crit",
-              "value": 3
+              "value": 0
             }
           ]
         }

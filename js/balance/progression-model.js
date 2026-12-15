@@ -231,7 +231,12 @@
     'job1-slot3-form0':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restMp',value:1+.5*p}]},
     'job1-slot2-form0':{base:{atk:3,hp:0},perPlus:{atk:1},effects:()=>[]},
     'job2-slot2-form0':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'speedPct',value:5+Math.floor(p/2)}]},
-    'job0-slot3-form0':{base:{atk:0,hp:6},perPlus:{hp:2},effects:()=>[]}
+    'job0-slot3-form0':{base:{atk:0,hp:6},perPlus:{hp:2},effects:()=>[]},
+    // 10 級版本：白值 ×2，強化成長與 1 級版本相同。
+    'job3-slot3-form10':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'crit',value:2+Math.floor(p/2)}]},
+    'job2-slot3-form10':{base:{atk:6,hp:0},perPlus:{atk:1},effects:()=>[]},
+    'job1-slot3-form10':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restMp',value:2+.5*p}]},
+    'job0-slot3-form10':{base:{atk:0,hp:12},perPlus:{hp:2},effects:()=>[]}
   };
   function accessoryStats(formId,plus){
     const r=ACCESSORY_RULES[formId];if(!r)return null;
