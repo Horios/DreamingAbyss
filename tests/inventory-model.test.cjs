@@ -62,3 +62,12 @@ test('layout round trip keeps uids and order; reconcile rebuilds only mismatched
  const n=M.createStore();M.add(n,'material:鍛鐵',1500,capOf);assert.equal(M.normalize(n,()=>500),true);assert.deepEqual(n.stacks.map(x=>x.qty),[500,500,500]);assert.equal(M.total(n,'material:鍛鐵'),1500);assert(n.stacks.every(x=>x.qty<=500));
  assert.equal(new Set(n.stacks.map(x=>x.uid)).size,n.stacks.length);
 });
+test('gold slot expansion: 10-slot blocks, rising cost, 100→500 costs exactly 10,000,000',()=>{
+ assert.equal(M.expansionCost(100,400),10_000_000);
+ assert.equal(M.expansionCost(100,10),16000);assert.equal(M.expansionCost(490,10),484000);
+ assert.equal(M.expansionCost(100,30),M.expansionCost(100,10)+M.expansionCost(110,10)+M.expansionCost(120,10));
+ assert.ok(M.expansionCost(200,10)>M.expansionCost(190,10));
+ assert.throws(()=>M.expansionCost(100,15),RangeError);assert.throws(()=>M.expansionCost(100,0),RangeError);assert.throws(()=>M.expansionCost(400,110),RangeError);
+ assert.deepEqual(M.normalizeExpansions({equipment:30,gem:-5,material:25,token:'x',special:9999}),{equipment:30,token:0,gem:0,material:20,consumable:0,special:400});
+ assert.equal(M.expandedCapacity(100,400,3000),500);assert.equal(M.expandedCapacity(100,40,120),120);assert.equal(M.expandedCapacity(100,0),100);
+});

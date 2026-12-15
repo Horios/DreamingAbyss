@@ -230,7 +230,28 @@
   /* Split a quantity into stack sizes, e.g. 1500 at 999 → [999,501]. */
   function stackSizes(qty,cap){checkQty(qty);const out=[];while(qty>0){out.push(Math.min(cap,qty));qty-=Math.min(cap,qty);}return out;}
 
+  /* Gold slot expansion (per tab, saved on the party). Slots open 10 at a time up to 500 per tab; block k (1 = slots
+     101–110, counted from the 100-slot baseline) costs 12000·k + 4000 gold, so slots 101–500 cost exactly 10,000,000. */
+  const EXPANSION={step:10,baseline:100,max:500,perBlock:12000,flat:4000};
+  function expansionBlockCost(k){return EXPANSION.perBlock*k+EXPANSION.flat;}
+  // Gold to open `slots` more slots on a tab that currently opens `capacity`. Throws when the request is invalid.
+  function expansionCost(capacity,slots){
+    if(!Number.isSafeInteger(slots)||slots<=0||slots%EXPANSION.step)throw RangeError('擴充格數必須是 '+EXPANSION.step+' 的正整數倍');
+    if(!Number.isSafeInteger(capacity)||capacity+slots>EXPANSION.max)throw RangeError('每個分頁最多擴充到 '+EXPANSION.max+' 格');
+    const first=Math.floor(Math.max(0,capacity-EXPANSION.baseline)/EXPANSION.step)+1;let gold=0;
+    for(let k=first;k<first+slots/EXPANSION.step;k++)gold+=expansionBlockCost(k);
+    return gold;
+  }
+  // Purchased extra slots per tab, cleaned from a save: non-negative multiples of the step, at most max − baseline.
+  function normalizeExpansions(raw){
+    const out={};for(const k of Object.keys(TABS)){const n=raw&&typeof raw==='object'?raw[k]:0;out[k]=Number.isSafeInteger(n)&&n>0?Math.min(EXPANSION.max-EXPANSION.baseline,n-n%EXPANSION.step):0;}
+    return out;
+  }
+  // Open slots after expansion: base + purchased, never above the expansion ceiling or the tab's maxCapacity (unless base already is).
+  function expandedCapacity(base,purchased,maxCapacity=MAX_CAPACITY){return Math.max(base,Math.min(base+(purchased||0),EXPANSION.max,maxCapacity));}
+
   const api={VERSION,TABS,CATEGORIES,DEFAULT_SETTINGS,MAX_STACK,MAX_CAPACITY,parseId,itemId,validId,classify,normalizeSettings,settingsIssues,overrideIssues,definition,instanceDefinition,
-    createStore,total,items,stacksOf,isStandard,add,remove,removeMany,setTotal,merge,split,normalize,slotUsage,serialize,validateLayout,reconcile,sortBySavedOrder,stackByUid,stackSizes};
+    createStore,total,items,stacksOf,isStandard,add,remove,removeMany,setTotal,merge,split,normalize,slotUsage,serialize,validateLayout,reconcile,sortBySavedOrder,stackByUid,stackSizes,
+    EXPANSION,expansionBlockCost,expansionCost,normalizeExpansions,expandedCapacity};
   root.EmberwildInventory=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

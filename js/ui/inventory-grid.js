@@ -272,7 +272,7 @@
   function usageHTML(t,usage){
     const u=usage?.tabs?.[t.tab];if(!u)return '';
     const over=u.used>u.capacity;
-    return `<span class="bag-usage${over?' is-over':''}" data-inventory-tab="${t.tab}" data-inventory-slots="${u.used}" title="${t.label}格數：已開放 ${u.capacity} 格，上限 ${u.maxCapacity} 格"><b>${u.used}</b>／${u.capacity}</span>${usage.enforced===false?'<span class="small bag-usage-note">容量尚未限制</span>':''}`;
+    return `<span class="bag-usage${over?' is-over':''}" data-inventory-tab="${t.tab}" data-inventory-slots="${u.used}" title="${t.label}格數：已開放 ${u.capacity} 格，上限 ${u.maxCapacity} 格"><b>${u.used}</b>／${u.capacity}</span>${u.capacity<Math.min(500,u.maxCapacity)?`<button type="button" class="bag-expand-open" onclick="openBagExpansion('${t.tab}')">擴充格子</button>`:''}${usage.enforced===false?'<span class="small bag-usage-note">容量尚未限制</span>':''}`;
   }
 
   /* ---------- page ---------- */
@@ -295,6 +295,20 @@
     const note=filtered?`<p class="small bag-filter-note">篩選中：顯示 ${list.length} 格</p>`:'';
     return `<section class="panel bag-panel gear-management-panel" data-bag-category="${t.id}">${tabsHTML(usage)}<div class="bag-toolbar"><div class="bag-meta">${usageHTML(t,usage)}<span class="bag-gold">◈ ${num(state.gold)} 金幣</span></div>${tools}${(t.id==='equipment'||t.id==='tokens')&&typeof openEnhanceWindow==='function'?`<button type="button" class="bag-enhance-open" onclick="openEnhanceWindow(${e?.g?`'${attr(e.g.id)}'`:''})">強化</button>`:''}</div>${full}${note}<div class="bag-layout${side?' has-compare':''}${floating?' is-full':''}"><div class="bag-grid-pane"><div class="bag-grid${batch?' is-batch':''}" role="group" aria-label="${t.label}格子">${cells}${empty(pad)}</div>${!list.length&&filtered?'<p class="empty">沒有符合條件的道具。</p>':''}</div>${floating?'':`<section class="inventory-detail-wrap bag-detail" aria-label="道具詳細資訊">${detailHTML(t,e)}</section>`}${side}</div></section>`;
   }
+  /* ---------- gold slot expansion (10 slots per step, up to 500 per tab) ---------- */
+  let expandTab=null;
+  function expansionHTML(count){
+    const q=items().expansionQuote(expandTab),label=items().slots().tabs[expandTab].label;
+    let price='',ok=false;
+    if(count!==undefined){try{const r=items().expansionQuote(expandTab,count);ok=state.gold>=r.gold;price=`擴充後 ${r.after} 格 · 共需 <b>${num(r.gold)}</b> 金幣${ok?'':'（金幣不足）'}`;}catch(e){price=attr(e.message);}}
+    return `<h2>擴充${label}格子</h2><p>目前 ${q.capacity} 格，最多還能擴充 ${q.room} 格。每次以 10 格為單位，越後面的格子價格越高。</p><label class="bag-field"><span>擴充格數</span><input id="bagExpandCount" type="number" min="10" max="${q.room}" step="10" value="${count??10}" oninput="previewBagExpansion(this.value)"></label><p class="small" id="bagExpandPrice">${price}</p><p class="small">持有 ${num(state.gold)} 金幣</p><div class="actions"><button type="button" class="primary" onclick="confirmBagExpansion()" ${ok?'':'disabled'}>支付並擴充</button><button type="button" onclick="closeModal()">取消</button></div>`;
+  }
+  globalThis.openBagExpansion=function(tab){expandTab=tab;const m=$('modal');m.innerHTML=expansionHTML(10);if(!m.open)m.showModal();};
+  globalThis.previewBagExpansion=function(v){const m=$('modal'),n=Math.floor(Number(v));m.innerHTML=expansionHTML(Number.isFinite(n)?n:0);const i=$('bagExpandCount');if(i){i.value=v;i.focus();}};
+  globalThis.confirmBagExpansion=function(){
+    const n=Math.floor(Number($('bagExpandCount')?.value));
+    try{const r=items().expand(expandTab,n);closeModal();render();toast(`已擴充 ${n} 格，花費 ${num(r.gold)} 金幣`);return true;}catch(e){toast(e.message||String(e));return false;}
+  };
   equipmentView=function(){return bagView();};
   globalThis.equipmentView=equipmentView;
   globalThis.__EMBERWILD_BAG_GRID={tabs:TABS,entries:()=>entries(current()),selected,view:bagView};
