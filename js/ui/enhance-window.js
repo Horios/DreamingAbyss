@@ -35,16 +35,17 @@
     return Object.keys(STAT_LABELS).filter(k=>(b[k]||0)!==(a[k]||0)).map(k=>[STAT_LABELS[k],`${b[k]-a[k]>0?'+':''}${b[k]-a[k]}`]);
   }
   function failText(r){return r.fail==='destroy'?'失敗時裝備損毀':Number.isInteger(r.fail)?`失敗時降至 +${r.fail}`:'失敗不降級';}
-  const OPS=[['enhance','裝備強化'],['reforge','洗鍊'],['socket','寶石鑲嵌'],['extract','信物萃取']];
+  const OPS=[['enhance','裝備強化'],['reforge','洗鍊'],['socket','寶石鑲嵌'],['extract','信物萃取'],['blessing','女神恩賜']];
   let op='enhance',pickTab='bag';
   const identified=g=>!!g&&!g.unidentified;
   const enhanceable=g=>identified(g)&&(isToken(g)||g.canEnhance!==false);
+  const blessingAPI=()=>globalThis.__EMBERWILD_GODDESS_BLESSING;
   // Which items each tab can work on.
-  const fits={enhance:enhanceable,reforge:g=>identified(g)&&!isToken(g),socket:g=>identified(g)&&!isToken(g)&&g.skillSockets?.count>0,extract:g=>identified(g)&&!isToken(g)&&!!g.skillId};
+  const fits={enhance:enhanceable,reforge:g=>identified(g)&&!isToken(g),socket:g=>identified(g)&&!isToken(g)&&g.skillSockets?.count>0,extract:g=>identified(g)&&!isToken(g)&&!!g.skillId,blessing:g=>!!blessingAPI()?.canSelectInWorkshop?.(g)};
   const fit=g=>(fits[op]||enhanceable)(g);
   function sideHTML(){
     return `<aside class="enhance-side"><div class="enhance-window-title">ENHANCE</div>
-      <nav class="enhance-menu" aria-label="裝備改造">${OPS.map(([id,label])=>`<button type="button" class="${id===op?'is-active':''}" ${id===op?'aria-current="page"':''} onclick="enhanceWindowOpenDrawer('${id}')">${label}</button>`).join('')}</nav>
+      <nav class="enhance-menu" aria-label="裝備改造">${OPS.map(([id,label])=>`<button type="button" class="${id===op?'is-active':''}" ${id===op?'aria-current="page"':''} ${id==='blessing'?'data-tutorial-target="enhance.blessingTab"':''} onclick="enhanceWindowOpenDrawer('${id}')">${label}</button>`).join('')}</nav>
     </aside>`;
   }
   // Only the numbers of the item in the window, never the hero's totals.
@@ -118,17 +119,65 @@
       ${sk&&tok?`<p class="small">「${esc(sk.name)}」將永久萃取到「${esc(equipmentDisplayName(tok))}」，原裝備會消耗${cur?`；信物原有技能「${esc(cur.name)}」會被覆蓋`:''}。</p>`:''}
       <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowExtract()" ${sk&&tok?'':'disabled'}>萃取</button></div></section>`;
   }
+  function blessingGuideHTML(){
+    const cfg=blessingAPI()?.WILDERNESS;
+    const matName=cfg?.name||'女神恩賜－荒野';
+    const goldCost=(cfg?.upgradeGold??50000).toLocaleString();
+    const recipeText=(cfg?.recipe||[]).map(r=>`${r.material} ×${r.qty}`).join('、');
+    return `<section class="enhance-box enhance-blessing-guide" data-tutorial-target="enhance.blessingPanel">
+      <h3>女神恩賜教學</h3>
+      <ol class="enhance-blessing-steps">
+        <li><b>合成恩賜素材：</b>前往城鎮「素材製作」，以 ${esc(recipeText||'毒蛇之牙 ×200、劫匪銅幣 ×200、裹沙之羽 ×200、魔力石塊 ×3')} 製作「${esc(matName)}」。</li>
+        <li><b>適用裝備範圍：</b>限「無名密林（第一張地圖）」的怪物掉落裝備與 BOSS 製作裝備（古木誓約系列），不含新手裝、劇情裝與商店裝。</li>
+        <li><b>升階至 Lv.10：</b>放入裝備後消耗「${esc(matName)} ×1」與 ${goldCost} 金幣，基底數值升至 10 級水準，並完整保留原有 +N 強化、隨機詞綴、寶石鑲嵌與裝備技能。</li>
+      </ol>
+      <div class="enhance-blessing-actions">
+        <button type="button" onclick="closeEnhanceWindow();openTownHub('materials')">前往素材製作</button>
+        <button type="button" onclick="enhanceWindowBlessingGuide()">開啟教學彈窗</button>
+      </div>
+    </section>`;
+  }
+  function blessingBody(g){
+    const info=blessingAPI()?.previewWilderness?.(g);
+    if(!info)return `<section class="enhance-box"><p class="small">女神恩賜系統尚未就緒。</p></section>${blessingGuideHTML()}`;
+    const matSlot=typeof itemSlotHTML==='function'?itemSlotHTML('material',info.recipe.name,{count:info.needMaterial,detailLabel:'所需數量'}):`<span>${esc(info.recipe.name)} ×${info.needMaterial}</span>`;
+    const shortMat=info.haveMaterial<info.needMaterial,shortGold=info.haveGold<info.needGold;
+    const shortReason=shortMat&&shortGold?'素材與金幣不足':shortMat?`缺少 ${info.recipe.name}`:`金幣不足（需 ${info.needGold.toLocaleString()} 金幣）`;
+    let body;
+    if(info.alreadyBlessed){
+      body=`<p class="enhance-note gold">此裝備已接受「${esc(info.recipe.name)}」，基底數值已達 Lv.${info.afterLevel}。</p>`;
+    }else if(!info.eligible){
+      body=`<p class="enhance-note small">僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備。</p>`;
+    }else{
+      body=`<section class="enhance-box"><h3>恩賜後數值變化</h3>${info.delta.length?`<ul class="enhance-delta">${info.delta.map(d=>`<li><span>${esc(d.label)}</span><b>${d.before} → ${d.after} (+${d.diff})</b></li>`).join('')}</ul>`:'<p class="small">數值無變化</p>'}<p class="small">完整保留原有 +N 強化、隨機詞綴、寶石鑲嵌與裝備技能。</p></section>
+        <section class="enhance-box"><h3>使用材料與費用</h3>
+          <div class="enhance-blessing-cost">${matSlot}<span class="enhance-blessing-gold">◈ ${info.needGold.toLocaleString()} 金幣</span></div>
+          <ul class="enhance-owned">
+            <li class="${shortMat?'is-short':''}"><span>${esc(info.recipe.name)}</span><b>${info.haveMaterial.toLocaleString()} / ${info.needMaterial.toLocaleString()}</b></li>
+            <li class="${shortGold?'is-short':''}"><span>金幣</span><b>${info.haveGold.toLocaleString()} / ${info.needGold.toLocaleString()}</b></li>
+          </ul>
+        </section>
+        <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowBless()" ${info.ready?'':'disabled'}>施予女神恩賜</button>${info.ready?'':`<p class="small">${esc(shortReason)}</p>`}</div>`;
+    }
+    return `<div class="enhance-step"><span>Lv.${info.beforeLevel}</span><span class="enhance-arrow">${info.alreadyBlessed?'✓':'›››'}</span><span>Lv.${info.afterLevel}</span></div>${body}${blessingGuideHTML()}`;
+  }
   function opBody(g){
     if(op==='enhance')return enhanceBody(g);
     if(op==='socket')return socketBody(g);
     if(op==='extract')return extractBody(g);
+    if(op==='blessing')return blessingBody(g);
     const html=globalThis.__EMBERWILD_GEAR_OPS?.[op]?.(g)||'';
     return `<section class="enhance-box enhance-op enhance-op-${op}">${html||'<p class="small">這件道具不能進行此操作。</p>'}</section>`;
   }
   function mainHTML(g){
     const title=OPS.find(x=>x[0]===op)?.[1]||'裝備強化';
     const head=`<div class="enhance-window-title"><span>${esc(title)}</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">×</button></div>`;
-    if(!g)return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div><p class="enhance-hint">點擊中央裝備格選擇要改造的裝備</p></div>${candidates().length?'':'<p class="enhance-note small">背包與裝備欄沒有可進行此操作的道具。</p>'}</section>`;
+    if(!g){
+      const emptyNote=op==='blessing'
+        ?'背包與裝備欄目前沒有可施予女神恩賜的第一張地圖裝備（無名密林怪物掉落裝備或 BOSS 製作裝備）。'
+        :'背包與裝備欄沒有可進行此操作的道具。';
+      return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div><p class="enhance-hint">點擊中央裝備格選擇要改造的裝備</p></div>${candidates().length?'':`<p class="enhance-note small">${emptyNote}</p>`}${op==='blessing'?blessingGuideHTML():''}</section>`;
+    }
     const name=esc(equipmentDisplayName(g)),q=gearTierKey(g);
     const quality=isToken(g)?'夥伴信物':(typeof qualityTag==='function'?qualityTag(g):'');
     return `<section class="enhance-main">${head}
@@ -171,6 +220,21 @@
       <div class="enhance-pick-tabs" role="tablist">${[['bag','背包'],['worn','裝備欄']].map(([id,l])=>`<button type="button" role="tab" aria-selected="${id===pickTab}" class="${id===pickTab?'is-active':''}" onclick="enhanceWindowPickerTab('${id}')">${l}</button>`).join('')}</div>
       ${cells?`<div class="enhance-pick-grid">${cells}</div>`:'<p class="enhance-note small">沒有可放入的道具。</p>'}`;
   }
+  function maybeStartBlessingTutorial(){
+    const T=globalThis.__EMBERWILD_TUTORIAL;
+    if(!T)return;
+    T.notify?.('blessingOpened');
+    if(party?.tutorials?.auto===false)return;
+    const r=T.records?.()?.records?.goddess_blessing;
+    if(!r?.completed&&!r?.skipped)T.start?.('goddess_blessing','normal');
+  }
+  globalThis.enhanceWindowBlessingGuide=function(){
+    const T=globalThis.__EMBERWILD_TUTORIAL;
+    if(!T?.start)return false;
+    const out=T.start('goddess_blessing','replay');
+    if(!out?.ok)T.start('goddess_blessing','normal');
+    return true;
+  };
   globalThis.enhanceWindowOpenPicker=function(kind){pickFor=kind==='target'?'target':'main';const d=picker();d.innerHTML=pickerHTML();if(!d.open)d.showModal();return true;};
   globalThis.enhanceWindowPickerTab=function(t){pickTab=t==='worn'?'worn':'bag';const d=picker();d.innerHTML=pickerHTML();};
   globalThis.enhanceWindowClosePicker=function(){const d=document.getElementById('enhance-picker');if(d?.open)d.close();};
@@ -187,6 +251,12 @@
     if(ok){gearId=null;targetId=null;op='extract';}
     if(!document.getElementById('enhance-window')?.open)dialog().showModal();
     draw();return ok;};
+  globalThis.enhanceWindowBless=function(){
+    if(!gearId)return false;
+    const ok=globalThis.applyGoddessBlessingWilderness?.(gearId);
+    draw();if(typeof render==='function')render();
+    return !!ok;
+  };
   // Opened from the town workshop, the bag or the gear window; without an id it starts on the first item that fits.
   globalThis.openEnhanceWindow=function(id,kind){
     if(kind&&OPS.some(x=>x[0]===kind))op=kind;else if(id!=null)op='enhance';
@@ -195,18 +265,26 @@
     const nextId=id==null?null:String(id);
     if(gearId!==nextId){targetId=null;sockIdx=0;}
     gearId=nextId;const d=dialog();draw();
-    if(!d.open)d.showModal();if(gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('enhanceOpened');if(op==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
+    if(!d.open)d.showModal();
+    if(gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('enhanceOpened');
+    if(op==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');
+    if(op==='blessing')maybeStartBlessingTutorial();
+    return true;
   };
   globalThis.closeEnhanceWindow=function(){enhanceWindowClosePicker();const d=document.getElementById('enhance-window');gearId=null;if(d?.open)d.close();if(d)delete d.dataset.html;};
   globalThis.enhanceWindowRefresh=function(){if(document.getElementById('enhance-window')?.open)draw();};
   globalThis.enhanceWindowEnhance=function(){if(!gearId)return false;const id=gearId;const out=enhance(id);if(!findGear(id))gearId=null;draw();if(typeof render==='function')render();return out;};
   // Extracting uses up the source item: follow the token that received the skill.
   globalThis.enhanceWindowExtracted=function(from,to){if(gearId===String(from))gearId=null;enhanceWindowRefresh();};
-  // The four operations are tabs of this window.
+  // The five operations are tabs of this window.
   globalThis.enhanceWindowOpenDrawer=function(kind){
     if(!OPS.some(x=>x[0]===kind))return false;op=kind;
     if(gearId&&!fit(findGear(gearId)))gearId=null;
-    targetId=null;draw();if(kind==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');return true;
+    if(!gearId&&kind==='blessing')gearId=candidates()[0]?.id??null;
+    targetId=null;draw();
+    if(kind==='socket'&&gearId)globalThis.__EMBERWILD_TUTORIAL?.notify?.('socketsOpened');
+    if(kind==='blessing')maybeStartBlessingTutorial();
+    return true;
   };
   globalThis.isEnhanceWindowOpen=()=>!!document.getElementById('enhance-window')?.open;
   const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);if(document.getElementById('enhance-window')?.open)draw();return out;};

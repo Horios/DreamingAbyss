@@ -177,10 +177,15 @@
       let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
       target=candidates.find((x,i)=>(roll-=weights[i])<0)||candidates[candidates.length-1];
     }
+    if(globalThis.__EMBERWILD_CONSUME_BLIND?.(e.id)){
+      globalThis.EmberwildBattleEffects?.result('evade',target,e,{label:'致盲・未命中'});
+      note(combatEnemyName(e)+' 因致盲，普通攻擊未造成傷害（致盲解除）','enemyDamage');
+      return;
+    }
     if(target.__controlSummon){
       target.hp=Math.max(0,target.hp-1);note(combatEnemyName(e)+' 攻擊 '+target.name+'，陷阱生命 -1（剩餘 '+target.hp+'）。','enemyDamage');onTrapHit(target,e);return;
     }
-    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=e.kind==='final'?(EmberwildSecondsCombat.bossMultiplier(e)):1;
+    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=e.kind==='final'?(DreamingAbyssSecondsCombat.bossMultiplier(e)):1;
     const formula=c.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:c.defenseEffectiveness,minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const effectiveDefense=Math.max(0,v.def*(1-Math.min(.95,ev.defenseIgnore))-ev.pierce);
     let hit=Math.max(minimumDamage,Math.round(ev.atk*(1-Math.min(c.caps.weaken,effectTotal(e.id,'weaken')))*multi*attackCoefficient-effectiveDefense*defenseCoefficient));
@@ -200,6 +205,7 @@
     if(ev.lifesteal>0)e.hp=Math.min(e.maxhp,e.hp+Math.round((beforeHp-h.hp)*ev.lifesteal));
     if(absorb>0&&hpDamage===0)note(combatEnemyName(e)+' → '+characterName(h)+' 的護盾 '+absorb+' 傷害'+(critical?'（暴擊）':'')+'（剩餘 '+Math.round(h.shield)+'）','enemyDamage');
     else note(combatEnemyName(e)+' → '+characterName(h)+' '+hpDamage+' 傷害'+(critical?'（暴擊）':'')+(absorb?'（護盾吸收 '+absorb+'，剩餘 '+Math.round(h.shield)+'）':''),'enemyDamage');
+    if(h.hp>0)globalThis.__EMBERWILD_ON_ENEMY_BASIC_HIT?.(e,h);
     if(beforeHp>0&&h.hp<=0&&typeof recordBattleDeath==='function')recordBattleDeath(h,e,battleDeathMoveName(e));
   };
 

@@ -162,7 +162,7 @@ const originalNote=note,originalCast=cast,originalGuide=guideView;
 function balanceQualityKeys(){return ['normal','fine','rare','legendary'];}
 function balanceQualityKey(rank){return balanceQualityKeys()[Math.max(0,Math.min(3,Number(rank)||0))];}
 function rankRoll(){const q=GAME_BALANCE.affixes.qualityChance,r=Math.random();let acc=0;for(let i=0;i<4;i++){acc+=Number(q[balanceQualityKeys()[i]])||0;if(r<acc)return i;}return 3;}
-function affixLabel(a,g){let sk=CLASSES[g.job??state.job].skills[a.skill??0];return a.type<4?`${AFFIX[a.type]} +${a.value}${a.type===3?'%':''}`:a.type===4?`${sk[0]} 效果 +${a.value}%`:`${sk[0]} ${sk[1]==='active'?`冷卻 ${globalThis.EmberwildSecondsCombat?.cooldownReductionText?.('affixSkill',a.value)??'−'+a.value+' 回合'}`:`觸發率 +${a.value*GAME_BALANCE.affixes.procChancePerPointPercent}%`}`;}
+function affixLabel(a,g){let sk=CLASSES[g.job??state.job].skills[a.skill??0];return a.type<4?`${AFFIX[a.type]} +${a.value}${a.type===3?'%':''}`:a.type===4?`${sk[0]} 效果 +${a.value}%`:`${sk[0]} ${sk[1]==='active'?`冷卻 ${globalThis.DreamingAbyssSecondsCombat?.cooldownReductionText?.('affixSkill',a.value)??'−'+a.value+' 回合'}`:`觸發率 +${a.value*GAME_BALANCE.affixes.procChancePerPointPercent}%`}`;}
 function affixHTML(a,g){return `<span class="affix effect-quality-${a.rank??0}">[${AFFIX_RANK[a.rank??0]}] ${affixLabel(a,g)}</span>`;}
 function bonusFor(i,type,s=state){return equipment(s).filter(g=>g.job===s.job).flatMap(g=>g.affix).filter(a=>a.type===type&&a.skill===i).reduce((n,a)=>n+a.value,0);}
 var learn;;
@@ -220,7 +220,7 @@ function regionFamily(mi){return MAPS[mi].family??(mi>6?mi-7:Math.min(mi,5));}
 function characterXp(){return 0;}function characterLevel(){return 1;}
 function legacySkillLevel(){const own=party?.legacySkillLevel;if(Number.isSafeInteger(own)&&own>0)return own;return Math.max(0,...(party?.members||[]).map(h=>Number.isSafeInteger(h.legacyLevel)?h.legacyLevel:0));}
 function levelRequirementMet(h,level){const need=Math.max(0,Math.floor(Number(level)||0));return need<=1||characterLevel(h)>=need||legacySkillLevel()>=need;}function mapRecommendedGearLevel(i){return Math.max(1,Math.round(MAPS[i]?.max||1));}function heroGearLevel(){return 0;}
-function mapBossDefeated(j,s=state){if(j<0)return true;const m=MAPS[j];return !!m&&((s?.kills?.[m.boss?.[2]]||0)>0||s===party?.members?.[0]&&(party?.achievements?.bossKills?.[j]||0)>0);}
+function mapBossDefeated(j,s=state){if(j<0)return true;const m=MAPS[j],id=GAMEPLAY_SETTINGS?.maps?.catalog?.[j]?.id;return !!m&&((s?.kills?.[m.boss?.[2]]||0)>0||s===party?.members?.[0]&&((party?.achievements?.bossKills?.[j]||0)>0||(id&&party?.mapClears?.[id]===true)));}
 function mapUnlockPrevious(mi,{isFinal=i=>i===6,gate=6}={}){const after=mi>gate;for(let i=mi-1;i>=0;i--){if(after?i<=gate:i>=gate)continue;if(!isFinal(i)&&MAPS[i]?.mobs?.length)return i;}return -1;}
 function mapUnlocked(mi,s=state,world={}){if(!s||!Number.isInteger(mi)||!MAPS[mi])return false;const gate=world.gate??6;
  // Companions follow the protagonist's exploration.
@@ -914,8 +914,8 @@ const beforeSpeedStats=stats;
 stats=function(h=state){const v=beforeSpeedStats(h);delete v.speed;v.speedPct??=0;return v;};
 solo.stats=stats;
 // v0.264: a hero's or companion's own base and minimum action interval (combat.seconds.classes, or a companion override).
-function heroActionTiming(h){const own=globalThis.EmberwildSecondsCombat?.actorTiming?.(h);if(own?.baseIntervalSeconds)return own;const sec=GAMEPLAY_SETTINGS.combat?.seconds,row=sec?.classes?.find(c=>c.job===h.job);return {baseIntervalSeconds:row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[h.job]??2,minIntervalSeconds:row?.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};}
-function heroSpeedSummary(h){const sec=globalThis.EmberwildSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds,t=heroActionTiming(h);return EmberwildActionSpeed.summary(t.baseIntervalSeconds,Number(battleStats(h).speedPct)||0,t.minIntervalSeconds,sec?.speedRule);}
+function heroActionTiming(h){const own=globalThis.DreamingAbyssSecondsCombat?.actorTiming?.(h);if(own?.baseIntervalSeconds)return own;const sec=GAMEPLAY_SETTINGS.combat?.seconds,row=sec?.classes?.find(c=>c.job===h.job);return {baseIntervalSeconds:row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[h.job]??2,minIntervalSeconds:row?.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};}
+function heroSpeedSummary(h){const sec=globalThis.DreamingAbyssSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds,t=heroActionTiming(h);return EmberwildActionSpeed.summary(t.baseIntervalSeconds,Number(battleStats(h).speedPct)||0,t.minIntervalSeconds,sec?.speedRule);}
 // Legacy round order only: a hero's place follows its basic attack frequency, on the enemies' speed scale.
 function speedPanelHTML(h){const a=heroSpeedSummary(h);return `<span>速度 <b class="gold">${EmberwildActionSpeed.formatPct(a.bonusPct)}</b></span><span>行動間隔 <b class="gold">${a.intervalSeconds.toFixed(3)} 秒</b></span><span>行動頻率 <b class="gold">${a.actionsPerSecond.toFixed(3)} 次／秒</b>${a.capped?' <small>已達上限</small>':''}</span><span>最小行動間隔 <b class="gold">${a.minIntervalSeconds.toFixed(3)} 秒</b></span>`;}
 function recordAction(id,name,type){lastActionOrder.push({id,name,type});actionVisualTime=Date.now();}
@@ -1558,7 +1558,7 @@ const update12ExportableBalance=exportableBalance;
 exportableBalance=function(){const data=update12ExportableBalance();data.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);data.notes=[...(data.notes||[]),'balanceSettings 為原先寫死在 HTML 的遊戲平衡數值；缺少欄位時使用 HTML 內建預設值。'];return data;};
 const update12ApplyBalanceConfig=applyBalanceConfig;
 applyBalanceConfig=function(input,{persist=true}={}){
-  const copy=JSON.parse(JSON.stringify(input));copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);
+  const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}
   const result=update12ApplyBalanceConfig(copy,{persist:false});
   GAMEPLAY_SETTINGS=cloneGameplaySettings(copy.balanceSettings);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
   if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));

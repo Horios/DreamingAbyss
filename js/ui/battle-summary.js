@@ -39,11 +39,11 @@
  }
  function summaryHTML(){return `<section id="battleSummary" class="battle-summary" aria-label="即時戰鬥摘要"><div class="battle-summary-heading"><b data-summary-name></b><span data-summary-state></span></div><div id="journalEnemyIcons" class="battle-enemy-icons journal-enemy-icons" aria-label="戰報怪物圖示"></div><div class="battle-summary-hp"><b>敵方總血量</b><span data-summary-hp></span></div><div class="battle-summary-meter" role="progressbar" aria-label="敵方剩餘生命值" aria-valuemin="0" aria-valuemax="100"><span></span></div><div class="battle-summary-foot"><span data-summary-count></span><span data-summary-percent></span></div></section>`;}
  const baseMonsterName=e=>{const name=String(e.name||e.monsterId||'怪物');return e.kind==='elite'?name.replace(/^菁英[・·．\s]*/,''):name;};
- const MONSTER_PAINTINGS=new Set(['map0_mob0','map0_mob1','map0_mob2','map0_boss']);
+ const MONSTER_PAINTINGS=new Set(['map0_mob0','map0_mob1','map0_mob2','map0_boss','map1_mob0','map1_mob1','map1_mob2','map1_boss']);
  function artwork(e){
   if(artworkOwner!==party){monsterArtwork.clear();usedArtwork.clear();artworkOwner=party;}
   if(globalThis.EmberwildAvatars?.style==='artwork'){const id=String(e.monsterId||''),boss=e.kind==='boss'||e.kind==='final';
-   if(MONSTER_PAINTINGS.has(id)){const file=id+(e.kind==='elite'&&!boss&&id!=='map0_boss'?'-elite':'');return `<img class="monster-img" src="data/art/monsters/${file}.webp?v=20261211-v0315" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=20261211-v0315&r='+Date.now();}">`;}}
+   if(MONSTER_PAINTINGS.has(id)){const file=id+(e.kind==='elite'&&!boss&&id!=='map0_boss'&&id!=='map1_boss'?'-elite':'');return `<img class="monster-img" src="data/art/monsters/${file}.webp?v=20261214-v0321" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=20261214-v0321&r='+Date.now();}">`;}}
   const name=baseMonsterName(e);if(monsterArtwork.has(name))return monsterArtwork.get(name);
   let html=enemyArt(e);
   // Cache visual assignments only. Different names never share the same SVG;
@@ -140,10 +140,10 @@
  // The inspector reads the exact combat unit, never a catalogue-only replacement.
  const pct=n=>fmt(finite(n)*100)+'%';
  const controlLabels={polymorph:'變形',freeze:'冰凍',frost:'結霜',rage:'狂暴',fear:'恐懼',tauntRage:'嘲諷狂暴'};
- const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',skillSlow:'速度降低',speedPct:'速度提升',haste:'速度提升',followup:'追打'};
+ const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',skillSlow:'速度降低',speedPct:'速度提升',haste:'速度提升',followup:'追打',poison:'中毒',blind:'致盲'};
  const PURE_STAT_BUFF_EFFECTS=new Set(['attack','power','guard','critical','speedPct','haste']);
  const PURE_STAT_DEBUFF_EFFECTS=new Set(['weaken','fracture','damageAmp','slow','skillSlow']);
- const NON_STAT_PASSIVE_KEYS=new Set(['regenPerSecond','lowHpFullHeal']);
+ const NON_STAT_PASSIVE_KEYS=new Set(['regenPerSecond','lowHpFullHeal','killBonusGoldChance','killBonusMaterialChance']);
  const NON_STAT_CUSTOM_MODS=new Set(['damageSpread','taunt','polymorph','freeze','frost','fear']);
  function isPureStatStatus(entry){
   if(entry.sourceType==='effect'){return PURE_STAT_BUFF_EFFECTS.has(entry.effectKind)||PURE_STAT_DEBUFF_EFFECTS.has(entry.effectKind);}
@@ -163,6 +163,8 @@
    if(entry.effectKind==='regen')return {key:'effect:regen',icon:'heart-pulse',tone:'regen',title:entry.name||'持續恢復'};
    if(entry.effectKind==='skillTaunt')return {key:'effect:taunt',icon:'megaphone',tone:'taunt',title:entry.name||'嘲諷'};
    if(entry.effectKind==='followup')return {key:'effect:followup',icon:'flame',tone:'followup',title:entry.name||'追打'};
+   if(entry.effectKind==='poison')return {key:'effect:poison',icon:'skull',tone:'special-debuff',title:entry.name||'中毒'};
+   if(entry.effectKind==='blind')return {key:'effect:blind',icon:'eye-off',tone:'control',title:entry.name||'致盲'};
    return {key:'effect:'+entry.effectKind,icon:'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
   }
   if(entry.sourceType==='supply'&&entry.boostKind==='imbue'){
@@ -170,7 +172,8 @@
   }
   if(entry.sourceType==='passive'){
    const hasRegen=(entry.passiveEffects||[]).some(ef=>ef.key==='regenPerSecond');
-   return {key:'passive:'+(entry.passiveId||entry.name),icon:hasRegen?'heart-pulse':'sparkles',tone:hasRegen?'regen':'special-buff',title:entry.name};
+   const hasPickpocket=(entry.passiveEffects||[]).some(ef=>ef.key==='killBonusGoldChance'||ef.key==='killBonusMaterialChance');
+   return {key:'passive:'+(entry.passiveId||entry.name),icon:hasRegen?'heart-pulse':hasPickpocket?'coins':'sparkles',tone:hasRegen?'regen':'special-buff',title:entry.name};
   }
   if(entry.sourceType==='custom'){
    const def=entry.definition,sid=entry.statusId||entry.name;
@@ -251,6 +254,8 @@
     const configured=sk.meta?.partnerId==null&&u.lv>=(sk.requiredLevel||0)+1&&sharedSkillScopeAllowsEnemy(sk.usageScope,u.kind);
     skills.push({id:sk.id,name:sk.name,type:sk.activation,configured,remaining:cooldownLeft(box,sk.id),cooldown:sk.cooldown,detail:sk.meta.description||`${ELEMENTS[sk.element]||sk.element}屬性 · 倍率 ${pct(sk.power)} · 最多 ${sk.maxTargets} 目標`});
    }
+   const trait=globalThis.EmberwildMonsterTraits?.[u.monsterId];
+   if(trait)skills.push({id:trait.id,name:trait.title,type:'passive',configured:true,remaining:0,cooldown:0,detail:trait.summary});
   }
   for(const h of heroes())for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
    statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h),sourceType:'passive',passiveId:sk.id,passiveEffects:sk.effects||[]});
@@ -258,7 +263,11 @@
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
    const taunt=e.kind==='skillTaunt',source=party.members.find(h=>memberKey(h)===(e.sourceKey??e.source)),target=taunt?party.members.find(h=>String(memberKey(h))===String(e.value)):null;
    const valText=e.kind==='speedPct'||e.kind==='haste'?fmt(e.value)+'%'+(e.stacks>1?'（'+e.stacks+' 層）':''):pct(e.value);
-   statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup'].includes(e.kind)?'debuff':'buff',detail:taunt?'優先攻擊 '+(target?characterName(target):String(e.value)):(effectLabels[e.kind]||e.kind)+' '+valText,remaining:Number.isFinite(e.actionsLeft)?null:Math.max(0,e.until-partyClock),time:Number.isFinite(e.actionsLeft)?'剩 '+e.actionsLeft+' 次行動':null,actions:Number.isFinite(e.actionsLeft)?e.actionsLeft:undefined,source:source?characterName(source):'',sourceType:'effect',effectKind:e.kind});
+   const detail=taunt?'優先攻擊 '+(target?characterName(target):String(e.value))
+    :e.kind==='poison'?(e.maxHpPct>0?'每秒造成 '+fmt(e.maxHpPct*100)+'% 最大生命真實傷害'+(Number.isFinite(e.maxDamage)?'（上限 '+fmt(e.maxDamage)+' 點）':'')+'，不受防禦與減免影響':'每秒造成 '+fmt(e.flatDamage||e.value)+' 點真實傷害，不受防禦與減免影響')
+    :e.kind==='blind'?'下次普通攻擊不造成傷害，生效後移除'
+    :(effectLabels[e.kind]||e.kind)+' '+valText;
+   statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup','poison','blind'].includes(e.kind)?'debuff':'buff',detail,remaining:Number.isFinite(e.actionsLeft)?null:Math.max(0,e.until-partyClock),time:Number.isFinite(e.actionsLeft)?(e.kind==='blind'?'剩 '+e.actionsLeft+' 次普攻':'剩 '+e.actionsLeft+' 次行動'):null,actions:Number.isFinite(e.actionsLeft)?e.actionsLeft:undefined,source:source?characterName(source):(e.sourceName||''),sourceType:'effect',effectKind:e.kind});
   }
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
    const api=globalThis.__EMBERWILD_STATUS_TEST_API;

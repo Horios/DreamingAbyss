@@ -85,19 +85,19 @@
     const kind=d.summonKind==='normal'?'normal':'elite',mi=Number.isInteger(e.region)&&MAPS[e.region]?e.region:party.map,map=MAPS[mi],mode=e.difficulty??party.difficulty??0;
     // Fallen summons of this caster leave the field first, so the encounter stays within its foe limit.
     foes=foes.filter(f=>f.hp>0||f.summonedBy!==e.id);
-    const cap=Math.max(1,Number(globalThis.EmberwildSecondsCombat?.maxEncounterSize)||5),n=Math.max(0,Math.min(Math.max(1,Math.floor(d.summonCount||1)),cap-foes.length));if(!n)return false;
+    const cap=Math.max(1,Number(globalThis.DreamingAbyssSecondsCombat?.maxEncounterSize)||5),n=Math.max(0,Math.min(Math.max(1,Math.floor(d.summonCount||1)),cap-foes.length));if(!n)return false;
     const names=[];
     for(let i=0;i<n;i++){
      const lv=map.min+Math.floor(Math.random()*Math.max(1,map.max-map.min+1)),v=EmberwildProgression.monsterStats(GAMEPLAY_SETTINGS,lv,kind,mode,row);
      const m={id:'foe-'+uid(),monsterId:row.id,name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,...v,maxhp:v.hp,kind,turn:0,rewarded:true,summonedBy:e.id,element:row.element,race:row.race,maxDrops:row.maxDrops,difficulty:mode,region:mi};
      foes.push(m);cdBox(m);names.push(m.name);
     }
-    globalThis.EmberwildSecondsCombat?.rosterChanged?.();
+    globalThis.DreamingAbyssSecondsCombat?.rosterChanged?.();
     note(combatEnemyName(e)+'・'+sk.name+' → 召喚 '+names.join('、'));return true;
   }
   function resetHeroBasic(e,sk){
     const t=heroTargets({...sk,maxTargets:1,meta:{...sk.meta,target:'enemy'}})[0];if(!t)return false;
-    globalThis.EmberwildSecondsCombat?.resetActionBar?.(heroKey(t));
+    globalThis.DreamingAbyssSecondsCombat?.resetActionBar?.(heroKey(t));
     note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(t)+' 的行動讀條重新計時');return true;
   }
   function castEnemySharedSkillEffect(e,sk){

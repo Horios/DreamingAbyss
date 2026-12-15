@@ -114,7 +114,7 @@
   function enemyDied(e){
     if(!e||deaths.has(e))return;deaths.add(e);
     const h=player();if(!h||h.hp<=0||!fx().flags.manaSurge)return;
-    if(globalThis.EmberwildSecondsCombat?.reduceCooldownSeconds?.(h,1))note(characterName(h)+'・法力湧動 → 技能冷卻減少 1 秒');
+    if(globalThis.DreamingAbyssSecondsCombat?.reduceCooldownSeconds?.(h,1))note(characterName(h)+'・法力湧動 → 技能冷卻減少 1 秒');
   }
   const baseHit=resolveHit;
   resolveHit=function(e,amount,h,element,crit,options={},...rest){

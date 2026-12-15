@@ -916,6 +916,28 @@ button.item-slot:not(.item-slot-empty):hover,
     inset 0 0 32px rgba(22,26,24,.34),
     0 3px 0 rgba(73,66,53,.46)!important;
 }
+#app .seconds-battlefield.has-field-art[data-field-bg="map1"]{
+  background:
+    linear-gradient(180deg,rgba(245,236,218,.36) 0%,rgba(245,236,218,.10) 48%,rgba(245,236,218,.42) 100%),
+    radial-gradient(ellipse 92% 86% at 50% 50%,transparent 48%,rgba(74,50,26,.28) 100%),
+    url('../data/art/backgrounds/map1.webp') center/cover no-repeat!important;
+  border:2px solid #755331!important;
+  box-shadow:
+    inset 0 0 0 3px rgba(252,244,228,.44),
+    inset 0 0 28px rgba(58,38,18,.26),
+    0 3px 0 rgba(117,83,49,.42)!important;
+}
+#app .seconds-battlefield.has-field-art[data-field-bg="map1-boss"]{
+  background:
+    linear-gradient(180deg,rgba(38,32,26,.34) 0%,rgba(28,24,20,.12) 48%,rgba(38,32,26,.42) 100%),
+    radial-gradient(ellipse 90% 84% at 50% 50%,transparent 44%,rgba(30,24,20,.38) 100%),
+    url('../data/art/backgrounds/map1-boss.webp') center/cover no-repeat!important;
+  border:2px solid #594635!important;
+  box-shadow:
+    inset 0 0 0 3px rgba(244,234,214,.32),
+    inset 0 0 32px rgba(28,22,18,.34),
+    0 3px 0 rgba(89,70,53,.46)!important;
+}
 
 /* Battlefield headers & footer labels stay crisp over map art */
 #app .seconds-battlefield .seconds-side-head{
@@ -1923,6 +1945,20 @@ button.item-slot:not(.item-slot-empty):hover,
     radial-gradient(ellipse 90% 84% at 50% 50%,transparent 42%,rgba(10,12,12,.58) 100%),
     url('../data/art/backgrounds/map0-boss.webp') center/cover no-repeat!important;
   border-color:#9e8054!important;
+}
+:root[data-ui-theme="night"] #app .seconds-battlefield.has-field-art[data-field-bg="map1"]{
+  background:
+    linear-gradient(180deg,rgba(26,18,11,.48) 0%,rgba(26,18,11,.16) 48%,rgba(26,18,11,.56) 100%),
+    radial-gradient(ellipse 92% 86% at 50% 50%,transparent 44%,rgba(18,12,7,.52) 100%),
+    url('../data/art/backgrounds/map1.webp') center/cover no-repeat!important;
+  border-color:#a27747!important;
+}
+:root[data-ui-theme="night"] #app .seconds-battlefield.has-field-art[data-field-bg="map1-boss"]{
+  background:
+    linear-gradient(180deg,rgba(22,16,14,.52) 0%,rgba(22,16,14,.18) 48%,rgba(22,16,14,.58) 100%),
+    radial-gradient(ellipse 90% 84% at 50% 50%,transparent 42%,rgba(14,10,9,.58) 100%),
+    url('../data/art/backgrounds/map1-boss.webp') center/cover no-repeat!important;
+  border-color:#a87a4e!important;
 }
 :root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-none{--item-quality-color:#8c8376}
 :root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-0{--item-quality-color:#d8cbb6}

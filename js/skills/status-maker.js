@@ -127,7 +127,7 @@ exportableBalance=function(){const out=statusExportBase();out.statusDefinitions=
 const statusResetEncounterBase=resetEncounter;
 resetEncounter=function(){activeStatuses=[];lastStatusTickClock=-1;return statusResetEncounterBase();};
 const statusSpawnBase=spawnGroup;
-spawnGroup=function(...args){if(!globalThis.EmberwildSecondsCombat?.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);};
+spawnGroup=function(...args){if(!globalThis.DreamingAbyssSecondsCombat?.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);};
 if(typeof resetBalanceJSON==='function'){
   const statusResetBalanceBase=resetBalanceJSON;
   resetBalanceJSON=function(){statusDefinitions=[];activeStatuses=[];lastStatusTickClock=-1;return statusResetBalanceBase();};
@@ -190,7 +190,7 @@ function applyCustomStatus(defOrId,source,target){
   const inst={id:def.id+'@'+targetKey+'@'+(++advancedStatusSerial),statusId:def.id,name:def.name,sourceJob,sourceKey,sourceName:source?(statusIsHero(source)?characterName(source):combatEnemyName(source)):'未知來源',targetKey,appliedClock:partyClock,duration:def.duration,expiresClock:def.triggers&&(def.permanent||def.durationClock!=='battle')?Number.MAX_SAFE_INTEGER:partyClock+def.duration,remainingTurns:def.duration,remainingUses:def.uses>0?def.uses:null,definition:deepClone(def)};
   activeStatuses.push(inst);
   note((source?(statusIsHero(source)?characterName(source):combatEnemyName(source))+' → ':'')+(statusIsHero(target)?characterName(target):combatEnemyName(target))+' 獲得狀態「'+def.name+'」· '+(def.permanent?'永久':def.duration+' 回合')+(inst.remainingUses===null?'':' · '+inst.remainingUses+' 次'));
-  globalThis.EmberwildSecondsCombat?.statusApplied(inst);
+  globalThis.DreamingAbyssSecondsCombat?.statusApplied(inst);
   return true;
 };
 function consumeCustomStatusUse(instanceId,count=1){const inst=activeStatuses.find(x=>x.id===instanceId);if(!inst||inst.remainingUses===null)return false;inst.remainingUses=Math.max(0,inst.remainingUses-Math.max(1,Math.floor(Number(count)||1)));if(inst.remainingUses<=0)activeStatuses=activeStatuses.filter(x=>x.id!==instanceId);return true;}

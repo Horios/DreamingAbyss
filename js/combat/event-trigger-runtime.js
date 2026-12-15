@@ -20,7 +20,7 @@
   for(const h of living())for(const sk of passives(h)){
    const e=sk.eventPassive;if(e.event!=='enemyDeath')continue;
    h.eventPassiveCooldowns??={};if((h.eventPassiveCooldowns[sk.id]||0)>0)continue;
-   const seconds=globalThis.EmberwildSecondsCombat;
+   const seconds=globalThis.DreamingAbyssSecondsCombat;
    if(seconds?.active)seconds.reduceCooldowns(h,e.reduction);
    else for(const cds of [actorCooldowns,supportCooldowns])for(const id of Object.keys(cds))if(id.startsWith(memberKey(h)+'-'))cds[id]=Math.max(0,cds[id]-e.reduction);
    h.eventPassiveCooldowns[sk.id]=e.cooldown*(seconds?.active?seconds.config().actionReferenceSeconds:1);
@@ -103,7 +103,7 @@
  performEnemyAction=function(e,...args){const out=action(e,()=>enemyAction(e,...args));endTurn(e,out!=='controlled');return out;};
  const reset=resetEncounter,spawn=spawnGroup;
  resetEncounter=function(...args){clear(true);return reset(...args);};
- spawnGroup=function(...args){clear(false,!!globalThis.EmberwildSecondsCombat?.continuing);return spawn(...args);};
+ spawnGroup=function(...args){clear(false,!!globalThis.DreamingAbyssSecondsCombat?.continuing);return spawn(...args);};
  status().addDefinition(EmberwildSkillSystem.clearingStatus());
  globalThis.EmberwildCombatEvents={action,endTurn,scanDeaths,drain,clear,emit(event,target,instanceId){scanDeaths();drain();if(target?.hp>0){enqueueStatus(event,target,true,1,instanceId);drain();}}};
 })();

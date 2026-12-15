@@ -20,7 +20,7 @@
   questRegion=function(s=state){const mi=(party&&Number.isInteger(party.map))?party.map:s.map;return isFinalMap(mi)?normalFallback(mi):mi;};
 
   spawnGroup=function(){
-    const weak=heroes()[0],final=isFinalMap(party.map),g=GAMEPLAY_SETTINGS.combat.groupSize,min=Math.max(1,Math.round(g.min)),max=Math.max(min,Math.round(g.max)),n=final?1:EmberwildSecondsCombat.encounterSize();
+    const weak=heroes()[0],final=isFinalMap(party.map),g=GAMEPLAY_SETTINGS.combat.groupSize,min=Math.max(1,Math.round(g.min)),max=Math.max(min,Math.round(g.max)),n=final?1:DreamingAbyssSecondsCombat.encounterSize();
     foes=[];effects=[];actorCooldowns={};supportCooldowns={};for(const h of heroes())h.shield=0;
     for(let i=0;i<n;i++){const e=makeEnemy(party.map,weak);e.id='foe-'+uid();e.rewarded=false;foes.push(e);}enemy=foes[0];
     if(typeof beginBattleStatistics==='function')beginBattleStatistics();

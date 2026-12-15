@@ -37,7 +37,7 @@ validateGameplaySettings=function(cfg){
   const types=new Set(['sourceMaterial','material','ore','gem','item','bossGear','equipment','token','monsterGear','gemPool']),encKinds=new Set(['normal','elite','boss','final']),dropIds=new Set();
   for(const [i,d] of cfg.drops.entries.entries()){
     if(!d||typeof d.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(d.id)||dropIds.has(d.id))throw Error('掉落規則 ID 無效或重複：'+i);dropIds.add(d.id);
-    if(typeof d.name!=='string'||!d.name.trim()||typeof d.enabled!=='boolean'||!types.has(d.type)||!Array.isArray(d.kinds)||!d.kinds.length||d.kinds.some(k=>!encKinds.has(k))||!Array.isArray(d.chanceByDifficulty)||d.chanceByDifficulty.length!==3||d.chanceByDifficulty.some(v=>!Number.isFinite(v)||v<0||v>1)||!Number.isInteger(d.quantityMin)||!Number.isInteger(d.quantityMax)||d.quantityMin<1||d.quantityMax<d.quantityMin||d.quantityMax>999||!Array.isArray(d.sources)||!d.sources.length||d.sources.some(id=>!monsterIds.has(id)))throw Error('掉落規則資料無效：'+d.id);{const poolIssues=EmberwildDropRework.ruleIssues(d,{formExists:ref=>!!(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[])[ref.job]?.[ref.slot]?.[ref.index]});if(poolIssues.length)throw Error(poolIssues.join('；'));}
+    if(typeof d.name!=='string'||!d.name.trim()||typeof d.enabled!=='boolean'||!types.has(d.type)||!Array.isArray(d.kinds)||!d.kinds.length||d.kinds.some(k=>!encKinds.has(k))||!Array.isArray(d.chanceByDifficulty)||d.chanceByDifficulty.length!==3||d.chanceByDifficulty.some(v=>!Number.isFinite(v)||v<0||v>1)||!Number.isInteger(d.quantityMin)||!Number.isInteger(d.quantityMax)||d.quantityMin<1||d.quantityMax<d.quantityMin||d.quantityMax>999||!Array.isArray(d.sources)||!d.sources.length||d.sources.some(id=>!monsterIds.has(id)))throw Error('掉落規則資料無效：'+d.id);{const formsForValidate=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS||(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[]);const pendingForms=globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING&&Array.isArray(globalThis.__EMBERWILD_BALANCE_SOURCE?.equipmentForms)?globalThis.__EMBERWILD_BALANCE_SOURCE.equipmentForms:null;const poolIssues=EmberwildDropRework.ruleIssues(d,{formExists:ref=>!!formsForValidate[ref.job]?.[ref.slot]?.[ref.index]||!!pendingForms?.[ref.job]?.[ref.slot]?.[ref.index]});if(poolIssues.length)throw Error(poolIssues.join('；'));}
     if(d.type==='material'&&(typeof d.key!=='string'||!d.key.trim()))throw Error('材料掉落需要材料名稱：'+d.id);
     if(d.type==='gem'&&![0,1,2,3,4,'0','1','2','3','4'].includes(d.key))throw Error('寶石掉落 key 需為指定寶石 0～4（隨機寶石掉落已移除，請改用地圖寶石池）：'+d.id);if(d.type==='item'&&!(globalThis.__EMBERWILD_VALIDATE_ITEM_IDS||new Set(SHOP.map(x=>x.id))).has(d.key))throw Error('商店道具掉落 key 無效：'+d.id);
   }
@@ -87,7 +87,7 @@ function grantConfiguredDrop(rule,e,rng=Math.random){
   // v0.206 map-bound gems: one success picks one gem of the rule's pool (map gem for normal/elite, three-gem pool for bosses).
   if(rule.type==='gemPool'){const i=Math.max(0,Math.min(GEMS.length-1,Number(EmberwildDropRework.pick(rule.pool,rng).key)||0));state.gems[i]+=qty;note('獲得 '+GEMS[i].name+(qty>1?' ×'+qty:''),'item');return {name:GEMS[i].name,count:qty};}
   // v0.206 per-monster general equipment: one success picks one form of this monster's pool (1–2 forms) by weight.
-  if(rule.type==='monsterGear'){for(let q=0;q<qty;q++){const ref=EmberwildDropRework.parseForm(EmberwildDropRework.pick(monsterGearPool(rule),rng).key),rar=rng()<r.equipmentQuality.rareChance?2:rng()<r.equipmentQuality.fineConditionalChance?1:0,g=gear(ref.slot,rar,ref.job);g.formJob=ref.job;g.form=ref.index;{const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);addGear(g);}return {name:rule.name,count:qty};}
+  if(rule.type==='monsterGear'){for(let q=0;q<qty;q++){const ref=EmberwildDropRework.parseForm(EmberwildDropRework.pick(monsterGearPool(rule),rng).key),rar=rng()<r.equipmentQuality.rareChance?2:rng()<r.equipmentQuality.fineConditionalChance?1:0,g=gear(ref.slot,rar,ref.job);g.formJob=ref.job;g.form=ref.index;if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);{const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);addGear(g);}return {name:rule.name,count:qty};}
   if(rule.type==='bossGear'){for(let q=0;q<qty;q++)addGear(bossGear(mi,state.job,mode));return {name:rule.name,count:qty};}
   return null;
 }
@@ -108,6 +108,7 @@ function rollEnemyItemLoot(e,{voucher=false}={}){
   const mi=e.region??state.map,tier=regionTier(mi);
   // All repeatable material loot uses configured rules; no fixed per-kill material grant.
   rollConfiguredDrops(e);
+  globalThis.__EMBERWILD_PICKPOCKET_LOOT?.(e);
   const firstBossClaim=(e.kind==='boss'||e.kind==='final')&&!(party?.etherBossClaims||[]).includes((e.region??party?.map)+':'+(e.difficulty||0));
   if(!voucher||!firstBossClaim)awardEther(e);
 }

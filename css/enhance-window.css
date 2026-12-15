@@ -46,8 +46,8 @@
   .enhance-window-body{grid-template-columns:minmax(0,1fr)}
   .enhance-side{padding-bottom:8px;border-right:0;border-bottom:1px solid var(--line,#3a3546);gap:8px}
   .enhance-side>.enhance-window-title{display:none}
-  .enhance-menu{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 8px 0}
-  .enhance-menu button{width:100%!important;max-width:none!important;min-width:0!important;min-height:40px;padding:6px 2px!important;font-size:13px;text-align:center;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .enhance-menu{grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 8px 0}
+  .enhance-menu button{width:100%!important;max-width:none!important;min-width:0!important;min-height:40px;padding:6px 2px!important;font-size:12px;text-align:center;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
   .enhance-side-block{display:none}
   .enhance-main{gap:8px}
   .enhance-main>:not(.enhance-window-title){margin-inline:8px}
@@ -106,3 +106,12 @@
 .enhance-owned li span::after{content:' 持有'}
 .enhance-owned li.is-short b{color:#e07070}
 .enhance-pick-break{grid-column:1/-1;height:10px}
+.enhance-blessing-cost{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.enhance-blessing-gold{font-weight:700;font-variant-numeric:tabular-nums;color:var(--gold,#d8b45a)}
+.enhance-blessing-guide{background:color-mix(in srgb,#000 14%,transparent)}
+.enhance-blessing-steps{margin:0;padding-left:18px;display:grid;gap:6px;font-size:12.5px;line-height:1.55;color:var(--text,#e8e4da)}
+.enhance-blessing-steps b{color:var(--gold,#d8b45a)}
+.enhance-blessing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.enhance-blessing-actions button{min-height:34px;padding:4px 12px;font-size:12.5px}
+.enhance-delta b,.enhance-owned b{font-variant-numeric:tabular-nums}
+.enhance-delta li{grid-template-columns:56px auto}

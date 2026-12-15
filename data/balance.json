@@ -2787,6 +2787,200 @@
             "condition": "always",
             "initialCooldownSeconds": 10
           }
+        },
+        {
+          "id": "venom-arrow-job0",
+          "name": "毒箭",
+          "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "poison",
+          "power": 1,
+          "cooldown": 15,
+          "duration": 10,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 15,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 10,
+            "bossDurationSeconds": 10,
+            "tickIntervalSeconds": 1,
+            "condition": "always",
+            "initialCooldownSeconds": 1
+          }
+        },
+        {
+          "id": "sand-call-job0",
+          "name": "喚沙",
+          "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "wind",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "blind",
+          "power": 1,
+          "cooldown": 12,
+          "duration": 1,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 12,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 2
+          }
+        },
+        {
+          "id": "boss-earth-tremor",
+          "name": "大地震顫",
+          "description": "猛力撼動大地，對我方全體造成群體物理傷害。",
+          "activation": "active",
+          "usageScope": "boss",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "power": 0.9,
+          "target": "enemies",
+          "maxTargets": 99,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "cooldown": 4,
+          "effect": "damage",
+          "element": "physical",
+          "timing": {
+            "cooldownSeconds": 14,
+            "mpCost": 0,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 8
+          }
+        },
+        {
+          "id": "stone-heart-shield-job0",
+          "name": "石心庇護",
+          "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 99,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": false,
+          "effect": "shield",
+          "systemEffect": "partyShield",
+          "power": 0.45,
+          "cooldown": 20,
+          "duration": 1,
+          "target": "allies",
+          "timing": {
+            "cooldownSeconds": 20,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 1,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 3
+          }
         }
       ],
       "initialStats": {
@@ -3571,6 +3765,156 @@
             "condition": "always",
             "initialCooldownSeconds": 1
           }
+        },
+        {
+          "id": "venom-arrow-job1",
+          "name": "毒箭",
+          "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "poison",
+          "power": 1,
+          "cooldown": 15,
+          "duration": 10,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 15,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 10,
+            "bossDurationSeconds": 10,
+            "tickIntervalSeconds": 1,
+            "condition": "always",
+            "initialCooldownSeconds": 1
+          }
+        },
+        {
+          "id": "sand-call-job1",
+          "name": "喚沙",
+          "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "wind",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "blind",
+          "power": 1,
+          "cooldown": 12,
+          "duration": 1,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 12,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 2
+          }
+        },
+        {
+          "id": "stone-heart-shield-job1",
+          "name": "石心庇護",
+          "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 99,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": false,
+          "effect": "shield",
+          "systemEffect": "partyShield",
+          "power": 0.45,
+          "cooldown": 20,
+          "duration": 1,
+          "target": "allies",
+          "timing": {
+            "cooldownSeconds": 20,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 1,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 3
+          }
         }
       ],
       "initialStats": {
@@ -4346,6 +4690,156 @@
             "tickIntervalSeconds": 6,
             "condition": "always",
             "initialCooldownSeconds": 1
+          }
+        },
+        {
+          "id": "venom-arrow-job2",
+          "name": "毒箭",
+          "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "poison",
+          "power": 1,
+          "cooldown": 15,
+          "duration": 10,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 15,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 10,
+            "bossDurationSeconds": 10,
+            "tickIntervalSeconds": 1,
+            "condition": "always",
+            "initialCooldownSeconds": 1
+          }
+        },
+        {
+          "id": "sand-call-job2",
+          "name": "喚沙",
+          "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "wind",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "blind",
+          "power": 1,
+          "cooldown": 12,
+          "duration": 1,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 12,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 2
+          }
+        },
+        {
+          "id": "stone-heart-shield-job2",
+          "name": "石心庇護",
+          "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 99,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": false,
+          "effect": "shield",
+          "systemEffect": "partyShield",
+          "power": 0.45,
+          "cooldown": 20,
+          "duration": 1,
+          "target": "allies",
+          "timing": {
+            "cooldownSeconds": 20,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 1,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 3
           }
         }
       ],
@@ -5291,6 +5785,156 @@
           ],
           "reviveHpRatio": 0.25,
           "powerPerLevel": 0
+        },
+        {
+          "id": "venom-arrow-job3",
+          "name": "毒箭",
+          "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "poison",
+          "power": 1,
+          "cooldown": 15,
+          "duration": 10,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 15,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 10,
+            "bossDurationSeconds": 10,
+            "tickIntervalSeconds": 1,
+            "condition": "always",
+            "initialCooldownSeconds": 1
+          }
+        },
+        {
+          "id": "sand-call-job3",
+          "name": "喚沙",
+          "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "wind",
+          "maxTargets": 1,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": true,
+          "effect": "damage",
+          "systemEffect": "blind",
+          "power": 1,
+          "cooldown": 12,
+          "duration": 1,
+          "target": "enemy",
+          "timing": {
+            "cooldownSeconds": 12,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 2,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 2
+          }
+        },
+        {
+          "id": "stone-heart-shield-job3",
+          "name": "石心庇護",
+          "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
+          "activation": "active",
+          "usageScope": "character",
+          "partnerId": null,
+          "requiredLevel": 1,
+          "requiresAdvanced": false,
+          "weaponTypes": [],
+          "unlockConditions": {
+            "characterLevel": 0,
+            "quests": [],
+            "materials": [],
+            "bossKills": [],
+            "eliteKills": [],
+            "bossEquipment": []
+          },
+          "iconType": "auto",
+          "powerPerLevel": 0,
+          "element": "physical",
+          "maxTargets": 99,
+          "hitCount": 1,
+          "baseCritRate": 0,
+          "baseCritDamage": 1.5,
+          "defensePenetration": 0,
+          "defenseIgnore": 0,
+          "commonEffectKeys": [
+            "target"
+          ],
+          "targetLimit": false,
+          "effect": "shield",
+          "systemEffect": "partyShield",
+          "power": 0.45,
+          "cooldown": 20,
+          "duration": 1,
+          "target": "allies",
+          "timing": {
+            "cooldownSeconds": 20,
+            "mpCost": 8,
+            "castSeconds": 0,
+            "actionCostSeconds": 0,
+            "priority": 1,
+            "durationSeconds": 0,
+            "bossDurationSeconds": 0,
+            "tickIntervalSeconds": 6,
+            "condition": "always",
+            "initialCooldownSeconds": 3
+          }
         }
       ],
       "initialStats": {
@@ -6073,6 +6717,42 @@
             }
           ],
           "weaponType": "axe"
+        },
+        {
+          "id": "job0-slot0-form10a",
+          "name": "荒野鋼劍",
+          "wearableJobs": [
+            0
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            }
+          ],
+          "weaponType": "sword"
+        },
+        {
+          "id": "job0-slot0-form10b",
+          "name": "破岩戰斧",
+          "wearableJobs": [
+            0
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 5
+            },
+            {
+              "key": "gearAtkPct",
+              "value": 10
+            },
+            {
+              "key": "speedPct",
+              "value": -8
+            }
+          ],
+          "weaponType": "axe"
         }
       ],
       [
@@ -6088,6 +6768,23 @@
               "value": 0
             }
           ]
+        },
+        {
+          "id": "job0-slot1-form10",
+          "name": "荒原重甲",
+          "wearableJobs": [
+            0
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatHp",
+              "value": 14
+            },
+            {
+              "key": "flatDefense",
+              "value": 3
+            }
+          ]
         }
       ],
       [
@@ -6101,6 +6798,24 @@
             {
               "key": "flatAttack",
               "value": 0
+            }
+          ],
+          "baseStat": "defense"
+        },
+        {
+          "id": "job0-slot2-form10",
+          "name": "鋼鑄圓盾",
+          "wearableJobs": [
+            0
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatDefense",
+              "value": 3
+            },
+            {
+              "key": "flatHp",
+              "value": 6
             }
           ],
           "baseStat": "defense"
@@ -6120,6 +6835,26 @@
             {
               "key": "flatAttack",
               "value": 0
+            }
+          ]
+        },
+        {
+          "id": "job0-slot3-form10",
+          "name": "鐵鍛護腕",
+          "wearableJobs": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatHp",
+              "value": 12
+            },
+            {
+              "key": "flatDefense",
+              "value": 1
             }
           ]
         }
@@ -6154,6 +6889,42 @@
             1
           ],
           "weaponType": "grimoire"
+        },
+        {
+          "id": "job1-slot0-form10a",
+          "name": "砂晶法杖",
+          "wearableJobs": [
+            1
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            },
+            {
+              "key": "skillDamagePct",
+              "value": 8
+            }
+          ],
+          "weaponType": "staff"
+        },
+        {
+          "id": "job1-slot0-form10b",
+          "name": "秘紋法球",
+          "wearableJobs": [
+            1
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            },
+            {
+              "key": "cooldownPct",
+              "value": 8
+            }
+          ],
+          "weaponType": "grimoire"
         }
       ],
       [
@@ -6170,6 +6941,24 @@
               "value": -20
             }
           ]
+        },
+        {
+          "id": "job1-slot1-form10",
+          "name": "行沙法袍",
+          "wearableJobs": [
+            1,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatHp",
+              "value": 10
+            },
+            {
+              "key": "flatDefense",
+              "value": 2
+            }
+          ]
         }
       ],
       [
@@ -6183,6 +6972,23 @@
             {
               "key": "flatAttack",
               "value": 0
+            }
+          ]
+        },
+        {
+          "id": "job1-slot2-form10",
+          "name": "荒野魔典",
+          "wearableJobs": [
+            1
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            },
+            {
+              "key": "flatHp",
+              "value": 4
             }
           ]
         }
@@ -6201,6 +7007,30 @@
             {
               "key": "flatAttack",
               "value": 0
+            }
+          ]
+        },
+        {
+          "id": "job1-slot3-form10",
+          "name": "晶砂符印",
+          "wearableJobs": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 2
+            },
+            {
+              "key": "flatHp",
+              "value": 6
+            },
+            {
+              "key": "skillDamagePct",
+              "value": 4
             }
           ]
         }
@@ -6239,6 +7069,46 @@
             }
           ],
           "weaponType": "crossbow"
+        },
+        {
+          "id": "job2-slot0-form10a",
+          "name": "獵風長弓",
+          "wearableJobs": [
+            2
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 5
+            },
+            {
+              "key": "gearAtkPct",
+              "value": 10
+            },
+            {
+              "key": "speedPct",
+              "value": -8
+            }
+          ],
+          "weaponType": "bow"
+        },
+        {
+          "id": "job2-slot0-form10b",
+          "name": "疾射連弩",
+          "wearableJobs": [
+            2
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            },
+            {
+              "key": "speedPct",
+              "value": 12
+            }
+          ],
+          "weaponType": "crossbow"
         }
       ],
       [
@@ -6254,6 +7124,27 @@
               "value": -10
             }
           ]
+        },
+        {
+          "id": "job2-slot1-form10",
+          "name": "風行輕甲",
+          "wearableJobs": [
+            2
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatHp",
+              "value": 11
+            },
+            {
+              "key": "flatDefense",
+              "value": 2
+            },
+            {
+              "key": "speedPct",
+              "value": 3
+            }
+          ]
         }
       ],
       [
@@ -6267,6 +7158,23 @@
             {
               "key": "flatAttack",
               "value": 0
+            }
+          ]
+        },
+        {
+          "id": "job2-slot2-form10",
+          "name": "強化箭囊",
+          "wearableJobs": [
+            2
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 3
+            },
+            {
+              "key": "speedPct",
+              "value": 6
             }
           ]
         }
@@ -6287,6 +7195,26 @@
               "value": 0
             }
           ]
+        },
+        {
+          "id": "job2-slot3-form10",
+          "name": "銅鍛指環",
+          "wearableJobs": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            },
+            {
+              "key": "crit",
+              "value": 2
+            }
+          ]
         }
       ]
     ],
@@ -6305,6 +7233,24 @@
             3
           ],
           "weaponType": "holyStaff"
+        },
+        {
+          "id": "job3-slot0-form10",
+          "name": "聖銀權杖",
+          "wearableJobs": [
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 4
+            },
+            {
+              "key": "defensePct",
+              "value": 8
+            }
+          ],
+          "weaponType": "holyStaff"
         }
       ],
       [],
@@ -6319,6 +7265,23 @@
             {
               "key": "flatAttack",
               "value": 0
+            }
+          ]
+        },
+        {
+          "id": "job3-slot2-form10",
+          "name": "銀紋聖徽",
+          "wearableJobs": [
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatHp",
+              "value": 10
+            },
+            {
+              "key": "flatDefense",
+              "value": 2
             }
           ]
         }
@@ -6339,6 +7302,30 @@
               "value": 0
             }
           ]
+        },
+        {
+          "id": "job3-slot3-form10",
+          "name": "靈石手鍊",
+          "wearableJobs": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatAttack",
+              "value": 2
+            },
+            {
+              "key": "flatHp",
+              "value": 6
+            },
+            {
+              "key": "crit",
+              "value": 3
+            }
+          ]
         }
       ]
     ],
@@ -6357,6 +7344,20 @@
             }
           ],
           "weaponType": "staff"
+        },
+        {
+          "id": "eagle-feather-sword",
+          "name": "鷹羽飾劍",
+          "wearableJobs": [
+            0
+          ],
+          "fixedEffects": [
+            {
+              "key": "gearAtkPct",
+              "value": 12
+            }
+          ],
+          "weaponType": "sword"
         }
       ],
       [
@@ -6409,6 +7410,19 @@
               "value": 50
             }
           ]
+        },
+        {
+          "id": "venom-quiver",
+          "name": "淬毒箭袋",
+          "wearableJobs": [
+            2
+          ],
+          "fixedEffects": [
+            {
+              "key": "attackPct",
+              "value": 4
+            }
+          ]
         }
       ],
       [
@@ -6457,6 +7471,42 @@
             {
               "key": "flatHp",
               "value": 5
+            }
+          ]
+        },
+        {
+          "id": "thief-gloves",
+          "name": "竊盜手套",
+          "wearableJobs": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "speedPct",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "stone-heart",
+          "name": "石之心",
+          "wearableJobs": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fixedEffects": [
+            {
+              "key": "flatHp",
+              "value": 12
+            },
+            {
+              "key": "flatDefense",
+              "value": 2
             }
           ]
         }
@@ -7225,6 +8275,31 @@
             "equipment": "boss:0",
             "material": "古木年輪",
             "monster": "map0_boss"
+          },
+          {
+            "equipment": "form:4:0:1",
+            "material": "裹沙之羽",
+            "monster": "map1_mob2"
+          },
+          {
+            "equipment": "form:4:2:2",
+            "material": "毒蛇之牙",
+            "monster": "map1_mob0"
+          },
+          {
+            "equipment": "form:4:3:3",
+            "material": "劫匪銅幣",
+            "monster": "map1_mob1"
+          },
+          {
+            "equipment": "form:4:3:4",
+            "material": "魔力石塊",
+            "monster": "map1_boss"
+          },
+          {
+            "equipment": "boss:2",
+            "material": "魔力石塊",
+            "monster": "map1_boss"
           }
         ]
       },
@@ -7540,6 +8615,274 @@
           "bossStageElite": false,
           "timing": {
             "baseIntervalSeconds": 3
+          }
+        },
+        {
+          "id": "map1_mob0",
+          "name": "荒漠毒蛇",
+          "mapIndex": 1,
+          "kind": "normal",
+          "material": "毒蛇之牙",
+          "element": "shadow",
+          "race": "beast",
+          "maxDrops": 99,
+          "baseStats": {
+            "hp": 0,
+            "attack": 0,
+            "defense": -1
+          },
+          "combatStats": {
+            "crit": 0,
+            "critDamage": 1.5,
+            "pierce": 0,
+            "defenseIgnore": 0,
+            "lifesteal": 0,
+            "evasion": 0,
+            "elementBonus": 0,
+            "bossDamage": 0,
+            "speedBonus": 0,
+            "elementDamage": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            },
+            "raceDamage": {
+              "beast": 0,
+              "plant": 0,
+              "undead": 0,
+              "construct": 0,
+              "demon": 0,
+              "spirit": 0
+            },
+            "resist": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            }
+          },
+          "skillAssignments": [],
+          "enabled": true,
+          "eliteEnabled": true,
+          "spawnWeight": 1,
+          "hpMultiplier": 1,
+          "attackMultiplier": 1,
+          "defenseMultiplier": 1,
+          "stageCount": 1,
+          "stageOrder": 10,
+          "stageElite": false,
+          "bossStageCount": 0,
+          "bossStageOrder": 10,
+          "bossStageElite": false,
+          "timing": {
+            "baseIntervalSeconds": 2.2
+          }
+        },
+        {
+          "id": "map1_mob1",
+          "name": "商道劫匪",
+          "mapIndex": 1,
+          "kind": "normal",
+          "material": "劫匪銅幣",
+          "element": "physical",
+          "race": "beast",
+          "maxDrops": 99,
+          "baseStats": {
+            "hp": 0,
+            "attack": 0,
+            "defense": -1
+          },
+          "combatStats": {
+            "crit": 0,
+            "critDamage": 1.5,
+            "pierce": 0,
+            "defenseIgnore": 0,
+            "lifesteal": 0,
+            "evasion": 0,
+            "elementBonus": 0,
+            "bossDamage": 0,
+            "speedBonus": 0,
+            "elementDamage": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            },
+            "raceDamage": {
+              "beast": 0,
+              "plant": 0,
+              "undead": 0,
+              "construct": 0,
+              "demon": 0,
+              "spirit": 0
+            },
+            "resist": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            }
+          },
+          "skillAssignments": [],
+          "enabled": true,
+          "eliteEnabled": true,
+          "spawnWeight": 1,
+          "hpMultiplier": 1,
+          "attackMultiplier": 1,
+          "defenseMultiplier": 1,
+          "stageCount": 1,
+          "stageOrder": 10,
+          "stageElite": false,
+          "bossStageCount": 0,
+          "bossStageOrder": 10,
+          "bossStageElite": false,
+          "timing": {
+            "baseIntervalSeconds": 1.6
+          }
+        },
+        {
+          "id": "map1_mob2",
+          "name": "喚沙禿鷹",
+          "mapIndex": 1,
+          "kind": "normal",
+          "material": "裹沙之羽",
+          "element": "wind",
+          "race": "beast",
+          "maxDrops": 99,
+          "baseStats": {
+            "hp": 0,
+            "attack": 0,
+            "defense": -1
+          },
+          "combatStats": {
+            "crit": 0,
+            "critDamage": 1.5,
+            "pierce": 0,
+            "defenseIgnore": 0,
+            "lifesteal": 0,
+            "evasion": 0,
+            "elementBonus": 0,
+            "bossDamage": 0,
+            "speedBonus": 0,
+            "elementDamage": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            },
+            "raceDamage": {
+              "beast": 0,
+              "plant": 0,
+              "undead": 0,
+              "construct": 0,
+              "demon": 0,
+              "spirit": 0
+            },
+            "resist": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            }
+          },
+          "skillAssignments": [],
+          "enabled": true,
+          "eliteEnabled": true,
+          "spawnWeight": 1,
+          "hpMultiplier": 1,
+          "attackMultiplier": 1,
+          "defenseMultiplier": 1,
+          "stageCount": 1,
+          "stageOrder": 10,
+          "stageElite": false,
+          "bossStageCount": 0,
+          "bossStageOrder": 10,
+          "bossStageElite": false,
+          "timing": {
+            "baseIntervalSeconds": 2.3
+          }
+        },
+        {
+          "id": "map1_boss",
+          "name": "廢墟石像",
+          "mapIndex": 1,
+          "kind": "boss",
+          "material": "魔力石塊",
+          "element": "physical",
+          "race": "construct",
+          "maxDrops": 99,
+          "baseStats": {
+            "hp": 0,
+            "attack": 0,
+            "defense": -1
+          },
+          "combatStats": {
+            "crit": 0,
+            "critDamage": 1.5,
+            "pierce": 0,
+            "defenseIgnore": 0,
+            "lifesteal": 0,
+            "evasion": 0,
+            "elementBonus": 0,
+            "bossDamage": 0,
+            "speedBonus": 0,
+            "elementDamage": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            },
+            "raceDamage": {
+              "beast": 0,
+              "plant": 0,
+              "undead": 0,
+              "construct": 0,
+              "demon": 0,
+              "spirit": 0
+            },
+            "resist": {
+              "physical": 0,
+              "fire": 0,
+              "ice": 0,
+              "wind": 0,
+              "light": 0,
+              "shadow": 0
+            }
+          },
+          "skillAssignments": [
+            {
+              "skillId": "boss-earth-tremor"
+            }
+          ],
+          "enabled": true,
+          "eliteEnabled": false,
+          "spawnWeight": 1,
+          "hpMultiplier": 2.5,
+          "attackMultiplier": 1.3,
+          "defenseMultiplier": 1.15,
+          "stageCount": 1,
+          "stageOrder": 100,
+          "stageElite": false,
+          "bossStageCount": 1,
+          "bossStageOrder": 100,
+          "bossStageElite": false,
+          "timing": {
+            "baseIntervalSeconds": 4
           }
         }
       ],
@@ -8439,6 +9782,22 @@
         {
           "key": "寶石粉塵",
           "sellPrice": 2
+        },
+        {
+          "key": "毒蛇之牙",
+          "sellPrice": 2
+        },
+        {
+          "key": "劫匪銅幣",
+          "sellPrice": 2
+        },
+        {
+          "key": "裹沙之羽",
+          "sellPrice": 2
+        },
+        {
+          "key": "魔力石塊",
+          "sellPrice": 3
         }
       ]
     },
@@ -8457,6 +9816,10 @@
         {
           "min": 1,
           "max": 5
+        },
+        {
+          "min": 6,
+          "max": 10
         }
       ],
       "catalog": [
@@ -8478,6 +9841,25 @@
           "bossStageMode": "fixed",
           "bossStageRandomCount": 1,
           "recommendedGearLevel": 5
+        },
+        {
+          "id": "map1",
+          "name": "城外荒野",
+          "min": 6,
+          "max": 10,
+          "family": 2,
+          "icon": "",
+          "color": "#8c643b",
+          "parallel": false,
+          "mapType": "normal",
+          "progressionGate": false,
+          "eliteEnabled": true,
+          "eliteChance": 0.06,
+          "bossEnabled": true,
+          "bossChance": 0,
+          "bossStageMode": "fixed",
+          "bossStageRandomCount": 1,
+          "recommendedGearLevel": 10
         }
       ]
     },
@@ -8640,7 +10022,8 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_boss"
+            "map0_boss",
+            "map1_boss"
           ]
         },
         {
@@ -8663,7 +10046,10 @@
           "sources": [
             "map0_mob0",
             "map0_mob1",
-            "map0_mob2"
+            "map0_mob2",
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
           ]
         },
         {
@@ -8684,7 +10070,8 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_boss"
+            "map0_boss",
+            "map1_boss"
           ]
         },
         {
@@ -9220,6 +10607,680 @@
             "map0_mob2"
           ],
           "independent": true
+        },
+        {
+          "id": "map1_mob0_material_normal",
+          "name": "毒蛇之牙",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.025,
+            0.035,
+            0.048
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob0"
+          ]
+        },
+        {
+          "id": "map1_mob0_material_elite",
+          "name": "毒蛇之牙（菁英）",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob0"
+          ]
+        },
+        {
+          "id": "map1_mob1_material_normal",
+          "name": "劫匪銅幣",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.025,
+            0.035,
+            0.048
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob1"
+          ]
+        },
+        {
+          "id": "map1_mob1_material_elite",
+          "name": "劫匪銅幣（菁英）",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob1"
+          ]
+        },
+        {
+          "id": "map1_mob2_material_normal",
+          "name": "裹沙之羽",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.025,
+            0.035,
+            0.048
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob2"
+          ]
+        },
+        {
+          "id": "map1_mob2_material_elite",
+          "name": "裹沙之羽（菁英）",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob2"
+          ]
+        },
+        {
+          "id": "venom-quiver-normal",
+          "name": "淬毒箭袋",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:2:2",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.000133333,
+            0.000166667,
+            0.0002
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob0"
+          ]
+        },
+        {
+          "id": "venom-quiver-elite",
+          "name": "淬毒箭袋",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:2:2",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.0004,
+            0.0005,
+            0.0006
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob0"
+          ]
+        },
+        {
+          "id": "thief-gloves-normal",
+          "name": "竊盜手套",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:3:3",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.000133333,
+            0.000166667,
+            0.0002
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob1"
+          ]
+        },
+        {
+          "id": "thief-gloves-elite",
+          "name": "竊盜手套",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:3:3",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.0004,
+            0.0005,
+            0.0006
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob1"
+          ]
+        },
+        {
+          "id": "eagle-feather-sword-normal",
+          "name": "鷹羽飾劍",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:0:1",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.000133333,
+            0.000166667,
+            0.0002
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob2"
+          ]
+        },
+        {
+          "id": "eagle-feather-sword-elite",
+          "name": "鷹羽飾劍",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:0:1",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.0004,
+            0.0005,
+            0.0006
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob2"
+          ]
+        },
+        {
+          "id": "gear_pool_map1_mob0_normal",
+          "name": "一般裝備（荒漠毒蛇）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.000666667,
+            0.0009,
+            0.00113333
+          ],
+          "sources": [
+            "map1_mob0"
+          ],
+          "pool": [
+            {
+              "key": "form:2:0:3",
+              "weight": 1
+            },
+            {
+              "key": "form:2:1:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gear_pool_map1_mob0_elite",
+          "name": "一般裝備（菁英荒漠毒蛇）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.002,
+            0.00266667,
+            0.00333333
+          ],
+          "sources": [
+            "map1_mob0"
+          ],
+          "pool": [
+            {
+              "key": "form:2:0:3",
+              "weight": 1
+            },
+            {
+              "key": "form:2:1:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gear_pool_map1_mob1_normal",
+          "name": "一般裝備（商道劫匪）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.000666667,
+            0.0009,
+            0.00113333
+          ],
+          "sources": [
+            "map1_mob1"
+          ],
+          "pool": [
+            {
+              "key": "form:0:0:2",
+              "weight": 1
+            },
+            {
+              "key": "form:0:2:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gear_pool_map1_mob1_elite",
+          "name": "一般裝備（菁英商道劫匪）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.002,
+            0.00266667,
+            0.00333333
+          ],
+          "sources": [
+            "map1_mob1"
+          ],
+          "pool": [
+            {
+              "key": "form:0:0:2",
+              "weight": 1
+            },
+            {
+              "key": "form:0:2:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gear_pool_map1_mob2_normal",
+          "name": "一般裝備（喚沙禿鷹）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.000666667,
+            0.0009,
+            0.00113333
+          ],
+          "sources": [
+            "map1_mob2"
+          ],
+          "pool": [
+            {
+              "key": "form:1:0:2",
+              "weight": 1
+            },
+            {
+              "key": "form:3:0:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gear_pool_map1_mob2_elite",
+          "name": "一般裝備（菁英喚沙禿鷹）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.002,
+            0.00266667,
+            0.00333333
+          ],
+          "sources": [
+            "map1_mob2"
+          ],
+          "pool": [
+            {
+              "key": "form:1:0:2",
+              "weight": 1
+            },
+            {
+              "key": "form:3:0:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gem_map1_normal",
+          "name": "地圖寶石（城外荒野）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "gemPool",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.0033,
+            0.0066,
+            0.011
+          ],
+          "sources": [
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
+          ],
+          "pool": [
+            {
+              "key": "0",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gem_map1_elite",
+          "name": "地圖寶石（菁英，城外荒野）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "gemPool",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.0099,
+            0.0187,
+            0.0297
+          ],
+          "sources": [
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
+          ],
+          "pool": [
+            {
+              "key": "0",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "cultivation_dust_normal_map1",
+          "name": "鍛鐵",
+          "enabled": true,
+          "type": "ore",
+          "key": "",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.006,
+            0.0085,
+            0.0105
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
+          ],
+          "independent": true
+        },
+        {
+          "id": "cultivation_dust_elite_map1",
+          "name": "鍛鐵",
+          "enabled": true,
+          "type": "ore",
+          "key": "",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.045,
+            0.058,
+            0.072
+          ],
+          "quantityMin": 1,
+          "quantityMax": 2,
+          "sources": [
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
+          ],
+          "independent": true
+        },
+        {
+          "id": "base_dust_map1_normal",
+          "name": "粉塵",
+          "enabled": true,
+          "type": "material",
+          "key": "粉塵",
+          "kinds": [
+            "normal"
+          ],
+          "chanceByDifficulty": [
+            0.248015873015873,
+            0.34722222222222215,
+            0.4464285714285714
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
+          ],
+          "independent": true
+        },
+        {
+          "id": "base_dust_map1_elite",
+          "name": "粉塵",
+          "enabled": true,
+          "type": "material",
+          "key": "粉塵",
+          "kinds": [
+            "elite"
+          ],
+          "chanceByDifficulty": [
+            0.3720238095238095,
+            0.5208333333333333,
+            0.6696428571428571
+          ],
+          "quantityMin": 2,
+          "quantityMax": 2,
+          "sources": [
+            "map1_mob0",
+            "map1_mob1",
+            "map1_mob2"
+          ],
+          "independent": true
+        },
+        {
+          "id": "map1_boss_material",
+          "name": "魔力石塊",
+          "enabled": true,
+          "type": "sourceMaterial",
+          "key": "",
+          "kinds": [
+            "boss"
+          ],
+          "chanceByDifficulty": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_boss"
+          ]
+        },
+        {
+          "id": "stone-heart-boss",
+          "name": "石之心",
+          "enabled": true,
+          "type": "equipment",
+          "key": "form:4:3:4",
+          "kinds": [
+            "boss"
+          ],
+          "chanceByDifficulty": [
+            0.0166667,
+            0.0266667,
+            0.04
+          ],
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "sources": [
+            "map1_boss"
+          ]
+        },
+        {
+          "id": "gear_pool_map1_boss",
+          "name": "一般裝備（廢墟石像）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "monsterGear",
+          "key": "",
+          "kinds": [
+            "boss",
+            "final"
+          ],
+          "chanceByDifficulty": [
+            0.0666667,
+            0.0833333,
+            0.1
+          ],
+          "sources": [
+            "map1_boss"
+          ],
+          "pool": [
+            {
+              "key": "form:0:1:1",
+              "weight": 1
+            },
+            {
+              "key": "form:1:1:1",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "gem_map1_boss",
+          "name": "首領寶石（城外荒野）",
+          "enabled": true,
+          "quantityMin": 1,
+          "quantityMax": 1,
+          "type": "gemPool",
+          "key": "",
+          "kinds": [
+            "boss",
+            "final"
+          ],
+          "chanceByDifficulty": [
+            0.0297,
+            0.044,
+            0.0605
+          ],
+          "sources": [
+            "map1_boss"
+          ],
+          "pool": [
+            {
+              "key": "0",
+              "weight": 2
+            },
+            {
+              "key": "1",
+              "weight": 1
+            },
+            {
+              "key": "4",
+              "weight": 1
+            }
+          ]
         }
       ]
     }
@@ -9266,6 +11327,28 @@
           {
             "key": "bossDamagePct",
             "value": 8
+          }
+        ],
+        "textStyleId": ""
+      },
+      {
+        "id": "legacy_low_2",
+        "group": "legacy",
+        "family": 2,
+        "high": false,
+        "name": "遺跡魔石",
+        "effects": [
+          {
+            "key": "gearHpPct",
+            "value": 15
+          },
+          {
+            "key": "flatDefense",
+            "value": 4
+          },
+          {
+            "key": "bossDamagePct",
+            "value": 10
           }
         ],
         "textStyleId": ""
@@ -9688,6 +11771,36 @@
       "partnerId": null,
       "timing": {
         "cooldownSeconds": 60,
+        "mpCost": 0,
+        "castSeconds": 0,
+        "actionCostSeconds": 0,
+        "priority": 2,
+        "durationSeconds": 0,
+        "bossDurationSeconds": 0,
+        "tickIntervalSeconds": 6,
+        "condition": "always"
+      }
+    },
+    {
+      "id": "pickpocket",
+      "name": "順手牽羊",
+      "description": "穿戴或由信物賦予時常駐生效：擊殺怪物時有 30% 機率額外獲得 1 金幣、10% 機率額外獲得 1 個該怪物的掉落素材（對 BOSS 不生效）。",
+      "kind": "buff",
+      "target": "self",
+      "effects": [
+        {
+          "key": "killBonusGoldChance",
+          "value": 30
+        },
+        {
+          "key": "killBonusMaterialChance",
+          "value": 10
+        }
+      ],
+      "requiredLevel": 1,
+      "partnerId": null,
+      "timing": {
+        "cooldownSeconds": 0,
         "mpCost": 0,
         "castSeconds": 0,
         "actionCostSeconds": 0,
@@ -10251,6 +12364,181 @@
             "formId": "job3-slot3-form0",
             "job": 3,
             "unitPrice": 60,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          }
+        ]
+      },
+      {
+        "id": "equipment_lv10",
+        "name": "Lv.10 荒野套裝",
+        "mapId": "map1",
+        "level": 10,
+        "initiallyUnlocked": false,
+        "unlockMapIds": [
+          "map0"
+        ],
+        "order": 2,
+        "entries": [
+          {
+            "id": "job0-slot0-form10a",
+            "formId": "job0-slot0-form10a",
+            "job": 0,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job0-slot0-form10b",
+            "formId": "job0-slot0-form10b",
+            "job": 0,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job0-slot1-form10",
+            "formId": "job0-slot1-form10",
+            "job": 0,
+            "unitPrice": 210,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job0-slot2-form10",
+            "formId": "job0-slot2-form10",
+            "job": 0,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job0-slot3-form10",
+            "formId": "job0-slot3-form10",
+            "job": 0,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job1-slot0-form10a",
+            "formId": "job1-slot0-form10a",
+            "job": 1,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job1-slot0-form10b",
+            "formId": "job1-slot0-form10b",
+            "job": 1,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job1-slot1-form10",
+            "formId": "job1-slot1-form10",
+            "job": 1,
+            "unitPrice": 210,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job1-slot2-form10",
+            "formId": "job1-slot2-form10",
+            "job": 1,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job1-slot3-form10",
+            "formId": "job1-slot3-form10",
+            "job": 1,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job2-slot0-form10a",
+            "formId": "job2-slot0-form10a",
+            "job": 2,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job2-slot0-form10b",
+            "formId": "job2-slot0-form10b",
+            "job": 2,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job2-slot1-form10",
+            "formId": "job2-slot1-form10",
+            "job": 2,
+            "unitPrice": 210,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job2-slot2-form10",
+            "formId": "job2-slot2-form10",
+            "job": 2,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job2-slot3-form10",
+            "formId": "job2-slot3-form10",
+            "job": 2,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job3-slot0-form10",
+            "formId": "job3-slot0-form10",
+            "job": 3,
+            "unitPrice": 240,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job3-slot2-form10",
+            "formId": "job3-slot2-form10",
+            "job": 3,
+            "unitPrice": 170,
+            "quantity": 1,
+            "canEnhance": true,
+            "canReroll": true
+          },
+          {
+            "id": "job3-slot3-form10",
+            "formId": "job3-slot3-form10",
+            "job": 3,
+            "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
             "canReroll": true
@@ -11499,6 +13787,207 @@
       "iconType": "lucide:gem",
       "description": "分解寶石取得，專供寶石升級；與裝備強化粉塵分開計算。",
       "saleEnabled": true
+    },
+    {
+      "kind": "equipment",
+      "key": "form:4:0:1",
+      "iconType": "auto",
+      "description": "喚沙禿鷹掉落的戰士專屬武器，劍鍔繫有荒野禿鷹的羽飾，附帶主動技能「喚沙」。"
+    },
+    {
+      "kind": "equipment",
+      "key": "form:4:2:2",
+      "iconType": "auto",
+      "description": "荒漠毒蛇掉落的弓箭手專用副手，箭囊內滲有蛇毒，附帶主動技能「毒箭」。"
+    },
+    {
+      "kind": "equipment",
+      "key": "form:4:3:3",
+      "iconType": "auto",
+      "description": "商道劫匪掉落的通用飾品，輕便靈巧，附帶被動技能「順手牽羊」。"
+    },
+    {
+      "kind": "material",
+      "key": "毒蛇之牙",
+      "iconType": "auto",
+      "description": "荒漠毒蛇掉落的彎曲毒牙，可用於強化對應專屬裝備。",
+      "saleEnabled": true
+    },
+    {
+      "kind": "material",
+      "key": "劫匪銅幣",
+      "iconType": "auto",
+      "description": "商道劫匪身上搜出的古舊銅幣，可用於強化對應專屬裝備。",
+      "saleEnabled": true
+    },
+    {
+      "kind": "material",
+      "key": "裹沙之羽",
+      "iconType": "auto",
+      "description": "喚沙禿鷹沾滿荒野沙塵的硬羽，可用於強化對應專屬裝備。",
+      "saleEnabled": true
+    },
+    {
+      "kind": "material",
+      "key": "魔力石塊",
+      "iconType": "auto",
+      "description": "廢墟石像掉落的蘊魔石塊，可用於製作城外荒野 BOSS 專屬副手與強化專屬裝備。"
+    },
+    {
+      "kind": "material",
+      "key": "【困難】魔力石塊",
+      "iconType": "auto",
+      "description": "困難模式廢墟石像掉落的蘊魔石塊，可用於製作對應難度的 BOSS 專屬副手。"
+    },
+    {
+      "kind": "material",
+      "key": "【地獄】魔力石塊",
+      "iconType": "auto",
+      "description": "地獄模式廢墟石像掉落的蘊魔石塊，可用於製作對應難度的 BOSS 專屬副手。"
+    },
+    {
+      "kind": "material",
+      "key": "女神恩賜－荒野",
+      "iconType": "auto",
+      "description": "以城外荒野怪物素材與魔力石塊凝聚的女神恩賜。於強化工坊搭配 50,000 金幣使用，可將無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備之數值升級至 Lv.10。"
+    },
+    {
+      "kind": "equipment",
+      "key": "form:4:3:4",
+      "iconType": "auto",
+      "description": "廢墟石像掉落的通用飾品，蘊含穩定魔力，附帶主動技能「石心庇護」，可為全隊附加護盾。"
+    },
+    {
+      "kind": "equipment",
+      "key": "boss:1:0",
+      "iconType": "auto",
+      "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+    },
+    {
+      "kind": "equipment",
+      "key": "boss:1:1",
+      "iconType": "auto",
+      "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+    },
+    {
+      "kind": "equipment",
+      "key": "boss:1:2",
+      "iconType": "auto",
+      "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+    },
+    {
+      "kind": "equipment",
+      "key": "boss:1:3",
+      "iconType": "auto",
+      "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+    },
+    {
+      "kind": "equipment",
+      "key": "form:0:0:2",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:0:0:3",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:0:1:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:0:2:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:0:3:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:1:0:2",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:1:0:3",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:1:1:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:1:2:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:1:3:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:2:0:2",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:2:0:3",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:2:1:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:2:2:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:2:3:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:3:0:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:3:2:1",
+      "iconType": "auto",
+      "description": ""
+    },
+    {
+      "kind": "equipment",
+      "key": "form:3:3:1",
+      "iconType": "auto",
+      "description": ""
     }
   ],
   "story": {
@@ -17180,6 +19669,374 @@
           "condition": "always",
           "initialCooldownSeconds": 10
         }
+      },
+      {
+        "id": "venom-arrow",
+        "name": "毒箭",
+        "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
+        "type": "active",
+        "activation": "active",
+        "jobs": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "adapter": {
+          "job": 2,
+          "index": 16,
+          "kind": "core"
+        },
+        "sources": [
+          {
+            "type": "equipment"
+          }
+        ],
+        "usageScope": "character",
+        "partnerId": null,
+        "requiredLevel": 1,
+        "requiresAdvanced": false,
+        "weaponTypes": [],
+        "unlockConditions": {
+          "characterLevel": 0,
+          "quests": [],
+          "materials": [],
+          "bossKills": [],
+          "eliteKills": [],
+          "bossEquipment": []
+        },
+        "iconType": "auto",
+        "powerPerLevel": 0,
+        "element": "physical",
+        "maxTargets": 1,
+        "hitCount": 1,
+        "baseCritRate": 0,
+        "baseCritDamage": 1.5,
+        "defensePenetration": 0,
+        "defenseIgnore": 0,
+        "commonEffectKeys": [
+          "target"
+        ],
+        "targetLimit": true,
+        "effect": "damage",
+        "systemEffect": "poison",
+        "power": 1,
+        "cooldown": 15,
+        "duration": 10,
+        "target": "enemy",
+        "timing": {
+          "cooldownSeconds": 15,
+          "mpCost": 8,
+          "castSeconds": 0,
+          "actionCostSeconds": 0,
+          "priority": 2,
+          "durationSeconds": 10,
+          "bossDurationSeconds": 10,
+          "tickIntervalSeconds": 1,
+          "condition": "always",
+          "initialCooldownSeconds": 1
+        },
+        "adapters": [
+          {
+            "job": 0,
+            "index": 20,
+            "kind": "core"
+          },
+          {
+            "job": 1,
+            "index": 16,
+            "kind": "core"
+          },
+          {
+            "job": 2,
+            "index": 16,
+            "kind": "core"
+          },
+          {
+            "job": 3,
+            "index": 20,
+            "kind": "core"
+          }
+        ]
+      },
+      {
+        "id": "pickpocket",
+        "name": "順手牽羊",
+        "description": "穿戴或由信物賦予時常駐生效：擊殺怪物時有 30% 機率額外獲得 1 金幣、10% 機率額外獲得 1 個該怪物的掉落素材（對 BOSS 不生效）。",
+        "kind": "buff",
+        "target": "self",
+        "effects": [
+          {
+            "key": "killBonusGoldChance",
+            "value": 30
+          },
+          {
+            "key": "killBonusMaterialChance",
+            "value": 10
+          }
+        ],
+        "requiredLevel": 1,
+        "partnerId": null,
+        "type": "passive",
+        "jobs": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "adapter": {
+          "job": 0,
+          "index": 3,
+          "kind": "passive"
+        },
+        "sources": [
+          {
+            "type": "equipment"
+          }
+        ],
+        "timing": {
+          "cooldownSeconds": 0,
+          "mpCost": 0,
+          "castSeconds": 0,
+          "actionCostSeconds": 0,
+          "priority": 2,
+          "durationSeconds": 0,
+          "bossDurationSeconds": 0,
+          "tickIntervalSeconds": 6,
+          "condition": "always"
+        }
+      },
+      {
+        "id": "sand-call",
+        "name": "喚沙",
+        "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
+        "type": "active",
+        "activation": "active",
+        "jobs": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "adapter": {
+          "job": 0,
+          "index": 21,
+          "kind": "core"
+        },
+        "sources": [
+          {
+            "type": "equipment"
+          }
+        ],
+        "usageScope": "character",
+        "partnerId": null,
+        "requiredLevel": 1,
+        "requiresAdvanced": false,
+        "weaponTypes": [],
+        "unlockConditions": {
+          "characterLevel": 0,
+          "quests": [],
+          "materials": [],
+          "bossKills": [],
+          "eliteKills": [],
+          "bossEquipment": []
+        },
+        "iconType": "auto",
+        "powerPerLevel": 0,
+        "element": "wind",
+        "maxTargets": 1,
+        "hitCount": 1,
+        "baseCritRate": 0,
+        "baseCritDamage": 1.5,
+        "defensePenetration": 0,
+        "defenseIgnore": 0,
+        "commonEffectKeys": [
+          "target"
+        ],
+        "targetLimit": true,
+        "effect": "damage",
+        "systemEffect": "blind",
+        "power": 1,
+        "cooldown": 12,
+        "duration": 1,
+        "target": "enemy",
+        "timing": {
+          "cooldownSeconds": 12,
+          "mpCost": 8,
+          "castSeconds": 0,
+          "actionCostSeconds": 0,
+          "priority": 2,
+          "durationSeconds": 0,
+          "bossDurationSeconds": 0,
+          "tickIntervalSeconds": 6,
+          "condition": "always",
+          "initialCooldownSeconds": 2
+        },
+        "adapters": [
+          {
+            "job": 0,
+            "index": 21,
+            "kind": "core"
+          },
+          {
+            "job": 1,
+            "index": 17,
+            "kind": "core"
+          },
+          {
+            "job": 2,
+            "index": 17,
+            "kind": "core"
+          },
+          {
+            "job": 3,
+            "index": 21,
+            "kind": "core"
+          }
+        ]
+      },
+      {
+        "id": "boss-earth-tremor",
+        "name": "大地震顫",
+        "description": "猛力撼動大地，對我方全體造成群體物理傷害。",
+        "type": "active",
+        "activation": "active",
+        "jobs": [
+          0
+        ],
+        "sources": [],
+        "usageScope": "boss",
+        "partnerId": null,
+        "requiredLevel": 1,
+        "requiresAdvanced": false,
+        "weaponTypes": [],
+        "unlockConditions": {
+          "characterLevel": 0,
+          "quests": [],
+          "materials": [],
+          "bossKills": [],
+          "eliteKills": [],
+          "bossEquipment": []
+        },
+        "iconType": "auto",
+        "powerPerLevel": 0,
+        "power": 0.9,
+        "target": "enemies",
+        "maxTargets": 99,
+        "hitCount": 1,
+        "baseCritRate": 0,
+        "baseCritDamage": 1.5,
+        "defensePenetration": 0,
+        "defenseIgnore": 0,
+        "adapter": {
+          "job": 0,
+          "index": 22,
+          "kind": "core"
+        },
+        "cooldown": 4,
+        "effect": "damage",
+        "element": "physical",
+        "timing": {
+          "cooldownSeconds": 14,
+          "mpCost": 0,
+          "castSeconds": 0,
+          "actionCostSeconds": 0,
+          "priority": 2,
+          "durationSeconds": 0,
+          "bossDurationSeconds": 0,
+          "tickIntervalSeconds": 6,
+          "condition": "always",
+          "initialCooldownSeconds": 8
+        }
+      },
+      {
+        "id": "stone-heart-shield",
+        "name": "石心庇護",
+        "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
+        "type": "active",
+        "activation": "active",
+        "jobs": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "adapter": {
+          "job": 0,
+          "index": 23,
+          "kind": "core"
+        },
+        "adapters": [
+          {
+            "job": 0,
+            "index": 23,
+            "kind": "core"
+          },
+          {
+            "job": 1,
+            "index": 18,
+            "kind": "core"
+          },
+          {
+            "job": 2,
+            "index": 18,
+            "kind": "core"
+          },
+          {
+            "job": 3,
+            "index": 22,
+            "kind": "core"
+          }
+        ],
+        "sources": [
+          {
+            "type": "equipment"
+          }
+        ],
+        "usageScope": "character",
+        "partnerId": null,
+        "requiredLevel": 1,
+        "requiresAdvanced": false,
+        "weaponTypes": [],
+        "unlockConditions": {
+          "characterLevel": 0,
+          "quests": [],
+          "materials": [],
+          "bossKills": [],
+          "eliteKills": [],
+          "bossEquipment": []
+        },
+        "iconType": "auto",
+        "powerPerLevel": 0,
+        "element": "physical",
+        "maxTargets": 99,
+        "hitCount": 1,
+        "baseCritRate": 0,
+        "baseCritDamage": 1.5,
+        "defensePenetration": 0,
+        "defenseIgnore": 0,
+        "commonEffectKeys": [
+          "target"
+        ],
+        "targetLimit": false,
+        "effect": "shield",
+        "systemEffect": "partyShield",
+        "power": 0.45,
+        "cooldown": 20,
+        "duration": 1,
+        "target": "allies",
+        "timing": {
+          "cooldownSeconds": 20,
+          "mpCost": 8,
+          "castSeconds": 0,
+          "actionCostSeconds": 0,
+          "priority": 1,
+          "durationSeconds": 0,
+          "bossDurationSeconds": 0,
+          "tickIntervalSeconds": 6,
+          "condition": "always",
+          "initialCooldownSeconds": 3
+        }
       }
     ],
     "classRules": [
@@ -17338,6 +20195,26 @@
         {
           "formId": "ancient-heart-bracer",
           "skillId": "ancient-heart-revival",
+          "dropOnly": true
+        },
+        {
+          "formId": "venom-quiver",
+          "skillId": "venom-arrow",
+          "dropOnly": true
+        },
+        {
+          "formId": "thief-gloves",
+          "skillId": "pickpocket",
+          "dropOnly": true
+        },
+        {
+          "formId": "eagle-feather-sword",
+          "skillId": "sand-call",
+          "dropOnly": true
+        },
+        {
+          "formId": "stone-heart",
+          "skillId": "stone-heart-shield",
           "dropOnly": true
         }
       ],
@@ -19925,6 +22802,104 @@
         "replayable": true,
         "skippable": true,
         "interrupt": "end",
+        "revision": 1,
+        "reprompt": false
+      },
+      {
+        "id": "goddess_blessing",
+        "title": "女神恩賜",
+        "category": "equipment",
+        "type": "notice",
+        "enabled": true,
+        "implemented": true,
+        "description": "在素材製作合成「女神恩賜－荒野」，並於強化工坊將無名密林的怪物掉落裝備與 BOSS 裝備升級至 Lv.10。",
+        "trigger": {
+          "type": "manual",
+          "page": "",
+          "notify": false,
+          "notifyText": ""
+        },
+        "prerequisites": {
+          "mode": "all",
+          "conditions": [
+            {
+              "type": "prologueDone",
+              "key": "",
+              "count": 1
+            }
+          ]
+        },
+        "steps": [
+          {
+            "id": "craft",
+            "title": "合成恩賜素材",
+            "text": "在城鎮「素材製作」消耗毒蛇之牙、劫匪銅幣、裹沙之羽各 200 份與魔力石塊 ×3，即可製作「女神恩賜－荒野」。",
+            "page": "",
+            "target": "enhance.blessingTab",
+            "placement": "auto",
+            "advance": {
+              "type": "next"
+            },
+            "optional": false,
+            "requires": {
+              "mode": "all",
+              "conditions": []
+            },
+            "onReplay": "same",
+            "skipIf": {
+              "mode": "all",
+              "conditions": []
+            }
+          },
+          {
+            "id": "scope",
+            "title": "適用裝備範圍",
+            "text": "僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備（古木誓約系列），不含新手裝、劇情裝與商店裝。",
+            "page": "",
+            "target": "enhance.blessingPanel",
+            "placement": "auto",
+            "advance": {
+              "type": "next"
+            },
+            "optional": false,
+            "requires": {
+              "mode": "all",
+              "conditions": []
+            },
+            "onReplay": "same",
+            "skipIf": {
+              "mode": "all",
+              "conditions": []
+            }
+          },
+          {
+            "id": "apply",
+            "title": "施予恩賜升階",
+            "text": "在強化工坊「女神恩賜」分頁放入目標裝備，消耗「女神恩賜－荒野 ×1」與 50,000 金幣，即可將基底數值升級至 Lv.10，並完整保留強化等級、詞綴、寶石與裝備技能。",
+            "page": "",
+            "target": "enhance.blessingPanel",
+            "placement": "auto",
+            "advance": {
+              "type": "next"
+            },
+            "optional": false,
+            "requires": {
+              "mode": "all",
+              "conditions": []
+            },
+            "onReplay": "same",
+            "skipIf": {
+              "mode": "all",
+              "conditions": []
+            }
+          }
+        ],
+        "completion": {
+          "type": "steps"
+        },
+        "replayable": true,
+        "skippable": true,
+        "interrupt": "pause",
         "revision": 1,
         "reprompt": false
       }

@@ -262,7 +262,7 @@ refreshMarket=function(){ensureMarket();if(state.gold<MARKET_REFRESH_COST)return
 
 // Later wrappers replaced validation/reset after the first Update 12 hook; restore normalization here.
 const update12FinalValidate=validateBalanceConfig;
-validateBalanceConfig=function(input){const copy=JSON.parse(JSON.stringify(input));copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;};
+validateBalanceConfig=function(input){const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}};
 const UPDATE12_DEFAULT_BALANCE=JSON.parse(JSON.stringify(typeof UPDATE11_DEFAULT_BALANCE!=='undefined'?UPDATE11_DEFAULT_BALANCE:exportableBalance()));
 UPDATE12_DEFAULT_BALANCE.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS_DEFAULTS);
 resetBalanceJSON=function(){localStorage.removeItem(BALANCE_KEY);applyBalanceConfig(UPDATE12_DEFAULT_BALANCE,{persist:false});toast('已恢復 HTML 內建預設設定');};
@@ -287,7 +287,7 @@ guideView=function(){
  const g=GAMEPLAY_SETTINGS,e=g.equipment,c=g.combat;
  return heading('FIELD NOTES / 冒險指南','遊戲系統說明')+`<section class="panel guide-scroll">
  <h2>角色成長與隊伍</h2>
- <p>戰力主要來自裝備與人物等級；每擊敗 1 隻怪物，上陣主角與夥伴皆獲得固定經驗（目前上限 Lv.10），提升人物等級會提供基礎屬性並依序解鎖技能與裝備技能格。最多三人出戰，其他夥伴可以留在候補。</p>
+ <p>戰力主要來自裝備與人物等級；每擊敗 1 隻怪物，上陣主角與夥伴皆獲得固定經驗（初始上限 Lv.10，擊敗無名密林首領後提升至 Lv.15，擊敗城外荒野首領後提升至 Lv.20），提升人物等級會提供基礎屬性並依序解鎖技能與裝備技能格。最多三人出戰，其他夥伴可以留在候補。</p>
  <p>擊敗地圖首領會開放下一張地圖；地圖標示的推薦等級只是參考，不限制進入。</p>
  <p>金幣、素材、消耗品與背包由隊伍共用；角色的技能與穿戴裝備則可分別設定。</p>
  <h2>探索與戰鬥</h2>
@@ -299,9 +299,9 @@ guideView=function(){
  <p>裝備、素材與其他戰利品依怪物掉落表判定；擊敗怪物取得的裝備會直接放入背包。一般裝備掉率依探索難度不同，詳情可在怪物資訊查看。</p>
  
  <h2>裝備與養成</h2>
- <p>裝備需符合職業才能穿戴，沒有等級限制。背包最多持有 ${e.bagCapacity} 件裝備，可篩選、排序、鎖定及批次處理。強化最多 +${e.enhance.maxLevel}，能提升裝備能力；洗鍊可重新產生詞條，並選擇採用新結果或保留原詞條。BOSS 專屬裝備可使用對應素材製作。</p>
+ <p>裝備需符合職業才能穿戴，沒有等級限制。背包最多持有 ${e.bagCapacity} 件裝備，可篩選、排序、鎖定及批次處理。強化最多 +${e.enhance.maxLevel}，能提升裝備能力；洗鍊可重新產生詞條，並選擇採用新結果或保留原詞條。BOSS 專屬裝備可使用對應素材製作；透過「女神恩賜－荒野」與 50,000 金幣，還可在強化工坊將無名密林的怪物掉落裝備與 BOSS 製作裝備升級至 Lv.10。</p>
  <h2>任務與製作</h2>
- <p>主線、支線、NPC 任務與每日委託會依各自條件推進並提供獎勵。製作頁可即時製作以太鍛鐵與 BOSS 裝備。</p>
+ <p>主線、支線、NPC 任務與每日委託會依各自條件推進並提供獎勵。製作頁可即時製作以太鍛鐵、女神恩賜－荒野與 BOSS 裝備。</p>
  <h2>存檔與離線探索</h2>
  <p>遊戲會自動保存進度，也可以匯出存檔備份或移轉裝置。探索進行中關閉網頁，重新進入後會補算離線期間完成的戰鬥與收益；暫停或停止探索的時間不會產生探索收益。</p>
  </section>`;

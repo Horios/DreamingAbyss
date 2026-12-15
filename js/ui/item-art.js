@@ -4,39 +4,65 @@
    custom:* SVG overrides intact. */
 (()=>{
   'use strict';
-  const VERSION='20261211-v0314';
+  const VERSION='20261214-v0322';
   const BASE='data/art/items/';
 
   const EQUIPMENT_ART={
     'form:0:0:0':'eq_form_0_0_0',
     'form:0:0:1':'eq_form_0_0_1',
+    'form:0:0:2':'eq_form_0_0_2',
+    'form:0:0:3':'eq_form_0_0_3',
     'form:0:1:0':'eq_form_0_1_0',
+    'form:0:1:1':'eq_form_0_1_1',
     'form:0:2:0':'eq_form_0_2_0',
+    'form:0:2:1':'eq_form_0_2_1',
     'form:0:3:0':'eq_form_0_3_0',
+    'form:0:3:1':'eq_form_0_3_1',
     'form:1:0:0':'eq_form_1_0_0',
     'form:1:0:1':'eq_form_1_0_1',
+    'form:1:0:2':'eq_form_1_0_2',
+    'form:1:0:3':'eq_form_1_0_3',
     'form:1:1:0':'eq_form_1_1_0',
+    'form:1:1:1':'eq_form_1_1_1',
     'form:1:2:0':'eq_form_1_2_0',
+    'form:1:2:1':'eq_form_1_2_1',
     'form:1:3:0':'eq_form_1_3_0',
+    'form:1:3:1':'eq_form_1_3_1',
     'form:2:0:0':'eq_form_2_0_0',
     'form:2:0:1':'eq_form_2_0_1',
+    'form:2:0:2':'eq_form_2_0_2',
+    'form:2:0:3':'eq_form_2_0_3',
     'form:2:1:0':'eq_form_2_1_0',
+    'form:2:1:1':'eq_form_2_1_1',
     'form:2:2:0':'eq_form_2_2_0',
+    'form:2:2:1':'eq_form_2_2_1',
     'form:2:3:0':'eq_form_2_3_0',
+    'form:2:3:1':'eq_form_2_3_1',
     'form:3:0:0':'eq_form_3_0_0',
+    'form:3:0:1':'eq_form_3_0_1',
     'form:3:2:0':'eq_form_3_2_0',
+    'form:3:2:1':'eq_form_3_2_1',
     'form:3:3:0':'eq_form_3_3_0',
+    'form:3:3:1':'eq_form_3_3_1',
     'form:4:0:0':'eq_form_4_0_0',
+    'form:4:0:1':'eq_form_4_0_1',
     'form:4:1:0':'eq_form_4_1_0',
     'form:4:2:0':'eq_form_4_2_0',
     'form:4:2:1':'eq_form_4_2_1',
+    'form:4:2:2':'eq_form_4_2_2',
     'form:4:3:0':'eq_form_4_3_0',
     'form:4:3:1':'eq_form_4_3_1',
     'form:4:3:2':'eq_form_4_3_2',
+    'form:4:3:3':'eq_form_4_3_3',
+    'form:4:3:4':'eq_form_4_3_4',
     'boss:0:0':'eq_boss_0_0',
     'boss:0:1':'eq_boss_0_1',
     'boss:0:2':'eq_boss_0_2',
-    'boss:0:3':'eq_boss_0_3'
+    'boss:0:3':'eq_boss_0_3',
+    'boss:1:0':'eq_boss_1_0',
+    'boss:1:1':'eq_boss_1_1',
+    'boss:1:2':'eq_boss_1_2',
+    'boss:1:3':'eq_boss_1_3'
   };
 
   const MATERIAL_ART={
@@ -50,7 +76,14 @@
     '活性樹芯':'mat_living_core',
     '古木年輪':'mat_tree_ring',
     '【困難】古木年輪':'mat_tree_ring_hard',
-    '【地獄】古木年輪':'mat_tree_ring_hell'
+    '【地獄】古木年輪':'mat_tree_ring_hell',
+    '毒蛇之牙':'mat_viper_fang',
+    '劫匪銅幣':'mat_bandit_coin',
+    '裹沙之羽':'mat_sand_feather',
+    '魔力石塊':'mat_mana_stone',
+    '【困難】魔力石塊':'mat_mana_stone_hard',
+    '【地獄】魔力石塊':'mat_mana_stone_hell',
+    '女神恩賜－荒野':'mat_goddess_blessing_wilderness'
   };
 
   const TOKEN_ART={
@@ -121,6 +154,7 @@
     if(kind==='material'){
       if(MATERIAL_ART[k])return MATERIAL_ART[k];
       if(/年輪/.test(k))return /地獄/.test(k)?'mat_tree_ring_hell':/困難/.test(k)?'mat_tree_ring_hard':'mat_tree_ring';
+      if(/魔力石塊/.test(k))return /地獄/.test(k)?'mat_mana_stone_hell':/困難/.test(k)?'mat_mana_stone_hard':'mat_mana_stone';
       if(/牙|骨/.test(k))return 'mat_wolf_fang';
       if(/膠/.test(k))return 'mat_slime_gel';
       if(/樹芯|木/.test(k))return 'mat_living_core';

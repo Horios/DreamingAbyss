@@ -203,7 +203,7 @@ globalThis.devLevelSimulate=function(){
   try{
     {
       const end=partyClock+target;let guard=0;
-      while(running&&partyClock<end&&!$('modal')?.open){const step=EmberwildSecondsCombat.step();completed=target-Math.max(0,end-partyClock);if(++guard>100000)throw Error('模擬事件超過安全上限');}
+      while(running&&partyClock<end&&!$('modal')?.open){const step=DreamingAbyssSecondsCombat.step();completed=target-Math.max(0,end-partyClock);if(++guard>100000)throw Error('模擬事件超過安全上限');}
     }
   }catch(e){console.warn('長時間戰鬥模擬中止',e);toast('模擬中止：'+e.message);}
   running=false;save();render();if(completed)toast(`已模擬 ${Number(completed.toFixed(1))} 秒`);

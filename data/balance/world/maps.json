@@ -3,6 +3,10 @@
     {
       "min": 1,
       "max": 5
+    },
+    {
+      "min": 6,
+      "max": 10
     }
   ],
   "catalog": [
@@ -24,6 +28,25 @@
       "bossStageMode": "fixed",
       "bossStageRandomCount": 1,
       "recommendedGearLevel": 5
+    },
+    {
+      "id": "map1",
+      "name": "城外荒野",
+      "min": 6,
+      "max": 10,
+      "family": 2,
+      "icon": "",
+      "color": "#8c643b",
+      "parallel": false,
+      "mapType": "normal",
+      "progressionGate": false,
+      "eliteEnabled": true,
+      "eliteChance": 0.06,
+      "bossEnabled": true,
+      "bossChance": 0,
+      "bossStageMode": "fixed",
+      "bossStageRandomCount": 1,
+      "recommendedGearLevel": 10
     }
   ]
 }

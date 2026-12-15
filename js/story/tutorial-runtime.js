@@ -4,7 +4,7 @@
 (()=>{
  'use strict';
  const M=EmberwildTutorial,copy=M.copy,STORY=()=>globalThis.__EMBERWILD_STORY,PRO=()=>globalThis.__EMBERWILD_PROLOGUE;
- const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','enhanceOpened','socketSelected','gemSocketed','itemsOpened','itemDetailsOpened','ticketUsed'];
+ const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','enhanceOpened','socketSelected','gemSocketed','itemsOpened','itemDetailsOpened','ticketUsed','blessingOpened','blessingApplied'];
  let design=M.defaults();
  // v0.176: a 說明彈窗 (type notice) guide shown as a popup: {id,mode}. It holds no step and takes no focus.
  let tip=null;
@@ -191,6 +191,8 @@
   'enhance.socketTab':()=>$q(`#enhance-window[open] .enhance-menu [onclick*="'socket'"]`),
   'enhance.socketSlot':()=>$q('#enhance-window[open] .enhance-socket'),
   'enhance.gemChoice':()=>$q('#enhance-window[open] .enhance-gem-grid [onclick*="enhanceWindowGem("]:not([disabled])'),
+  'enhance.blessingTab':()=>$q(`#enhance-window[open] .enhance-menu [onclick*="'blessing'"]`),
+  'enhance.blessingPanel':()=>$q('#enhance-window[open] .enhance-blessing-guide'),
   'gear.gemChoice':()=>$q('#modal[open] [onclick*="socketEquipmentGem("]:not([disabled]):not([onclick*=",-1)"])'),
   'worn.socketSlot':()=>$q('main .equipment-socket-editor .equipment-socket-slot'),
   'worn.gemChoices':()=>$q('main .equipment-socket-choices')||$q('main .equipment-socket-editor'),

@@ -83,15 +83,17 @@
   function card(m){
     const e={name:m.name,monsterId:m.id,mat:m.material||m.mat,element:m.element,race:m.race,kind:m.kind};
     const art=globalThis.EmberwildBattleSummary?.artwork?.(e)||'';
+    const trait=globalThis.EmberwildMonsterTraits?.[m.id];
+    const traitHTML=trait?`<p class="bestiary-drop bestiary-trait"><b>怪物特性</b>${esc(trait.title)}：${esc(trait.summary)}</p>`:'';
     if(isBossKind(m.kind)){
       const dropKind=m.kind==='final'?'final':'boss';
       const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,[dropKind]));
-      return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${guide}${dropHTML(drops(m,dropKind))}</div></article>`;
+      return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${traitHTML}${guide}${dropHTML(drops(m,dropKind))}</div></article>`;
     }
     const normal=drops(m,'normal'),elite=drops(m,'elite'),known=new Set(Object.values(normal).flat()),extra={};
     for(const [k,v] of Object.entries(elite)){const more=v.filter(x=>!known.has(x));if(more.length)extra[k]=more;}
     const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,['normal','elite']));
-    return `<article class="bestiary-card"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}</h3>${guide}${dropHTML(normal)}<p class="bestiary-elite-note">${Object.keys(extra).length?'菁英另外可能掉落':'菁英：掉落相同，機率較高。'}</p>${Object.keys(extra).length?dropHTML(extra):''}</div></article>`;
+    return `<article class="bestiary-card"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}</h3>${traitHTML}${guide}${dropHTML(normal)}<p class="bestiary-elite-note">${Object.keys(extra).length?'菁英另外可能掉落':'菁英：掉落相同，機率較高。'}</p>${Object.keys(extra).length?dropHTML(extra):''}</div></article>`;
   }
   function mapSectionHTML(x,isOpen){
     const list=monsters(x.index);

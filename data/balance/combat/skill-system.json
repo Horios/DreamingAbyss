@@ -157,6 +157,26 @@
         "formId": "ancient-heart-bracer",
         "skillId": "ancient-heart-revival",
         "dropOnly": true
+      },
+      {
+        "formId": "venom-quiver",
+        "skillId": "venom-arrow",
+        "dropOnly": true
+      },
+      {
+        "formId": "thief-gloves",
+        "skillId": "pickpocket",
+        "dropOnly": true
+      },
+      {
+        "formId": "eagle-feather-sword",
+        "skillId": "sand-call",
+        "dropOnly": true
+      },
+      {
+        "formId": "stone-heart",
+        "skillId": "stone-heart-shield",
+        "dropOnly": true
       }
     ],
     "socketBands": [

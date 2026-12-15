@@ -43,7 +43,7 @@
  // Lessons the prologue already teaches (its fixed system actions). A step can be left out for players who did them.
  const LESSONS={equipLesson:'穿戴裝備',skillLesson:'裝入技能',recruitHelper:'加入隊友'};
  // Events the game reports to a waiting step. They come from the game's own handlers, after they succeed.
- const EVENTS={explorationStarted:'開始探索',gearSelected:'在背包點選裝備',wearOpened:'按下背包的「穿戴」',gearEquipped:'完成穿戴',skillSlotOpened:'開啟技能槽',skillSlotted:'裝入技能',catalogOpened:'開啟技能圖鑑',socketsOpened:'開啟裝備的鑲嵌孔',enhanceOpened:'開啟強化視窗',itemsOpened:'開啟背包的道具分類',itemDetailsOpened:'開啟道具詳細資料',ticketUsed:'使用夥伴招募券',socketSelected:'點選鑲嵌孔',gemSocketed:'鑲嵌或拆除寶石'};
+ const EVENTS={explorationStarted:'開始探索',gearSelected:'在背包點選裝備',wearOpened:'按下背包的「穿戴」',gearEquipped:'完成穿戴',skillSlotOpened:'開啟技能槽',skillSlotted:'裝入技能',catalogOpened:'開啟技能圖鑑',socketsOpened:'開啟裝備的鑲嵌孔',enhanceOpened:'開啟強化視窗',itemsOpened:'開啟背包的道具分類',itemDetailsOpened:'開啟道具詳細資料',ticketUsed:'使用夥伴招募券',socketSelected:'點選鑲嵌孔',gemSocketed:'鑲嵌或拆除寶石',blessingOpened:'開啟女神恩賜分頁',blessingApplied:'完成女神恩賜升階'};
  const ADVANCE={next:'按「下一步」',click:'點擊高亮目標',event:'等待遊戲事件',condition:'等待狀態成立',page:'進入指定頁面'};
  const TRIGGERS={pageEnter:'首次進入頁面時開始',unlock:'條件成立時立即提示',manual:'只能從教學回顧開始'};
  const PLACEMENTS={auto:'自動',top:'目標上方',bottom:'目標下方',left:'目標左側',right:'目標右側',center:'畫面中央'};
@@ -94,6 +94,8 @@
   'enhance.socketTab':{label:'強化視窗的「寶石鑲嵌」分頁',page:'worn'},
   'enhance.socketSlot':{label:'強化視窗鑲嵌的第一孔',page:'worn'},
   'enhance.gemChoice':{label:'強化視窗可鑲嵌的寶石',page:'worn'},
+  'enhance.blessingTab':{label:'強化視窗的「女神恩賜」分頁',page:'worn'},
+  'enhance.blessingPanel':{label:'強化視窗的女神恩賜說明區',page:'worn'},
   'gear.gemChoice':{label:'裝備視窗鑲嵌可放入的寶石',page:'worn'},
   'worn.socketSlot':{label:'第一個鑲嵌孔',page:'worn'},
   'worn.gemChoices':{label:'可鑲嵌的寶石',page:'worn'},
@@ -122,7 +124,7 @@
 
  // v0.176: only the key systems (exploring, wearing gear, the party) keep the spotlight. The other guides are a popup that
  // lists their steps, never takes focus and has one 「關閉」 button.
- const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics'];
+ const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics','goddess_blessing'];
  const asNotice=m=>NOTICE_GUIDES.includes(m.id)?{...m,type:'notice',steps:m.steps.map(x=>({...x,advance:{type:'next'},optional:false,onReplay:'same'}))}:m;
  function defaults(){return {version:VERSION,modules:[
   makeModule({id:'explore_basics',title:'探索',category:'battle',description:'選擇探索地圖、開始自動探索，以及看懂自動戰鬥的狀態。基礎引導已透過首次實戰介紹，可在此回顧。',
@@ -263,6 +265,12 @@
    step('panel','許願湖','許願湖每天可以投入物品，湖泊有時會回贈其他道具。',{page:'wishingLake',target:'lake.panel'}),
    step('offerings','選擇物品','背包裡有可投入的物品時，這裡會列出來，選擇要投入的物品與數量。',{page:'wishingLake',target:'lake.offerings'}),
    step('confirm','投入','確認後物品會沉入湖底，湖泊的回贈結果顯示在這個視窗。每天的次數有限。',{page:'wishingLake',target:'lake.confirm'})
+  ]}),
+  makeModule({id:'goddess_blessing',title:'女神恩賜',category:'equipment',description:'在素材製作合成「女神恩賜－荒野」，並於強化工坊將無名密林的怪物掉落裝備與 BOSS 裝備升級至 Lv.10。',
+   trigger:{type:'manual'},prerequisites:group([condition('prologueDone')]),steps:[
+   step('craft','合成恩賜素材','在城鎮「素材製作」消耗毒蛇之牙、劫匪銅幣、裹沙之羽各 200 份與魔力石塊 ×3，即可製作「女神恩賜－荒野」。',{target:'enhance.blessingTab'}),
+   step('scope','適用裝備範圍','僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備（古木誓約系列），不含新手裝、劇情裝與商店裝。',{target:'enhance.blessingPanel'}),
+   step('apply','施予恩賜升階','在強化工坊「女神恩賜」分頁放入目標裝備，消耗「女神恩賜－荒野 ×1」與 50,000 金幣，即可將基底數值升級至 Lv.10，並完整保留強化等級、詞綴、寶石與裝備技能。',{target:'enhance.blessingPanel'})
   ]}),
  ].map(asNotice)};}
 

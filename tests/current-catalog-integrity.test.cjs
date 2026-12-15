@@ -6,7 +6,7 @@ const d=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json'),'utf8'));
 test('published materials and daily tasks do not retain retired recipes or unobtainable materials',()=>{
  const gathered=new Set();
  const monsterMaterials=new Set((d.balanceSettings.monsters.catalog||[]).map(x=>x.material).filter(Boolean));
- const crafted=new Set(['以太鍛鐵']);
+ const crafted=new Set(['以太鍛鐵','女神恩賜－荒野']);
  const builtIn=new Set(['鍛鐵','粉塵','以太鍛鐵','光輝碎塊','寶石粉塵']);
  const available=new Set([...gathered,...monsterMaterials,...crafted,...builtIn]);
  for(const r of d.balanceSettings.economy.materialPrices||[]){

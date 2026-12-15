@@ -3,7 +3,7 @@
    and 夥伴技能 while keeping balance-editor custom:* SVG overrides intact. */
 (()=>{
   'use strict';
-  const VERSION='20261211-v0315';
+  const VERSION='20261214-v0321';
   const BASE='data/art/skills/';
 
   const NAME_ART={
@@ -86,7 +86,12 @@
     '纏藤':'sk_vine_entangle',
     '凝膠復原':'sk_gel_recovery',
     '古木之心':'sk_ancient_heart',
-    '召喚樹精':'sk_summon_treant'
+    '召喚樹精':'sk_summon_treant',
+    '毒箭':'sk_poison_arrow',
+    '順手牽羊':'sk_pickpocket',
+    '喚沙':'sk_sand_call',
+    '石心庇護':'sk_stone_heart',
+    '大地震顫':'sk_earth_tremor'
   };
 
   function resolveFile(sk){

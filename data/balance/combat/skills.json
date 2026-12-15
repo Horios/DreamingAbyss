@@ -4780,5 +4780,373 @@
       "condition": "always",
       "initialCooldownSeconds": 10
     }
+  },
+  {
+    "id": "venom-arrow",
+    "name": "毒箭",
+    "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
+    "type": "active",
+    "activation": "active",
+    "jobs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "adapter": {
+      "job": 2,
+      "index": 16,
+      "kind": "core"
+    },
+    "sources": [
+      {
+        "type": "equipment"
+      }
+    ],
+    "usageScope": "character",
+    "partnerId": null,
+    "requiredLevel": 1,
+    "requiresAdvanced": false,
+    "weaponTypes": [],
+    "unlockConditions": {
+      "characterLevel": 0,
+      "quests": [],
+      "materials": [],
+      "bossKills": [],
+      "eliteKills": [],
+      "bossEquipment": []
+    },
+    "iconType": "auto",
+    "powerPerLevel": 0,
+    "element": "physical",
+    "maxTargets": 1,
+    "hitCount": 1,
+    "baseCritRate": 0,
+    "baseCritDamage": 1.5,
+    "defensePenetration": 0,
+    "defenseIgnore": 0,
+    "commonEffectKeys": [
+      "target"
+    ],
+    "targetLimit": true,
+    "effect": "damage",
+    "systemEffect": "poison",
+    "power": 1,
+    "cooldown": 15,
+    "duration": 10,
+    "target": "enemy",
+    "timing": {
+      "cooldownSeconds": 15,
+      "mpCost": 8,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 10,
+      "bossDurationSeconds": 10,
+      "tickIntervalSeconds": 1,
+      "condition": "always",
+      "initialCooldownSeconds": 1
+    },
+    "adapters": [
+      {
+        "job": 0,
+        "index": 20,
+        "kind": "core"
+      },
+      {
+        "job": 1,
+        "index": 16,
+        "kind": "core"
+      },
+      {
+        "job": 2,
+        "index": 16,
+        "kind": "core"
+      },
+      {
+        "job": 3,
+        "index": 20,
+        "kind": "core"
+      }
+    ]
+  },
+  {
+    "id": "pickpocket",
+    "name": "順手牽羊",
+    "description": "穿戴或由信物賦予時常駐生效：擊殺怪物時有 30% 機率額外獲得 1 金幣、10% 機率額外獲得 1 個該怪物的掉落素材（對 BOSS 不生效）。",
+    "kind": "buff",
+    "target": "self",
+    "effects": [
+      {
+        "key": "killBonusGoldChance",
+        "value": 30
+      },
+      {
+        "key": "killBonusMaterialChance",
+        "value": 10
+      }
+    ],
+    "requiredLevel": 1,
+    "partnerId": null,
+    "type": "passive",
+    "jobs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "adapter": {
+      "job": 0,
+      "index": 3,
+      "kind": "passive"
+    },
+    "sources": [
+      {
+        "type": "equipment"
+      }
+    ],
+    "timing": {
+      "cooldownSeconds": 0,
+      "mpCost": 0,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always"
+    }
+  },
+  {
+    "id": "sand-call",
+    "name": "喚沙",
+    "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
+    "type": "active",
+    "activation": "active",
+    "jobs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "adapter": {
+      "job": 0,
+      "index": 21,
+      "kind": "core"
+    },
+    "sources": [
+      {
+        "type": "equipment"
+      }
+    ],
+    "usageScope": "character",
+    "partnerId": null,
+    "requiredLevel": 1,
+    "requiresAdvanced": false,
+    "weaponTypes": [],
+    "unlockConditions": {
+      "characterLevel": 0,
+      "quests": [],
+      "materials": [],
+      "bossKills": [],
+      "eliteKills": [],
+      "bossEquipment": []
+    },
+    "iconType": "auto",
+    "powerPerLevel": 0,
+    "element": "wind",
+    "maxTargets": 1,
+    "hitCount": 1,
+    "baseCritRate": 0,
+    "baseCritDamage": 1.5,
+    "defensePenetration": 0,
+    "defenseIgnore": 0,
+    "commonEffectKeys": [
+      "target"
+    ],
+    "targetLimit": true,
+    "effect": "damage",
+    "systemEffect": "blind",
+    "power": 1,
+    "cooldown": 12,
+    "duration": 1,
+    "target": "enemy",
+    "timing": {
+      "cooldownSeconds": 12,
+      "mpCost": 8,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always",
+      "initialCooldownSeconds": 2
+    },
+    "adapters": [
+      {
+        "job": 0,
+        "index": 21,
+        "kind": "core"
+      },
+      {
+        "job": 1,
+        "index": 17,
+        "kind": "core"
+      },
+      {
+        "job": 2,
+        "index": 17,
+        "kind": "core"
+      },
+      {
+        "job": 3,
+        "index": 21,
+        "kind": "core"
+      }
+    ]
+  },
+  {
+    "id": "boss-earth-tremor",
+    "name": "大地震顫",
+    "description": "猛力撼動大地，對我方全體造成群體物理傷害。",
+    "type": "active",
+    "activation": "active",
+    "jobs": [
+      0
+    ],
+    "sources": [],
+    "usageScope": "boss",
+    "partnerId": null,
+    "requiredLevel": 1,
+    "requiresAdvanced": false,
+    "weaponTypes": [],
+    "unlockConditions": {
+      "characterLevel": 0,
+      "quests": [],
+      "materials": [],
+      "bossKills": [],
+      "eliteKills": [],
+      "bossEquipment": []
+    },
+    "iconType": "auto",
+    "powerPerLevel": 0,
+    "power": 0.9,
+    "target": "enemies",
+    "maxTargets": 99,
+    "hitCount": 1,
+    "baseCritRate": 0,
+    "baseCritDamage": 1.5,
+    "defensePenetration": 0,
+    "defenseIgnore": 0,
+    "adapter": {
+      "job": 0,
+      "index": 22,
+      "kind": "core"
+    },
+    "cooldown": 4,
+    "effect": "damage",
+    "element": "physical",
+    "timing": {
+      "cooldownSeconds": 14,
+      "mpCost": 0,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always",
+      "initialCooldownSeconds": 8
+    }
+  },
+  {
+    "id": "stone-heart-shield",
+    "name": "石心庇護",
+    "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
+    "type": "active",
+    "activation": "active",
+    "jobs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "adapter": {
+      "job": 0,
+      "index": 23,
+      "kind": "core"
+    },
+    "adapters": [
+      {
+        "job": 0,
+        "index": 23,
+        "kind": "core"
+      },
+      {
+        "job": 1,
+        "index": 18,
+        "kind": "core"
+      },
+      {
+        "job": 2,
+        "index": 18,
+        "kind": "core"
+      },
+      {
+        "job": 3,
+        "index": 22,
+        "kind": "core"
+      }
+    ],
+    "sources": [
+      {
+        "type": "equipment"
+      }
+    ],
+    "usageScope": "character",
+    "partnerId": null,
+    "requiredLevel": 1,
+    "requiresAdvanced": false,
+    "weaponTypes": [],
+    "unlockConditions": {
+      "characterLevel": 0,
+      "quests": [],
+      "materials": [],
+      "bossKills": [],
+      "eliteKills": [],
+      "bossEquipment": []
+    },
+    "iconType": "auto",
+    "powerPerLevel": 0,
+    "element": "physical",
+    "maxTargets": 99,
+    "hitCount": 1,
+    "baseCritRate": 0,
+    "baseCritDamage": 1.5,
+    "defensePenetration": 0,
+    "defenseIgnore": 0,
+    "commonEffectKeys": [
+      "target"
+    ],
+    "targetLimit": false,
+    "effect": "shield",
+    "systemEffect": "partyShield",
+    "power": 0.45,
+    "cooldown": 20,
+    "duration": 1,
+    "target": "allies",
+    "timing": {
+      "cooldownSeconds": 20,
+      "mpCost": 8,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 1,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always",
+      "initialCooldownSeconds": 3
+    }
   }
 ]

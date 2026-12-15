@@ -163,12 +163,13 @@
   if(!engine)return;
   for(const fx of effects)if(!before.has(fx)){
    const byActions=Number.isFinite(fx.actionsLeft);
-   if(t){fx.until=byActions?Number.MAX_SAFE_INTEGER:partyClock+t.durationSeconds;fx.secondsSkillId=sk.id;}
+   if(t&&Number.isFinite(t.durationSeconds)){fx.until=byActions?Number.MAX_SAFE_INTEGER:partyClock+t.durationSeconds;fx.secondsSkillId=sk.id;}
+   else if(sk&&!fx.secondsSkillId){fx.secondsSkillId=sk.id;}
    fx.secondsId??='support:'+ ++serial;
-   const periodic=fx.kind==='regen';
-   // Taunt lasts a number of the target's actions, not seconds: no expiry timer.
+   const periodic=fx.kind==='regen'||fx.kind==='poison';
+   // Taunt and blind last a number of the target's actions, not seconds: no expiry timer.
    if(byActions)continue;
-   addTimer(fx.secondsId,fx.target,Math.max(.000001,fx.until-partyClock),periodic?(t?.tickIntervalSeconds||config().periodicIntervalSeconds):null,{kind:'effect',id:fx.secondsId});
+   addTimer(fx.secondsId,fx.target,Math.max(.000001,fx.until-partyClock),periodic?(fx.tickInterval||t?.tickIntervalSeconds||config().periodicIntervalSeconds):null,{kind:'effect',id:fx.secondsId});
   }
  }
  function scheduleControls(t=null){
@@ -224,6 +225,25 @@
   else if(p.kind==='effect'){
    const fx=effects.find(f=>f.secondsId===p.id);if(!fx)return;const caster=partyMember(fx.sourceKey??fx.source);
    if(fx.kind==='regen'){const before=x.hp;x.hp=Math.min(__EMBERWILD_STATUS_TEST_API.maxHp(x),x.hp+__EMBERWILD_STATUS_TEST_API.maxHp(x)*fx.value);if(caster&&x.hp>before)recordCombatContribution(caster,'healing',x.hp-before);}
+   else if(fx.kind==='poison'){
+    const before=x.hp,maxHp=__EMBERWILD_STATUS_TEST_API.maxHp(x);
+    const raw=fx.maxHpPct>0?Math.min(fx.maxDamage||Infinity,maxHp*fx.maxHpPct):(Number(fx.flatDamage)||0);
+    const dmg=Math.max(0,Number(raw.toFixed(2)));
+    if(dmg>0){
+     x.hp=Math.max(0,Number((x.hp-dmg).toFixed(2)));
+     const dealt=Math.max(0,before-x.hp);
+     globalThis.EmberwildBattleEffects?.result('resolved',x,caster||null,{label:'中毒'});
+     if(caster&&dealt>0&&!Object.hasOwn(x,'job'))recordCombatContribution(caster,'damage',dealt);
+     if(Object.hasOwn(x,'job')){
+      const src=foes.find(e=>e.id===fx.source)||null;
+      globalThis.EmberwildTokenRuntime?.afterDamage?.(x,src,before,x.hp);
+      note(characterName(x)+' 因中毒受到 '+Number(dealt.toFixed(2))+' 點傷害','enemyDamage');
+     }else{
+      note((globalThis.combatEnemyName?.(x)||x.name)+' 因中毒受到 '+Number(dealt.toFixed(2))+' 點傷害','playerDamage');
+     }
+     if(x.hp<=0&&!Object.hasOwn(x,'job')&&!x.rewarded)rewardGroupKill(x);
+    }
+   }
   }else if(p.kind==='token'){
    const api=__EMBERWILD_TOKEN_TEST,g=api.item(x);if(g&&g.snapshot.ability.event==='round')api.trigger(x,'round');
   }
@@ -303,7 +323,7 @@
   for(const e of foes)if(e.hp<=0&&!e.rewarded)rewardGroupKill(e);
   const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active||finalAttempt;
   EmberwildCombatEvents.clear(false,victory&&!special);EmberwildTokenCombatState.restore([]);
-  if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{reviveFallen();phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
+  if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{effects=effects.filter(f=>f.kind!=='poison'&&f.kind!=='blind');cleanTimers();reviveFallen();phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
   if(!victory){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));note('全隊戰敗，生命已回滿。');refillParty();foes=[];enemy=null;}
   else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');if(foes.some(e=>e.kind==='final'))running=false;}
   if(activeBattleStat)finalizeBattleStatistics(victory?'victory':'wipe');
@@ -422,7 +442,7 @@
  validateParty=function(raw){const out=oldPartyValidate(raw);/* v0.215: the hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');if(r.restWhileWaiting!==undefined&&typeof r.restWhileWaiting!=='boolean')throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;};
  globalThis.setRecoveryThresholds=function(hp,mp){if(!party||![hp,mp].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:hp,minimumMpRatio:mp};save();render();return true;};
  globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
- globalThis.EmberwildSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
+ globalThis.DreamingAbyssSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // v0.264: the action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
   purgeRetiredSkills,previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},

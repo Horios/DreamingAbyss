@@ -2288,6 +2288,104 @@
       "interrupt": "end",
       "revision": 1,
       "reprompt": false
+    },
+    {
+      "id": "goddess_blessing",
+      "title": "女神恩賜",
+      "category": "equipment",
+      "type": "notice",
+      "enabled": true,
+      "implemented": true,
+      "description": "在素材製作合成「女神恩賜－荒野」，並於強化工坊將無名密林的怪物掉落裝備與 BOSS 裝備升級至 Lv.10。",
+      "trigger": {
+        "type": "manual",
+        "page": "",
+        "notify": false,
+        "notifyText": ""
+      },
+      "prerequisites": {
+        "mode": "all",
+        "conditions": [
+          {
+            "type": "prologueDone",
+            "key": "",
+            "count": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "craft",
+          "title": "合成恩賜素材",
+          "text": "在城鎮「素材製作」消耗毒蛇之牙、劫匪銅幣、裹沙之羽各 200 份與魔力石塊 ×3，即可製作「女神恩賜－荒野」。",
+          "page": "",
+          "target": "enhance.blessingTab",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "scope",
+          "title": "適用裝備範圍",
+          "text": "僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備（古木誓約系列），不含新手裝、劇情裝與商店裝。",
+          "page": "",
+          "target": "enhance.blessingPanel",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "apply",
+          "title": "施予恩賜升階",
+          "text": "在強化工坊「女神恩賜」分頁放入目標裝備，消耗「女神恩賜－荒野 ×1」與 50,000 金幣，即可將基底數值升級至 Lv.10，並完整保留強化等級、詞綴、寶石與裝備技能。",
+          "page": "",
+          "target": "enhance.blessingPanel",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        }
+      ],
+      "completion": {
+        "type": "steps"
+      },
+      "replayable": true,
+      "skippable": true,
+      "interrupt": "pause",
+      "revision": 1,
+      "reprompt": false
     }
   ]
 }

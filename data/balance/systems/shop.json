@@ -463,6 +463,181 @@
           "canReroll": true
         }
       ]
+    },
+    {
+      "id": "equipment_lv10",
+      "name": "Lv.10 荒野套裝",
+      "mapId": "map1",
+      "level": 10,
+      "initiallyUnlocked": false,
+      "unlockMapIds": [
+        "map0"
+      ],
+      "order": 2,
+      "entries": [
+        {
+          "id": "job0-slot0-form10a",
+          "formId": "job0-slot0-form10a",
+          "job": 0,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job0-slot0-form10b",
+          "formId": "job0-slot0-form10b",
+          "job": 0,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job0-slot1-form10",
+          "formId": "job0-slot1-form10",
+          "job": 0,
+          "unitPrice": 210,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job0-slot2-form10",
+          "formId": "job0-slot2-form10",
+          "job": 0,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job0-slot3-form10",
+          "formId": "job0-slot3-form10",
+          "job": 0,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job1-slot0-form10a",
+          "formId": "job1-slot0-form10a",
+          "job": 1,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job1-slot0-form10b",
+          "formId": "job1-slot0-form10b",
+          "job": 1,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job1-slot1-form10",
+          "formId": "job1-slot1-form10",
+          "job": 1,
+          "unitPrice": 210,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job1-slot2-form10",
+          "formId": "job1-slot2-form10",
+          "job": 1,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job1-slot3-form10",
+          "formId": "job1-slot3-form10",
+          "job": 1,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job2-slot0-form10a",
+          "formId": "job2-slot0-form10a",
+          "job": 2,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job2-slot0-form10b",
+          "formId": "job2-slot0-form10b",
+          "job": 2,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job2-slot1-form10",
+          "formId": "job2-slot1-form10",
+          "job": 2,
+          "unitPrice": 210,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job2-slot2-form10",
+          "formId": "job2-slot2-form10",
+          "job": 2,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job2-slot3-form10",
+          "formId": "job2-slot3-form10",
+          "job": 2,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job3-slot0-form10",
+          "formId": "job3-slot0-form10",
+          "job": 3,
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job3-slot2-form10",
+          "formId": "job3-slot2-form10",
+          "job": 3,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "job3-slot3-form10",
+          "formId": "job3-slot3-form10",
+          "job": 3,
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        }
+      ]
     }
   ]
 }

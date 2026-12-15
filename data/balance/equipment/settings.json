@@ -340,6 +340,31 @@
         "equipment": "boss:0",
         "material": "古木年輪",
         "monster": "map0_boss"
+      },
+      {
+        "equipment": "form:4:0:1",
+        "material": "裹沙之羽",
+        "monster": "map1_mob2"
+      },
+      {
+        "equipment": "form:4:2:2",
+        "material": "毒蛇之牙",
+        "monster": "map1_mob0"
+      },
+      {
+        "equipment": "form:4:3:3",
+        "material": "劫匪銅幣",
+        "monster": "map1_mob1"
+      },
+      {
+        "equipment": "form:4:3:4",
+        "material": "魔力石塊",
+        "monster": "map1_boss"
+      },
+      {
+        "equipment": "boss:2",
+        "material": "魔力石塊",
+        "monster": "map1_boss"
       }
     ]
   },

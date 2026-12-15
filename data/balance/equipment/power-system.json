@@ -22,6 +22,28 @@
         }
       ],
       "textStyleId": ""
+    },
+    {
+      "id": "legacy_low_2",
+      "group": "legacy",
+      "family": 2,
+      "high": false,
+      "name": "遺跡魔石",
+      "effects": [
+        {
+          "key": "gearHpPct",
+          "value": 15
+        },
+        {
+          "key": "flatDefense",
+          "value": 4
+        },
+        {
+          "key": "bossDamagePct",
+          "value": 10
+        }
+      ],
+      "textStyleId": ""
     }
   ]
 }

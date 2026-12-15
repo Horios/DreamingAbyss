@@ -76,5 +76,35 @@
       "tickIntervalSeconds": 6,
       "condition": "always"
     }
+  },
+  {
+    "id": "pickpocket",
+    "name": "順手牽羊",
+    "description": "穿戴或由信物賦予時常駐生效：擊殺怪物時有 30% 機率額外獲得 1 金幣、10% 機率額外獲得 1 個該怪物的掉落素材（對 BOSS 不生效）。",
+    "kind": "buff",
+    "target": "self",
+    "effects": [
+      {
+        "key": "killBonusGoldChance",
+        "value": 30
+      },
+      {
+        "key": "killBonusMaterialChance",
+        "value": 10
+      }
+    ],
+    "requiredLevel": 1,
+    "partnerId": null,
+    "timing": {
+      "cooldownSeconds": 0,
+      "mpCost": 0,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always"
+    }
   }
 ]

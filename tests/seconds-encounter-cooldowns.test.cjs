@@ -6,9 +6,9 @@ const root=path.resolve(__dirname,'..');
 const S=require('../js/combat/seconds-schema.js');
 const doc=require('../data/balance.json');
 const json=(r,x)=>JSON.parse(r.run('JSON.stringify('+x+')'));
-const step=r=>{r.run('EmberwildSecondsCombat.step();if(document.getElementById("modal")?.open)closeModal();');};
-function untilPhase(r,phase,limit=20000){for(let i=0;i<limit&&r.run('EmberwildSecondsCombat.phase')!==phase;i++){r.run('for(const e of foes)e.hp=Math.min(e.hp,1);');step(r);}assert.equal(r.run('EmberwildSecondsCombat.phase'),phase);}
-function untilNewEncounter(r,limit=20000){const start=r.run('EmberwildSecondsCombat.pack().encounterStart');for(let i=0;i<limit;i++){step(r);if(r.run('EmberwildSecondsCombat.pack().encounterStart')!==start&&r.run('foes.some(e=>e.hp>0)'))return;}assert.fail('no new encounter');}
+const step=r=>{r.run('DreamingAbyssSecondsCombat.step();if(document.getElementById("modal")?.open)closeModal();');};
+function untilPhase(r,phase,limit=20000){for(let i=0;i<limit&&r.run('DreamingAbyssSecondsCombat.phase')!==phase;i++){r.run('for(const e of foes)e.hp=Math.min(e.hp,1);');step(r);}assert.equal(r.run('DreamingAbyssSecondsCombat.phase'),phase);}
+function untilNewEncounter(r,limit=20000){const start=r.run('DreamingAbyssSecondsCombat.pack().encounterStart');for(let i=0;i<limit;i++){step(r);if(r.run('DreamingAbyssSecondsCombat.pack().encounterStart')!==start&&r.run('foes.some(e=>e.hp>0)'))return;}assert.fail('no new encounter');}
 test('every active and support skill in the published data has an explicit initial cooldown no longer than its reuse cooldown',()=>{
  const active=doc.skillSystem.definitions.filter(s=>['active','support'].includes(s.type));
  assert(active.length>50);

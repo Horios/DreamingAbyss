@@ -6,8 +6,8 @@ balanceReference=function(){const r=actionTurnBalanceReferenceBase();r.affixType
 EXTRA_AFFIX_NAMES[16]='全技能冷卻';
 const actionTurnAffixLabelBase=affixLabel;
 affixLabel=function(a,g){
-  if(a?.type===16)return `全主動技能冷卻 ${EmberwildSecondsCombat.cooldownReductionText('affixAll',a.value)}`;
-  if(a?.type===5){const sk=CLASSES[g?.job??state.job]?.skills?.[a.skill??0];if(sk?.[1]==='active')return `${sk[0]} 冷卻 ${EmberwildSecondsCombat.cooldownReductionText('affixSkill',a.value)}`;}
+  if(a?.type===16)return `全主動技能冷卻 ${DreamingAbyssSecondsCombat.cooldownReductionText('affixAll',a.value)}`;
+  if(a?.type===5){const sk=CLASSES[g?.job??state.job]?.skills?.[a.skill??0];if(sk?.[1]==='active')return `${sk[0]} 冷卻 ${DreamingAbyssSecondsCombat.cooldownReductionText('affixSkill',a.value)}`;}
   return actionTurnAffixLabelBase(a,g);
 };
 /* Keep the unified equipment filter model; affix type 16 needs no separate filter override. */

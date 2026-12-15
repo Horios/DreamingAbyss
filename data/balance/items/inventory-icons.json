@@ -578,5 +578,206 @@
     "iconType": "lucide:gem",
     "description": "分解寶石取得，專供寶石升級；與裝備強化粉塵分開計算。",
     "saleEnabled": true
+  },
+  {
+    "kind": "equipment",
+    "key": "form:4:0:1",
+    "iconType": "auto",
+    "description": "喚沙禿鷹掉落的戰士專屬武器，劍鍔繫有荒野禿鷹的羽飾，附帶主動技能「喚沙」。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:4:2:2",
+    "iconType": "auto",
+    "description": "荒漠毒蛇掉落的弓箭手專用副手，箭囊內滲有蛇毒，附帶主動技能「毒箭」。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:4:3:3",
+    "iconType": "auto",
+    "description": "商道劫匪掉落的通用飾品，輕便靈巧，附帶被動技能「順手牽羊」。"
+  },
+  {
+    "kind": "material",
+    "key": "毒蛇之牙",
+    "iconType": "auto",
+    "description": "荒漠毒蛇掉落的彎曲毒牙，可用於強化對應專屬裝備。",
+    "saleEnabled": true
+  },
+  {
+    "kind": "material",
+    "key": "劫匪銅幣",
+    "iconType": "auto",
+    "description": "商道劫匪身上搜出的古舊銅幣，可用於強化對應專屬裝備。",
+    "saleEnabled": true
+  },
+  {
+    "kind": "material",
+    "key": "裹沙之羽",
+    "iconType": "auto",
+    "description": "喚沙禿鷹沾滿荒野沙塵的硬羽，可用於強化對應專屬裝備。",
+    "saleEnabled": true
+  },
+  {
+    "kind": "material",
+    "key": "魔力石塊",
+    "iconType": "auto",
+    "description": "廢墟石像掉落的蘊魔石塊，可用於製作城外荒野 BOSS 專屬副手與強化專屬裝備。"
+  },
+  {
+    "kind": "material",
+    "key": "【困難】魔力石塊",
+    "iconType": "auto",
+    "description": "困難模式廢墟石像掉落的蘊魔石塊，可用於製作對應難度的 BOSS 專屬副手。"
+  },
+  {
+    "kind": "material",
+    "key": "【地獄】魔力石塊",
+    "iconType": "auto",
+    "description": "地獄模式廢墟石像掉落的蘊魔石塊，可用於製作對應難度的 BOSS 專屬副手。"
+  },
+  {
+    "kind": "material",
+    "key": "女神恩賜－荒野",
+    "iconType": "auto",
+    "description": "以城外荒野怪物素材與魔力石塊凝聚的女神恩賜。於強化工坊搭配 50,000 金幣使用，可將無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備之數值升級至 Lv.10。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:4:3:4",
+    "iconType": "auto",
+    "description": "廢墟石像掉落的通用飾品，蘊含穩定魔力，附帶主動技能「石心庇護」，可為全隊附加護盾。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:1:0",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:1:1",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:1:2",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:1:3",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:0:0:2",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:0:0:3",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:0:1:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:0:2:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:0:3:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:1:0:2",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:1:0:3",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:1:1:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:1:2:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:1:3:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:2:0:2",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:2:0:3",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:2:1:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:2:2:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:2:3:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:3:0:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:3:2:1",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:3:3:1",
+    "iconType": "auto",
+    "description": ""
   }
 ]

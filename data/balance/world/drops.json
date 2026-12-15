@@ -157,7 +157,8 @@
       "quantityMin": 1,
       "quantityMax": 1,
       "sources": [
-        "map0_boss"
+        "map0_boss",
+        "map1_boss"
       ]
     },
     {
@@ -180,7 +181,10 @@
       "sources": [
         "map0_mob0",
         "map0_mob1",
-        "map0_mob2"
+        "map0_mob2",
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
       ]
     },
     {
@@ -201,7 +205,8 @@
       "quantityMin": 1,
       "quantityMax": 1,
       "sources": [
-        "map0_boss"
+        "map0_boss",
+        "map1_boss"
       ]
     },
     {
@@ -737,6 +742,680 @@
         "map0_mob2"
       ],
       "independent": true
+    },
+    {
+      "id": "map1_mob0_material_normal",
+      "name": "毒蛇之牙",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.025,
+        0.035,
+        0.048
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob0"
+      ]
+    },
+    {
+      "id": "map1_mob0_material_elite",
+      "name": "毒蛇之牙（菁英）",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob0"
+      ]
+    },
+    {
+      "id": "map1_mob1_material_normal",
+      "name": "劫匪銅幣",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.025,
+        0.035,
+        0.048
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob1"
+      ]
+    },
+    {
+      "id": "map1_mob1_material_elite",
+      "name": "劫匪銅幣（菁英）",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob1"
+      ]
+    },
+    {
+      "id": "map1_mob2_material_normal",
+      "name": "裹沙之羽",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.025,
+        0.035,
+        0.048
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob2"
+      ]
+    },
+    {
+      "id": "map1_mob2_material_elite",
+      "name": "裹沙之羽（菁英）",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob2"
+      ]
+    },
+    {
+      "id": "venom-quiver-normal",
+      "name": "淬毒箭袋",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:2:2",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.000133333,
+        0.000166667,
+        0.0002
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob0"
+      ]
+    },
+    {
+      "id": "venom-quiver-elite",
+      "name": "淬毒箭袋",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:2:2",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.0004,
+        0.0005,
+        0.0006
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob0"
+      ]
+    },
+    {
+      "id": "thief-gloves-normal",
+      "name": "竊盜手套",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:3:3",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.000133333,
+        0.000166667,
+        0.0002
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob1"
+      ]
+    },
+    {
+      "id": "thief-gloves-elite",
+      "name": "竊盜手套",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:3:3",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.0004,
+        0.0005,
+        0.0006
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob1"
+      ]
+    },
+    {
+      "id": "eagle-feather-sword-normal",
+      "name": "鷹羽飾劍",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:0:1",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.000133333,
+        0.000166667,
+        0.0002
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob2"
+      ]
+    },
+    {
+      "id": "eagle-feather-sword-elite",
+      "name": "鷹羽飾劍",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:0:1",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.0004,
+        0.0005,
+        0.0006
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob2"
+      ]
+    },
+    {
+      "id": "gear_pool_map1_mob0_normal",
+      "name": "一般裝備（荒漠毒蛇）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.000666667,
+        0.0009,
+        0.00113333
+      ],
+      "sources": [
+        "map1_mob0"
+      ],
+      "pool": [
+        {
+          "key": "form:2:0:3",
+          "weight": 1
+        },
+        {
+          "key": "form:2:1:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gear_pool_map1_mob0_elite",
+      "name": "一般裝備（菁英荒漠毒蛇）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.002,
+        0.00266667,
+        0.00333333
+      ],
+      "sources": [
+        "map1_mob0"
+      ],
+      "pool": [
+        {
+          "key": "form:2:0:3",
+          "weight": 1
+        },
+        {
+          "key": "form:2:1:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gear_pool_map1_mob1_normal",
+      "name": "一般裝備（商道劫匪）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.000666667,
+        0.0009,
+        0.00113333
+      ],
+      "sources": [
+        "map1_mob1"
+      ],
+      "pool": [
+        {
+          "key": "form:0:0:2",
+          "weight": 1
+        },
+        {
+          "key": "form:0:2:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gear_pool_map1_mob1_elite",
+      "name": "一般裝備（菁英商道劫匪）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.002,
+        0.00266667,
+        0.00333333
+      ],
+      "sources": [
+        "map1_mob1"
+      ],
+      "pool": [
+        {
+          "key": "form:0:0:2",
+          "weight": 1
+        },
+        {
+          "key": "form:0:2:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gear_pool_map1_mob2_normal",
+      "name": "一般裝備（喚沙禿鷹）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.000666667,
+        0.0009,
+        0.00113333
+      ],
+      "sources": [
+        "map1_mob2"
+      ],
+      "pool": [
+        {
+          "key": "form:1:0:2",
+          "weight": 1
+        },
+        {
+          "key": "form:3:0:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gear_pool_map1_mob2_elite",
+      "name": "一般裝備（菁英喚沙禿鷹）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.002,
+        0.00266667,
+        0.00333333
+      ],
+      "sources": [
+        "map1_mob2"
+      ],
+      "pool": [
+        {
+          "key": "form:1:0:2",
+          "weight": 1
+        },
+        {
+          "key": "form:3:0:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gem_map1_normal",
+      "name": "地圖寶石（城外荒野）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "gemPool",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.0033,
+        0.0066,
+        0.011
+      ],
+      "sources": [
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
+      ],
+      "pool": [
+        {
+          "key": "0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gem_map1_elite",
+      "name": "地圖寶石（菁英，城外荒野）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "gemPool",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.0099,
+        0.0187,
+        0.0297
+      ],
+      "sources": [
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
+      ],
+      "pool": [
+        {
+          "key": "0",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "cultivation_dust_normal_map1",
+      "name": "鍛鐵",
+      "enabled": true,
+      "type": "ore",
+      "key": "",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.006,
+        0.0085,
+        0.0105
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
+      ],
+      "independent": true
+    },
+    {
+      "id": "cultivation_dust_elite_map1",
+      "name": "鍛鐵",
+      "enabled": true,
+      "type": "ore",
+      "key": "",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.045,
+        0.058,
+        0.072
+      ],
+      "quantityMin": 1,
+      "quantityMax": 2,
+      "sources": [
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
+      ],
+      "independent": true
+    },
+    {
+      "id": "base_dust_map1_normal",
+      "name": "粉塵",
+      "enabled": true,
+      "type": "material",
+      "key": "粉塵",
+      "kinds": [
+        "normal"
+      ],
+      "chanceByDifficulty": [
+        0.248015873015873,
+        0.34722222222222215,
+        0.4464285714285714
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
+      ],
+      "independent": true
+    },
+    {
+      "id": "base_dust_map1_elite",
+      "name": "粉塵",
+      "enabled": true,
+      "type": "material",
+      "key": "粉塵",
+      "kinds": [
+        "elite"
+      ],
+      "chanceByDifficulty": [
+        0.3720238095238095,
+        0.5208333333333333,
+        0.6696428571428571
+      ],
+      "quantityMin": 2,
+      "quantityMax": 2,
+      "sources": [
+        "map1_mob0",
+        "map1_mob1",
+        "map1_mob2"
+      ],
+      "independent": true
+    },
+    {
+      "id": "map1_boss_material",
+      "name": "魔力石塊",
+      "enabled": true,
+      "type": "sourceMaterial",
+      "key": "",
+      "kinds": [
+        "boss"
+      ],
+      "chanceByDifficulty": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_boss"
+      ]
+    },
+    {
+      "id": "stone-heart-boss",
+      "name": "石之心",
+      "enabled": true,
+      "type": "equipment",
+      "key": "form:4:3:4",
+      "kinds": [
+        "boss"
+      ],
+      "chanceByDifficulty": [
+        0.0166667,
+        0.0266667,
+        0.04
+      ],
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "sources": [
+        "map1_boss"
+      ]
+    },
+    {
+      "id": "gear_pool_map1_boss",
+      "name": "一般裝備（廢墟石像）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "monsterGear",
+      "key": "",
+      "kinds": [
+        "boss",
+        "final"
+      ],
+      "chanceByDifficulty": [
+        0.0666667,
+        0.0833333,
+        0.1
+      ],
+      "sources": [
+        "map1_boss"
+      ],
+      "pool": [
+        {
+          "key": "form:0:1:1",
+          "weight": 1
+        },
+        {
+          "key": "form:1:1:1",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "gem_map1_boss",
+      "name": "首領寶石（城外荒野）",
+      "enabled": true,
+      "quantityMin": 1,
+      "quantityMax": 1,
+      "type": "gemPool",
+      "key": "",
+      "kinds": [
+        "boss",
+        "final"
+      ],
+      "chanceByDifficulty": [
+        0.0297,
+        0.044,
+        0.0605
+      ],
+      "sources": [
+        "map1_boss"
+      ],
+      "pool": [
+        {
+          "key": "0",
+          "weight": 2
+        },
+        {
+          "key": "1",
+          "weight": 1
+        },
+        {
+          "key": "4",
+          "weight": 1
+        }
+      ]
     }
   ]
 }

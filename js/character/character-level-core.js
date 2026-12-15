@@ -40,7 +40,9 @@ const LEGACY_WEAPON_BY_NAME={
   '炎晶杖':'staff','霜紋杖':'staff','疾風法器':'grimoire',
   '晨光權杖':'holyStaff','淨化槌':'holyStaff','祈禱法杖':'holyStaff',
   // v0.215 weapon templates
-  '長劍':'sword','巨斧':'axe','木杖':'staff','水晶球':'grimoire','長弓':'bow','手弩':'crossbow','權杖':'holyStaff'
+  '長劍':'sword','巨斧':'axe','木杖':'staff','水晶球':'grimoire','長弓':'bow','手弩':'crossbow','權杖':'holyStaff',
+  // Lv.10 荒野套裝武器
+  '荒野鋼劍':'sword','破岩戰斧':'axe','砂晶法杖':'staff','秘紋法球':'grimoire','獵風長弓':'bow','疾射連弩':'crossbow','聖銀權杖':'holyStaff','鷹羽飾劍':'sword'
 };
 // Default skill gates (character level, Lv.1 = no requirement) and the weapon types each class skill needs.
 const CORE_PLAN=[
@@ -90,25 +92,32 @@ function levelSettings(){
   if(cache){cache.levelOwner=GAMEPLAY_SETTINGS;cache.level=GAMEPLAY_SETTINGS.progression.characterLevel;}
   return GAMEPLAY_SETTINGS.progression.characterLevel;
 }
+function effectiveMaxLevel(baseMax=levelSettings().maxLevel){
+  let cap=Math.max(1,Math.floor(Number(baseMax)||10));
+  const clears=typeof party!=='undefined'&&party?party.mapClears:null;
+  if(clears?.map1)cap=Math.max(cap,20);
+  else if(clears?.map0)cap=Math.max(cap,15);
+  return cap;
+}
 // XP needed to go from `level` to the next one (level counts from 1).
 function levelStepCost(level){
   const s=levelSettings(),l=Math.max(0,Math.floor(Number(level)||1)-1);
   return Math.max(1,Math.round(s.xpBase+l*s.xpLinear+l*l*s.xpQuadratic));
 }
 function levelFromXp(xp){
-  const s=levelSettings(),value=Math.max(0,Math.floor(Number(xp)||0)),cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;
-  const levels=cache?(cache.levelByXp??=new Map()):null;if(levels?.has(value))return levels.get(value);
+  const max=effectiveMaxLevel(),value=Math.max(0,Math.floor(Number(xp)||0)),cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;
+  const levels=cache?(cache.levelByXp??=new Map()):null,ck=max+':'+value;if(levels?.has(ck))return levels.get(ck);
   let level=1,spent=0;
-  while(level<s.maxLevel){const cost=levelStepCost(level);if(value<spent+cost)break;spent+=cost;level++;}
-  levels?.set(value,level);return level;
+  while(level<max){const cost=levelStepCost(level);if(value<spent+cost)break;spent+=cost;level++;}
+  levels?.set(ck,level);return level;
 }
 function levelProgress(xp){
-  const value=Math.max(0,Math.floor(Number(xp)||0)),level=levelFromXp(value),max=levelSettings().maxLevel;
+  const value=Math.max(0,Math.floor(Number(xp)||0)),level=levelFromXp(value),max=effectiveMaxLevel();
   let spent=0;for(let l=1;l<level;l++)spent+=levelStepCost(l);
   return {level,xp:value,current:Math.max(0,value-spent),next:level>=max?0:levelStepCost(level),max,capped:level>=max};
 }
 // Total XP that reaches the level cap; XP beyond it is not kept.
-function maxCharacterXp(){const s=levelSettings();let total=0;for(let l=1;l<s.maxLevel;l++)total+=levelStepCost(l);return total;}
+function maxCharacterXp(){const max=effectiveMaxLevel();let total=0;for(let l=1;l<max;l++)total+=levelStepCost(l);return total;}
 // Protagonist: the permanent class record of the current class (team builds). Companions: their own record.
 function characterXp(h){
   if(!h)return 0;
@@ -506,7 +515,7 @@ if(state){save();render();}
 
 globalThis.__EMBERWILD_CHARACTER_LEVEL={
   weaponTypes:clone(WEAPON_TYPE_LABELS),iconDefinitions:()=>clone(customSkillIcons),
-  levelSettings,levelStepCost,levelFromXp,levelProgress,maxCharacterXp,characterXp,characterLevel,currentWeaponType,
+  levelSettings,effectiveMaxLevel,levelStepCost,levelFromXp,levelProgress,maxCharacterXp,characterXp,characterLevel,currentWeaponType,
   coreMeta:runtimeCoreMeta,coreMissingRequirements,supportMissingRequirements,gainCharacterXp,ensureHero,normalizeDocument:normalizeLevelDocument
 };
 })();

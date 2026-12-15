@@ -1,7 +1,7 @@
 /* Seconds presentation reads the shared scheduler; animation never advances it. */
 (()=>{
  'use strict';
- const C=EmberwildSecondsCombat,S=__EMBERWILD_SKILLS,NUMBER_FORMAT=new Intl.NumberFormat('zh-TW'),fmt=n=>NUMBER_FORMAT.format(Number(Math.max(0,n||0).toFixed(1)));
+ const C=DreamingAbyssSecondsCombat,S=__EMBERWILD_SKILLS,NUMBER_FORMAT=new Intl.NumberFormat('zh-TW'),fmt=n=>NUMBER_FORMAT.format(Number(Math.max(0,n||0).toFixed(1)));
  // Enemies use the summary's key, so an enemy without an id gets the same fallback id in both views.
  const id=x=>Object.hasOwn(x,'job')?heroKey(x):globalThis.EmberwildBattleSummary?.key?.(x)??x.id;
  const t=s=>s?.timing||C.source.skillSystem.definitions.find(x=>x.id===s?.id)?.timing;
@@ -12,7 +12,7 @@
  // Full redraws between scheduler events must use the same presentation time as sync(), or bars jump back for a frame.
  function viewElapsed(){const e=C.timeline;if(!e||!party)return 0;try{return Math.max(0,viewTime()-e.now/1e6);}catch{return 0;}}
  // v0.264: the next action a unit will take when its action bar runs out. The timeline's own decision rule answers
- // (EmberwildSecondsCombat.previewNextAction), looked up again on every sync, so a hit, a death, a status change or a
+ // (DreamingAbyssSecondsCombat.previewNextAction), looked up again on every sync, so a hit, a death, a status change or a
  // skill coming off cooldown during the bar changes the label at once, and the action taken matches what was shown.
  function nextActionLabel(unitId,at){
   const p=C.previewNextAction?.(unitId,at);if(!p)return '待命';
@@ -87,7 +87,8 @@
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
  const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
  const FIELD_BACKGROUNDS=Object.freeze({
-  map0:{normal:'map0',boss:'map0-boss'}
+  map0:{normal:'map0',boss:'map0-boss'},
+  map1:{normal:'map1',boss:'map1-boss'}
  });
  function fieldBackground(){
   const mapIdx=party?.map??0;
@@ -199,7 +200,7 @@
   // Threshold inputs mark an out-of-range value while typing, then clamp it on change and say what was used.
   globalThis.flagPercentInput=el=>{const v=Number(el.value),min=Number(el.min),max=Number(el.max),bad=el.value!==''&&(!Number.isFinite(v)||v<min||v>max);el.toggleAttribute('aria-invalid',bad);el.classList.toggle('input-out-of-range',bad);el.title=bad?'可輸入範圍 '+min+'–'+max:'';};
   globalThis.clampPercentInput=el=>{const min=Number(el.min),max=Number(el.max),raw=Number(el.value),v=Math.min(max,Math.max(min,Math.round(Number.isFinite(raw)?raw:min)));if(String(v)!==el.value){el.value=v;toast('可輸入範圍為 '+min+'–'+max+'，已改為 '+v);}el.removeAttribute('aria-invalid');el.classList.remove('input-out-of-range');el.title='';return v;};
-  const control=`<details class="seconds-recovery-settings" open><summary>尋怪門檻</summary><div><label>隊伍最低 HP <input aria-label="下一場最低 HP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumHpRatio*100)}" oninput="flagPercentInput(this)" onchange="setRecoveryThresholds(clampPercentInput(this)/100,EmberwildSecondsCombat.thresholds().minimumMpRatio)">%</label><label>隊伍最低 MP <input aria-label="下一場最低 MP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumMpRatio*100)}" oninput="flagPercentInput(this)" onchange="setRecoveryThresholds(EmberwildSecondsCombat.thresholds().minimumHpRatio,clampPercentInput(this)/100)">%</label><label class="seconds-rest-while-waiting"><input type="checkbox" ${r.restWhileWaiting===true?'checked':''} onchange="setRestWhileWaiting(this.checked)"> 等待隊友時繼續休息</label><small>勾選後，自己已達尋怪門檻但 HP／MP 未滿、且隊友還沒達標時，會繼續休息而不是待命。</small><small>一般探索勝利後，角色依行動條行動：HP 低於戰鬥外喝藥門檻時連續喝藥，之後休息（每次恢復 HP／MP 各 5%），全隊達到尋怪門檻才出發。冷卻與狀態持續計時；特殊關卡依入場規則。</small>${recoveryHealersBlock}<button type="button" onclick="openHealingSettings()">${svg('flask-conical')} 自動藥水</button></div></details><p class="small seconds-mode-note">每場遭遇 3～5 隻敵人（3 隻最常見）· BOSS／任務關卡依關卡規則生成敵人</p>`;
+  const control=`<details class="seconds-recovery-settings" open><summary>尋怪門檻</summary><div><label>隊伍最低 HP <input aria-label="下一場最低 HP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumHpRatio*100)}" oninput="flagPercentInput(this)" onchange="setRecoveryThresholds(clampPercentInput(this)/100,DreamingAbyssSecondsCombat.thresholds().minimumMpRatio)">%</label><label>隊伍最低 MP <input aria-label="下一場最低 MP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumMpRatio*100)}" oninput="flagPercentInput(this)" onchange="setRecoveryThresholds(DreamingAbyssSecondsCombat.thresholds().minimumHpRatio,clampPercentInput(this)/100)">%</label><label class="seconds-rest-while-waiting"><input type="checkbox" ${r.restWhileWaiting===true?'checked':''} onchange="setRestWhileWaiting(this.checked)"> 等待隊友時繼續休息</label><small>勾選後，自己已達尋怪門檻但 HP／MP 未滿、且隊友還沒達標時，會繼續休息而不是待命。</small><small>一般探索勝利後，角色依行動條行動：HP 低於戰鬥外喝藥門檻時連續喝藥，之後休息（每次恢復 HP／MP 各 5%），全隊達到尋怪門檻才出發。冷卻與狀態持續計時；特殊關卡依入場規則。</small>${recoveryHealersBlock}<button type="button" onclick="openHealingSettings()">${svg('flask-conical')} 自動藥水</button></div></details><p class="small seconds-mode-note">每場遭遇 3～5 隻敵人（3 隻最常見）· BOSS／任務關卡依關卡規則生成敵人</p>`;
   html=html.includes('<div class="exploration-categories"')?html.replace('<div class="exploration-categories"',control+'<div class="exploration-categories"'):html.replace('<div class="control-grid">','<div class="control-grid">'+control);
   const h=playerHero(),lp=h&&globalThis.EmberwildStages?.characterLevelProgress?.(h),mp=h?__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h)):null,lv=lp?.level??(mp?.level??1),xp=lp?lp.pct:(mp?(mp.next?Math.min(100,mp.current/mp.next*100):100):0);
   const controls=explorationControlButtons().replace(/(<button[^>]*onclick="stopTeamExploration\(\)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?)停止/,'$1重置');

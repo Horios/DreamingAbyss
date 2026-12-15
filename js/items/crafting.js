@@ -38,12 +38,60 @@
   return `<section class="panel crafting-gems crafting-gem-${kind}"><h2>${title}</h2><div class="actions">${itemSlotHTML('gem',String(i),{count:gemHave(i),context:'inventory'})}${pick}</div>${info}<label>${label}數量 <input aria-label="${label}數量" type="number" min="1" max="${Math.max(1,max)}" value="${n}" onchange="setCraftGemAmount('${kind}',this.value)"></label><button type="button" onclick="setCraftGemAmount('${kind}','max')" ${max?'':'disabled'}>最大數量</button><p aria-live="polite">${total}</p><div class="actions">${btns}</div></section>`;
  }
  function gemCraftingHTML(){return gemPanel('up')+gemPanel('sal');}
+ /* 女神恩賜－荒野：城外荒野普通怪素材各 200 ＋ 廢墟石像素材（魔力石塊）×3 */
+ const BLESSING_ITEM='女神恩賜－荒野';
+ const BLESSING_RECIPE=[
+  {material:'毒蛇之牙',qty:200},
+  {material:'劫匪銅幣',qty:200},
+  {material:'裹沙之羽',qty:200},
+  {material:'魔力石塊',qty:3}
+ ];
+ let blessingAmount=1;
+ function blessingQuote(n=blessingAmount){
+  const have=k=>typeof materialCount==='function'?materialCount(k):Number(playerHero()?.materials?.[k])||0;
+  const maxByMat=Math.min(...BLESSING_RECIPE.map(r=>Math.floor(have(r.material)/r.qty)));
+  const max=Math.max(0,Math.min(maxByMat,Math.floor(LIMIT-have(BLESSING_ITEM))));
+  const valid=Number.isSafeInteger(n)&&n>0&&n<=max;
+  return {
+   max,n,output:n,ok:valid,
+   rows:BLESSING_RECIPE.map(r=>({material:r.material,needEach:r.qty,needTotal:r.qty*n,have:have(r.material)}))
+  };
+ }
+ globalThis.goddessBlessingCraftQuote=blessingQuote;
+ globalThis.setBlessingCraftingAmount=v=>{const n=v==='max'?blessingQuote().max:Number(v);blessingAmount=Number.isSafeInteger(n)&&n>=1?n:1;render();};
+ globalThis.craftGoddessBlessingWilderness=function(n=blessingAmount){
+  if(busy||!party||!state)return false;
+  const q=blessingQuote(Number(n));
+  if(!q.ok){toast('荒野素材不足、製作數量無效或庫存已達上限');return false;}
+  busy=true;
+  const h=playerHero(),before={materials:{...h.materials},inventory:globalThis.EmberwildItems?.snapshot?.()};
+  try{
+   for(const r of q.rows)h.materials[r.material]=Math.max(0,(h.materials[r.material]||0)-r.needTotal);
+   h.materials[BLESSING_ITEM]=(h.materials[BLESSING_ITEM]||0)+q.output;
+   if(save()!==true)throw Error('製作結果未能儲存，素材已還原');
+  }catch(e){
+   if(before.inventory&&globalThis.EmberwildItems)EmberwildItems.restore(before.inventory);
+   for(const k of Object.keys(h.materials))delete h.materials[k];
+   Object.assign(h.materials,before.materials);
+   toast(e.message);return false;
+  }finally{busy=false;}
+  render();toast(`製作完成：${BLESSING_ITEM} ×${q.output}`);return true;
+ };
+ function blessingCraftingHTML(){
+  const q=blessingQuote(),q1=blessingQuote(1),n=blessingAmount;
+  const needLine=BLESSING_RECIPE.map(r=>`${r.material} ×${r.qty}`).join(' ＋ ');
+  const ownedLine=q.rows.map(r=>`${esc(r.material)} ${r.have.toLocaleString()}/${r.needTotal.toLocaleString()}`).join(' · ');
+  const btns=n===1
+   ? `<button type="button" class="primary" onclick="craftGoddessBlessingWilderness(1)" ${q1.ok?'':'disabled'}>製作 1 個</button>`
+   : `<button type="button" onclick="craftGoddessBlessingWilderness(1)" ${q1.ok?'':'disabled'}>製作 1 個</button><button type="button" class="primary" onclick="craftGoddessBlessingWilderness()" ${q.ok?'':'disabled'}>製作 ${n} 個</button>`;
+  return `<section class="panel crafting-blessing"><h2>${BLESSING_ITEM}</h2>${itemSlotHTML('material',BLESSING_ITEM,{count:materialCount(BLESSING_ITEM),context:'inventory'})}<p>將無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備數值升級至 Lv.10。請於強化工坊「女神恩賜」分頁使用，每次須額外消耗 50,000 金幣。</p><p>每次需要：${needLine} → ${BLESSING_ITEM} ×1</p><p>持有：${ownedLine} · 可製作 ${q.max.toLocaleString()} 個</p><label>製作數量 <input aria-label="女神恩賜製作數量" type="number" min="1" max="${Math.max(1,q.max)}" value="${n}" onchange="setBlessingCraftingAmount(this.value)"></label><button type="button" onclick="setBlessingCraftingAmount('max')" ${q.max?'':'disabled'}>最大數量</button><p aria-live="polite">預計產出：${BLESSING_ITEM} ×${q.output}</p><div class="actions">${btns}<button type="button" onclick="openEnhanceWindow(null,'blessing')">前往強化工坊</button></div></section>`;
+ }
  globalThis.craftingView=function(){
   const tabs=`<div class="actions" role="group" aria-label="製作分類">${[['materials','素材製作'],['boss','BOSS 裝備製作']].map(([id,label])=>`<button type="button" aria-pressed="${section===id}" class="${section===id?'primary':''}" onclick="setCraftingSection('${id}')">${label}</button>`).join('')}</div>`;
   if(section==='boss')return tabs+bossCraftView();const r=recipe(),q=quote();
   const craftButtons=amount===1
     ? `<button type="button" class="primary" onclick="craftEtherIron(1)" ${quote(1).ok?'':'disabled'}>製作 1 次</button>`
     : `<button type="button" onclick="craftEtherIron(1)" ${quote(1).ok?'':'disabled'}>製作 1 次</button><button type="button" class="primary" onclick="craftEtherIron()" ${q.ok?'':'disabled'}>製作 ${amount} 次</button>`;
-  return heading('CRAFTING / 製作','素材製作')+tabs+`<section class="panel crafting-materials"><h2>以太鍛鐵</h2>${itemSlotHTML('material','以太鍛鐵',{count:materialCount('以太鍛鐵'),context:'inventory'})}<p>將粉塵與鍛鐵凝聚為高階強化材料，即時完成。</p><p>每次需要：粉塵 ×${r.dust} ＋ 鍛鐵 ×${r.ore} → 以太鍛鐵 ×${r.quantity}</p><p>持有粉塵 ${materialCount('粉塵').toLocaleString()} · 鍛鐵 ${materialCount('鍛鐵').toLocaleString()} · 可製作 ${q.max.toLocaleString()} 次</p><label>製作數量 <input aria-label="製作數量" type="number" min="1" max="${Math.max(1,q.max)}" value="${amount}" onchange="setCraftingAmount(this.value)"></label><button type="button" onclick="setCraftingAmount('max')" ${q.max?'':'disabled'}>最大數量</button><p aria-live="polite">總消耗：粉塵 ×${q.dust} ＋ 鍛鐵 ×${q.ore} · 預計產出：以太鍛鐵 ×${q.output}</p><div class="actions">${craftButtons}</div></section>`+gemCraftingHTML();
+  return heading('CRAFTING / 製作','素材製作')+tabs+`<section class="panel crafting-materials"><h2>以太鍛鐵</h2>${itemSlotHTML('material','以太鍛鐵',{count:materialCount('以太鍛鐵'),context:'inventory'})}<p>將粉塵與鍛鐵凝聚為高階強化材料，即時完成。</p><p>每次需要：粉塵 ×${r.dust} ＋ 鍛鐵 ×${r.ore} → 以太鍛鐵 ×${r.quantity}</p><p>持有粉塵 ${materialCount('粉塵').toLocaleString()} · 鍛鐵 ${materialCount('鍛鐵').toLocaleString()} · 可製作 ${q.max.toLocaleString()} 次</p><label>製作數量 <input aria-label="製作數量" type="number" min="1" max="${Math.max(1,q.max)}" value="${amount}" onchange="setCraftingAmount(this.value)"></label><button type="button" onclick="setCraftingAmount('max')" ${q.max?'':'disabled'}>最大數量</button><p aria-live="polite">總消耗：粉塵 ×${q.dust} ＋ 鍛鐵 ×${q.ore} · 預計產出：以太鍛鐵 ×${q.output}</p><div class="actions">${craftButtons}</div></section>`+blessingCraftingHTML()+gemCraftingHTML();
  };
 })();
