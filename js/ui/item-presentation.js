@@ -107,16 +107,16 @@
     return `<span class="mail-title-icon" aria-hidden="true">${icon(id.kind,id.key,a.gear)}</span>`;
   };
   // Shared gear detail body (tier, wearers/level, total stats, attribute sources). Also used by the offline receipt.
-  function gearInfoDetail(g){return `${globalThis.EmberwildTokens?.isToken?.(g)?'':`<p><b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b> · ${g.affix?.length?'已附詞綴':'尚未洗鍊／無隨機詞綴'}</p>`}<p>${globalThis.EmberwildTokens?.isToken(g)?esc(gearDesc(g)):esc((['武器','護甲','副手','飾品'][g.slot]?'部位 '+['武器','護甲','副手','飾品'][g.slot]+' · ':'')+gearWearableJobsText(g)+' · 裝等 '+gearRequiredLevel(g))}</p><p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g)||esc(gearDesc(g))}</p>${globalThis.equipmentAttributeDetailsHTML?.(g)||''}${g.starterPack?'<p>可強化；不可洗鍊詞綴或重鑄基底。</p>':''}`;}
+  function gearInfoDetail(g,full){return `${globalThis.EmberwildTokens?.isToken?.(g)?'':`<p><b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b>${full?' · '+(g.affix?.length?'已附詞綴':'尚未洗鍊／無隨機詞綴'):''}</p>`}<p>${globalThis.EmberwildTokens?.isToken(g)?esc(gearDesc(g)):esc((['武器','護甲','副手','飾品'][g.slot]?'部位 '+['武器','護甲','副手','飾品'][g.slot]+' · ':'')+gearWearableJobsText(g)+' · 裝等 '+gearRequiredLevel(g))}</p><p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g)||esc(gearDesc(g))}</p>${full?globalThis.equipmentAttributeDetailsHTML?.(g)||'':(globalThis.equipmentAttributeDetailsHTML?.(g)||'').replace(/<details class="equipment-attribute-details">[\s\S]*<\/details>/,'')}${g.starterPack?'<p>可強化；不可洗鍊詞綴或重鑄基底。</p>':''}`;}
   // Full read-only detail for one gear object (tokens add description, job tag and ability), as in the backpack.
-  globalThis.gearInfoHTML=g=>info({kind:'equipment',key:'',g,context:'preview'});
+  globalThis.gearInfoHTML=g=>info({kind:'equipment',key:'',g,context:'preview',full:true});
   function info(ref){
     const virtual=virtualItem(ref.kind,ref.key);if(virtual)return `<h3>${esc(virtual.name)}</h3><p>${esc(virtual.description||'')}</p>${virtual.detail?.(ref)||''}`;
     const {kind,key,g}=ref,item=definition(kind,key),description=globalThis.EmberwildTokens?.isToken(g)?companionTokenDescription(g):globalThis.__EMBERWILD_ITEM_DESCRIPTION?.(kind,key)||'';
     let detail='';
     // Tokens show three lines only: base stats, special effect and wearer.
     if(g&&globalThis.EmberwildTokens?.isToken(g)){const wearer=gearWearer(g.id);return `<h3>${esc(ref.displayName||name(kind,key,g))}</h3><p>基礎屬性：${esc(gearDesc(g))}</p><p>特殊屬性：${esc(globalThis.companionTokenAbilityText?.(g)||'')}</p><p>${esc(companionTokenJobLabel(g))}：${wearer?esc(characterName(wearer))+'已裝備':'未裝備'}</p>${globalThis.companionTokenExtractedSkillHTML?.(g)||''}${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;}
-    if(g)detail=gearInfoDetail(g);
+    if(g)detail=gearInfoDetail(g,ref.full);
     else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=Number(key.slice(17)),p=exportableBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
     else if(item&&key!=='level_scroll'&&ref.context!=='shop')detail='<p>'+esc(supplyDetail(item))+'</p>';
     else if(kind==='gem'&&!description)detail='<p>'+esc(GEMS[Number(key)]?.desc||'技能鑲嵌寶石')+'</p>';
