@@ -75,6 +75,28 @@
     if(!Number.isFinite(base)||base<=0||!Number.isFinite(mul)||mul<=0)return null;
     return Math.ceil(base*mul-1e-9);
   }
+  /* Gem craft: make n gems of targetTier (2 or 3). have=[tier1,tier2,tier3] counts of one kind.
+     Uses tier (target-1) gems first; a shortfall of tier-2 gems for a tier-3 craft is made from tier-1 gems on the way. */
+  function gemCraftPlan(settings,have,targetTier,n,dustHave){
+    const h=[0,1,2].map(i=>Math.max(0,Math.floor(Number(have?.[i])||0))),dh=Math.max(0,Math.floor(Number(dustHave)||0));
+    const out={targetTier,n,use:[0,0],mid:0,dust:0,ok:false,reason:''};
+    if(targetTier!==2&&targetTier!==3){out.reason='階次無效';return out;}
+    if(!Number.isSafeInteger(n)||n<1){out.reason='數量無效';return out;}
+    const top=gemUpgradeCost(settings,targetTier);if(top===null){out.reason='設定無效';return out;}
+    if(targetTier===2){out.use=[n,0];out.dust=top*n;}
+    else{
+      const low=gemUpgradeCost(settings,2);if(low===null){out.reason='設定無效';return out;}
+      const fromHave=Math.min(h[1],n),mid=n-fromHave;out.use=[mid,fromHave];out.mid=mid;out.dust=top*n+low*mid;
+    }
+    if(out.use[0]>h[0]){out.reason='下級寶石不足';return out;}
+    if(out.dust>dh){out.reason='寶石粉塵不足';return out;}
+    out.ok=true;return out;
+  }
+  function gemCraftMax(settings,have,targetTier,dustHave){
+    let lo=0,hi=1;while(hi<1e9&&gemCraftPlan(settings,have,targetTier,hi,dustHave).ok){lo=hi;hi*=2;}
+    while(hi-lo>1){const m=Math.floor((lo+hi)/2);if(gemCraftPlan(settings,have,targetTier,m,dustHave).ok)lo=m;else hi=m;}
+    return lo;
+  }
   function gemUpgradeIssues(settings){
     const out=[];if(settings===undefined)return out;
     if(!Number.isFinite(settings?.multiplier)||settings.multiplier<=0||settings.multiplier>100)out.push('寶石粉塵升級倍率必須大於 0');
@@ -87,6 +109,6 @@
     if(settings===undefined)return [];const b=settings?.dustByTier;
     return !Array.isArray(b)||b.length!==3||b.some(n=>!Number.isSafeInteger(n)||n<0||n>1e9)?['寶石分解粉塵必須是 3 個非負整數']:[];
   }
-  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemSalvageDust,gemSalvageIssues};
+  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
   root.EmberwildDropRework=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

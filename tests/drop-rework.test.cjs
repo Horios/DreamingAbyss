@@ -27,3 +27,15 @@ test('data: shared gear, legendary, random gem, potion drops are gone; dust is i
  }
  const kinds=new Set(entries.filter(e=>e.type==='gemPool').flatMap(e=>e.pool.map(p=>p.key)));assert([...kinds].length&&[...kinds].every(k=>['0','1','2','3','4'].includes(k)));
 });
+
+test('gem craft plan uses lower gems first and fills tier-2 shortfall from tier-1',()=>{
+  const D=require('../js/world/drop-rework-model.js'),S={multiplier:1.5,baseDustByTargetTier:[0,48,540]};
+  const two=D.gemCraftPlan(S,[5,0,0],2,3,1000);
+  assert.deepEqual([two.ok,two.use,two.dust],[true,[3,0],216]);
+  const three=D.gemCraftPlan(S,[4,1,0],3,3,10000);
+  assert.deepEqual([three.ok,three.use,three.mid,three.dust],[true,[2,1],2,810*3+72*2]);
+  assert.equal(D.gemCraftPlan(S,[1,0,0],3,2,1e6).reason,'下級寶石不足');
+  assert.equal(D.gemCraftPlan(S,[9,9,0],3,1,10).reason,'寶石粉塵不足');
+  assert.equal(D.gemCraftMax(S,[10,2,0],3,810*4+72*2),4);
+  assert.equal(D.gemCraftMax(S,[10,0,0],2,1e9),10);
+});

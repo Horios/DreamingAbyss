@@ -5,7 +5,7 @@
      (form, level, quality, stats, affixes, sockets, skills); identification only removes the flag, keeps the instance id
      and never rolls anything. Unidentified gear shows only its slot and level and cannot be worn, enhanced, rerolled,
      socketed, sold or salvaged.
-   - Gem upgrade with dust replaces the dust gem craft: one gem of the chosen stack goes up one tier.
+   - Gem craft with dust: make gems of a chosen kind and tier from lower-tier gems and gem dust.
    Loaded late (after the reward, inventory and forge wrappers) so these wrappers are the outermost ones. */
 (()=>{
   'use strict';
@@ -126,15 +126,8 @@
   };
   globalThis.__EMBERWILD_IDENTIFY={identify,summary,hidden,name:unidentifiedName};
 
-  /* ---------- gem upgrade with dust (replaces the dust gem craft) ---------- */
+  /* ---------- gem craft with dust ---------- */
   const upgradeSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustUpgrade;
-  function gemUpgradeQuote(i){
-    const g=GEMS[i];if(!g)return null;
-    if(g.tier>=3)return {gem:i,max:true};
-    const target=i+GEM_KINDS,cost=D.gemUpgradeCost(upgradeSettings(),g.tier+1);
-    return {gem:i,target,cost,have:materialCount('寶石粉塵'),count:state.gems[i]||0,max:false,ok:cost!==null&&(state.gems[i]||0)>0&&materialCount('寶石粉塵')>=cost};
-  }
-  globalThis.gemUpgradeQuote=gemUpgradeQuote;
   /* ---------- gem salvage (v0.213): gems in the bag become gem dust; all or nothing, rolled back on a failed save ---------- */
   const salvageSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustSalvage;
   function gemSalvageQuote(counts){
@@ -167,19 +160,18 @@
     const q=gemSalvageQuote(p.counts);if(JSON.stringify(q)!==p.signature){toast('寶石數量已變更，請重新確認');return openGemSalvage(p.counts);}
     return salvageGems(p.counts);
   };
-  /* Upgrade n gems of one stack: n gems and n × cost dust leave together, n higher-tier gems join their stack. */
-  globalThis.gemUpgradeMax=function(i){const q=gemUpgradeQuote(Number(i));if(!q||q.max||!q.cost)return 0;return Math.min(q.count,Math.floor(q.have/q.cost));};
-  globalThis.upgradeGemWithDust=function(i,n=1){
-    i=Number(i);n=Number(n);const q=gemUpgradeQuote(i);if(!q)return false;
-    if(q.max){toast('已是最高等級的寶石');return false;}
-    if(!Number.isSafeInteger(n)||n<1){toast('升級數量無效');return false;}
-    const cost=q.cost*n;
-    if(q.count<n){toast('寶石數量不足');return false;}
-    if(q.have<cost){toast('需要 '+cost+' 寶石粉塵');return false;}
+  /* Gem craft: n gems of one kind at tier 2 or 3; lower gems and dust leave together, missing tier-2 gems are made from tier-1 on the way. */
+  const gemTierHave=kind=>[0,1,2].map(t=>state.gems[kind+t*GEM_KINDS]||0);
+  globalThis.gemCraftQuote=function(kind,tier,n){kind=Number(kind);tier=Number(tier);if(!(kind>=0&&kind<GEM_KINDS))return null;const have=gemTierHave(kind),dust=materialCount('寶石粉塵');return {...D.gemCraftPlan(upgradeSettings(),have,tier,Number(n),dust),kind,have,dustHave:dust,max:D.gemCraftMax(upgradeSettings(),have,tier,dust),each:D.gemUpgradeCost(upgradeSettings(),tier),eachLow:D.gemUpgradeCost(upgradeSettings(),2)};};
+  globalThis.craftGem=function(kind,tier,n){
+    const q=gemCraftQuote(kind,tier,n);if(!q){toast('寶石種類無效');return false;}
+    if(!q.ok){toast(q.reason==='寶石粉塵不足'?'需要 '+q.dust+' 寶石粉塵':q.reason);return false;}
+    const k=q.kind,target=k+(tier-1)*GEM_KINDS,cost={'material:寶石粉塵':q.dust};
+    if(q.use[0])cost['gem:'+k]=q.use[0];if(q.use[1])cost['gem:'+(k+GEM_KINDS)]=q.use[1];
     const items=globalThis.EmberwildItems;
-    if(!items.removeMany({['gem:'+i]:n,'material:寶石粉塵':cost})){toast('材料不足');return false;}
-    items.add('gem:'+q.target,n);
-    if(save()===false){items.remove('gem:'+q.target,n);items.add('gem:'+i,n);items.add('material:寶石粉塵',cost);toast('無法儲存，升級未完成');return false;}
-    render();toast(`${GEMS[i].name} ×${n} 升級為 ${GEMS[q.target].name}（消耗 ${cost} 寶石粉塵）`);return true;
+    if(!items.removeMany(cost)){toast('材料不足');return false;}
+    items.add('gem:'+target,q.n);
+    if(save()===false){items.remove('gem:'+target,q.n);for(const [id,v] of Object.entries(cost))items.add(id,v);toast('無法儲存，製作未完成');return false;}
+    render();toast(`製作 ${GEMS[target].name} ×${q.n}（消耗 ${q.dust} 寶石粉塵）`);return true;
   };
 })();
