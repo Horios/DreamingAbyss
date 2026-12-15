@@ -249,7 +249,7 @@ function gear(slot=rand(4),rar=0,job=null) {
   return g;
 }
 // Shared rules: rewards, UI and validation use the same limits and region mapping.
-const RULES = Object.freeze({get bagCapacity(){return Math.max(1,Math.floor(GS('equipment.bagCapacity',720)));},get maxLevel(){return Math.max(1,Math.floor(GS('equipment.maxLevel',60)));},get skillMax(){return Math.max(1,Math.floor(GS('skills.core.maxLevel',10)));},get enhanceMax(){return Math.max(0,Math.floor(GS('equipment.enhance.maxLevel',10)));},affixMax:10000});
+const RULES = Object.freeze({get bagCapacity(){const base=Math.max(1,Math.floor(GS('equipment.bagCapacity',720)));/* bought equipment + token slots raise the gear limit */try{const M=EmberwildInventory,s=M.normalizeSettings(GS('inventory',null)),e=M.normalizeExpansions(party?.bagExpansions);return Math.max(base,['equipment','token'].reduce((n,k)=>n+M.expandedCapacity(s.capacities[k],e[k],s.maxCapacities[k]),0));}catch{return base;}},get maxLevel(){return Math.max(1,Math.floor(GS('equipment.maxLevel',60)));},get skillMax(){return Math.max(1,Math.floor(GS('skills.core.maxLevel',10)));},get enhanceMax(){return Math.max(0,Math.floor(GS('equipment.enhance.maxLevel',10)));},affixMax:10000});
 function clampVitals() {
   const v=stats();
   // Companion/token sources are installed after bootstrap save validation.

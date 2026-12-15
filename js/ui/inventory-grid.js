@@ -272,7 +272,7 @@
   function usageHTML(t,usage){
     const u=usage?.tabs?.[t.tab];if(!u)return '';
     const over=u.used>u.capacity;
-    return `<span class="bag-usage${over?' is-over':''}" data-inventory-tab="${t.tab}" data-inventory-slots="${u.used}" title="${t.label}格數：已開放 ${u.capacity} 格，上限 ${u.maxCapacity} 格"><b>${u.used}</b>／${u.capacity}</span>${u.capacity<Math.min(500,u.maxCapacity)?`<button type="button" class="bag-expand-open" onclick="openBagExpansion('${t.tab}')">擴充格子</button>`:''}${usage.enforced===false?'<span class="small bag-usage-note">容量尚未限制</span>':''}`;
+    return `<span class="bag-usage${over?' is-over':''}" data-inventory-tab="${t.tab}" data-inventory-slots="${u.used}" title="${t.label}格數：已開放 ${u.capacity} 格，上限 ${u.maxCapacity} 格"><b>${u.used}</b>／${u.capacity}</span>${u.capacity<Math.min(items().model.EXPANSION.max,u.maxCapacity)?`<button type="button" class="bag-expand-open" onclick="openBagExpansion('${t.tab}')">擴充格子</button>`:''}${usage.enforced===false?'<span class="small bag-usage-note">容量尚未限制</span>':''}`;
   }
 
   /* ---------- page ---------- */
@@ -295,7 +295,7 @@
     const note=filtered?`<p class="small bag-filter-note">篩選中：顯示 ${list.length} 格</p>`:'';
     return `<section class="panel bag-panel gear-management-panel" data-bag-category="${t.id}">${tabsHTML(usage)}<div class="bag-toolbar"><div class="bag-meta">${usageHTML(t,usage)}<span class="bag-gold">◈ ${num(state.gold)} 金幣</span></div>${tools}${(t.id==='equipment'||t.id==='tokens')&&typeof openEnhanceWindow==='function'?`<button type="button" class="bag-enhance-open" onclick="openEnhanceWindow(${e?.g?`'${attr(e.g.id)}'`:''})">強化</button>`:''}</div>${full}${note}<div class="bag-layout${side?' has-compare':''}${floating?' is-full':''}"><div class="bag-grid-pane"><div class="bag-grid${batch?' is-batch':''}" role="group" aria-label="${t.label}格子">${cells}${empty(pad)}</div>${!list.length&&filtered?'<p class="empty">沒有符合條件的道具。</p>':''}</div>${floating?'':`<section class="inventory-detail-wrap bag-detail" aria-label="道具詳細資訊">${detailHTML(t,e)}</section>`}${side}</div></section>`;
   }
-  /* ---------- gold slot expansion (10 slots per step, up to 500 per tab) ---------- */
+  /* ---------- gold slot expansion (10 slots per step, up to 1000 per tab) ---------- */
   let expandTab=null;
   function expansionHTML(count){
     const q=items().expansionQuote(expandTab),label=items().slots().tabs[expandTab].label;

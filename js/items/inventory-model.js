@@ -230,10 +230,13 @@
   /* Split a quantity into stack sizes, e.g. 1500 at 999 → [999,501]. */
   function stackSizes(qty,cap){checkQty(qty);const out=[];while(qty>0){out.push(Math.min(cap,qty));qty-=Math.min(cap,qty);}return out;}
 
-  /* Gold slot expansion (per tab, saved on the party). Slots open 10 at a time up to 500 per tab; block k (1 = slots
-     101–110, counted from the 100-slot baseline) costs 12000·k + 4000 gold, so slots 101–500 cost exactly 10,000,000. */
-  const EXPANSION={step:10,baseline:100,max:500,perBlock:12000,flat:4000};
-  function expansionBlockCost(k){return EXPANSION.perBlock*k+EXPANSION.flat;}
+  /* Gold slot expansion (per tab, saved on the party). Slots open 10 at a time up to 1000 per tab; block k (1 = slots
+     101–110, counted from the 100-slot baseline) costs about 12,210·k gold. Prices come from a rounded running total,
+     so every tab's slots 101–1000 (90 blocks) cost exactly 50,000,000 and each block costs more than the one before. */
+  const EXPANSION={step:10,baseline:100,max:1000,total:50000000};
+  const BLOCKS=(EXPANSION.max-EXPANSION.baseline)/EXPANSION.step,TRI=BLOCKS*(BLOCKS+1)/2;
+  const cumulative=n=>Math.round(EXPANSION.total*n*(n+1)/2/TRI);
+  function expansionBlockCost(k){return cumulative(k)-cumulative(k-1);}
   // Gold to open `slots` more slots on a tab that currently opens `capacity`. Throws when the request is invalid.
   function expansionCost(capacity,slots){
     if(!Number.isSafeInteger(slots)||slots<=0||slots%EXPANSION.step)throw RangeError('擴充格數必須是 '+EXPANSION.step+' 的正整數倍');
