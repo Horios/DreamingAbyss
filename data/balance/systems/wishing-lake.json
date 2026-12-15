@@ -56,6 +56,7 @@
       "id": "gel",
       "kind": "material",
       "key": "黏稠凝膠",
+      "mapId": "map0",
       "enabled": true,
       "quantityMode": "fixed",
       "min": 50,
@@ -67,11 +68,60 @@
       "id": "fang",
       "kind": "material",
       "key": "完整狼牙",
+      "mapId": "map0",
       "enabled": true,
       "quantityMode": "fixed",
       "min": 50,
       "max": 50,
       "poolId": "daily",
+      "specialTrigger": ""
+    },
+    {
+      "id": "heartwood",
+      "kind": "material",
+      "key": "活性樹芯",
+      "mapId": "map0",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "daily",
+      "specialTrigger": ""
+    },
+    {
+      "id": "viperFang",
+      "kind": "material",
+      "key": "毒蛇之牙",
+      "mapId": "map1",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "wasteland",
+      "specialTrigger": ""
+    },
+    {
+      "id": "banditCoin",
+      "kind": "material",
+      "key": "劫匪銅幣",
+      "mapId": "map1",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "wasteland",
+      "specialTrigger": ""
+    },
+    {
+      "id": "sandFeather",
+      "kind": "material",
+      "key": "裹沙之羽",
+      "mapId": "map1",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "wasteland",
       "specialTrigger": ""
     }
   ],
@@ -93,8 +143,8 @@
           "type": "item",
           "kind": "item",
           "key": "heal_small",
-          "min": 2,
-          "max": 5,
+          "min": 6,
+          "max": 15,
           "enabled": true,
           "weight": 50,
           "minMapId": "map0",
@@ -117,6 +167,64 @@
           "type": "equipment",
           "enabled": true,
           "weight": 1,
+          "minMapId": "map0",
+          "allowAhead": true
+        }
+      ]
+    },
+    {
+      "id": "wasteland",
+      "name": "荒野湖泊回贈",
+      "rewards": [
+        {
+          "id": "gold",
+          "type": "gold",
+          "weight": 1,
+          "enabled": true,
+          "minMapId": "map0",
+          "allowAhead": false
+        },
+        {
+          "id": "heal",
+          "type": "item",
+          "weight": 50,
+          "enabled": true,
+          "minMapId": "map0",
+          "allowAhead": false,
+          "kind": "item",
+          "key": "heal_small",
+          "min": 8,
+          "max": 18
+        },
+        {
+          "id": "iron",
+          "type": "item",
+          "weight": 30,
+          "enabled": true,
+          "minMapId": "map0",
+          "allowAhead": false,
+          "kind": "material",
+          "key": "鍛鐵",
+          "min": 7,
+          "max": 15
+        },
+        {
+          "id": "blessing",
+          "type": "item",
+          "weight": 6,
+          "enabled": true,
+          "minMapId": "map0",
+          "allowAhead": false,
+          "kind": "material",
+          "key": "女神恩賜－荒野",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "gear",
+          "type": "equipment",
+          "weight": 1,
+          "enabled": true,
           "minMapId": "map0",
           "allowAhead": true
         }

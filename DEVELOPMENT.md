@@ -2953,3 +2953,9 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/items/crafting.js`：寶石升級面板改為寶石製作，可選種類、階次（2／3 階）與數量，顯示總消耗、自動補做數量與不足原因。
 - `js/ui/inventory-grid.js`、`js/ui/inventory-icon-model.js`、`data/balance/items/inventory-icons.json`：文字改為「寶石製作」。
 - `tests/drop-rework.test.cjs`：新增寶石製作計算的底層測試。
+
+## v0.321 許願湖依地圖分區、新增樹芯與荒野素材
+
+- `data/balance/systems/wishing-lake.json`：投入物品新增活性樹芯（無名密林）與毒蛇之牙、劫匪銅幣、裹沙之羽（城外荒野），每筆加上 `mapId`，全部固定投入 50 個。無名密林回贈的治療藥水(小)改為 6～15（原 2～5 的三倍），金幣不變。新增「荒野湖泊回贈」池：藥水 8～18、鍛鐵 7～15，另有女神恩賜－荒野 ×1（約 2.09%）。
+- `js/world/wishing-lake-model.js`：投入規則可選填 `mapId`，填寫時必須引用正式地區。
+- `js/world/wishing-lake.js`、`css/wishing-lake.css`：投入選單依地圖分區，分區標題可摺疊，物品格縮小並排成一行。
