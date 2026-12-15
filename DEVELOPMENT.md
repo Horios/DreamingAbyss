@@ -2959,3 +2959,11 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `data/balance/systems/wishing-lake.json`：投入物品新增活性樹芯（無名密林）與毒蛇之牙、劫匪銅幣、裹沙之羽（城外荒野），每筆加上 `mapId`，全部固定投入 50 個。無名密林回贈的治療藥水(小)改為 160～200，金幣不變。新增「荒野湖泊回贈」池：藥水 170～220、鍛鐵 7～15，另有女神恩賜－荒野 ×1（約 2.09%）。
 - `js/world/wishing-lake-model.js`：投入規則可選填 `mapId`，填寫時必須引用正式地區。
 - `js/world/wishing-lake.js`、`css/wishing-lake.css`：投入選單依地圖分區，分區標題可摺疊，物品格縮小並排成一行。
+
+## v0.322 凝膠護符技能改為修復凝膠
+
+- `data/balance/combat/skills.json`、`data/balance/characters/passives.json`：新增被動技能「修復凝膠」（`gel-mending`）：自身使用治療藥水(小)時恢復量增加 100%（效果鍵 `smallPotionHealPct`）。
+- `data/balance/combat/skill-system.json`：凝膠護符（`gel-charm`）改帶修復凝膠；凝膠護甲維持凝膠復原。
+- `js/skills/gear-skills.js`：新增 `smallPotionHealPct` 計算；舊存檔中帶凝膠復原的凝膠護符載入時改為修復凝膠。
+- `js/items/healing-potions.js`：喝治療藥水(小)時套用加成。
+- `js/skills/passive-model.js`、`js/ui/battle-summary.js`、`js/character/companions.js`、`js/ui/skill-art.js`：新效果鍵的文字、非屬性效果過濾與圖示。

@@ -57,6 +57,17 @@
     const fx=globalThis.EmberwildBattleEffects;if(fx?.quiet)fx.quiet(apply);else apply();
   };
   globalThis.__EMBERWILD_GEAR_REGEN_RATE=regenPerSecond;
+  // 修復凝膠 (passive effect key 'smallPotionHealPct'): the wearer's own 治療藥水(小) heals this many percent more.
+  function smallPotionHealPct(h){
+    let total=0;
+    for(const id of gearSkillIds(h)){
+      const sk=S()?.byId(id);if(!sk||sk.disabled||sk.type!=='passive')continue;
+      if(S().passiveEnabled?.(h,id)===false)continue;
+      for(const e of sk.effects||[])if(e.key==='smallPotionHealPct')total+=Number(e.value)||0;
+    }
+    return total*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1);
+  }
+  globalThis.__EMBERWILD_SMALL_POTION_HEAL_PCT=smallPotionHealPct;
 
   function bind(e){
     const T=globalThis.DreamingAbyssSecondsCombat?.timeline;
@@ -231,7 +242,9 @@
   };
   // Old saves: 凝膠護甲 dropped in v0.163–v0.169 carries 凝膠緩衝 (gel-guard, now disabled); it now carries 凝膠復原. The item keeps
   // its slot, so team plans that reference it stay valid. (活芯護符 keeps its skill id, which is now 藤蔓纏繞.)
-  function migrateOldGear(){let changed=0;for(const g of state?.bag||[])if(g?.skillId==='gel-guard'){g.skillId='gel-recovery';changed++;}return changed;}
+  function migrateOldGear(){let changed=0;for(const g of state?.bag||[]){if(g?.skillId==='gel-guard'){g.skillId='gel-recovery';changed++;}
+    // v0.322: 凝膠護符 now carries 修復凝膠 instead of 凝膠復原.
+    if(g?.skillId==='gel-recovery'&&globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)?.key==='form:4:3:2'){g.skillId='gel-mending';changed++;}}return changed;}
   const loadBase=loadParty;loadParty=function(...args){const out=loadBase.apply(this,args);if(party&&migrateOldGear()){globalThis.__EMBERWILD_SKILL_REFRESH?.();save();}return out;};
   if(party&&migrateOldGear()){globalThis.__EMBERWILD_SKILL_REFRESH?.();save();}
   globalThis.__EMBERWILD_GEAR_SKILLS={gearSkillIds,regenPerSecond,bind,revival,checkRevival,resetRevival:h=>revivedAt.delete(h),applyPoison,applyBlind,consumeBlind,monsterTraits:MONSTER_TRAITS};

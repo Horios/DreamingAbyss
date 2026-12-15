@@ -105,7 +105,8 @@
     if(!healingPotionWanted(h,options))return false;
     const item=availableHealingPotion(h),v=battleStats(h);
     setHealPotionCount(item.id,healPotionCount(item.id)-1);
-    const before=h.hp,amount=Math.max(1,Math.round(item.healAmount));h.hp=Math.min(v.hp,h.hp+amount);
+    const bonus=item.id==='heal_small'?Math.max(0,Number(globalThis.__EMBERWILD_SMALL_POTION_HEAL_PCT?.(h))||0):0;
+    const before=h.hp,amount=Math.max(1,Math.round(item.healAmount*(1+bonus/100)));h.hp=Math.min(v.hp,h.hp+amount);
     const actual=Math.max(0,Math.round(h.hp-before));if(actual>0)recordCombatContribution(h,'healing',actual);
     note(`${characterName(h)}使用${item.name} · 恢復 ${actual} 生命（占用本次行動）`);
     return true;

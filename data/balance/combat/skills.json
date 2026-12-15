@@ -4499,6 +4499,49 @@
     }
   },
   {
+    "id": "gel-mending",
+    "name": "修復凝膠",
+    "description": "穿戴或由信物賦予時常駐生效：自身使用治療藥水(小)時恢復量增加 100%。",
+    "kind": "buff",
+    "target": "self",
+    "effects": [
+      {
+        "key": "smallPotionHealPct",
+        "value": 100
+      }
+    ],
+    "requiredLevel": 1,
+    "partnerId": null,
+    "type": "passive",
+    "jobs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "adapter": {
+      "job": 0,
+      "index": 4,
+      "kind": "passive"
+    },
+    "sources": [
+      {
+        "type": "equipment"
+      }
+    ],
+    "timing": {
+      "cooldownSeconds": 0,
+      "mpCost": 0,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always"
+    }
+  },
+  {
     "id": "ancient-heart-revival",
     "name": "古木之心",
     "description": "穿戴或由信物賦予時常駐生效：生命值降到 30% 以下時立即恢復為滿血，之後冷卻 60 秒。",
