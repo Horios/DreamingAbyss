@@ -3029,3 +3029,8 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 ## v0.326 弓箭手箭雨傷害下修
 
 - `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：`archer-arrow-rain`（箭雨）傷害倍率 130% → 85%（power 1.3 → 0.85），說明文字同步。重建 `data/balance.json`，dataRevision 160。
+
+## v0.326.01 修正擴充格子輸入數字亂跳
+
+- `js/ui/inventory-grid.js`：擴充格子對話框輸入時原本每打一個字就重建整個對話框，輸入框被換掉造成數字與游標亂跳。改成只更新總價與「支付並擴充」按鈕；清空時提示「請輸入擴充格數」。
+- `index.html`：`inventory-grid.js` 快取參數更新。
