@@ -675,24 +675,7 @@
         "weaponType": "sword"
       }
     ],
-    [
-      {
-        "id": "gel-armor",
-        "name": "凝膠護甲",
-        "wearableJobs": [
-          0,
-          1,
-          2,
-          3
-        ],
-        "fixedEffects": [
-          {
-            "key": "gearDefPct",
-            "value": 15
-          }
-        ]
-      }
-    ],
+    [],
     [
       {
         "id": "living-core-talisman",

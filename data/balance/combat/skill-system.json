@@ -129,11 +129,6 @@
   "equipment": {
     "formRules": [
       {
-        "formId": "gel-armor",
-        "skillId": "gel-recovery",
-        "dropOnly": true
-      },
-      {
         "formId": "living-core-talisman",
         "skillId": "living-core-renewal",
         "dropOnly": true

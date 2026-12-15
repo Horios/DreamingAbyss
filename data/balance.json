@@ -7360,24 +7360,7 @@
           "weaponType": "sword"
         }
       ],
-      [
-        {
-          "id": "gel-armor",
-          "name": "凝膠護甲",
-          "wearableJobs": [
-            0,
-            1,
-            2,
-            3
-          ],
-          "fixedEffects": [
-            {
-              "key": "gearDefPct",
-              "value": 15
-            }
-          ]
-        }
-      ],
+      [],
       [
         {
           "id": "living-core-talisman",
@@ -8245,11 +8228,6 @@
             "equipment": "form:4:0:0",
             "material": "活性樹芯",
             "monster": "map0_mob2"
-          },
-          {
-            "equipment": "form:4:1:0",
-            "material": "黏稠凝膠",
-            "monster": "map0_mob0"
           },
           {
             "equipment": "form:4:2:0",
@@ -11730,32 +11708,6 @@
       }
     },
     {
-      "id": "gel-recovery",
-      "name": "凝膠復原",
-      "description": "穿戴或由信物賦予時常駐生效：每秒恢復 1 點生命，戰鬥內外都生效。",
-      "kind": "buff",
-      "target": "self",
-      "effects": [
-        {
-          "key": "regenPerSecond",
-          "value": 1
-        }
-      ],
-      "requiredLevel": 1,
-      "partnerId": null,
-      "timing": {
-        "cooldownSeconds": 0,
-        "mpCost": 0,
-        "castSeconds": 0,
-        "actionCostSeconds": 0,
-        "priority": 2,
-        "durationSeconds": 0,
-        "bossDurationSeconds": 0,
-        "tickIntervalSeconds": 6,
-        "condition": "always"
-      }
-    },
-    {
       "id": "ancient-heart-revival",
       "name": "古木之心",
       "description": "穿戴或由信物賦予時常駐生效：生命值降到 30% 以下時立即恢復為滿血，之後冷卻 60 秒。",
@@ -13347,12 +13299,6 @@
       "key": "form:4:3:0",
       "iconType": "auto",
       "description": "新手教學取得的通用飾品，四個職業皆可穿戴。"
-    },
-    {
-      "kind": "equipment",
-      "key": "form:4:1:0",
-      "iconType": "auto",
-      "description": ""
     },
     {
       "kind": "equipment",
@@ -19371,49 +19317,6 @@
         ]
       },
       {
-        "id": "gel-recovery",
-        "name": "凝膠復原",
-        "description": "穿戴或由信物賦予時常駐生效：每秒恢復 1 點生命，戰鬥內外都生效。",
-        "kind": "buff",
-        "target": "self",
-        "effects": [
-          {
-            "key": "regenPerSecond",
-            "value": 1
-          }
-        ],
-        "requiredLevel": 1,
-        "partnerId": null,
-        "type": "passive",
-        "jobs": [
-          0,
-          1,
-          2,
-          3
-        ],
-        "adapter": {
-          "job": 0,
-          "index": 1,
-          "kind": "passive"
-        },
-        "sources": [
-          {
-            "type": "equipment"
-          }
-        ],
-        "timing": {
-          "cooldownSeconds": 0,
-          "mpCost": 0,
-          "castSeconds": 0,
-          "actionCostSeconds": 0,
-          "priority": 2,
-          "durationSeconds": 0,
-          "bossDurationSeconds": 0,
-          "tickIntervalSeconds": 6,
-          "condition": "always"
-        }
-      },
-      {
         "id": "gel-mending",
         "name": "修復凝膠",
         "description": "穿戴或由信物賦予時常駐生效：自身使用治療藥水(小)與精製治療藥水(小)時恢復量增加 100%。",
@@ -19436,7 +19339,7 @@
         ],
         "adapter": {
           "job": 0,
-          "index": 4,
+          "index": 3,
           "kind": "passive"
         },
         "sources": [
@@ -19479,7 +19382,7 @@
         ],
         "adapter": {
           "job": 0,
-          "index": 2,
+          "index": 1,
           "kind": "passive"
         },
         "sources": [
@@ -19855,7 +19758,7 @@
         ],
         "adapter": {
           "job": 0,
-          "index": 3,
+          "index": 2,
           "kind": "passive"
         },
         "sources": [
@@ -20236,11 +20139,6 @@
     ],
     "equipment": {
       "formRules": [
-        {
-          "formId": "gel-armor",
-          "skillId": "gel-recovery",
-          "dropOnly": true
-        },
         {
           "formId": "living-core-talisman",
           "skillId": "living-core-renewal",

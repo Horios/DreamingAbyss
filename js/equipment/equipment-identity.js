@@ -257,7 +257,7 @@
       {material:'魔力石塊',qty:3}
     ]
   };
-  const MAP0_EXCLUSIVE_FORM_IDS=new Set(['vine-staff','gel-armor','living-core-talisman','ancient-heart-bracer','wolf-fang-pendant','gel-charm']);
+  const MAP0_EXCLUSIVE_FORM_IDS=new Set(['vine-staff','living-core-talisman','ancient-heart-bracer','wolf-fang-pendant','gel-charm']);
   function isMap0BlessingEligibleBase(g){
     if(!g||g.unidentified||EmberwildTokens.isToken(g))return false;
     if(g.starterPack||g.storyRewardKey||g.equipmentSource==='shop')return false;

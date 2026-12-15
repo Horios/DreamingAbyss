@@ -12,7 +12,10 @@ const SLIM_ARMOR_BY_CLASS=['job0-slot1-form0','job1-slot1-form0','job2-slot1-for
 function slimFormRef(id){if(typeof ITEM_FORMS==='undefined')return null;for(let group=0;group<ITEM_FORMS.length;group++)for(let slot=0;slot<(ITEM_FORMS[group]||[]).length;slot++){const index=(ITEM_FORMS[group][slot]||[]).findIndex(f=>f?.id===id);if(index>=0)return {group,slot,index,form:ITEM_FORMS[group][slot][index]};}return null;}
 function slimEquipmentTarget(g,wearerJob){
  if(!g||typeof g!=='object'||g.boss!==undefined||g.tokenId!==undefined||g.devWeaponTypeOverride||!Number.isInteger(g.form)||!Number.isInteger(g.slot))return null;
- const group=Number.isInteger(g.formJob)?g.formJob:Number(g.job);if(!Number.isInteger(group)||group<0||group>3)return null;
+ const group=Number.isInteger(g.formJob)?g.formJob:Number(g.job);
+ // v0.323: 凝膠護甲 (shared group 4, armor slot) was removed; old copies become the wearer's class armor.
+ if(group===4&&g.slot===1&&g.form===0&&!(typeof ITEM_FORMS!=='undefined'&&ITEM_FORMS[4]?.[1]?.[0]))return SLIM_ARMOR_BY_CLASS[Number.isInteger(wearerJob)?wearerJob:Number(g.job)]||SLIM_ARMOR_BY_CLASS[0];
+ if(!Number.isInteger(group)||group<0||group>3)return null;
  // Only gear whose stored index no longer names a template (or names a different template than the one it was made from)
  // is moved; templates added later at new indexes are left alone.
  const current=typeof ITEM_FORMS!=='undefined'?ITEM_FORMS[group]?.[g.slot]?.[g.form]:null;

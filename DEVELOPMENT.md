@@ -2967,3 +2967,11 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/skills/gear-skills.js`：新增 `smallPotionHealPct` 計算；舊存檔中帶凝膠復原的凝膠護符載入時改為修復凝膠。
 - `js/items/healing-potions.js`：喝治療藥水(小)與精製治療藥水(小)時套用加成。
 - `js/skills/passive-model.js`、`js/ui/battle-summary.js`、`js/character/companions.js`、`js/ui/skill-art.js`：新效果鍵的文字、非屬性效果過濾與圖示。
+
+## v0.323 刪除凝膠護甲與凝膠復原
+
+- `data/balance/equipment/forms.json`、`data/balance/combat/skill-system.json`、`data/balance/items/inventory-icons.json`、`data/balance/equipment/settings.json`：移除凝膠護甲（`gel-armor`，`form:4:1:0`）的樣板、技能綁定、圖鑑說明與專屬強化素材。
+- `data/balance/combat/skills.json`、`data/balance/characters/passives.json`：移除凝膠復原（`gel-recovery`），其餘裝備被動的 adapter 索引隨之調整。
+- `js/core/save-validation.js`：舊存檔中的凝膠護甲載入時改為穿戴者職業的預設護甲。
+- `js/skills/gear-skills.js`：舊裝備上的凝膠復原／凝膠緩衝，凝膠護符改為修復凝膠，其他裝備移除技能；抽出這兩個技能的信物改為修復凝膠。
+- `js/ui/item-art.js`、`js/ui/skill-art.js`、`js/ui/skill-system-ui.js`、`js/equipment/equipment-identity.js`：移除對應圖示與名單；修復凝膠圖示改名為 `sk_gel_mending.webp`。

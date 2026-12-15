@@ -207,7 +207,7 @@
   const delta=Math.max(0,at-partyClock);partyClock=at;
   // v0.094: the per-second recovery regeneration updates HP through EmberwildBattleEffects.quiet; it plays no healing effect (that pulsed every second
   // and hid the effect of real regen ticks such as 晨光祝福).
-  // v0.172: gear and token passives that restore a fixed amount of HP per second (凝膠復原), in and out of battle, quietly.
+  // v0.172: gear and token passives that restore a fixed amount of HP per second (regenPerSecond), in and out of battle, quietly.
   if(delta>0)globalThis.__EMBERWILD_GEAR_REGEN?.(delta);
   for(const h of heroes()){h.healPotionCooldownRemaining=Math.max(0,(h.healPotionCooldownRemaining||0)-delta);h.manaPotionCooldownRemaining=Math.max(0,(h.manaPotionCooldownRemaining||0)-delta);for(const id of Object.keys(h.eventPassiveCooldowns||{}))h.eventPassiveCooldowns[id]=Math.max(0,h.eventPassiveCooldowns[id]-delta);const b=h.imbue;if(b?.remainingTurns){b.remainingTurns=Math.max(0,b.remainingTurns-delta);if(!b.remainingTurns)h.imbue=null;}}
   for(const c of Object.values(EmberwildControlState.states))for(const s of Object.values(c))if(s.secondsUntil!==undefined)s.turns=Math.max(0,s.secondsUntil-at);

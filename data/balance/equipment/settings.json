@@ -312,11 +312,6 @@
         "monster": "map0_mob2"
       },
       {
-        "equipment": "form:4:1:0",
-        "material": "黏稠凝膠",
-        "monster": "map0_mob0"
-      },
-      {
         "equipment": "form:4:2:0",
         "material": "活性樹芯",
         "monster": "map0_mob2"

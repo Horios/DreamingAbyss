@@ -2,9 +2,8 @@
    - 野狼怒吼 (systemEffect 'haste', v0.196): the caster gains 狼奔, attack speed +`speedPct` percent points (18 = +18%)
      for `duration` seconds. It is an effect of kind 'speedPct'; recasting replaces it, it never stacks with itself.
    - 藤蔓纏繞 (systemEffect 'bind'): a random living enemy has its action bar restarted from a full interval, once.
-   - 凝膠復原 (passive effect key 'regenPerSecond'): while worn (or carried by a companion's token) restores a fixed amount of HP
-     each second, in and out of battle. The HP changes through EmberwildBattleEffects.quiet, without a healing effect, because
-     a pulse every second would flicker.
+   - passive effect key 'regenPerSecond' (no gear uses it since v0.323): while worn restores a fixed amount of HP each second,
+     in and out of battle, through EmberwildBattleEffects.quiet.
    - 古木之心 (passive effect key 'lowHpFullHeal', value = HP % threshold): when the wearer's HP falls below the threshold
      (including a hit that would be lethal) it is restored to full at once; the skill then waits timing.cooldownSeconds (60 s).
      Checked after every enemy hit (EmberwildTokenRuntime.afterDamage) and on each tick for other damage sources.
@@ -240,11 +239,12 @@
     v.speedPct=(Number(v.speedPct)||0)+effectTotal(heroKey(h),HASTE);
     return v;
   };
-  // Old saves: 凝膠護甲 dropped in v0.163–v0.169 carries 凝膠緩衝 (gel-guard, now disabled); it now carries 凝膠復原. The item keeps
-  // its slot, so team plans that reference it stay valid. (活芯護符 keeps its skill id, which is now 藤蔓纏繞.)
-  function migrateOldGear(){let changed=0;for(const g of state?.bag||[]){if(g?.skillId==='gel-guard'){g.skillId='gel-recovery';changed++;}
-    // v0.322: 凝膠護符 now carries 修復凝膠 instead of 凝膠復原.
-    if(g?.skillId==='gel-recovery'&&globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)?.key==='form:4:3:2'){g.skillId='gel-mending';changed++;}}return changed;}
+  // Old saves: 凝膠緩衝 (gel-guard) and 凝膠復原 (gel-recovery) are removed. 凝膠護符 and tokens holding either now carry
+  // 修復凝膠; any other gear (the removed 凝膠護甲, turned into the class armor on load) simply loses the skill.
+  function migrateOldGear(){let changed=0;for(const g of state?.bag||[]){
+    if(g?.extractedSkillId==='gel-guard'||g?.extractedSkillId==='gel-recovery'){g.extractedSkillId='gel-mending';changed++;}
+    if(g?.skillId!=='gel-guard'&&g?.skillId!=='gel-recovery')continue;
+    if(globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)?.key==='form:4:3:2')g.skillId='gel-mending';else delete g.skillId;changed++;}return changed;}
   const loadBase=loadParty;loadParty=function(...args){const out=loadBase.apply(this,args);if(party&&migrateOldGear()){globalThis.__EMBERWILD_SKILL_REFRESH?.();save();}return out;};
   if(party&&migrateOldGear()){globalThis.__EMBERWILD_SKILL_REFRESH?.();save();}
   globalThis.__EMBERWILD_GEAR_SKILLS={gearSkillIds,regenPerSecond,bind,revival,checkRevival,resetRevival:h=>revivedAt.delete(h),applyPoison,applyBlind,consumeBlind,monsterTraits:MONSTER_TRAITS};
