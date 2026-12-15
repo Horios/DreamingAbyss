@@ -15,3 +15,8 @@ test('shared team gem instances refund once, companion gems refund and gear migr
 test('generated sockets are fixed after creation and invalid saved gems are rejected',()=>{
  const system=M.normalizeDocument(legacy).skillSystem,g={id:'new',equipmentLevel:25};M.gear(g,{system,random:()=>.99});assert.equal(g.skillSockets.count,3);M.gear(g,{system,random:()=>0});assert.equal(g.skillSockets.count,3);g.skillSockets.gems.push(0);assert.throws(()=>M.gear(g,{system}));
 });
+test('v0.323 removed gel skills migrate on old gear instead of failing the save',()=>{
+ const s=M.normalizeDocument(legacy).skillSystem,sock={version:M.VERSION??s.version,count:0,gems:[]};
+ const charm=M.gear({id:'c',formJob:4,slot:3,form:2,skillId:'gel-recovery',skillSockets:{...sock}},{system:s});assert.equal(charm.skillId,'gel-mending');
+ const armor=M.gear({id:'a',formJob:2,slot:1,form:0,skillId:'gel-guard',skillSockets:{...sock}},{system:s});assert.equal(armor.skillId,undefined);
+});

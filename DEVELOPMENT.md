@@ -2975,3 +2975,8 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/core/save-validation.js`：舊存檔中的凝膠護甲載入時改為穿戴者職業的預設護甲。
 - `js/skills/gear-skills.js`：舊裝備上的凝膠復原／凝膠緩衝，凝膠護符改為修復凝膠，其他裝備移除技能；抽出這兩個技能的信物改為修復凝膠。
 - `js/ui/item-art.js`、`js/ui/skill-art.js`、`js/ui/skill-system-ui.js`、`js/equipment/equipment-identity.js`：移除對應圖示與名單；修復凝膠圖示改名為 `sk_gel_mending.webp`。
+
+## v0.324 修正舊存檔因凝膠復原刪除而無法載入
+
+- `js/skills/skill-system-model.js`：存檔驗證裝備技能前，先把舊的凝膠緩衝／凝膠復原轉換：凝膠護符改為修復凝膠，其他裝備移除技能。原本驗證會先擋下，出現「裝備技能不存在：gel-recovery」。
+- `tests/skill-system-model.test.cjs`：新增這項轉換的底層測試。
