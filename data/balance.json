@@ -4496,7 +4496,7 @@
         {
           "id": "archer-arrow-rain",
           "name": "箭雨",
-          "description": "對所有存活敵人各造成 130% 攻擊力的物理傷害。",
+          "description": "對所有存活敵人各造成 85% 攻擊力的物理傷害。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -4512,7 +4512,7 @@
           },
           "iconType": "auto",
           "powerPerLevel": 0,
-          "power": 1.3,
+          "power": 0.85,
           "cooldown": 3,
           "element": "physical",
           "target": "enemies",
@@ -18900,7 +18900,7 @@
       {
         "id": "archer-arrow-rain",
         "name": "箭雨",
-        "description": "對所有存活敵人各造成 130% 攻擊力的物理傷害。",
+        "description": "對所有存活敵人各造成 85% 攻擊力的物理傷害。",
         "type": "active",
         "activation": "active",
         "jobs": [
@@ -18931,7 +18931,7 @@
         },
         "iconType": "auto",
         "powerPerLevel": 0,
-        "power": 1.3,
+        "power": 0.85,
         "cooldown": 3,
         "element": "physical",
         "target": "enemies",

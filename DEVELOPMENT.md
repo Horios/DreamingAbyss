@@ -3025,3 +3025,7 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/core/core-game.js`：存檔新增 `bagExpansions`（各分頁已購買格數）；`RULES.bagCapacity` 取平衡設定與「裝備＋信物分頁開放格數」的較大值，裝備保存上限隨擴充提高。
 - `js/ui/inventory-grid.js`：格數旁新增「擴充格子」按鈕，對話框可直接輸入格數（10 的倍數），即時顯示擴充後格數與總價。
 - `tests/inventory-model.test.cjs`：擴充價格、存檔整理與上限的底層測試。
+
+## v0.326 弓箭手箭雨傷害下修
+
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：`archer-arrow-rain`（箭雨）傷害倍率 130% → 85%（power 1.3 → 0.85），說明文字同步。重建 `data/balance.json`，dataRevision 160。
