@@ -2962,8 +2962,8 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 ## v0.322 凝膠護符技能改為修復凝膠
 
-- `data/balance/combat/skills.json`、`data/balance/characters/passives.json`：新增被動技能「修復凝膠」（`gel-mending`）：自身使用治療藥水(小)時恢復量增加 100%（效果鍵 `smallPotionHealPct`）。
+- `data/balance/combat/skills.json`、`data/balance/characters/passives.json`：新增被動技能「修復凝膠」（`gel-mending`）：自身使用治療藥水(小)與精製治療藥水(小)時恢復量增加 100%（效果鍵 `smallPotionHealPct`）。
 - `data/balance/combat/skill-system.json`：凝膠護符（`gel-charm`）改帶修復凝膠；凝膠護甲維持凝膠復原。
 - `js/skills/gear-skills.js`：新增 `smallPotionHealPct` 計算；舊存檔中帶凝膠復原的凝膠護符載入時改為修復凝膠。
-- `js/items/healing-potions.js`：喝治療藥水(小)時套用加成。
+- `js/items/healing-potions.js`：喝治療藥水(小)與精製治療藥水(小)時套用加成。
 - `js/skills/passive-model.js`、`js/ui/battle-summary.js`、`js/character/companions.js`、`js/ui/skill-art.js`：新效果鍵的文字、非屬性效果過濾與圖示。
