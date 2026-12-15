@@ -297,16 +297,19 @@
   }
   /* ---------- gold slot expansion (10 slots per step, up to 1000 per tab) ---------- */
   let expandTab=null;
+  function expansionPrice(count){
+    try{const r=items().expansionQuote(expandTab,count),ok=state.gold>=r.gold;return {ok,html:`擴充後 ${r.after} 格 · 共需 <b>${num(r.gold)}</b> 金幣${ok?'':'（金幣不足）'}`};}
+    catch(e){return {ok:false,html:attr(e.message)};}
+  }
   function expansionHTML(count){
-    const q=items().expansionQuote(expandTab),label=items().slots().tabs[expandTab].label;
-    let price='',ok=false;
-    if(count!==undefined){try{const r=items().expansionQuote(expandTab,count);ok=state.gold>=r.gold;price=`擴充後 ${r.after} 格 · 共需 <b>${num(r.gold)}</b> 金幣${ok?'':'（金幣不足）'}`;}catch(e){price=attr(e.message);}}
-    return `<h2>擴充${label}格子</h2><p>目前 ${q.capacity} 格，最多還能擴充 ${q.room} 格。每次以 10 格為單位，越後面的格子價格越高。</p><label class="bag-field"><span>擴充格數</span><input id="bagExpandCount" type="number" min="10" max="${q.room}" step="10" value="${count??10}" oninput="previewBagExpansion(this.value)"></label><p class="small" id="bagExpandPrice">${price}</p><p class="small">持有 ${num(state.gold)} 金幣</p><div class="actions"><button type="button" class="primary" onclick="confirmBagExpansion()" ${ok?'':'disabled'}>支付並擴充</button><button type="button" onclick="closeModal()">取消</button></div>`;
+    const q=items().expansionQuote(expandTab),label=items().slots().tabs[expandTab].label,p=expansionPrice(count);
+    return `<h2>擴充${label}格子</h2><p>目前 ${q.capacity} 格，最多還能擴充 ${q.room} 格。每次以 10 格為單位，越後面的格子價格越高。</p><label class="bag-field"><span>擴充格數</span><input id="bagExpandCount" type="number" inputmode="numeric" min="10" max="${q.room}" step="10" value="${count}" oninput="previewBagExpansion(this.value)"></label><p class="small" id="bagExpandPrice">${p.html}</p><p class="small">持有 ${num(state.gold)} 金幣</p><div class="actions"><button type="button" class="primary" id="bagExpandConfirm" onclick="confirmBagExpansion()" ${p.ok?'':'disabled'}>支付並擴充</button><button type="button" onclick="closeModal()">取消</button></div>`;
   }
   globalThis.openBagExpansion=function(tab){expandTab=tab;const m=$('modal');m.innerHTML=expansionHTML(10);if(!m.open)m.showModal();};
-  globalThis.previewBagExpansion=function(v){const m=$('modal'),n=Math.floor(Number(v));m.innerHTML=expansionHTML(Number.isFinite(n)?n:0);const i=$('bagExpandCount');if(i){i.value=v;i.focus();}};
+  // Only the price line and the button change while typing: the input itself is never rebuilt.
+  globalThis.previewBagExpansion=function(v){const n=Number(v),p=String(v).trim()===''?{ok:false,html:'請輸入擴充格數'}:expansionPrice(Number.isInteger(n)?n:NaN);const out=$('bagExpandPrice'),b=$('bagExpandConfirm');if(out)out.innerHTML=p.html;if(b)b.disabled=!p.ok;};
   globalThis.confirmBagExpansion=function(){
-    const n=Math.floor(Number($('bagExpandCount')?.value));
+    const n=Number($('bagExpandCount')?.value);
     try{const r=items().expand(expandTab,n);closeModal();render();toast(`已擴充 ${n} 格，花費 ${num(r.gold)} 金幣`);return true;}catch(e){toast(e.message||String(e));return false;}
   };
   equipmentView=function(){return bagView();};
