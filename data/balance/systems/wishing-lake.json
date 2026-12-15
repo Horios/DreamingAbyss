@@ -143,8 +143,8 @@
           "type": "item",
           "kind": "item",
           "key": "heal_small",
-          "min": 6,
-          "max": 15,
+          "min": 150,
+          "max": 200,
           "enabled": true,
           "weight": 50,
           "minMapId": "map0",
@@ -193,8 +193,8 @@
           "allowAhead": false,
           "kind": "item",
           "key": "heal_small",
-          "min": 8,
-          "max": 18
+          "min": 170,
+          "max": 220
         },
         {
           "id": "iron",
