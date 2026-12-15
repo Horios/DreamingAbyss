@@ -143,7 +143,7 @@
           "type": "item",
           "kind": "item",
           "key": "heal_small",
-          "min": 150,
+          "min": 160,
           "max": 200,
           "enabled": true,
           "weight": 50,

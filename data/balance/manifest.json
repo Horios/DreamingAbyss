@@ -2,10 +2,10 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 151,
+  "dataRevision": 152,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "9f5f0510372f0c31cbe70f6a3883db66ab0dba3412ba5ad73b205118befd3622",
+    "sha256": "9b72040ab699babdb9198a2214f7155f10ba678313ca5556e21582c8e0ecb1c9",
     "bytes": 620627
   },
   "layout": {
@@ -678,8 +678,8 @@
       "file": "systems/wishing-lake.json",
       "source": "wishingLake",
       "present": true,
-      "version": 5,
-      "sha256": "4653d75d5a7edc6b9f7bb94ed5b1c4ef73141976004ea57714d2156407cc1309",
+      "version": 6,
+      "sha256": "f270618ac35635c1d2bb65ba2d7bce94d4a3589fcfed9b95e4bc7e7029d94c95",
       "bytes": 5080,
       "dependsOn": [
         "characters/companions",
