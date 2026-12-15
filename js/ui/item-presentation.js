@@ -206,6 +206,8 @@
     if(typeof tooltip.showPopover==='function'&&!tooltip.matches(':popover-open')){tooltip.setAttribute('popover','manual');tooltip.showPopover();}
     const rect=node.getBoundingClientRect(),tip=tooltip.getBoundingClientRect();
     const left=rect.right+10+tip.width<=innerWidth-8?rect.right+10:rect.left-tip.width-10;
+    // 寶石製作區：說明放在圖示下方（不足時放上方），避免蓋住右側的選擇寶石按鈕。
+    if(node.closest?.('.crafting-gems')){const below=rect.bottom+8+tip.height<=innerHeight-8;tooltip.style.left=Math.max(8,Math.min(rect.left,innerWidth-tip.width-8))+'px';tooltip.style.top=(below?rect.bottom+8:Math.max(8,rect.top-tip.height-8))+'px';return;}
     tooltip.style.left=Math.max(8,Math.min(left,innerWidth-tip.width-8))+'px';
     tooltip.style.top=Math.max(8,Math.min(rect.top,innerHeight-tip.height-8))+'px';
   }

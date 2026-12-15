@@ -2,16 +2,18 @@
 (()=>{
  const LIMIT=1e9;let section='materials',amount=1,busy=false;
  const recipe=()=>currentCraftingRecipe();
+ // 重繪後保留捲動位置（頁面與主欄）。
+ const keepRender=()=>{const sel=()=>[document.scrollingElement,...document.querySelectorAll('.layout>main,#app main,#modal')];const tops=sel().map(e=>e?e.scrollTop:0);render();sel().forEach((e,i)=>{if(e&&tops[i]!=null&&e.scrollTop!==tops[i])e.scrollTop=tops[i];});};
  function quote(n=amount){const r=recipe(),h=playerHero(),max=Math.max(0,Math.min(Math.floor((h?.dust||0)/r.dust),Math.floor((h?.ore||0)/r.ore),Math.floor((LIMIT-(h?.materials?.['以太鍛鐵']||0))/r.quantity)));return {max,n,dust:r.dust*n,ore:r.ore*n,output:r.quantity*n,ok:Number.isSafeInteger(n)&&n>0&&n<=max};}
  globalThis.craftingQuote=quote;
- globalThis.setCraftingSection=v=>{if(!['materials','boss'].includes(v))return;if(v==='boss'&&globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('bossCraft')){toast(EmberwildStages.requirementText('bossCraft'));return;}section=v;render();};
- globalThis.setCraftingAmount=v=>{const n=v==='max'?quote().max:Number(v);amount=Number.isSafeInteger(n)&&n>=1?n:1;render();};
+ globalThis.setCraftingSection=v=>{if(!['materials','boss'].includes(v))return;if(v==='boss'&&globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('bossCraft')){toast(EmberwildStages.requirementText('bossCraft'));return;}section=v;keepRender();};
+ globalThis.setCraftingAmount=v=>{const n=v==='max'?quote().max:Number(v);amount=Number.isSafeInteger(n)&&n>=1?n:1;keepRender();};
  globalThis.craftEtherIron=function(n=amount){
   if(busy||!party||!state)return false;const q=quote(Number(n));if(!q.ok){toast('材料不足、製作數量無效或產物庫存已達上限');return false;}
   busy=true;const h=playerHero(),before={dust:h.dust,ore:h.ore,materials:{...h.materials},inventory:globalThis.EmberwildItems?.snapshot()};
   try{h.dust-=q.dust;h.ore-=q.ore;h.materials['以太鍛鐵']=(h.materials['以太鍛鐵']||0)+q.output;if(save()!==true)throw Error('製作結果未能儲存，材料已還原');}
   catch(e){if(before.inventory)EmberwildItems.restore(before.inventory);h.dust=before.dust;h.ore=before.ore;for(const k of Object.keys(h.materials))delete h.materials[k];Object.assign(h.materials,before.materials);toast(e.message);return false;}finally{busy=false;}
-  render();toast('製作完成：以太鍛鐵 ×'+q.output);return true;
+  keepRender();toast('製作完成：以太鍛鐵 ×'+q.output);return true;
  };
  /* Gem craft and salvage: pick a gem from a bag-style picker, then an amount (same layout as 以太鍛鐵). */
  const gemCraft={up:{gem:null,tier:2,amount:1},sal:{gem:null,amount:1}};
@@ -24,10 +26,10 @@
   $('modal').innerHTML=`<h2>${up?'選擇要製作的寶石種類':'選擇要分解的寶石'}</h2><div class="craft-gem-picker">${list.map(i=>{const id=up?i+(gemCraft.up.tier-1)*GEM_KINDS:i;return itemSlotHTML('gem',String(id),{count:gemHave(id),context:'inventory',onclick:`pickCraftGem('${kind}',${i})`});}).join('')||'<p class="empty">沒有可選擇的寶石。</p>'}</div><div class="actions"><button type="button" onclick="closeModal()">取消</button></div>`;
   if(!$('modal').open)$('modal').showModal();return true;
  };
- globalThis.pickCraftGem=(kind,i)=>{const c=gemCraft[kind];if(!c)return;c.gem=Number(i);c.amount=1;closeModal();render();};
- globalThis.setCraftGemTier=v=>{const t=Number(v);if(t!==2&&t!==3)return;gemCraft.up.tier=t;gemCraft.up.amount=1;render();};
- globalThis.setCraftGemAmount=(kind,v)=>{const c=gemCraft[kind];if(!c)return;const n=v==='max'?gemMax(kind,c.gem):Number(v);c.amount=Number.isSafeInteger(n)&&n>=1?n:1;render();};
- globalThis.runCraftGem=function(kind,n){const c=gemCraft[kind];if(c?.gem===null)return false;n=Number(n??c.amount);if(kind==='up'){const ok=craftGem(c.gem,c.tier,n);gemSync('up');if(ok)render();return ok;}return openGemSalvage({[c.gem]:n});};
+ globalThis.pickCraftGem=(kind,i)=>{const c=gemCraft[kind];if(!c)return;c.gem=Number(i);c.amount=1;closeModal();keepRender();};
+ globalThis.setCraftGemTier=v=>{const t=Number(v);if(t!==2&&t!==3)return;gemCraft.up.tier=t;gemCraft.up.amount=1;keepRender();};
+ globalThis.setCraftGemAmount=(kind,v)=>{const c=gemCraft[kind];if(!c)return;const n=v==='max'?gemMax(kind,c.gem):Number(v);c.amount=Number.isSafeInteger(n)&&n>=1?n:1;keepRender();};
+ globalThis.runCraftGem=function(kind,n){const c=gemCraft[kind];if(c?.gem===null)return false;n=Number(n??c.amount);if(kind==='up'){const ok=craftGem(c.gem,c.tier,n);gemSync('up');if(ok)keepRender();return ok;}return openGemSalvage({[c.gem]:n});};
  function gemPanel(kind){
   gemSync(kind);const c=gemCraft[kind],i=c.gem,title=kind==='up'?'寶石製作':'寶石分解',dust=materialCount('寶石粉塵');
   const pick=`<button type="button" onclick="openCraftGemPicker('${kind}')">${i===null?'選擇寶石':'更換寶石'}</button>`,tierSel=kind==='up'?`<label>製作階次 <select aria-label="製作階次" onchange="setCraftGemTier(this.value)">${[2,3].map(t=>`<option value="${t}" ${c.tier===t?'selected':''}>${t} 階</option>`).join('')}</select></label>`:'';
@@ -62,7 +64,7 @@
   };
  }
  globalThis.goddessBlessingCraftQuote=blessingQuote;
- globalThis.setBlessingCraftingAmount=v=>{const n=v==='max'?blessingQuote().max:Number(v);blessingAmount=Number.isSafeInteger(n)&&n>=1?n:1;render();};
+ globalThis.setBlessingCraftingAmount=v=>{const n=v==='max'?blessingQuote().max:Number(v);blessingAmount=Number.isSafeInteger(n)&&n>=1?n:1;keepRender();};
  globalThis.craftGoddessBlessingWilderness=function(n=blessingAmount){
   if(busy||!party||!state)return false;
   const q=blessingQuote(Number(n));
@@ -79,7 +81,7 @@
    Object.assign(h.materials,before.materials);
    toast(e.message);return false;
   }finally{busy=false;}
-  render();toast(`製作完成：${BLESSING_ITEM} ×${q.output}`);return true;
+  keepRender();toast(`製作完成：${BLESSING_ITEM} ×${q.output}`);return true;
  };
  function blessingCraftingHTML(){
   const q=blessingQuote(),q1=blessingQuote(1),n=blessingAmount;
