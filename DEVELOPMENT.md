@@ -2945,3 +2945,11 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/equipment/equipment-identity.js`：女神恩賜只接受技能裝備（怪物專屬裝備）與 BOSS 製作裝備，怪物掉落的普通裝備不能再施予恩賜。
 - `js/ui/enhance-window.js`、`js/story/tutorial-model.js`、`data/balance/systems/tutorials.json`：教學改為「消耗素材製作女神恩賜，可提升低一階地圖的怪物專屬裝備數值」，不寫具體地圖與素材名稱。
 - `js/items/crafting.js`、`js/equipment/equipment-stat-source.js`、`data/balance/items/inventory-icons.json`：說明文字的適用範圍同步改為技能裝備與 BOSS 製作裝備。
+
+## v0.320 寶石升級改為寶石製作
+
+- `js/world/drop-rework-model.js`：新增 `gemCraftPlan`、`gemCraftMax`，計算指定階次與數量所需的下級寶石與寶石粉塵；製作 3 階時先用 2 階，不足的部分以 1 階加粉塵補做。每顆材料消耗不變。
+- `js/world/drop-rework.js`：移除 `upgradeGemWithDust`、`gemUpgradeQuote`、`gemUpgradeMax`，改為 `gemCraftQuote` 與 `craftGem`，材料一次扣除，存檔失敗時全數還原。
+- `js/items/crafting.js`：寶石升級面板改為寶石製作，可選種類、階次（2／3 階）與數量，顯示總消耗、自動補做數量與不足原因。
+- `js/ui/inventory-grid.js`、`js/ui/inventory-icon-model.js`、`data/balance/items/inventory-icons.json`：文字改為「寶石製作」。
+- `tests/drop-rework.test.cjs`：新增寶石製作計算的底層測試。
