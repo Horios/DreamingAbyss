@@ -2939,3 +2939,9 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `css/enhance-window.css`、`js/ui/enhance-window.js`：手機版強化選單排版調整。
 - `js/combat/`、`js/skills/gear-skills.js`、`js/equipment/equipment-identity.js`、`js/items/crafting.js` 等：支援中毒、致盲、順手牽羊、大地震顫、石心庇護與 BOSS 副手製作。
 - `tests/map1-wasteland.test.cjs`：依測試規範只保留資料契約測試，刪除載入完整遊戲的七個高階測試。
+
+## v0.319 女神恩賜說明與適用範圍調整
+
+- `js/equipment/equipment-identity.js`：女神恩賜只接受技能裝備（怪物專屬裝備）與 BOSS 製作裝備，怪物掉落的普通裝備不能再施予恩賜。
+- `js/ui/enhance-window.js`、`js/story/tutorial-model.js`、`data/balance/systems/tutorials.json`：教學改為「消耗素材製作女神恩賜，可提升低一階地圖的怪物專屬裝備數值」，不寫具體地圖與素材名稱。
+- `js/items/crafting.js`、`js/equipment/equipment-stat-source.js`、`data/balance/items/inventory-icons.json`：說明文字的適用範圍同步改為技能裝備與 BOSS 製作裝備。

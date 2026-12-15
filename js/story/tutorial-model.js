@@ -266,11 +266,11 @@
    step('offerings','選擇物品','背包裡有可投入的物品時，這裡會列出來，選擇要投入的物品與數量。',{page:'wishingLake',target:'lake.offerings'}),
    step('confirm','投入','確認後物品會沉入湖底，湖泊的回贈結果顯示在這個視窗。每天的次數有限。',{page:'wishingLake',target:'lake.confirm'})
   ]}),
-  makeModule({id:'goddess_blessing',title:'女神恩賜',category:'equipment',description:'在素材製作合成「女神恩賜－荒野」，並於強化工坊將無名密林的怪物掉落裝備與 BOSS 裝備升級至 Lv.10。',
+  makeModule({id:'goddess_blessing',title:'女神恩賜',category:'equipment',description:'消耗素材製作女神恩賜，可提升低一階地圖的怪物專屬裝備數值。',
    trigger:{type:'manual'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('craft','合成恩賜素材','在城鎮「素材製作」消耗毒蛇之牙、劫匪銅幣、裹沙之羽各 200 份與魔力石塊 ×3，即可製作「女神恩賜－荒野」。',{target:'enhance.blessingTab'}),
-   step('scope','適用裝備範圍','僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備（古木誓約系列），不含新手裝、劇情裝與商店裝。',{target:'enhance.blessingPanel'}),
-   step('apply','施予恩賜升階','在強化工坊「女神恩賜」分頁放入目標裝備，消耗「女神恩賜－荒野 ×1」與 50,000 金幣，即可將基底數值升級至 Lv.10，並完整保留強化等級、詞綴、寶石與裝備技能。',{target:'enhance.blessingPanel'})
+   step('craft','合成恩賜素材','在城鎮「素材製作」消耗怪物素材製作女神恩賜。',{target:'enhance.blessingTab'}),
+   step('scope','適用裝備範圍','僅限低一階地圖的技能裝備與 BOSS 製作裝備。怪物掉落的普通裝備、新手裝、劇情裝與商店裝不能使用。',{target:'enhance.blessingPanel'}),
+   step('apply','施予恩賜升階','在強化工坊「女神恩賜」分頁放入低一階地圖的技能裝備或 BOSS 製作裝備，消耗女神恩賜與金幣提升基底數值。強化等級、詞綴、寶石與裝備技能都會保留。怪物掉落的普通裝備不能使用。',{target:'enhance.blessingPanel'})
   ]}),
  ].map(asNotice)};}
 

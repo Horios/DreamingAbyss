@@ -120,16 +120,12 @@
       <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowExtract()" ${sk&&tok?'':'disabled'}>萃取</button></div></section>`;
   }
   function blessingGuideHTML(){
-    const cfg=blessingAPI()?.WILDERNESS;
-    const matName=cfg?.name||'女神恩賜－荒野';
-    const goldCost=(cfg?.upgradeGold??50000).toLocaleString();
-    const recipeText=(cfg?.recipe||[]).map(r=>`${r.material} ×${r.qty}`).join('、');
     return `<section class="enhance-box enhance-blessing-guide" data-tutorial-target="enhance.blessingPanel">
       <h3>女神恩賜教學</h3>
       <ol class="enhance-blessing-steps">
-        <li><b>合成恩賜素材：</b>前往城鎮「素材製作」，以 ${esc(recipeText||'毒蛇之牙 ×200、劫匪銅幣 ×200、裹沙之羽 ×200、魔力石塊 ×3')} 製作「${esc(matName)}」。</li>
-        <li><b>適用裝備範圍：</b>限「無名密林（第一張地圖）」的怪物掉落裝備與 BOSS 製作裝備（古木誓約系列），不含新手裝、劇情裝與商店裝。</li>
-        <li><b>升階至 Lv.10：</b>放入裝備後消耗「${esc(matName)} ×1」與 ${goldCost} 金幣，基底數值升至 10 級水準，並完整保留原有 +N 強化、隨機詞綴、寶石鑲嵌與裝備技能。</li>
+        <li><b>製作恩賜：</b>前往城鎮「素材製作」，消耗怪物素材製作女神恩賜。</li>
+        <li><b>適用裝備：</b>低一階地圖的技能裝備與 BOSS 製作裝備。怪物掉落的普通裝備、新手裝、劇情裝與商店裝不能使用。</li>
+        <li><b>提升數值：</b>放入裝備後消耗女神恩賜與金幣提升基底數值，原有 +N 強化、隨機詞綴、寶石鑲嵌與裝備技能都會保留。</li>
       </ol>
       <div class="enhance-blessing-actions">
         <button type="button" onclick="closeEnhanceWindow();openTownHub('materials')">前往素材製作</button>
@@ -147,7 +143,7 @@
     if(info.alreadyBlessed){
       body=`<p class="enhance-note gold">此裝備已接受「${esc(info.recipe.name)}」，基底數值已達 Lv.${info.afterLevel}。</p>`;
     }else if(!info.eligible){
-      body=`<p class="enhance-note small">僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備。</p>`;
+      body=`<p class="enhance-note small">僅限低一階地圖的技能裝備與 BOSS 製作裝備，怪物掉落的普通裝備不能使用。</p>`;
     }else{
       body=`<section class="enhance-box"><h3>恩賜後數值變化</h3>${info.delta.length?`<ul class="enhance-delta">${info.delta.map(d=>`<li><span>${esc(d.label)}</span><b>${d.before} → ${d.after} (+${d.diff})</b></li>`).join('')}</ul>`:'<p class="small">數值無變化</p>'}<p class="small">完整保留原有 +N 強化、隨機詞綴、寶石鑲嵌與裝備技能。</p></section>
         <section class="enhance-box"><h3>使用材料與費用</h3>
@@ -174,7 +170,7 @@
     const head=`<div class="enhance-window-title"><span>${esc(title)}</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">×</button></div>`;
     if(!g){
       const emptyNote=op==='blessing'
-        ?'背包與裝備欄目前沒有可施予女神恩賜的第一張地圖裝備（無名密林怪物掉落裝備或 BOSS 製作裝備）。'
+        ?'背包與裝備欄目前沒有可施予女神恩賜的技能裝備或 BOSS 製作裝備。'
         :'背包與裝備欄沒有可進行此操作的道具。';
       return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div><p class="enhance-hint">點擊中央裝備格選擇要改造的裝備</p></div>${candidates().length?'':`<p class="enhance-note small">${emptyNote}</p>`}${op==='blessing'?blessingGuideHTML():''}</section>`;
     }

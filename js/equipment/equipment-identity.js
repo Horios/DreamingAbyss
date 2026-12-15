@@ -258,19 +258,6 @@
     ]
   };
   const MAP0_EXCLUSIVE_FORM_IDS=new Set(['vine-staff','gel-armor','living-core-talisman','ancient-heart-bracer','wolf-fang-pendant','gel-charm']);
-  const MAP0_FALLBACK_NORMAL_FORM_KEYS=new Set(['form:0:0:0','form:0:1:0','form:1:0:1','form:1:1:0','form:2:0:0','form:2:1:0','form:3:0:0','form:3:3:0']);
-  function map0NormalDropFormKeys(){
-    const keys=new Set(MAP0_FALLBACK_NORMAL_FORM_KEYS);
-    const drops=GAMEPLAY_SETTINGS?.drops?.entries;
-    if(Array.isArray(drops)){
-      for(const d of drops){
-        if(d?.type==='monsterGear'&&Array.isArray(d.sources)&&d.sources.some(s=>/^map0_/.test(String(s)))){
-          for(const p of d.pool||[])if(typeof p?.key==='string')keys.add(p.key);
-        }
-      }
-    }
-    return keys;
-  }
   function isMap0BlessingEligibleBase(g){
     if(!g||g.unidentified||EmberwildTokens.isToken(g))return false;
     if(g.starterPack||g.storyRewardKey||g.equipmentSource==='shop')return false;
@@ -281,8 +268,8 @@
     }
     const fj=equipmentFormGroup(g),form=baseFormForGear(g);
     if(!form||form.id==='job4-slot3-form0')return false;
-    if(fj===4)return MAP0_EXCLUSIVE_FORM_IDS.has(form.id);
-    return map0NormalDropFormKeys().has(`form:${fj}:${g.slot}:${g.form}`);
+    // 只接受技能裝備（怪物專屬）與 BOSS 製作裝備，普通掉落裝備不能施予恩賜。
+    return fj===4&&MAP0_EXCLUSIVE_FORM_IDS.has(form.id);
   }
   function wildernessSlotBonus(g){
     if(g.slot===0)return {atk:4,hp:0,def:0};
@@ -387,7 +374,7 @@
     const g=typeof findGear==='function'?findGear(gearId):null;
     if(!g){toast('找不到指定裝備');return false;}
     if(g.goddessBlessing==='wilderness'){toast('這件裝備已經受過女神恩賜－荒野');return false;}
-    if(!canApplyWildernessBlessing(g)){toast('僅限無名密林（第一張地圖）的怪物掉落裝備與 BOSS 製作裝備');return false;}
+    if(!canApplyWildernessBlessing(g)){toast('僅限低一階地圖的技能裝備與 BOSS 製作裝備');return false;}
     const h=typeof playerHero==='function'?playerHero():state;
     const haveMat=typeof materialCount==='function'?materialCount(WILDERNESS_BLESSING.name):Number(h?.materials?.[WILDERNESS_BLESSING.name])||0;
     const haveGold=Number(h?.gold)||0;
