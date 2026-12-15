@@ -3001,3 +3001,9 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/items/crafting.js`：素材製作與寶石製作中選擇寶石、階次或數量後重繪，改為保留頁面捲動位置，不再跳回頂端。
 - `js/ui/item-presentation.js`：寶石製作區的物品說明改顯示在圖示下方（空間不足時在上方），不再蓋住「選擇寶石」按鈕。
 - `data/balance/characters/companions.json`：測試用，夥伴（洛恩、艾琳）基礎行動間隔改為 1/0.7 秒（約 1.429 秒，0.7 次／秒）；主角不變。
+
+## v0.324.05 弓箭手基礎行動間隔 1.8 秒、夥伴行動間隔還原
+
+- `data/balance/combat/rules.json`：弓箭手基礎行動間隔 1.4 → 1.8 秒（約 0.556 次／秒）；其他職業不變。
+- `js/combat/action-speed.js`：內建預設職業間隔同步改為 1.8 秒。
+- `data/balance/characters/companions.json`：還原 v0.324.04 的測試，洛恩 2 秒、艾琳 2.65 秒。

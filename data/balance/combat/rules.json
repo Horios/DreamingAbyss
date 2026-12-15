@@ -79,7 +79,7 @@
       },
       {
         "job": 2,
-        "baseIntervalSeconds": 1.4,
+        "baseIntervalSeconds": 1.8,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
