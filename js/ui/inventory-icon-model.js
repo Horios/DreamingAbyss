@@ -220,7 +220,7 @@
       if(!r||!kinds.includes(r.kind)||typeof r.key!=='string'||!r.key.trim()||r.key.length>100||['__proto__','constructor','prototype'].includes(r.key)){errors.push('道具圖示第 '+(i+1)+' 筆種類或名稱無效');continue;}
       const id=r.kind+':'+r.key;if(seen.has(id))errors.push('道具圖示重複：'+id);seen.add(id);
       // A ticket row of a companion the document no longer has is left over, not an error (companions can be deleted).
-      if(r.kind!=='material'&&!known.has(id)&&!(r.kind==='item'&&/^companion-ticket-\d+$/.test(r.key)))errors.push('道具圖示引用不存在的道具：'+id);
+      if(r.kind!=='material'&&!known.has(id)&&!(r.kind==='item'&&/^companion-ticket-[a-z0-9-]+$/.test(r.key)))errors.push('道具圖示引用不存在的道具：'+id);
       if(r.color!==undefined&&(typeof r.color!=='string'||!/^#[0-9a-fA-F]{6}$/.test(r.color)))errors.push('道具圖示顏色必須是 #RRGGBB：'+id);
       if(r.sellPrice!==undefined&&(!Number.isSafeInteger(r.sellPrice)||r.sellPrice<0||r.sellPrice>1e9))errors.push('個別道具售價必須是 0～1000000000 的整數：'+id);
       if(r.categoryPath!==undefined&&(!Array.isArray(r.categoryPath)||r.categoryPath.length<2||r.categoryPath.length>5||!['裝備','素材','消耗品'].includes(r.categoryPath[0])||r.categoryPath.some(x=>typeof x!=='string'||!x.trim()||x!==x.trim()||x.length>40)))errors.push('道具分類必須為 2～5 層，每層最多 40 字：'+id);

@@ -12,7 +12,7 @@
       }
     ],
     "requiredLevel": 8,
-    "partnerId": 10,
+    "partnerId": "lorne",
     "timing": {
       "cooldownSeconds": 0,
       "mpCost": 0,

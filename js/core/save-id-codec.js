@@ -62,6 +62,7 @@
     if('sockets' in h)h.sockets=toMap(h.sockets,core);
     if('supportLevels' in h)h.supportLevels=toLevels(h.supportLevels,support);
     if('supportSlots' in h)h.supportSlots=toRefs(h.supportSlots,support);
+    const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=toRefs(off.core,core).filter(Boolean);if(Array.isArray(off.support))off.support=toRefs(off.support,support).filter(Boolean);}
     return h;
   }
   function decodeHero(h,tables){
@@ -72,6 +73,7 @@
     if('sockets' in h)h.sockets=fromMap(h.sockets,core,'寶石插槽');
     if('supportLevels' in h)h.supportLevels=fromLevels(h.supportLevels,support,'輔助技能等級');
     if('supportSlots' in h)h.supportSlots=fromRefs(h.supportSlots,support,'輔助槽');
+    const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=fromRefs(off.core,core,'夥伴停用技能');if(Array.isArray(off.support))off.support=fromRefs(off.support,support,'夥伴停用輔助技能');}
     return h;
   }
   function eachHero(data,fn){
@@ -97,9 +99,22 @@
     if(!plain(perm))return;
     for(const field of ['unlocks','payments'])if(plain(perm[field]))perm[field]=rekey(perm[field],fn);
   }
+  // 存檔裡的夥伴模板（companionProfiles）：core/active/proc 與 support 改存技能 id。
+  function eachProfile(data,fn){const box=data?.companionProfiles;if(plain(box))for(const p of Object.values(box))if(plain(p)&&Number.isInteger(p.job))fn(p);}
+  function encodeProfile(p,tables){
+    const core=idsFor(tables,'core',p.job),support=idsFor(tables,'support',p.job);
+    for(const k of ['core','active','proc'])if(Array.isArray(p[k]))p[k]=p[k].map(i=>typeof i==='number'?core[i]??null:i).filter(x=>x!==null); // index-ok: 執行期位置轉 id
+    if(Array.isArray(p.support))p.support=p.support.map(i=>typeof i==='number'?support[i]??null:i).filter(x=>x!==null); // index-ok: 執行期位置轉 id
+  }
+  function decodeProfile(p,tables){
+    const core=idsFor(tables,'core',p.job),support=idsFor(tables,'support',p.job);
+    for(const k of ['core','active','proc'])if(Array.isArray(p[k]))p[k]=p[k].map(id=>position(core,id,'夥伴模板技能'));
+    if(Array.isArray(p.support))p.support=p.support.map(id=>position(support,id,'夥伴模板輔助技能'));
+  }
   function encodeSave(data,tables){
     const copy=JSON.parse(JSON.stringify(data));
     eachHero(copy,h=>encodeHero(h,tables));
+    eachProfile(copy,p=>encodeProfile(p,tables));
     eachUnlockMap(copy,(job,kind,i)=>{
       if(!/^\d+$/.test(i))return `${job}:${kind}:${i}`;
       const id=idsFor(tables,kind,job)[+i];
@@ -115,6 +130,7 @@
     const copy=JSON.parse(JSON.stringify(data));
     delete copy.skillSaveFormat;
     eachHero(copy,h=>decodeHero(h,tables));
+    eachProfile(copy,p=>decodeProfile(p,tables));
     eachUnlockMap(copy,(job,kind,id)=>`${job}:${kind}:${position(idsFor(tables,kind,job),id,'解鎖紀錄')}`);
     return copy;
   }

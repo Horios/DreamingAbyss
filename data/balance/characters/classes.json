@@ -309,7 +309,7 @@
         "description": "使敵人優先攻擊自己。",
         "activation": "active",
         "usageScope": "character",
-        "partnerId": 10,
+        "partnerId": "lorne",
         "requiredLevel": 1,
         "requiresAdvanced": false,
         "weaponTypes": [],
@@ -1645,7 +1645,7 @@
         "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
-        "partnerId": 13,
+        "partnerId": "irene",
         "unlockConditions": {
           "characterLevel": 0,
           "quests": [],
@@ -1688,7 +1688,7 @@
         "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
-        "partnerId": 13,
+        "partnerId": "irene",
         "unlockConditions": {
           "characterLevel": 0,
           "quests": [],
@@ -1976,7 +1976,7 @@
         "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
-        "partnerId": 13,
+        "partnerId": "irene",
         "unlockConditions": {
           "characterLevel": 0,
           "quests": [],

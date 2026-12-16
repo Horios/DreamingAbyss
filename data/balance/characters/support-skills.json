@@ -30,7 +30,7 @@
         "bossEquipment": []
       },
       "iconType": "auto",
-      "partnerId": 10,
+      "partnerId": "lorne",
       "timing": {
         "cooldownSeconds": 48,
         "mpCost": 8,

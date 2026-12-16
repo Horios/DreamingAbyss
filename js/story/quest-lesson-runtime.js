@@ -35,7 +35,7 @@
   if(c.type==='gearWorn'){
    if(!g)return null;if(open)return {dialog:true,selector:'[onclick^="confirmEquipComparison("]'};
    const position=Math.max(3,h.equipped.indexOf(null,3));
-   return {selector:`[onclick^="previewEquip('${g.id}'"]`,fallback:`[onclick="selectWornSlot(${memberKey(h)},${position})"]`};
+   return {selector:`[onclick^="previewEquip('${g.id}'"]`,fallback:`[onclick="selectWornSlot(${keyArg(h)},${position})"]`};
   }
   if(c.type==='skillSlotted'){
    const sk=globalThis.__EMBERWILD_SKILLS?.byId(c.key);if(!sk)return null;const type=globalThis.__EMBERWILD_SKILLS.slotType(sk);

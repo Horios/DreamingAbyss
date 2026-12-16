@@ -14,7 +14,7 @@
  const statusList=()=>EmberwildStatusCombatState.seconds.instances(),statusDefs=()=>EmberwildStatusCombatState.seconds.definitions();
  // v0.264: each hero and companion has its own base action interval and minimum interval (the speed cap). A companion
  // plan may override its class values (actionTiming); otherwise the class row of combat.seconds.classes applies.
- const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=Number.isInteger(h?.companionId)?globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
+ const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
  const actorInterval=h=>actorTiming(h).baseIntervalSeconds;
  const monsterTiming=x=>source.balanceSettings.monsters.catalog.find(m=>m.id===x.monsterId)?.timing||{};
  // Emergency skills only fire when their condition holds and take the action before any other ready skill.

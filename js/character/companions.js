@@ -2,8 +2,25 @@
 (()=>{
   const Model=EmberwildCompanions,Passive=EmberwildPassives,DEFAULT_PLANS=Model.defaultPlans;
   const copy=value=>JSON.parse(JSON.stringify(value));
-  function checkPlan(p,{classes=CLASSES,supportSkills=SUPPORT,checkSkills=true}={}){
-    if(!p||!Number.isInteger(p.id)||p.id<10||p.id>1000000000||!Number.isInteger(p.job)||p.job<0||p.job>=classes.length)throw Error('夥伴 ID 或職業無效');
+  // 平衡檔的夥伴技能引用是技能 id；執行期方案改存該職業技能池的位置。
+  const poolId=sk=>Array.isArray(sk)?(sk[6]?.sharedId||sk[6]?.id):sk?.id;
+  function refsToRuntime(p,classes,supportSkills,lenient=false){
+    if(!p||typeof p!=='object')return p;p={...p};
+    const core=classes[p.job]?.skills||[],support=supportSkills[p.job]||[];
+    const at=(pool,ref)=>{if(typeof ref!=='string')return ref;const i=pool.findIndex(sk=>poolId(sk)===ref);if(i<0&&!lenient)throw Error('夥伴技能 id 不存在：'+p.id+' '+ref);return i;};
+    for(const key of ['core','active','proc'])if(Array.isArray(p[key]))p[key]=p[key].map(ref=>at(core,ref)).filter(i=>i>=0);
+    if(Array.isArray(p.support))p.support=p.support.map(ref=>at(support,ref)).filter(i=>i>=0);
+    return p;
+  }
+  function refsToIds(p,classes=CLASSES,supportSkills=SUPPORT){
+    p={...p};const core=classes[p.job]?.skills||[],support=supportSkills[p.job]||[];
+    for(const key of ['core','active','proc'])if(Array.isArray(p[key]))p[key]=p[key].map(i=>typeof i==='number'?poolId(core[i]):i); // index-ok: 執行期位置轉 id
+    if(Array.isArray(p.support))p.support=p.support.map(i=>typeof i==='number'?poolId(support[i]):i); // index-ok: 執行期位置轉 id
+    return p;
+  }
+  function checkPlan(p,{classes=CLASSES,supportSkills=SUPPORT,checkSkills=true,lenient=false}={}){
+    p=refsToRuntime(p,classes,supportSkills,lenient);
+    if(!p||!(typeof p.id==='string'&&/^[a-z0-9-]{1,60}$/.test(p.id))||!Number.isInteger(p.job)||p.job<0||p.job>=classes.length)throw Error('夥伴 ID 或職業無效');
     if(typeof p.description!=='string'||p.description.length>200||typeof p.weapon!=='string'||p.weapon.length>80)throw Error('夥伴說明或武器無效：'+p.id);
     const name=p.name??p.names?.[0];
     if(typeof name!=='string'||!name.trim()||name!==name.trim()||Array.from(name).length>20||/[\u0000-\u001f\u007f]/.test(name))throw Error('夥伴角色名稱無效：'+p.id);
@@ -36,7 +53,7 @@
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>512)throw Error('存檔夥伴模板無效');
     const out=Object.create(null);
     for(const [key,p] of Object.entries(raw)){
-      if(!/^[1-9]\d{1,9}$/.test(key)||Number(key)!==p?.id)throw Error('存檔夥伴模板識別無效');
+      if(key!==p?.id)throw Error('存檔夥伴模板識別無效');
       out[key]=checkPlan(p,{checkSkills:false});
     }
     return out;
@@ -46,12 +63,12 @@
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>1024)throw Error('存檔夥伴名字無效');
     const out=Object.create(null);
     for(const [key,name] of Object.entries(raw)){
-      if(!/^[1-9]\d{1,9}$/.test(key)||!name||validCharacterName(name)!==name)throw Error('存檔夥伴名字無效');
+      if(!/^[a-z0-9-]{1,60}$/.test(key)||!name||validCharacterName(name)!==name)throw Error('存檔夥伴名字無效');
       out[key]=name;
     }
     return out;
   }
-  let plans=DEFAULT_PLANS.map(p=>checkPlan(p)),config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS),passiveDefinitions=Passive.normalize();
+  let plans=DEFAULT_PLANS.map(p=>checkPlan(p,{lenient:true})),config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS),passiveDefinitions=Passive.normalize();
   try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companions)plans=parsePlans(saved.companions,saved);if(saved){config=Model.normalizeSettings(saved.companionSettings,saved.classes||CLASSES,saved.balanceSettings||GAMEPLAY_SETTINGS);passiveDefinitions=Passive.normalize(saved.passiveDefinitions);}}catch(e){console.warn('夥伴平衡設定無法載入，使用內建角色',e);}
   const byId=()=>new Map(plans.map(p=>[p.id,p]));
   function companionPlan(h){const current=byId().get(h?.companionId);return current?.job===h?.job?current:party?.companionProfiles?.[h?.companionId]?.job===h?.job?party.companionProfiles[h.companionId]:null;}
@@ -180,8 +197,8 @@
   const originalSyncParty=syncParty;
   syncParty=function(){originalSyncParty();syncCompanionLevels();};
   window.recruitCompanion=function(id,{persist=true}={}){
-    if(globalThis.__EMBERWILD_PROLOGUE?.running()&&!party.members.slice(1).some(h=>h.companionId===13||h.job===3)&&id!==13)return toast('請先招募新手牧師艾琳');
-    if(persist&&id===13&&globalThis.__EMBERWILD_PROLOGUE?.running()){
+    if(globalThis.__EMBERWILD_PROLOGUE?.running()&&!party.members.slice(1).some(h=>h.companionId==='irene'||h.job===3)&&id!=='irene')return toast('請先招募新手牧師艾琳');
+    if(persist&&id==='irene'&&globalThis.__EMBERWILD_PROLOGUE?.running()){
       let h;const ok=globalThis.__EMBERWILD_STORY.transaction(()=>{h=recruitForStory(id,{persist:false});if(!h)throw Error('牧師未能加入');});
       if(!ok)return false;render();toast('牧師艾琳已加入隊伍');return h;
     }
@@ -209,7 +226,7 @@
   globalThis.acquireCompanion=id=>recruitCompanion(id);
   // Prologue helper: a per-save profile cloned from a catalogue plan. It is not in the recruitment pool, uses no ticket or
   // unlock, joins the roster without entering the lineup (the player does that in the team page), and is removed when the prologue ends.
-  const PROLOGUE_HELPER_ID=900000001;
+  const PROLOGUE_HELPER_ID='prologue-helper';
   function addPrologueHelper(templateId,name,HELPER=PROLOGUE_HELPER_ID){
     if(!party)return null;const existing=partyMember(HELPER);if(existing)return existing;
     // The template can be deleted from the catalogue later; any other companion of a different class than the player then stands in.
@@ -236,13 +253,13 @@
   }
   globalThis.__EMBERWILD_PROLOGUE_HELPER={id:PROLOGUE_HELPER_ID,add:addPrologueHelper,remove:removePrologueHelper,member:()=>party?partyMember(PROLOGUE_HELPER_ID)||null:null};
   // Story guests (chapter scenes): temporary allies with ids of their own, right after the prologue helper's.
-  const TEMP_ALLY_IDS=[900000002,900000003,900000004];
+  const TEMP_ALLY_IDS=['story-ally-1','story-ally-2','story-ally-3'];
   globalThis.__EMBERWILD_TEMP_ALLY={ids:TEMP_ALLY_IDS,add:(id,templateId,name)=>TEMP_ALLY_IDS.includes(id)?addPrologueHelper(templateId,name,id):null,remove:id=>TEMP_ALLY_IDS.includes(id)&&removePrologueHelper(id),member:id=>party&&TEMP_ALLY_IDS.includes(id)?partyMember(id)||null:null};
   function requestMemberReplacement(key){
     const incoming=partyMember(key);
     if(!party||!incoming||!isEnlisted(incoming)||party.active.includes(key)||party.active.length!==3)return;
     if(!solo.canVisit(party.map,incoming))return toast('此角色未達目前地圖門檻，請先切換較低級地圖');
-    $('modal').innerHTML=`<h2>替換出戰隊員</h2><p>讓 <b>${esc(characterName(incoming))}</b> <span class="tag">${esc(CLASSES[incoming.job].name)}</span> 出戰，請選擇要移至候補的隊員。</p><div class="roster-replace-list">${party.active.map(outKey=>{const h=partyMember(outKey);return `<button onclick="confirmMemberReplacement(${key},${outKey})"><span>替換 ${esc(characterName(h))}</span><span class="tag">${esc(CLASSES[h.job].name)}</span></button>`;}).join('')}</div><div class="actions"><button onclick="closeModal()">保留候補</button></div>`;
+    $('modal').innerHTML=`<h2>替換出戰隊員</h2><p>讓 <b>${esc(characterName(incoming))}</b> <span class="tag">${esc(CLASSES[incoming.job].name)}</span> 出戰，請選擇要移至候補的隊員。</p><div class="roster-replace-list">${party.active.map(outKey=>{const h=partyMember(outKey);return `<button onclick="confirmMemberReplacement(${keyLiteral(key)},${keyLiteral(outKey)})"><span>替換 ${esc(characterName(h))}</span><span class="tag">${esc(CLASSES[h.job].name)}</span></button>`;}).join('')}</div><div class="actions"><button onclick="closeModal()">保留候補</button></div>`;
     $('modal').showModal();
   }
   window.confirmMemberReplacement=function(inKey,outKey){
@@ -281,11 +298,11 @@
     const key=memberKey(h),plan=companionPlan(h),player=h===party.members[0];
     const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h));const maxLevel=Math.max(1,Number(p.max||10)),level=Math.min(maxLevel,Math.max(1,Number(p.level)));return {level,maxLevel,current:p.current,next:p.next,capped:p.level>=p.max};})();
     const levelText=`<p class="small companion-level-progress" data-character-level="${lp.level}">人物等級 Lv.${lp.level} / ${lp.maxLevel} · ${lp.capped?'已達上限':'經驗 '+lp.current.toLocaleString()+' / '+lp.next.toLocaleString()}</p>`;
-    const actions=`<div class="roster-member-actions">${manage?`<button onclick="setPartnerEnlisted(${key},${!isEnlisted(h)})" ${party.active.includes(key)?'disabled':''}>${isEnlisted(h)?'移出現役':'編入現役'}</button>`:(player?'':`<button onclick="toggleMember(${key})">${party.active.includes(key)?'移至後備':'加入上陣'}</button>`)}${player?`<button onclick="requestRename(${key})">改名</button>`:''}</div>`;
+    const actions=`<div class="roster-member-actions">${manage?`<button onclick="setPartnerEnlisted(${keyLiteral(key)},${!isEnlisted(h)})" ${party.active.includes(key)?'disabled':''}>${isEnlisted(h)?'移出現役':'編入現役'}</button>`:(player?'':`<button onclick="toggleMember(${keyLiteral(key)})">${party.active.includes(key)?'移至後備':'加入上陣'}</button>`)}${player?`<button onclick="requestRename(${keyLiteral(key)})">改名</button>`:''}</div>`;
     const header=`<div><div class="member-identity"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</div>${levelText}${plan?`<p class="small">${esc(plan.description)}</p>`:''}</div>${actions}`;
     if(!manage||player)return `<article class="roster-row ${player?'roster-player-row':''}" data-member-key="${key}">${header}</article>`;
     const section=(kind,title,view)=>`<section class="companion-roster-${kind}"><h3>${title}</h3><div class="companion-roster-detail-content">${withHero(h,view)}</div></section>`;
-    return `<article class="roster-row roster-owned-row" data-member-key="${key}"><details class="companion-roster-entry" ${rosterDetails.get(key)?'open':''} ontoggle="rememberCompanionRosterDetail(${key},this.open)"><summary class="roster-member-header"><span class="companion-roster-chevron" aria-hidden="true"></span>${header}</summary><div class="companion-roster-details">${section('ability','夥伴能力',companionCharacterView)}${section('skills','夥伴技能',companionSkillsView)}</div></details></article>`;
+    return `<article class="roster-row roster-owned-row" data-member-key="${key}"><details class="companion-roster-entry" ${rosterDetails.get(key)?'open':''} ontoggle="rememberCompanionRosterDetail(${keyLiteral(key)},this.open)"><summary class="roster-member-header"><span class="companion-roster-chevron" aria-hidden="true"></span>${header}</summary><div class="companion-roster-details">${section('ability','夥伴能力',companionCharacterView)}${section('skills','夥伴技能',companionSkillsView)}</div></details></article>`;
   }
   rosterView=function(){return heading('PARTY / 隊伍編成','隊伍編成',`<span class="tag">上陣 ${heroes().length} / 3 · 現役 ${enlistedHeroes().length} / ${config.activeLimit}</span>`)+`<section class="panel roster-page"><p class="small">調整上陣會放棄目前遭遇。</p><div class="roster-list">${sortedEnlistedHeroes().map(h=>memberRow(h)).join('')}</div></section>`;};
   globalThis.partnerRosterView=function(){
@@ -307,7 +324,7 @@
   packParty=function(){const out=originalPack();return {...out,members:out.members.map((h,i)=>{const row={...h};if(i>0)delete row.mastery;return row;})};};
   function isEnlisted(h){return !!h&&!!party&&(party.enlisted??party.members.map(memberKey)).includes(memberKey(h));}
   function enlistedHeroes(){return party?.members.filter(isEnlisted)||[];}
-  function compareMembers(a,b){const player=party.members[0];return Number(b===player)-Number(a===player)||Number(party.active.includes(memberKey(b)))-Number(party.active.includes(memberKey(a)))||a.job-b.job||memberKey(a)-memberKey(b);}
+  function compareMembers(a,b){const player=party.members[0];return Number(b===player)-Number(a===player)||Number(party.active.includes(memberKey(b)))-Number(party.active.includes(memberKey(a)))||a.job-b.job||String(memberKey(a)).localeCompare(String(memberKey(b)));}
   function sortedEnlistedHeroes(){return enlistedHeroes().sort(compareMembers);}
   function partnerRating(h){return !h||h===party?.members[0]?null:companionPlan(h)?.rating??'D';}
   function skillAllowedForPartner(h,meta){return meta?.partnerId==null?!(h?.companionId!==undefined||!!party?.members?.slice(1).includes(h)):h?.companionId===meta.partnerId;}
@@ -318,34 +335,28 @@
   globalThis.heroGrowthDefinition=function(h){const plan=companionPlan(h)||{job:h.job};return Model.definition(plan,CLASSES,GAMEPLAY_SETTINGS);};
   globalThis.setPartnerEnlisted=function(key,enabled){const h=partyMember(key);if(!h||companionPlan(h)?.availability==='hidden'||isEnlisted(h)===enabled)return false;if(!enabled&&party.active.includes(key)){toast('請先取消上陣或替換隊伍');return false;}if(enabled&&party.enlisted.length>=config.activeLimit){toast('現役夥伴已達上限');return false;}party.enlisted=enabled?[...party.enlisted,key]:party.enlisted.filter(k=>k!==key);if(!party.enlisted.includes(party.selected)){party.selected=party.enlisted[0];state=partyMember(party.selected);}for(const [page,id] of pageHeroSelection)if(!party.enlisted.includes(id))pageHeroSelection.delete(page);save();render();return true;};
   const originalValidateBalance=validateBalanceConfig;
-  let restoringDefaults=false;
-  const stockSkillPools=originalValidateBalance(exportableBalance()).classes.map((c,j)=>copy(c.skills.slice(0,Math.max(...DEFAULT_PLANS.filter(p=>p.job===j).flatMap(p=>p.core))+1)));
   function prepareSkillDocument(input){
     const source=copy(input);
-    if(restoringDefaults&&source.companionSkillVersion!==1){
-      source.companions=copy(DEFAULT_PLANS);source.passiveDefinitions=Passive.normalize();
-      source.classes.forEach((c,j)=>{while(c.skills.length<stockSkillPools[j].length)c.skills.push(copy(stockSkillPools[j][c.skills.length]));});
-    }
     source.passiveDefinitions=Passive.normalize(source.passiveDefinitions);source.companions=parsePlans(source.companions,source,{preserveLegacyNames:true});
     EmberwildCompanionSkills.migrate(source);
-    return restoringDefaults?EmberwildCompanionSkills.configureDefaults(source):source;
+    return source;
   }
   globalThis.prepareCompanionSkillDocument=prepareSkillDocument;
   validateBalanceConfig=function(input){
     const source=prepareSkillDocument(input),definitions=Passive.normalize(source.passiveDefinitions),next=parsePlans(source.companions,{...source,passiveDefinitions:definitions});
-    const result=originalValidateBalance(source);result.companionSkillVersion=1;result.companionNameVersion=1;result.companions=next;result.passiveDefinitions=definitions;result.companionSettings=Model.normalizeSettings(source.companionSettings,result.classes,result.balanceSettings||GAMEPLAY_SETTINGS);validatePartnerSkills(result);return result;
+    const result=originalValidateBalance(source);result.companionSkillVersion=1;result.companionNameVersion=1;result.companions=next.map(p=>refsToIds(p,source.classes,source.supportSkills));result.passiveDefinitions=definitions;result.companionSettings=Model.normalizeSettings(source.companionSettings,result.classes,result.balanceSettings||GAMEPLAY_SETTINGS);validatePartnerSkills(result);return result;
   };
   const originalApplyBalance=applyBalanceConfig;
   applyBalanceConfig=function(input,{persist=true}={}){
-    const checked=validateBalanceConfig(input);originalApplyBalance(checked,{persist:false});plans=checked.companions;config=checked.companionSettings;passiveDefinitions=checked.passiveDefinitions;installPartnerSkills(checked);
+    const checked=validateBalanceConfig(input);originalApplyBalance(checked,{persist:false});plans=checked.companions.map(p=>refsToRuntime(p,checked.classes,checked.supportSkills));config=checked.companionSettings;passiveDefinitions=checked.passiveDefinitions;installPartnerSkills(checked);
     if(party){ensureRoster(party);for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}save();}
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state)render();
   };
   const originalExportBalance=exportableBalance;
-  exportableBalance=function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans);doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(let i=0;i<doc.classes[j].skills.length;i++)doc.classes[j].skills[i].partnerId=CLASSES[j].skills[i][6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;};
+  exportableBalance=function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans).map(refsToIds);doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(let i=0;i<doc.classes[j].skills.length;i++)doc.classes[j].skills[i].partnerId=CLASSES[j].skills[i][6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;};
   const originalResetBalance=resetBalanceJSON;
-  resetBalanceJSON=function(){restoringDefaults=true;try{originalResetBalance();}finally{restoringDefaults=false;}config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS);if(party){ensureRoster(party);for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}save();}if(state)render();};
+  resetBalanceJSON=function(){originalResetBalance();config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS);if(party){ensureRoster(party);for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}save();}if(state)render();};
   for(const name of ['learn','learnSupport','equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport','socket','advance']){
     const original=globalThis[name];if(typeof original!=='function')continue;
     globalThis[name]=function(...args){if(companionPlan(state))return toast('夥伴的技能依固定走向自動成長');return original(...args);};
@@ -364,7 +375,7 @@
   function companionSkillsView(){
     const h=state,plan=companionPlan(h),level=globalThis.__EMBERWILD_CHARACTER_LEVEL;
     const core=CLASSES[h.job].skills,support=SUPPORT[h.job]||[];
-    const toggle=(kind,id,unlocked)=>!globalThis.__EMBERWILD_SKILLS&&plan?`<div class="actions"><button data-companion-toggle="${memberKey(h)}:${kind}:${esc(id)}" aria-pressed="${unlocked&&!skillDisabled(h,kind,id)}" onclick="setCompanionSkillEnabled(${memberKey(h)},'${kind}',${kind==='passive'?`'${esc(id)}'`:id},${skillDisabled(h,kind,id)})" ${unlocked?'':'disabled'}>${unlocked?(skillDisabled(h,kind,id)?'啟用':'禁用'):'未解鎖'}</button></div>`:'';
+    const toggle=(kind,id,unlocked)=>!globalThis.__EMBERWILD_SKILLS&&plan?`<div class="actions"><button data-companion-toggle="${memberKey(h)}:${kind}:${esc(id)}" aria-pressed="${unlocked&&!skillDisabled(h,kind,id)}" onclick="setCompanionSkillEnabled(${keyArg(h)},'${kind}',${kind==='passive'?`'${esc(id)}'`:id},${skillDisabled(h,kind,id)})" ${unlocked?'':'disabled'}>${unlocked?(skillDisabled(h,kind,id)?'啟用':'禁用'):'未解鎖'}</button></div>`:'';
     const includes=(kind,i)=>!plan||(plan[kind]||[]).includes(i)||(kind==='core'?h.skills?.[i]||h.active?.includes(i)||h.procSlots?.includes(i):h.supportLevels?.[i]||h.supportSlots?.includes(i));
     const slotGroup=(label,slots,nameOf)=>`<div class="companion-skill-slot-group"><b>${label}</b>${Array.from({length:2},(_,slot)=>{const id=slots?.[slot]??null;return `<span>槽 ${slot+1}：${esc(id===null?'未配置':nameOf(id)||'未知技能')}</span>`;}).join('')}</div>`;
     const slots=globalThis.__EMBERWILD_SKILLS?'':`<div class="companion-skill-loadout">${slotGroup('主動技能',h.active,i=>core[i]?.[0])}${slotGroup('普攻觸發技能',h.procSlots,i=>core[i]?.[0])}${slotGroup('輔助技能',h.supportSlots,i=>support[i]?.name)}</div>`;
@@ -417,7 +428,7 @@
     // Later modules have not installed shop, token and team exports yet. Writing
     // here would replace those saved settings with an incomplete document.
     if(raw)applyBalanceConfig(raw,{persist:false});
-    else{const doc=exportableBalance();delete doc.companionSkillVersion;delete doc.companionNameVersion;doc.companions=copy(DEFAULT_PLANS);applyBalanceConfig(EmberwildCompanionSkills.configureDefaults(prepareSkillDocument(doc)),{persist:false});}
+    else{const doc=exportableBalance();doc.companions=copy(DEFAULT_PLANS);applyBalanceConfig(doc,{persist:false});}
   }catch(e){console.warn('專屬技能載入失敗',e);}
 
   if(state&&party)render();

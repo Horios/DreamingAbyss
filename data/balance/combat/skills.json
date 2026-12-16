@@ -85,7 +85,7 @@
       "bossEquipment": []
     },
     "iconType": "auto",
-    "partnerId": 10,
+    "partnerId": "lorne",
     "type": "support",
     "jobs": [
       0
@@ -98,7 +98,7 @@
     "sources": [
       {
         "type": "companion",
-        "companionId": 10
+        "companionId": "lorne"
       }
     ],
     "timing": {
@@ -312,7 +312,7 @@
     "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
-    "partnerId": 13,
+    "partnerId": "irene",
     "unlockConditions": {
       "characterLevel": 0,
       "quests": [],
@@ -333,7 +333,7 @@
     "sources": [
       {
         "type": "companion",
-        "companionId": 13
+        "companionId": "irene"
       }
     ],
     "timing": {
@@ -369,7 +369,7 @@
     "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
-    "partnerId": 13,
+    "partnerId": "irene",
     "unlockConditions": {
       "characterLevel": 0,
       "quests": [],
@@ -390,7 +390,7 @@
     "sources": [
       {
         "type": "companion",
-        "companionId": 13
+        "companionId": "irene"
       }
     ],
     "timing": {
@@ -418,7 +418,7 @@
       }
     ],
     "requiredLevel": 8,
-    "partnerId": 10,
+    "partnerId": "lorne",
     "type": "passive",
     "jobs": [
       0
@@ -431,7 +431,7 @@
     "sources": [
       {
         "type": "companion",
-        "companionId": 10
+        "companionId": "lorne"
       }
     ],
     "timing": {
@@ -1339,11 +1339,11 @@
     "sources": [
       {
         "type": "companion",
-        "companionId": 10
+        "companionId": "lorne"
       }
     ],
     "usageScope": "character",
-    "partnerId": 10,
+    "partnerId": "lorne",
     "requiredLevel": 1,
     "requiresAdvanced": false,
     "weaponTypes": [],
@@ -1413,7 +1413,7 @@
     "weaponTypes": [],
     "iconType": "auto",
     "usageScope": "character",
-    "partnerId": 13,
+    "partnerId": "irene",
     "unlockConditions": {
       "characterLevel": 0,
       "quests": [],
@@ -1434,7 +1434,7 @@
     "sources": [
       {
         "type": "companion",
-        "companionId": 13
+        "companionId": "irene"
       }
     ],
     "timing": {

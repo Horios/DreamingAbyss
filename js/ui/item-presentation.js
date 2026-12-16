@@ -46,7 +46,7 @@
   function rawName(kind,key){
     const virtual=virtualItem(kind,key);if(virtual)return virtual.name;
     if(kind==='gem')return GEMS[Number(key)]?.name||key;
-    if(kind==='item'&&key.startsWith('companion-ticket-'))return '夥伴招募券 - '+(exportableBalance().companions?.find(p=>p.id===Number(key.slice(17)))?.name||'夥伴');
+    if(kind==='item'&&key.startsWith('companion-ticket-'))return '夥伴招募券 - '+(exportableBalance().companions?.find(p=>p.id===key.slice(17))?.name||'夥伴');
     if(kind==='equipment'){
       const ref=globalThis.EmberwildMonsterDesign?.equipmentRef(key,exportableBalance());
       if(ref?.form)return ref.form.name;
@@ -117,7 +117,7 @@
     // Tokens show three lines only: base stats, special effect and wearer.
     if(g&&globalThis.EmberwildTokens?.isToken(g)){const wearer=gearWearer(g.id);return `<h3>${esc(ref.displayName||name(kind,key,g))}</h3><p>基礎屬性：${esc(gearDesc(g))}</p><p>特殊屬性：${esc(globalThis.companionTokenAbilityText?.(g)||'')}</p><p>${esc(companionTokenJobLabel(g))}：${wearer?esc(characterName(wearer))+'已裝備':'未裝備'}</p>${globalThis.companionTokenExtractedSkillHTML?.(g)||''}${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;}
     if(g)detail=gearInfoDetail(g,ref.full);
-    else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=Number(key.slice(17)),p=exportableBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
+    else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=key.slice(17),p=exportableBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
     else if(item&&key!=='level_scroll'&&ref.context!=='shop')detail='<p>'+esc(supplyDetail(item))+'</p>';
     else if(kind==='gem'&&!description)detail='<p>'+esc(GEMS[Number(key)]?.desc||'技能鑲嵌寶石')+'</p>';
     if(ref.context==='inventory'){
@@ -139,7 +139,7 @@
       if(!findGear(g.id))return '';
       if(globalThis.EmberwildTokens?.isToken(g)){
         const h=gearWearer(g.id),list=party.members.filter(x=>EmberwildTokens.canEquip(g,x));
-        return `<div class="actions"><select id="item-detail-token-target" aria-label="信物穿戴對象">${list.map(x=>`<option value="${memberKey(x)}" ${h===x?'selected':''}>${esc(characterName(x))}</option>`).join('')}</select><button onclick="itemDetailsAction(()=>equipCompanionToken('${g.id}',Number(document.getElementById('item-detail-token-target').value)))" ${list.length?'':'disabled'}>穿戴</button>${h?`<button onclick="itemDetailsAction(()=>unequipCompanionToken(${memberKey(h)}))">卸下</button>`:''}<button class="primary" onclick="closeItemDetails();openUnifiedGearModal('${g.id}')">信物改造</button><button onclick="itemDetailsAction(()=>toggleGearLock('${g.id}'))">${g.locked?'解除鎖定':'鎖定'}</button><button class="danger" onclick="closeItemDetails();salvage('${g.id}')" ${h||g.locked?'disabled':''}>分解</button></div>`;
+        return `<div class="actions"><select id="item-detail-token-target" aria-label="信物穿戴對象">${list.map(x=>`<option value="${memberKey(x)}" ${h===x?'selected':''}>${esc(characterName(x))}</option>`).join('')}</select><button onclick="itemDetailsAction(()=>equipCompanionToken('${g.id}',parseMemberKey(document.getElementById('item-detail-token-target').value)))" ${list.length?'':'disabled'}>穿戴</button>${h?`<button onclick="itemDetailsAction(()=>unequipCompanionToken(${keyArg(h)}))">卸下</button>`:''}<button class="primary" onclick="closeItemDetails();openUnifiedGearModal('${g.id}')">信物改造</button><button onclick="itemDetailsAction(()=>toggleGearLock('${g.id}'))">${g.locked?'解除鎖定':'鎖定'}</button><button class="danger" onclick="closeItemDetails();salvage('${g.id}')" ${h||g.locked?'disabled':''}>分解</button></div>`;
       }
       return `<button class="primary" onclick="closeItemDetails();openUnifiedGearModal('${g.id}')">裝備改造</button>`;
     }

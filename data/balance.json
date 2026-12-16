@@ -2145,7 +2145,7 @@
           "description": "使敵人優先攻擊自己。",
           "activation": "active",
           "usageScope": "character",
-          "partnerId": 10,
+          "partnerId": "lorne",
           "requiredLevel": 1,
           "requiresAdvanced": false,
           "weaponTypes": [],
@@ -3481,7 +3481,7 @@
           "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
-          "partnerId": 13,
+          "partnerId": "irene",
           "unlockConditions": {
             "characterLevel": 0,
             "quests": [],
@@ -3524,7 +3524,7 @@
           "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
-          "partnerId": 13,
+          "partnerId": "irene",
           "unlockConditions": {
             "characterLevel": 0,
             "quests": [],
@@ -3812,7 +3812,7 @@
           "weaponTypes": [],
           "iconType": "auto",
           "usageScope": "character",
-          "partnerId": 13,
+          "partnerId": "irene",
           "unlockConditions": {
             "characterLevel": 0,
             "quests": [],
@@ -4032,7 +4032,7 @@
           "bossEquipment": []
         },
         "iconType": "auto",
-        "partnerId": 10,
+        "partnerId": "lorne",
         "timing": {
           "cooldownSeconds": 48,
           "mpCost": 8,
@@ -8877,18 +8877,18 @@
   "companionNameVersion": 1,
   "companions": [
     {
-      "id": 10,
+      "id": "lorne",
       "job": 0,
       "description": "專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。",
       "core": [
-        6
+        "lorne-provoke"
       ],
       "active": [
-        6
+        "lorne-provoke"
       ],
       "proc": [],
       "support": [
-        0
+        "warrior-armor-break-roar"
       ],
       "weapon": "sword",
       "rating": "D",
@@ -8942,20 +8942,20 @@
       }
     },
     {
-      "id": 13,
+      "id": "irene",
       "job": 3,
       "description": "專注隊伍治療；技能：慈光禱言、復活、神聖庇護。",
       "core": [
-        1,
-        8,
-        2
+        "irene-mercy-prayer",
+        "irene-resurrection",
+        "irene-sanctuary"
       ],
       "active": [
-        1,
-        8
+        "irene-mercy-prayer",
+        "irene-resurrection"
       ],
       "proc": [
-        2
+        "irene-sanctuary"
       ],
       "support": [],
       "weapon": "holyStaff",
@@ -9028,7 +9028,7 @@
         }
       ],
       "requiredLevel": 8,
-      "partnerId": 10,
+      "partnerId": "lorne",
       "timing": {
         "cooldownSeconds": 0,
         "mpCost": 0,
@@ -10810,16 +10810,16 @@
       "description": "提升全隊共用等級 1 級，後備與名冊夥伴同步成長。"
     },
     {
-      "id": "item:companion-ticket-10",
+      "id": "item:companion-ticket-lorne",
       "kind": "item",
-      "key": "companion-ticket-10",
+      "key": "companion-ticket-lorne",
       "iconType": "auto",
       "description": "讓指定夥伴加入隊伍的招募券。"
     },
     {
-      "id": "item:companion-ticket-13",
+      "id": "item:companion-ticket-irene",
       "kind": "item",
-      "key": "companion-ticket-13",
+      "key": "companion-ticket-irene",
       "iconType": "auto",
       "description": "讓指定夥伴加入隊伍的招募券。"
     },
@@ -12271,7 +12271,7 @@
           "bossEquipment": []
         },
         "iconType": "auto",
-        "partnerId": 10,
+        "partnerId": "lorne",
         "type": "support",
         "jobs": [
           0
@@ -12284,7 +12284,7 @@
         "sources": [
           {
             "type": "companion",
-            "companionId": 10
+            "companionId": "lorne"
           }
         ],
         "timing": {
@@ -12498,7 +12498,7 @@
         "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
-        "partnerId": 13,
+        "partnerId": "irene",
         "unlockConditions": {
           "characterLevel": 0,
           "quests": [],
@@ -12519,7 +12519,7 @@
         "sources": [
           {
             "type": "companion",
-            "companionId": 13
+            "companionId": "irene"
           }
         ],
         "timing": {
@@ -12555,7 +12555,7 @@
         "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
-        "partnerId": 13,
+        "partnerId": "irene",
         "unlockConditions": {
           "characterLevel": 0,
           "quests": [],
@@ -12576,7 +12576,7 @@
         "sources": [
           {
             "type": "companion",
-            "companionId": 13
+            "companionId": "irene"
           }
         ],
         "timing": {
@@ -12604,7 +12604,7 @@
           }
         ],
         "requiredLevel": 8,
-        "partnerId": 10,
+        "partnerId": "lorne",
         "type": "passive",
         "jobs": [
           0
@@ -12617,7 +12617,7 @@
         "sources": [
           {
             "type": "companion",
-            "companionId": 10
+            "companionId": "lorne"
           }
         ],
         "timing": {
@@ -13525,11 +13525,11 @@
         "sources": [
           {
             "type": "companion",
-            "companionId": 10
+            "companionId": "lorne"
           }
         ],
         "usageScope": "character",
-        "partnerId": 10,
+        "partnerId": "lorne",
         "requiredLevel": 1,
         "requiresAdvanced": false,
         "weaponTypes": [],
@@ -13599,7 +13599,7 @@
         "weaponTypes": [],
         "iconType": "auto",
         "usageScope": "character",
-        "partnerId": 13,
+        "partnerId": "irene",
         "unlockConditions": {
           "characterLevel": 0,
           "quests": [],
@@ -13620,7 +13620,7 @@
         "sources": [
           {
             "type": "companion",
-            "companionId": 13
+            "companionId": "irene"
           }
         ],
         "timing": {
