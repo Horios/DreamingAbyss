@@ -3081,3 +3081,13 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 - `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：法師技能初始冷卻。詛咒 6 → 2 秒，魔爆 4 → 3 秒，灼熱射線 4 → 6 秒。
 - `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 164。
+
+## v0.332 合併 ai-studio 魔爆改名火球術
+
+合併 `ai-studio` 的 `c4db1f2`（refactor(skills): rename Magic Blast skill to Fireball）。
+
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：法師技能「魔爆」改名「火球術」，描述改為投擲爆裂火球。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 165。
+- `js/skills/skill-system-model.js`、`js/ui/skill-system-ui.js`、`js/ui/battle-effects.js`：技能名稱與重要施法判斷改用「火球術」。
+- `js/ui/skill-art.js`：圖示對應改為 `sk_fireball`，快取版本 v0325。
+- `index.html`：快取參數更新。
