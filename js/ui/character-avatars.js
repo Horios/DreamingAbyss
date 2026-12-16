@@ -21,7 +21,7 @@
   const PAINTED=new Set(['guardian','guardian-f','mage','mage-f','ranger','ranger-f','healer','healer-f','erin','veteran']);
   const STYLE_KEY='emberwild-art-style',STYLES=['artwork','simple'];
   let style='artwork';try{const v=localStorage.getItem(STYLE_KEY);if(STYLES.includes(v))style=v;}catch{}
-  const ART_VER='20261211-v0315';
+  const ART_VER='20261216-v0334';
   const painted=()=>style==='artwork';
   const svgOf=c=>c.art||byId.get(c.base).art;
   const retryHandler=`onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=${ART_VER}&r='+Date.now();}else{this.onerror=null;const p=this.parentElement;if(p&&globalThis.EmberwildAvatars?.svgFallback){p.innerHTML=globalThis.EmberwildAvatars.svgFallback(this.dataset.avatarKey||'');}}"`;
@@ -41,9 +41,9 @@
   let picker=null;
 
   function control(h){
-    const key=memberKey(h);if(!Number.isInteger(key))return '';
+    const key=memberKey(h);if(!Number.isInteger(key)&&!(typeof key==='string'&&key))return '';
     const choice=resolved(h),label=`${characterName(h)}的代表圖示：${choice.name}`;
-    return `<span class="character-avatar-control avatar-${choice.base||choice.id}" data-avatar-owner="${key}" data-avatar-id="${choice.id}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${art(choice)}</span>`;
+    return `<span class="character-avatar-control avatar-${choice.base||choice.id}" data-avatar-owner="${esc(String(key))}" data-avatar-id="${choice.id}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${art(choice)}</span>`;
   }
 
   function restorePickerFocus(){
@@ -61,7 +61,7 @@
   }
 
   globalThis.showCharacterAvatarPicker=function(key){
-    key=Number(key);const h=partyMember(key);if(!h||h!==party.members[0])return false;
+    const h=partyMember(key);key=memberKey(h);if(!h||h!==party.members[0])return false;
     const modal=$('modal'),current=resolved(h);
     picker={key,label:picker?picker.label:modal.getAttribute('aria-labelledby')};
     modal.classList.add('character-avatar-dialog');modal.dataset.view='character-avatar';
@@ -72,7 +72,7 @@
   };
 
   globalThis.setCharacterAvatar=function(key,id){
-    const h=partyMember(Number(key));if(!h||h!==party.members[0]||id!==''&&!(byId.has(id)&&allowed(byId.get(id))))return false;
+    const h=partyMember(key);if(!h||h!==party.members[0]||id!==''&&!(byId.has(id)&&allowed(byId.get(id))))return false;
     const existed=Object.prototype.hasOwnProperty.call(h,'avatarId'),previous=h.avatarId;
     if(id==='')delete h.avatarId;else h.avatarId=id;
     try{
