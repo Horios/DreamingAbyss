@@ -22,8 +22,8 @@
     // several bosses. Legacy counters are consumed only during save migration.
     party.mapClears??={};if(party.mapClears[mapId(index)])return false;
     const old=new Set(party.equipmentShopUnlocked||[]),id=mapId(index);party.mapClears[id]=true;migrateClears(party);
-    if(id==='map0')note('全隊角色等級上限提升至 Lv.15','item');
-    else if(id==='map1')note('全隊角色等級上限提升至 Lv.20','item');
+    if(id==='map-nameless-forest')note('全隊角色等級上限提升至 Lv.15','item');
+    else if(id==='map-outer-wilds')note('全隊角色等級上限提升至 Lv.20','item');
     for(const s of stages())if(!old.has(s.id)&&party.equipmentShopUnlocked.includes(s.id))note('裝備商店永久解鎖 · '+s.name,'item');
     return true;
   };

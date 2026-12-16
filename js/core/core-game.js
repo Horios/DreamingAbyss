@@ -188,7 +188,7 @@ let lastDefeatedEnemy=null;
 function monsterPixel(index,mini=false,element='physical'){return '';}
 
 const monsterArtByMaterial=new Map();
-MAPS.forEach((m,mi)=>{m.mobs.concat([m.boss]).forEach((mob,j)=>{let index=mi===6?24:mi*4+j;monsterArtByMaterial.set(mob[2],index);mob[1]=monsterPixel(index,true);});});
+MAPS.forEach((m,mi)=>{m.mobs.concat([m.boss]).forEach((mob,j)=>{let index=mi*4+j;monsterArtByMaterial.set(mob[2],index);mob[1]=monsterPixel(index,true);});});
 enemyArt=function(e){let shown=e||lastDefeatedEnemy;if(!shown)return '<span class="waiting-art">尚未開始探索</span>';let index=monsterArtByMaterial.get(shown.mat);return monsterPixel(index??24,false,shown.element||species.get(shown.mat)?.element||'physical');};
 CLASSES.forEach((c,i)=>{c.icon=pixel(i,'mini-portrait');});
 GEMS.forEach((g,i)=>{g.icon='';});
@@ -211,7 +211,7 @@ function chooseForge(id){forgeSelection=id;render();}
 
 
 
-function regionFamily(mi){return MAPS[mi].family??(mi>6?mi-7:Math.min(mi,5));}
+function regionFamily(mi){return MAPS[mi].family??0;}
 // Maps open by exploration: a map opens once the boss of the previous map with monsters is defeated.
 // Early fallbacks for renders that run before the character level, world and level-removal modules load (cold boot of a
 // save). Those modules replace these globals with the real rules.
@@ -234,7 +234,7 @@ function gearName(g){return (g.difficulty?'【'+MODES[g.difficulty].name+'】':'
 
 const progressionBattleView=battleView;battleView=function(){let d=MODES[state.difficulty||0];return modePicker()+progressionBattleView().replace('專屬素材：普通怪 65%、菁英與首領 100%。一般裝備 22% 起、屬性寶石 4% 起；地圖 BOSS 專屬裝備 25%，或以 5 份素材保底製作。',`目前模式：普通怪素材 ${Math.round((GAMEPLAY_SETTINGS.difficulty.materialChance[state.difficulty||0]??0)*100)}%、裝備 ${Math.round(d.equip[0]*100)}%、寶石 ${Math.round(d.gem[0]*100)}%。菁英與首領素材必掉，地圖 BOSS 專屬裝備 ${d.boss*100}%；${Math.round(GS('equipment.boss.craftMaterialCount',5))} 份對應難度素材可保底製作。`);};
 
-function victory(){let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,mult=[1,1.7,3][kindIndex];state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);let gold=Math.round((12+e.lv*4)*mult*d.xp);state.gold+=gold;state.ore+=Math.ceil(tier*(kindIndex===0?1:3)*d.ore);if(Math.random()<[.65,.8,.95][mode]||kindIndex>0){let mat=e.kind==='boss'?bossMaterial(mi,mode):e.mat;state.materials[mat]=(state.materials[mat]||0)+1;note('獲得 '+mat+' ×1');}if(Math.random()<d.equip[kindIndex]){let g=gear(rand(4),Math.random()<.18?2:Math.random()<.45?1:0);modeAffixes(g,mode);addGear(g);}if(Math.random()<d.rare){let g=gear(rand(4),3);modeAffixes(g,mode);addGear(g);}if(e.kind==='boss'&&mi!==6&&Math.random()<d.boss)addGear(bossGear(mi,state.job,mode));if(Math.random()<d.gem[kindIndex]){let i=rand(GEM_KINDS);state.gems[i]++;note('獲得 '+GEMS[i].name);}awardEther(e);if(Math.random()<.08)state.potions++;if(Math.random()<radiantDropChance(e.kind)){state.materials['光輝碎塊']=(state.materials['光輝碎塊']||0)+1;note('獲得極稀有道具：光輝碎塊 ×1');}state.hp=Math.min(stats().hp,state.hp+stats().hp*.12);state.shield=0;note(`擊敗 ${e.name}（${d.name}）· ${gold} 金幣`);enemy=null;save();};
+function victory(){let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,mult=[1,1.7,3][kindIndex];state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);let gold=Math.round((12+e.lv*4)*mult*d.xp);state.gold+=gold;state.ore+=Math.ceil(tier*(kindIndex===0?1:3)*d.ore);if(Math.random()<[.65,.8,.95][mode]||kindIndex>0){let mat=e.kind==='boss'?bossMaterial(mi,mode):e.mat;state.materials[mat]=(state.materials[mat]||0)+1;note('獲得 '+mat+' ×1');}if(Math.random()<d.equip[kindIndex]){let g=gear(rand(4),Math.random()<.18?2:Math.random()<.45?1:0);modeAffixes(g,mode);addGear(g);}if(Math.random()<d.rare){let g=gear(rand(4),3);modeAffixes(g,mode);addGear(g);}if(e.kind==='boss'&&Math.random()<d.boss)addGear(bossGear(mi,state.job,mode));if(Math.random()<d.gem[kindIndex]){let i=rand(GEM_KINDS);state.gems[i]++;note('獲得 '+GEMS[i].name);}awardEther(e);if(Math.random()<.08)state.potions++;if(Math.random()<radiantDropChance(e.kind)){state.materials['光輝碎塊']=(state.materials['光輝碎塊']||0)+1;note('獲得極稀有道具：光輝碎塊 ×1');}state.hp=Math.min(stats().hp,state.hp+stats().hp*.12);state.shield=0;note(`擊敗 ${e.name}（${d.name}）· ${gold} 金幣`);enemy=null;save();};
 const progressionGuide=guideView;guideView=function(){return `<section class="panel"><h2>難度</h2><table class="mode-table"><thead><tr><th>模式</th><th>生命／攻擊／防禦</th><th>普通怪裝備／寶石</th><th>BOSS 專屬</th></tr></thead><tbody>${MODES.map(d=>`<tr><td>${d.name}</td><td>×${d.hp}／×${d.atk}／×${d.def}</td><td>${d.equip[0]*100}%／${d.gem[0]*100}%</td><td>${d.boss*100}%</td></tr>`).join('')}</tbody></table><p>困難普通／精良裝備有 65% 機會直接附帶詞條，地獄為 90%；已有詞條的掉落也會重新套用難度詞條，其中至少一條為稀有以上，可能強化職業技能。洗鍊的機率與費用維持原設定。</p><p>困難 BOSS 裝備：基礎能力 ×1.25、固定技能效果 +40%。地獄 BOSS 裝備：基礎能力 ×1.55、傳說品質、固定技能效果 +55%。以相同品質比較倍率，品質加成另計。素材與裝備會標示難度；切換模式不影響已獲得裝備。</p><p>覺醒地圖覆蓋 31–35、36–40、41–45、46–50、51–55、56–60 級。每區三種普通怪與一隻 BOSS，沿用對應物種圖像，掉落新素材及階級 7–12 裝備；一般遇敵仍限制不高於玩家 5 級。</p></section>`+progressionGuide().replace('LV30 仍為上限','未通關上限為 LV30；通關後為 LV60').replace('等級的終點是 30','等級的終點是 60');};
 
 function gear(slot=rand(4),rar=0,job=null) {
@@ -674,7 +674,7 @@ const RACES={beast:'野獸',plant:'植物',undead:'不死',construct:'構裝',de
 
 SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>sk.element=SUPPORT_ELEMENTS[job][i]));
 const species=new Map();
-MAPS.forEach((map,mi)=>{const family=regionFamily(mi);map.mobs.concat([map.boss]).forEach((m,i)=>species.set(m[2],{element:mi===6?'shadow':REGION_ELEMENTS[family],race:mi===6?'demon':ORIGINAL_RACES[family][i]||'demon'}));});
+MAPS.forEach(map=>{map.mobs.concat([map.boss]).forEach((m,i)=>species.set(m[2],{element:map.element||'physical',race:map.races?.[i]||'beast'}));});
 
 
 

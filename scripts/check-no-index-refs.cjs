@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const RULES = [
   [/\bbyPosition\s*\(/, 'byPosition('],
   [/\b(SKILL_ELEMENTS|SUPPORT_ELEMENTS|REGION_ELEMENTS|ORIGINAL_RACES)\b/, '位置對照表'],
-  [/===\s*6\b|\bmi\s*>\s*6\b/, '地圖索引比較'],
+  [/\b(mi|map|region|mapIndex)\s*[!=]==\s*6\b|\bmi\s*>\s*6\b/, '地圖索引比較'],
   [/\bLEGACY_GATE_INDEX\b/, 'LEGACY_GATE_INDEX'],
   [/\.skills\[(\d+|i|j|index|idx)\]/, '以索引取技能'],
   [/\b(isFinalMap|worldIsFinalMap\w*|finalBoss)\b/, '最終關卡'],

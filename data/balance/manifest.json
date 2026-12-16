@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 172,
+  "dataRevision": 173,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "268d031d2b154936b8ba40db6f364eff9ab3bfbd1b1bc97df56dd4edf94cf9d8",
-    "bytes": 455610
+    "sha256": "4dde644aa80d6c087c62a914ca75e3de2cbbc0c578b106bb11726ad9fece3f4d",
+    "bytes": 456203
   },
   "layout": {
     "": [
@@ -175,9 +175,9 @@
       "file": "world/maps.json",
       "source": "balanceSettings.maps",
       "present": true,
-      "version": 10,
-      "sha256": "fd027685b4cc484da3787e461c7d9487468919fcac0adc2e0d44ff4b8f54e8ba",
-      "bytes": 906,
+      "version": 11,
+      "sha256": "ece14a2f59a24d20da2ca9c82a181abac2fa1d1e70ebfd6b07f35effe0fd7057",
+      "bytes": 1174,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -643,9 +643,9 @@
       "file": "systems/shop.json",
       "source": "shopSettings",
       "present": true,
-      "version": 9,
-      "sha256": "78d7a21305ff67abcd6707a892faaa8388531163ceafa32dedc5782bae72544c",
-      "bytes": 15331,
+      "version": 10,
+      "sha256": "46f3240ad554a86643db6be7b8a03200042aac0928f3ca187f1fa781404388ee",
+      "bytes": 15372,
       "dependsOn": [
         "items/items",
         "world/maps"
@@ -678,9 +678,9 @@
       "file": "systems/wishing-lake.json",
       "source": "wishingLake",
       "present": true,
-      "version": 6,
-      "sha256": "f270618ac35635c1d2bb65ba2d7bce94d4a3589fcfed9b95e4bc7e7029d94c95",
-      "bytes": 5080,
+      "version": 7,
+      "sha256": "5beb767440e33fc47a29dcfd3155193bdd2eee11213f89c9dafaeb13fe88b7d8",
+      "bytes": 5308,
       "dependsOn": [
         "characters/companions",
         "characters/progression",

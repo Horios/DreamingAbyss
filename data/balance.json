@@ -7131,11 +7131,18 @@
       ],
       "catalog": [
         {
-          "id": "map0",
+          "id": "map-nameless-forest",
           "name": "無名密林",
           "min": 1,
           "max": 5,
           "family": 0,
+          "element": "wind",
+          "races": [
+            "spirit",
+            "beast",
+            "plant",
+            "plant"
+          ],
           "icon": "",
           "color": "#34483a",
           "parallel": false,
@@ -7148,11 +7155,18 @@
           "recommendedGearLevel": 5
         },
         {
-          "id": "map1",
+          "id": "map-outer-wilds",
           "name": "城外荒野",
           "min": 6,
           "max": 10,
           "family": 2,
+          "element": "shadow",
+          "races": [
+            "beast",
+            "spirit",
+            "undead",
+            "undead"
+          ],
           "icon": "",
           "color": "#8c643b",
           "parallel": false,
@@ -9498,7 +9512,7 @@
       {
         "id": "equipment_lv1",
         "name": "Lv.1 裝備",
-        "mapId": "map0",
+        "mapId": "map-nameless-forest",
         "level": 1,
         "initiallyUnlocked": true,
         "unlockMapIds": [],
@@ -9671,11 +9685,11 @@
       {
         "id": "equipment_lv10",
         "name": "Lv.10 荒野套裝",
-        "mapId": "map1",
+        "mapId": "map-outer-wilds",
         "level": 10,
         "initiallyUnlocked": false,
         "unlockMapIds": [
-          "map0"
+          "map-nameless-forest"
         ],
         "order": 2,
         "entries": [
@@ -14400,7 +14414,7 @@
     "enabled": true,
     "unlock": {
       "source": "mapClears",
-      "mapId": "map0"
+      "mapId": "map-nameless-forest"
     },
     "dailyLimit": 1,
     "reset": {
@@ -14453,7 +14467,7 @@
         "id": "gel",
         "kind": "material",
         "key": "黏稠凝膠",
-        "mapId": "map0",
+        "mapId": "map-nameless-forest",
         "enabled": true,
         "quantityMode": "fixed",
         "min": 50,
@@ -14465,7 +14479,7 @@
         "id": "fang",
         "kind": "material",
         "key": "完整狼牙",
-        "mapId": "map0",
+        "mapId": "map-nameless-forest",
         "enabled": true,
         "quantityMode": "fixed",
         "min": 50,
@@ -14477,7 +14491,7 @@
         "id": "heartwood",
         "kind": "material",
         "key": "活性樹芯",
-        "mapId": "map0",
+        "mapId": "map-nameless-forest",
         "enabled": true,
         "quantityMode": "fixed",
         "min": 50,
@@ -14489,7 +14503,7 @@
         "id": "viperFang",
         "kind": "material",
         "key": "毒蛇之牙",
-        "mapId": "map1",
+        "mapId": "map-outer-wilds",
         "enabled": true,
         "quantityMode": "fixed",
         "min": 50,
@@ -14501,7 +14515,7 @@
         "id": "banditCoin",
         "kind": "material",
         "key": "劫匪銅幣",
-        "mapId": "map1",
+        "mapId": "map-outer-wilds",
         "enabled": true,
         "quantityMode": "fixed",
         "min": 50,
@@ -14513,7 +14527,7 @@
         "id": "sandFeather",
         "kind": "material",
         "key": "裹沙之羽",
-        "mapId": "map1",
+        "mapId": "map-outer-wilds",
         "enabled": true,
         "quantityMode": "fixed",
         "min": 50,
@@ -14532,7 +14546,7 @@
             "type": "gold",
             "enabled": true,
             "weight": 1,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false
           },
           {
@@ -14544,7 +14558,7 @@
             "max": 200,
             "enabled": true,
             "weight": 50,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false
           },
           {
@@ -14556,7 +14570,7 @@
             "max": 12,
             "enabled": true,
             "weight": 30,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false
           },
           {
@@ -14564,7 +14578,7 @@
             "type": "equipment",
             "enabled": true,
             "weight": 1,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": true
           }
         ]
@@ -14578,7 +14592,7 @@
             "type": "gold",
             "weight": 1,
             "enabled": true,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false
           },
           {
@@ -14586,7 +14600,7 @@
             "type": "item",
             "weight": 50,
             "enabled": true,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false,
             "kind": "item",
             "key": "heal_small",
@@ -14598,7 +14612,7 @@
             "type": "item",
             "weight": 30,
             "enabled": true,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false,
             "kind": "material",
             "key": "鍛鐵",
@@ -14610,7 +14624,7 @@
             "type": "item",
             "weight": 6,
             "enabled": true,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": false,
             "kind": "material",
             "key": "女神恩賜－荒野",
@@ -14622,7 +14636,7 @@
             "type": "equipment",
             "weight": 1,
             "enabled": true,
-            "minMapId": "map0",
+            "minMapId": "map-nameless-forest",
             "allowAhead": true
           }
         ]

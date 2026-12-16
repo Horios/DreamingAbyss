@@ -87,8 +87,8 @@
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
  const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
  const FIELD_BACKGROUNDS=Object.freeze({
-  map0:{normal:'map0',boss:'map0-boss'},
-  map1:{normal:'map1',boss:'map1-boss'}
+  map0:{normal:'map-nameless-forest',boss:'map0-boss'},
+  map1:{normal:'map-outer-wilds',boss:'map1-boss'}
  });
  function fieldBackground(){
   const mapIdx=party?.map??0;

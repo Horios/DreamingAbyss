@@ -11,7 +11,7 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   const maps=doc.balanceSettings.maps.catalog;
   assert.equal(maps.length,2,'two maps exist: 無名密林 and 城外荒野');
   const map1=maps[1];
-  assert.equal(map1.id,'map1');
+  assert.equal(map1.id,'map-outer-wilds');
   assert.equal(map1.name,'城外荒野');
   assert.equal(map1.bossEnabled,true,'Map 2 has BOSS enabled');
   assert.equal(map1.family,2,'Map 2 family=2 produces BOSS offhand');
@@ -119,7 +119,7 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   assert(lv10Shop,'equipment_lv10 shop stage exists');
   assert.equal(lv10Shop.level,10);
   assert.equal(lv10Shop.initiallyUnlocked,false);
-  assert.deepEqual(lv10Shop.unlockMapIds,['map0']);
+  assert.deepEqual(lv10Shop.unlockMapIds,['map-nameless-forest']);
   assert.equal(lv10Shop.entries.length,18);
 
   // All artwork files exist on disk

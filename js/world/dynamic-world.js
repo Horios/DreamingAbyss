@@ -8,6 +8,7 @@
     return MAPS.map((m,i)=>{return {
       id:'map'+i,name:m.name,min:m.min,max:m.max,family:Number.isInteger(m.family)?m.family:0,
       icon:typeof m.icon==='string'?m.icon:'',color:typeof m.color==='string'?m.color:'#34324a',parallel:!!m.parallel,
+      element:typeof m.element==='string'?m.element:'physical',races:Array.isArray(m.races)?[...m.races]:[],
       eliteEnabled:true,eliteChance:Number(ec.eliteChance)||0,
       bossEnabled:true,bossChance:Number(ec.bossChance)||0
     };});
@@ -75,6 +76,7 @@
       name:typeof src.name==='string'&&src.name.trim()?src.name.trim():(def?.name||('地圖 '+(i+1))),
       min:Number.isFinite(src.min)?Math.round(src.min):(def?.min||1),max:Number.isFinite(src.max)?Math.round(src.max):(def?.max||1),
       family:Number.isInteger(src.family)?src.family:(def?.family??0),icon:typeof src.icon==='string'?src.icon:(def?.icon||''),
+      element:typeof src.element==='string'?src.element:(def?.element||'physical'),races:Array.isArray(src.races)?[...src.races]:(Array.isArray(def?.races)?[...def.races]:[]),
       color:typeof src.color==='string'?src.color:(def?.color||'#34324a'),parallel:typeof src.parallel==='boolean'?src.parallel:!!def?.parallel,
       bossStageMode:src.bossStageMode??'fixed',bossStageRandomCount:src.bossStageRandomCount??1,
       eliteEnabled:typeof src.eliteEnabled==='boolean'?src.eliteEnabled:true,eliteChance:Number.isFinite(src.eliteChance)?src.eliteChance:(def?.eliteChance??.12),
@@ -100,7 +102,7 @@
   function syncRuntimeMapCatalog(catalog){
     const rows=(catalog||[]).map(normalizeMapRow);
     MAPS.splice(0,MAPS.length,...rows.map(m=>({
-      name:m.name,min:m.min,max:m.max,icon:m.icon,color:m.color,family:m.family,parallel:m.parallel,
+      name:m.name,min:m.min,max:m.max,icon:m.icon,color:m.color,family:m.family,parallel:m.parallel,element:m.element,races:m.races,
       mobs:[],boss:['未設定首領','','']
     })));
     return rows;

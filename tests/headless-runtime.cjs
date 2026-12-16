@@ -57,9 +57,9 @@ function loadRuntime(root,entry='index.html',saved={},clockStart=Date.parse('202
   return {ctx,elements,errors,warnings,values,dispatch:(type,target='window',event={})=>{for(const fn of listeners[target].get(type)||[])fn({...event,type});},run:code=>vm.runInContext(code,ctx),flushMicrotasks:()=>{while(microtasks.length)microtasks.shift()();},advance:ms=>{now+=ms;},get now(){return now;}};
 }
 // 遊戲資料只保留第一張地圖；需要第二張地圖的測試以 map0 複製一張暫時地圖（不寫入存檔）。
-const ADD_TEST_MAP=`{const d=exportableBalance(),bs=d.balanceSettings;const m=structuredClone(bs.maps.catalog[0]);m.id="map1";m.name="測試第二地圖";m.min=6;m.max=10;m.recommendedGearLevel=10;bs.maps.catalog.push(m);bs.maps.levelRanges.push({min:6,max:10});
-for(const x of bs.monsters.catalog.filter(x=>x.mapIndex===0)){const c=structuredClone(x);c.id=x.id.replace("map0","map1");c.mapIndex=1;bs.monsters.catalog.push(c);}
-for(const e of bs.drops.entries.filter(e=>e.type==="monsterGear"&&e.sources.length===1&&/^map0_/.test(e.sources[0]))){const c=structuredClone(e);c.id=e.id.replace("map0","map1");c.sources=[e.sources[0].replace("map0","map1")];bs.drops.entries.push(c);}
+const ADD_TEST_MAP=`{const d=exportableBalance(),bs=d.balanceSettings;const m=structuredClone(bs.maps.catalog[0]);m.id="map-outer-wilds";m.name="測試第二地圖";m.min=6;m.max=10;m.recommendedGearLevel=10;bs.maps.catalog.push(m);bs.maps.levelRanges.push({min:6,max:10});
+for(const x of bs.monsters.catalog.filter(x=>x.mapIndex===0)){const c=structuredClone(x);c.id=x.id.replace("map-nameless-forest","map-outer-wilds");c.mapIndex=1;bs.monsters.catalog.push(c);}
+for(const e of bs.drops.entries.filter(e=>e.type==="monsterGear"&&e.sources.length===1&&/^map0_/.test(e.sources[0]))){const c=structuredClone(e);c.id=e.id.replace("map-nameless-forest","map-outer-wilds");c.sources=[e.sources[0].replace("map-nameless-forest","map-outer-wilds")];bs.drops.entries.push(c);}
 applyBalanceConfig(d);}`;
 function addTestMap(r){r.run(ADD_TEST_MAP);}
 // 遊戲只保留洛恩（10）與艾琳（13）；需要更多夥伴的測試加入不帶技能的暫時夥伴 11／12／14（戰士／法師／弓箭手）。
