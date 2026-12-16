@@ -2,7 +2,6 @@
 /* Update 26: normal-map bosses are manual fixed stages unlocked by kill progress. */
 (function installManualBossChallengeSystem(){
   const clone=v=>JSON.parse(JSON.stringify(v));
-  const isFinalMapIndex=mi=>typeof worldIsFinalMap==='function'?worldIsFinalMap(mi):(GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.mapType==='final'||mi===6);
   const mapConfig=mi=>typeof worldMapConfig==='function'?worldMapConfig(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi];
   const mapKey=mi=>String(mapConfig(mi)?.id||('map'+mi));
 
@@ -23,8 +22,8 @@
   }
   for(const m of GAMEPLAY_SETTINGS_DEFAULTS.monsters.catalog||[])normalizeBossStageRow(m);
   for(const m of GAMEPLAY_SETTINGS.monsters.catalog||[])normalizeBossStageRow(m);
-  for(const m of GAMEPLAY_SETTINGS_DEFAULTS.maps?.catalog||[])if(m?.mapType!=='final')m.bossChance=0;
-  for(const m of GAMEPLAY_SETTINGS.maps?.catalog||[])if(m?.mapType!=='final')m.bossChance=0;
+  for(const m of GAMEPLAY_SETTINGS_DEFAULTS.maps?.catalog||[])m.bossChance=0;
+  for(const m of GAMEPLAY_SETTINGS.maps?.catalog||[])m.bossChance=0;
 
   if(typeof normalizeGameplaySettings==='function'){
     const base=normalizeGameplaySettings;
@@ -32,10 +31,10 @@
       const prepared=clone(input||{});prepared.monsters??={};
       prepared.monsters.encounter={...(prepared.monsters.encounter||{}),bossChance:0};
       prepared.monsters.bossMeter={...clone(GAMEPLAY_SETTINGS_DEFAULTS.monsters.bossMeter),...(prepared.monsters.bossMeter||{})};
-      if(Array.isArray(prepared.maps?.catalog))for(const m of prepared.maps.catalog)if(m?.mapType!=='final')m.bossChance=0;
+      if(Array.isArray(prepared.maps?.catalog))for(const m of prepared.maps.catalog)m.bossChance=0;
       if(Array.isArray(prepared.monsters?.catalog))prepared.monsters.catalog=prepared.monsters.catalog.map(m=>normalizeBossStageRow({...m}));
       const cfg=base(prepared);cfg.monsters.bossMeter={...clone(GAMEPLAY_SETTINGS_DEFAULTS.monsters.bossMeter),...(cfg.monsters.bossMeter||{})};
-      for(const m of cfg.maps?.catalog||[])if(m?.mapType!=='final')m.bossChance=0;
+      for(const m of cfg.maps?.catalog||[])m.bossChance=0;
       for(const m of cfg.monsters?.catalog||[])normalizeBossStageRow(m);
       return cfg;
     };
@@ -73,7 +72,7 @@
   function normalizeChallenge(raw){
     if(!raw||typeof raw!=='object'||raw.active!==true)return null;
     const mi=Number.isInteger(raw.mapIndex)?raw.mapIndex:MAPS.findIndex((_,i)=>mapKey(i)===raw.mapId);
-    if(mi<0||!MAPS[mi]||isFinalMapIndex(mi)||mapConfig(mi)?.bossEnabled===false)return null;
+    if(mi<0||!MAPS[mi]||mapConfig(mi)?.bossEnabled===false)return null;
     return {active:true,mapIndex:mi,mapId:mapKey(mi),stagePaid:raw.stagePaid===true};
   }
 
@@ -87,7 +86,7 @@
   if(typeof makeBaseEnemy==='function'){
     const base=makeBaseEnemy;
     makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){
-      const mc=mapConfig(map);if(!mc||mc.mapType==='final')return base(map,h,rng);
+      const mc=mapConfig(map);if(!mc)return base(map,h,rng);
       const runtime=MAPS[map],cat=monsterCatalog(),normals=cat.filter(m=>m.mapIndex===map&&EmberwildMonsterDesign.roaming(m)),elites=normals.filter(m=>m.kind==='normal'&&m.eliteEnabled!==false);
       if(!normals.length)throw Error('地圖沒有啟用中的普通怪物：'+runtime.name);
       const eliteChance=mc.eliteEnabled&&elites.length?Math.max(0,Math.min(1,Number(mc.eliteChance)||0)):0,elite=rng()<eliteChance,row=weightedPick(elite?elites:normals,rng),kind=row.kind==='elite'||elite?'elite':'normal';
@@ -99,7 +98,7 @@
 
   function addBossProgress(e){
     if(!party||!e||e.bossChallenge||!['normal','elite'].includes(e.kind))return;
-    const mi=Number.isInteger(e.region)?e.region:party.map,mc=mapConfig(mi);if(!mc||mc.mapType==='final'||mc.bossEnabled===false)return;
+    const mi=Number.isInteger(e.region)?e.region:party.map,mc=mapConfig(mi);if(!mc||mc.bossEnabled===false)return;
     const bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=bossProgressEntry(mi);if(entry.charges>=bm.maxCharges)return;
     entry.progress+=bm.normalProgress*(e.kind==='elite'?bm.eliteMultiplier:1);let gained=0;
     while(entry.progress+1e-9>=bm.progressPerCharge&&entry.charges<bm.maxCharges){entry.progress-=bm.progressPerCharge;entry.charges++;gained++;}
@@ -127,10 +126,10 @@
     for(const spec of rows)for(let i=0;i<spec.count;i++){const e=enemyFromStageRow(spec.row,mi,weak,spec.kind,spec.order);e.id='foe-'+uid();e.rewarded=false;foes.push(e);}
     enemy=foes.find(e=>e.hp>0)||null;if(typeof beginBattleStatistics==='function')beginBattleStatistics();note(`BOSS 關卡開始：${foes.length} 隻敵人。`);return true;
   }
-  if(typeof spawnGroup==='function'){const base=spawnGroup;spawnGroup=function(){if(party?.bossChallenge?.active&&!isFinalMapIndex(party.map)&&spawnBossStage())return;return base();};}
+  if(typeof spawnGroup==='function'){const base=spawnGroup;spawnGroup=function(){if(party?.bossChallenge?.active&&spawnBossStage())return;return base();};}
 
   globalThis.startBossChallenge=function(){
-    if(!party||party.bossChallenge?.active||isFinalMapIndex(party.map))return;const mc=mapConfig(party.map),entry=bossProgressEntry(party.map);
+    if(!party||party.bossChallenge?.active)return;const mc=mapConfig(party.map),entry=bossProgressEntry(party.map);
     if(mc?.bossEnabled===false)return toast('此地圖的 BOSS 挑戰已停用');if(entry.charges<1)return toast('尚未累積 BOSS 挑戰次數');
     resetEncounter();running=true;party.bossChallenge={active:true,mapIndex:party.map,mapId:mapKey(party.map),stagePaid:false};spawnBossStage();save();render();
   };
@@ -149,16 +148,16 @@
   globalThis.EmberwildBossEncounter={complete:completeAttempt};
 
   function panel(mi){
-    const mc=mapConfig(mi);if(!mc||mc.mapType==='final')return '';const bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=bossProgressEntry(mi),active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,entry.progress/bm.progressPerCharge*100)),enabled=mc.bossEnabled!==false;
+    const mc=mapConfig(mi);if(!mc)return '';const bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=bossProgressEntry(mi),active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,entry.progress/bm.progressPerCharge*100)),enabled=mc.bossEnabled!==false;
     const total=enabled?(mc.bossStageMode==='random'?mc.bossStageRandomCount:configuredBossStageRows(mi,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0)):0;
     return `<section class="panel boss-meter-panel"><div class="row"><div><span class="eyebrow">BOSS CHALLENGE</span><h3>${active?'BOSS 關卡進行中':'區域 BOSS 進度'}</h3></div><span class="tag">挑戰次數 ${entry.charges}/${bm.maxCharges}</span></div><div style="height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:8px 0"><div style="height:100%;width:${pct}%;background:currentColor;opacity:.7"></div></div><p class="small">${enabled?`進度 ${Math.round(entry.progress*100)/100}/${bm.progressPerCharge}% · 普通怪 +${bm.normalProgress}% · 菁英 ×${bm.eliteMultiplier} · 關卡 ${total} 隻 · 戰敗／撤退不消耗次數`:'此地圖的 BOSS 挑戰已停用。'}</p><div class="actions">${active?`<button class="danger" onclick="leaveBossChallenge()">離開 BOSS 關卡</button><span class="small">零懲罰撤退：保留全部挑戰次數。</span>`:`<button class="primary" onclick="startBossChallenge()" ${!enabled||entry.charges<1?'disabled':''}>挑戰 BOSS</button><span class="small">僅於勝利時消耗 1 次挑戰，鼓勵自由測試配裝。</span>`}</div></section>`;
   }
-  if(typeof battleView==='function'){const base=battleView;battleView=function(){let html=base();if(!party||isFinalMapIndex(party.map))return html;const active=party.bossChallenge?.active&&party.bossChallenge.mapIndex===party.map;if(active){const total=(mapConfig(party.map).bossStageMode==='random'?mapConfig(party.map).bossStageRandomCount:configuredBossStageRows(party.map,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0));html=html.replace(/群怪 · [^<]+/,`BOSS 關卡 · ${total} 隻`);}const p=panel(party.map),mark='<div class="text-battle-layout">';return html.includes(mark)?html.replace(mark,p+mark):p+html;};}
+  if(typeof battleView==='function'){const base=battleView;battleView=function(){let html=base();if(!party)return html;const active=party.bossChallenge?.active&&party.bossChallenge.mapIndex===party.map;if(active){const total=(mapConfig(party.map).bossStageMode==='random'?mapConfig(party.map).bossStageRandomCount:configuredBossStageRows(party.map,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0));html=html.replace(/群怪 · [^<]+/,`BOSS 關卡 · ${total} 隻`);}const p=panel(party.map),mark='<div class="text-battle-layout">';return html.includes(mark)?html.replace(mark,p+mark):p+html;};}
 
   if(typeof showRegionBestiary==='function'){
     const base=showRegionBestiary;
     showRegionBestiary=function(){
-      if(!party||isFinalMapIndex(party.map))return base();const mi=party.map,m=MAPS[mi],mc=mapConfig(mi),cat=monsterCatalog(),normals=cat.filter(x=>x.mapIndex===mi&&['normal','elite'].includes(x.kind)),stage=configuredBossStageRows(mi,Math.random,{preview:true});
+      if(!party)return base();const mi=party.map,m=MAPS[mi],mc=mapConfig(mi),cat=monsterCatalog(),normals=cat.filter(x=>x.mapIndex===mi&&['normal','elite'].includes(x.kind)),stage=configuredBossStageRows(mi,Math.random,{preview:true});
       const roaming=normals.filter(x=>x.enabled!==false).map(x=>`<p><b>${esc(x.name)}</b> · ${ELEMENTS[x.element]}／${RACES[x.race]}${x.eliteEnabled!==false?' · 可出現菁英':''}<br>${x.kind==='elite'?'菁英':'普通'} ${configuredDropDescription(x,x.kind,mi)}${x.eliteEnabled!==false?'<br>菁英 '+configuredDropDescription(x,'elite',mi):''}</p>`).join('');
       const stageHtml=stage.map(x=>`<p><b>${esc(x.row.name)}</b> <span class="tag">${x.kind==='boss'?'BOSS':x.kind==='elite'?'菁英隨從':'普通隨從'}${x.count>1?' ×'+x.count:''}</span> · 隊列 ${x.order}<br>${configuredDropDescription(x.row,x.kind,mi)}</p>`).join('');
       $('modal').innerHTML=`<h2>${esc(m.name)} · 怪物與掉落</h2><h3>一般探索</h3>${roaming||'<p class="small">沒有啟用中的普通怪物。</p>'}<h3>BOSS 關卡${mc?.bossStageMode==='random'?'（隨機候選池，每場 '+mc.bossStageRandomCount+' 隻）':'（固定陣容）'} ${mc?.bossEnabled===false?'<span class="tag">已停用</span>':''}</h3>${stageHtml}<button onclick="closeModal()">關閉</button>`;$('modal').showModal();

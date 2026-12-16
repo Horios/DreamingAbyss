@@ -5,18 +5,13 @@
   const CONTROL_META_KEYS=['controlId','duration','bossDuration','slowPct','basicAttackBonus','skipChance','bossSkipChance','damageReduction','trapHp'];
   const CONTROL_SKILLS=[
     {job:0,controlId:'warrior-taunt',name:'嘲諷',level:9,cooldown:6,power:0,effect:'tauntRage',element:'physical',maxTargets:1,description:'挑釁敵方攻擊力最高者，使其陷入狂暴並優先攻擊戰士。',duration:3,bossDuration:1,basicAttackBonus:.20},
-    {job:1,controlId:'mage-polymorph',name:'變形術',level:12,cooldown:7,power:1.0,effect:'polymorph',element:'physical',maxTargets:1,description:'將敵人變形並賦予護盾；護盾存在期間無法行動且不會成為單體目標，護盾被打破時立即解除。對 BOSS 無效。',duration:3,bossDuration:0},
-    {job:1,controlId:'mage-frost-nova',name:'冰霜新星',level:8,cooldown:6,power:0,effect:'frost',element:'ice',maxTargets:99,description:'使全部存活敵人結霜，降低速度。',slowPct:.30},
-    {job:1,controlId:'mage-ice-arrow',name:'寒冰箭',level:5,cooldown:5,power:0,effect:'freeze',element:'ice',maxTargets:1,description:'凍結一名敵人，使其無法行動。',duration:2,bossDuration:1},
     {job:2,controlId:'archer-freeze-trap',name:'冰凍陷阱',level:8,cooldown:6,power:0,effect:'summonFreezeTrap',element:'ice',maxTargets:1,description:'召喚 2 點生命的冰凍陷阱。每次受擊固定失去 1 點生命，並使敵方全體結霜；已結霜者改為冰凍 1 回合。',trapHp:2,slowPct:.30},
-    {job:2,controlId:'archer-morph-trap',name:'變形陷阱',level:12,cooldown:7,power:1.0,effect:'summonMorphTrap',element:'physical',maxTargets:1,description:'召喚 1 點生命的變形陷阱。陷阱被擊破時，使攻擊者進入變形狀態。',trapHp:1,duration:3,bossDuration:0},
-    {job:3,controlId:'priest-implant-fear',name:'植入恐怖',level:10,cooldown:6,power:0,effect:'fear',element:'shadow',maxTargets:1,description:'植入恐怖，使敵人傷害降低並有機率無法行動。BOSS 的失去行動機率降低。',duration:3,damageReduction:.20,skipChance:.30,bossSkipChance:.15}
   ];
   let controlStates=Object.create(null),combatSummons=[];
 
   function clamp01(v,fallback=0){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):fallback;}
   function int0(v,fallback=0){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.round(v)):fallback;}
-  function isBossEnemy(e){return !!e&&(e.kind==='boss'||e.kind==='final');}
+  function isBossEnemy(e){return !!e&&e.kind==='boss';}
   function stateFor(id,create=true){if(!id)return null;if(!controlStates[id]&&create)controlStates[id]={};return controlStates[id]||null;}
   function isPolymorphed(e){const p=stateFor(e?.id,false)?.polymorph;return !!(e&&e.hp>0&&p&&p.shield>0&&p.turns>0);}
   function cleanState(id){const s=stateFor(id,false);if(s&&!Object.keys(s).length)delete controlStates[id];}
@@ -185,7 +180,7 @@
     if(target.__controlSummon){
       target.hp=Math.max(0,target.hp-1);note(combatEnemyName(e)+' 攻擊 '+target.name+'，陷阱生命 -1（剩餘 '+target.hp+'）。','enemyDamage');onTrapHit(target,e);return;
     }
-    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=e.kind==='final'?(DreamingAbyssSecondsCombat.bossMultiplier(e)):1;
+    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=1;
     const formula=c.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:c.defenseEffectiveness,minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const effectiveDefense=Math.max(0,v.def*(1-Math.min(.95,ev.defenseIgnore))-ev.pierce);
     let hit=Math.max(minimumDamage,Math.round(ev.atk*(1-Math.min(c.caps.weaken,effectTotal(e.id,'weaken')))*multi*attackCoefficient-effectiveDefense*defenseCoefficient));

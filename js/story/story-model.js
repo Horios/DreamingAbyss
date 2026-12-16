@@ -27,7 +27,7 @@
   }
   if(q.id!=='prologue'||q.type!=='main')add('任務 ID 必須是 prologue，類型為主線');
   if(!p||p.version!==1||!Array.isArray(p.scenes)||p.scenes.length!==PROLOGUE_SCENES||p.scenes.some((s,i)=>!s||s.id!==i+1||!text(s.name,60)||!s.name.trim()||!text(s.description)))add('需要 '+PROLOGUE_SCENES+' 個場景（id 1～'+PROLOGUE_SCENES+'，含名稱與說明）');
-  if(!p||!p.helper||!text(p.helper.name,20)||!p.helper.name.trim()||!text(p.helper.title,40)||!text(p.helper.description)||!Array.isArray(p.helper.templates)||p.helper.templates.length!==4||p.helper.templates.some(id=>!Number.isInteger(id)))add('臨時隊友設定無效（名稱、說明與四個職業的範本夥伴）');
+  if(!p||!p.helper||!text(p.helper.name,20)||!p.helper.name.trim()||!text(p.helper.title,40)||!text(p.helper.description)||!Array.isArray(p.helper.templates)||p.helper.templates.length!==4||p.helper.templates.some(id=>!cid(id)))add('臨時隊友設定無效（名稱、說明與四個職業的範本夥伴）');
   if(!p||!p.training||!text(p.training.name,20)||!p.training.name.trim())add('訓練對象名稱無效');
   if(!p||!p.chapter||!text(p.chapter.title,60)||!p.chapter.title.trim()||!Array.isArray(p.chapter.lines)||p.chapter.lines.some(x=>!line(x)))add('章節標題或轉場文字無效');
   if(!p||!p.ui||typeof p.ui!=='object'||Object.values(p.ui).some(v=>!text(v,120)))add('介面文字無效');
@@ -62,7 +62,8 @@
  }
  /* Chapters (v0.153): quests with a `chapter` field are played by the chapter runtime. Their numbers are ids the
     runtime looks up (scenes, temporary allies, the companion template), so a text or empty value is refused here. */
- const CHAPTER_ACTIONS=['','allies','talk','recruit'],CHAPTER_ALLY_IDS=[900000002,900000003,900000004];
+ const cid=v=>typeof v==='string'&&/^[a-z0-9-]{1,60}$/.test(v);
+ const CHAPTER_ACTIONS=['','allies','talk','recruit'],CHAPTER_ALLY_IDS=['story-ally-1','story-ally-2','story-ally-3'];
  function chapterIssues(q,ctx={}){
   const out=[],add=m=>out.push(q.id+'：章節：'+m),c=q.chapter,int=v=>Number.isSafeInteger(v),text=(v,max=400)=>typeof v==='string'&&v.length<=max,line=x=>x&&['npc','player','narrator'].includes(x.kind)&&text(x.speaker,40)&&text(x.text,2000);
   if(!c||typeof c!=='object'||Array.isArray(c))return [q.id+'：章節設定無效'];
@@ -73,18 +74,18 @@
   if(!scenes||!scenes.length||scenes.some((x,i)=>!x||x.id!==i+1||!text(x.name,60)||!x.name.trim()||!text(x.place,60)))add('場景必須依序編號（1 起）並有名稱與地點');
   if(!Array.isArray(c.openPages)||c.openPages.some(x=>!text(x,40)||!x))add('開放頁面清單無效');
   const allies=Array.isArray(c.allies)?c.allies:null;
-  if(!allies||allies.length>CHAPTER_ALLY_IDS.length||allies.some(a=>!a||!CHAPTER_ALLY_IDS.includes(a.id)||!int(a.template)||a.template<0||!text(a.name,20)||!a.name.trim())||new Set((allies||[]).map(a=>a?.id)).size!==(allies||[]).length)add('臨時隊友必須使用保留 ID（'+CHAPTER_ALLY_IDS.join('、')+'）、整數範本與名稱');
-  if(c.companion!==undefined&&(!int(c.companion)||c.companion<0))add('加入的夥伴範本必須是整數');
+  if(!allies||allies.length>CHAPTER_ALLY_IDS.length||allies.some(a=>!a||!CHAPTER_ALLY_IDS.includes(a.id)||!cid(a.template)||!text(a.name,20)||!a.name.trim())||new Set((allies||[]).map(a=>a?.id)).size!==(allies||[]).length)add('臨時隊友必須使用保留 ID（'+CHAPTER_ALLY_IDS.join('、')+'）、夥伴 id 範本與名稱');
+  if(c.companion!==undefined&&!cid(c.companion))add('加入的夥伴範本必須是夥伴 id');
   if(Array.isArray(ctx.companions)){
    const exists=id=>ctx.companions.some(a=>a?.id===id);
-   if(c.companion!==undefined&&int(c.companion)&&!exists(c.companion))add('加入的夥伴範本不存在');
-   for(const a of allies||[])if(a&&int(a.template)&&!exists(a.template))add('臨時隊友範本不存在：'+a.template);
+   if(c.companion!==undefined&&cid(c.companion)&&!exists(c.companion))add('加入的夥伴範本不存在');
+   for(const a of allies||[])if(a&&cid(a.template)&&!exists(a.template))add('臨時隊友範本不存在：'+a.template);
   }
   if(!c.ui||typeof c.ui!=='object'||Object.values(c.ui).some(v=>!text(v,120)))add('介面文字無效');
   if(c.ending!==undefined&&(!c.ending||!text(c.ending.title,60)||!text(c.ending.button,20)||!Array.isArray(c.ending.lines)||c.ending.lines.some(l=>!line(l))))add('結尾卡片無效');
   for(const s of Array.isArray(q.stages)?q.stages:[]){const x=s?.chapter,label='階段 '+s?.id+'：';
    if(!x||!int(x.scene)||!scenes?.some(y=>y?.id===x.scene)||!CHAPTER_ACTIONS.includes(x.action)||!text(x.hint)||x.actionLabel!==undefined&&!text(x.actionLabel,40))add(label+'場景、動作或提示無效');
-   else if(x.action==='recruit'&&!int(c.companion))add(label+'招募動作需要設定加入的夥伴');
+   else if(x.action==='recruit'&&!cid(c.companion))add(label+'招募動作需要設定加入的夥伴');
    else if(x.action==='allies'&&!allies?.length)add(label+'臨時隊友動作需要設定隊友');
   }
   return out;
@@ -125,7 +126,7 @@
    for(const s of q.stages){if(!s||!graph.has(s.id))continue;const sl=label+s.id+'：';
     if(s.encounter!==undefined){const e=s.encounter;
      if(!e||typeof e.enabled!=='boolean'||typeof e.name!=='string'||typeof e.repeatable!=='boolean'||!Number.isInteger(e.mapIndex)||e.mapIndex<0||ctx.maps&&!ctx.maps[e.mapIndex]||!Array.isArray(e.enemies))add(sl+'任務關卡設定無效');
-     else if(e.enabled){if(!e.name.trim()||ctx.maps?.[e.mapIndex]?.mapType==='final'||!e.enemies.length||e.enemies.reduce((n,x)=>n+x.count,0)>20)add(sl+'任務關卡需一般地區與 1～20 隻敵人');for(const x of e.enemies){const m=ctx.monsters?.find(m=>m.id===x.monsterId);if(!x||typeof x.monsterId!=='string'||!Number.isInteger(x.count)||x.count<1||x.count>20||ctx.monsters&&(!m||m.mapIndex!==e.mapIndex||m.kind==='final'))add(sl+'任務關卡敵人引用無效');}}
+     else if(e.enabled){if(!e.name.trim()||!e.enemies.length||e.enemies.reduce((n,x)=>n+x.count,0)>20)add(sl+'任務關卡需一般地區與 1～20 隻敵人');for(const x of e.enemies){const m=ctx.monsters?.find(m=>m.id===x.monsterId);if(!x||typeof x.monsterId!=='string'||!Number.isInteger(x.count)||x.count<1||x.count>20||ctx.monsters&&(!m||(m.mapId!==undefined?m.mapId!==ctx.maps?.[e.mapIndex]?.id:m.mapIndex!==e.mapIndex)))add(sl+'任務關卡敵人引用無效');}}
     }
     conditions(s.conditions,sl);rewards(s.rewards,sl);effects(s.effects,sl);
     if(typeof s.name!=='string'||typeof s.speaker!=='string'||typeof s.description!=='string'||!Array.isArray(s.dialogue)||s.dialogue.some(x=>!x||!['npc','player','narrator'].includes(x.kind)||typeof x.speaker!=='string'||typeof x.text!=='string'))add(sl+'劇情文字無效');

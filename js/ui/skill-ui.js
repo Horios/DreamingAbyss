@@ -58,7 +58,7 @@ const DEFAULT_CORE_ICONS={
   '裂地斬':'sword','堅毅壁壘':'shield','反擊之刃':'sword','浴血重擊':'axeBlood','聖鋼裁決':'sword','不屈戰意':'shield',
   '火焰箭':'fire','冰霜護幕':'ice','餘燼爆發':'fire','奧術汲取':'shadow','灼熱射線':'fire','魔力迴響':'wind',
   '穿透箭':'pierce','林間休憩':'eagleEye','連射':'volley','獵手印記':'trap','疾風箭雨':'volley','生命之箭':'pierce',
-  '聖光審判':'light','治癒禱言':'heal','懲戒':'shadow','生命泉源':'heal','黎明聖印':'light','神聖庇護':'light'
+  '聖光審判':'light','治癒禱言':'heal','慈光禱言':'heal','懲戒':'shadow','生命泉源':'heal','黎明聖印':'light','神聖庇護':'light'
 };
 const DEFAULT_SUPPORT_ICONS={
   '戰吼':'sword','守護誓言':'shield','破甲怒吼':'axe',

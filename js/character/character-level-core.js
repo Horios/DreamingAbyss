@@ -138,7 +138,6 @@ function applyDefaultSkillPlan(){
   for(let job=0;job<CLASSES.length;job++){
     for(let i=0;i<CLASSES[job].skills.length;i++){
       const sk=CLASSES[job].skills[i],plan=CORE_PLAN[job]?.[i]||{},meta=runtimeCoreMeta(job,i);
-      if(job===3&&[2,3].includes(i)&&SKILL_ELEMENTS[job]?.[i]==='light')SKILL_ELEMENTS[job][i]='shadow';
       if(Number.isInteger(plan.level))sk[2]=plan.level;
       dropRemovedFields(meta);
       meta.weaponTypes=Array.isArray(plan.weaponTypes)?[...plan.weaponTypes]:(Array.isArray(meta.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[]);
@@ -321,7 +320,7 @@ if(typeof rewardGroupKill==='function'){
     const out=levelRewardGroupKillBase(e);
     if(eligible&&e.rewarded&&party){
       const cfg=levelSettings();
-      const raw=e.kind==='boss'||e.kind==='final'?cfg.bossKillXp:e.kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp;
+      const raw=e.kind==='boss'?cfg.bossKillXp:e.kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp;
       const killXp=Math.max(0,Math.floor(Number(raw)||0));
       if(killXp>0)for(const h of heroes())gainCharacterXp(h,killXp);
     }
@@ -375,7 +374,6 @@ function normalizeLevelDocument(input){
   // Documents from before v0.150 still carry the old default skill levels; they convert once.
   const legacyLevels=!doc.balanceSettings.meta.characterLevelVersion&&Number(doc.balanceSettings.meta.masteryOverhaulVersion||0)<1;
   if(legacyLevels)migrateLegacyRequiredLevelsDocument(doc);
-  if(legacyLevels&&doc.classes?.[3]?.skills?.[2]?.element==='light'&&doc.classes?.[3]?.skills?.[3]?.element==='light'){doc.classes[3].skills[2].element='shadow';doc.classes[3].skills[3].element='shadow';}
   // v0.161–v0.257 documents (masteryOverhaulVersion 1) stored 0-based gates; character levels count from 1.
   const zeroBased=!doc.balanceSettings.meta.characterLevelVersion&&Number(doc.balanceSettings.meta.masteryOverhaulVersion||0)>=1;
   const up=v=>Math.max(0,Math.floor(Number(v)||0))+1;

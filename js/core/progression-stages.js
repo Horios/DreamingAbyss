@@ -60,7 +60,7 @@
   function hasClearedMap1(p = getParty()) {
     if (!p) return false;
     const clears = p.mapClears || {};
-    const firstMapId = getSettings()?.maps?.catalog?.[0]?.id || 'map0';
+    const firstMapId = getSettings()?.maps?.catalog?.[0]?.id || 'map-nameless-forest';
     if (clears[firstMapId] || clears.map0) return true;
     const maxMap = Math.max(
       Number(p.map) || 0,

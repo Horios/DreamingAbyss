@@ -114,12 +114,11 @@ function validateSave(input,{companion=false}={}) {
   if(s.materials&&typeof s.materials==='object')for(const key of REMOVED_CRAFT_MATERIALS)delete s.materials[key];
   if(Array.isArray(s.gems)&&s.gems.length===3){s.gems=[...s.gems,...Array(GEMS.length-3).fill(0)];if(Array.isArray(s.sockets))s.sockets=s.sockets.map((v,i)=>v===1&&CLASSES[s.job]?.skills?.[i]?.[1]==='proc'?2:v===2&&CLASSES[s.job]?.skills?.[i]?.[1]==='active'?3:v);}
   delete s.sp;delete s.ap;delete s.stats;
-  // v0.161 removed character levels. A save that still has one keeps the maps that level could enter (mapAccess);
-  // the old level and XP themselves are dropped.
-  if(s.lv!==undefined||s.xp!==undefined||s.xpFraction!==undefined){if(Number.isInteger(s.lv)&&s.lv>=1){if(s.mapAccess===undefined)s.mapAccess=legacyLevelMapAccess(s.lv,!!s.won);s.legacyLevel=Math.min(999,s.lv);}delete s.lv;delete s.xp;delete s.xpFraction;}
+  // v0.161 removed character levels; the old level and XP are dropped.
+  if(s.lv!==undefined||s.xp!==undefined||s.xpFraction!==undefined){if(Number.isInteger(s.lv)&&s.lv>=1)s.legacyLevel=Math.min(999,s.lv);delete s.lv;delete s.xp;delete s.xpFraction;}
+  delete s.mapAccess;
   // legacyLevel only lives until the party loader turns it into party.legacySkillLevel (level-removal.js).
   if(s.legacyLevel!==undefined&&!int(s.legacyLevel,1,999))delete s.legacyLevel;
-  if(s.mapAccess!==undefined&&(!Array.isArray(s.mapAccess)||s.mapAccess.length>MAPS.length||s.mapAccess.some(i=>!int(i,0,MAPS.length-1))||new Set(s.mapAccess).size!==s.mapAccess.length))fail('地圖開放紀錄無效');
   if(!int(s.job,0,3)||!int(s.map,0,MAPS.length-1))fail('角色或地圖無效');
   if(s.companionMastery!==undefined){if(s.companionLevel===undefined)s.companionLevel=s.companionMastery;delete s.companionMastery;}
   delete s.mastery;
@@ -163,7 +162,7 @@ function validateSave(input,{companion=false}={}) {
     if(!legacy&&!int(g.job,0,3))fail('裝備職業無效');
     if(g.boss!==undefined&&!int(g.boss,0,5))fail('首領裝備無效');
     if(g.difficulty!==undefined&&!int(g.difficulty,0,2))fail('裝備難度無效');
-    if(g.region!==undefined&&(!int(g.region,0,MAPS.length-1)||g.region===6||g.boss===undefined||regionFamily(g.region)!==g.boss||(g.tier!==undefined&&regionTier(g.region)!==g.tier)))fail('裝備來源無效');
+    if(g.region!==undefined&&(!int(g.region,0,MAPS.length-1)||g.boss===undefined||regionFamily(g.region)!==g.boss||(g.tier!==undefined&&regionTier(g.region)!==g.tier)))fail('裝備來源無效');
     for(const a of g.affix)if(!object(a)||!int(a.type,0,legacy?3:18)||!num(a.value,0,RULES.affixMax)||!legacy&&!int(a.rank,0,3)||[4,5].includes(a.type)&&!int(a.skill,0,MAX_SAVE_SKILLS-1)||[12,14].includes(a.type)&&!['fire','ice','wind','light','shadow'].includes(a.element)||a.type===13&&!['beast','plant','undead','construct','demon','spirit'].includes(a.race))fail('詞條資料無效');
   }
   if(!array(s.equipped,5)||new Set(s.equipped.filter(Boolean)).size!==s.equipped.filter(Boolean).length||!s.equipped.every((id,i)=>id===null||s.bag.some(g=>g.id===id&&gearEquipPositions(g).includes(i)&&(legacy||gearWearableJobs(g).includes(s.job)))))fail('穿戴資料無效');
@@ -177,10 +176,10 @@ function validateSave(input,{companion=false}={}) {
   if(!object(b)||!int(b.next,0,8.64e15)||!int(b.serial)||!Array.isArray(b.tasks)||b.tasks.length>12||!EmberwildCommissions.validBoard(b))fail('委託看板無效');
   for(const q of b.tasks) {
     if(q.designVersion===1){
-      if(!object(q)||typeof q.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(q.id)||questIds.has(q.id)||!int(q.map,0,MAPS.length-1)||q.map===6||!EmberwildQuestDesign.validSnapshot(q))fail('委託設計內容無效');
+      if(!object(q)||typeof q.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(q.id)||questIds.has(q.id)||!int(q.map,0,MAPS.length-1)||!EmberwildQuestDesign.validSnapshot(q))fail('委託設計內容無效');
       questIds.add(q.id);continue;
     }
-    if(!object(q)||typeof q.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(q.id)||questIds.has(q.id)||!int(q.map,0,MAPS.length-1)||q.map===6||!EmberwildCommissions.validSource(q,MAPS)||!int(q.n,1,100)||!['gear','gem'].includes(q.kind)||!int(q.gem,0,GEM_KINDS-1)||!int(q.slot,0,3)||![2,3].includes(q.rar)||typeof q.done!=='boolean')fail('委託內容無效');
+    if(!object(q)||typeof q.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(q.id)||questIds.has(q.id)||!int(q.map,0,MAPS.length-1)||!EmberwildCommissions.validSource(q,MAPS)||!int(q.n,1,100)||!['gear','gem'].includes(q.kind)||!int(q.gem,0,GEM_KINDS-1)||!int(q.slot,0,3)||![2,3].includes(q.rar)||typeof q.done!=='boolean')fail('委託內容無效');
     questIds.add(q.id);
   }
   if(!int(s.difficulty,0,2)||!array(s.modeClears,3)||!s.modeClears.every(v=>int(v)))fail('難度資料無效');

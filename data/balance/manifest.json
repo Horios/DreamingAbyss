@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 165,
+  "dataRevision": 176,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "d5ed52268f47ff738a21379af517368ebd433a81d875ce42f7b3aeced6072760",
-    "bytes": 619872
+    "sha256": "c9f345496a6af9b6464fdf1fd4e8fea11881ba76cac22551e1d73a9a669e8d45",
+    "bytes": 456596
   },
   "layout": {
     "": [
@@ -74,7 +74,6 @@
   "compatibility": {
     "loader": "data/balance.json",
     "positionalReferences": [
-      "balanceSettings.monsters.catalog[].mapIndex",
       "classes[] (job index)",
       "skillSystem.definitions[].jobs"
     ],
@@ -117,9 +116,9 @@
       "file": "meta/notes.json",
       "source": "notes",
       "present": true,
-      "version": 9,
-      "sha256": "f885e2869c98deb52edb99f64ba98b5a17dccb5abdedaf0b38b196a759f2a613",
-      "bytes": 8346,
+      "version": 10,
+      "sha256": "3286d244e9386d758866844f232ee292622ea99e11e07f024ffdfbbee27aaa0a",
+      "bytes": 7650,
       "dependsOn": [],
       "validators": [
         "field-rules"
@@ -175,9 +174,9 @@
       "file": "world/maps.json",
       "source": "balanceSettings.maps",
       "present": true,
-      "version": 8,
-      "sha256": "40b98024fa66f3efde0bf3dc7066a9fef0e1f53c060bda9658a3c3040268b6ce",
-      "bytes": 1024,
+      "version": 12,
+      "sha256": "aa440b115e5fd7af86ba52b9a8b0b306c36ba6250a5638be025c622d995ec14a",
+      "bytes": 1174,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -193,9 +192,9 @@
       "file": "world/monsters.json",
       "source": "balanceSettings.monsters",
       "present": true,
-      "version": 9,
-      "sha256": "ee75016bd33807288797f7547e45a70460649f5bbc219906d1f6aa797a4bc324",
-      "bytes": 12808,
+      "version": 11,
+      "sha256": "2590bf8c95fd2e16fdd1b2510654ee47ad580598bec168ee25827ac08c72646d",
+      "bytes": 12837,
       "dependsOn": [
         "combat/skills",
         "world/maps"
@@ -215,9 +214,9 @@
       "file": "world/drops.json",
       "source": "balanceSettings.drops",
       "present": true,
-      "version": 18,
-      "sha256": "4aa2f4595bba738982b3d9db88bdd972aec30e5da6495c82cb94338130495cbb",
-      "bytes": 27106,
+      "version": 19,
+      "sha256": "e1bd000587a4823709d958e507fc3d063856073af096a596091dee68552f3fac",
+      "bytes": 27021,
       "dependsOn": [
         "items/items",
         "world/monsters"
@@ -249,9 +248,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 12,
-      "sha256": "297bd2fae40ccf7fb947198feb7eb9c94a287bcf2e3445441d4a7c9a230bda40",
-      "bytes": 3455,
+      "version": 13,
+      "sha256": "bdcc121a6b15fee6beb20feaad1209ca022ec62135f9c3056bd3108c3b3e1e00",
+      "bytes": 3209,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
@@ -289,9 +288,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 37,
-      "sha256": "f434d50930f0f774add8b58a0cd020cddaebef0cb2cd6dbc2ee4f178e74bf0ea",
-      "bytes": 113423,
+      "version": 43,
+      "sha256": "15ad96939a6cbb6dade1125a32ec7672e9661bc53c2629112976caa356dceb2d",
+      "bytes": 42164,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -310,9 +309,9 @@
       "file": "combat/skill-system.json",
       "source": "skillSystem.*",
       "present": true,
-      "version": 19,
-      "sha256": "ea31ac7badbbd80aa013c2a34c409462f1ed8df175415d02714e1ec0465e148e",
-      "bytes": 5357,
+      "version": 20,
+      "sha256": "40a17cfb15ab60bcd0c55282fd17f481dd0a0ae2c1cc0161ca91763c3b9779f2",
+      "bytes": 5389,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -341,9 +340,9 @@
       "file": "characters/classes.json",
       "source": "classes",
       "present": true,
-      "version": 28,
-      "sha256": "17cfeebfd08dbd9b07c766824f9c44894bfff2cdd17daf9eef4b9259b2c2727f",
-      "bytes": 117969,
+      "version": 33,
+      "sha256": "3f941fd0afec7374a6fecaf18c9a1577835bd85d3d821651ff0d041faf0d5402",
+      "bytes": 62599,
       "dependsOn": [
         "systems/quests",
         "world/maps"
@@ -360,9 +359,9 @@
       "file": "characters/support-skills.json",
       "source": "supportSkills",
       "present": true,
-      "version": 11,
-      "sha256": "431e28d9739e3a6966e7bd39f7581da0a714abaf3218626628216fa5844cd4fb",
-      "bytes": 19081,
+      "version": 14,
+      "sha256": "cf190b2f7bde6f05cfb0199ee7ed28d24e56084940581a6bcef70c313502e75f",
+      "bytes": 1222,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -391,9 +390,9 @@
       "file": "characters/companions.json",
       "source": "companions",
       "present": true,
-      "version": 11,
-      "sha256": "afbf22e62c65f73fd1bac022e18b2702a49391c09e4aa4bc42121a8231bd7cf0",
-      "bytes": 2587,
+      "version": 15,
+      "sha256": "5b782b6d87143b3b1f7dcf959a3cbdcbe0c12df43f509d71f7d6934bc07bd53f",
+      "bytes": 2752,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -407,9 +406,9 @@
       "file": "characters/passives.json",
       "source": "passiveDefinitions",
       "present": true,
-      "version": 19,
-      "sha256": "9b71e8fd434653ff52e22fa9f1792d77d221bef0c9cebba8e7ff8c7d2f1867e7",
-      "bytes": 2711,
+      "version": 21,
+      "sha256": "9bb901da1d879c877436811305aa65f8b077ffdb7d65d6b50bed341fe1bc3301",
+      "bytes": 2716,
       "dependsOn": [],
       "validators": [
         "field-rules"
@@ -421,9 +420,9 @@
       "file": "characters/companion-settings.json",
       "source": "companionSettings, companionTokens",
       "present": true,
-      "version": 5,
-      "sha256": "919aea5197062a7d163543d1e14f0132d2d5815e2ac6a1730851e7aa9c872b25",
-      "bytes": 13450,
+      "version": 6,
+      "sha256": "50b6b9fd3715ad1d330f32c53eb979e916dbf80143a6894c6ef5eec41186c216",
+      "bytes": 13223,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -523,9 +522,9 @@
       "file": "items/inventory-icons.json",
       "source": "inventoryIcons",
       "present": true,
-      "version": 30,
-      "sha256": "3eab6ebbd19b47d680e1af9ce750e77e0cbc8603e9614c47e579f65764004576",
-      "bytes": 18221,
+      "version": 31,
+      "sha256": "2954225cff930b4529446cbf51941da7f4caa6c32a1c8aa65a604ef821d4bc55",
+      "bytes": 18233,
       "dependsOn": [
         "characters/classes",
         "characters/companion-settings",
@@ -643,9 +642,9 @@
       "file": "systems/shop.json",
       "source": "shopSettings",
       "present": true,
-      "version": 9,
-      "sha256": "78d7a21305ff67abcd6707a892faaa8388531163ceafa32dedc5782bae72544c",
-      "bytes": 15331,
+      "version": 10,
+      "sha256": "46f3240ad554a86643db6be7b8a03200042aac0928f3ca187f1fa781404388ee",
+      "bytes": 15372,
       "dependsOn": [
         "items/items",
         "world/maps"
@@ -678,9 +677,9 @@
       "file": "systems/wishing-lake.json",
       "source": "wishingLake",
       "present": true,
-      "version": 6,
-      "sha256": "f270618ac35635c1d2bb65ba2d7bce94d4a3589fcfed9b95e4bc7e7029d94c95",
-      "bytes": 5080,
+      "version": 7,
+      "sha256": "5beb767440e33fc47a29dcfd3155193bdd2eee11213f89c9dafaeb13fe88b7d8",
+      "bytes": 5308,
       "dependsOn": [
         "characters/companions",
         "characters/progression",

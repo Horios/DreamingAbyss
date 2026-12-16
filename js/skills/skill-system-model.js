@@ -183,8 +183,6 @@
     }
     const x=g.skillSockets;
     if(x.version!==VERSION||!integer(x.count,0,3)||!Array.isArray(x.gems)||x.gems.length!==x.count||x.gems.some(id=>id!==null&&!integer(id,0,14)))throw Error('裝備寶石孔資料無效：'+g.id);
-    // v0.323 removed 凝膠緩衝／凝膠復原: 凝膠護符 (shared group 4, slot 3, form 2) now carries 修復凝膠, other gear drops the skill.
-    if(g.skillId==='gel-guard'||g.skillId==='gel-recovery'){if(g.formJob===4&&g.slot===3&&g.form===2&&g.boss===undefined)g.skillId='gel-mending';else delete g.skillId;}
     if(g.skillId!==undefined&&g.skillId!==null&&(typeof g.skillId!=='string'||system&&!system.definitions.some(s=>s.id===g.skillId)))throw Error('裝備技能不存在：'+g.skillId);
     return g;
   }

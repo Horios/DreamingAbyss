@@ -63,13 +63,7 @@ function finalizeBattleStatistics(result){
   save();
   if(tab==='statistics')render();
 }
-function battleDeathMoveName(e){
-  if(e?.kind!=='final')return '普通攻擊';
-  const fb=GAMEPLAY_SETTINGS.combat.finalBoss,turn=e.turn||0;
-  if(turn>fb.enrageAfterTurn)return '狂暴攻擊';
-  if(turn%Math.max(1,Math.round(fb.specialEveryTurns))===0)return '日蝕打擊';
-  return '普通攻擊';
-}
+function battleDeathMoveName(){return '普通攻擊';}
 function battleStatLootSnapshot(){
   const h=party?.members?.[0];
   if(!h)return null;

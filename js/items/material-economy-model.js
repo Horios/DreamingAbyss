@@ -1,10 +1,9 @@
 /* Shared material-yield calibration. Samples defeated monsters, never encounter count. */
 (function(root){
- const maps=d=>d.balanceSettings.maps.catalog,monsters=d=>d.balanceSettings.monsters.catalog;
+ const maps=d=>d.balanceSettings.maps.catalog,monsters=d=>{const list=d.balanceSettings.maps.catalog;return d.balanceSettings.monsters.catalog.map(m=>typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:list.findIndex(x=>x.id===m.mapId)}:m);};
  const weight=m=>Math.max(.0001,Number(m.spawnWeight)||1);
  function killMix(d,mi){
   const m=maps(d)[mi],cat=monsters(d).filter(x=>x.mapIndex===mi&&x.enabled!==false);
-  if(m.mapType==='final'){const rows=cat.filter(x=>x.kind==='final'||['normal','elite'].includes(x.kind)).map(x=>({id:x.id,kind:x.kind==='final'?'final':x.kind==='elite'||x.stageElite?'elite':'normal',count:x.kind==='final'?1:x.stageCount??1})),total=rows.reduce((s,x)=>s+x.count,0);return rows.map(x=>({...x,share:x.count/total}));}
   const roaming=cat.filter(x=>['normal','elite'].includes(x.kind)),elites=roaming.filter(x=>x.kind==='normal'&&x.eliteEnabled!==false),p=m.eliteEnabled&&elites.length?m.eliteChance:0,total=roaming.reduce((s,x)=>s+weight(x),0),et=elites.reduce((s,x)=>s+weight(x),0);
   return [...roaming.map(x=>({id:x.id,kind:x.kind,share:(1-p)*weight(x)/total})),...elites.map(x=>({id:x.id,kind:'elite',share:p*weight(x)/et}))].filter(x=>x.share>0);
  }

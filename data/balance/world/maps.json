@@ -11,7 +11,7 @@
   ],
   "catalog": [
     {
-      "id": "map0",
+      "id": "map-nameless-forest",
       "name": "無名密林",
       "min": 1,
       "max": 5,
@@ -19,8 +19,13 @@
       "icon": "",
       "color": "#34483a",
       "parallel": false,
-      "mapType": "normal",
-      "progressionGate": false,
+      "element": "wind",
+      "races": [
+        "spirit",
+        "beast",
+        "plant",
+        "plant"
+      ],
       "eliteEnabled": true,
       "eliteChance": 0.06,
       "bossEnabled": true,
@@ -30,7 +35,7 @@
       "recommendedGearLevel": 5
     },
     {
-      "id": "map1",
+      "id": "map-outer-wilds",
       "name": "城外荒野",
       "min": 6,
       "max": 10,
@@ -38,8 +43,13 @@
       "icon": "",
       "color": "#8c643b",
       "parallel": false,
-      "mapType": "normal",
-      "progressionGate": false,
+      "element": "shadow",
+      "races": [
+        "beast",
+        "spirit",
+        "undead",
+        "undead"
+      ],
       "eliteEnabled": true,
       "eliteChance": 0.06,
       "bossEnabled": true,

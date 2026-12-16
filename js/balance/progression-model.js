@@ -93,12 +93,6 @@
         "eliteAttack": 1.2,
         "eliteDefense": 1.1,
         "bossDefense": 1.2
-      },
-      "finalBoss": {
-        "level": 40,
-        "hp": 5500,
-        "attack": 95,
-        "defense": 35
       }
     },
     "rewards": {
@@ -180,15 +174,15 @@
     return out;
   }
   function baseMonsterStats(settings,level,kind='normal',row={}){
-    const n=settings.monsters.normal,k=settings.monsters.kindMultipliers,f=settings.monsters.finalBoss;
-    const hp=Number(row.baseStats?.hp)>0?row.baseStats.hp:kind==='final'?f.hp:(n.hpBase+level*n.hpPerLevel+level*level*n.hpQuadratic)*(kind==='boss'?k.bossHp:kind==='elite'?k.eliteHp:1);
-    const atk=Number(row.baseStats?.attack)>0?row.baseStats.attack:kind==='final'?f.attack:(n.attackBase+level*n.attackPerLevel)*(kind==='boss'?k.bossAttack:kind==='elite'?k.eliteAttack:1);
-    const def=Number(row.baseStats?.defense)>=0?row.baseStats.defense:kind==='final'?f.defense:level*n.defensePerLevel*(kind==='boss'?k.bossDefense:kind==='elite'?k.eliteDefense:1);
+    const n=settings.monsters.normal,k=settings.monsters.kindMultipliers;
+    const hp=Number(row.baseStats?.hp)>0?row.baseStats.hp:(n.hpBase+level*n.hpPerLevel+level*level*n.hpQuadratic)*(kind==='boss'?k.bossHp:kind==='elite'?k.eliteHp:1);
+    const atk=Number(row.baseStats?.attack)>0?row.baseStats.attack:(n.attackBase+level*n.attackPerLevel)*(kind==='boss'?k.bossAttack:kind==='elite'?k.eliteAttack:1);
+    const def=Number(row.baseStats?.defense)>=0?row.baseStats.defense:level*n.defensePerLevel*(kind==='boss'?k.bossDefense:kind==='elite'?k.eliteDefense:1);
     return {hp:Math.max(1,Math.round(hp*(row.hpMultiplier??1))),atk:Math.max(1,Math.round(atk*(row.attackMultiplier??1))),def:Math.max(0,Math.round(def*(row.defenseMultiplier??1)))};
   }
   function scaleMonsterStats(settings,level,kind,mode,base){
     const a=settings.monsters.awakened,d=settings.difficulty.modes[mode]||settings.difficulty.modes[0];let {hp,atk,def}=base;
-    if(level>a.threshold&&kind!=='final'){
+    if(level>a.threshold){
       const n=level-a.threshold;
       hp=Math.round(hp*(a.hpBaseMultiplier+n*a.hpPerLevel));
       atk=Math.round(atk*(a.attackBaseMultiplier+n*a.attackPerLevel));
@@ -198,7 +192,7 @@
   }
   function monsterStats(settings,level,kind='normal',mode=0,row={}){return scaleMonsterStats(settings,level,kind,mode,baseMonsterStats(settings,level,kind,row));}
   function enemyGold(settings,level,kind='normal',mode=0){
-    const c=settings.rewards?.gold??defaults.settings.rewards.gold,key=kind==='final'?'boss':kind;
+    const c=settings.rewards?.gold??defaults.settings.rewards.gold,key=kind;
     const base=c.base+level*c.perLevel+level*level*(c.quadratic??0);
     const mult=c.kindMultiplier?.[key]??settings.rewards.kindMultiplier[key]??1;
     const difficulty=settings.difficulty.modes[mode]?.goldMultiplier??1;

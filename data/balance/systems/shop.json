@@ -294,7 +294,7 @@
     {
       "id": "equipment_lv1",
       "name": "Lv.1 裝備",
-      "mapId": "map0",
+      "mapId": "map-nameless-forest",
       "level": 1,
       "initiallyUnlocked": true,
       "unlockMapIds": [],
@@ -467,11 +467,11 @@
     {
       "id": "equipment_lv10",
       "name": "Lv.10 荒野套裝",
-      "mapId": "map1",
+      "mapId": "map-outer-wilds",
       "level": 10,
       "initiallyUnlocked": false,
       "unlockMapIds": [
-        "map0"
+        "map-nameless-forest"
       ],
       "order": 2,
       "entries": [

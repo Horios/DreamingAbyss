@@ -1,6 +1,6 @@
 [
   {
-    "id": "partner10-passive1",
+    "id": "lorne-attack-boost",
     "name": "攻擊強化",
     "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
     "kind": "buff",
@@ -12,7 +12,7 @@
       }
     ],
     "requiredLevel": 8,
-    "partnerId": 10,
+    "partnerId": "lorne",
     "timing": {
       "cooldownSeconds": 0,
       "mpCost": 0,

@@ -11,9 +11,9 @@
     Object.freeze({id:'phoenix',name:'鳳凰',art:svg('<path d="M31 25c-3-6-1-11 5-15l-1 10 7-3-4 11M29 30 13 19l5 16-8-2 15 13M36 30l15-11-5 16 8-2-15 13M26 36l6 8 6-8M25 46l-2 9 9-6 9 6-2-9" fill="currentColor" fill-opacity=".14"/><path d="m27 30 5 5 5-5m-9-5 3 1m5-1-3 1"/>')})
 ,
     ...['guardian','mage','ranger','healer'].map(base=>Object.freeze({id:base+'-f',name:{guardian:'女守衛',mage:'女秘法師',ranger:'女遊俠',healer:'女療癒者'}[base],base})),
-    // Character designs of the story companions 艾琳 (13) and 洛恩 (10); with paintings on they belong to them only.
-    Object.freeze({id:'erin',name:'艾琳',base:'healer',owner:13}),
-    Object.freeze({id:'veteran',name:'洛恩',base:'guardian',owner:10})
+    // Character designs of the story companions 艾琳 (irene) and 洛恩 (lorne); with paintings on they belong to them only.
+    Object.freeze({id:'erin',name:'艾琳',base:'healer',owner:'irene'}),
+    Object.freeze({id:'veteran',name:'洛恩',base:'guardian',owner:'lorne'})
   ]);
   const byId=new Map(catalog.map(x=>[x.id,x]));
   const defaults=['guardian','mage','ranger','healer'];
@@ -32,7 +32,8 @@
   const allowed=c=>!painted()||c.owner===undefined;
   const choices=()=>catalog.filter(c=>painted()?c.owner===undefined:!!c.art);
   // Companions alternate between the male and female painting of their class .
-  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return Number.isInteger(h?.companionId)&&h.companionId%2===1?base+'-f':base;};
+  const FEMALE_COMPANIONS=new Set(['irene']);
+  const defaultId=h=>{const base=defaults[h?.job];if(!base)return 'wanderer';return FEMALE_COMPANIONS.has(h?.companionId)?base+'-f':base;};
   const resolved=h=>{
     if(painted()){const own=catalog.find(c=>c.owner!==undefined&&c.owner===h?.companionId);if(own)return own;}
     const c=byId.get(h?.avatarId);return c&&allowed(c)?c:byId.get(defaultId(h));
@@ -65,7 +66,7 @@
     picker={key,label:picker?picker.label:modal.getAttribute('aria-labelledby')};
     modal.classList.add('character-avatar-dialog');modal.dataset.view='character-avatar';
     modal.setAttribute('aria-labelledby','character-avatar-title');
-    modal.innerHTML=`<h2 id="character-avatar-title">${esc(characterName(h))} · 角色代表圖示</h2><p class="small">選擇主角的代表圖示，探索畫面會同步顯示。</p><div class="character-avatar-options" aria-label="角色代表圖示選項">${choices().map(choice=>`<button type="button" class="character-avatar-option avatar-${choice.base||choice.id}" data-avatar-choice="${choice.id}" aria-pressed="${current.id===choice.id}" onclick="setCharacterAvatar(${key},'${choice.id}')">${art(choice)}<span>${choice.name}</span>${current.id===choice.id?'<small>目前使用</small>':'<small>選擇圖示</small>'}</button>`).join('')}</div><div class="actions"><button type="button" onclick="setCharacterAvatar(${key},'')">使用職業預設圖示</button><button type="button" onclick="closeModal()">取消</button></div>`;
+    modal.innerHTML=`<h2 id="character-avatar-title">${esc(characterName(h))} · 角色代表圖示</h2><p class="small">選擇主角的代表圖示，探索畫面會同步顯示。</p><div class="character-avatar-options" aria-label="角色代表圖示選項">${choices().map(choice=>`<button type="button" class="character-avatar-option avatar-${choice.base||choice.id}" data-avatar-choice="${choice.id}" aria-pressed="${current.id===choice.id}" onclick="setCharacterAvatar(${keyLiteral(key)},'${choice.id}')">${art(choice)}<span>${choice.name}</span>${current.id===choice.id?'<small>目前使用</small>':'<small>選擇圖示</small>'}</button>`).join('')}</div><div class="actions"><button type="button" onclick="setCharacterAvatar(${keyLiteral(key)},'')">使用職業預設圖示</button><button type="button" onclick="closeModal()">取消</button></div>`;
     if(!modal.open)modal.showModal();
     modal.querySelector('[aria-pressed="true"]')?.focus();return true;
   };
@@ -99,7 +100,7 @@
     return img?`<figure class="character-full-portrait avatar-${c.base||c.id}" data-avatar-id="${c.id}">${img}${h===party.members[0]?pickerRow(h):''}</figure>`:'';
   }
   // The protagonist chooses an avatar on the 角色能力 page only; exploration shows the same choice.
-  const pickerRow=h=>`<div class="character-avatar-picker-row">${control(h)}<button type="button" onclick="showCharacterAvatarPicker(${memberKey(h)})">更換代表圖示</button></div>`;
+  const pickerRow=h=>`<div class="character-avatar-picker-row">${control(h)}<button type="button" onclick="showCharacterAvatarPicker(${keyArg(h)})">更換代表圖示</button></div>`;
   const characterBase=characterView;
   characterView=function(){
     const h=typeof pageHero==='function'?pageHero('character'):state;

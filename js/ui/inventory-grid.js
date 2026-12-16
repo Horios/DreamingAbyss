@@ -263,7 +263,7 @@
     let html=opts?`<div class="bag-actions">${t.id==='gems'?'<button type="button" onclick="openTownHub(\'materials\')">寶石製作／分解</button>':''}${choose('排序',stackSort[t.id],opts,'setBagStackSort(this.value)')}`:'<div class="bag-actions">';
     if(t.id==='items'){
       const target=pageHero('equipment')||party.members[0],heroes=typeof enlistedHeroes==='function'?enlistedHeroes():party.members;
-      if(heroes.length>1)html+=`<label class="bag-field"><span>使用角色</span><select aria-label="使用角色" onchange="selectPageHero('equipment',Number(this.value))">${heroes.map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${attr(characterName(h))}</option>`).join('')}</select></label>`;
+      if(heroes.length>1)html+=`<label class="bag-field"><span>使用角色</span><select aria-label="使用角色" onchange="selectPageHero('equipment',parseMemberKey(this.value))">${heroes.map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${attr(characterName(h))}</option>`).join('')}</select></label>`;
       html+=`<span class="small bag-supply">${attr(characterName(target))}目前藥水效果：<span class="supply-countdown" data-job="${memberKey(target)}">${attr(supplyStatus(target)||'無')}</span></span>`;
       const v=globalThis.EmberwildRegionVouchers?.ledger?.()?.stacks||[];if(v.length>1)html+=`<button type="button" onclick="useRegionVouchers('all')">一鍵使用全部收益券</button>`;
     }

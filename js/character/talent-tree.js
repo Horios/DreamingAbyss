@@ -4,7 +4,7 @@
 (()=>{
   'use strict';
   const M=EmberwildTalents,T=()=>globalThis.__EMBERWILD_TEAMS,S=()=>globalThis.__EMBERWILD_SKILLS;
-  const SKILL={heavyStrike:'class0-initial2',chaseShot:'class2-initial0',mending:'job3-core1'};
+  const SKILL={heavyStrike:'warrior-heavy-strike',chaseShot:'archer-multishot',mending:'priest-healing-prayer'};
   const ABNORMAL_EFFECTS=new Set(['slow','skillSlow','fracture','weaken','damageAmp']);
   const MENDING_SECONDS=5,MENDING_SHARE=.5,BLESSING_RATIO=.3,WEAKNESS_RATIO=.5,WEAKNESS_BONUS=1.15,CURSE_TRANSFER_SHARE=.3;
   const player=()=>party?.members?.[0]||null;

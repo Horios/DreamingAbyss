@@ -300,16 +300,16 @@
     "description": "提升全隊共用等級 1 級，後備與名冊夥伴同步成長。"
   },
   {
-    "id": "item:companion-ticket-10",
+    "id": "item:companion-ticket-lorne",
     "kind": "item",
-    "key": "companion-ticket-10",
+    "key": "companion-ticket-lorne",
     "iconType": "auto",
     "description": "讓指定夥伴加入隊伍的招募券。"
   },
   {
-    "id": "item:companion-ticket-13",
+    "id": "item:companion-ticket-irene",
     "kind": "item",
-    "key": "companion-ticket-13",
+    "key": "companion-ticket-irene",
     "iconType": "auto",
     "description": "讓指定夥伴加入隊伍的招募券。"
   },

@@ -1,17 +1,17 @@
 [
   {
-    "id": 10,
+    "id": "lorne",
     "job": 0,
-    "description": "專注劍術輸出；技能：嘲諷、攻擊強化、破甲怒吼。",
+    "description": "專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。",
     "core": [
-      17
+      "lorne-provoke"
     ],
     "active": [
-      17
+      "lorne-provoke"
     ],
     "proc": [],
     "support": [
-      4
+      "warrior-armor-break-roar"
     ],
     "weapon": "sword",
     "rating": "D",
@@ -20,7 +20,7 @@
     },
     "duplicateTicketGold": 100,
     "passives": [
-      "partner10-passive1"
+      "lorne-attack-boost"
     ],
     "initialStats": {
       "hp": 47,
@@ -65,20 +65,20 @@
     }
   },
   {
-    "id": 13,
+    "id": "irene",
     "job": 3,
-    "description": "專注隊伍治療；技能：治癒禱言、復活、神聖庇護。",
+    "description": "專注隊伍治療；技能：慈光禱言、復活、神聖庇護。",
     "core": [
-      8,
-      19,
-      10
+      "irene-mercy-prayer",
+      "irene-resurrection",
+      "irene-sanctuary"
     ],
     "active": [
-      8,
-      19
+      "irene-mercy-prayer",
+      "irene-resurrection"
     ],
     "proc": [
-      10
+      "irene-sanctuary"
     ],
     "support": [],
     "weapon": "holyStaff",

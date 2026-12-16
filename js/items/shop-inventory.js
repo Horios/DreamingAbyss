@@ -61,7 +61,7 @@
   }
   generateMarket=function(){
     const serial=(Number.isSafeInteger(party?.market?.serial)?party.market.serial:0)+1;
-    const tier=Math.max(1,regionTier((typeof worldIsFinalMap==='function'&&worldIsFinalMap(party.map))?Math.max(0,party.map-1):party.map)),offers=[];
+    const tier=Math.max(1,regionTier(party.map)),offers=[];
     for(let i=0;i<SHOP_SETTINGS.randomOffers.offerCount;i++){const rule=weightedRule();if(!rule)break;offers.push(offerFromRule(rule,serial,offers.length,tier));}
     for(const rule of SHOP_SETTINGS.randomOffers.entries)if(rule.enabled&&rule.selection==='extra'&&Math.random()<rule.chance)offers.push(offerFromRule(rule,serial,offers.length,tier));
     return {serial,offers,dayKey:localDayKey(),refreshCount:party?.market?.refreshCount||0};
@@ -207,7 +207,7 @@
     const vouchers=globalThis.EmberwildRegionVouchers?.inventorySlots?.()||{slots:[],action:''},ticketSlots=[...tickets.map(slot),...companions,...vouchers.slots];
     const group=(id,title,body,extra='')=>`<section class="panel inventory-item-group" data-inventory-group="${id}"><div class="inventory-item-group-head"><h2>${title}</h2>${extra}</div>${body}</section>`;
     const list=items=>`<div class="account-item-list">${items.join('')}</div>`;
-    return heading('ITEMS / 帳號共用','道具庫存')+`<section class="panel"><div class="inventory-item-controls">${needsTarget?`<label>使用角色 <select onchange="selectPageHero('equipment',Number(this.value))">${(typeof enlistedHeroes==='function'?enlistedHeroes():party.members).map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${esc(characterName(h))}</option>`).join('')}</select></label>`:''}<span class="small">點擊項目查看詳細資料及使用／販售。</span></div></section>`
+    return heading('ITEMS / 帳號共用','道具庫存')+`<section class="panel"><div class="inventory-item-controls">${needsTarget?`<label>使用角色 <select onchange="selectPageHero('equipment',parseMemberKey(this.value))">${(typeof enlistedHeroes==='function'?enlistedHeroes():party.members).map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${esc(characterName(h))}</option>`).join('')}</select></label>`:''}<span class="small">點擊項目查看詳細資料及使用／販售。</span></div></section>`
       +(ticketSlots.length?group('tickets','票券',list(ticketSlots),vouchers.action):'')
       +group('potions','藥水',`<div class="inventory-supply-status">${esc(characterName(target))}目前裝備藥水：<span class="supply-countdown" data-job="${memberKey(target)}">${esc(supplyStatus(target)||'無')}</span></div>${potions.length?list(potions.map(slot)):'<p class="empty">尚未持有藥水。</p>'}`)
       +(others.length?group('others','其他道具',list(others.map(slot))):'')

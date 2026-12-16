@@ -1,6 +1,7 @@
 /* Shared inventory catalogue derived from the existing balance references. */
 (function(root){
   const kinds=['equipment','item','material','gem','token','skill'],copy=x=>structuredClone(x);
+  function monsterRows(doc){const maps=doc?.balanceSettings?.maps?.catalog||[];return (doc?.balanceSettings?.monsters?.catalog||[]).map(m=>m&&typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:maps.findIndex(x=>x.id===m.mapId)}:m);} // 怪物以 mapId 指向地圖，換算地圖位置供查找
   const materialGlyphs={'鍛鐵':'anvil','粉塵':'sparkles','寶石粉塵':'gem','以太鍛鐵':'anvil','光輝碎塊':'sparkles','升級卷軸':'scroll-text'};
   const tokenGlyphs={berserk:'swords',guardian:'shield',pursuit:'crosshair',arcane:'wand-sparkles',echo:'audio-lines',hunt:'bow-arrow',prayer:'hand-heart',revival:'heart-pulse',plunder:'droplets',endurance:'hourglass'};
   function fallback(kind,key,item){
@@ -14,7 +15,7 @@
     const out=[],seen=new Set(),add=(kind,key,name,item)=>{key=String(key);const id=kind+':'+key;if(!key||seen.has(id))return;seen.add(id);out.push({id,kind,key,name:name||key,fallback:fallback(kind,key,item)});};
     const exclusive=new Set([...(doc.skillSystem?.equipment?.formRules||[]).filter(r=>r.dropOnly).map(r=>r.formId),...(doc.story?.gearRewards||[]).map(r=>r.formId)]);
     for(const [job,slots] of (doc.equipmentForms||[]).entries())for(const [slot,forms] of slots.entries())for(const [index,form] of forms.entries()){add('equipment','form:'+job+':'+slot+':'+index,form.name,{...form,slot});Object.assign(out.at(-1),{job,slot,index,weaponType:form.weaponType,...(exclusive.has(form.id)?{exclusive:true}:{})});}
-    for(const [region,map] of (doc.balanceSettings?.maps?.catalog||[]).entries())if(map.mapType!=='final'&&region!==6&&map.bossEnabled!==false)for(const [job,cls] of (doc.classes||[]).entries()){const slot=[0,1,2,0,1,3][Math.max(0,Math.min(5,map.family??0))];add('equipment','boss:'+region+':'+job,map.name+' BOSS・'+cls.name+'・'+['武器','護甲','副手','飾品'][slot],{slot});Object.assign(out.at(-1),{job,slot,region});}
+    for(const [region,map] of (doc.balanceSettings?.maps?.catalog||[]).entries())if(map.bossEnabled!==false)for(const [job,cls] of (doc.classes||[]).entries()){const slot=[0,1,2,0,1,3][Math.max(0,Math.min(5,map.family??0))];add('equipment','boss:'+region+':'+job,map.name+' BOSS・'+cls.name+'・'+['武器','護甲','副手','飾品'][slot],{slot});Object.assign(out.at(-1),{job,slot,region});}
     for(const [job,cls] of (doc.classes||[]).entries())for(const [index,sk]of (cls.skills||[]).entries())add('skill','core:'+job+':'+index,sk.name);
     for(const [job,list]of (doc.supportSkills||[]).entries())for(const [index,sk]of list.entries())add('skill','support:'+job+':'+index,sk.name);
     for(const item of doc.items||[])add('item',item.id,item.name,item);add('item','level_scroll','升級卷軸');
@@ -22,12 +23,12 @@
     for(const p of doc.companions||[])add('item','companion-ticket-'+p.id,'夥伴招募券 - '+p.name);
     for(const key of ['鍛鐵','粉塵','以太鍛鐵','光輝碎塊','寶石粉塵'])add('material',key,key);
     for(const r of doc.balanceSettings?.economy?.materialPrices||[])if(r.key!=='升級卷軸')add('material',r.key,r.key);
-    for(const m of doc.balanceSettings?.monsters?.catalog||[])if(m.material)add('material',m.material,m.material);
+    for(const m of monsterRows(doc))if(m.material)add('material',m.material,m.material);
     for(const r of [...(doc.balanceSettings?.drops?.entries||[]),...(doc.balanceSettings?.equipment?.salvage?.extraRewards||[])])if(r.type==='material')add('material',r.key,r.key);
     ['赤焰石','疾風石','靈巧石','生息石','守護石'].forEach((name,i)=>{for(let tier=0;tier<3;tier++)add('gem',i+tier*5,name+'・'+(tier+1)+'階');});
     for(const t of doc.companionTokens?.catalog||[])add('token',t.id,t.name);
     for(const pool of [doc.shopSettings?.fixedOffers,doc.shopSettings?.randomOffers])for(const r of pool?.entries||[])if(r.type==='material'&&r.key!=='region')add('material',r.key,r.key);
-    for(const m of doc.balanceSettings?.monsters?.catalog||[])if(m.kind==='boss'&&m.material)for(const [mode,prefix]of [[1,'困難'],[2,'地獄']]){add('material','【'+prefix+'】'+m.material,'【'+prefix+'】'+m.material);Object.assign(out.find(r=>r.id==='material:【'+prefix+'】'+m.material),{region:m.mapIndex,difficulty:mode});}
+    for(const m of monsterRows(doc))if(m.kind==='boss'&&m.material)for(const [mode,prefix]of [[1,'困難'],[2,'地獄']]){add('material','【'+prefix+'】'+m.material,'【'+prefix+'】'+m.material);Object.assign(out.find(r=>r.id==='material:【'+prefix+'】'+m.material),{region:m.mapIndex,difficulty:mode});}
     for(const r of doc.inventoryIcons||[])if(r.kind==='material')add('material',r.key,r.key);
     for(const r of doc.inventoryIcons||[])for(const p of r.salvageRewards||[])if(p.type==='material')add('material',p.key,p.key);
     const byId=new Map(out.map(r=>[r.id,Object.assign(r,{sources:[],sourceDetails:[],recipes:[],craftingIngredient:r.kind==='material'||r.kind==='item'&&(doc.items||[]).some(x=>x.id===r.key)})]));
@@ -35,11 +36,11 @@
     if(doc.crafting?.etherIron){const r=doc.crafting.etherIron;source('material','以太鍛鐵','craft','以太鍛鐵製作','crafting');for(const [key,n]of [['粉塵',r.dust],['鍛鐵',r.ore]])byId.get('material:'+key)?.recipes.push({id:'etherIron',name:'以太鍛鐵製作',quantity:n});}
     for(const [pool,label] of [[doc.shopSettings?.fixedOffers,'固定商店'],[doc.shopSettings?.randomOffers,'隨機商店']])for(const r of pool?.entries||[]){
       if(r.enabled===false)continue;
-      if(r.type==='material'&&r.key==='region'){for(const m of doc.balanceSettings?.monsters?.catalog||[])if(m.material&&m.enabled!==false)source('material',m.material,'shop',label+'（地區材料）','shopSettings');}
+      if(r.type==='material'&&r.key==='region'){for(const m of monsterRows(doc))if(m.material&&m.enabled!==false)source('material',m.material,'shop',label+'（地區材料）','shopSettings');}
       else if(r.type==='gem'&&r.key==='random'){for(let i=0;i<5;i++)source('gem',i,'shop',label,'shopSettings');}
       else{const kind=['ore','dust','material'].includes(r.type)?'material':r.type,key=r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key;source(kind,key,'shop',label,'shopSettings');}
     }
-    const monsters=(doc.balanceSettings?.monsters?.catalog||[]).filter(m=>m.enabled!==false||m.kind!=='boss'&&(m.bossStageCount||0)>0);
+    const monsters=monsterRows(doc).filter(m=>m.enabled!==false||m.kind!=='boss'&&(m.bossStageCount||0)>0);
     for(const r of doc.balanceSettings?.drops?.entries||[]){
       if(r.enabled===false)continue;
       const targets=monsters.filter(m=>(!r.sources?.length||r.sources.includes(m.id))&&(!r.kinds?.length||r.kinds.includes(m.kind)||m.kind==='normal'&&m.eliteEnabled!==false&&r.kinds.includes('elite')));
@@ -71,7 +72,7 @@
       if(!Object.hasOwn(record,'description')){
         const native=object(doc,row),rules=[...(doc.shopSettings?.fixedOffers?.entries||[]),...(doc.shopSettings?.randomOffers?.entries||[])];
         const rule=rules.find(r=>r.description&&((row.kind==='item'&&r.type==='item'&&r.key===row.key)||(row.kind==='gem'&&r.type==='gem'&&(r.key===row.key||r.key==='random'))||(row.kind==='material'&&((r.type==='material'&&(r.key===row.key||r.key==='region'))||(r.type==='ore'&&row.key==='鍛鐵')||(r.type==='dust'&&row.key==='粉塵')))));
-        const bossSource=(doc.balanceSettings?.monsters?.catalog||[]).find(m=>m.material===row.key);
+        const bossSource=monsterRows(doc).find(m=>m.material===row.key);
         record.description=(native?.description||native?.desc||undefined)??descriptionDefaults[row.id]??rule?.description??(row.key.startsWith('companion-ticket-')?'讓指定夥伴加入隊伍的招募券。':bossSource?'取自'+bossSource.name+'的探索素材。':row.kind==='material'?'共用材料。':'');
       }
       if(typeof record.description!=='string'||record.description.length>2000)throw Error('物品說明必須是最多 2000 字的文字：'+row.id);
@@ -100,7 +101,7 @@
       if(key==='粉塵')return ['素材','裝備成長素材','強化／洗鍊／合成材料'];
       if(key==='光輝碎塊')return ['素材','裝備成長素材','詞條保留材料'];
       const plain=key.replace(/^【(?:困難|地獄)】/,'');
-      if((doc.balanceSettings?.monsters?.catalog||[]).some(m=>m.kind==='boss'&&m.material===plain))return ['素材','製作材料','BOSS 裝備製作材料',key.startsWith('【困難】')?'困難材料':key.startsWith('【地獄】')?'地獄材料':'普通材料'];
+      if(monsterRows(doc).some(m=>m.kind==='boss'&&m.material===plain))return ['素材','製作材料','BOSS 裝備製作材料',key.startsWith('【困難】')?'困難材料':key.startsWith('【地獄】')?'地獄材料':'普通材料'];
 
       if(row.sources.includes('craft'))return ['素材','製作材料','製作材料','強化材料'];
       return ['素材','通用素材','區域通用素材'];
@@ -116,7 +117,7 @@
   const sourceLabels={shop:'商店',monster:'怪物',salvage:'分解',craft:'鍛造',quest:'任務／成就',mail:'信箱',initial:'初始配發'};
   const modes=['普通','困難','地獄'],classGear=[['長劍','板甲','戰旗','飾品'],['法杖','法袍','魔典','飾品'],['長弓','皮甲','箭袋','飾品'],['權杖','聖衣','聖徽','飾品']];
   function enrich(doc,out){
-    const maps=doc.balanceSettings?.maps?.catalog||[],monsters=doc.balanceSettings?.monsters?.catalog||[],byId=new Map(out.map(r=>[r.id,r])),meta=new Map((doc.inventoryIcons||[]).map(r=>[r.kind+':'+r.key,r]));
+    const maps=doc.balanceSettings?.maps?.catalog||[],monsters=monsterRows(doc),byId=new Map(out.map(r=>[r.id,r])),meta=new Map((doc.inventoryIcons||[]).map(r=>[r.kind+':'+r.key,r]));
     for(const row of out){row.sourceDetails=[];row.sources=[];row.uses=[];row.warnings=[];row.regions=row.region===undefined?[]:[row.region];row.jobs=row.job===undefined?[]:[row.job];row.elements=[];row.weaponTypes=row.weaponType?[row.weaponType]:[];row.storage=row.kind==='material'?row.key==='鍛鐵'?'共用鍛鐵庫':row.key==='粉塵'?'共用粉塵庫':'共用材料庫':row.kind==='gem'?'共用屬性寶石庫':row.kind==='equipment'||row.kind==='token'?'共用裝備實例庫':'共用消耗品庫';}
     function add(kind,key,type,label,section,path='',rule={},active=true,usage=false){const row=byId.get(kind+':'+key);if(!row)return;const ref={type,label,section,path,active,...rule};const list=usage?row.uses:row.sourceDetails;if(!list.some(x=>x.type===type&&x.label===label&&x.path===path))list.push(ref);if(!usage&&active&&!row.sources.includes(type))row.sources.push(type);}
     const use=(kind,key,type,label,section,path='',rule={})=>add(kind,key,type,label,section,path,rule,true,true);
@@ -220,7 +221,7 @@
       if(!r||!kinds.includes(r.kind)||typeof r.key!=='string'||!r.key.trim()||r.key.length>100||['__proto__','constructor','prototype'].includes(r.key)){errors.push('道具圖示第 '+(i+1)+' 筆種類或名稱無效');continue;}
       const id=r.kind+':'+r.key;if(seen.has(id))errors.push('道具圖示重複：'+id);seen.add(id);
       // A ticket row of a companion the document no longer has is left over, not an error (companions can be deleted).
-      if(r.kind!=='material'&&!known.has(id)&&!(r.kind==='item'&&/^companion-ticket-\d+$/.test(r.key)))errors.push('道具圖示引用不存在的道具：'+id);
+      if(r.kind!=='material'&&!known.has(id)&&!(r.kind==='item'&&/^companion-ticket-[a-z0-9-]+$/.test(r.key)))errors.push('道具圖示引用不存在的道具：'+id);
       if(r.color!==undefined&&(typeof r.color!=='string'||!/^#[0-9a-fA-F]{6}$/.test(r.color)))errors.push('道具圖示顏色必須是 #RRGGBB：'+id);
       if(r.sellPrice!==undefined&&(!Number.isSafeInteger(r.sellPrice)||r.sellPrice<0||r.sellPrice>1e9))errors.push('個別道具售價必須是 0～1000000000 的整數：'+id);
       if(r.categoryPath!==undefined&&(!Array.isArray(r.categoryPath)||r.categoryPath.length<2||r.categoryPath.length>5||!['裝備','素材','消耗品'].includes(r.categoryPath[0])||r.categoryPath.some(x=>typeof x!=='string'||!x.trim()||x!==x.trim()||x.length>40)))errors.push('道具分類必須為 2～5 層，每層最多 40 字：'+id);

@@ -34,7 +34,7 @@
  const regionKey=(map,difficulty)=>map+':'+difficulty;
  const num=(v,min=0,max=1e15)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):0;
  const modeName=d=>MODES?.[d]?.name||['普通','困難','地獄'][d]||'';
- function eligibleMap(map){return Number.isInteger(map)&&map>=0&&map<MAPS.length&&!(typeof isFinalMap==='function'&&isFinalMap(map));}
+ function eligibleMap(map){return Number.isInteger(map)&&map>=0&&map<MAPS.length;}
  // Price of one consumed unit, using the shop definitions (legacy potions are the standard heal potion).
  function unitPrice(key){
   const [kind,id]=key.split(/:(.+)/);if(kind!=='item')return 0;
@@ -223,7 +223,7 @@
  // One member's estimated kill XP for one ticket: the locked enemy distribution x the current kill XP settings.
  function memberXp(v){
   const cfg=globalThis.__EMBERWILD_CHARACTER_LEVEL?.levelSettings?.()||{};let xp=0;
-  for(const [key,n] of Object.entries(v.enemies||{})){const kind=key.split('|')[1];xp+=n*Math.max(0,Number(kind==='boss'||kind==='final'?cfg.bossKillXp:kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp)||0);}
+  for(const [key,n] of Object.entries(v.enemies||{})){const kind=key.split('|')[1];xp+=n*Math.max(0,Number(kind==='boss'?cfg.bossKillXp:kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp)||0);}
   return xp;
  }
  const teamSize=()=>Math.max(1,typeof heroes==='function'?heroes().length:party?.active?.length||1);

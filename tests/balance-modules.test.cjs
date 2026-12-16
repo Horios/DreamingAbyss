@@ -43,7 +43,7 @@ test('change paths separate record values, key fields and structural changes',()
  after.balanceSettings.monsters.catalog[i].hpMultiplier=2;
  let p=M.changes(doc.balanceSettings.monsters,after.balanceSettings.monsters,'balanceSettings.monsters'),c=M.classify(p,{before:doc,after});
  assert.deepEqual(c.map(x=>[x.path,x.kind,x.module,x.record.id]),[['balanceSettings.monsters.catalog.'+i+'.hpMultiplier','value','world/monsters',after.balanceSettings.monsters.catalog[i].id]]);
- after.balanceSettings.monsters.catalog[i].mapIndex=1;
+ after.balanceSettings.monsters.catalog[i].mapId='map-outer-wilds';
  c=M.classify(M.changes(doc.balanceSettings.monsters,after.balanceSettings.monsters,'balanceSettings.monsters'),{before:doc,after});
  assert.deepEqual(c.map(x=>x.kind).sort(),['key','value']);
  const removed=structuredClone(doc);removed.balanceSettings.monsters.catalog.splice(i,1);

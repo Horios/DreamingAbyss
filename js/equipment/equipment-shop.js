@@ -7,7 +7,7 @@
   function migrateClears(p,inferLegacy=false){
     const out={};
     for(const [i,m] of GAMEPLAY_SETTINGS.maps.catalog.entries()){
-      if(p.mapClears?.[m.id]===true||inferLegacy&&(Number(p.achievements?.bossKills?.[i])>0||(p.etherBossClaims||[]).some(key=>String(key).startsWith(i+':'))||(m.mapType==='final'&&p.cleared)))out[m.id]=true;
+      if(p.mapClears?.[m.id]===true||inferLegacy&&(Number(p.achievements?.bossKills?.[i])>0||(p.etherBossClaims||[]).some(key=>String(key).startsWith(i+':'))))out[m.id]=true;
     }
     // Retain clears if the designer temporarily removes a map from the catalog.
     for(const [id,clear] of Object.entries(p.mapClears||{}))if(clear===true)out[id]=true;
@@ -22,8 +22,8 @@
     // several bosses. Legacy counters are consumed only during save migration.
     party.mapClears??={};if(party.mapClears[mapId(index)])return false;
     const old=new Set(party.equipmentShopUnlocked||[]),id=mapId(index);party.mapClears[id]=true;migrateClears(party);
-    if(id==='map0')note('全隊角色等級上限提升至 Lv.15','item');
-    else if(id==='map1')note('全隊角色等級上限提升至 Lv.20','item');
+    if(id==='map-nameless-forest')note('全隊角色等級上限提升至 Lv.15','item');
+    else if(id==='map-outer-wilds')note('全隊角色等級上限提升至 Lv.20','item');
     for(const s of stages())if(!old.has(s.id)&&party.equipmentShopUnlocked.includes(s.id))note('裝備商店永久解鎖 · '+s.name,'item');
     return true;
   };

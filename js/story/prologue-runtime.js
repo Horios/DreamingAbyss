@@ -16,7 +16,7 @@
  const charmWorn=()=>{const h=playerHero();if(!h)return false;const list=globalThis.__EMBERWILD_SKILLS?.worn?.(h);return list?list.some(g=>g.storyRewardKey==='initiation_charm'):(h.bag||[]).some(g=>g.storyRewardKey==='initiation_charm'&&(h.equipped||[]).includes(g.id));};
  const guideTarget=s=>s?.id==='charm'&&charmWorn()?'skills':(s?.guides?.[0]||'');
  const guideDescription=s=>s?.id==='charm'&&charmWorn()?'已穿戴「啟程護符」，請前往技能頁將附帶的「追擊」裝進觸發槽。':(s?.description||'');
- const priest=()=>party?.members.slice(1).find(h=>h.companionId===13||h.job===3&&![900000001,900000002,900000003,900000004].includes(h.companionId));
+ const priest=()=>party?.members.slice(1).find(h=>h.companionId==='irene'||h.job===3&&!['prologue-helper','story-ally-1','story-ally-2','story-ally-3'].includes(h.companionId));
  // v0.226: the charm and gem lessons finish on their stage conditions (charm worn, 追擊 slotted, gem in the first socket).
  const stageMet=id=>{const s=Q()?.stages.find(x=>x.id===id);return !!s&&S().met(s.conditions,R());};
  function satisfied(){switch(stage()){case 'calling':return true;case 'gift':return worn();case 'charm':case 'gem':return stageMet(stage());case 'practice':return !!party.story.flags.onboarding_battle;case 'helper':return !!priest();case 'departure':return true;default:return false;}}
@@ -55,7 +55,7 @@
    if(c?.done&&!partyMember(10)&&!companionTicketCount(10)){grantCompanionTicket(10);story.flags.caravan_warrior_notice=true;}
    // Temporary story actors are no longer needed; their inventory is returned by the existing removal routine.
    globalThis.__EMBERWILD_PROLOGUE_HELPER?.remove();
-   for(const id of [900000002,900000003,900000004])globalThis.__EMBERWILD_TEMP_ALLY?.remove(id);
+   for(const id of ['story-ally-1','story-ally-2','story-ally-3'])globalThis.__EMBERWILD_TEMP_ALLY?.remove(id);
    if(party.questChallenge?.key?.startsWith('prologue/')){party.questChallenge=null;running=false;}
    story.flags.opening_v2=true;
   });

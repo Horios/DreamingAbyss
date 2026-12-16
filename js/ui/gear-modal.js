@@ -46,10 +46,10 @@
     } else if (token) {
       const companions = party.members.slice(1);
       if (wearer) {
-        actions.push(`<button type="button" onclick="unifiedGearAction(()=>unequipCompanionToken(${memberKey(wearer)}))">從 ${esc(characterName(wearer))} 卸下</button>`);
+        actions.push(`<button type="button" onclick="unifiedGearAction(()=>unequipCompanionToken(${keyArg(wearer)}))">從 ${esc(characterName(wearer))} 卸下</button>`);
       } else if (companions.length) {
         const firstComp = companions[0];
-        actions.push(`<button type="button" class="primary" onclick="unifiedGearAction(()=>equipCompanionToken('${esc(g.id)}',${memberKey(firstComp)}))">穿戴給 ${esc(characterName(firstComp))}</button>`);
+        actions.push(`<button type="button" class="primary" onclick="unifiedGearAction(()=>equipCompanionToken('${esc(g.id)}',${keyArg(firstComp)}))">穿戴給 ${esc(characterName(firstComp))}</button>`);
       }
     } else {
       if (wearer) {
@@ -376,7 +376,7 @@
       const modal = $('modal');
       modal.innerHTML = `<h2>${esc(characterName(h))} · 選擇飾品欄位</h2><p>兩個飾品欄位都已裝備物品，請選擇要直接替換哪一格。</p><div class="actions">${positions.map(p => {
         const current = h.bag.find(x => x.id === h.equipped[p]);
-        return `<button type="button" class="primary" onclick="confirmEquipComparison('${esc(g.id)}',${key},${p})">替換 ${esc(EQUIP_POSITION_NAMES[p])}${current ? ' · ' + esc(equipmentDisplayName(current)) : ''}</button>`;
+        return `<button type="button" class="primary" onclick="confirmEquipComparison('${esc(g.id)}',${keyLiteral(key)},${p})">替換 ${esc(EQUIP_POSITION_NAMES[p])}${current ? ' · ' + esc(equipmentDisplayName(current)) : ''}</button>`;
       }).join('')}<button type="button" onclick="closeModal()">取消</button></div>`;
       if (!modal.open) modal.showModal();
       return true;

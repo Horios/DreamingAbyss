@@ -187,7 +187,7 @@
   'gear.socketSlot':()=>$q('#modal[open] [onclick^="unifiedGearSelectSocket("]'),
   'worn.socketOpen':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];if(!g)return null;const pos=h.equipped.indexOf(g.id);
    // On phones a slot's buttons appear in its sheet after the slot is tapped, so the slot itself is pointed at until then.
-   return shown(`[onclick*="openEnhanceWindow('${g.id}'"]`,`main [onclick="selectWornSlot(${memberKey(h)},${pos})"]`);},
+   return shown(`[onclick*="openEnhanceWindow('${g.id}'"]`,`main [onclick="selectWornSlot(${keyArg(h)},${pos})"]`);},
   'enhance.socketTab':()=>$q(`#enhance-window[open] .enhance-menu [onclick*="'socket'"]`),
   'enhance.socketSlot':()=>$q('#enhance-window[open] .enhance-socket'),
   'enhance.gemChoice':()=>$q('#enhance-window[open] .enhance-gem-grid [onclick*="enhanceWindowGem("]:not([disabled])'),

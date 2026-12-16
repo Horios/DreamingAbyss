@@ -12,9 +12,9 @@
   function migrateWorldSaveForCurrentMaps(raw){
     const d=JSON.parse(JSON.stringify(raw));
     const validMap=i=>Number.isInteger(i)&&i>=0&&i<MAPS.length;
-    const validBoardTask=q=>q&&validMap(q.map)&&q.map!==6&&EmberwildCommissions.validSource(q,MAPS);
+    const validBoardTask=q=>q&&validMap(q.map)&&EmberwildCommissions.validSource(q,MAPS);
     const scrubBoard=b=>{if(!b||typeof b!=='object')return;if(Array.isArray(b.tasks)){b.tasks=b.tasks.filter(validBoardTask);if(![1,2].includes(b.dailyVersion)&&b.tasks.length!==3)b.next=0;}};
-    const scrubGear=g=>{if(!g||typeof g!=='object'||g.region===undefined)return;if(!validMap(g.region)||g.region===6||g.boss===undefined||regionFamily(g.region)!==g.boss||(g.tier!==undefined&&regionTier(g.region)!==g.tier))delete g.region;};
+    const scrubGear=g=>{if(!g||typeof g!=='object'||g.region===undefined)return;if(!validMap(g.region)||g.boss===undefined||regionFamily(g.region)!==g.boss||(g.tier!==undefined&&regionTier(g.region)!==g.tier))delete g.region;};
     const scrubHero=h=>{if(!h||typeof h!=='object')return;if(Array.isArray(h.bag))h.bag.forEach(scrubGear);scrubBoard(h.board);};
     if(d.version===3){
       if(Array.isArray(d.members))d.members.forEach(scrubHero);
@@ -48,7 +48,7 @@
     showRegionBestiary=function(){
       const mi=party.map,m=MAPS[mi],mc=typeof worldMapConfig==='function'?worldMapConfig(mi):null;
       const normalRows=m.mobs.map(x=>`<p><b>${esc(x[0])}</b> · ${ELEMENTS[species.get(x[2])?.element||'physical']}／${RACES[species.get(x[2])?.race||'beast']}<br>專屬掉落：${esc(x[2])}</p>`).join('');
-      const bossEnabled=mi===6||mc?.bossEnabled!==false;
+      const bossEnabled=mc?.bossEnabled!==false;
       const bossRow=m.boss?.[0]?`<p><b>${esc(m.boss[0])}</b> · ${ELEMENTS[species.get(m.boss[2])?.element||'physical']}／${RACES[species.get(m.boss[2])?.race||'beast']} ${bossEnabled?'':'<span class="tag">遭遇已停用</span>'}<br>專屬掉落：${esc(m.boss[2])}</p>`:'';
       $('modal').innerHTML=`<h2>${esc(m.name)} · 怪物與掉落</h2>${normalRows}${bossRow}<button onclick="closeModal()">關閉</button>`;$('modal').showModal();
     };

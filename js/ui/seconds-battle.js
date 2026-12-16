@@ -87,15 +87,15 @@
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
  const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
  const FIELD_BACKGROUNDS=Object.freeze({
-  map0:{normal:'map0',boss:'map0-boss'},
-  map1:{normal:'map1',boss:'map1-boss'}
+  map0:{normal:'map-nameless-forest',boss:'map0-boss'},
+  map1:{normal:'map-outer-wilds',boss:'map1-boss'}
  });
  function fieldBackground(){
   const mapIdx=party?.map??0;
   const mapId=(typeof worldMapConfig==='function'?worldMapConfig(mapIdx)?.id:null)||('map'+mapIdx);
   const art=FIELD_BACKGROUNDS[mapId];
   if(!art)return null;
-  const bossActive=!!(party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mapIdx)||foes.some(e=>e.kind==='boss'||e.kind==='final');
+  const bossActive=!!(party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mapIdx)||foes.some(e=>e.kind==='boss');
   const bossPreview=!running&&!foes.length&&globalThis.selectedExplorationCategory?.()==='boss'&&(globalThis.selectedExplorationMap?.()??mapIdx)===mapIdx;
   const boss=bossActive||bossPreview;
   const key=boss?art.boss:art.normal;
@@ -126,7 +126,7 @@
  function card(x,{main=false}={}){
   const h=hero(x),mp=view(x),hpInfo=displayHp(x),mpInfo=displayMp(x);
   const definitions=h?[...x.active.filter(i=>i!==null).map(i=>S.byPosition(x.job,'core',i)),...x.supportSlots.filter(i=>i!==null).map(i=>S.byPosition(x.job,'support',i))].filter(s=>s&&!s.disabled&&['active','support'].includes(s.type)&&S.learned(x,s)):(mp?.skills||[]).map(a=>S.byId(a.id)).filter(Boolean);
-  const kind=h?(x.hp<=0?'倒下':(CLASSES[x.job]?.name||'')+(!heroes().includes(x)?' · 候補':'')):x.kind==='elite'?'菁英':x.kind==='boss'||x.kind==='final'?'BOSS':'普通',showMp=h||mp?.skills.length;
+  const kind=h?(x.hp<=0?'倒下':(CLASSES[x.job]?.name||'')+(!heroes().includes(x)?' · 候補':'')):x.kind==='elite'?'菁英':x.kind==='boss'?'BOSS':'普通',showMp=h||mp?.skills.length;
   const face=currentFace(id(x)),label=esc(title(x)),side=h?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(id(x),side)||[],sig=esc(statusSignature(groups));
   return `<article class="unit seconds-unit seconds-stack ${h&&Number.isInteger(x.job)?'seconds-job-'+x.job:''} ${main?'seconds-protagonist':''} ${x.hp<=0?'fallen':''} ${h&&!heroes().includes(x)?'seconds-reserve':''}" style="--vs-card:${cardColor(x,h)}" data-combat-id="${esc(id(x))}" data-face="${face}" role="button" tabindex="0" aria-label="${label}，${FACE_NAMES[face]}，點擊切換卡片" onclick="EmberwildSecondsUI.cycle('${esc(id(x))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();EmberwildSecondsUI.cycle('${esc(id(x))}');}"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${esc(title(x))}</b><span>${esc(kind)}</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label" data-cast-actor="${esc(id(x))}"></span></div>${portrait(x)}<div class="unit-numbers"><span>HP <b>${hpInfo.shown} / ${Math.ceil(hpInfo.max)}</b></span><span>護盾 <b>${Math.round(x.shield||0)}</b></span></div>${battleHealthMeter(hpInfo.hp,hpInfo.max,battleShieldValue(x))}${showMp?`<div class="seconds-mp" data-mp-actor="${esc(id(x))}"><small>MP ${Math.floor(mpInfo.shown)} / ${Math.floor(mpInfo.maxMp)}</small><i class="seconds-mp-track" aria-hidden="true"><span style="width:${mpInfo.pct}%"></span></i></div>`:''}${x.hp>0?charge(x):''}<div class="unit-status-strip" data-status-strip="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}" role="group" aria-label="${label}目前狀態">${statusIconHTML(id(x),side,title(x),groups,{compact:true})}</div></div><div class="seconds-face seconds-face-charges" data-face-index="1"><div class="seconds-face-title"><b>${label}</b><span>冷卻</span></div><div class="seconds-charge-list">${charge(x)}${[...new Map(definitions.map(s=>[s.id,s])).values()].map(s=>charge(x,s)).join('')}</div></div><div class="seconds-face seconds-face-states" data-face-index="2"><div class="seconds-face-title"><b>${label}</b><span>生效中</span></div><div class="unit-effects seconds-states" data-status-face="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}">${statusIconHTML(id(x),side,title(x),groups,{compact:false})}</div></div><span class="seconds-face-dots" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n===face?'on':''}${n===1&&!showCooldowns?' off':''}"></i>`).join('')}</span></article>`;
  }

@@ -14,7 +14,7 @@
  const statusList=()=>EmberwildStatusCombatState.seconds.instances(),statusDefs=()=>EmberwildStatusCombatState.seconds.definitions();
  // v0.264: each hero and companion has its own base action interval and minimum interval (the speed cap). A companion
  // plan may override its class values (actionTiming); otherwise the class row of combat.seconds.classes applies.
- const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=Number.isInteger(h?.companionId)?globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
+ const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
  const actorInterval=h=>actorTiming(h).baseIntervalSeconds;
  const monsterTiming=x=>source.balanceSettings.monsters.catalog.find(m=>m.id===x.monsterId)?.timing||{};
  // Emergency skills only fire when their condition holds and take the action before any other ready skill.
@@ -123,20 +123,8 @@
   return engine;
  }
  // v0.264: v0.261 retired most class and companion skills (marked deleted, kept in the skill database for later use).
- // Older saves can still hold their cooldown records; drop only records of deleted skills. Monster skills, equipment
- // skills (uniqueSkillId) and token-extracted skills (extractedSkillId) are never marked deleted and are untouched.
- const retired=d=>!!d&&d.deleted===true;
- function purgeRetiredSkills(){
-  if(!party)return 0;let removed=0;
-  for(const h of party.members){
-   const prefix=memberKey(h)+'-';
-   for(const [box,kind] of [[actorCooldowns,'core'],[supportCooldowns,'support']])for(const k of Object.keys(box||{}))if(k.startsWith(prefix)){const i=Number(k.slice(prefix.length));if(Number.isInteger(i)&&retired(S.byPosition(h.job,kind,i))){delete box[k];removed++;}}
-  }
-  for(const a of engine?.actors||[])for(const box of [a.ready,a.readyArchive,a.retryAt])for(const id of Object.keys(box||{}))if(retired(skill(id))&&!a.definition.skills.some(s=>s.id===id)){delete box[id];removed++;}
-  return removed;
- }
  function syncRoster(){
-  if(!ensure())return;purgeRetiredSkills();
+  if(!ensure())return;
   engine.config=engineConfig();
   engine.syncActors([...heroes(),...foes].map(definition));
   const retained=[...party.members,...foes].map(x=>key(x)+':');procReady=Object.fromEntries(Object.entries(procReady).filter(([id])=>retained.some(prefix=>id.startsWith(prefix))));
@@ -183,7 +171,7 @@
   const states=EmberwildControlState.states;
   for(const [actorId,c] of Object.entries(states))for(const kind of ['polymorph','freeze','fear','rage'])if(c[kind]){
    const row=c[kind];if(row.secondsUntil!==undefined)continue;if(kind==='rage'&&Number.isInteger(row.tauntHeroJob)||kind==='polymorph')continue;
-   const x=unit(actorId),duration=t?((x?.kind==='boss'||x?.kind==='final')&&kind!=='fear'?t.bossDurationSeconds:t.durationSeconds):row.turns*config().actionReferenceSeconds;
+   const x=unit(actorId),duration=t?(x?.kind==='boss'&&kind!=='fear'?t.bossDurationSeconds:t.durationSeconds):row.turns*config().actionReferenceSeconds;
    row.secondsUntil=partyClock+duration;row.total=duration;row.turns=duration;
    addTimer('control:'+actorId+':'+kind,actorId,duration,null,{kind:'control',control:kind},kind==='freeze');
   }
@@ -324,19 +312,18 @@
  function finish(){
   if(!ended&&living().length)retreatMinionsAfterBoss();
   if(ended||!foes.length||living().length&&foes.some(e=>e.hp>0))return false;
-  ended=true;const victory=living().length>0,finalAttempt=foes.some(e=>e.kind==='final');
+  ended=true;const victory=living().length>0;
   EmberwildBattleSummary.finish(victory?'victory':'wipe');
   for(const e of foes)if(e.hp<=0&&!e.rewarded)rewardGroupKill(e);
-  const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active||finalAttempt;
+  const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active;
   EmberwildCombatEvents.clear(false,victory&&!special);EmberwildTokenCombatState.restore([]);
   if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{effects=effects.filter(f=>f.kind!=='poison'&&f.kind!=='blind');cleanTimers();reviveFallen();phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
   if(!victory){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));note('全隊戰敗，生命已回滿。');refillParty();foes=[];enemy=null;}
-  else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');if(foes.some(e=>e.kind==='final'))running=false;}
+  else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');}
   if(activeBattleStat)finalizeBattleStatistics(victory?'victory':'wipe');
-  if(finalAttempt){if(victory)EmberwildFinalEncounter.complete(party.map);else EmberwildFinalEncounter.fail(party.map);}
   if(quest)EmberwildQuestEncounter.complete(quest);else if(victory&&party.bossChallenge?.active)EmberwildBossEncounter.complete();
-  // Quest and final-stage eligibility is taken before their completion hooks run.
-  if(!victory&&!quest&&!finalAttempt)globalThis.EmberwildAutoRetry?.afterWipe();
+  // Quest eligibility is taken before its completion hook runs.
+  if(!victory&&!quest)globalThis.EmberwildAutoRetry?.afterWipe();
   return true;
  }
  function thresholds(){return {...config().recovery,...party.explorationRecovery};}
@@ -404,7 +391,7 @@
  }
  function pack(){if(!party)return null;ensure();syncResources();return {version:1,timeline:engine.snapshot(),uidSerial,serial,ended,phase,recoveryUntil,encounterStart,scheduledAt,procReady:copy(procReady)};}
  function restore(raw){engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;pendingRestore=raw;
-  if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* v0.196: a snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;purgeRetiredSkills();syncResources();}
+  if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* v0.196: a snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;syncResources();}
  }
  function migrateLegacy(){
   if(!party)return;const before=partyClock,oldCds=copy(actorCooldowns),oldSupports=copy(supportCooldowns);partyClock=0;scheduledAt=0;restore(null);ensure();syncRoster();
@@ -435,11 +422,11 @@
  const oldReset=resetEncounter;resetEncounter=function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;};
  const MAX_FOES=5;
  const oldSpawn=spawnGroup;spawnGroup=function(...args){
-  const normal=!party.bossChallenge?.active&&!party.questChallenge&&!isFinalMap(party.map),cds=copy(actorCooldowns),supports=copy(supportCooldowns),ids=new Set(party.members.map(key)),vitals=party.members.map(h=>({h,hp:h.hp,mp:h.mp,shield:h.shield})),kept=effects.filter(f=>ids.has(f.target)),statuses=statusList().filter(s=>ids.has(s.targetKey)),controls=EmberwildControlCombatState.pack();
+  const normal=!party.bossChallenge?.active&&!party.questChallenge,cds=copy(actorCooldowns),supports=copy(supportCooldowns),ids=new Set(party.members.map(key)),vitals=party.members.map(h=>({h,hp:h.hp,mp:h.mp,shield:h.shield})),kept=effects.filter(f=>ids.has(f.target)),statuses=statusList().filter(s=>ids.has(s.targetKey)),controls=EmberwildControlCombatState.pack();
   continuing=normal;let out;try{out=oldSpawn(...args);}finally{continuing=false;}
   // At most five foes per encounter. Bosses are kept first; the rest keep their
   // configured order, which is also the order simultaneous deaths resolve in.
-  if(foes.length>MAX_FOES){const keep=new Set(foes.filter(e=>['boss','final'].includes(e.kind)).slice(0,MAX_FOES));for(const e of foes){if(keep.size>=MAX_FOES)break;keep.add(e);}foes=foes.filter(e=>keep.has(e));enemy=foes[0];}
+  if(foes.length>MAX_FOES){const keep=new Set(foes.filter(e=>e.kind==='boss').slice(0,MAX_FOES));for(const e of foes){if(keep.size>=MAX_FOES)break;keep.add(e);}foes=foes.filter(e=>keep.has(e));enemy=foes[0];}
   if(normal){for(const v of vitals){v.h.hp=Math.min(v.hp,stats(v.h).hp);if(v.mp!==undefined)v.h.mp=v.mp;v.h.shield=v.shield;}effects=kept;EmberwildStatusCombatState.seconds.replaceInstances(statuses);EmberwildControlCombatState.restore({...controls,states:Object.fromEntries(Object.entries(controls.states).filter(([id])=>ids.has(id))),summons:[]});}
   actorCooldowns=cds;supportCooldowns=supports;needsRoster=true;return out;
  };
@@ -450,7 +437,7 @@
  globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
  globalThis.DreamingAbyssSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // v0.264: the action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
-  purgeRetiredSkills,previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
+  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},
   // v0.215: the encounter size range for the deployed team (seconds-schema encounterByTeamSize).
   encounterRange(){return Schema.encounterRange(config().encounterByTeamSize,heroes().length);},
@@ -462,7 +449,6 @@
   reduceCooldownSeconds(h,seconds){if(!engine?.actors.some(a=>a.definition.id===key(h))||!(seconds>0))return false;const a=engine.find(key(h)),now=engine.now;for(const box of [a.ready,a.readyArchive])for(const id of Object.keys(box))box[id]=Math.max(now,box[id]-Math.round(seconds*1e6));return true;},
   cooldownReductionText(source,points){return Schema.cooldownReductionText(source,points,cdr());},
   cooldownReductionSummary(points){const t=Schema.cooldownReductionTotals(points,cdr()),r=n=>Math.round(n*1e6)/1e6,parts=[];if(t.percent>0)parts.push('−'+r(t.percent)+'%');if(t.flat>0)parts.push('−'+r(t.flat)+' 秒');return parts.join(' ')||'−0 秒';},
-  bossMultiplier(e){const f=GAMEPLAY_SETTINGS.combat.finalBoss,schedule=config().finalBoss,elapsed=partyClock-encounterStart;if(elapsed>schedule.enrageAfterSeconds)return f.enrageMultiplier;e.secondsSpecialAt??=encounterStart+schedule.specialIntervalSeconds;if(partyClock>=e.secondsSpecialAt){while(e.secondsSpecialAt<=partyClock)e.secondsSpecialAt+=schedule.specialIntervalSeconds;return f.specialMultiplier;}return 1;}
  };
  install(source);
  if(party)migrateLegacy();
