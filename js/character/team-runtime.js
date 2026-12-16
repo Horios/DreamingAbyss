@@ -28,8 +28,8 @@
     h.playerId??=h.job;
     const permanent={playerKey:memberKey(h),classes:{},unlocks:{},payments:{},gemInstances:{},gemSerial:1};
     CLASSES.forEach((_,j)=>permanent.classes[j]={activated:j===h.job,xp:j===h.job?Number(h.companionLevel?.xp)||0:0,advanced:j===h.job&&h.advanced});
-    const p=M.blank('team-1','隊伍 1',h.job,h.skills.length);party.buildSystem={version:M.VERSION,activeId:p.id,serial:2,plans:[p],permanent};snapshot(p);
-    h.skills.forEach((v,i)=>{if(v)permanent.unlocks[M.key(h.job,'core',i)]=true;});for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',skillIndexOf(h.job,'support',id))]=true;
+    const p=M.blank('team-1','隊伍 1',h.job);party.buildSystem={version:M.VERSION,activeId:p.id,serial:2,plans:[p],permanent};snapshot(p);
+    for(const id of learnedIds(h,'core'))permanent.unlocks[M.key(h.job,'core',skillIndexOf(h.job,'core',id))]=true;for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',skillIndexOf(h.job,'support',id))]=true;
     for(const [sid,type] of Object.entries(h.sockets||{})){const id='gem-'+permanent.gemSerial++;permanent.gemInstances[id]=type;p.sockets[sid]=id;}
     delete h.sp;
     refreshUnlocks();syncPoints();
@@ -44,7 +44,7 @@
     const h=player(),hp=new Map(party.members.map(x=>[memberKey(x),x.hp]));h.playerId=build().permanent.playerKey;
     h.job=p.job??0;h.advanced=p.job!==null&&!!build().permanent.classes[p.job]?.advanced;
     for(const field of ['skills','supportLevels','active','procSlots','supportSlots','equipped'])h[field]=copy(p[field]);
-    if(p.job===null){h.skills=Array(CLASSES[0].skills.length).fill(0);h.supportLevels={};}
+    if(p.job===null){h.skills={};h.supportLevels={};}
     h.sockets=p.job===null?{}:Object.fromEntries(Object.entries(p.sockets||{}).map(([sid,id])=>[sid,build().permanent.gemInstances[id]]));
     h.skillLoadout=p.skillLoadout?copy(p.skillLoadout):undefined;h.passiveEnabled=copy(p.passiveEnabled||{});globalThis.__EMBERWILD_SKILLS?.refreshHero(h);delete h.mastery;party.active=[...(p.playerActive?[memberKey(h)]:[]),...p.companions];party.enlisted=[memberKey(h),...p.enlisted];party.selected=memberKey(h);state=h;
     for(const x of party.members.slice(1)){const key=memberKey(x),id=p.tokens[key]??null;x.tokenId=id&&EmberwildTokens.canEquip(findGear(id),x)?id:null;p.tokens[key]=x.tokenId;}
@@ -103,12 +103,12 @@
     const p=b.plans[index];if(!confirm('刪除隊伍方案「'+p.name+'」？整個方案及其配置將永久移除，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'+(id===b.activeId?'刪除後切換至第一個方案「'+b.plans[0].name+'」。':'')))return false;
     return transaction(()=>{releaseSockets(p);b.plans.splice(index,1);if(id===b.activeId){b.activeId=b.plans[0].id;apply(plan());}});
   };
-  globalThis.resetSkills=function(){if(state!==player()||!safe()||!confirm('重置本隊所有技能學習與裝配？永久解鎖與人物等級保留。'))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills.fill(0);p.supportLevels={};p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
-  function learnTeam(kind,i){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,list=kind==='core'?player().skills:player().supportLevels,k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!Number.isInteger(i)||i<0||i>=list.length||list[i])return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,i).join('、'));return false;}return transaction(()=>{list[i]=1;});}
+  globalThis.resetSkills=function(){if(state!==player()||!safe()||!confirm('重置本隊所有技能學習與裝配？永久解鎖與人物等級保留。'))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills={};p.supportLevels={};p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
+  function learnTeam(kind,i){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,pool=kind==='core'?CLASSES[j].skills:SUPPORT[j],k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!Number.isInteger(i)||i<0||i>=pool.length||levelAt(player(),kind,i))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,i).join('、'));return false;}return transaction(()=>{setLevelAt(player(),kind,i,1);});}
   const learnBase=learn,supportBase=learnSupport;
   learn=function(i){return state===player()?learnTeam('core',i):learnBase(i);};learnSupport=function(i){return state===player()?learnTeam('support',i):supportBase(i);};
   globalThis.unlockTeamSkill=function(kind,i){if(!safe()||!['core','support'].includes(kind)||plan().job===null)return false;const j=plan().job,k=M.key(j,kind,i);if(build().permanent.unlocks[k])return true;const missing=unlockMissing(j,kind,i);if(missing.length){toast('尚未達成：'+missing.join('、'));return false;}return transaction(()=>{const r=kind==='core'?coreRule(j,i):supportRule(j,i);for(const m of r.unlockConditions.materials)setMaterialCount(m.name,materialCount(m.name)-m.quantity);build().permanent.unlocks[k]=true;if(r.unlockConditions.materials.length)build().permanent.payments[k]=true;});};
-  const socketBase=socket;socket=function(i,value){if(state!==player())return socketBase(i,value);if(!safe()||plan().job===null||!Number.isInteger(i)||!player().skills[i])return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,i))return false;if(type>=0&&player().gems[type]<1)return false;const sid=skillIdAt(player().job,'core',i);return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
+  const socketBase=socket;socket=function(i,value){if(state!==player())return socketBase(i,value);if(!safe()||plan().job===null||!Number.isInteger(i)||!levelAt(player(),'core',i))return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,i))return false;if(type>=0&&player().gems[type]<1)return false;const sid=skillIdAt(player().job,'core',i);return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
   const baseSave=save;save=function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);};
   const basePack=packParty;packParty=function(){capture();const out=basePack();out.buildSystem=copy(build());return out;};
   // v0.215: equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
@@ -144,11 +144,8 @@
     for(const p of next.plans){
       for(const [key,id] of Object.entries(p.tokens)){const h=partyMember(Number(key)),g=findGear(id),definition=g&&d.companionTokens.catalog.find(t=>t.id===g.tokenId);if(id&&!EmberwildTokens.canEquip(g&&{...g,snapshot:definition||g.snapshot},h))p.tokens[key]=null;}
       if(p.job===null)continue;
-      if(Object.keys(p.supportLevels||{}).some(id=>!(d.supportSkills[p.job]||[]).some(sk=>sk?.id===id||sk?.id===id+'-job'+p.job)))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');
-      for(const [field,count,empty] of [['skills',d.classes[p.job].skills.length,0]]){
-        if(p[field].slice(count).some(v=>v!==empty))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');
-        p[field]=Array.from({length:count},(_,i)=>p[field][i]??empty);
-      }
+      {const has=(pool,id)=>(pool||[]).some(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);
+      if(Object.keys(p.supportLevels||{}).some(id=>!has(d.supportSkills[p.job],id))||Object.keys(p.skills||{}).some(id=>!has(d.classes[p.job].skills,id)))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');}
       // Convert only the unoccupied tail of legacy 2/2/2 slots to the
       // currently configured stable-ID skill slot sizes.
       if(p.skillLoadout){
@@ -176,7 +173,7 @@
           const skill=d.skillSystem.definitions.find(s=>s.id===starter.skillId);
           const adapter=(skill?.adapters||[skill?.adapter]).find(a=>a?.job===p.job&&a.kind==='core');
           if(!adapter||!p.active.includes(adapter.index)||d.classes[p.job].skills[adapter.index]?.activation!=='active')continue;
-          p.skills[adapter.index]=1;
+          setSkillLevel(p,'core',skill.id,1);
           next.permanent.unlocks[p.job+':core:'+adapter.index]=true;
         }
       }
@@ -189,7 +186,7 @@
       if(p.job===null)continue;
       for(const [sid,id] of Object.entries(p.sockets||{})){
         const i=d.classes?.[p.job]?.skills?.findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job'+p.job);
-        if(i>=0&&p.skills[i])continue;
+        if(i>=0&&levelAt(p,'core',i))continue;
         const wasUnlocked=next.permanent.unlocks[p.job+':core:'+i]===true;
         const skill=d.skillSystem?.definitions.find(s=>s.id===sid);
         const gearOnly=skill?.sources?.some(s=>s.type==='equipment')===true;

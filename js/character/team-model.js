@@ -25,7 +25,7 @@
   }
   function budget(){return {};}
   const key=(job,kind,i)=>`${job}:${kind}:${i}`;
-  function blank(id,name,job=null,coreCount=0,supportCount=0){return {id,name,job,playerActive:true,skills:Array(coreCount).fill(0),supportLevels:{},active:[null,null],procSlots:[null,null],supportSlots:[null,null],equipped:Array(5).fill(null),sockets:{},companions:[],enlisted:[],tokens:{},skillLoadout:null,passiveEnabled:{},talents:{class:0,monster:0,companion:0}};}
+  function blank(id,name,job=null){return {id,name,job,playerActive:true,skills:{},supportLevels:{},active:[null,null],procSlots:[null,null],supportSlots:[null,null],equipped:Array(5).fill(null),sockets:{},companions:[],enlisted:[],tokens:{},skillLoadout:null,passiveEnabled:{},talents:{class:0,monster:0,companion:0}};}
   function spent(){return 0;}
   function references(build,id){return build.plans.filter(p=>p.equipped.includes(id)||Object.values(p.tokens).includes(id)).map(p=>({id:p.id,name:p.name}));}
   function clearReferences(build,ids){const set=new Set(ids);for(const p of build.plans){p.equipped=p.equipped.map(id=>set.has(id)?null:id);for(const k of Object.keys(p.tokens))if(set.has(p.tokens[k]))p.tokens[k]=null;}}
@@ -52,16 +52,15 @@
       if(!p||!/^team-\d+$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||Array.from(p.name).length>24||/[\u0000-\u001f]/.test(p.name)||p.job!==null&&(!int(p.job,0,classes.length-1)||!perm.classes[p.job]?.activated))fail('隊伍名稱或職業無效');ids.add(p.id);
       const c=p.job===null?0:classes[p.job].skills.length,s=p.job===null?0:(supports[p.job]||[]).length;
       const supportAt=id=>(supports[p.job]||[]).findIndex(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);p.supportLevels??={};
+      const coreAt=id=>p.job===null?-1:(classes[p.job].skills||[]).findIndex(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);p.skills??={};
+      const coreList=Array.from({length:c},(_,i)=>Object.keys(p.skills).some(id=>coreAt(id)===i)?1:0);
       const supportList=Array.from({length:s},(_,i)=>Object.keys(p.supportLevels).some(id=>supportAt(id)===i)?1:0);
       // Skill pools grow append-only (including independently owned companion skills).
       // Old plans keep their indices; new positions are unlearned and have no gems.
       // Never trim extra saved entries or replace malformed/nonempty data here.
-      for(const [field,count,empty] of [['skills',c,0]]){
-        if(Array.isArray(p[field])&&p[field].length<count)p[field].push(...Array(count-p[field].length).fill(empty));
-      }
-      if(!Array.isArray(p.skills)||p.skills.length!==c||p.skills.some(n=>!int(n,0,1))||!object(p.supportLevels)||Object.entries(p.supportLevels).some(([id,n])=>supportAt(id)<0||!int(n,1,1)))fail('隊伍技能學習資料無效');
-      if(p.skills.some((v,i)=>v&&!perm.unlocks[key(p.job,'core',i)])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',supportAt(id))]))fail('隊伍學習了尚未永久解鎖的技能');
-      for(const [field,list,type] of [['active',p.skills,'active'],['procSlots',p.skills,'proc'],['supportSlots',supportList,null]]){const slots=p[field];if(!Array.isArray(slots)||slots.length!==(p.skillLoadout?globalThis.__EMBERWILD_SKILLS?.slotCounts({job:p.job??0,advanced:true})[type||'support']??2:2)||new Set(slots.filter(v=>v!==null)).size!==slots.filter(v=>v!==null).length||slots.some(i=>i!==null&&(!int(i,0,list.length-1)||!list[i]||type&&classes[p.job].skills[i].activation!==type)))fail('隊伍技能槽無效：'+p.id+'/'+field+'（槽數 '+(slots?.length??'缺少')+'）');}
+      if(!object(p.skills)||Object.entries(p.skills).some(([id,n])=>coreAt(id)<0||!int(n,1,1))||!object(p.supportLevels)||Object.entries(p.supportLevels).some(([id,n])=>supportAt(id)<0||!int(n,1,1)))fail('隊伍技能學習資料無效');
+      if(Object.keys(p.skills).some(id=>!perm.unlocks[key(p.job,'core',coreAt(id))])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',supportAt(id))]))fail('隊伍學習了尚未永久解鎖的技能');
+      for(const [field,list,type] of [['active',coreList,'active'],['procSlots',coreList,'proc'],['supportSlots',supportList,null]]){const slots=p[field];if(!Array.isArray(slots)||slots.length!==(p.skillLoadout?globalThis.__EMBERWILD_SKILLS?.slotCounts({job:p.job??0,advanced:true})[type||'support']??2:2)||new Set(slots.filter(v=>v!==null)).size!==slots.filter(v=>v!==null).length||slots.some(i=>i!==null&&(!int(i,0,list.length-1)||!list[i]||type&&classes[p.job].skills[i].activation!==type)))fail('隊伍技能槽無效：'+p.id+'/'+field+'（槽數 '+(slots?.length??'缺少')+'）');}
       if(p.passiveEnabled!==undefined&&(!object(p.passiveEnabled)||Object.entries(p.passiveEnabled).some(([id,v])=>!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)||typeof v!=='boolean')))fail('隊伍被動啟用設定無效');
       p.passiveEnabled??={};
       // 天賦樹 allocation per plan (talent-model.js); malformed or missing rows become zero.
@@ -72,8 +71,8 @@
       p.equipped=p.equipped.map((id,i)=>{if(id===null)return null;if(typeof id!=='string')fail('装備 UID 無效');const g=owned.get(id);if(!g)return null;if(p.job===null||!wearable(g,p.job,i))fail('隊伍裝備不符職業或位置');return id;});
       for(const [k,id] of Object.entries(p.tokens)){if(!people.has(/^\d+$/.test(k)?Number(k):k)||id!==null&&typeof id!=='string')fail('隊伍信物引用無效');if(id!==null&&!owned.has(id))p.tokens[k]=null;else if(id!==null&&owned.get(id).type!=='companionToken')fail('隊伍信物類型無效');}
       const used=[...p.equipped.filter(Boolean),...Object.values(p.tokens).filter(Boolean)];if(new Set(used).size!==used.length)fail('同一隊伍重複使用物品實體');
-      {const at=sid=>(classes[p.job]?.skills||[]).findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job'+p.job),gems=object(p.sockets)?Object.entries(p.sockets):null;if(!gems||gems.some(([sid,id])=>typeof id!=='string'||!(p.skills[at(sid)]>0)||!Object.hasOwn(perm.gemInstances,id))||new Set(gems.map(([,id])=>id)).size!==gems.length)fail('隊伍技能寶石引用無效');}
-      if(p.job===null&&(p.skills.some(Boolean)||p.equipped.some(Boolean)||p.companions.length||p.enlisted.length||Object.values(p.tokens).some(Boolean)))fail('空白隊伍含有配置');
+      {const at=sid=>(classes[p.job]?.skills||[]).findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job'+p.job),gems=object(p.sockets)?Object.entries(p.sockets):null;if(!gems||gems.some(([sid,id])=>typeof id!=='string'||!(p.skills[sid]>0)||!Object.hasOwn(perm.gemInstances,id))||new Set(gems.map(([,id])=>id)).size!==gems.length)fail('隊伍技能寶石引用無效');}
+      if(p.job===null&&(Object.keys(p.skills).length||p.equipped.some(Boolean)||p.companions.length||p.enlisted.length||Object.values(p.tokens).some(Boolean)))fail('空白隊伍含有配置');
     }
     if(!ids.has(b.activeId)||Number(b.plans.reduce((n,p)=>Math.max(n,Number(p.id.slice(5))),0))>=b.serial)fail('目前隊伍或序號無效');
     const fields=[...Object.keys(blank('team-1','隊伍')),'skillLoadout'];

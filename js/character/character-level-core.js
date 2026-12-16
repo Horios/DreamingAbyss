@@ -218,7 +218,7 @@ gear=function(...args){return ensureGearWeaponType(levelGearBase(...args));};
 function isCompanionHero(h){return !!h&&(h.companionId!==undefined||!!party?.members?.slice(1).includes(h));}
 function ensureHero(h){
   if(!h||!Number.isInteger(Number(h.job)))return h;
-  if(Array.isArray(h.skills))h.skills=h.skills.map(v=>Number(v)>0?1:0);
+  if(h.skills&&typeof h.skills==='object')for(const id of learnedIds(h,'core'))setSkillLevel(h,'core',id,1);
   if(Array.isArray(h.supportLevels))h.supportLevels=h.supportLevels.map(v=>Number(v)>0?1:0);
   delete h.mastery;
   migrateGearList(h.bag);
@@ -259,9 +259,9 @@ function supportMissingRequirements(h,i,forUse=false){
 }
 learn=function(i){
   ensureHero(state);if(!Number.isInteger(i)||!CLASSES[state.job]?.skills?.[i])return;
-  if(state.skills[i])return toast('此技能已學會');
+  if(levelAt(state,'core',i))return toast('此技能已學會');
   const missing=coreMissingRequirements(state,i,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
-  state.skills[i]=1;save();render();toast('已學會 '+CLASSES[state.job].skills[i][0]);
+  setLevelAt(state,'core',i,1);save();render();toast('已學會 '+CLASSES[state.job].skills[i][0]);
 };
 learnSupport=function(i){
   ensureHero(state);if(!Number.isInteger(i)||!SUPPORT[state.job]?.[i])return;
@@ -272,15 +272,15 @@ learnSupport=function(i){
 
 const levelSkillPowerBase=skillPower;
 skillPower=function(i,h=state){
-  if(!h||!Array.isArray(h.skills))return levelSkillPowerBase(i,h);
-  const old=h.skills[i];h.skills[i]=1;
-  try{return levelSkillPowerBase(i,h);}finally{h.skills[i]=old;}
+  if(!h||!h.skills)return levelSkillPowerBase(i,h);
+  const old=levelAt(h,'core',i);setLevelAt(h,'core',i,1);
+  try{return levelSkillPowerBase(i,h);}finally{setLevelAt(h,'core',i,old);}
 };
 const levelProcChanceBase=procChance;
 procChance=function(i,h=state){
-  if(!h||!Array.isArray(h.skills))return levelProcChanceBase(i,h);
-  const old=h.skills[i];h.skills[i]=1;
-  try{return levelProcChanceBase(i,h);}finally{h.skills[i]=old;}
+  if(!h||!h.skills)return levelProcChanceBase(i,h);
+  const old=levelAt(h,'core',i);setLevelAt(h,'core',i,1);
+  try{return levelProcChanceBase(i,h);}finally{setLevelAt(h,'core',i,old);}
 };
 supportAmount=function(job,index){const sk=SUPPORT[job]?.[index];return sk?Number(sk.value)||0:0;};
 
@@ -331,7 +331,7 @@ if(typeof rewardGroupKill==='function'){
 const levelCastBase=castPartySkill;
 castPartySkill=function(h,i,v){
   ensureHero(h);const sk=CLASSES[h.job]?.skills?.[i];
-  if(!sk||!h.skills?.[i]||coreMissingRequirements(h,i,true).length)return false;
+  if(!sk||!levelAt(h,'core',i)||coreMissingRequirements(h,i,true).length)return false;
   return levelCastBase(h,i,v);
 };
 const levelSupportBase=castSupport;
@@ -348,7 +348,7 @@ function prepSaveForLegacyValidator(input){
     if(!h||typeof h!=='object')continue;
     // v0.258: weapon and element masteries were removed; an old save's per-weapon XP is dropped.
     delete h.mastery;
-    if(Array.isArray(h.skills))h.skills=h.skills.map(v=>Number(v)>0?1:0);
+    if(h.skills&&typeof h.skills==='object')for(const id of learnedIds(h,'core'))setSkillLevel(h,'core',id,1);
     if(Array.isArray(h.supportLevels))h.supportLevels=h.supportLevels.map(v=>Number(v)>0?1:0);
   }
   return out;

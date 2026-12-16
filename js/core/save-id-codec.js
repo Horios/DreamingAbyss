@@ -54,9 +54,8 @@
   }
 
   function encodeHero(h,tables){
-    if(!Array.isArray(h.skills)&&h.skills!==undefined)return h; // 已是 id 格式
     const core=idsFor(tables,'core',h.job),support=idsFor(tables,'support',h.job);
-    if('skills' in h)h.skills=toLevels(h.skills,core);
+    if('skills' in h&&Array.isArray(h.skills))h.skills=toLevels(h.skills,core);
     if('active' in h)h.active=toRefs(h.active,core);
     if('procSlots' in h)h.procSlots=toRefs(h.procSlots,core);
     if('sockets' in h&&Array.isArray(h.sockets))h.sockets=toMap(h.sockets,core); // 執行期已是 {技能id: 值}
@@ -67,7 +66,7 @@
   }
   function decodeHero(h,tables){
     const core=idsFor(tables,'core',h.job),support=idsFor(tables,'support',h.job);
-    if('skills' in h)h.skills=fromLevels(h.skills,core,'技能等級');
+    if('skills' in h){if(!plain(h.skills))throw Error('技能等級必須是物件');for(const id of Object.keys(h.skills))position(core,id,'技能等級');}
     if('active' in h)h.active=fromRefs(h.active,core,'主動槽');
     if('procSlots' in h)h.procSlots=fromRefs(h.procSlots,core,'觸發槽');
     if('sockets' in h){if(!plain(h.sockets))throw Error('寶石插槽必須是物件');for(const id of Object.keys(h.sockets))position(core,id,'寶石插槽');}

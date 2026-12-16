@@ -117,7 +117,7 @@ function save(show=false){if(!state)return;try{localStorage.setItem(KEY,JSON.str
 
 
 
-function equipSkill(i,slot){if(!Number.isInteger(i)||!CLASSES[state.job].skills[i]||CLASSES[state.job].skills[i][1]!=='active'||![0,1].includes(slot)||!state.skills[i])return;let other=1-slot;if(state.active[other]===i)state.active[other]=null;state.active[slot]=i;save();render();}var socket;
+function equipSkill(i,slot){if(!Number.isInteger(i)||!CLASSES[state.job].skills[i]||CLASSES[state.job].skills[i][1]!=='active'||![0,1].includes(slot)||!levelAt(state,'core',i))return;let other=1-slot;if(state.active[other]===i)state.active[other]=null;state.active[slot]=i;save();render();}var socket;
 (function installEquipmentAttributePresentation(){
   if(globalThis.equipmentAttributeDetailsHTML)return;
   const style=document.createElement('style');
@@ -480,7 +480,7 @@ function packParty(){syncParty();return party;}
 function skillIdAt(job,kind,i){const sk=kind==='support'?SUPPORT[job]?.[i]:CLASSES[job]?.skills?.[i];return kind==='support'?sk?.id:(sk?.[6]?.id||sk?.[6]?.sharedId);} // index-ok: 執行期位置轉技能 id
 function skillIndexOf(job,kind,id){const list=kind==='support'?SUPPORT[job]:CLASSES[job]?.skills;return (list||[]).findIndex((_,i)=>skillIdAt(job,kind,i)===id);} // index-ok: 技能 id 轉執行期位置
 // 技能等級以 id 讀取。initialSkillLevel 讀職業規則裡第一個初始技能（新手教學用）。
-function skillLevelById(h,id){if(!h||!id)return 0;const i=CLASSES[h.job]?.skills?.findIndex((_,k)=>skillIdAt(h.job,'core',k)===id);return i>=0?Number(h.skills?.[i])||0:0;} // index-ok: 執行期技能池位置
+function skillLevelById(h,id){if(!h||!id)return 0;const i=CLASSES[h.job]?.skills?.findIndex((_,k)=>skillIdAt(h.job,'core',k)===id);return i>=0?Number(levelAt(h,'core',i))||0:0;} // index-ok: 執行期技能池位置
 function initialSkillLevel(h=state){const id=globalThis.__EMBERWILD_SKILLS?.system?.()?.classRules?.find(r=>r.job===h?.job)?.initial?.[0]?.skillId;return skillLevelById(h,id);}
 // 角色技能狀態：skills、supportLevels 是 {技能id: 等級}；active、procSlots、supportSlots 存技能 id。
 // 技能池陣列只決定顯示順序，levelAt／setLevelAt 以池中位置換成 id 後讀寫狀態。
@@ -752,7 +752,7 @@ function ensureProcSkillMeta(job,i,settings=null){
  return sk[6];
 }
 function ensureAllProcSkillMeta(settings=null){for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++)ensureProcSkillMeta(job,i,settings);}
-function validProcIndex(h,i){return Number.isInteger(i)&&i>=0&&i<CLASSES[h.job].skills.length&&CLASSES[h.job].skills[i][1]==='proc'&&h.skills[i]>0;}
+function validProcIndex(h,i){return Number.isInteger(i)&&i>=0&&i<CLASSES[h.job].skills.length&&CLASSES[h.job].skills[i][1]==='proc'&&levelAt(h,'core',i)>0;}
 function ensureProcSlots(h){
  if(!h)return h;
  if(globalThis.__EMBERWILD_SKILLS&&h.skillLoadout)return globalThis.__EMBERWILD_SKILLS.projectHero(h);
@@ -1262,7 +1262,7 @@ function skillPrerequisites(sk){
   return rows.slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:Number(req?.skill),level:Number.isInteger(req?.level)&&req.level>0?req.level:1})).filter(req=>Number.isInteger(req.skill));
 }
 function skillPrerequisiteLevel(req,s=state){
-  return req?.type==='support'?(levelAt(s,'support',req.skill)||0):(s.skills?.[req.skill]||0);
+  return req?.type==='support'?(levelAt(s,'support',req.skill)||0):(levelAt(s,'core',req.skill)||0);
 }
 function skillPrerequisitesMet(sk,s=state){
   return skillPrerequisites(sk).every(req=>{
@@ -1270,7 +1270,7 @@ function skillPrerequisitesMet(sk,s=state){
     return req.skill>=0&&req.skill<(list?.length||0)&&skillPrerequisiteLevel(req,s)>=req.level;
   });
 }
-function syncHeroSkillArrays(h){initHero(h);const supportCount=SUPPORT[h.job].length;for(const id of Object.keys(h.supportLevels))if(skillIndexOf(h.job,'support',id)<0)delete h.supportLevels[id];h.supportSlots=h.supportSlots.map(i=>i!==null&&(!SUPPORT[h.job][i]||!levelAt(h,'support',i))?null:i);const n=CLASSES[h.job].skills.length;while(h.skills.length<n)h.skills.push(0);if(h.skills.length>n)h.skills.length=n;h.active=h.active.map(i=>Number.isInteger(i)&&i<n?i:null);ensureProcSlots(h);}
+function syncHeroSkillArrays(h){initHero(h);const supportCount=SUPPORT[h.job].length;for(const id of Object.keys(h.supportLevels))if(skillIndexOf(h.job,'support',id)<0)delete h.supportLevels[id];h.supportSlots=h.supportSlots.map(i=>i!==null&&(!SUPPORT[h.job][i]||!levelAt(h,'support',i))?null:i);const n=CLASSES[h.job].skills.length;h.skills??={};for(const id of Object.keys(h.skills))if(skillIndexOf(h.job,'core',id)<0)delete h.skills[id];h.active=h.active.map(i=>Number.isInteger(i)&&i<n?i:null);ensureProcSlots(h);}
 function syncAllHeroSkillArrays(){if(party)party.members.forEach(syncHeroSkillArrays);else if(state)syncHeroSkillArrays(state);}
 function shuffleCopy(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function coreSkillTargets(sk,h){const alive=foes.filter(e=>e.hp>0),m=sk[6]||{},requested=m.target==='enemies'?alive.length:Math.max(1,Math.floor(Number(m.maxTargets)||1));if(m.target==='enemies'||requested>1)return preferCursed(requested>=alive.length?alive:preferCursed(shuffleCopy(alive),h).slice(0,requested),h);const eligible=alive.filter(enemyAvailableForSingleTarget);return eligible.length?preferCursed(shuffleCopy(eligible),h).slice(0,1):[];}
@@ -1278,7 +1278,7 @@ function coreSkillElement(job,i){return CLASSES[job]?.skills?.[i]?.[6]?.element|
 
 // Core attacks now honor maxTargets. When fewer monsters exist, all are hit; otherwise targets are chosen randomly without replacement.
 performHeroBasic=function(h){ensureProcSlots(h);const v=battleStats(h),target=preferCursed(foes.filter(enemyAvailableForSingleTarget),h)[0];if(!target)return;const crit=Math.random()<v.crit,d=resolveHit(target,v.atk,h,weaponElement(h),crit);note(characterName(h)+' 普攻 → '+combatEnemyName(target)+' '+combatHitText(target,d,crit),'playerDamage');for(const i of h.procSlots){if(!foes.some(e=>e.hp>0))break;if(i!==null&&validProcIndex(h,i)&&Math.random()<procChance(i,h))castPartySkill(h,i,v);}};
-socket=function(i,value){let g=Number(value);if(!Number.isInteger(i)||i<0||i>=CLASSES[state.job].skills.length||!state.skills[i]||!Number.isInteger(g)||g< -1||g>=GEMS.length||g>=0&&!gemCompatible(g,state.job,i))return;const id=skillIdAt(state.job,'core',i);let old=state.sockets[id]??null;if(g===old)return;if(g>=0&&state.gems[g]<1)return;if(old!==null)state.gems[old]++;if(g<0)delete state.sockets[id];else state.sockets[id]=g;if(g>=0)state.gems[g]--;save();render();};
+socket=function(i,value){let g=Number(value);if(!Number.isInteger(i)||i<0||i>=CLASSES[state.job].skills.length||!levelAt(state,'core',i)||!Number.isInteger(g)||g< -1||g>=GEMS.length||g>=0&&!gemCompatible(g,state.job,i))return;const id=skillIdAt(state.job,'core',i);let old=state.sockets[id]??null;if(g===old)return;if(g>=0&&state.gems[g]<1)return;if(old!==null)state.gems[old]++;if(g<0)delete state.sockets[id];else state.sockets[id]=g;if(g>=0)state.gems[g]--;save();render();};
 
 function exportableBalance(){return {schema:BALANCE_SCHEMA,_reference:balanceReference(),notes:['核心技能支援 active/proc。','maxTargets > 1 時，從存活敵人隨機抽取且不重複；target=enemies 表示全部存活敵人。','可直接在 skills 或 equipmentForms 陣列新增資料；新增技能會自動建立技能等級與寶石插槽。','balance 內的數值會實際影響遊戲；_reference 僅為中文對照說明，不參與計算。','proc 技能使用 2 個觸發槽；只有配置技能會在普攻後判定。','procBaseChance 為 Lv1 基礎觸發率，procChancePerLevel 為每次升級增加率。','核心技能 powerPerLevel 為每次升級直接加到基礎倍率的數值；基礎倍率即 Lv1 倍率，實際倍率 = 基礎倍率 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','輔助技能 effectPerLevel 為每次升級直接加到基礎效果的數值；基礎效果即 Lv1 效果，實際效果 = 基礎效果 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','核心與輔助技能皆可設定最多 3 個前置技能，前置可來自主動、觸發或輔助技能，且必須同時滿足各自需求等級才可學習／升級。'],balance:cloneBalance(GAME_BALANCE),classes:CLASSES.map((c,job)=>({id:job,name:c.name,advanced:c.advanced,hp:c.hp,atk:c.atk,def:c.def,main:c.main,skills:c.skills.map((sk,i)=>({id:`job${job}-skill${i}`,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:sk[3],power:sk[4],powerPerLevel:Number.isFinite(sk[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.18),effect:sk[5],element:coreSkillElement(job,i),maxTargets:sk[6]?.target==='enemies'?99:(sk[6]?.maxTargets||1),requiresAdvanced:skillRequiresAdvanced(sk,i),...Object.fromEntries((sk[6]?.commonEffectKeys||[]).map(k=>[k,sk[6][k]])),prerequisites:skillPrerequisites(sk),...(sk[1]==='proc'?{procBaseChance:ensureProcSkillMeta(job,i).procBaseChance,procChancePerLevel:ensureProcSkillMeta(job,i).procChancePerLevel}:{})}))})),supportSkills:SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,prerequisites:skillPrerequisites(sk)}))),equipmentForms:ITEM_FORMS.map((jobs,job)=>jobs.map((slots,slot)=>slots.map((form,i)=>({id:`job${job}-slot${slot}-form${i}`,...form}))))};}
 function balanceConfigPrerequisites(sk){return Array.isArray(sk?.prerequisites)?sk.prerequisites:(Number.isInteger(sk?.prerequisiteSkill)?[{skill:sk.prerequisiteSkill,level:sk.prerequisiteLevel}]:[]);}
