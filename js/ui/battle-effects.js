@@ -406,7 +406,7 @@
  }
 
  function skillScope(h,kind,i){
-  const def=globalThis.__EMBERWILD_SKILLS?.byPosition?.(h?.job,kind,i)||null;
+  const def=globalThis.__EMBERWILD_SKILLS?.byId?.(skillIdAt(h?.job,kind,i))||null;
   const raw=kind==='core'?CLASSES[h?.job]?.skills?.[i]:SUPPORT[h?.job]?.[i];
   const effect=def?.effect||def?.kind||(kind==='core'?raw?.[5]:raw?.kind)||'';
   const element=kind==='core'?coreSkillElement(h.job,i):(def?.element||raw?.element||null);

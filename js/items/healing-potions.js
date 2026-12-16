@@ -151,8 +151,8 @@
       seen.add(sk.id);list.push(sk);
     };
     for(const id of (h.skillLoadout?.active||[]))push(S.byId?.(id));
-    for(const i of (h.active||[]))if(i!==null&&i!==undefined)push(S.byPosition?.(h.job,'core',i));
-    for(const i of (h.supportSlots||[]))if(i!==null&&i!==undefined)push(S.byPosition?.(h.job,'support',i));
+    for(const i of (h.active||[]))if(i!==null&&i!==undefined)push(S.byId?.(skillIdAt(h.job,'core',i)));
+    for(const i of (h.supportSlots||[]))if(i!==null&&i!==undefined)push(S.byId?.(skillIdAt(h.job,'support',i)));
     const tokenSkillId=globalThis.__EMBERWILD_TOKEN_SKILL?.(h);
     if(tokenSkillId)push(S.byId?.(tokenSkillId));
     return list;

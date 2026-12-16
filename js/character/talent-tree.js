@@ -153,7 +153,7 @@
   const baseCast=castPartySkill;
   castPartySkill=function(h,i,v){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseCast.apply(this,arguments);
-    const def=S()?.byPosition?.(h.job,'core',i),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
+    const def=S()?.byId?.(skillIdAt(h.job,'core',i)),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
     if(isPlayer(h)){
       if(f.flags.mending&&c.skillId===SKILL.mending){c.mending=true;c.healed=[];c.before=new Map(heroes().map(x=>[x,x.hp]));}
     }
@@ -211,7 +211,7 @@
     return notes.length?out+' · '+notes.join(' · '):out;
   }
   const baseCoreDetail=coreSkillDetail;
-  coreSkillDetail=function(job,i,h=state){return talentText(S()?.byPosition?.(job,'core',i),h,baseCoreDetail.apply(this,arguments));};
+  coreSkillDetail=function(job,i,h=state){return talentText(S()?.byId?.(skillIdAt(job,'core',i)),h,baseCoreDetail.apply(this,arguments));};
   if(globalThis.EmberwildSecondsUI?.detail){const ui=globalThis.EmberwildSecondsUI,base=ui.detail;try{Object.defineProperty(ui,'detail',{value:function(sk,h=state){return talentText(sk,h,base.call(this,sk,h));},configurable:true,writable:true});}catch{}}
 
   // ---- allocation ----

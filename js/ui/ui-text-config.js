@@ -211,7 +211,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   claimTutorial=function(){
     const t=GAMEPLAY_SETTINGS.quests.tutorial;
     if(state.tutorial===0&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取新手護甲');
-    const ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),state.skills[0]>=t.skillLevelRequirement][state.tutorial];
+    const ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),initialSkillLevel(state)>=t.skillLevelRequirement][state.tutorial];
     if(!ok)return;
     state.tutorial++;state.gold+=Math.round(t.rewardGold);state.ore+=Math.round(t.rewardOre);
     let armor=null;
