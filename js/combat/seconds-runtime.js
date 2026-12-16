@@ -123,20 +123,8 @@
   return engine;
  }
  // v0.264: v0.261 retired most class and companion skills (marked deleted, kept in the skill database for later use).
- // Older saves can still hold their cooldown records; drop only records of deleted skills. Monster skills, equipment
- // skills (uniqueSkillId) and token-extracted skills (extractedSkillId) are never marked deleted and are untouched.
- const retired=d=>!!d&&d.deleted===true;
- function purgeRetiredSkills(){
-  if(!party)return 0;let removed=0;
-  for(const h of party.members){
-   const prefix=memberKey(h)+'-';
-   for(const [box,kind] of [[actorCooldowns,'core'],[supportCooldowns,'support']])for(const k of Object.keys(box||{}))if(k.startsWith(prefix)){const i=Number(k.slice(prefix.length));if(Number.isInteger(i)&&retired(S.byPosition(h.job,kind,i))){delete box[k];removed++;}}
-  }
-  for(const a of engine?.actors||[])for(const box of [a.ready,a.readyArchive,a.retryAt])for(const id of Object.keys(box||{}))if(retired(skill(id))&&!a.definition.skills.some(s=>s.id===id)){delete box[id];removed++;}
-  return removed;
- }
  function syncRoster(){
-  if(!ensure())return;purgeRetiredSkills();
+  if(!ensure())return;
   engine.config=engineConfig();
   engine.syncActors([...heroes(),...foes].map(definition));
   const retained=[...party.members,...foes].map(x=>key(x)+':');procReady=Object.fromEntries(Object.entries(procReady).filter(([id])=>retained.some(prefix=>id.startsWith(prefix))));
@@ -403,7 +391,7 @@
  }
  function pack(){if(!party)return null;ensure();syncResources();return {version:1,timeline:engine.snapshot(),uidSerial,serial,ended,phase,recoveryUntil,encounterStart,scheduledAt,procReady:copy(procReady)};}
  function restore(raw){engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;pendingRestore=raw;
-  if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* v0.196: a snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;purgeRetiredSkills();syncResources();}
+  if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* v0.196: a snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;syncResources();}
  }
  function migrateLegacy(){
   if(!party)return;const before=partyClock,oldCds=copy(actorCooldowns),oldSupports=copy(supportCooldowns);partyClock=0;scheduledAt=0;restore(null);ensure();syncRoster();
@@ -449,7 +437,7 @@
  globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
  globalThis.DreamingAbyssSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // v0.264: the action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
-  purgeRetiredSkills,previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
+  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},
   // v0.215: the encounter size range for the deployed team (seconds-schema encounterByTeamSize).
   encounterRange(){return Schema.encounterRange(config().encounterByTeamSize,heroes().length);},

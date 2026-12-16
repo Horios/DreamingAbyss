@@ -239,13 +239,5 @@
     v.speedPct=(Number(v.speedPct)||0)+effectTotal(heroKey(h),HASTE);
     return v;
   };
-  // Old saves: 凝膠緩衝 (gel-guard) and 凝膠復原 (gel-recovery) are removed. 凝膠護符 and tokens holding either now carry
-  // 修復凝膠; any other gear (the removed 凝膠護甲, turned into the class armor on load) simply loses the skill.
-  function migrateOldGear(){let changed=0;for(const g of state?.bag||[]){
-    if(g?.extractedSkillId==='gel-guard'||g?.extractedSkillId==='gel-recovery'){g.extractedSkillId='gel-mending';changed++;}
-    if(g?.skillId!=='gel-guard'&&g?.skillId!=='gel-recovery')continue;
-    if(globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)?.key==='form:4:3:2')g.skillId='gel-mending';else delete g.skillId;changed++;}return changed;}
-  const loadBase=loadParty;loadParty=function(...args){const out=loadBase.apply(this,args);if(party&&migrateOldGear()){globalThis.__EMBERWILD_SKILL_REFRESH?.();save();}return out;};
-  if(party&&migrateOldGear()){globalThis.__EMBERWILD_SKILL_REFRESH?.();save();}
   globalThis.__EMBERWILD_GEAR_SKILLS={gearSkillIds,regenPerSecond,bind,revival,checkRevival,resetRevival:h=>revivedAt.delete(h),applyPoison,applyBlind,consumeBlind,monsterTraits:MONSTER_TRAITS};
 })();
