@@ -85,6 +85,16 @@
       recommendedGearLevel:Number.isInteger(src.recommendedGearLevel)&&src.recommendedGearLevel>=1&&src.recommendedGearLevel<=999?src.recommendedGearLevel:(Number.isFinite(src.max)?Math.max(1,Math.round(src.max)):(def?.recommendedGearLevel||def?.max||1))
     };
   }
+  // 平衡檔的怪物以 mapId 指向地圖；執行期設定另外補上 mapIndex 供地圖陣列查找，匯出時移除。
+  function resolveMonsterMaps(catalog,maps){
+    for(const m of catalog||[]){
+      if(!m||typeof m!=='object')continue;
+      if(typeof m.mapId==='string'){const i=maps.findIndex(x=>x.id===m.mapId);if(i<0)throw Error('怪物地圖 id 不存在：'+m.id+' '+m.mapId);m.mapIndex=i;} // index-ok: 由地圖 id 換算執行期位置
+      else if(Number.isInteger(m.mapIndex)&&maps[m.mapIndex])m.mapId=maps[m.mapIndex].id;
+    }
+    return catalog;
+  }
+  globalThis.resolveMonsterMaps=resolveMonsterMaps;
   function prepareWorldInput(input){
     const out=cloneWorld(input||{});out.maps??={};
     if(!Array.isArray(out.maps.catalog)||!out.maps.catalog.length){
@@ -94,7 +104,7 @@
     out.maps.catalog=out.maps.catalog.map(normalizeMapRow);
     out.maps.levelRanges=out.maps.catalog.map(m=>({min:m.min,max:m.max}));
     out.monsters??={};
-    if(Array.isArray(out.monsters.catalog))out.monsters.catalog=out.monsters.catalog.map(m=>extendMonsterRow({...m}));
+    if(Array.isArray(out.monsters.catalog))out.monsters.catalog=resolveMonsterMaps(out.monsters.catalog.map(m=>({...m})),out.maps.catalog).map(m=>extendMonsterRow(m));
     out.monsters.kindMultipliers??={};
     out.monsters.kindMultipliers.eliteDefense ??=1;out.monsters.kindMultipliers.bossDefense ??=1;
     return out;
@@ -135,7 +145,7 @@
       if(typeof m.eliteEnabled!=='boolean'||typeof m.bossEnabled!=='boolean'||!Number.isFinite(m.eliteChance)||m.eliteChance<0||m.eliteChance>1||!Number.isFinite(m.bossChance)||m.bossChance<0||m.bossChance>1)throw Error('地圖精英／BOSS 設定無效：'+m.id);
       if(m.eliteChance+m.bossChance>1)throw Error('地圖精英率＋BOSS率不可超過 100%：'+m.id);
     }
-    const cat=bs.monsters?.catalog;
+    const cat=Array.isArray(bs.monsters?.catalog)?resolveMonsterMaps(bs.monsters.catalog.map(r=>({...r})),maps):bs.monsters?.catalog;
     if(cat!==undefined){
       if(!Array.isArray(cat)||!cat.length)throw Error('怪物設計清單不可為空');
       const ids=new Set(),elements=new Set(Object.keys(ELEMENTS)),races=new Set(Object.keys(RACES)),kinds=new Set(['normal','elite','boss']);

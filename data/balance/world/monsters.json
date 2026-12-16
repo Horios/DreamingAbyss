@@ -31,7 +31,7 @@
     {
       "id": "map0_mob0",
       "name": "苔原史萊姆",
-      "mapIndex": 0,
+      "mapId": "map-nameless-forest",
       "kind": "normal",
       "material": "黏稠凝膠",
       "element": "wind",
@@ -97,7 +97,7 @@
     {
       "id": "map0_mob1",
       "name": "林間野狼",
-      "mapIndex": 0,
+      "mapId": "map-nameless-forest",
       "kind": "normal",
       "material": "完整狼牙",
       "element": "wind",
@@ -163,7 +163,7 @@
     {
       "id": "map0_mob2",
       "name": "迷路樹精",
-      "mapIndex": 0,
+      "mapId": "map-nameless-forest",
       "kind": "normal",
       "material": "活性樹芯",
       "element": "wind",
@@ -229,7 +229,7 @@
     {
       "id": "map0_boss",
       "name": "古木守望者",
-      "mapIndex": 0,
+      "mapId": "map-nameless-forest",
       "kind": "boss",
       "material": "古木年輪",
       "element": "wind",
@@ -302,7 +302,7 @@
     {
       "id": "map1_mob0",
       "name": "荒漠毒蛇",
-      "mapIndex": 1,
+      "mapId": "map-outer-wilds",
       "kind": "normal",
       "material": "毒蛇之牙",
       "element": "shadow",
@@ -368,7 +368,7 @@
     {
       "id": "map1_mob1",
       "name": "商道劫匪",
-      "mapIndex": 1,
+      "mapId": "map-outer-wilds",
       "kind": "normal",
       "material": "劫匪銅幣",
       "element": "physical",
@@ -434,7 +434,7 @@
     {
       "id": "map1_mob2",
       "name": "喚沙禿鷹",
-      "mapIndex": 1,
+      "mapId": "map-outer-wilds",
       "kind": "normal",
       "material": "裹沙之羽",
       "element": "wind",
@@ -500,7 +500,7 @@
     {
       "id": "map1_boss",
       "name": "廢墟石像",
-      "mapIndex": 1,
+      "mapId": "map-outer-wilds",
       "kind": "boss",
       "material": "魔力石塊",
       "element": "physical",

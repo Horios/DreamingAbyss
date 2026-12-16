@@ -1,6 +1,6 @@
 /* Shared material-yield calibration. Samples defeated monsters, never encounter count. */
 (function(root){
- const maps=d=>d.balanceSettings.maps.catalog,monsters=d=>d.balanceSettings.monsters.catalog;
+ const maps=d=>d.balanceSettings.maps.catalog,monsters=d=>{const list=d.balanceSettings.maps.catalog;return d.balanceSettings.monsters.catalog.map(m=>typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:list.findIndex(x=>x.id===m.mapId)}:m);};
  const weight=m=>Math.max(.0001,Number(m.spawnWeight)||1);
  function killMix(d,mi){
   const m=maps(d)[mi],cat=monsters(d).filter(x=>x.mapIndex===mi&&x.enabled!==false);

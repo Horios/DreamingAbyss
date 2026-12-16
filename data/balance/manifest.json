@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 174,
+  "dataRevision": 176,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "eab60354401bd318fd4eda57627281fb7101b40168962ac8bbc7bbd507ab8f89",
-    "bytes": 456476
+    "sha256": "c9f345496a6af9b6464fdf1fd4e8fea11881ba76cac22551e1d73a9a669e8d45",
+    "bytes": 456596
   },
   "layout": {
     "": [
@@ -74,7 +74,6 @@
   "compatibility": {
     "loader": "data/balance.json",
     "positionalReferences": [
-      "balanceSettings.monsters.catalog[].mapIndex",
       "classes[] (job index)",
       "skillSystem.definitions[].jobs"
     ],
@@ -175,8 +174,8 @@
       "file": "world/maps.json",
       "source": "balanceSettings.maps",
       "present": true,
-      "version": 11,
-      "sha256": "ece14a2f59a24d20da2ca9c82a181abac2fa1d1e70ebfd6b07f35effe0fd7057",
+      "version": 12,
+      "sha256": "aa440b115e5fd7af86ba52b9a8b0b306c36ba6250a5638be025c622d995ec14a",
       "bytes": 1174,
       "dependsOn": [],
       "validators": [
@@ -193,9 +192,9 @@
       "file": "world/monsters.json",
       "source": "balanceSettings.monsters",
       "present": true,
-      "version": 10,
-      "sha256": "3f7ce67969075f47518428c8e2e0ff209aa36fbdd0efa681b8bac8bff9954cc0",
-      "bytes": 12717,
+      "version": 11,
+      "sha256": "2590bf8c95fd2e16fdd1b2510654ee47ad580598bec168ee25827ac08c72646d",
+      "bytes": 12837,
       "dependsOn": [
         "combat/skills",
         "world/maps"

@@ -21,7 +21,7 @@ test('data: shared gear, legendary, random gem, potion drops are gone; dust is i
  const forms=new Set(entries.filter(e=>e.type==='monsterGear').flatMap(e=>e.pool.map(p=>p.key)));
  for(const [job,slots] of seed.equipmentForms.slice(0,4).entries())for(const [slot,list] of slots.entries())for(const i of list.keys())assert(forms.has('form:'+job+':'+slot+':'+i)||sold.has(seed.equipmentForms[job][slot][i].id),'general form without a source: '+job+':'+slot+':'+i);
  for(const [mi] of seed.balanceSettings.maps.catalog.entries()){
-  const normals=monsters.filter(m=>m.mapIndex===mi&&m.kind==='normal').map(m=>m.id),gems=entries.filter(e=>e.type==='gemPool'&&e.kinds.some(k=>k==='normal'||k==='elite')&&e.sources.some(id=>normals.includes(id)));
+  const normals=monsters.filter(m=>m.mapId===seed.balanceSettings.maps.catalog[mi].id&&m.kind==='normal').map(m=>m.id),gems=entries.filter(e=>e.type==='gemPool'&&e.kinds.some(k=>k==='normal'||k==='elite')&&e.sources.some(id=>normals.includes(id)));
   if(normals.length)assert.equal(new Set(gems.flatMap(g=>g.pool.map(p=>p.key))).size,1,'one gem kind on map '+mi);
   const boss=entries.find(e=>e.type==='gemPool'&&e.id==='gem_map'+mi+'_boss');if(boss)assert.equal(boss.pool.length,3);
  }

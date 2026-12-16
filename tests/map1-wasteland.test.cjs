@@ -19,7 +19,7 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   assert.equal(map1.eliteEnabled,true);
   assert.equal(map1.recommendedGearLevel,10);
 
-  const map1Units=doc.balanceSettings.monsters.catalog.filter(m=>m.mapIndex===1);
+  const map1Units=doc.balanceSettings.monsters.catalog.filter(m=>m.mapId==='map-outer-wilds');
   assert.equal(map1Units.length,4,'Map 2 has 3 normal monsters + 1 BOSS');
   const map1Mobs=map1Units.filter(m=>m.kind==='normal');
   const map1Boss=map1Units.find(m=>m.kind==='boss');

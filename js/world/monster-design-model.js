@@ -3,7 +3,7 @@
   const roaming=m=>['normal','elite'].includes(m.kind)&&m.enabled!==false;
   const stageEligible=m=>(m.kind!=='boss'||m.enabled!==false)&&(m.bossStageCount||0)>0;
   function stagePool(maps,monsters,mi){
-    return monsters.filter(m=>m.mapIndex===mi&&stageEligible(m)).map(row=>({row,kind:row.kind==='boss'?'boss':row.kind==='elite'||row.bossStageElite?'elite':'normal',count:row.bossStageCount,order:row.bossStageOrder??(row.kind==='boss'?100:10)}));
+    return monsters.filter(m=>(m.mapId!==undefined?m.mapId===maps[mi]?.id:m.mapIndex===mi)&&stageEligible(m)).map(row=>({row,kind:row.kind==='boss'?'boss':row.kind==='elite'||row.bossStageElite?'elite':'normal',count:row.bossStageCount,order:row.bossStageOrder??(row.kind==='boss'?100:10)}));
   }
   function stageIssues(maps,monsters,limit=20){
     const issues=[];

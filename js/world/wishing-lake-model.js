@@ -74,7 +74,7 @@
  function eligible(c,d,poolId,clears){
   const highest=region(d,clears);if(!highest)return [];
   if(c.pools.find(p=>p.id===poolId)?.enabled===false)return [];
-  return (c.pools.find(p=>p.id===poolId)?.rewards||[]).filter(r=>r.enabled&&r.weight>0&&(clears?.[r.minMapId]||maps(d).find(m=>m.id===r.minMapId)?.max<=highest.max)&&!(r.type==='item'&&!r.allowAhead&&r.kind==='material'&&(d.balanceSettings.monsters.catalog||[]).some(m=>m.material===r.key&&maps(d)[m.mapIndex]?.min>highest.max)));
+  return (c.pools.find(p=>p.id===poolId)?.rewards||[]).filter(r=>r.enabled&&r.weight>0&&(clears?.[r.minMapId]||maps(d).find(m=>m.id===r.minMapId)?.max<=highest.max)&&!(r.type==='item'&&!r.allowAhead&&r.kind==='material'&&(d.balanceSettings.monsters.catalog||[]).some(m=>m.material===r.key&&(m.mapId!==undefined?maps(d).find(x=>x.id===m.mapId):maps(d)[m.mapIndex])?.min>highest.max)));
  }
  function pick(rows,rng){const total=rows.reduce((n,r)=>n+r.weight,0);if(!(total>0))throw Error('沒有可用回贈');let n=rng()*total;for(const r of rows)if((n-=r.weight)<0)return r;return rows.at(-1);}
  const integer=(a,b,rng)=>a+Math.min(b-a,Math.floor(rng()*(b-a+1)));
