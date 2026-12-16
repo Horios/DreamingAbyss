@@ -3051,3 +3051,12 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 ## v0.327.02 持續傷害不吃詛咒加成
 
 - 移除 v0.327.01 加在中毒跳傷與狀態扣血的詛咒加成，只保留輔助追打。
+
+## v0.328 合併 ai-studio 隕星墜落改為灼熱射線
+
+合併 `ai-studio` 的 `bb6caa0`（refactor(skills): replace meteor skill with thermal ray）。
+
+- `data/balance.json`、`data/balance/combat/skills.json`、`data/balance/characters/classes.json`、`data/balance/manifest.json`：技能「隕星墜落」改為「灼熱射線」。
+- `data/art/skills/`：移除 `sk_meteor_fall.webp`，新增 `sk_scorching_ray.webp`。
+- `js/core/game-catalog.js`、`js/ui/skill-art.js`、`js/ui/skill-ui.js`、`js/ui/skill-system-ui.js`、`js/ui/battle-effect-templates.js`：對應的技能 id 與圖示。
+- `index.html`：更新腳本快取參數。
