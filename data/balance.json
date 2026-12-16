@@ -3180,7 +3180,7 @@
           "activation": "active",
           "requiredLevel": 10,
           "cooldown": 5,
-          "power": 3,
+          "power": 2.65,
           "effect": "damage",
           "element": "fire",
           "maxTargets": 1,
@@ -7844,7 +7844,7 @@
             "crit": 0
           },
           {
-            "hp": 4,
+            "hp": 6,
             "atk": 1.8,
             "def": 0.5,
             "crit": 0
@@ -15918,7 +15918,7 @@
         "activation": "active",
         "requiredLevel": 10,
         "cooldown": 5,
-        "power": 3,
+        "power": 2.65,
         "effect": "damage",
         "element": "fire",
         "maxTargets": 1,
