@@ -145,15 +145,6 @@ function applyDefaultSkillPlan(){
   }
 }
 applyDefaultSkillPlan();
-function applyDefaultAchievementSkillConditions(){
-  const empty=()=>({characterLevel:0,quests:[],materials:[],bossKills:[],eliteKills:[],bossEquipment:[]});
-  for(let job=0;job<CLASSES.length;job++){
-    const second=runtimeCoreMeta(job,4);second.unlockConditions=empty();second.unlockConditions.bossKills=[{mapIndex:2,count:1}];
-    if(SUPPORT[job]?.[2]){SUPPORT[job][2].unlockConditions=empty();SUPPORT[job][2].unlockConditions.eliteKills=[{mapIndex:2,count:10}];}
-    const late=runtimeCoreMeta(job,5);late.unlockConditions=empty();late.unlockConditions.bossEquipment=[{mapIndex:3,quantity:1}];
-  }
-}
-applyDefaultAchievementSkillConditions();
 
 function migrateWeaponCatalog(forms=ITEM_FORMS){
   if(!Array.isArray(forms))return forms;
