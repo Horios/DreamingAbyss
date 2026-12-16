@@ -1073,7 +1073,7 @@
   },
   {
     "id": "job1-core4",
-    "name": "隕星墜落",
+    "name": "灼熱射線",
     "activation": "active",
     "requiredLevel": 10,
     "cooldown": 5,
@@ -1082,7 +1082,7 @@
     "element": "fire",
     "maxTargets": 1,
     "requiresAdvanced": false,
-    "description": "召來高空隕星，以龐大魔力轟擊戰場。",
+    "description": "將熾烈魔力壓縮成一道高溫射線，精準貫穿單一目標。",
     "baseCritRate": 0,
     "baseCritDamage": 1.5,
     "defensePenetration": 0,

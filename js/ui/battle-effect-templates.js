@@ -377,7 +377,7 @@
   // Offensive / skill attack templates.
   const pursuit=/追擊/.test(name);
   if(job===1&&!ctx.ranged){
-   const nameEl=/火|焰|餘燼|隕星/.test(name)?'fire':/冰|寒|霜/.test(name)?'ice':/雷/.test(name)?'lightning':/風/.test(name)?'wind':null;
+   const nameEl=/火|焰|餘燼|灼熱|隕星/.test(name)?'fire':/冰|寒|霜/.test(name)?'ice':/雷/.test(name)?'lightning':/風/.test(name)?'wind':null;
    const mageEl=el&&el!=='physical'?el:nameEl||'arcane';
    return {template:'elemental',variant:isAoE||/爆發|隕星/.test(name)?'blast':'basic',element:mageEl,job};
   }

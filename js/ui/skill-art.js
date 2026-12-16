@@ -3,7 +3,7 @@
    and 夥伴技能 while keeping balance-editor custom:* SVG overrides intact. */
 (()=>{
   'use strict';
-  const VERSION='20261214-v0321';
+  const VERSION='20261215-v0324';
   const BASE='data/art/skills/';
 
   const NAME_ART={
@@ -30,7 +30,7 @@
     '冰霜護幕':'sk_frost_veil',
     '餘燼爆發':'sk_ember_burst',
     '奧術汲取':'sk_arcane_siphon',
-    '隕星墜落':'sk_meteor_fall',
+    '灼熱射線':'sk_scorching_ray',
     '魔力迴響':'sk_mana_echo',
     '變形術':'sk_polymorph',
     '變形':'sk_polymorph',
