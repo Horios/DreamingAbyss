@@ -5,12 +5,12 @@
   globalThis.EmberwildEnemyCombatState={pack:()=>enemySharedCooldowns,restore:v=>{enemySharedCooldowns=v||Object.create(null);}};
 
   const BASIC_EFFECTS=new Set(['revive','damage','heal','shield','drain','applyStatus','summonAllies','resetBasic']);
-  const idFor=(job,index)=>CLASSES[job]?.skills?.[index]?.[6]?.sharedId||`job${job}-core${index}`;
+  const idFor=(job,index)=>CLASSES[job]?.skills?.[index]?.[6]?.sharedId||`job${job}-core${index}`; // index-ok: 共用技能池以位置列舉，取 sharedId
   function sharedCoreSkillPool(){
     const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;if(cache?.sharedSkillPool)return cache.sharedSkillPool;
     const out=[];
-    for(let job=0;job<CLASSES.length;job++)for(let index=0;index<(CLASSES[job]?.skills?.length||0);index++){
-      const sk=CLASSES[job].skills[index],meta=sk?.[6]&&typeof sk[6]==='object'?sk[6]:{};
+    for(let job=0;job<CLASSES.length;job++)for(const [index,sk] of (CLASSES[job]?.skills||[]).entries()){
+      const meta=sk?.[6]&&typeof sk[6]==='object'?sk[6]:{};
       const usageScope=['character','monster','elite','boss','shared'].includes(meta.usageScope)?meta.usageScope:'character';
       out.push({id:idFor(job,index),job,index,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:Math.max(0,Math.round(Number(sk[3])||0)),power:Math.max(0,Number(sk[4])||0),effect:sk[5],element:meta.element||'physical',maxTargets:Math.max(1,Math.floor(Number(meta.maxTargets)||1)),usageScope,meta});
     }

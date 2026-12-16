@@ -144,9 +144,10 @@
     syncHeroSkillArrays(h);
     h.skills=Object.fromEntries(CLASSES[h.job].skills.map((sk,i)=>[skillIdAt(h.job,'core',i),Number(plan.core.includes(i)&&levelRequirementMet(h,sk[2])&&skillAllowedForPartner(h,sk[6]))]).filter(([,n])=>n>0));
     h.supportLevels=Object.fromEntries(SUPPORT[h.job].map((sk,i)=>[skillIdAt(h.job,'support',i),Number(plan.support.includes(i)&&levelRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk))]).filter(([,n])=>n>0));
-    h.active=plan.active.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='active').slice(0,2).map(i=>skillIdAt(h.job,'core',i));
+    const planIds=list=>list.map(i=>[i,skillIdAt(h.job,'core',i)]); // index-ok: 夥伴方案資料仍以技能池位置記錄
+    h.active=planIds(plan.active).filter(([i,id])=>skillLevel(h,'core',id)&&!skillDisabled(h,'core',i)&&coreSkillById(h.job,id)?.[1]==='active').slice(0,2).map(([,id])=>id);
     while(h.active.length<2)h.active.push(null);
-    h.procSlots=plan.proc.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='proc').slice(0,PROC_SLOT_COUNT).map(i=>skillIdAt(h.job,'core',i));
+    h.procSlots=planIds(plan.proc).filter(([i,id])=>skillLevel(h,'core',id)&&!skillDisabled(h,'core',i)&&coreSkillById(h.job,id)?.[1]==='proc').slice(0,PROC_SLOT_COUNT).map(([,id])=>id);
     while(h.procSlots.length<PROC_SLOT_COUNT)h.procSlots.push(null);
     h.supportSlots=plan.support.filter(i=>levelAt(h,'support',i)&&!skillDisabled(h,'support',i)).slice(-2).map(i=>skillIdAt(h.job,'support',i));
     while(h.supportSlots.length<2)h.supportSlots.push(null);

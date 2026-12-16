@@ -369,8 +369,8 @@ function normalizeLevelDocument(input){
   for(const d of doc.passiveDefinitions||[])unlock(d?.unlockConditions);
   delete doc.balanceSettings.meta.masteryOverhaulVersion;doc.balanceSettings.meta.characterLevelVersion=1;
   delete doc.masteryTypes;
-  for(let job=0;job<(doc.classes||[]).length;job++)for(let i=0;i<(doc.classes[job]?.skills||[]).length;i++){
-    const sk=doc.classes[job].skills[i],fallback={},live=coreRowFor(job,sk?.id)?.[6]||{};
+  for(let job=0;job<(doc.classes||[]).length;job++)for(const sk of doc.classes[job]?.skills||[]){
+    const fallback={},live=coreRowFor(job,sk?.id)?.[6]||{};
     dropRemovedFields(sk);
     sk.weaponTypes=Array.isArray(sk.weaponTypes)?sk.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):clone(live.weaponTypes??fallback.weaponTypes??[]);
     sk.iconType=normalizeSkillIconType(sk.iconType??live.iconType,doc.skillIcons);
