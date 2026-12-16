@@ -3046,4 +3046,8 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 
 ## v0.327.01 詛咒受傷加成涵蓋所有傷害來源
 
-- 詛咒的「受到傷害 +20%」原本只作用在走 `resolveHit` 的命中。新增 `curseDamageTakenMultiplier`（`js/core/core-game.js`），補上狀態觸發傷害（如神聖光牢引爆，`status-maker.js`）、中毒跳傷（`seconds-runtime.js`）與輔助追打（`support-debuff.js`）。
+- 詛咒的「受到傷害 +20%」原本只作用在走 `resolveHit` 的命中。新增 `curseDamageTakenMultiplier`（`js/core/core-game.js`），補上輔助追打（`support-debuff.js`）。
+
+## v0.327.02 持續傷害不吃詛咒加成
+
+- 移除 v0.327.01 加在中毒跳傷與狀態扣血的詛咒加成，只保留輔助追打。
