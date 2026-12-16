@@ -44,14 +44,6 @@ const LEGACY_WEAPON_BY_NAME={
   // Lv.10 荒野套裝武器
   '荒野鋼劍':'sword','破岩戰斧':'axe','砂晶法杖':'staff','秘紋法球':'grimoire','獵風長弓':'bow','疾射連弩':'crossbow','聖銀權杖':'holyStaff','鷹羽飾劍':'sword'
 };
-// Default skill gates (character level, Lv.1 = no requirement) and the weapon types each class skill needs.
-const CORE_PLAN=[
-  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}],
-  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}],
-  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}],
-  [{level:1},{level:3},{level:5},{level:7},{level:15},{level:20}]
-];
-const SUPPORT_PLAN=[[{level:1},{level:4},{level:15}],[{level:1},{level:4},{level:15}],[{level:1},{level:4},{level:15}],[{level:1},{level:4},{level:15}]];
 // Character level (balanceSettings.progression.characterLevel): XP from kills, a quadratic cost per level and a level cap.
 // maxLevel counts from Lv.1. classBonus: stats each level above Lv.1 adds to a character of that class.
 const LEVEL_DEFAULTS={xpBase:8,xpLinear:5,xpQuadratic:1,monsterKillXp:1,eliteKillXp:3,bossKillXp:10,maxLevel:10};
@@ -136,18 +128,15 @@ const DROPPED_SKILL_FIELDS=['mastery','requiredMastery','requiredMasteryLevel'];
 function dropRemovedFields(row){if(row&&typeof row==='object')for(const k of DROPPED_SKILL_FIELDS)delete row[k];return row;}
 function applyDefaultSkillPlan(){
   for(let job=0;job<CLASSES.length;job++){
-    for(let i=0;i<CLASSES[job].skills.length;i++){
-      const sk=CLASSES[job].skills[i],plan=CORE_PLAN[job]?.[i]||{},meta=runtimeCoreMeta(job,i);
-      if(Number.isInteger(plan.level))sk[2]=plan.level;
+    CLASSES[job].skills.forEach((sk,i)=>{
+      const meta=runtimeCoreMeta(job,i);
       dropRemovedFields(meta);
-      meta.weaponTypes=Array.isArray(plan.weaponTypes)?[...plan.weaponTypes]:(Array.isArray(meta.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[]);
+      meta.weaponTypes=Array.isArray(meta.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[];
       delete meta.prerequisites;delete meta.prerequisiteSkill;delete meta.prerequisiteLevel;
       meta.powerPerLevel=0;
       if(sk[1]==='proc'){ensureProcSkillMeta(job,i);meta.procChancePerLevel=0;}
-    }
-    for(let i=0;i<(SUPPORT[job]?.length||0);i++){
-      const sk=SUPPORT[job][i],plan=SUPPORT_PLAN[job]?.[i]||{};
-      if(Number.isInteger(plan.level))sk.level=plan.level;
+    });
+    for(const sk of SUPPORT[job]||[]){
       dropRemovedFields(sk);
       sk.weaponTypes=Array.isArray(sk.weaponTypes)?sk.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[];
       delete sk.prerequisites;delete sk.prerequisiteSkill;delete sk.prerequisiteLevel;
@@ -389,7 +378,7 @@ function normalizeLevelDocument(input){
   delete doc.balanceSettings.meta.masteryOverhaulVersion;doc.balanceSettings.meta.characterLevelVersion=1;
   delete doc.masteryTypes;
   for(let job=0;job<(doc.classes||[]).length;job++)for(let i=0;i<(doc.classes[job]?.skills||[]).length;i++){
-    const sk=doc.classes[job].skills[i],fallback=CORE_PLAN[job]?.[i]||{},live=runtimeCoreMeta(job,i);
+    const sk=doc.classes[job].skills[i],fallback={},live=coreRowFor(job,sk?.id)?.[6]||{};
     dropRemovedFields(sk);
     sk.weaponTypes=Array.isArray(sk.weaponTypes)?sk.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):clone(live.weaponTypes??fallback.weaponTypes??[]);
     sk.iconType=normalizeSkillIconType(sk.iconType??live.iconType,doc.skillIcons);
@@ -397,8 +386,8 @@ function normalizeLevelDocument(input){
     sk.powerPerLevel=0;
     if(sk.activation==='proc'){if(!Number.isFinite(sk.procBaseChance))sk.procBaseChance=legacyProcRates(doc.balanceSettings).base;sk.procChancePerLevel=0;}
   }
-  for(let job=0;job<(doc.supportSkills||[]).length;job++)for(let i=0;i<(doc.supportSkills[job]||[]).length;i++){
-    const sk=doc.supportSkills[job][i],live=SUPPORT[job]?.[i]||{};
+  for(let job=0;job<(doc.supportSkills||[]).length;job++)for(const sk of doc.supportSkills[job]||[]){
+    const live=supportRowFor(job,sk?.id)||{};
     dropRemovedFields(sk);
     sk.weaponTypes=Array.isArray(sk.weaponTypes)?sk.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):clone(live.weaponTypes||[]);
     sk.iconType=normalizeSkillIconType(sk.iconType??live.iconType,doc.skillIcons);
@@ -422,14 +411,12 @@ function normalizeLevelDocument(input){
 }
 function validateLevelFields(doc){
   const fail=msg=>{throw Error(msg);};
-  for(let job=0;job<(doc.classes||[]).length;job++)for(let i=0;i<(doc.classes[job]?.skills||[]).length;i++){
-    const sk=doc.classes[job].skills[i];
-    if(!Array.isArray(sk.weaponTypes)||sk.weaponTypes.some(x=>!WEAPON_TYPES.has(x)))fail(`技能武器類型無效：${job}-${i}`);
-    if(normalizeSkillIconType(sk.iconType,doc.skillIcons)!==sk.iconType)fail(`技能圖示類型無效：${job}-${i}`);
+  for(let job=0;job<(doc.classes||[]).length;job++)for(const sk of doc.classes[job]?.skills||[]){
+    if(!Array.isArray(sk.weaponTypes)||sk.weaponTypes.some(x=>!WEAPON_TYPES.has(x)))fail(`技能武器類型無效：${sk.id}`);
+    if(normalizeSkillIconType(sk.iconType,doc.skillIcons)!==sk.iconType)fail(`技能圖示類型無效：${sk.id}`);
   }
-  for(let job=0;job<(doc.supportSkills||[]).length;job++)for(let i=0;i<(doc.supportSkills[job]||[]).length;i++){
-    const sk=doc.supportSkills[job][i];
-    if(!Array.isArray(sk.weaponTypes)||sk.weaponTypes.some(x=>!WEAPON_TYPES.has(x)))fail(`輔助技能武器類型無效：${job}-${i}`);
+  for(let job=0;job<(doc.supportSkills||[]).length;job++)for(const sk of doc.supportSkills[job]||[]){
+    if(!Array.isArray(sk.weaponTypes)||sk.weaponTypes.some(x=>!WEAPON_TYPES.has(x)))fail(`輔助技能武器類型無效：${sk.id}`);
     if(normalizeSkillIconType(sk.iconType,doc.skillIcons)!==sk.iconType)fail(`輔助技能圖示類型無效：${job}-${i}`);
   }
   for(let job=0;job<(doc.equipmentForms||[]).length;job++)for(const form of doc.equipmentForms[job]?.[0]||[])if(form.weaponType!=null&&!WEAPON_TYPES.has(form.weaponType))fail(`武器 weaponType 無效：${job}-${form.name}`);
@@ -444,13 +431,13 @@ validateBalanceConfig=function(input){
   for(const slots of clean.equipmentForms||[])for(const form of slots?.[0]||[])delete form.weaponType;
   const out=levelValidateBalanceBase(clean);
   out.balanceSettings=clone(full.balanceSettings);out.skillIcons=clone(full.skillIcons);delete out.masteryTypes;
-  for(let job=0;job<(out.classes||[]).length;job++)for(let i=0;i<(out.classes[job]?.skills||[]).length;i++){
-    const src=full.classes[job].skills[i],dst=out.classes[job].skills[i];
+  for(let job=0;job<(out.classes||[]).length;job++)for(const dst of out.classes[job]?.skills||[]){
+    const src=full.classes[job].skills.find(x=>x?.id===dst?.id)||{};
     for(const key of ['weaponTypes','iconType'])dst[key]=clone(src[key]);dst.unlockConditions=clone(src.unlockConditions||EMPTY_UNLOCK());dropRemovedFields(dst);
     delete dst.prerequisites;delete dst.prerequisiteSkill;delete dst.prerequisiteLevel;dst.powerPerLevel=0;if(dst.activation==='proc')dst.procChancePerLevel=0;
   }
-  for(let job=0;job<(out.supportSkills||[]).length;job++)for(let i=0;i<(out.supportSkills[job]||[]).length;i++){
-    const src=full.supportSkills[job][i],dst=out.supportSkills[job][i];
+  for(let job=0;job<(out.supportSkills||[]).length;job++)for(const dst of out.supportSkills[job]||[]){
+    const src=(full.supportSkills[job]||[]).find(x=>x?.id===dst?.id)||{};
     for(const key of ['weaponTypes','iconType'])dst[key]=clone(src[key]);dst.unlockConditions=clone(src.unlockConditions||EMPTY_UNLOCK());dropRemovedFields(dst);
     delete dst.prerequisites;delete dst.prerequisiteSkill;delete dst.prerequisiteLevel;dst.effectPerLevel=0;
   }
@@ -460,14 +447,14 @@ validateBalanceConfig=function(input){
 
 function applyLevelMeta(doc){
   ensureLevelSettings(GAMEPLAY_SETTINGS);
-  for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++){
-    const src=doc.classes?.[job]?.skills?.[i];if(!src)continue;const meta=runtimeCoreMeta(job,i);
+  for(let job=0;job<CLASSES.length;job++)for(const row of CLASSES[job].skills){
+    const meta=row[6]??={},src=doc.classes?.[job]?.skills?.find(x=>x?.id===meta.sharedId||x?.id===meta.id);if(!src)continue;
     dropRemovedFields(meta);Object.assign(meta,{weaponTypes:clone(src.weaponTypes||[]),iconType:normalizeSkillIconType(src.iconType),powerPerLevel:0,unlockConditions:clone(src.unlockConditions||EMPTY_UNLOCK())});
-    if(CLASSES[job].skills[i][1]==='proc')meta.procChancePerLevel=0;
+    if(row[1]==='proc')meta.procChancePerLevel=0;
   }
-  for(let job=0;job<SUPPORT.length;job++)for(let i=0;i<SUPPORT[job].length;i++){
-    const src=doc.supportSkills?.[job]?.[i];if(!src)continue;
-    dropRemovedFields(SUPPORT[job][i]);Object.assign(SUPPORT[job][i],{weaponTypes:clone(src.weaponTypes||[]),iconType:normalizeSkillIconType(src.iconType),effectPerLevel:0,unlockConditions:clone(src.unlockConditions||EMPTY_UNLOCK())});
+  for(let job=0;job<SUPPORT.length;job++)for(const row of SUPPORT[job]){
+    const src=doc.supportSkills?.[job]?.find(x=>x?.id===row.id);if(!src)continue;
+    dropRemovedFields(row);Object.assign(row,{weaponTypes:clone(src.weaponTypes||[]),iconType:normalizeSkillIconType(src.iconType),effectPerLevel:0,unlockConditions:clone(src.unlockConditions||EMPTY_UNLOCK())});
   }
   migrateWeaponCatalog();migrateAllKnownWeapons();
   for(const h of party?.members||[])ensureHero(h);if(state)ensureHero(state);
@@ -485,13 +472,13 @@ applyBalanceConfig=function(input,{persist=true}={}){
 const levelExportBalanceBase=exportableBalance;
 exportableBalance=function(){
   const out=normalizeLevelDocument({...levelExportBalanceBase(),skillIcons:customSkillIcons});ensureLevelSettings(out.balanceSettings);
-  for(let job=0;job<(out.classes||[]).length;job++)for(let i=0;i<(out.classes[job]?.skills||[]).length;i++){
-    const sk=out.classes[job].skills[i],meta=runtimeCoreMeta(job,i);
+  for(let job=0;job<(out.classes||[]).length;job++)for(const sk of out.classes[job]?.skills||[]){
+    const meta=coreRowFor(job,sk?.id)?.[6]||{};
     dropRemovedFields(sk);sk.weaponTypes=clone(meta.weaponTypes||[]);sk.iconType=normalizeSkillIconType(meta.iconType);delete sk.prerequisites;delete sk.prerequisiteSkill;delete sk.prerequisiteLevel;
     delete sk.powerPerLevel;if(sk.activation==='proc')delete sk.procChancePerLevel;
   }
-  for(let job=0;job<(out.supportSkills||[]).length;job++)for(let i=0;i<(out.supportSkills[job]||[]).length;i++){
-    const sk=out.supportSkills[job][i],live=SUPPORT[job][i];
+  for(let job=0;job<(out.supportSkills||[]).length;job++)for(const sk of out.supportSkills[job]||[]){
+    const live=supportRowFor(job,sk?.id)||{};
     dropRemovedFields(sk);sk.weaponTypes=clone(live.weaponTypes||[]);sk.iconType=normalizeSkillIconType(live.iconType);delete sk.prerequisites;delete sk.prerequisiteSkill;delete sk.prerequisiteLevel;delete sk.effectPerLevel;
   }
   migrateWeaponCatalog(out.equipmentForms);

@@ -190,7 +190,7 @@
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
   };
-  for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++){CLASSES[job].skills[i][6]??={};CLASSES[job].skills[i][6].sharedId??=`job${job}-core${i}`;CLASSES[job].skills[i][6].usageScope??='character';}
+  for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}
 
   globalThis.coreSkillUsageScope=function(job,index){return sharedCoreSkillPool().find(x=>x.job===job&&x.index===index)?.usageScope||'character';};
   globalThis.coreSkillAvailableToHero=function(job,index,h=state){return scopeAllowsHero(coreSkillUsageScope(job,index))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,CLASSES[job]?.skills?.[index]?.[6]));};
@@ -207,7 +207,7 @@
 
   if(typeof exportableBalance==='function'){
     const base=exportableBalance;
-    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(let i=0;i<(out.classes[job]?.skills||[]).length;i++){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.index===i);if(def){out.classes[job].skills[i].id=def.id;out.classes[job].skills[i].usageScope=def.usageScope;}}return out;};
+    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;};
   }
 
   // Startup imports persisted balance before this late module exists. Reapply once after

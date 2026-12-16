@@ -175,7 +175,7 @@
   function blessing(x,before){
     const p=player();if(!party||blessingUsed||!p||p.hp<=0||!x||!(x.hp>0)||!(before>x.hp)||!fx().flags.blessing)return;
     const max=stats(x).hp;if(!(x.hp/max<BLESSING_RATIO))return;
-    blessingUsed=true;const power=typeof skillPower==='function'?skillPower(1,p):1,amount=Math.max(1,Math.round(healingAmount(p,battleStats(p).atk*power))),hp=x.hp;
+    blessingUsed=true;const mi=skillIndexOf(p.job,'core',SKILL.mending),power=typeof skillPower==='function'&&mi>=0?skillPower(mi,p):1,amount=Math.max(1,Math.round(healingAmount(p,battleStats(p).atk*power))),hp=x.hp;
     x.hp=Math.min(max,x.hp+amount);const healed=Math.max(0,x.hp-hp);if(healed>0)globalThis.recordCombatContribution?.(p,'healing',healed);
     note(characterName(p)+'・庇佑 → '+characterName(x)+' 恢復 '+Math.round(healed)+' 生命');
   }

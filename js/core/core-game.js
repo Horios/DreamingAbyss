@@ -487,6 +487,9 @@ function initialSkillLevel(h=state){const id=globalThis.__EMBERWILD_SKILLS?.syst
 function levelField(kind){return kind==='support'?'supportLevels':'skills';}
 function skillLevel(h,kind,id){const box=h?.[levelField(kind)];if(!box||id==null)return 0;return Array.isArray(box)?Number(box[skillIndexOf(h.job,kind,id)])||0:Number(box[id])||0;} // index-ok: 過渡期陣列格式
 function setSkillLevel(h,kind,id,n){if(!h||id==null)return;const f=levelField(kind);if(Array.isArray(h[f])){const i=skillIndexOf(h.job,kind,id);if(i>=0)h[f][i]=n;return;}h[f]??={};if(n>0)h[f][id]=n;else delete h[f][id];} // index-ok: 過渡期陣列格式
+// 平衡檔技能列 id（共用技能帶職業尾碼）對應的執行期技能。
+function coreRowFor(job,rowId){return (CLASSES[job]?.skills||[]).find(sk=>sk?.[6]?.sharedId===rowId||sk?.[6]?.id===rowId)||null;}
+function supportRowFor(job,rowId){return (SUPPORT[job]||[]).find(sk=>sk?.id===rowId)||null;}
 function coreSkillById(job,id){return CLASSES[job]?.skills?.[skillIndexOf(job,'core',id)];} // index-ok: 技能 id 查技能池
 function supportSkillById(job,id){return SUPPORT[job]?.[skillIndexOf(job,'support',id)];} // index-ok: 技能 id 查技能池
 function slotIdAt(job,kind,i){return i===null||i===undefined?null:skillIdAt(job,kind,i)??null;}
