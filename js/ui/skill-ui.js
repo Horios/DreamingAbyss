@@ -4,7 +4,7 @@ const M=globalThis.__EMBERWILD_CHARACTER_LEVEL;if(!M)return;
 const weaponLabel=k=>M.weaponTypes[k]||k||'未設定';
 const DEV_WEAPONS_BY_JOB=[['sword','axe','hammer'],['staff','grimoire'],['bow','crossbow'],['prayerBook','holyStaff']];
 function learnedCore(i){return Number(state.skills?.[i])>0;}
-function learnedSupport(i){return Number(state.supportLevels?.[i])>0;}
+function learnedSupport(i){return Number(levelAt(state,'support',i))>0;}
 function weaponRequirementText(meta){
   const parts=[];
   if(Array.isArray(meta?.weaponTypes)&&meta.weaponTypes.length)parts.push('武器 '+meta.weaponTypes.map(weaponLabel).join('／'));
@@ -186,7 +186,7 @@ function clearCoreConfig(i){
   const sid=skillIdAt(state.job,'core',i),gem=state.sockets?.[sid];if(gem!==null&&gem!==undefined){state.gems[gem]=(state.gems[gem]||0)+1;delete state.sockets[sid];}
 }
 globalThis.devLevelToggleCore=function(i){stopForDev();if(!CLASSES[state.job]?.skills?.[i])return;if(state.skills[i]){state.skills[i]=0;clearCoreConfig(i);}else state.skills[i]=1;save();render();};
-globalThis.devLevelToggleSupport=function(i){stopForDev();if(!SUPPORT[state.job]?.[i])return;if(state.supportLevels[i]){state.supportLevels[i]=0;state.supportSlots=state.supportSlots.map(x=>x===i?null:x);}else state.supportLevels[i]=1;save();render();};
+globalThis.devLevelToggleSupport=function(i){stopForDev();if(!SUPPORT[state.job]?.[i])return;if(levelAt(state,'support',i)){setLevelAt(state,'support',i,0);state.supportSlots=state.supportSlots.map(x=>x===i?null:x);}else setLevelAt(state,'support',i,1);save();render();};
 globalThis.devLevelWeapon=function(type){
   stopForDev();if(!M.weaponTypes[type])return;let g=state.bag?.find(x=>Number(x.slot)===0&&x.weaponType===type);
   if(!g){

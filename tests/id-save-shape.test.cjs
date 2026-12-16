@@ -8,7 +8,7 @@ const tables = {
   core: [['warrior-heavy-strike', 'warrior-taunt', 'warrior-unyielding'], ['mage-fireball', 'mage-curse']],
   support: [['warrior-armor-break-roar'], ['mage-support-a', 'mage-support-b']],
 };
-const hero = () => ({ job: 0, skills: [2, 0, 1], active: [0, null], procSlots: [null], sockets: { 'warrior-unyielding': 'gem-1' }, supportLevels: [3], supportSlots: [0, null] });
+const hero = () => ({ job: 0, skills: [2, 0, 1], active: [0, null], procSlots: [null], sockets: { 'warrior-unyielding': 'gem-1' }, supportLevels: { 'warrior-armor-break-roar': 3 }, supportSlots: [0, null] });
 const party = () => ({ version: 3, members: [hero()], buildSystem: { plans: [{ id: 'team-1', ...hero() }], permanent: { unlocks: { '0:core:0': true, '0:support:0': true }, payments: { '0:core:2': true } } } });
 
 test('T9 存檔的 skills、sockets 是以技能 id 為 key 的物件，active 是 id 陣列', () => {

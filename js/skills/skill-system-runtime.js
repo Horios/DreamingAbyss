@@ -86,8 +86,8 @@
    // Only mark skills the companion's validated ownership rules actually unlock.
    // Do not reclassify unknown or malformed persisted values as learned.
    for(const sk of list){
-    const field=sk.adapter.kind==='core'?'skills':sk.adapter.kind==='support'?'supportLevels':null;
-    const values=field&&h[field],i=sk.adapter.index;
+    if(sk.adapter.kind==='support'){setSkillLevel(h,'support',sk.id,1);continue;}
+    const values=sk.adapter.kind==='core'&&h.skills,i=sk.adapter.index;
     if(!Array.isArray(values)||!Number.isInteger(i)||i<0)continue;
     while(values.length<=i)values.push(0);
     values[i]=1;
@@ -116,7 +116,7 @@
   if(first)for(const row of system.classRules.find(r=>r.job===h.job).initial){const sk=byId.get(row.skillId),n=slots.active.indexOf(null);if(sk.type==='active'&&n>=0&&!seen.has(sk.id)&&learned(h,sk)){slots.active[n]=sk.id;seen.add(sk.id);}}
   h.skillLoadout=slots;
   h.skills=CLASSES[h.job].skills.map((_,i)=>Number(learned(h,byId.get(skillIdAt(h.job,'core',i)))));
-  h.supportLevels=SUPPORT[h.job].map((_,i)=>Number(learned(h,byId.get(skillIdAt(h.job,'support',i)))));
+  h.supportLevels=Object.fromEntries(SUPPORT[h.job].map((_,i)=>skillIdAt(h.job,'support',i)).filter(id=>learned(h,byId.get(id))).map(id=>[id,1]));
   h.passiveEnabled??={};for(const sk of system.definitions)if(sk.type==='passive'&&learned(h,sk)&&!Object.hasOwn(h.passiveEnabled,sk.id))h.passiveEnabled[sk.id]=true;
   h.sockets={};return projectHero(h);
  }
@@ -163,15 +163,15 @@
   // Keep legitimate old skill indices, but never normalize corrupted input away.
   for(const p of raw?.buildSystem?.plans||[]){
    if(p.job===null)continue;
-   for(const field of ['skills','supportLevels'])if(!Array.isArray(p[field])||p[field].some(v=>!Number.isInteger(v)||v<0||v>1))throw Error('隊伍技能資料無效');
-   for(const [field,source] of [['active','skills'],['procSlots','skills'],['supportSlots','supportLevels']]){
-    if(!Array.isArray(p[field])||p[field].some(i=>i!==null&&(!Number.isInteger(i)||i<0||i>=p[source].length||p[source][i]!==1)))throw Error('隊伍技能槽無效');
+   if(!Array.isArray(p.skills)||p.skills.some(v=>!Number.isInteger(v)||v<0||v>1)||!p.supportLevels||typeof p.supportLevels!=='object'||Array.isArray(p.supportLevels)||Object.values(p.supportLevels).some(v=>v!==1))throw Error('隊伍技能資料無效');
+   for(const [field,kind] of [['active','core'],['procSlots','core'],['supportSlots','support']]){
+    if(!Array.isArray(p[field])||p[field].some(i=>i!==null&&(!Number.isInteger(i)||i<0||levelAt(p,kind,i)!==1)))throw Error('隊伍技能槽無效');
    }
    if(!p.sockets||typeof p.sockets!=='object'||Array.isArray(p.sockets)||Object.values(p.sockets).some(id=>!Object.hasOwn(raw.buildSystem.permanent?.gemInstances||{},id)))throw Error('隊伍技能寶石引用無效');
   }
   const d=M.migrateSave(raw,system),members=d.version===3?d.members:[d],h=members[0],b=d.buildSystem;
-  if(d.skillTutorialVersion!==1&&d.story?.quests?.goddess_intro?.done){h.acquiredSkillIds??=[];for(const sk of system.definitions.filter(sk=>sk.sources.some(s=>s.rewardOnly))){const a=sk.adapter;if((h.job===a.job&&h.supportLevels?.[a.index]||b?.plans?.some(p=>p.job===a.job&&p.supportLevels?.[a.index]))&&!h.acquiredSkillIds.includes(sk.id))h.acquiredSkillIds.push(sk.id);}}d.skillTutorialVersion=1;
-  if(b){restoringBuild=b;try{for(const p of b.plans){if(p.job===null){p.skillLoadout=null;continue;}const tmp={...h,job:p.job,advanced:!!b.permanent.classes[p.job]?.advanced,...copy(p)};tmp.advanced=!!b.permanent.classes[p.job]?.advanced;refreshHero(tmp);for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(tmp[f]!==undefined)p[f]=copy(tmp[f]);for(const [kind,list] of [['core',p.skills],['support',p.supportLevels]])list.forEach((v,i)=>{if(v)b.permanent.unlocks[`${p.job}:${kind}:${i}`]=true;});}const p=b.plans.find(x=>x.id===b.activeId);if(p?.job!==null)for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(p[f]!==undefined)h[f]=copy(p[f]);}finally{restoringBuild=null;}}
+  if(d.skillTutorialVersion!==1&&d.story?.quests?.goddess_intro?.done){h.acquiredSkillIds??=[];for(const sk of system.definitions.filter(sk=>sk.sources.some(s=>s.rewardOnly))){const a=sk.adapter;if((h.job===a.job&&levelAt(h,'support',a.index)||b?.plans?.some(p=>p.job===a.job&&levelAt(p,'support',a.index)))&&!h.acquiredSkillIds.includes(sk.id))h.acquiredSkillIds.push(sk.id);}}d.skillTutorialVersion=1;
+  if(b){restoringBuild=b;try{for(const p of b.plans){if(p.job===null){p.skillLoadout=null;continue;}const tmp={...h,job:p.job,advanced:!!b.permanent.classes[p.job]?.advanced,...copy(p)};tmp.advanced=!!b.permanent.classes[p.job]?.advanced;refreshHero(tmp);for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(tmp[f]!==undefined)p[f]=copy(tmp[f]);p.skills.forEach((v,i)=>{if(v)b.permanent.unlocks[`${p.job}:core:${i}`]=true;});for(const id of learnedIds(p,'support'))b.permanent.unlocks[`${p.job}:support:${skillIndexOf(p.job,'support',id)}`]=true;}const p=b.plans.find(x=>x.id===b.activeId);if(p?.job!==null)for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(p[f]!==undefined)h[f]=copy(p[f]);}finally{restoringBuild=null;}}
   for(const member of members)refreshHero(member);
   if(raw.skillSystemVersion!==M.VERSION&&d.offlineExploration?.combat){d.offlineExploration.combat.progress=null;d.offlineExploration.combat.actorCooldowns={};d.offlineExploration.combat.supportCooldowns={};}
   return d;

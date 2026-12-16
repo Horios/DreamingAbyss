@@ -265,9 +265,9 @@ learn=function(i){
 };
 learnSupport=function(i){
   ensureHero(state);if(!Number.isInteger(i)||!SUPPORT[state.job]?.[i])return;
-  if(state.supportLevels[i])return toast('此技能已學會');
+  if(levelAt(state,'support',i))return toast('此技能已學會');
   const missing=supportMissingRequirements(state,i,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
-  state.supportLevels[i]=1;save();render();toast('已學會 '+SUPPORT[state.job][i].name);
+  setLevelAt(state,'support',i,1);save();render();toast('已學會 '+SUPPORT[state.job][i].name);
 };
 
 const levelSkillPowerBase=skillPower;
@@ -337,7 +337,7 @@ castPartySkill=function(h,i,v){
 const levelSupportBase=castSupport;
 castSupport=function(h,i){
   ensureHero(h);const sk=SUPPORT[h.job]?.[i];
-  if(!sk||!h.supportLevels?.[i]||supportMissingRequirements(h,i,true).length)return false;
+  if(!sk||!levelAt(h,'support',i)||supportMissingRequirements(h,i,true).length)return false;
   const out=levelSupportBase(h,i);
   return out===undefined?true:out;
 };
