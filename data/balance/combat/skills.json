@@ -1124,7 +1124,7 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always",
-      "initialCooldownSeconds": 4
+      "initialCooldownSeconds": 6
     }
   },
   {
@@ -3443,7 +3443,7 @@
       "bossDurationSeconds": 0,
       "tickIntervalSeconds": 6,
       "condition": "always",
-      "initialCooldownSeconds": 4
+      "initialCooldownSeconds": 3
     },
     "secondaryPowerRatio": 0.85
   },
@@ -3508,7 +3508,7 @@
       "bossDurationSeconds": 10,
       "tickIntervalSeconds": 6,
       "condition": "always",
-      "initialCooldownSeconds": 6
+      "initialCooldownSeconds": 2
     },
     "slowPct": 0.3,
     "basicAttackBonus": 0.2,
