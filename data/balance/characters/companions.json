@@ -4,14 +4,14 @@
     "job": 0,
     "description": "專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。",
     "core": [
-      17
+      6
     ],
     "active": [
-      17
+      6
     ],
     "proc": [],
     "support": [
-      4
+      0
     ],
     "weapon": "sword",
     "rating": "D",
@@ -69,16 +69,16 @@
     "job": 3,
     "description": "專注隊伍治療；技能：慈光禱言、復活、神聖庇護。",
     "core": [
+      1,
       8,
-      19,
-      10
+      2
     ],
     "active": [
-      8,
-      19
+      1,
+      8
     ],
     "proc": [
-      10
+      2
     ],
     "support": [],
     "weapon": "holyStaff",
