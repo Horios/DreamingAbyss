@@ -3157,3 +3157,10 @@ v0.333 把夥伴 id 改成字串（`lorne`、`irene`），但序章、主線與�
 合併 `claude/sharp-brahmagupta-ahqlb0` 的 `1ad606c`（修復夥伴名冊與隊伍編成的頭像、立繪消失）。
 
 - `js/ui/character-avatars.js`：隊伍編成與夥伴名冊用正則找 `data-member-key="數字"` 插入頭像與完整立繪，夥伴 key 改為字串 id 後對不到；改為接受任意 key，並直接交給 `partyMember` 解析。
+
+## v0.336.03 修復夥伴信物對不到夥伴
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `9d1524e`（修復夥伴信物穿戴與隊伍配置對不到字串夥伴 id）。
+
+- `js/items/companion-tokens.js`：信物詳情選擇穿戴對象時把成員 key 轉成數字，夥伴 key 為字串 id 時找不到人，會改穿到第一個可穿戴的成員；改為直接用 `partyMember` 解析。
+- `js/character/team-runtime.js`：套用隊伍配置時同樣把信物的成員 key 轉成數字，夥伴的信物會被判定無法穿戴而清空；改為直接用 `partyMember` 解析。
