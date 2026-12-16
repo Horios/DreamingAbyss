@@ -249,7 +249,7 @@
   globalThis.wearInventoryToken=function(id,ownerKey){
     const g=findGear(id);if(!M.isToken(g))return false;
     const targets=party.members.filter(h=>M.canEquip(g,h)&&(!gearWearer(g.id)||gearWearer(g.id)===h));
-    let h=Number.isFinite(Number(ownerKey))?partyMember(Number(ownerKey)):null;
+    let h=ownerKey==null?null:partyMember(ownerKey)||null;
     if(!h||!targets.includes(h))h=targets[0]||null;
     if(!h){toast('目前沒有可穿戴此信物的夥伴');return false;}
     const ok=equipToken(g.id,memberKey(h));

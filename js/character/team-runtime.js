@@ -144,7 +144,7 @@
     if(!build())return null;
     const next=copy(build());
     for(const p of next.plans){
-      for(const [key,id] of Object.entries(p.tokens)){const h=partyMember(Number(key)),g=findGear(id),definition=g&&d.companionTokens.catalog.find(t=>t.id===g.tokenId);if(id&&!EmberwildTokens.canEquip(g&&{...g,snapshot:definition||g.snapshot},h))p.tokens[key]=null;}
+      for(const [key,id] of Object.entries(p.tokens)){const h=partyMember(key),g=findGear(id),definition=g&&d.companionTokens.catalog.find(t=>t.id===g.tokenId);if(id&&!EmberwildTokens.canEquip(g&&{...g,snapshot:definition||g.snapshot},h))p.tokens[key]=null;}
       if(p.job===null)continue;
       {const has=(pool,id)=>(pool||[]).some(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);
       if(Object.keys(p.supportLevels||{}).some(id=>!has(d.supportSkills[p.job],id))||Object.keys(p.skills||{}).some(id=>!has(d.classes[p.job].skills,id)))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');}
