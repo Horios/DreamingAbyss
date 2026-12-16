@@ -238,11 +238,11 @@ function supportMissingRequirements(h,i,forUse=false){
   if(!skillWeaponAllowed(h,sk))reasons.push(`武器 ${(sk.weaponTypes||[]).map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
-learn=function(i){
-  ensureHero(state);if(!Number.isInteger(i)||!CLASSES[state.job]?.skills?.[i])return;
-  if(levelAt(state,'core',i))return toast('此技能已學會');
-  const missing=coreMissingRequirements(state,skillIdAt(state.job,'core',i),false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
-  setLevelAt(state,'core',i,1);save();render();toast('已學會 '+CLASSES[state.job].skills[i][0]);
+learn=function(id){
+  ensureHero(state);const sk=coreSkillById(state.job,id);if(!sk)return;
+  if(skillLevel(state,'core',id))return toast('此技能已學會');
+  const missing=coreMissingRequirements(state,id,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
+  setSkillLevel(state,'core',id,1);save();render();toast('已學會 '+sk[0]);
 };
 learnSupport=function(i){
   ensureHero(state);if(!Number.isInteger(i)||!SUPPORT[state.job]?.[i])return;

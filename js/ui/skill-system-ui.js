@@ -37,7 +37,7 @@
   if(sk.sources.some(s=>s.type==='equipment'))return '裝備附帶';
   const a=EmberwildSkillSystem.adapterFor(sk,h.job),parts=[];const need=sk.requiredLevel??sk.level??0;if(need>1)parts.push('人物等級 Lv.'+Number(need));
   if(sk.weaponTypes?.length)parts.push('武器：'+sk.weaponTypes.map(k=>__EMBERWILD_CHARACTER_LEVEL?.weaponTypes?.[k]||k).join('／'));
-  if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,a.index));
+  if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,a.kind==='core'?sk.id:a.index));
   if(sk.sources.some(s=>s.type==='quest'||s.type==='equipment'))parts.push(...routes(sk,h));
   return [...new Set(parts)].join(' · ');
  }

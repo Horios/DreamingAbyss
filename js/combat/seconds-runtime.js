@@ -142,7 +142,7 @@
    if(Object.hasOwn(x,'job')){if(engine.player(a)){const pct=heroSpeedPct(x);if(pct!==a.speedPct)engine.setSpeedPct(key(x),pct);}else needsRoster=true;}
    else{const speed=combatSpeed(x);if(speed!==a.speed)engine.setSpeed(key(x),speed);}
    x.mp=engine.mana(a,engine.now); // same value as engine.actor(id).mp without copying the actor view
-   if(Object.hasOwn(x,'job'))for(const s of a.definition.skills){const d=skill(s.id);(d.type==='support'?supportCooldowns:actorCooldowns)[memberKey(x)+'-'+adapter(x,d).index]=Math.max(0,(a.ready[s.id]-engine.now)/1e6);}
+   if(Object.hasOwn(x,'job'))for(const s of a.definition.skills){const d=skill(s.id);(d.type==='support'?supportCooldowns:actorCooldowns)[memberKey(x)+':'+s.id]=Math.max(0,(a.ready[s.id]-engine.now)/1e6);}
   }
  }
  function addTimer(id,actorId,duration,interval,payload,control=false,priority=0){
@@ -400,7 +400,7 @@
   for(const c of Object.values(EmberwildControlState.states))for(const row of Object.values(c))delete row.secondsUntil;
   for(const inst of statusList()){const left=inst.definition.permanent?null:Math.max(.000001,(inst.expiresClock===Number.MAX_SAFE_INTEGER?inst.remainingTurns:inst.expiresClock-before)*config().durationReferenceSeconds);inst.appliedClock=0;delete inst.seconds;scheduleStatus(inst,left);}
   scheduleEffects(new Set(),null,null);scheduleControls();
-  for(const h of heroes()){const a=engine.find(key(h));for(const s of a.definition.skills){const d=skill(s.id),old=(d.type==='support'?oldSupports:oldCds)[memberKey(h)+'-'+adapter(h,d).index]||0;a.ready[s.id]=Math.round(old*actorInterval(h)*1e6);}}
+  for(const h of heroes()){const a=engine.find(key(h));for(const s of a.definition.skills){const d=skill(s.id),box=d.type==='support'?oldSupports:oldCds,old=box[memberKey(h)+':'+s.id]??box[memberKey(h)+'-'+adapter(h,d).index]??0;a.ready[s.id]=Math.round(old*actorInterval(h)*1e6);}} // index-ok: 舊離線戰鬥紀錄的冷卻 key
   const enemyCds=EmberwildEnemyCombatState.pack();for(const e of foes){const a=engine.find(key(e)),base=source.balanceSettings.monsters.catalog.find(m=>m.id===e.monsterId)?.timing.baseIntervalSeconds??config().actionReferenceSeconds;for(const s of a.definition.skills)a.ready[s.id]=Math.round((enemyCds[e.id]?.[s.id]||0)*base*1e6);}
   const c=party.offlineExploration;if(c){c.version=3;c.combat=null;}
  }

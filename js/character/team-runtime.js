@@ -12,7 +12,7 @@
     if(!cache||!raw)return M.rules(raw);
     const rules=cache.teamRules??=new WeakMap();if(!rules.has(raw))rules.set(raw,M.rules(raw));return rules.get(raw);
   }
-  const coreRule=(j,i)=>replayRule(level.coreMeta(j,skillIdAt(j,'core',i))),supportRule=(j,i)=>replayRule(SUPPORT[j]?.[i]);
+  const coreRule=(j,id)=>replayRule(level.coreMeta(j,id)),supportRule=(j,i)=>replayRule(SUPPORT[j]?.[i]);
   const costs=()=>0;
   const budgets=()=>M.budget(0,GAMEPLAY_SETTINGS.progression,build().permanent);
   globalThis.__EMBERWILD_TEAM_GAIN=(h,n)=>{if(h!==player()||!build()||plan()?.job===null)return;const c=build().permanent.classes[h.job];if(c?.activated)c.xp=Math.min(level.maxCharacterXp(),c.xp+Math.max(0,Math.floor(Number(n)||0)));refreshUnlocks();};
@@ -29,7 +29,7 @@
     const permanent={playerKey:memberKey(h),classes:{},unlocks:{},payments:{},gemInstances:{},gemSerial:1};
     CLASSES.forEach((_,j)=>permanent.classes[j]={activated:j===h.job,xp:j===h.job?Number(h.companionLevel?.xp)||0:0,advanced:j===h.job&&h.advanced});
     const p=M.blank('team-1','隊伍 1',h.job);party.buildSystem={version:M.VERSION,activeId:p.id,serial:2,plans:[p],permanent};snapshot(p);
-    for(const id of learnedIds(h,'core'))permanent.unlocks[M.key(h.job,'core',skillIndexOf(h.job,'core',id))]=true;for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',skillIndexOf(h.job,'support',id))]=true;
+    for(const id of learnedIds(h,'core'))permanent.unlocks[M.key(h.job,'core',id)]=true;for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',skillIndexOf(h.job,'support',id))]=true;
     for(const [sid,type] of Object.entries(h.sockets||{})){const id='gem-'+permanent.gemSerial++;permanent.gemInstances[id]=type;p.sockets[sid]=id;}
     delete h.sp;
     refreshUnlocks();syncPoints();
@@ -52,8 +52,9 @@
     for(const x of party.members){x.hp=Math.min(hp.get(memberKey(x))??0,stats(x).hp);if(x.hp<=0)x.hp=0;}
     syncPoints();
   }
-  function unlockMissing(j,kind,i){
-    const h=player(),perm=build().permanent,c=perm.classes[j],sk=kind==='core'?CLASSES[j]?.skills?.[i]:SUPPORT[j]?.[i],r=kind==='core'?coreRule(j,i):supportRule(j,i),meta=kind==='core'?level.coreMeta(j,skillIdAt(j,'core',i)):sk,reasons=[];
+  // 核心技能以技能 id 指定；輔助技能仍是位置（之後一批再換）。
+  function unlockMissing(j,kind,ref){
+    const h=player(),perm=build().permanent,c=perm.classes[j],sk=kind==='core'?coreSkillById(j,ref):SUPPORT[j]?.[ref],r=kind==='core'?coreRule(j,ref):supportRule(j,ref),meta=kind==='core'?level.coreMeta(j,ref):sk,reasons=[];
     if(!sk)return ['技能不存在'];if(!c?.activated)reasons.push('尚未使用此職業');if(meta.partnerId!==null&&meta.partnerId!==undefined)reasons.push('指定夥伴專屬');
     const need=kind==='core'?sk[2]:sk.level;if(!(level.levelFromXp(c?.xp||0)>=need||legacySkillLevel()>=need))reasons.push('人物等級 Lv.'+need);
     if(r.unlockConditions.characterLevel&&level.levelFromXp(c?.xp||0)<r.unlockConditions.characterLevel)reasons.push('人物等級 Lv.'+r.unlockConditions.characterLevel);
@@ -72,7 +73,7 @@
     // rather than scanning every skill on every point of character XP.
     const key=cache?JSON.stringify([legacySkillLevel(),h.tutorial,h.claimed,h.bag.length,party.achievements, Object.values(perm.classes).map(c=>[c.activated,c.advanced,level.levelFromXp(c.xp)])]):null;
     if(cache?.unlockOwner===perm&&cache.unlockKey===key)return;
-    CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach((_,i)=>{const k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,i).length)perm.unlocks[k]=true;});});
+    CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach((sk,i)=>{const ref=kind==='core'?coreSkillId(sk):i,k=M.key(j,kind,ref),r=kind==='core'?coreRule(j,ref):supportRule(j,ref);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,ref).length)perm.unlocks[k]=true;});});
     if(cache){cache.unlockOwner=perm;cache.unlockKey=key;}
   }
   function busy(){return !!(running||partyBusy||foes.some(e=>e.hp>0));}
@@ -104,11 +105,12 @@
     return transaction(()=>{releaseSockets(p);b.plans.splice(index,1);if(id===b.activeId){b.activeId=b.plans[0].id;apply(plan());}});
   };
   globalThis.resetSkills=function(){if(state!==player()||!safe()||!confirm('重置本隊所有技能學習與裝配？永久解鎖與人物等級保留。'))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills={};p.supportLevels={};p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
-  function learnTeam(kind,i){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,pool=kind==='core'?CLASSES[j].skills:SUPPORT[j],k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!Number.isInteger(i)||i<0||i>=pool.length||levelAt(player(),kind,i))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,i).join('、'));return false;}return transaction(()=>{setLevelAt(player(),kind,i,1);});}
+  const lv=(h,kind,ref)=>kind==='core'?skillLevel(h,'core',ref):levelAt(h,kind,ref),exists=(j,kind,ref)=>kind==='core'?!!coreSkillById(j,ref):Number.isInteger(ref)&&ref>=0&&ref<SUPPORT[j].length;
+  function learnTeam(kind,ref){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,k=M.key(j,kind,ref);if(!exists(j,kind,ref)||lv(player(),kind,ref))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,ref).join('、'));return false;}return transaction(()=>{if(kind==='core')setSkillLevel(player(),'core',ref,1);else setLevelAt(player(),kind,ref,1);});}
   const learnBase=learn,supportBase=learnSupport;
-  learn=function(i){return state===player()?learnTeam('core',i):learnBase(i);};learnSupport=function(i){return state===player()?learnTeam('support',i):supportBase(i);};
-  globalThis.unlockTeamSkill=function(kind,i){if(!safe()||!['core','support'].includes(kind)||plan().job===null)return false;const j=plan().job,k=M.key(j,kind,i);if(build().permanent.unlocks[k])return true;const missing=unlockMissing(j,kind,i);if(missing.length){toast('尚未達成：'+missing.join('、'));return false;}return transaction(()=>{const r=kind==='core'?coreRule(j,i):supportRule(j,i);for(const m of r.unlockConditions.materials)setMaterialCount(m.name,materialCount(m.name)-m.quantity);build().permanent.unlocks[k]=true;if(r.unlockConditions.materials.length)build().permanent.payments[k]=true;});};
-  const socketBase=socket;socket=function(i,value){if(state!==player())return socketBase(i,value);if(!safe()||plan().job===null||!Number.isInteger(i)||!levelAt(player(),'core',i))return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,i))return false;if(type>=0&&player().gems[type]<1)return false;const sid=skillIdAt(player().job,'core',i);return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
+  learn=function(id){return state===player()?learnTeam('core',id):learnBase(id);};learnSupport=function(i){return state===player()?learnTeam('support',i):supportBase(i);};
+  globalThis.unlockTeamSkill=function(kind,ref){if(!safe()||!['core','support'].includes(kind)||plan().job===null)return false;const j=plan().job,k=M.key(j,kind,ref);if(build().permanent.unlocks[k])return true;const missing=unlockMissing(j,kind,ref);if(missing.length){toast('尚未達成：'+missing.join('、'));return false;}return transaction(()=>{const r=kind==='core'?coreRule(j,ref):supportRule(j,ref);for(const m of r.unlockConditions.materials)setMaterialCount(m.name,materialCount(m.name)-m.quantity);build().permanent.unlocks[k]=true;if(r.unlockConditions.materials.length)build().permanent.payments[k]=true;});};
+  const socketBase=socket;socket=function(sid,value){if(state!==player())return socketBase(sid,value);if(!safe()||plan().job===null||!skillLevel(player(),'core',sid))return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,sid))return false;if(type>=0&&player().gems[type]<1)return false;return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
   const baseSave=save;save=function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);};
   const basePack=packParty;packParty=function(){capture();const out=basePack();out.buildSystem=copy(build());return out;};
   // v0.215: equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
@@ -137,7 +139,7 @@
   const baseStart=start;start=function(...args){const out=baseStart(...args);migrate();capture();save();render();return out;};
   const baseBalanceValidate=validateBalanceConfig;validateBalanceConfig=function(input){return baseBalanceValidate(M.normalizeDocument(input));};
   function applyRules(d){cfg=M.settings(d.teamSettings);d.classes.forEach((c,j)=>c.skills.forEach(sk=>Object.assign(level.coreMeta(j,coreSkillId(coreRowFor(j,sk.id))),M.rules(sk))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(SUPPORT[j][i],M.rules(sk))));}
-  const baseExport=exportableBalance;exportableBalance=function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach((sk,i)=>Object.assign(sk,coreRule(j,i)));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(sk,supportRule(j,i))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;};
+  const baseExport=exportableBalance;exportableBalance=function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach(sk=>Object.assign(sk,coreRule(j,coreSkillId(coreRowFor(j,sk.id)))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(sk,supportRule(j,i))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;};
   function stageBalanceBuild(d,refundedGems=[]){
     if(!build())return null;
     const next=copy(build());
@@ -174,7 +176,7 @@
           const adapter=(skill?.adapters||[skill?.adapter]).find(a=>a?.job===p.job&&a.kind==='core');
           if(!adapter||!p.active.includes(skill.id)||d.classes[p.job].skills[adapter.index]?.activation!=='active')continue;
           setSkillLevel(p,'core',skill.id,1);
-          next.permanent.unlocks[p.job+':core:'+adapter.index]=true;
+          next.permanent.unlocks[M.key(p.job,'core',skill.id)]=true;
         }
       }
     }
@@ -186,8 +188,8 @@
       if(p.job===null)continue;
       for(const [sid,id] of Object.entries(p.sockets||{})){
         const i=d.classes?.[p.job]?.skills?.findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job'+p.job);
-        if(i>=0&&levelAt(p,'core',i))continue;
-        const wasUnlocked=next.permanent.unlocks[p.job+':core:'+i]===true;
+        if(i>=0&&skillLevel(p,'core',sid))continue;
+        const wasUnlocked=next.permanent.unlocks[M.key(p.job,'core',sid)]===true;
         const skill=d.skillSystem?.definitions.find(s=>s.id===sid);
         const gearOnly=skill?.sources?.some(s=>s.type==='equipment')===true;
         const rule=d.skillSystem?.classRules.find(r=>r.job===p.job);
@@ -283,7 +285,7 @@
   globalThis.stopTeamExploration=function(){
     if(!party)return false;running=false;if(typeof activeBattleStat!=='undefined'&&activeBattleStat)finalizeBattleStatistics('abandoned');resetBattleState();save();render();return true;
   };
-  function unlockSummary(j,kind,i){const r=kind==='core'?coreRule(j,i):supportRule(j,i),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(x.mapIndex)+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(x.mapIndex)+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(x.mapIndex)+'裝備 ×'+x.quantity));return parts;}
+  function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(x.mapIndex)+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(x.mapIndex)+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(x.mapIndex)+'裝備 ×'+x.quantity));return parts;}
   globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockMissing,unlockSummary,coreRule,supportRule,settings:()=>copy(cfg),validateBuild,resetBattleState};
   // Read the exact boot bytes after all late validators are installed.
   const boot=globalThis.__EMBERWILD_TEAM_BOOT_RAW;

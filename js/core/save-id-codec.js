@@ -90,6 +90,13 @@
     for(const [k,v] of Object.entries(obj)){const m=UNLOCK_KEY.exec(k);out[m?fn(+m[1],m[2],m[3]):k]=v;}
     return out;
   }
+  // 執行期核心技能 key 已是技能 id；舊的位置 key 在 encode／decode 時一律換成 id。
+  function coreUnlockId(tables,job,ref){
+    if(!/^\d+$/.test(ref)){position(idsFor(tables,'core',job),ref,'解鎖紀錄');return ref;}
+    const id=idsFor(tables,'core',job)[+ref]; // index-ok: 舊位置 key 轉技能 id
+    if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':core:'+ref);
+    return id;
+  }
   function eachUnlockMap(data,fn){
     const perm=data?.buildSystem?.permanent;
     if(!plain(perm))return;
@@ -112,6 +119,7 @@
     eachHero(copy,h=>encodeHero(h,tables));
     eachProfile(copy,p=>encodeProfile(p,tables));
     eachUnlockMap(copy,(job,kind,i)=>{
+      if(kind==='core')return `${job}:core:${coreUnlockId(tables,job,i)}`;
       if(!/^\d+$/.test(i))return `${job}:${kind}:${i}`;
       const id=idsFor(tables,kind,job)[+i];
       if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
@@ -120,14 +128,22 @@
     if(copy&&typeof copy==='object')copy.skillSaveFormat=FORMAT;
     return copy;
   }
-  // 執行期物件（陣列格式、無 skillSaveFormat）原樣通過；存檔位元組一律要求 id 格式。
+  // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的核心解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。
   function decodeSave(data,tables){
-    if(!plain(data)||data.skillSaveFormat!==FORMAT)return data;
+    if(!plain(data))return data;
+    if(data.skillSaveFormat!==FORMAT){
+      // 沒有格式標記的舊資料：只把核心技能的位置 key 換成 id，其餘原樣。
+      const perm=data?.buildSystem?.permanent;
+      if(!plain(perm)||!['unlocks','payments'].some(f=>plain(perm[f])&&Object.keys(perm[f]).some(k=>/^\d+:core:\d+$/.test(k))))return data;
+      const copy=JSON.parse(JSON.stringify(data));
+      eachUnlockMap(copy,(job,kind,ref)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,ref)}`:`${job}:${kind}:${ref}`);
+      return copy;
+    }
     const copy=JSON.parse(JSON.stringify(data));
     delete copy.skillSaveFormat;
     eachHero(copy,h=>decodeHero(h,tables));
     eachProfile(copy,p=>decodeProfile(p,tables));
-    eachUnlockMap(copy,(job,kind,id)=>`${job}:${kind}:${position(idsFor(tables,kind,job),id,'解鎖紀錄')}`);
+    eachUnlockMap(copy,(job,kind,id)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,id)}`:`${job}:${kind}:${position(idsFor(tables,kind,job),id,'解鎖紀錄')}`);
     return copy;
   }
   return {FORMAT,encodeHero,decodeHero,encodeSave,decodeSave};

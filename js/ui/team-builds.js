@@ -38,15 +38,15 @@
   function teamSkillEntries(job){
     const entries=[];
     for(const [kind,list] of [['core',CLASSES[job].skills],['support',SUPPORT[job]]])list.forEach((sk,i)=>{
-      const isCore=kind==='core',meta=isCore?LV.coreMeta(job,skillIdAt(job,'core',i)):sk;
-      if(meta?.partnerId!=null||isCore&&typeof coreSkillAvailableToHero==='function'&&!coreSkillAvailableToHero(job,skillIdAt(job,'core',i),T.player()))return;
-      entries.push({kind,i,sk,key:M.key(job,kind,i),name:isCore?sk[0]:sk.name,level:Math.max(1,Math.floor(Number(isCore?sk[2]:sk.level)||1))});
+      const isCore=kind==='core',id=isCore?coreSkillId(sk):skillIdAt(job,'support',i),ref=isCore?id:i,meta=isCore?LV.coreMeta(job,id):sk;
+      if(meta?.partnerId!=null||isCore&&typeof coreSkillAvailableToHero==='function'&&!coreSkillAvailableToHero(job,id,T.player()))return;
+      entries.push({kind,i,id,ref,sk,key:M.key(job,kind,ref),name:isCore?sk[0]:sk.name,level:Math.max(1,Math.floor(Number(isCore?sk[2]:sk.level)||1))});
     });
     return entries.sort((a,b)=>a.level-b.level||a.kind.localeCompare(b.kind)||a.i-b.i);
   }
-  globalThis.selectTeamSkill=function(kind,i){
-    i=Number(i);if(!T.build()||!Number.isInteger(i))return false;
-    const job=viewedSkillClass(),entry=teamSkillEntries(job).find(x=>x.kind===kind&&x.i===i);if(!entry)return false;
+  globalThis.selectTeamSkill=function(kind,id){
+    if(!T.build()||typeof id!=='string')return false;
+    const job=viewedSkillClass(),entry=teamSkillEntries(job).find(x=>x.kind===kind&&x.id===id);if(!entry)return false;
     selectedTeamSkill=entry.key;render();return true;
   };
   function gemIcon(type){
@@ -55,20 +55,20 @@
   }
   globalThis.inventoryGemIcon=gemIcon;
   function teamSkillDetail(job,h,current,entry){
-      const {kind,i,sk}=entry,isCore=kind==='core',perm=T.build().permanent;
-      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?levelAt(h,'core',i):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(skillIdAt(job,kind,i)),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,skillIdAt(job,'core',i),true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,skillIdAt(job,'core',i),h):supportSkillDetail(job,i,h);
+      const {kind,i,id,ref,sk}=entry,isCore=kind==='core',perm=T.build().permanent,arg=isCore?`'${id}'`:i;
+      const r=isCore?T.coreRule(job,id):T.supportRule(job,i),k=entry.key,unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?skillLevel(h,'core',id):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(id),missing=unlocked?[]:T.unlockMissing(job,kind,ref),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,id,true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,id,h):supportSkillDetail(job,i,h);
       const status=current?(equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已解鎖 · 本隊未學':'尚未永久解鎖'):(unlocked?'已永久解鎖':'尚未永久解鎖');
-      const controls=current?`<div class="actions">${!unlocked?`<button onclick="unlockTeamSkill('${kind}',${i})" ${missing.length||T.busy()?'disabled':''}>永久解鎖</button>`:''}<button onclick="${learnFn}(${i})" ${learned||!unlocked||T.busy()?'disabled':''}>${learned?'本隊已學':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}(${i},${slot})" ${!learned||T.busy()?'disabled':''}>${slots[slot]===i?'已裝配':'設為'}${isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助'}槽 ${slot+1}</button>`).join('')}</div>`:'';
-      const flavor=isCore?coreSkillFlavor(job,skillIdAt(job,'core',i)):sk.description;
-      return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(String(detail).split(/\s*·\s*/).filter(x=>!/^需求人物等級/.test(x)).join(' · '))}</p><p class="small">取得方式：${esc(['人物等級 Lv.'+entry.level,...T.unlockSummary(job,kind,i),...r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity)].join('、'))}${unlocked?'':missing.length?' · 尚缺：'+esc(missing.join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
+      const controls=current?`<div class="actions">${!unlocked?`<button onclick="unlockTeamSkill('${kind}',${arg})" ${missing.length||T.busy()?'disabled':''}>永久解鎖</button>`:''}<button onclick="${learnFn}(${arg})" ${learned||!unlocked||T.busy()?'disabled':''}>${learned?'本隊已學':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}(${arg},${slot})" ${!learned||T.busy()?'disabled':''}>${slots[slot]===id?'已裝配':'設為'}${isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助'}槽 ${slot+1}</button>`).join('')}</div>`:'';
+      const flavor=isCore?coreSkillFlavor(job,id):sk.description;
+      return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(String(detail).split(/\s*·\s*/).filter(x=>!/^需求人物等級/.test(x)).join(' · '))}</p><p class="small">取得方式：${esc(['人物等級 Lv.'+entry.level,...T.unlockSummary(job,kind,ref),...r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity)].join('、'))}${unlocked?'':missing.length?' · 尚缺：'+esc(missing.join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
   }
   function teamSkillRows(job,h,current){
     const entries=teamSkillEntries(job),groups=new Map();
     for(const entry of entries){if(!groups.has(entry.level))groups.set(entry.level,[]);groups.get(entry.level).push(entry);}
     const tile=entry=>{
-      const {kind,i,sk,key,name,level}=entry,isCore=kind==='core',learned=current&&!!(isCore?levelAt(h,'core',i):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=learned&&slots.includes(skillIdAt(job,kind,i)),unlocked=!!T.build().permanent.unlocks[key],selected=selectedTeamSkill===key;
+      const {kind,i,id,sk,key,name,level}=entry,isCore=kind==='core',learned=current&&!!(isCore?skillLevel(h,'core',id):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=learned&&slots.includes(id),unlocked=!!T.build().permanent.unlocks[key],selected=selectedTeamSkill===key;
       const category=isCore&&sk[1]==='proc'?'普攻觸發':'主動',status=equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已永久解鎖':'尚未永久解鎖',kindClass=isCore?(sk[1]==='proc'?'proc':'active'):'support';
-      return `<button type="button" class="skill-icon-tile team-skill-tile skill-kind-${kindClass} ${learned?'learned':'locked'} ${selected?'selected':''}" data-team-skill="${key}" aria-label="${esc(name)}" aria-pressed="${selected}" title="${esc(name)} · 人物等級 Lv.${level} · ${category} · ${status}" onclick="selectTeamSkill('${kind}',${i})">${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}<span class="skill-icon-status" aria-hidden="true">${equipped?'●':learned?'✓':''}</span></button>`;
+      return `<button type="button" class="skill-icon-tile team-skill-tile skill-kind-${kindClass} ${learned?'learned':'locked'} ${selected?'selected':''}" data-team-skill="${key}" aria-label="${esc(name)}" aria-pressed="${selected}" title="${esc(name)} · 人物等級 Lv.${level} · ${category} · ${status}" onclick="selectTeamSkill('${kind}','${id}')">${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}<span class="skill-icon-status" aria-hidden="true">${equipped?'●':learned?'✓':''}</span></button>`;
     };
     const selected=entries.find(x=>x.key===selectedTeamSkill);
     const board=entries.length?`<div class="skill-level-board">${[...groups].map(([level,list])=>`<section class="skill-level-row" data-skill-level="${level}"><div class="skill-level-label"><span>等級</span><strong>Lv.${level}</strong></div><div class="skill-level-icons">${list.map(tile).join('')}</div></section>`).join('')}</div>`:'<p class="empty">此職業尚未設定主角技能。</p>';

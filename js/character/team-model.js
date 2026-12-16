@@ -24,7 +24,8 @@
     return d;
   }
   function budget(){return {};}
-  const key=(job,kind,i)=>`${job}:${kind}:${i}`;
+  // 永久解鎖 key：核心技能 `職業:core:技能id`；輔助技能仍是 `職業:support:位置`。
+  const key=(job,kind,ref)=>`${job}:${kind}:${ref}`;
   function blank(id,name,job=null){return {id,name,job,playerActive:true,skills:{},supportLevels:{},active:[null,null],procSlots:[null,null],supportSlots:[null,null],equipped:Array(5).fill(null),sockets:{},companions:[],enlisted:[],tokens:{},skillLoadout:null,passiveEnabled:{},talents:{class:0,monster:0,companion:0}};}
   function spent(){return 0;}
   function references(build,id){return build.plans.filter(p=>p.equipped.includes(id)||Object.values(p.tokens).includes(id)).map(p=>({id:p.id,name:p.name}));}
@@ -40,9 +41,10 @@
     const b=copy(build),cfg=settings(config),fail=message=>{throw Error(message);},perm=b?.permanent;
     if(perm&&typeof perm==='object')delete perm.masteries;
     if(b?.version!==VERSION||!int(b.serial,2,1e9)||!Array.isArray(b.plans)||!b.plans.length||b.plans.length>12||!object(perm)||!int(perm.playerKey,0,1e9)||!object(perm.classes)||!object(perm.unlocks)||!object(perm.payments)||!object(perm.gemInstances)||!int(perm.gemSerial,1,1e9))fail('永久養成或隊伍資料無效');
-    const skillKeys=new Set();classes.forEach((c,j)=>{c.skills.forEach((_,i)=>skillKeys.add(key(j,'core',i)));(supports[j]||[]).forEach((_,i)=>skillKeys.add(key(j,'support',i)));});
-    for(const [k,v] of Object.entries(perm.unlocks))if(!skillKeys.has(k)||v!==true)fail('永久技能解鎖無效');
-    for(const [k,v] of Object.entries(perm.payments))if(!skillKeys.has(k)||v!==true||!perm.unlocks[k])fail('技能材料消耗成果無效');
+    const hasCore=(j,id)=>(classes[j]?.skills||[]).some(sk=>sk?.id===id||sk?.id===id+'-job'+j);
+    const validKey=k=>{const m=/^(\d+):(core|support):(.+)$/.exec(k);if(!m||!classes[+m[1]])return false;return m[2]==='core'?hasCore(+m[1],m[3]):/^\d+$/.test(m[3])&&+m[3]<(supports[+m[1]]||[]).length;};
+    for(const [k,v] of Object.entries(perm.unlocks))if(!validKey(k)||v!==true)fail('永久技能解鎖無效');
+    for(const [k,v] of Object.entries(perm.payments))if(!validKey(k)||v!==true||!perm.unlocks[k])fail('技能材料消耗成果無效');
     for(const [k,v] of Object.entries(perm.classes))if(!/^\d+$/.test(k)||!classes[Number(k)]||!object(v)||typeof v.activated!=='boolean'||typeof v.advanced!=='boolean'||!int(v.xp)||!v.activated&&(v.xp||v.advanced))fail('職業永久成長無效');
     for(const [k,v] of Object.entries(perm.gemInstances))if(!/^gem-\d+$/.test(k)||!int(v,0,14))fail('技能寶石實體無效');
     if(Object.keys(perm.gemInstances).some(k=>Number(k.slice(4))>=perm.gemSerial))fail('技能寶石序號無效');
@@ -58,7 +60,7 @@
       // Old plans keep their indices; new positions are unlearned and have no gems.
       // Never trim extra saved entries or replace malformed/nonempty data here.
       if(!object(p.skills)||Object.entries(p.skills).some(([id,n])=>coreAt(id)<0||!int(n,1,1))||!object(p.supportLevels)||Object.entries(p.supportLevels).some(([id,n])=>supportAt(id)<0||!int(n,1,1)))fail('隊伍技能學習資料無效');
-      if(Object.keys(p.skills).some(id=>!perm.unlocks[key(p.job,'core',coreAt(id))])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',supportAt(id))]))fail('隊伍學習了尚未永久解鎖的技能');
+      if(Object.keys(p.skills).some(id=>!perm.unlocks[key(p.job,'core',id)])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',supportAt(id))]))fail('隊伍學習了尚未永久解鎖的技能');
       for(const [field,learnedOf,type] of [['active',id=>p.skills[id]>0,'active'],['procSlots',id=>p.skills[id]>0,'proc'],['supportSlots',id=>p.supportLevels[id]>0,null]]){const slots=p[field];if(!Array.isArray(slots)||slots.length!==(p.skillLoadout?globalThis.__EMBERWILD_SKILLS?.slotCounts({job:p.job??0,advanced:true})[type||'support']??2:2)||new Set(slots.filter(v=>v!==null)).size!==slots.filter(v=>v!==null).length||slots.some(id=>id!==null&&(typeof id!=='string'||!learnedOf(id)||type&&classes[p.job].skills[coreAt(id)]?.activation!==type)))fail('隊伍技能槽無效：'+p.id+'/'+field+'（槽數 '+(slots?.length??'缺少')+'）');}
       if(p.passiveEnabled!==undefined&&(!object(p.passiveEnabled)||Object.entries(p.passiveEnabled).some(([id,v])=>!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)||typeof v!=='boolean')))fail('隊伍被動啟用設定無效');
       p.passiveEnabled??={};
