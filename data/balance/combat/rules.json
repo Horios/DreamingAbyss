@@ -74,7 +74,7 @@
       },
       {
         "job": 1,
-        "baseIntervalSeconds": 2.65,
+        "baseIntervalSeconds": 2.4,
         "minIntervalSeconds": 0.6666666666666666
       },
       {

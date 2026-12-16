@@ -96,6 +96,12 @@
   if(!hero){const c=EmberwildControlState.states[x.id];if(c?.rage||!living().length)return false;if(effect==='revive')return foes.some(e=>e.hp<=0);if(effect==='summonAllies')return !globalThis.enemySummonsAlive?.(x);if(t.condition==='injured')return foes.some(e=>e.hp>0&&e.hp/e.maxhp<config().healThreshold);if(t.condition==='missingEffect'&&effect==='shield')return x.shield<x.atk*(d.power||0);return true;}
   if(!S.learned(x,d)||__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,adapter(x,d).index,true).length)return false;
   if(['revive'].includes(effect))return heroes().some(h=>h.hp<=0);
+  // 任一存活隊友（含自己）的嘲諷仍在任一存活敵人身上時，不再施放嘲諷。
+  if(effect==='tauntRage'||d.systemEffect==='taunt'){
+   const allies=new Set(living().map(h=>memberKey(h))),alive=new Set(foes.filter(e=>e.hp>0).map(e=>e.id));
+   if(effects.some(f=>f.kind==='skillTaunt'&&alive.has(f.target)&&f.until>partyClock&&allies.has(f.source)))return false;
+   if(foes.some(e=>e.hp>0&&allies.has(EmberwildControlState.states[e.id]?.rage?.tauntHeroJob)))return false;
+  }
   if(['heal','regen'].includes(effect)&&t.condition==='injured')return living().some(h=>h.hp/stats(h).hp<config().healThreshold);
   if(t.condition==='missingEffect'){
    const present=effects.some(f=>f.secondsSkillId===d.id&&(f.sourceKey??f.source)===memberKey(x)&&f.until>partyClock);

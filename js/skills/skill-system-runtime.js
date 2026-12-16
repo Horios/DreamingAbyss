@@ -146,6 +146,12 @@
   else if(sk.systemEffect==='guard'||sk.systemEffect==='regen'){
    const targets=sk.systemEffect==='guard'?[h]:living(),kind=sk.systemEffect==='guard'?'guard':'regen';
    for(const ally of targets){effects=effects.filter(e=>!(e.source===memberKey(h)&&e.skill===sk.id&&e.target===heroKey(ally)));effects.push({source:memberKey(h),skill:sk.id,target:heroKey(ally),kind,value:sk.power,until:partyClock+sk.duration,name:sk.name});}
+  }else if(sk.systemEffect==='curse'){
+   // v0.327 詛咒：攻擊力最高的敵人受到傷害 +power、造成傷害 −power，固定持續 duration 秒。
+   const target=[...alive].sort((a,b)=>(enemyBattleStats(b).atk||0)-(enemyBattleStats(a).atk||0))[0];
+   effects=effects.filter(x=>!(x.curse&&x.target===target.id));
+   for(const kind of ['damageAmp','weaken'])effects.push({source:memberKey(h),skill:sk.id,target:target.id,kind,value:sk.power,until:partyClock+sk.duration,name:sk.name,curse:true});
+   note(characterName(h)+'・'+sk.name+' → '+combatEnemyName(target)+' 受到傷害 +'+Math.round(sk.power*100)+'%、造成傷害 −'+Math.round(sk.power*100)+'%，持續 '+sk.duration+' 秒');globalThis.EmberwildTokenRuntime?.skillCast?.(h);return true;
   }else if(sk.systemEffect==='slow')for(const e of alive.slice(0,sk.maxTargets)){effects=effects.filter(x=>!(x.skill===sk.id&&x.target===e.id));effects.push({source:memberKey(h),skill:sk.id,target:e.id,kind:'skillSlow',value:sk.power,until:partyClock+sk.duration,name:sk.name});}
   note(characterName(h)+'・'+sk.name+' · '+sk.description);globalThis.EmberwildTokenRuntime?.skillCast?.(h);return true;
  };

@@ -18,9 +18,10 @@
     if(mode==='allies')return members(caster);
     if(mode==='weakest')return members(caster).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b)).slice(0,1);
     const opponents=isHero(caster)?foes.filter(e=>e.hp>0):living();
-    if(mode==='enemies'||sk.maxTargets>=99)return meta.targetLimit?opponents.slice(0,sk.maxTargets||1):opponents;
+    if(mode==='enemies'||sk.maxTargets>=99)return preferCursed(meta.targetLimit?opponents.slice(0,sk.maxTargets||1):opponents,caster);
     const n=Math.max(1,Math.floor(sk.maxTargets||1)),pool=isHero(caster)&&n===1?opponents.filter(enemyAvailableForSingleTarget):opponents;
-    return shuffleCopy(pool).slice(0,n);
+    // 第一個目標為主目標（法師優先選受詛咒的敵人）。
+    return preferCursed(shuffleCopy(pool),isHero(caster)?caster:null).slice(0,n);
   }
   function healing(caster,target,amount){
     const before=target.hp,value=Math.max(0,Math.round(isHero(caster)?healingAmount(caster,amount):amount));
@@ -38,7 +39,7 @@
         if(isHero(caster))recordCombatContribution(caster,'healing',target.hp);
         note(name(caster)+'・'+sk.name+' → '+name(target)+' 復活，生命 '+target.hp);continue;
       }
-      const raw=v.atk*power;
+      const raw=v.atk*power*(target!==xs[0]&&Number(meta.secondaryPowerRatio)>0?Number(meta.secondaryPowerRatio):1);
       if(effect==='heal'){
         const amount=healing(caster,target,raw);
         note(name(caster)+'・'+sk.name+' → '+name(target)+' 恢復 '+amount+' 生命');continue;

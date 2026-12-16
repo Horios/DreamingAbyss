@@ -7,7 +7,7 @@
   },
   "baseCrit": {
     "default": 0.07,
-    "archer": 0.17
+    "archer": 0.12
   },
   "regionTierLevels": 5,
   "characterLevel": {

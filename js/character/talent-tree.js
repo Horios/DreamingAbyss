@@ -4,9 +4,9 @@
 (()=>{
   'use strict';
   const M=EmberwildTalents,T=()=>globalThis.__EMBERWILD_TEAMS,S=()=>globalThis.__EMBERWILD_SKILLS;
-  const SKILL={heavyStrike:'class0-initial2',focusBlast:'class1-initial0',chaseShot:'class2-initial0',mending:'job3-core1'};
+  const SKILL={heavyStrike:'class0-initial2',chaseShot:'class2-initial0',mending:'job3-core1'};
   const ABNORMAL_EFFECTS=new Set(['slow','skillSlow','fracture','weaken','damageAmp']);
-  const MENDING_SECONDS=5,MENDING_SHARE=.5,BLESSING_RATIO=.3,WEAKNESS_RATIO=.5;
+  const MENDING_SECONDS=5,MENDING_SHARE=.5,BLESSING_RATIO=.3,WEAKNESS_RATIO=.5,WEAKNESS_BONUS=1.15,CURSE_BURST_POWER=.55;
   const player=()=>party?.members?.[0]||null;
   const isPlayer=h=>!!h&&h===player();
   const isCompanion=h=>!!h&&h.companionId!==undefined&&!!party?.members?.includes(h);
@@ -89,10 +89,9 @@
       const c=ctx&&ctx.h===h?ctx:null;
       if(c&&c.kind==='skill'&&!followDepth){
         if(f.flags.heavyStrike&&c.skillId===SKILL.heavyStrike)m*=1.2;
-        if(f.flags.focusBlast&&c.skillId===SKILL.focusBlast)m*=e.id===c.focusId?1.2:1.1;
         if(f.skillDamagePct)m*=1+f.skillDamagePct/100;
       }
-      if(f.flags.weakness&&e.maxhp>0&&e.hp/e.maxhp<WEAKNESS_RATIO)m*=1.3;
+      if(f.flags.weakness&&e.maxhp>0&&e.hp/e.maxhp<WEAKNESS_RATIO)m*=WEAKNESS_BONUS;
       if(f.abnormalDamagePct&&abnormal(e))m*=1+f.abnormalDamagePct/100;
     }else if(isCompanion(h)&&f.flags.companionFinal)m*=1.1;
     return m;
@@ -111,9 +110,19 @@
     try{const v=battleStats(h),crit=Math.random()<v.crit,dealt=resolveHit(target,v.atk,h,weaponElement(h),crit,{});note(characterName(h)+'・'+label+' → '+combatEnemyName(target)+' '+combatHitText(target,dealt,crit),'playerDamage');return dealt;}
     finally{ctx=previous;followDepth--;}
   }
+  // 詛咒強化: a cursed enemy that dies deals 55% of the player's attack as fire damage to every living enemy.
+  let burstDepth=0;
   function enemyDied(e){
     if(!e||deaths.has(e))return;deaths.add(e);
-    const h=player();if(!h||h.hp<=0||!fx().flags.manaSurge)return;
+    const h=player();if(!h||h.hp<=0||!fx().flags.curseBurst||!globalThis.cursedEnemy?.(e)||burstDepth>3)return;
+    const others=foes.filter(x=>x.hp>0);if(!others.length)return;
+    const previous=ctx;burstDepth++;followDepth++;ctx={h,kind:'basic',followup:true,cleaveUsed:true};
+    try{const atk=battleStats(h).atk;for(const x of others)if(x.hp>0){const dealt=resolveHit(x,atk*CURSE_BURST_POWER,h,'fire',false,{});note(characterName(h)+'・詛咒強化 → '+combatEnemyName(x)+' '+combatHitText(x,dealt,false),'playerDamage');}}
+    finally{ctx=previous;followDepth--;burstDepth--;}
+  }
+  // 法力湧動: each basic attack of the player cuts every remaining skill cooldown by 1 second.
+  function manaSurge(h){
+    if(!isPlayer(h)||h.hp<=0||!fx().flags.manaSurge)return;
     if(globalThis.DreamingAbyssSecondsCombat?.reduceCooldownSeconds?.(h,1))note(characterName(h)+'・法力湧動 → 技能冷卻減少 1 秒');
   }
   const baseHit=resolveHit;
@@ -134,15 +143,15 @@
   const baseBasic=performHeroBasic;
   performHeroBasic=function(h,...args){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseBasic.call(this,h,...args);
-    const previous=ctx;ctx={h,kind:'basic',cleaveUsed:false};
-    try{return baseBasic.call(this,h,...args);}finally{ctx=previous;}
+    const previous=ctx;ctx={h,kind:'basic',cleaveUsed:false};let out;
+    try{out=baseBasic.call(this,h,...args);}finally{ctx=previous;}
+    manaSurge(h);return out;
   };
   const baseCast=castPartySkill;
   castPartySkill=function(h,i,v){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseCast.apply(this,arguments);
     const def=S()?.byPosition?.(h.job,'core',i),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
     if(isPlayer(h)){
-      if(f.flags.focusBlast&&c.skillId===SKILL.focusBlast)c.focusId=foes.filter(e=>e.hp>0).sort((a,b)=>b.hp-a.hp)[0]?.id;
       if(f.flags.mending&&c.skillId===SKILL.mending){c.mending=true;c.healed=[];c.before=new Map(heroes().map(x=>[x,x.hp]));}
     }
     ctx=c;let out;
@@ -189,7 +198,6 @@
     if(!party||!sk||!isPlayer(h)||typeof text!=='string')return text;const f=fx(),notes=[];let out=text;
     const damage=sk.effect==='damage'||sk.effect==='drain';
     if(f.flags.heavyStrike&&sk.id===SKILL.heavyStrike){out=scaleRatio(out,'傷害倍率',1.2,'天賦 +20%');notes.push('天賦・斬擊強化：傷害倍率 +20%、再使用冷卻 -1 秒（已計入）。');}
-    if(f.flags.focusBlast&&sk.id===SKILL.focusBlast)notes.push('天賦・魔爆聚焦：對生命最高的敵人傷害 +20%，其餘目標 +10%。');
     if(f.skillDamagePct&&damage&&['active','proc'].includes(sk.type)){out=scaleRatio(out,'傷害倍率',1+f.skillDamagePct/100,'技能傷害 +'+f.skillDamagePct+'%');out=scaleRatio(out,'傷害／吸血倍率',1+f.skillDamagePct/100,'技能傷害 +'+f.skillDamagePct+'%');}
     if(f.flags.chaseShot&&sk.id===SKILL.chaseShot)notes.push('天賦・連射追擊：連射結束後追加 1 發普攻；目標已死亡時改打另一名隨機敵人。');
     if(f.healPct&&sk.effect==='heal')out=scaleRatio(out,'治療倍率',1+f.healPct/100,'治療效果 +'+f.healPct+'%');

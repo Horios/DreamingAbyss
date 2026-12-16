@@ -232,11 +232,11 @@
       "kind": 0,
       "base": {
         "stat": "atk",
-        "unit": "flat",
+        "unit": "ratio",
         "values": [
-          2,
-          4,
-          6
+          0.03,
+          0.05,
+          0.08
         ]
       }
     },

@@ -38,7 +38,7 @@
         "hp": 25,
         "atk": 11,
         "def": 4,
-        "crit": 0.17,
+        "crit": 0.12,
         "critDamage": 1.5
       }
     },

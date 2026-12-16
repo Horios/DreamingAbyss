@@ -12,7 +12,7 @@
  'use strict';
  const SCALE=1000000,FIELD='speedPct',LEGACY_FIELD='attackSpeedPct';
  const DEFAULTS=Object.freeze({minimumBonusPct:-90});
- const CLASS_INTERVALS=Object.freeze([2,2.65,1.8,2.65]);
+ const CLASS_INTERVALS=Object.freeze([2,2.4,1.8,2.65]);
  // 2/3 s keeps the curve of the removed 1.5 attacks-per-second cap for every class.
  const DEFAULT_MIN_INTERVAL=2/3;
  const finite=v=>typeof v==='number'&&Number.isFinite(v);

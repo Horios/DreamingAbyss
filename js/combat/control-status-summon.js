@@ -172,8 +172,8 @@
     if(!target){
       const candidates=[...living(),...combatSummons.filter(x=>x.hp>0)];
       if(!candidates.length)return;
-      // 陷阱類召喚物受擊權重 2，其他目標為 1。
-      const weights=candidates.map(x=>x.__controlSummon?2:1);
+      // 陷阱類召喚物與戰士受擊權重 2，其他目標為 1。
+      const weights=candidates.map(x=>x.__controlSummon||x.job===0?2:1);
       let roll=Math.random()*weights.reduce((a,b)=>a+b,0);
       target=candidates.find((x,i)=>(roll-=weights[i])<0)||candidates[candidates.length-1];
     }
@@ -189,6 +189,7 @@
     const formula=c.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:c.defenseEffectiveness,minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const effectiveDefense=Math.max(0,v.def*(1-Math.min(.95,ev.defenseIgnore))-ev.pierce);
     let hit=Math.max(minimumDamage,Math.round(ev.atk*(1-Math.min(c.caps.weaken,effectTotal(e.id,'weaken')))*multi*attackCoefficient-effectiveDefense*defenseCoefficient));
+    hit=globalThis.EmberwildDamageVariance?EmberwildDamageVariance.apply(hit,minimumDamage):hit;
     const critical=ev.crit>0&&Math.random()<ev.crit;if(critical)hit=Math.round(hit*ev.critDamage);
     const elementBonus=(ev.elementDamage[e.element]||0)+(e.element==='physical'?0:ev.elementBonus);
     if(elementBonus)hit=Math.max(minimumDamage,Math.round(hit*(1+elementBonus)));
@@ -239,7 +240,7 @@
   const controlCastBase=castPartySkill;
   castPartySkill=function(h,i,v){
     const sk=CLASSES[h.job]?.skills?.[i],effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCastBase(h,i,v);
-    const meta=normalizeControlMeta(sk[6],effect),targets=typeof coreSkillTargets==='function'?coreSkillTargets(sk):foes.filter(e=>e.hp>0).slice(0,1),profileV=v||battleStats(h);
+    const meta=normalizeControlMeta(sk[6],effect),targets=typeof coreSkillTargets==='function'?coreSkillTargets(sk,h):foes.filter(e=>e.hp>0).slice(0,1),profileV=v||battleStats(h);
     let success=false;
     if(effect==='polymorph'){const e=targets[0];if(e)success=applyPolymorph(e,profileV.atk*skillPower(i,h),meta);}
     else if(effect==='freeze'){for(const e of targets)applyFreeze(e,meta);success=targets.length>0;}

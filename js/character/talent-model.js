@@ -30,8 +30,8 @@
   // Every node of a route, in order. kind small|minor|major; cost is the point the node needs.
   const CLASS_NODES=[
     {first:{atk:2,def:1},minor:{id:'heavyStrike',name:'斬擊強化（巨力）',text:'重擊傷害倍率 +20%、冷卻 -1 秒'},second:{hp:8},major:{id:'cleave',name:'順勢斬',text:'擊殺怪物時，對另一名隨機敵人造成 1 次普攻傷害（每次行動最多 1 次）'},third:{atk:3}},
-    {first:{atk:2,hp:4},minor:{id:'focusBlast',name:'魔爆強化（聚焦）',text:'魔爆對血量最高的敵人傷害 +20%，其餘目標 +10%'},second:{skillDamagePct:2},major:{id:'manaSurge',name:'法力湧動',text:'有怪物死亡時，自身所有技能冷卻減少 1 秒'},third:{atk:3}},
-    {first:{atk:2,speedPct:2},minor:{id:'chaseShot',name:'連射強化（追擊）',text:'連射結束後追加 1 發普攻；目標已死亡時改打另一名隨機敵人'},second:{critPct:1.5},major:{id:'weakness',name:'弱點看破',text:'對生命低於 50% 的怪物造成額外 30% 傷害'},third:{critDamagePct:4}},
+    {first:{atk:2,hp:4},minor:{id:'curseBurst',name:'詛咒強化',text:'被詛咒的敵人死亡時，對全體敵人造成 55% 火屬性傷害'},second:{skillDamagePct:2},major:{id:'manaSurge',name:'法力湧動',text:'每次普攻後，自身所有技能冷卻減少 1 秒'},third:{atk:3}},
+    {first:{atk:2,speedPct:2},minor:{id:'chaseShot',name:'連射強化（追擊）',text:'連射結束後追加 1 發普攻；目標已死亡時改打另一名隨機敵人'},second:{critPct:1.5},major:{id:'weakness',name:'弱點看破',text:'對生命低於 50% 的怪物造成額外 15% 傷害'},third:{critDamagePct:4}},
     {first:{atk:2,hp:5},minor:{id:'mending',name:'治癒禱言強化（癒合）',text:'治癒禱言額外附加 5 秒持續恢復，總計恢復治癒禱言 50% 的恢復量'},second:{healPct:3},major:{id:'blessing',name:'庇佑',text:'己方角色受擊後生命低於 30% 時，立刻恢復一次固定生命（每場戰鬥 1 次）'},third:{atk:2,def:1}}
   ];
   const MONSTER_NODES={first:{monsterBasePct:4},minor:{id:'monsterCooldown',name:'怪物裝備冷卻',text:'怪物專屬裝備的主動技能冷卻減少 1 秒'},second:{statusChancePct:4},major:{id:'monsterEffect',name:'怪物裝備強化',text:'怪物專屬裝備效果增加 20%'},third:{abnormalDamagePct:3}};

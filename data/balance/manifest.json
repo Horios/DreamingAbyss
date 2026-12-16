@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 160,
+  "dataRevision": 161,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "99b2be1ab495037045a7ef82bac1a7c79c0414008b0678257f59e54dea39666a",
-    "bytes": 619535
+    "sha256": "61434ca93b63bfac5dfc90cc2a68b6056be409aa734aa5feb397aee623715ae2",
+    "bytes": 619812
   },
   "layout": {
     "": [
@@ -249,9 +249,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 11,
-      "sha256": "10ca42f74632a52a81933bc7cd16192567e98143856aab9a562456df2fffaaed",
-      "bytes": 3456,
+      "version": 12,
+      "sha256": "297bd2fae40ccf7fb947198feb7eb9c94a287bcf2e3445441d4a7c9a230bda40",
+      "bytes": 3455,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
@@ -289,9 +289,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 32,
-      "sha256": "879def8eacf0f304723c37e01c90a936185e62ae7fff41915b1701612526d747",
-      "bytes": 113269,
+      "version": 33,
+      "sha256": "654e91d27db190db707c7c3f592d162e689d24e8288b6ad1c3c772cb89ab2b6a",
+      "bytes": 113393,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -310,9 +310,9 @@
       "file": "combat/skill-system.json",
       "source": "skillSystem.*",
       "present": true,
-      "version": 18,
-      "sha256": "f29e0990a9f077bcb259d66511657764ffe34333156a26c9d66dbccb7403874c",
-      "bytes": 5347,
+      "version": 19,
+      "sha256": "ea31ac7badbbd80aa013c2a34c409462f1ed8df175415d02714e1ec0465e148e",
+      "bytes": 5357,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -341,9 +341,9 @@
       "file": "characters/classes.json",
       "source": "classes",
       "present": true,
-      "version": 23,
-      "sha256": "6fb3b70889b26c3a2bcb5c0ad048009959832add081217fd179bd627854039de",
-      "bytes": 117807,
+      "version": 24,
+      "sha256": "26f0d0b2940a83ba64c233e1c97a94200bbfad7e933c9c0a5aa0197400c88e4a",
+      "bytes": 117939,
       "dependsOn": [
         "systems/quests",
         "world/maps"
@@ -375,8 +375,8 @@
       "file": "characters/progression.json",
       "source": "balanceSettings.progression",
       "present": true,
-      "version": 4,
-      "sha256": "9246133b303d51d254428e25b9274dc5d6d2a2fceba0f9fcf938efd667effd92",
+      "version": 5,
+      "sha256": "7d789be5507c35e3c9c8401cd28a1c865f183891b561a7afde1ac9c7664c4b2b",
       "bytes": 745,
       "dependsOn": [],
       "validators": [

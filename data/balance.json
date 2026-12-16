@@ -3180,7 +3180,7 @@
           "activation": "active",
           "requiredLevel": 10,
           "cooldown": 5,
-          "power": 2.6,
+          "power": 3,
           "effect": "damage",
           "element": "fire",
           "maxTargets": 1,
@@ -3203,7 +3203,7 @@
             "bossEquipment": []
           },
           "timing": {
-            "cooldownSeconds": 18,
+            "cooldownSeconds": 15,
             "mpCost": 12.899612,
             "castSeconds": 0,
             "actionCostSeconds": 0,
@@ -3419,7 +3419,7 @@
         {
           "id": "class1-initial0",
           "name": "魔爆",
-          "description": "以魔力爆發攻擊敵方群體。",
+          "description": "以魔力爆發攻擊最多 3 名敵人：主目標 200%，其他目標 170%。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -3448,7 +3448,7 @@
           ],
           "targetLimit": true,
           "effect": "damage",
-          "power": 1.8,
+          "power": 2,
           "cooldown": 3,
           "target": "enemies",
           "timing": {
@@ -3462,12 +3462,13 @@
             "tickIntervalSeconds": 6,
             "condition": "always",
             "initialCooldownSeconds": 4
-          }
+          },
+          "secondaryPowerRatio": 0.85
         },
         {
           "id": "class1-initial1",
-          "name": "變形",
-          "description": "使單一敵人變形，暫時無法行動；首領免疫。",
+          "name": "詛咒",
+          "description": "詛咒攻擊力最高的敵人 10 秒：受到傷害 +20%、造成傷害 −20%。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -3495,10 +3496,10 @@
             "target"
           ],
           "targetLimit": true,
-          "effect": "polymorph",
-          "power": 1,
+          "effect": "damage",
+          "power": 0.2,
           "cooldown": 7,
-          "duration": 2,
+          "duration": 10,
           "target": "enemy",
           "timing": {
             "cooldownSeconds": 24,
@@ -3506,19 +3507,19 @@
             "castSeconds": 0,
             "actionCostSeconds": 0,
             "priority": 2,
-            "durationSeconds": 6,
-            "bossDurationSeconds": 0,
+            "durationSeconds": 10,
+            "bossDurationSeconds": 10,
             "tickIntervalSeconds": 6,
             "condition": "always",
             "initialCooldownSeconds": 6
           },
-          "bossDuration": 0,
           "slowPct": 0.3,
           "basicAttackBonus": 0.2,
           "skipChance": 0.3,
           "bossSkipChance": 0.15,
           "damageReduction": 0.2,
-          "trapHp": 1
+          "trapHp": 1,
+          "systemEffect": "curse"
         },
         {
           "id": "class1-initial2",
@@ -4496,7 +4497,7 @@
         {
           "id": "archer-arrow-rain",
           "name": "箭雨",
-          "description": "對所有存活敵人各造成 85% 攻擊力的物理傷害。",
+          "description": "對所有存活敵人各造成 70% 攻擊力的物理傷害。",
           "activation": "active",
           "usageScope": "character",
           "partnerId": null,
@@ -4512,7 +4513,7 @@
           },
           "iconType": "auto",
           "powerPerLevel": 0,
-          "power": 0.85,
+          "power": 0.7,
           "cooldown": 3,
           "element": "physical",
           "target": "enemies",
@@ -4847,7 +4848,7 @@
         "hp": 25,
         "atk": 11,
         "def": 4,
-        "crit": 0.17,
+        "crit": 0.12,
         "critDamage": 1.5
       }
     },
@@ -5376,7 +5377,7 @@
           ],
           "targetLimit": true,
           "effect": "damage",
-          "power": 2.5,
+          "power": 2.8,
           "cooldown": 3,
           "target": "enemy",
           "timing": {
@@ -5582,7 +5583,8 @@
             "bossDurationSeconds": 0,
             "tickIntervalSeconds": 6,
             "condition": "always",
-            "initialCooldownSeconds": 2.5
+            "initialCooldownSeconds": 2.5,
+            "minTargets": 2
           },
           "statusTargetStat": "attack",
           "statusTargetOrder": "highest",
@@ -7823,7 +7825,7 @@
       },
       "baseCrit": {
         "default": 0.07,
-        "archer": 0.17
+        "archer": 0.12
       },
       "regionTierLevels": 5,
       "characterLevel": {
@@ -9044,7 +9046,7 @@
           },
           {
             "job": 1,
-            "baseIntervalSeconds": 2.65,
+            "baseIntervalSeconds": 2.4,
             "minIntervalSeconds": 0.6666666666666666
           },
           {
@@ -15916,7 +15918,7 @@
         "activation": "active",
         "requiredLevel": 10,
         "cooldown": 5,
-        "power": 2.6,
+        "power": 3,
         "effect": "damage",
         "element": "fire",
         "maxTargets": 1,
@@ -15954,7 +15956,7 @@
           }
         ],
         "timing": {
-          "cooldownSeconds": 18,
+          "cooldownSeconds": 15,
           "mpCost": 12.899612,
           "castSeconds": 0,
           "actionCostSeconds": 0,
@@ -18225,7 +18227,7 @@
       {
         "id": "class1-initial0",
         "name": "魔爆",
-        "description": "以魔力爆發攻擊敵方群體。",
+        "description": "以魔力爆發攻擊最多 3 名敵人：主目標 200%，其他目標 170%。",
         "type": "active",
         "activation": "active",
         "jobs": [
@@ -18269,7 +18271,7 @@
         ],
         "targetLimit": true,
         "effect": "damage",
-        "power": 1.8,
+        "power": 2,
         "cooldown": 3,
         "target": "enemies",
         "timing": {
@@ -18283,12 +18285,13 @@
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 4
-        }
+        },
+        "secondaryPowerRatio": 0.85
       },
       {
         "id": "class1-initial1",
-        "name": "變形",
-        "description": "使單一敵人變形，暫時無法行動；首領免疫。",
+        "name": "詛咒",
+        "description": "詛咒攻擊力最高的敵人 10 秒：受到傷害 +20%、造成傷害 −20%。",
         "type": "active",
         "activation": "active",
         "jobs": [
@@ -18331,10 +18334,10 @@
           "target"
         ],
         "targetLimit": true,
-        "effect": "polymorph",
-        "power": 1,
+        "effect": "damage",
+        "power": 0.2,
         "cooldown": 7,
-        "duration": 2,
+        "duration": 10,
         "target": "enemy",
         "timing": {
           "cooldownSeconds": 24,
@@ -18342,19 +18345,19 @@
           "castSeconds": 0,
           "actionCostSeconds": 0,
           "priority": 2,
-          "durationSeconds": 6,
-          "bossDurationSeconds": 0,
+          "durationSeconds": 10,
+          "bossDurationSeconds": 10,
           "tickIntervalSeconds": 6,
           "condition": "always",
           "initialCooldownSeconds": 6
         },
-        "bossDuration": 0,
         "slowPct": 0.3,
         "basicAttackBonus": 0.2,
         "skipChance": 0.3,
         "bossSkipChance": 0.15,
         "damageReduction": 0.2,
-        "trapHp": 1
+        "trapHp": 1,
+        "systemEffect": "curse"
       },
       {
         "id": "class1-initial2",
@@ -18664,7 +18667,7 @@
         ],
         "targetLimit": true,
         "effect": "damage",
-        "power": 2.5,
+        "power": 2.8,
         "cooldown": 3,
         "target": "enemy",
         "timing": {
@@ -18900,7 +18903,7 @@
       {
         "id": "archer-arrow-rain",
         "name": "箭雨",
-        "description": "對所有存活敵人各造成 85% 攻擊力的物理傷害。",
+        "description": "對所有存活敵人各造成 70% 攻擊力的物理傷害。",
         "type": "active",
         "activation": "active",
         "jobs": [
@@ -18931,7 +18934,7 @@
         },
         "iconType": "auto",
         "powerPerLevel": 0,
-        "power": 0.85,
+        "power": 0.7,
         "cooldown": 3,
         "element": "physical",
         "target": "enemies",
@@ -19019,7 +19022,8 @@
           "bossDurationSeconds": 0,
           "tickIntervalSeconds": 6,
           "condition": "always",
-          "initialCooldownSeconds": 2.5
+          "initialCooldownSeconds": 2.5,
+          "minTargets": 2
         },
         "statusTargetStat": "attack",
         "statusTargetOrder": "highest",
@@ -20221,11 +20225,11 @@
         "kind": 0,
         "base": {
           "stat": "atk",
-          "unit": "flat",
+          "unit": "ratio",
           "values": [
-            2,
-            4,
-            6
+            0.03,
+            0.05,
+            0.08
           ]
         }
       },

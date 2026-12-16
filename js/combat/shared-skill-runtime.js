@@ -51,6 +51,7 @@
     if(Math.random()<hv.evasion){globalThis.EmberwildBattleEffects?.result('evade',h,e);note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(h)+' 閃避','enemyDamage');return 0;}
     const ignore=Math.min(.95,profile.defenseIgnore),effectiveDef=Math.max(0,hv.def*(1-ignore)-profile.pierce);
     let hit=Math.max(min,amount*atkCoef-effectiveDef*defCoef);
+    hit=globalThis.EmberwildDamageVariance?Math.max(min,hit*EmberwildDamageVariance.factor()):hit;
     const crit=Math.random()<profile.critChance;if(crit)hit*=profile.critDamage;
     hit*=1+(ev.elementDamage?.[element]||0)+(element==='physical'?0:(ev.elementBonus||0));
     hit*=1-Math.min(c.caps?.guard??.75,effectTotal(heroKey(h),'guard'));
