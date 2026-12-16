@@ -3164,3 +3164,14 @@ v0.333 把夥伴 id 改成字串（`lorne`、`irene`），但序章、主線與�
 
 - `js/items/companion-tokens.js`：信物詳情選擇穿戴對象時把成員 key 轉成數字，夥伴 key 為字串 id 時找不到人，會改穿到第一個可穿戴的成員；改為直接用 `partyMember` 解析。
 - `js/character/team-runtime.js`：套用隊伍配置時同樣把信物的成員 key 轉成數字，夥伴的信物會被判定無法穿戴而清空；改為直接用 `partyMember` 解析。
+
+## v0.336.04 修復平衡模組載入失敗
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `008d21f`（修復平衡模組載入失敗並更新快取參數）。啟動時有 9 個模組載入失敗並退回預設值，v0.336 之前就存在，與前三次頭像、信物修正無關。
+
+- `js/core/core-game.js`：道具資料沒有 `description` 欄位，驗證失敗（`道具資料無效：imbue_fire`），連帶 7 個模組失敗；正規化時為缺少描述的道具補上預設描述。裝備驗證允許 b39efe4 新增的 `weaponType` 字串欄位。
+- `js/equipment/equipment-stat-source.js`：同樣允許 `weaponType`（`未知裝備欄位：weaponType`）。
+- `js/equipment/economy-salvage.js`：合併設定時把掉落條目套用第一筆的形狀，怪物裝備掉落的 `pool` 被丟掉（`怪物一般裝備池需要 1～2 種裝備`）；掉落條目改為整筆複製，與掉落表、動態世界模組相同。
+- `js/items/companion-token-model.js`：信物沒有 `description` 欄位，驗證失敗（`信物定義無效`）；改為允許省略並補成空字串。
+- `index.html`：v0.336.01～v0.336.04 改過的 7 個 JS 檔快取參數更新為 `20261216-v0336-04`。
+- 驗證：瀏覽器載入沒有模組警告；新建角色、重新整理後可讀回存檔；v0.336 建立的存檔可讀。v0.333 之前的存檔仍無法讀取，屬 v0.333 宣告的預期行為。
