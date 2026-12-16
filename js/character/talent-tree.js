@@ -6,7 +6,7 @@
   const M=EmberwildTalents,T=()=>globalThis.__EMBERWILD_TEAMS,S=()=>globalThis.__EMBERWILD_SKILLS;
   const SKILL={heavyStrike:'class0-initial2',chaseShot:'class2-initial0',mending:'job3-core1'};
   const ABNORMAL_EFFECTS=new Set(['slow','skillSlow','fracture','weaken','damageAmp']);
-  const MENDING_SECONDS=5,MENDING_SHARE=.5,BLESSING_RATIO=.3,WEAKNESS_RATIO=.5,WEAKNESS_BONUS=1.15,CURSE_BURST_POWER=.55;
+  const MENDING_SECONDS=5,MENDING_SHARE=.5,BLESSING_RATIO=.3,WEAKNESS_RATIO=.5,WEAKNESS_BONUS=1.15,CURSE_TRANSFER_SHARE=.3;
   const player=()=>party?.members?.[0]||null;
   const isPlayer=h=>!!h&&h===player();
   const isCompanion=h=>!!h&&h.companionId!==undefined&&!!party?.members?.includes(h);
@@ -110,15 +110,17 @@
     try{const v=battleStats(h),crit=Math.random()<v.crit,dealt=resolveHit(target,v.atk,h,weaponElement(h),crit,{});note(characterName(h)+'・'+label+' → '+combatEnemyName(target)+' '+combatHitText(target,dealt,crit),'playerDamage');return dealt;}
     finally{ctx=previous;followDepth--;}
   }
-  // 詛咒強化: a cursed enemy that dies deals 55% of the player's attack as fire damage to every living enemy.
-  let burstDepth=0;
-  function enemyDied(e){
-    if(!e||deaths.has(e))return;deaths.add(e);
-    const h=player();if(!h||h.hp<=0||!fx().flags.curseBurst||!globalThis.cursedEnemy?.(e)||burstDepth>3)return;
-    const others=foes.filter(x=>x.hp>0);if(!others.length)return;
-    const previous=ctx;burstDepth++;followDepth++;ctx={h,kind:'basic',followup:true,cleaveUsed:true};
-    try{const atk=battleStats(h).atk;for(const x of others)if(x.hp>0){const dealt=resolveHit(x,atk*CURSE_BURST_POWER,h,'fire',false,{});note(characterName(h)+'・詛咒強化 → '+combatEnemyName(x)+' '+combatHitText(x,dealt,false),'playerDamage');}}
-    finally{ctx=previous;followDepth--;burstDepth--;}
+  // 詛咒加深 (talent id curseBurst kept for saved plans): when a non-cursed enemy loses HP,
+  // every other living cursed enemy loses 30% of that amount directly, outside every damage modifier.
+  let transferDepth=0;
+  function enemyDied(e){if(e)deaths.add(e);}
+  function curseTransfer(e,lost){
+    const p=player();if(transferDepth||!(lost>0)||!p||!fx().flags.curseBurst||!globalThis.cursedEnemy||globalThis.cursedEnemy(e))return;
+    const cursed=foes.filter(x=>x!==e&&x.hp>0&&globalThis.cursedEnemy(x));if(!cursed.length)return;
+    transferDepth++;
+    try{for(const x of cursed){const hp=x.hp;x.hp=Math.max(0,hp-lost*CURSE_TRANSFER_SHARE);const dealt=hp-x.hp;if(!(dealt>0))continue;
+      globalThis.recordCombatContribution?.(p,'damage',dealt);note(characterName(p)+'・詛咒加深 → '+combatEnemyName(x)+' 受到 '+Math.round(dealt)+' 轉移傷害');if(x.hp<=0)enemyDied(x);}}
+    finally{transferDepth--;}
   }
   // 法力湧動: each basic attack of the player cuts every remaining skill cooldown by 1 second.
   function manaSurge(h){
@@ -130,6 +132,7 @@
     const before=e?.hp;hitDepth++;let out;
     try{out=baseHit.call(this,e,amount,h,element,crit,options,...rest);}finally{hitDepth--;}
     if(!party||!e)return out;
+    if(hitDepth===0&&before>e.hp)curseTransfer(e,before-Math.max(0,e.hp));
     if(ctx&&ctx.h===h)ctx.lastTarget=e;
     if(before>0&&e.hp<=0){
       enemyDied(e);

@@ -3072,3 +3072,7 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `data/balance/characters/progression.json`：法師每級生命成長 4 → 6。
 - `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：灼熱射線倍率 3 → 2.65。
 - `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 163。
+
+## v0.330 法師天賦「詛咒強化」改為「詛咒加深」
+
+- `js/character/talent-model.js`、`js/character/talent-tree.js`：法師第 4 點天賦改為「詛咒加深」。未受詛咒的敵人損失生命時，其他存活且受詛咒的敵人額外損失該數值 30% 的生命。轉移傷害直接扣血，不經過 `resolveHit`，不受暴擊、屬性、詛咒受傷加成、天賦或任何增減幅影響，也不會再觸發轉移。移除原本死亡時的 55% 火屬性爆炸。天賦 id 維持 `curseBurst`，舊存檔的天賦配置不用遷移。
