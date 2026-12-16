@@ -17,7 +17,7 @@ test('every active and support skill in the published data has an explicit initi
  assert(new Set(active.map(s=>s.timing.initialCooldownSeconds)).size>4);
 });
 test('data without an initial cooldown uses the role rule instead of becoming instantly ready',()=>{
- const blast=structuredClone(doc.skillSystem.definitions.find(s=>s.id==='class1-initial0'));delete blast.timing.initialCooldownSeconds;
+ const blast=structuredClone(doc.skillSystem.definitions.find(s=>s.id==='mage-fireball'));delete blast.timing.initialCooldownSeconds;
  assert.equal(S.initialCooldownRole(blast),'area');assert(S.initialCooldownSeconds(blast)>0);
  const shield=structuredClone(doc.skillSystem.definitions.find(s=>s.type==='active'&&s.effect==='shield'));delete shield.timing.initialCooldownSeconds;
  assert.equal(S.initialCooldownSeconds(shield),0,'emergency defense stays immediate');

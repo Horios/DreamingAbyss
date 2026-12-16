@@ -226,7 +226,7 @@
         "powerPerLevel": 0
       },
       {
-        "id": "job0-core5",
+        "id": "warrior-unyielding",
         "name": "不屈戰意",
         "activation": "proc",
         "requiredLevel": 10,
@@ -451,7 +451,7 @@
         "powerPerLevel": 0
       },
       {
-        "id": "class0-initial0",
+        "id": "warrior-taunt",
         "name": "嘲諷",
         "description": "使敵人優先攻擊自己。",
         "activation": "active",
@@ -559,7 +559,7 @@
         "deleted": true
       },
       {
-        "id": "class0-initial2",
+        "id": "warrior-heavy-strike",
         "name": "重擊",
         "description": "對單一敵人造成強力傷害。",
         "activation": "active",
@@ -804,8 +804,8 @@
         }
       },
       {
-        "id": "partner10-core17",
-        "name": "嘲諷",
+        "id": "lorne-provoke",
+        "name": "挑釁",
         "description": "使敵人優先攻擊自己。",
         "activation": "active",
         "usageScope": "character",
@@ -1334,7 +1334,7 @@
         "procChancePerLevel": 0
       },
       {
-        "id": "job1-core4",
+        "id": "mage-searing-ray",
         "name": "灼熱射線",
         "activation": "active",
         "requiredLevel": 10,
@@ -1576,7 +1576,7 @@
         "powerPerLevel": 0
       },
       {
-        "id": "class1-initial0",
+        "id": "mage-fireball",
         "name": "火球術",
         "description": "投擲爆裂火球攻擊最多 3 名敵人：主目標 200%，其他目標 170%。",
         "activation": "active",
@@ -1625,7 +1625,7 @@
         "secondaryPowerRatio": 0.85
       },
       {
-        "id": "class1-initial1",
+        "id": "mage-curse",
         "name": "詛咒",
         "description": "詛咒攻擊力最高的敵人 10 秒：受到傷害 +20%、造成傷害 −20%。",
         "activation": "active",
@@ -2356,7 +2356,7 @@
         "procChancePerLevel": 0
       },
       {
-        "id": "job2-core6",
+        "id": "archer-freeze-trap",
         "name": "冰凍陷阱",
         "activation": "active",
         "requiredLevel": 10,
@@ -2366,7 +2366,7 @@
         "element": "ice",
         "maxTargets": 1,
         "requiresAdvanced": false,
-        "description": "召喚 2 點生命的冰凍陷阱。每次受擊固定失去 1 點生命，並使敵方全體結霜；已結霜者改為短暫冰凍，持續時間依控制秒數設定。",
+        "description": "召喚 2 點生命的冰凍陷阱。每次受擊固定失去 1 點生命，並使敵方全體結霜；已結霜者改為冰凍 1 回合（3 秒），BOSS 相同。",
         "baseCritRate": 0,
         "baseCritDamage": 1.5,
         "defensePenetration": 0,
@@ -2459,7 +2459,7 @@
         "powerPerLevel": 0
       },
       {
-        "id": "class2-initial0",
+        "id": "archer-multishot",
         "name": "連射",
         "description": "連續射擊同一敵人，穩定造成傷害。",
         "activation": "active",
@@ -3064,7 +3064,7 @@
         "powerPerLevel": 0
       },
       {
-        "id": "job3-core1",
+        "id": "priest-healing-prayer",
         "name": "治癒禱言",
         "activation": "active",
         "requiredLevel": 3,
@@ -3376,8 +3376,8 @@
         "powerPerLevel": 0
       },
       {
-        "id": "partner13-core8",
-        "name": "治癒禱言",
+        "id": "irene-mercy-prayer",
+        "name": "慈光禱言",
         "activation": "active",
         "requiredLevel": 1,
         "cooldown": 4,
@@ -3462,7 +3462,7 @@
         "procChancePerLevel": 0
       },
       {
-        "id": "partner13-core10",
+        "id": "irene-sanctuary",
         "name": "神聖庇護",
         "activation": "proc",
         "requiredLevel": 10,
@@ -3505,7 +3505,7 @@
         "procChancePerLevel": 0
       },
       {
-        "id": "class3-initial0",
+        "id": "priest-holy-light",
         "name": "聖光",
         "description": "以聖光對單一敵人造成傷害。",
         "activation": "active",
@@ -3901,7 +3901,7 @@
         }
       },
       {
-        "id": "partner13-core19",
+        "id": "irene-resurrection",
         "name": "復活",
         "activation": "active",
         "requiredLevel": 8,

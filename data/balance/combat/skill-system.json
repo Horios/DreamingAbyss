@@ -5,15 +5,15 @@
       "job": 0,
       "initial": [
         {
-          "skillId": "class0-initial2",
+          "skillId": "warrior-heavy-strike",
           "level": 1
         },
         {
-          "skillId": "class0-initial0",
+          "skillId": "warrior-taunt",
           "level": 5
         },
         {
-          "skillId": "job0-core5",
+          "skillId": "warrior-unyielding",
           "level": 10
         }
       ],
@@ -36,15 +36,15 @@
       "job": 1,
       "initial": [
         {
-          "skillId": "class1-initial0",
+          "skillId": "mage-fireball",
           "level": 1
         },
         {
-          "skillId": "class1-initial1",
+          "skillId": "mage-curse",
           "level": 3
         },
         {
-          "skillId": "job1-core4",
+          "skillId": "mage-searing-ray",
           "level": 10
         }
       ],
@@ -67,7 +67,7 @@
       "job": 2,
       "initial": [
         {
-          "skillId": "class2-initial0",
+          "skillId": "archer-multishot",
           "level": 1
         },
         {
@@ -75,7 +75,7 @@
           "level": 3
         },
         {
-          "skillId": "job2-core6",
+          "skillId": "archer-freeze-trap",
           "level": 10
         }
       ],
@@ -98,11 +98,11 @@
       "job": 3,
       "initial": [
         {
-          "skillId": "class3-initial0",
+          "skillId": "priest-holy-light",
           "level": 1
         },
         {
-          "skillId": "job3-core1",
+          "skillId": "priest-healing-prayer",
           "level": 3
         },
         {

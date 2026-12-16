@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 165,
+  "dataRevision": 168,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "d5ed52268f47ff738a21379af517368ebd433a81d875ce42f7b3aeced6072760",
-    "bytes": 619872
+    "sha256": "eb3966d5ce665fb94980a32baf6cacd05b25f114fe8d607170478a2ac88bef39",
+    "bytes": 619976
   },
   "layout": {
     "": [
@@ -289,9 +289,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 37,
-      "sha256": "f434d50930f0f774add8b58a0cd020cddaebef0cb2cd6dbc2ee4f178e74bf0ea",
-      "bytes": 113423,
+      "version": 40,
+      "sha256": "7b5af0453d606317bdd63d05752be010510f49ac9c504ceebf1ff9afb59f6fe3",
+      "bytes": 113459,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -310,9 +310,9 @@
       "file": "combat/skill-system.json",
       "source": "skillSystem.*",
       "present": true,
-      "version": 19,
-      "sha256": "ea31ac7badbbd80aa013c2a34c409462f1ed8df175415d02714e1ec0465e148e",
-      "bytes": 5357,
+      "version": 20,
+      "sha256": "40a17cfb15ab60bcd0c55282fd17f481dd0a0ae2c1cc0161ca91763c3b9779f2",
+      "bytes": 5389,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -341,9 +341,9 @@
       "file": "characters/classes.json",
       "source": "classes",
       "present": true,
-      "version": 28,
-      "sha256": "17cfeebfd08dbd9b07c766824f9c44894bfff2cdd17daf9eef4b9259b2c2727f",
-      "bytes": 117969,
+      "version": 31,
+      "sha256": "5bd72b6d967aa4ac70b45e2c87ed656066553330d62cf1fd5cf4278dbaaac2dc",
+      "bytes": 117994,
       "dependsOn": [
         "systems/quests",
         "world/maps"
@@ -360,9 +360,9 @@
       "file": "characters/support-skills.json",
       "source": "supportSkills",
       "present": true,
-      "version": 11,
-      "sha256": "431e28d9739e3a6966e7bd39f7581da0a714abaf3218626628216fa5844cd4fb",
-      "bytes": 19081,
+      "version": 12,
+      "sha256": "680bb7f30e53ee8e3c3a4986cf5035f4a65b2498731cec86c0b26a8b0b5654da",
+      "bytes": 19092,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -391,8 +391,8 @@
       "file": "characters/companions.json",
       "source": "companions",
       "present": true,
-      "version": 11,
-      "sha256": "afbf22e62c65f73fd1bac022e18b2702a49391c09e4aa4bc42121a8231bd7cf0",
+      "version": 13,
+      "sha256": "2d32d8d3b5725b3139e6f783ab039fc3a69e9d24e249ea0b4562ee985a8b3fc5",
       "bytes": 2587,
       "dependsOn": [],
       "validators": [
@@ -407,8 +407,8 @@
       "file": "characters/passives.json",
       "source": "passiveDefinitions",
       "present": true,
-      "version": 19,
-      "sha256": "9b71e8fd434653ff52e22fa9f1792d77d221bef0c9cebba8e7ff8c7d2f1867e7",
+      "version": 20,
+      "sha256": "62fab1646f04a6d630fe6e520d3092c9bc1a1309a33d317adf7e53604076b40d",
       "bytes": 2711,
       "dependsOn": [],
       "validators": [

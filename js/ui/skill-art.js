@@ -16,6 +16,7 @@
     '不屈戰意':'sk_unyielding',
     '狂亂嘲諷':'sk_frenzied_taunt',
     '嘲諷':'sk_taunt',
+    '挑釁':'sk_taunt',
     '減傷':'sk_guard',
     '重擊':'sk_heavy_strike',
     '戰吼':'sk_war_cry',
@@ -64,6 +65,7 @@
     // Cleric / Priest
     '聖光審判':'sk_holy_judgment',
     '治癒禱言':'sk_healing_prayer',
+    '慈光禱言':'sk_healing_prayer',
     '懲戒':'sk_smite',
     '生命泉源':'sk_life_spring',
     '黎明聖印':'sk_dawn_seal',
