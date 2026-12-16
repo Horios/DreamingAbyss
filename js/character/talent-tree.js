@@ -153,7 +153,7 @@
   const baseCast=castPartySkill;
   castPartySkill=function(h,i,v){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseCast.apply(this,arguments);
-    const def=S()?.byPosition?.(h.job,'core',i),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
+    const def=S()?.byId?.(skillIdAt(h.job,'core',i)),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
     if(isPlayer(h)){
       if(f.flags.mending&&c.skillId===SKILL.mending){c.mending=true;c.healed=[];c.before=new Map(heroes().map(x=>[x,x.hp]));}
     }
@@ -175,7 +175,7 @@
   function blessing(x,before){
     const p=player();if(!party||blessingUsed||!p||p.hp<=0||!x||!(x.hp>0)||!(before>x.hp)||!fx().flags.blessing)return;
     const max=stats(x).hp;if(!(x.hp/max<BLESSING_RATIO))return;
-    blessingUsed=true;const power=typeof skillPower==='function'?skillPower(1,p):1,amount=Math.max(1,Math.round(healingAmount(p,battleStats(p).atk*power))),hp=x.hp;
+    blessingUsed=true;const mi=skillIndexOf(p.job,'core',SKILL.mending),power=typeof skillPower==='function'&&mi>=0?skillPower(mi,p):1,amount=Math.max(1,Math.round(healingAmount(p,battleStats(p).atk*power))),hp=x.hp;
     x.hp=Math.min(max,x.hp+amount);const healed=Math.max(0,x.hp-hp);if(healed>0)globalThis.recordCombatContribution?.(p,'healing',healed);
     note(characterName(p)+'・庇佑 → '+characterName(x)+' 恢復 '+Math.round(healed)+' 生命');
   }
@@ -211,7 +211,7 @@
     return notes.length?out+' · '+notes.join(' · '):out;
   }
   const baseCoreDetail=coreSkillDetail;
-  coreSkillDetail=function(job,i,h=state){return talentText(S()?.byPosition?.(job,'core',i),h,baseCoreDetail.apply(this,arguments));};
+  coreSkillDetail=function(job,i,h=state){return talentText(S()?.byId?.(skillIdAt(job,'core',i)),h,baseCoreDetail.apply(this,arguments));};
   if(globalThis.EmberwildSecondsUI?.detail){const ui=globalThis.EmberwildSecondsUI,base=ui.detail;try{Object.defineProperty(ui,'detail',{value:function(sk,h=state){return talentText(sk,h,base.call(this,sk,h));},configurable:true,writable:true});}catch{}}
 
   // ---- allocation ----

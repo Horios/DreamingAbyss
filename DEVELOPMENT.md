@@ -3109,3 +3109,14 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - 怪物：`mapIndex` 改為 `mapId`，執行期正規化時換算；新增 `js/balance/export-finalize.js` 讓匯出只留 `mapId`。
 - `index.html`：新增與刪除對應的載入標籤，改動模組的快取參數更新為 v0333。
 - `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 176。
+
+## v0.334 執行期技能狀態改以技能 id 存放
+
+合併 `claude/elegant-ritchie-kz8jfk` 的執行期改寫第 1～4 批與 5a。共用技能的存檔 key 由 `技能id-job職業` 改為技能定義 id，v0.333 的存檔可能無法載入。
+
+- 角色與隊伍方案的 `skills`、`supportLevels` 改為 `{技能id: 等級}`，`sockets` 改為 `{技能id: 寶石}`，`active`、`procSlots`、`supportSlots` 改存技能 id；存檔直接保存這些格式。
+- `js/core/core-game.js`：新增 `skillIdAt`、`skillIndexOf`、`skillLevel`、`setSkillLevel`、`levelAt`、`setLevelAt`、`learnedIds`、`coreSkillById`、`supportSkillById`、`coreRowFor`、`supportRowFor`、`initialSkillLevel`。
+- 移除 `byPosition`、`SKILL_ELEMENTS`、`SUPPORT_ELEMENTS`、`CORE_PLAN`、`SUPPORT_PLAN`、`migrateLegacyGemSave` 與寫死技能位置的解鎖條件預設值；技能屬性存在技能本身。
+- 平衡檔與執行期技能池改以技能 id 配對（狀態技能、夥伴歸屬、人物等級設定、共用技能匯出）。
+- 修正：新手教學原本判斷第 0 格技能，改讀職業初始技能；天賦「庇佑」原本讀牧師第 1 格技能，改用治癒禱言 id。
+- `index.html`：改動模組的快取參數更新為 v0334。

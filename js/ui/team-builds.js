@@ -33,7 +33,7 @@
     const h=T.player(),perm=T.build().permanent;
     // A catalog preview has no learned skills, equipped items or slots from the
     // active class. All calculations run against this detached protagonist.
-    return {...h,job,advanced:!!perm.classes[job]?.advanced,skills:CLASSES[job].skills.map(()=>0),supportLevels:SUPPORT[job].map(()=>0),active:[null,null],procSlots:[null,null],supportSlots:[null,null],sockets:CLASSES[job].skills.map(()=>null),equipped:Array(5).fill(null)};
+    return {...h,job,advanced:!!perm.classes[job]?.advanced,skills:{},supportLevels:{},active:[null,null],procSlots:[null,null],supportSlots:[null,null],sockets:{},equipped:Array(5).fill(null)};
   }
   function teamSkillEntries(job){
     const entries=[];
@@ -56,7 +56,7 @@
   globalThis.inventoryGemIcon=gemIcon;
   function teamSkillDetail(job,h,current,entry){
       const {kind,i,sk}=entry,isCore=kind==='core',perm=T.build().permanent;
-      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?h.skills:h.supportLevels)[i],slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(i),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,i,true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,i,h):supportSkillDetail(job,i,h);
+      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?levelAt(h,'core',i):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(skillIdAt(job,kind,i)),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,i,true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,i,h):supportSkillDetail(job,i,h);
       const status=current?(equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已解鎖 · 本隊未學':'尚未永久解鎖'):(unlocked?'已永久解鎖':'尚未永久解鎖');
       const controls=current?`<div class="actions">${!unlocked?`<button onclick="unlockTeamSkill('${kind}',${i})" ${missing.length||T.busy()?'disabled':''}>永久解鎖</button>`:''}<button onclick="${learnFn}(${i})" ${learned||!unlocked||T.busy()?'disabled':''}>${learned?'本隊已學':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}(${i},${slot})" ${!learned||T.busy()?'disabled':''}>${slots[slot]===i?'已裝配':'設為'}${isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助'}槽 ${slot+1}</button>`).join('')}</div>`:'';
       const flavor=isCore?coreSkillFlavor(job,i):sk.description;
@@ -66,7 +66,7 @@
     const entries=teamSkillEntries(job),groups=new Map();
     for(const entry of entries){if(!groups.has(entry.level))groups.set(entry.level,[]);groups.get(entry.level).push(entry);}
     const tile=entry=>{
-      const {kind,i,sk,key,name,level}=entry,isCore=kind==='core',learned=current&&!!(isCore?h.skills:h.supportLevels)[i],slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=learned&&slots.includes(i),unlocked=!!T.build().permanent.unlocks[key],selected=selectedTeamSkill===key;
+      const {kind,i,sk,key,name,level}=entry,isCore=kind==='core',learned=current&&!!(isCore?levelAt(h,'core',i):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=learned&&slots.includes(skillIdAt(job,kind,i)),unlocked=!!T.build().permanent.unlocks[key],selected=selectedTeamSkill===key;
       const category=isCore&&sk[1]==='proc'?'普攻觸發':'主動',status=equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已永久解鎖':'尚未永久解鎖',kindClass=isCore?(sk[1]==='proc'?'proc':'active'):'support';
       return `<button type="button" class="skill-icon-tile team-skill-tile skill-kind-${kindClass} ${learned?'learned':'locked'} ${selected?'selected':''}" data-team-skill="${key}" aria-label="${esc(name)}" aria-pressed="${selected}" title="${esc(name)} · 人物等級 Lv.${level} · ${category} · ${status}" onclick="selectTeamSkill('${kind}',${i})">${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}<span class="skill-icon-status" aria-hidden="true">${equipped?'●':learned?'✓':''}</span></button>`;
     };

@@ -185,7 +185,7 @@
   };
   const castBase=castPartySkill;
   castPartySkill=function(h,i,v){
-    const sk=S()?.byPosition?.(h?.job,'core',i);
+    const sk=S()?.byId?.(skillIdAt(h?.job,'core',i));
     if(!sk||!['haste','bind','poison','blind','partyShield'].includes(sk.systemEffect))return castBase(h,i,v);
     if(!S().validCast(h,i,'core'))return false;
     const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;

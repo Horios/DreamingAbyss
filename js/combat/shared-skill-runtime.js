@@ -1,5 +1,5 @@
 /* Shared player/monster core-skill pool.
-   Monsters keep only skillId references; definitions remain in CLASSES / SKILL_ELEMENTS. */
+   Monsters keep only skillId references; definitions remain in CLASSES. */
 (()=>{
   let enemySharedCooldowns=Object.create(null);
   globalThis.EmberwildEnemyCombatState={pack:()=>enemySharedCooldowns,restore:v=>{enemySharedCooldowns=v||Object.create(null);}};
@@ -12,7 +12,7 @@
     for(let job=0;job<CLASSES.length;job++)for(let index=0;index<(CLASSES[job]?.skills?.length||0);index++){
       const sk=CLASSES[job].skills[index],meta=sk?.[6]&&typeof sk[6]==='object'?sk[6]:{};
       const usageScope=['character','monster','elite','boss','shared'].includes(meta.usageScope)?meta.usageScope:'character';
-      out.push({id:idFor(job,index),job,index,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:Math.max(0,Math.round(Number(sk[3])||0)),power:Math.max(0,Number(sk[4])||0),effect:sk[5],element:SKILL_ELEMENTS[job]?.[index]||'physical',maxTargets:Math.max(1,Math.floor(Number(meta.maxTargets)||1)),usageScope,meta});
+      out.push({id:idFor(job,index),job,index,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:Math.max(0,Math.round(Number(sk[3])||0)),power:Math.max(0,Number(sk[4])||0),effect:sk[5],element:meta.element||'physical',maxTargets:Math.max(1,Math.floor(Number(meta.maxTargets)||1)),usageScope,meta});
     }
     if(cache)cache.sharedSkillPool=out;return out;
   }
@@ -190,24 +190,24 @@
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
   };
-  for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++){CLASSES[job].skills[i][6]??={};CLASSES[job].skills[i][6].sharedId??=`job${job}-core${i}`;CLASSES[job].skills[i][6].usageScope??='character';}
+  for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}
 
   globalThis.coreSkillUsageScope=function(job,index){return sharedCoreSkillPool().find(x=>x.job===job&&x.index===index)?.usageScope||'character';};
   globalThis.coreSkillAvailableToHero=function(job,index,h=state){return scopeAllowsHero(coreSkillUsageScope(job,index))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,CLASSES[job]?.skills?.[index]?.[6]));};
   function cleanHeroSkillSlots(h){
     if(!h)return;
-    if(Array.isArray(h.active))h.active=h.active.map(i=>i===null||coreSkillAvailableToHero(h.job,i,h)?i:null);
-    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(i=>i===null||coreSkillAvailableToHero(h.job,i,h)?i:null);
+    if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,skillIndexOf(h.job,'core',id),h)?id:null);
+    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,skillIndexOf(h.job,'core',id),h)?id:null);
   }
   if(typeof learn==='function'){const base=learn;learn=function(i){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物學習');return base(i);};}
   if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(i,slot){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}
   if(typeof slotProcSkill==='function'){const base=slotProcSkill;slotProcSkill=function(i,slot){if(i!==null&&!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}
   if(typeof validProcIndex==='function'){const base=validProcIndex;validProcIndex=function(h,i){return coreSkillAvailableToHero(h.job,i,h)&&base(h,i);};}
-  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,i,v){if(!h?.skills?.[i]||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;return base(h,i,v);};}
+  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,i,v){if(!levelAt(h,'core',i)||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;return base(h,i,v);};}
 
   if(typeof exportableBalance==='function'){
     const base=exportableBalance;
-    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(let i=0;i<(out.classes[job]?.skills||[]).length;i++){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.index===i);if(def){out.classes[job].skills[i].id=def.id;out.classes[job].skills[i].usageScope=def.usageScope;}}return out;};
+    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;};
   }
 
   // Startup imports persisted balance before this late module exists. Reapply once after

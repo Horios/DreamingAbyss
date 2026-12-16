@@ -54,25 +54,21 @@
   }
 
   function encodeHero(h,tables){
-    if(!Array.isArray(h.skills)&&h.skills!==undefined)return h; // 已是 id 格式
     const core=idsFor(tables,'core',h.job),support=idsFor(tables,'support',h.job);
-    if('skills' in h)h.skills=toLevels(h.skills,core);
-    if('active' in h)h.active=toRefs(h.active,core);
-    if('procSlots' in h)h.procSlots=toRefs(h.procSlots,core);
-    if('sockets' in h)h.sockets=toMap(h.sockets,core);
-    if('supportLevels' in h)h.supportLevels=toLevels(h.supportLevels,support);
-    if('supportSlots' in h)h.supportSlots=toRefs(h.supportSlots,support);
+    if('skills' in h&&Array.isArray(h.skills))h.skills=toLevels(h.skills,core);
+    // 槽位已存技能 id
+
+    if('sockets' in h&&Array.isArray(h.sockets))h.sockets=toMap(h.sockets,core); // 執行期已是 {技能id: 值}
+    if('supportLevels' in h&&Array.isArray(h.supportLevels))h.supportLevels=toLevels(h.supportLevels,support);
     const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=toRefs(off.core,core).filter(Boolean);if(Array.isArray(off.support))off.support=toRefs(off.support,support).filter(Boolean);}
     return h;
   }
   function decodeHero(h,tables){
     const core=idsFor(tables,'core',h.job),support=idsFor(tables,'support',h.job);
-    if('skills' in h)h.skills=fromLevels(h.skills,core,'技能等級');
-    if('active' in h)h.active=fromRefs(h.active,core,'主動槽');
-    if('procSlots' in h)h.procSlots=fromRefs(h.procSlots,core,'觸發槽');
-    if('sockets' in h)h.sockets=fromMap(h.sockets,core,'寶石插槽');
-    if('supportLevels' in h)h.supportLevels=fromLevels(h.supportLevels,support,'輔助技能等級');
-    if('supportSlots' in h)h.supportSlots=fromRefs(h.supportSlots,support,'輔助槽');
+    if('skills' in h){if(!plain(h.skills))throw Error('技能等級必須是物件');for(const id of Object.keys(h.skills))position(core,id,'技能等級');}
+    for(const [field,ids,what] of [['active',core,'主動槽'],['procSlots',core,'觸發槽'],['supportSlots',support,'輔助槽']])if(field in h){if(!Array.isArray(h[field]))throw Error(what+'必須是陣列');for(const id of h[field])if(id!==null)position(ids,id,what);}
+    if('sockets' in h){if(!plain(h.sockets))throw Error('寶石插槽必須是物件');for(const id of Object.keys(h.sockets))position(core,id,'寶石插槽');}
+    if('supportLevels' in h){if(!plain(h.supportLevels))throw Error('輔助技能等級必須是物件');for(const id of Object.keys(h.supportLevels))position(support,id,'輔助技能等級');}
     const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=fromRefs(off.core,core,'夥伴停用技能');if(Array.isArray(off.support))off.support=fromRefs(off.support,support,'夥伴停用輔助技能');}
     return h;
   }

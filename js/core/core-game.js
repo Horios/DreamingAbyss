@@ -67,7 +67,7 @@ let saveReady=false;
 let migrateWorldSave=data=>data;
 const $=x=>x==='modal'&&globalThis.__EMBERWILD_SIMULATION_MODAL?globalThis.__EMBERWILD_SIMULATION_MODAL:document.getElementById(x);const rand=n=>Math.floor(Math.random()*n);let uidSerial=0;const uid=()=>{let id;do{id=Date.now().toString(36)+'-'+(++uidSerial).toString(36)+'-'+Math.random().toString(36).slice(2,8);}while(party?.members.some(h=>h.bag.some(g=>g.id===id)));return id;};
 
-function initial(job){return migrate({version:1,job,lv:1,xp:0,gold:150,ore:12,dust:0,hp:CLASSES[job].hp,shield:0,map:0,advanced:false,skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:[null,null,null,null,null,null],bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:5,discovered:[],created:Date.now()});}
+function initial(job){return migrate({version:1,job,lv:1,xp:0,gold:150,ore:12,dust:0,hp:CLASSES[job].hp,shield:0,map:0,advanced:false,skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:{},bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:5,discovered:[],created:Date.now()});}
 function equipment(s=state){return s.companionId!==undefined?s.bag.filter(g=>EmberwildTokens.isToken(g)&&g.id===s.tokenId):s.equipped.map(id=>s.bag.find(g=>g.id===id&&!EmberwildTokens.isToken(g))).filter(Boolean);}
 
 function note(t){logs.unshift(t);logs=logs.slice(0,65);}function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2800);}function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -117,7 +117,7 @@ function save(show=false){if(!state)return;try{localStorage.setItem(KEY,JSON.str
 
 
 
-function equipSkill(i,slot){if(!Number.isInteger(i)||!CLASSES[state.job].skills[i]||CLASSES[state.job].skills[i][1]!=='active'||![0,1].includes(slot)||!state.skills[i])return;let other=1-slot;if(state.active[other]===i)state.active[other]=null;state.active[slot]=i;save();render();}var socket;
+function equipSkill(i,slot){if(!Number.isInteger(i)||!CLASSES[state.job].skills[i]||CLASSES[state.job].skills[i][1]!=='active'||![0,1].includes(slot)||!levelAt(state,'core',i))return;let other=1-slot;const sid=skillIdAt(state.job,'core',i);if(state.active[other]===sid)state.active[other]=null;state.active[slot]=sid;save();render();}var socket;
 (function installEquipmentAttributePresentation(){
   if(globalThis.equipmentAttributeDetailsHTML)return;
   const style=document.createElement('style');
@@ -467,7 +467,7 @@ const solo={render,initial,save,validateSave,resetEncounter,stats,canVisit,victo
 
 
 
-function initHero(h){h.name??='';const priorSupportLength=Array.isArray(h.supportLevels)?h.supportLevels.length:0;h.supportLevels??=[1,0,0];while(h.supportLevels.length<SUPPORT[h.job].length)h.supportLevels.push(0);if(h.job===3&&priorSupportLength<4&&SUPPORT[3]?.[3]?.statusId==='pain-spread')h.supportLevels[3]=1;h.supportSlots??=[0,null];return h;}
+function initHero(h){h.name??='';h.supportLevels??={};h.supportSlots??=[null,null];return h;}
 function createParty(hero){hero.playerId??=hero.job;return {version:3,members:[initHero(hero)],active:[memberKey(hero)],selected:memberKey(hero),map:hero.map,difficulty:hero.difficulty||0,encounterMode:'group',etherBossClaims:[],cleared:hero.won,playTimeMs:0};}
 function heroes(){return party?party.active.map(partyMember).filter(Boolean):state?[state]:[];}
 function living(){return heroes().filter(h=>h.hp>0);}
@@ -475,7 +475,28 @@ function withHero(hero,fn){const previous=state;state=hero;try{return fn();}fina
 function syncParty(){if(!party)return;if(!DIFFICULTY_OPEN.includes(party.difficulty||0))party.difficulty=0;for(const h of party.members){h.map=party.map;h.difficulty=party.difficulty;if(party.cleared)h.won=true;}}
 function packParty(){syncParty();return party;}
 // 存檔以技能 id 為 key：執行期陣列位置只在 skillSaveTables 對應。
-function skillSaveTables(){return {core:CLASSES.map((c,job)=>c.skills.map((sk,i)=>sk?.[6]?.sharedId||sk?.[6]?.id||`job${job}-core${i}`)),support:SUPPORT.map((list,job)=>list.map((sk,i)=>sk?.id||`job${job}-support${i}`))};} // index-ok: 執行期陣列與 id 的唯一對照
+// 執行期技能池（CLASSES[job].skills、SUPPORT[job]）仍是陣列；位置與技能 id 只在這兩個函式對照。
+// skillIdAt 回傳技能定義 id（共用技能各職業同一個 id，同職業內唯一）；skillIndexOf 反查執行期位置。
+function skillIdAt(job,kind,i){const sk=kind==='support'?SUPPORT[job]?.[i]:CLASSES[job]?.skills?.[i];return kind==='support'?sk?.id:(sk?.[6]?.id||sk?.[6]?.sharedId);} // index-ok: 執行期位置轉技能 id
+function skillIndexOf(job,kind,id){const list=kind==='support'?SUPPORT[job]:CLASSES[job]?.skills;return (list||[]).findIndex((_,i)=>skillIdAt(job,kind,i)===id);} // index-ok: 技能 id 轉執行期位置
+// 技能等級以 id 讀取。initialSkillLevel 讀職業規則裡第一個初始技能（新手教學用）。
+function skillLevelById(h,id){if(!h||!id)return 0;const i=CLASSES[h.job]?.skills?.findIndex((_,k)=>skillIdAt(h.job,'core',k)===id);return i>=0?Number(levelAt(h,'core',i))||0:0;} // index-ok: 執行期技能池位置
+function initialSkillLevel(h=state){const id=globalThis.__EMBERWILD_SKILLS?.system?.()?.classRules?.find(r=>r.job===h?.job)?.initial?.[0]?.skillId;return skillLevelById(h,id);}
+// 角色技能狀態：skills、supportLevels 是 {技能id: 等級}；active、procSlots、supportSlots 存技能 id。
+// 技能池陣列只決定顯示順序，levelAt／setLevelAt 以池中位置換成 id 後讀寫狀態。
+function levelField(kind){return kind==='support'?'supportLevels':'skills';}
+function skillLevel(h,kind,id){const box=h?.[levelField(kind)];if(!box||id==null)return 0;return Array.isArray(box)?Number(box[skillIndexOf(h.job,kind,id)])||0:Number(box[id])||0;} // index-ok: 過渡期陣列格式
+function setSkillLevel(h,kind,id,n){if(!h||id==null)return;const f=levelField(kind);if(Array.isArray(h[f])){const i=skillIndexOf(h.job,kind,id);if(i>=0)h[f][i]=n;return;}h[f]??={};if(n>0)h[f][id]=n;else delete h[f][id];} // index-ok: 過渡期陣列格式
+// 平衡檔技能列 id（共用技能帶職業尾碼）對應的執行期技能。
+function coreRowFor(job,rowId){return (CLASSES[job]?.skills||[]).find(sk=>sk?.[6]?.sharedId===rowId||sk?.[6]?.id===rowId)||null;}
+function supportRowFor(job,rowId){return (SUPPORT[job]||[]).find(sk=>sk?.id===rowId)||null;}
+function coreSkillById(job,id){return CLASSES[job]?.skills?.[skillIndexOf(job,'core',id)];} // index-ok: 技能 id 查技能池
+function supportSkillById(job,id){return SUPPORT[job]?.[skillIndexOf(job,'support',id)];} // index-ok: 技能 id 查技能池
+function slotIdAt(job,kind,i){return i===null||i===undefined?null:skillIdAt(job,kind,i)??null;}
+function levelAt(h,kind,i){return skillLevel(h,kind,skillIdAt(h?.job,kind,i));}
+function setLevelAt(h,kind,i,n){setSkillLevel(h,kind,skillIdAt(h?.job,kind,i),n);}
+function learnedIds(h,kind){const box=h?.[levelField(kind)];if(!box)return [];return Array.isArray(box)?box.map((v,i)=>v>0?skillIdAt(h.job,kind,i):null).filter(Boolean):Object.keys(box).filter(id=>box[id]>0);} // index-ok: 過渡期陣列格式
+function skillSaveTables(){return {core:CLASSES.map((c,job)=>c.skills.map((_,i)=>skillIdAt(job,'core',i))),support:SUPPORT.map((list,job)=>list.map((_,i)=>skillIdAt(job,'support',i)))};}
 function serializeParty(space,replacer){return JSON.stringify(EmberwildSaveIds.encodeSave(packParty(),skillSaveTables()),replacer,space);}
 // v0.173: the reason of the last refused save, so a failed action can say why it was not kept.
 globalThis.__EMBERWILD_SAVE_ERROR='';
@@ -515,35 +536,8 @@ save=function(show=false){
   return false;
  }
 };
-function migrateLegacyGemSave(data){
- if(!data||typeof data!=='object')return data;
- const rows=data.version===3?data.members:[data];
- if(!Array.isArray(rows)||!rows.some(h=>Array.isArray(h?.gems)&&h.gems.length===3))return data;
- const copy=JSON.parse(JSON.stringify(data)),heroes=copy.version===3?copy.members:[copy];
- const convert=(type,job,i)=>{
-  if(type===null)return null;
-  const skill=CLASSES[job]?.skills?.[i];
-  if(type===1&&skill?.[1]==='proc')return 2;
-  if(type===2&&skill?.[1]==='active')return 3;
-  return type;
- };
- for(const h of heroes){
-  if(!Array.isArray(h.gems)||h.gems.length!==3)continue;
-  h.gems=[...h.gems,...Array(GEMS.length-3).fill(0)];
-  if(Array.isArray(h.sockets))h.sockets=h.sockets.map((type,i)=>convert(type,h.job,i));
- }
- const permanent=copy.buildSystem?.permanent;
- if(permanent?.gemInstances&&Array.isArray(copy.buildSystem.plans)){
-  const old={...permanent.gemInstances};
-  for(const plan of copy.buildSystem.plans)for(const [i,id] of (plan.sockets||[]).entries()){
-   if(id&&Object.hasOwn(old,id))permanent.gemInstances[id]=convert(old[id],plan.job,i);
-  }
- }
- return copy;
-}
 function validateParty(data){
  data=EmberwildSaveIds.decodeSave(data,skillSaveTables());
- data=migrateLegacyGemSave(data);
  data=EmberwildGearInventory.prepareSave(data);
  data=EmberwildTimedBoosts.prepareSave(data);
  EmberwildCompanionSkills.validateUnlockProgress(data?.companionUnlocks);
@@ -560,7 +554,7 @@ function validateParty(data){
   // Reserves may be below the expedition level; validate their personal data at home.
   const companion=result.members.length>0,h=solo.validateSave({...raw,map:0},{companion});initHero(h);
   if(h.companionId!==undefined&&(!(typeof h.companionId==='string'&&/^[a-z0-9-]{1,60}$/.test(h.companionId))||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.job!==h.job&&data.companionProfiles?.[h.companionId]?.job!==h.job))throw Error('夥伴識別無效');
-  if(!Array.isArray(h.supportLevels)||h.supportLevels.length<SUPPORT[h.job].length||h.supportLevels.length>64||h.supportLevels.some((n,i)=>!Number.isInteger(n)||n<0||n>Math.max(1,Math.floor(GS('skills.support.maxLevel',5))))||!Array.isArray(h.supportSlots)||h.supportSlots.length!==((h.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(h).support??2:2)||h.supportSlots.some(i=>i!==null&&(!Number.isInteger(i)||i<0||i>=h.supportLevels.length||h.supportLevels[i]<1))||new Set(h.supportSlots.filter(i=>i!==null)).size!==h.supportSlots.filter(i=>i!==null).length)throw Error('輔助技能資料無效');
+  if(!h.supportLevels||typeof h.supportLevels!=='object'||Array.isArray(h.supportLevels)||Object.entries(h.supportLevels).some(([id,n])=>skillIndexOf(h.job,'support',id)<0||!Number.isInteger(n)||n<1||n>Math.max(1,Math.floor(GS('skills.support.maxLevel',5))))||!Array.isArray(h.supportSlots)||h.supportSlots.length!==((h.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(h).support??2:2)||h.supportSlots.some(id=>id!==null&&skillLevel(h,'support',id)<1)||new Set(h.supportSlots.filter(i=>i!==null)).size!==h.supportSlots.filter(i=>i!==null).length)throw Error('輔助技能資料無效');
   if(result.members.length===0)h.playerId=raw.playerId??h.job;
   result.members.push(h);
  }
@@ -588,8 +582,8 @@ function effectTotal(target,kind){return effects.filter(e=>e.target===target&&e.
 function heroKey(h){return 'hero-'+memberKey(h);}
 function healingAmount(h,amount){return globalThis.scaleHeroHealing?.(h,amount)??amount;}
 function battleStats(h){const v=solo.stats(h),key=heroKey(h);v.atk=Math.round(v.atk*(1+effectTotal(key,'attack')));v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit+effectTotal(key,'critical'));return v;}
-function learnSupport(i){const sk=SUPPORT[state.job][i];if(!sk||state.supportLevels[i]>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))||!skillPrerequisitesMet(sk,state))return;state.supportLevels[i]++;save();render();}
-function slotSupport(i,slot){if(![0,1].includes(slot)||i!==null&&(!Number.isInteger(i)||!state.supportLevels[i]||typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(state,SUPPORT[state.job]?.[i])))return;if(i!==null&&state.supportSlots[1-slot]===i)state.supportSlots[1-slot]=null;state.supportSlots[slot]=i;save();render();}
+function learnSupport(i){const sk=SUPPORT[state.job][i];if(!sk||levelAt(state,'support',i)>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))||!skillPrerequisitesMet(sk,state))return;setLevelAt(state,'support',i,levelAt(state,'support',i)+1);save();render();}
+function slotSupport(i,slot){if(![0,1].includes(slot)||i!==null&&(!Number.isInteger(i)||!levelAt(state,'support',i)||typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(state,SUPPORT[state.job]?.[i])))return;const sid=slotIdAt(state.job,'support',i);if(sid!==null&&state.supportSlots[1-slot]===sid)state.supportSlots[1-slot]=null;state.supportSlots[slot]=sid;save();render();}
 toggleBattle=function(){if(!living().length)return toast('請先戰後恢復');running=!running;if(running&&!foes.length)spawnGroup();render();};
 var castPartySkill;
 var partyPicker;
@@ -620,9 +614,9 @@ function combatStatusBadge(name,turns,detail,labelExtra=''){
 }
 function effectBadges(key){return effects.filter(e=>e.target===key&&e.until>partyClock).map(e=>combatStatusBadge(e.name,e.until-partyClock,combatStatusDetail(e))).join('');}
 battleView=function(){const m=MAPS[party.map];
-const skillLine=(h,slots,list,cds)=>slots.map(i=>{if(i===null||!list[i])return '未配置';const left=Math.max(0,Math.floor(cds[memberKey(h)+'-'+i]||0));return esc(Array.isArray(list[i])?list[i][0]:list[i].name)+' <em>'+(left?left+' 回合':'就緒')+'</em>';}).join(' ／ ');
+const skillLine=(h,slots,list,cds)=>slots.map(id=>{const i=id===null?-1:skillIndexOf(h.job,list===SUPPORT[h.job]?'support':'core',id);if(i<0||!list[i])return '未配置';const left=Math.max(0,Math.floor(cds[memberKey(h)+'-'+i]||0));return esc(Array.isArray(list[i])?list[i][0]:list[i].name)+' <em>'+(left?left+' 回合':'就緒')+'</em>';}).join(' ／ ');
 return heading('EXPEDITION / 遠征手札',m.name,`<span class="tag">${running?'探索中':foes.length?'已暫停':'整備中'} · 第 ${partyClock} 秒</span>`)+`<div class="expedition-progress">${playerProgressView('exploration')}</div>`+modePicker()+`<div class="text-battle-layout"><section class="panel party-combat"><div class="actions"><span class="tag">群怪 · 3～6 隻</span><button class="primary" onclick="toggleBattle()">${running?'暫停戰鬥':'開始探索'}</button></div><p class="small combat-rule">1倍速每回合至少 6 秒 · 技能冷卻按各單位回合 · 集火首位存活敵人 · 戰後全隊回滿生命</p><div class="squad-field"><section class="squad-allies"><h3>出戰隊員 <small>${heroes().length} / 3</small></h3>${heroes().map(h=>{const v=solo.stats(h);return `<article data-combat-id="${heroKey(h)}" class="unit ${h.hp<=0?'fallen':''}" ${actionVisualStyle(heroKey(h))}><div class="unit-title"><b>${esc(characterName(h))}</b><span>${h.hp<=0?'倒下':esc(CLASSES[h.job]?.name||'')}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(h.hp)} / ${v.hp}</b></span><span>護盾 <b>${Math.round(h.shield)}</b> · ${ELEMENTS[weaponElement(h)]}普攻 · 速度 ${EmberwildActionSpeed.formatPct(Number(battleStats(h).speedPct)||0)}</span></div>${battleHealthMeter(h.hp,v.hp,battleShieldValue(h))}<div class="unit-skills"><div>主動｜${skillLine(h,h.active,CLASSES[h.job].skills,actorCooldowns)}</div><div>輔助｜${skillLine(h,h.supportSlots,SUPPORT[h.job],supportCooldowns)}</div></div><div class="unit-effects">${effectBadges(heroKey(h))}<span class="small supply-countdown" data-job="${memberKey(h)}">${supplyStatus(h)}</span></div></article>`;}).join('')}</section><section class="squad-enemies"><h3>遭遇敵人 <small>${foes.filter(e=>e.hp>0).length} / ${foes.length}</small></h3>${foes.length?foes.map((e,i)=>`<article data-combat-id="${e.id}" class="unit ${e.hp<=0?'fallen':''}" ${actionVisualStyle(e.id)}><div class="unit-title"><b>${esc(enemyDisplayName(e))}</b><span>LV ${e.lv} · ${e.hp<=0?'已擊敗':e.kind==='boss'?'首領':e.kind==='elite'?'菁英':'普通'}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(e.hp)} / ${e.maxhp}</b></span><span class="element-${e.element}">${ELEMENTS[e.element]} · ${RACES[e.race]} · 攻擊 ${e.atk} / 防禦 ${e.def} · 速度 ${combatSpeed(e)}</span></div>${battleHealthMeter(e.hp,e.maxhp,battleShieldValue(e))}<div class="unit-effects enemy-status-effects">${effectBadges(e.id)}</div><div class="enemy-action-status">${typeof enemySharedSkillStatus==='function'?enemySharedSkillStatus(e):''}</div></article>`).join(''):'<p class="empty">尚無遭遇<br>開始探索，遭遇3～6隻敵人。</p>'}</section></div></section></div>${battleBuffPanel()}<section class="panel expedition-tools"><div class="compact-supplies"><b>補給 · ${esc(characterName(state))}</b><button onclick="setTab('shop')">商店</button><button onclick="potion()" ${state.potions<1?'disabled':''}>喝藥 (${state.potions})</button><button onclick="buyPotion()" ${state.gold<75?'disabled':''}>藥水 +5／75 金幣</button><label class="auto-potion"><input type="checkbox" ${state.autoPotion?'checked':''} onchange="state.autoPotion=this.checked;save()">生命低於 35% 自動喝藥</label></div><div class="map-list-heading"><h2>探索地圖</h2><button onclick="showRegionBestiary()">圖鑑</button><span class="small">目前：${m.name} · 出戰全員須符合門檻</span></div><div class="compact-map-list" aria-label="探索地圖">${MAPS.map((area,i)=>`<button class="map-list-row ${party.map===i?'selected':''}" ${canVisit(i)?'':'disabled'} onclick="chooseMap(${i})"><span class="map-level">推薦等級 ${mapRecommendedGearLevel(i)}</span><b>${area.name}</b><span class="map-access">${party.map===i?'目前區域':canVisit(i)?'前往':'未解鎖'}</span></button>`).join('')}</div><details><summary>區域圖鑑與掉落</summary>${m.mobs.concat([m.boss]).map(x=>`<p><b>${x[0]}</b> · ${ELEMENTS[species.get(x[2])?.element||'physical']}／${RACES[species.get(x[2])?.race||'beast']}<br>專屬掉落：${x[2]}</p>`).join('')}</details></section>`;};
-skillsView=function(){return `<section class="panel"><h2>輔助技能 · 額外兩槽</h2><p>不占原本兩個主動槽。每回合檢查冷卻，自動施放；最高 5 級。每級增加基礎效果 20%，持續時間與冷卻不變。同來源同技能刷新時間，不重複疊加；不同來源可相加。此類技能暫不鑲嵌寶石。</p><div class="actions">${state.supportSlots.map((id,i)=>`<span>槽 ${i+1}：${id===null?'空':esc(SUPPORT[state.job][id].name)+skillTypeBadges(state.job,id,'support')}<button onclick="slotSupport(null,${i})">清空</button></span>`).join('')}</div><div class="cards">${SUPPORT[state.job].map((sk,i)=>`<article class="card"><h3>${sk.name} [${ELEMENTS[sk.element]}] Lv.${state.supportLevels[i]}/${Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))}</h3>${skillTypeBadges(state.job,i,'support')}${skillMechanicsDetails(state.job,i,'support')}<p>${TARGET_NAMES[sk.target]} · ${EFFECT_NAMES[sk.kind]} ${+(sk.value*(1+Math.max(0,state.supportLevels[i]-1)*GS('skills.support.effectPerExtraLevel',.2))*100).toFixed(1)}%<br>持續 ${sk.duration} 戰鬥回合 / 冷卻 ${sk.cooldown} 回合<br>需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}</p><button onclick="learnSupport(${i})" ${state.supportLevels[i]>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))?'disabled':''}>${state.supportLevels[i]?'升級1點':'學習'}</button>${[0,1].map(slot=>`<button onclick="slotSupport(${i},${slot})" ${state.supportLevels[i]?'':'disabled'}>設定槽 ${slot+1}</button>`).join('')}</article>`).join('')}</div></section>`+solo.skillsView();};
+skillsView=function(){return `<section class="panel"><h2>輔助技能 · 額外兩槽</h2><p>不占原本兩個主動槽。每回合檢查冷卻，自動施放；最高 5 級。每級增加基礎效果 20%，持續時間與冷卻不變。同來源同技能刷新時間，不重複疊加；不同來源可相加。此類技能暫不鑲嵌寶石。</p><div class="actions">${state.supportSlots.map((id,i)=>`<span>槽 ${i+1}：${id===null?'空':esc(supportSkillById(state.job,id)?.name||'')+skillTypeBadges(state.job,skillIndexOf(state.job,'support',id),'support')}<button onclick="slotSupport(null,${i})">清空</button></span>`).join('')}</div><div class="cards">${SUPPORT[state.job].map((sk,i)=>`<article class="card"><h3>${sk.name} [${ELEMENTS[sk.element]}] Lv.${levelAt(state,'support',i)}/${Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))}</h3>${skillTypeBadges(state.job,i,'support')}${skillMechanicsDetails(state.job,i,'support')}<p>${TARGET_NAMES[sk.target]} · ${EFFECT_NAMES[sk.kind]} ${+(sk.value*(1+Math.max(0,levelAt(state,'support',i)-1)*GS('skills.support.effectPerExtraLevel',.2))*100).toFixed(1)}%<br>持續 ${sk.duration} 戰鬥回合 / 冷卻 ${sk.cooldown} 回合<br>需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}</p><button onclick="learnSupport(${i})" ${levelAt(state,'support',i)>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))?'disabled':''}>${levelAt(state,'support',i)?'升級1點':'學習'}</button>${[0,1].map(slot=>`<button onclick="slotSupport(${i},${slot})" ${levelAt(state,'support',i)?'':'disabled'}>設定槽 ${slot+1}</button>`).join('')}</article>`).join('')}</div></section>`+solo.skillsView();};
 guideView=function(){return `<section class="panel"><h2>3.0 · 小隊遠征</h2><p>建立一位自由培養的玩家角色，再從五位固定走向夥伴中招募；最多三人出戰。角色操作頁可獨立切換對象；金幣、材料、寶石、消耗品與背包由帳號共用，角色保有各自的穿戴及技能，任務由帳號共用。夥伴加入時依出戰最低等級配置固定技能，並帶來五件普通白板裝備；升級後自動成長。</p><p>固定群怪模式，每場3～6隻。每隻怪物只結算一次戰利品，隨機交給一位出戰角色；經驗由出戰成員平分，倒下成員也分得經驗，候補不分得。治療技能自動支援生命比例最低的存活隊員，吸血僅回復本人且不計溢出傷害。</p><p>每人有兩個主動槽、兩個輔助槽，以及已配置的普攻觸發技。輔助技能不消耗主要行動；輔助處理後，每名角色在自己的回合最多只會施放 1 個可用主動技能，若沒有可用主動技能才進行普攻與觸發判定。主動技能或普攻執行後即結束該角色回合。速度縮短行動間隔，最多每秒普攻 1.5 次；不縮短技能冷卻。BUFF／DEBUFF 以戰鬥回合計時，暫停和對話框不會推進；換圖、換出戰成員會清除遭遇及效果。全隊戰後回滿生命，倒下隊員可在戰後恢復。</p><p>多來源減傷最高 75%、破甲最高 75%、敵方攻擊降低最高 70%、戰鬥暴擊率最高 85%。存檔保存全隊養成、未確認洗鍊與消耗品剩餘回合；不保存當前敵人與戰鬥技能效果。</p></section>`+solo.guideView();};
 // Android browsers ignore a click on a detached link and give no feedback: the link joins the page for the click,
 // the object URL lives long enough for slow downloads, and a toast reports the result either way.
@@ -676,7 +670,7 @@ const RACES={beast:'野獸',plant:'植物',undead:'不死',construct:'構裝',de
 
 
 
-SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>sk.element=SUPPORT_ELEMENTS[job][i]));
+SUPPORT.forEach(list=>list.forEach(sk=>{sk.element??='physical';}));
 const species=new Map();
 MAPS.forEach(map=>{map.mobs.concat([map.boss]).forEach((m,i)=>species.set(m[2],{element:map.element||'physical',race:map.races?.[i]||'beast'}));});
 
@@ -764,22 +758,22 @@ function ensureProcSkillMeta(job,i,settings=null){
  return sk[6];
 }
 function ensureAllProcSkillMeta(settings=null){for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++)ensureProcSkillMeta(job,i,settings);}
-function validProcIndex(h,i){return Number.isInteger(i)&&i>=0&&i<CLASSES[h.job].skills.length&&CLASSES[h.job].skills[i][1]==='proc'&&h.skills[i]>0;}
+function validProcIndex(h,i){return Number.isInteger(i)&&i>=0&&i<CLASSES[h.job].skills.length&&CLASSES[h.job].skills[i][1]==='proc'&&levelAt(h,'core',i)>0;}
 function ensureProcSlots(h){
  if(!h)return h;
  if(globalThis.__EMBERWILD_SKILLS&&h.skillLoadout)return globalThis.__EMBERWILD_SKILLS.projectHero(h);
  const had=Array.isArray(h.procSlots);let slots=had?h.procSlots.slice(0,PROC_SLOT_COUNT):[];
- if(!had){const learned=[];for(let i=0;i<CLASSES[h.job].skills.length;i++)if(validProcIndex(h,i))learned.push(i);slots=learned.slice(0,PROC_SLOT_COUNT);}
+ if(!had){const learned=[];for(let i=0;i<CLASSES[h.job].skills.length;i++)if(validProcIndex(h,i))learned.push(skillIdAt(h.job,'core',i));slots=learned.slice(0,PROC_SLOT_COUNT);}
  while(slots.length<PROC_SLOT_COUNT)slots.push(null);
- slots=slots.map(i=>i===null||validProcIndex(h,i)?i:null);
+ slots=slots.map(id=>id===null||validProcIndex(h,skillIndexOf(h.job,'core',id))?id:null);
  if(slots[0]!==null&&slots[0]===slots[1])slots[1]=null;
  h.procSlots=slots;return h;
 }
 function slotProcSkill(i,slot){
  ensureProcSlots(state);if(!Number.isInteger(slot)||slot<0||slot>=PROC_SLOT_COUNT)return;
  if(i!==null&&!validProcIndex(state,i))return;
- if(i!==null)for(let s=0;s<PROC_SLOT_COUNT;s++)if(s!==slot&&state.procSlots[s]===i)state.procSlots[s]=null;
- state.procSlots[slot]=i;save();render();
+ const sid=slotIdAt(state.job,'core',i);if(sid!==null)for(let s=0;s<PROC_SLOT_COUNT;s++)if(s!==slot&&state.procSlots[s]===sid)state.procSlots[s]=null;
+ state.procSlots[slot]=sid;save();render();
 }
 function clearProcSkill(slot){ensureProcSlots(state);if(!Number.isInteger(slot)||slot<0||slot>=PROC_SLOT_COUNT)return;state.procSlots[slot]=null;save();render();}
 ensureAllProcSkillMeta();
@@ -1265,7 +1259,7 @@ function normalizeRuntimeBalance(input){
   if(out.affixes.rerollCost.gold<0||out.affixes.rerollCost.dustPerRoll<0)throw Error('rerollCost 不可為負數');
   return out;
 }
-const BASE_BALANCE_SNAPSHOT={classes:JSON.parse(JSON.stringify(CLASSES)),skillElements:JSON.parse(JSON.stringify(SKILL_ELEMENTS)),support:JSON.parse(JSON.stringify(SUPPORT)),itemForms:JSON.parse(JSON.stringify(ITEM_FORMS))};
+const BASE_BALANCE_SNAPSHOT={classes:JSON.parse(JSON.stringify(CLASSES)),support:JSON.parse(JSON.stringify(SUPPORT)),itemForms:JSON.parse(JSON.stringify(ITEM_FORMS))};
 function replaceArray(target,source){target.splice(0,target.length,...JSON.parse(JSON.stringify(source)));}
 // v0.168: the second class was removed; no skill waits for it.
 function skillRequiresAdvanced(){return false;}
@@ -1274,7 +1268,7 @@ function skillPrerequisites(sk){
   return rows.slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:Number(req?.skill),level:Number.isInteger(req?.level)&&req.level>0?req.level:1})).filter(req=>Number.isInteger(req.skill));
 }
 function skillPrerequisiteLevel(req,s=state){
-  return req?.type==='support'?(s.supportLevels?.[req.skill]||0):(s.skills?.[req.skill]||0);
+  return req?.type==='support'?(levelAt(s,'support',req.skill)||0):(levelAt(s,'core',req.skill)||0);
 }
 function skillPrerequisitesMet(sk,s=state){
   return skillPrerequisites(sk).every(req=>{
@@ -1282,15 +1276,15 @@ function skillPrerequisitesMet(sk,s=state){
     return req.skill>=0&&req.skill<(list?.length||0)&&skillPrerequisiteLevel(req,s)>=req.level;
   });
 }
-function syncHeroSkillArrays(h){initHero(h);const supportCount=SUPPORT[h.job].length;if(h.supportLevels.length>supportCount)h.supportLevels.length=supportCount;h.supportSlots=h.supportSlots.map(i=>i!==null&&(!SUPPORT[h.job][i]||!h.supportLevels[i])?null:i);const n=CLASSES[h.job].skills.length;while(h.skills.length<n)h.skills.push(0);while(h.sockets.length<n)h.sockets.push(null);if(h.skills.length>n)h.skills.length=n;if(h.sockets.length>n)h.sockets.length=n;h.active=h.active.map(i=>Number.isInteger(i)&&i<n?i:null);ensureProcSlots(h);}
+function syncHeroSkillArrays(h){initHero(h);const supportCount=SUPPORT[h.job].length;for(const id of Object.keys(h.supportLevels))if(skillIndexOf(h.job,'support',id)<0)delete h.supportLevels[id];h.supportSlots=h.supportSlots.map(id=>id!==null&&!skillLevel(h,'support',id)?null:id);const n=CLASSES[h.job].skills.length;h.skills??={};for(const id of Object.keys(h.skills))if(skillIndexOf(h.job,'core',id)<0)delete h.skills[id];h.active=h.active.map(id=>typeof id==='string'&&skillIndexOf(h.job,'core',id)>=0?id:null);ensureProcSlots(h);}
 function syncAllHeroSkillArrays(){if(party)party.members.forEach(syncHeroSkillArrays);else if(state)syncHeroSkillArrays(state);}
 function shuffleCopy(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function coreSkillTargets(sk,h){const alive=foes.filter(e=>e.hp>0),m=sk[6]||{},requested=m.target==='enemies'?alive.length:Math.max(1,Math.floor(Number(m.maxTargets)||1));if(m.target==='enemies'||requested>1)return preferCursed(requested>=alive.length?alive:preferCursed(shuffleCopy(alive),h).slice(0,requested),h);const eligible=alive.filter(enemyAvailableForSingleTarget);return eligible.length?preferCursed(shuffleCopy(eligible),h).slice(0,1):[];}
-function coreSkillElement(job,i){return SKILL_ELEMENTS[job]?.[i]||'physical';}
+function coreSkillElement(job,i){return CLASSES[job]?.skills?.[i]?.[6]?.element||'physical';} // index-ok: 執行期技能池位置
 
 // Core attacks now honor maxTargets. When fewer monsters exist, all are hit; otherwise targets are chosen randomly without replacement.
-performHeroBasic=function(h){ensureProcSlots(h);const v=battleStats(h),target=preferCursed(foes.filter(enemyAvailableForSingleTarget),h)[0];if(!target)return;const crit=Math.random()<v.crit,d=resolveHit(target,v.atk,h,weaponElement(h),crit);note(characterName(h)+' 普攻 → '+combatEnemyName(target)+' '+combatHitText(target,d,crit),'playerDamage');for(const i of h.procSlots){if(!foes.some(e=>e.hp>0))break;if(i!==null&&validProcIndex(h,i)&&Math.random()<procChance(i,h))castPartySkill(h,i,v);}};
-socket=function(i,value){let g=Number(value);if(!Number.isInteger(i)||i<0||i>=CLASSES[state.job].skills.length||!state.skills[i]||!Number.isInteger(g)||g< -1||g>=GEMS.length||g>=0&&!gemCompatible(g,state.job,i))return;let old=state.sockets[i]??null;if(g===old)return;if(g>=0&&state.gems[g]<1)return;if(old!==null)state.gems[old]++;state.sockets[i]=g<0?null:g;if(g>=0)state.gems[g]--;save();render();};
+performHeroBasic=function(h){ensureProcSlots(h);const v=battleStats(h),target=preferCursed(foes.filter(enemyAvailableForSingleTarget),h)[0];if(!target)return;const crit=Math.random()<v.crit,d=resolveHit(target,v.atk,h,weaponElement(h),crit);note(characterName(h)+' 普攻 → '+combatEnemyName(target)+' '+combatHitText(target,d,crit),'playerDamage');for(const id of h.procSlots){if(!foes.some(e=>e.hp>0))break;const i=id===null?-1:skillIndexOf(h.job,'core',id);if(i>=0&&validProcIndex(h,i)&&Math.random()<procChance(i,h))castPartySkill(h,i,v);}};
+socket=function(i,value){let g=Number(value);if(!Number.isInteger(i)||i<0||i>=CLASSES[state.job].skills.length||!levelAt(state,'core',i)||!Number.isInteger(g)||g< -1||g>=GEMS.length||g>=0&&!gemCompatible(g,state.job,i))return;const id=skillIdAt(state.job,'core',i);let old=state.sockets[id]??null;if(g===old)return;if(g>=0&&state.gems[g]<1)return;if(old!==null)state.gems[old]++;if(g<0)delete state.sockets[id];else state.sockets[id]=g;if(g>=0)state.gems[g]--;save();render();};
 
 function exportableBalance(){return {schema:BALANCE_SCHEMA,_reference:balanceReference(),notes:['核心技能支援 active/proc。','maxTargets > 1 時，從存活敵人隨機抽取且不重複；target=enemies 表示全部存活敵人。','可直接在 skills 或 equipmentForms 陣列新增資料；新增技能會自動建立技能等級與寶石插槽。','balance 內的數值會實際影響遊戲；_reference 僅為中文對照說明，不參與計算。','proc 技能使用 2 個觸發槽；只有配置技能會在普攻後判定。','procBaseChance 為 Lv1 基礎觸發率，procChancePerLevel 為每次升級增加率。','核心技能 powerPerLevel 為每次升級直接加到基礎倍率的數值；基礎倍率即 Lv1 倍率，實際倍率 = 基礎倍率 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','輔助技能 effectPerLevel 為每次升級直接加到基礎效果的數值；基礎效果即 Lv1 效果，實際效果 = 基礎效果 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','核心與輔助技能皆可設定最多 3 個前置技能，前置可來自主動、觸發或輔助技能，且必須同時滿足各自需求等級才可學習／升級。'],balance:cloneBalance(GAME_BALANCE),classes:CLASSES.map((c,job)=>({id:job,name:c.name,advanced:c.advanced,hp:c.hp,atk:c.atk,def:c.def,main:c.main,skills:c.skills.map((sk,i)=>({id:`job${job}-skill${i}`,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:sk[3],power:sk[4],powerPerLevel:Number.isFinite(sk[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.18),effect:sk[5],element:coreSkillElement(job,i),maxTargets:sk[6]?.target==='enemies'?99:(sk[6]?.maxTargets||1),requiresAdvanced:skillRequiresAdvanced(sk,i),...Object.fromEntries((sk[6]?.commonEffectKeys||[]).map(k=>[k,sk[6][k]])),prerequisites:skillPrerequisites(sk),...(sk[1]==='proc'?{procBaseChance:ensureProcSkillMeta(job,i).procBaseChance,procChancePerLevel:ensureProcSkillMeta(job,i).procChancePerLevel}:{})}))})),supportSkills:SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,prerequisites:skillPrerequisites(sk)}))),equipmentForms:ITEM_FORMS.map((jobs,job)=>jobs.map((slots,slot)=>slots.map((form,i)=>({id:`job${job}-slot${slot}-form${i}`,...form}))))};}
 function balanceConfigPrerequisites(sk){return Array.isArray(sk?.prerequisites)?sk.prerequisites:(Number.isInteger(sk?.prerequisiteSkill)?[{skill:sk.prerequisiteSkill,level:sk.prerequisiteLevel}]:[]);}
@@ -1327,10 +1321,10 @@ data.equipmentForms.forEach((jobs,job)=>{if(!Array.isArray(jobs)||jobs.length!==
  for(let job=0;job<CLASSES.length;job++)for(let slot=0;slot<4;slot++)if(!data.equipmentForms.slice(0,CLASSES.length).some((slots,group)=>(slots[slot]||[]).some(f=>(Array.isArray(f.wearableJobs)?f.wearableJobs:(slot===1?CLASSES.map((_,i)=>i):[group])).includes(job))))throw Error(`裝備類型不可為空：${job}-${slot}`);
  return data;}
 function validateBalanceConfig(data){return validateBalanceConfigCore(data);}
-function applyBalanceConfig(data,{persist=true}={}){data=validateBalanceConfig(JSON.parse(JSON.stringify(data)));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);SKILL_ELEMENTS[job]=c.skills.map(sk=>sk.element);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
+function applyBalanceConfig(data,{persist=true}={}){data=validateBalanceConfig(JSON.parse(JSON.stringify(data)));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{element:sk.element||'physical',commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
 function exportBalanceJSON(){const blob=new Blob([JSON.stringify(exportableBalance(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='emberwild-balance-test.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已匯出測試設定 JSON');}
 async function importBalanceJSON(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return false;try{if(f.size>4e6)throw Error('檔案過大');const data=JSON.parse(await f.text());if(applyBalanceConfig(data)===false){toast('測試設定未套用：隊伍正在探索或戰鬥中，請先停止後再匯入');return false;}toast('測試設定已套用；重新開啟仍會保留');return true;}catch(e){toast('測試設定匯入失敗：'+e.message);return false;}}
-function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);replaceArray(CLASSES,BASE_BALANCE_SNAPSHOT.classes);replaceArray(SKILL_ELEMENTS,BASE_BALANCE_SNAPSHOT.skillElements);replaceArray(SUPPORT,BASE_BALANCE_SNAPSHOT.support);replaceArray(ITEM_FORMS,BASE_BALANCE_SNAPSHOT.itemForms);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(state)render();toast('已恢復 HTML 內建預設設定');}
+function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);replaceArray(CLASSES,BASE_BALANCE_SNAPSHOT.classes);replaceArray(SUPPORT,BASE_BALANCE_SNAPSHOT.support);replaceArray(ITEM_FORMS,BASE_BALANCE_SNAPSHOT.itemForms);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(state)render();toast('已恢復 HTML 內建預設設定');}
 function showBalanceToolsAccess(){const modal=$('modal');modal.innerHTML=`<h2>測試設定 JSON</h2><p class="small">請輸入密碼後開啟測試設定工具。</p><label>密碼 <input id="balance-tools-password" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')unlockBalanceTools()"></label><div class="actions"><button class="primary" onclick="unlockBalanceTools()">確認</button><button onclick="closeModal()">取消</button></div>`;modal.showModal();setTimeout(()=>$('balance-tools-password')?.focus(),0);}
 function unlockBalanceTools(){const input=$('balance-tools-password');if(!input||input.value!=='781206')return toast('密碼錯誤');$('modal').innerHTML=`<h2>測試設定 JSON</h2><p class="small">可匯出／匯入測試平衡設定，或恢復 HTML 內建預設值。</p><div class="actions"><button onclick="exportBalanceJSON()">匯出測試設定</button><label class="button">匯入測試設定<input type="file" accept=".json" onchange="importBalanceJSON(event)" hidden></label><button onclick="resetBalanceJSON()">恢復預設設定</button><button onclick="closeModal()">關閉</button></div>`;}
 

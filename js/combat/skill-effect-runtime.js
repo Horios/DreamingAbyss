@@ -65,7 +65,7 @@
   castPartySkill=function(h,i,v){
     const runtime=CLASSES[h?.job]?.skills?.[i],meta=runtime?.[6]||{},sk=runtime?{name:runtime[0],activation:runtime[1],effect:runtime[5],element:coreSkillElement(h.job,i),maxTargets:meta.maxTargets}:null;
     if(!configured({...meta,effect:sk?.effect}))return baseCast(h,i,v);
-    if(!h||h.hp<=0||!h.skills?.[i]||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;
+    if(!h||h.hp<=0||!levelAt(h,'core',i)||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;
     v=v||battleStats(h);
     const tracker=status();tracker?.beginSkillCast?.(h,i);let ok=false;
     try{

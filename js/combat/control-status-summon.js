@@ -41,7 +41,7 @@
       }else{
         const sk=list[index];sk[6]??={};sk[6].controlId??=row.controlId;sk[6].description??=row.description;sk[6].powerPerLevel=0;normalizeControlMeta(sk[6],sk[5]);
       }
-      SKILL_ELEMENTS[row.job]??=[];SKILL_ELEMENTS[row.job][index]=SKILL_ELEMENTS[row.job][index]||row.element;
+      list[index][6]??={};list[index][6].element??=row.element;
     }
     if(typeof syncAllHeroSkillArrays==='function')syncAllHeroSkillArrays();
   }

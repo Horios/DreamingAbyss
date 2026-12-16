@@ -193,8 +193,8 @@
     const first=d.skillSystemVersion!==VERSION;
     if(first){
       const instances=b?.permanent?.gemInstances||{};
-      if(b){for(const type of Object.values(instances)){if(!integer(type,0,14))throw Error('舊寶石實例無效');h.gems[type]=(h.gems[type]||0)+1;}b.permanent.gemInstances={};for(const p of b.plans||[])p.sockets=p.sockets?.map(()=>null)||[];}
-      members.forEach((member,n)=>{if(!b||n>0)for(const type of member.sockets||[])if(type!==null){if(!integer(type,0,14))throw Error('舊技能寶石無效');h.gems[type]=(h.gems[type]||0)+1;}member.sockets=member.skills?.map(()=>null)||[];delete member.disabledCompanionSkills;});
+      if(b){for(const type of Object.values(instances)){if(!integer(type,0,14))throw Error('舊寶石實例無效');h.gems[type]=(h.gems[type]||0)+1;}b.permanent.gemInstances={};for(const p of b.plans||[])p.sockets={};}
+      members.forEach((member,n)=>{if(!b||n>0)for(const type of Object.values(member.sockets||{}))if(type!==null){if(!integer(type,0,14))throw Error('舊技能寶石無效');h.gems[type]=(h.gems[type]||0)+1;}member.sockets={};delete member.disabledCompanionSkills;});
     }
     const ids=new Set();for(const member of members)for(const g of member.bag||[]){if(ids.has(g.id))throw Error('重複裝備 ID：'+g.id);ids.add(g.id);gear(g,{legacy:true,source:'legacy',system});}
     d.skillSystemVersion=VERSION;return d;
