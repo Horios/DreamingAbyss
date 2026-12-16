@@ -19,6 +19,7 @@
 
   const economyDynamicArrays=new Set(['monsters.skills','monsters.catalog','drops.entries','economy.materialPrices','equipment.salvage.extraRewards']);
   mergeGameplayShape=function mergeGameplayShapeEconomy(def,src,path=''){
+    if(/^drops\.entries\.\d+$/.test(path)&&src&&typeof src==='object')return cloneGameplaySettings(src);
     if(Array.isArray(def)){
       const isSourcesKinds=/^(drops\.entries\.\d+\.(sources|kinds))$/.test(path);
       const dynamic=economyDynamicArrays.has(path)||isSourcesKinds;
