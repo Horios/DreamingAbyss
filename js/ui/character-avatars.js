@@ -87,7 +87,7 @@
 
   const rosterBase=rosterView;
   rosterView=function(){
-    return rosterBase().replace(/(<article\b[^>]*\bdata-member-key="(\d+)"[^>]*>[\s\S]*?<div class="[^"]*\bmember-identity\b[^"]*">)/g,(html,prefix,key)=>prefix+control(partyMember(Number(key))));
+    return rosterBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bmember-identity\b[^"]*">)/g,(html,prefix,key)=>prefix+control(partyMember(key)));
   };
   const battleBase=battleView;
   battleView=function(){
@@ -109,7 +109,7 @@
   };
   const partnerBase=globalThis.partnerRosterView;
   if(partnerBase)globalThis.partnerRosterView=function(){
-    return partnerBase().replace(/(<article\b[^>]*\bdata-member-key="(\d+)"[^>]*>[\s\S]*?<div class="companion-roster-details">)/g,(html,prefix,key)=>prefix+fullPortrait(partyMember(Number(key))));
+    return partnerBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="companion-roster-details">)/g,(html,prefix,key)=>prefix+fullPortrait(partyMember(key)));
   };
   globalThis.setArtStyle=function(value){
     if(!STYLES.includes(value))return false;style=value;
