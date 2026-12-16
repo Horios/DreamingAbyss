@@ -3065,3 +3065,10 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 ## v0.328.01 修正 Preview 版號判斷標準
 
 - 本文件「Preview 版號規則」：主號或尾碼改依遊戲行為有沒有變來判斷。只改名稱、圖示、id 的改動用尾碼，即使檔案在 `data/balance/` 底下。
+
+
+## v0.329 法師生命成長與灼熱射線倍率調整
+
+- `data/balance/characters/progression.json`：法師每級生命成長 4 → 6。
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：灼熱射線倍率 3 → 2.65。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 163。
