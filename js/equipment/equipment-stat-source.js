@@ -126,7 +126,7 @@ equipmentComparison=function(h,g,position=null){
   function add(label,a,b,isPercent=false,lowerBetter=false){const factor=isPercent?100:1;a=Number(((a||0)*factor).toFixed(2));b=Number(((b||0)*factor).toFixed(2));if(a===b)return;const d=Number((b-a).toFixed(2));rows.push({label,before:a,after:b,delta:d,percent:isPercent,good:lowerBetter?d<0:d>0});}
   for(const [key,label] of Object.entries(labels))add(label,before[key],after[key],percent.has(key));
   for(const key of ['elementDamage','raceDamage','resist'])for(const type of new Set([...Object.keys(before[key]||{}),...Object.keys(after[key]||{})]))add((key==='raceDamage'?RACES[type]:ELEMENTS[type])+' '+({elementDamage:'傷害',raceDamage:'種族增傷',resist:'抗性'}[key]),before[key]?.[type],after[key]?.[type],true);
-  for(let i=0;i<CLASSES[h.job].skills.length;i++){const skill=CLASSES[h.job].skills[i];if(!levelAt(h,'core',i))continue;add(skill[0]+' 威力倍率',skillPower(i,h),skillPower(i,afterHero));if(skill[1]==='active')add(skill[0]+' 冷卻',skillCooldown(i,h),skillCooldown(i,afterHero),false,true);else add(skill[0]+' 觸發率',procChance(i,h),procChance(i,afterHero),true);}
+  for(const skill of CLASSES[h.job].skills){const id=coreSkillId(skill);if(!skillLevel(h,'core',id))continue;add(skill[0]+' 威力倍率',skillPower(id,h),skillPower(id,afterHero));if(skill[1]==='active')add(skill[0]+' 冷卻',skillCooldown(id,h),skillCooldown(id,afterHero),false,true);else add(skill[0]+' 觸發率',procChance(id,h),procChance(id,afterHero),true);}
   return rows;
   };
   // Compare current inventory values, even while combat uses its encounter snapshot.
@@ -197,8 +197,8 @@ stats=function(h=state){
   for(const k of ['hp','atk','def'])v[k]=Math.round(v[k]);return v;
 };solo.stats=stats;
 
-skillPower=function(i,h=state){const sk=CLASSES[h.job].skills[i],perLevel=Number.isFinite(sk?.[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.4);return (sk[4]+Math.max(0,(Number(levelAt(h,'core',i))||0)-1)*perLevel)*(1+bonusFor(i,4,h)/100);};
-procChance=function(i,h=state){const meta=ensureProcSkillMeta(h.job,i);if(!meta)return 0;const level=Math.max(1,Number(levelAt(h,'core',i))||1),affix=bonusFor(i,5,h)*(GAME_BALANCE.affixes.procChancePerPointPercent/100);return Math.min(GAME_BALANCE.combat.statCaps.crit,Math.max(0,meta.procBaseChance+(level-1)*meta.procChancePerLevel+affix));};
+skillPower=function(id,h=state){const sk=coreSkillById(h.job,id),perLevel=Number.isFinite(sk?.[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.4);return (sk[4]+Math.max(0,(Number(skillLevel(h,'core',id))||0)-1)*perLevel)*(1+bonusFor(id,4,h)/100);};
+procChance=function(id,h=state){const meta=ensureProcSkillMeta(h.job,id);if(!meta)return 0;const level=Math.max(1,Number(skillLevel(h,'core',id))||1),affix=bonusFor(id,5,h)*(GAME_BALANCE.affixes.procChancePerPointPercent/100);return Math.min(GAME_BALANCE.combat.statCaps.crit,Math.max(0,meta.procBaseChance+(level-1)*meta.procChancePerLevel+affix));};
 
 claimTutorial=function(){const t=GAMEPLAY_SETTINGS.quests.tutorial;if(state.tutorial===0&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取新手護甲');let ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),initialSkillLevel(state)>=t.skillLevelRequirement][state.tutorial];if(!ok)return;state.tutorial++;state.gold+=Math.round(t.rewardGold);state.ore+=Math.round(t.rewardOre);if(state.tutorial===1){addGear(gear(Math.max(0,Math.min(3,Math.round(t.armorSlot))),Math.max(0,Math.min(3,Math.round(t.armorQuality))),state.job));}save();render();toast('獲得 '+Math.round(t.rewardGold)+' 金幣與 '+Math.round(t.rewardOre)+' 鍛鐵');};
 

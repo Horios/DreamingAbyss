@@ -3120,3 +3120,16 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - 平衡檔與執行期技能池改以技能 id 配對（狀態技能、夥伴歸屬、人物等級設定、共用技能匯出）。
 - 修正：新手教學原本判斷第 0 格技能，改讀職業初始技能；天賦「庇佑」原本讀牧師第 1 格技能，改用治癒禱言 id。
 - `index.html`：改動模組的快取參數更新為 v0334。
+
+## v0.335 技能函式改收技能 id（5b）
+
+合併 `claude/skill-id-5b` 的三批。程式不再以技能池位置取核心技能，`scripts/check-no-index-refs.cjs` 為 0 處。
+
+- 技能查詢與施放（`cast`、`skillPower`、`procChance`、`skillCooldown`、`castPartySkill` 等）與介面操作（`learn`、`equipSkill`、`slotProcSkill`、`socket`、`unlockTeamSkill`、`selectTeamSkill`）改收技能 id，技能頁與隊伍技能頁的按鈕改傳 id。
+- 永久解鎖鍵：核心技能改為 `職業:core:技能id`，輔助技能仍為 `職業:support:位置`。舊存檔的數字核心鍵在載入與存檔時換成 id（`save-id-codec.js` 的 `coreUnlockId`）。
+- 戰鬥冷卻鍵改為 `成員:技能id`；舊離線戰鬥快照仍可讀舊的 `成員-位置`。
+- 夥伴主動與觸發槽由方案位置換成技能 id 後檢查。
+- 修正：`companion-tokens.js` 的 `castPartySkill` 包裝仍以位置查技能，信物的治療加成類效果不會觸發。
+- 仍以位置記錄（下一輪與平衡器一起改）：裝備「技能加成」詞綴的 `skill`、夥伴方案、詞綴池、新手禮包、前置技能、`skills.json` 的 `adapter.index`。
+- 新版存檔舊版程式無法讀取。
+- `index.html`：改動模組的快取參數更新為 v0335。

@@ -44,11 +44,11 @@
     }
     return b;
   }
-  function skillDefaultsFor(job,i){
+  function skillDefaultsFor(){
     return {...SKILL_META_DEFAULTS,baseCritDamage:GS('combat.baseCritDamage',1.5)};
   }
-  function normalizeSkillExtras(sk,job,i){
-    const d=skillDefaultsFor(job,i);
+  function normalizeSkillExtras(sk){
+    const d=skillDefaultsFor();
     sk.baseCritRate=Number.isFinite(Number(sk.baseCritRate))?Math.max(0,Math.min(1,Number(sk.baseCritRate))):d.baseCritRate;
     sk.baseCritDamage=Number.isFinite(Number(sk.baseCritDamage))?Math.max(1,Number(sk.baseCritDamage)):d.baseCritDamage;
     sk.defensePenetration=Number.isFinite(Number(sk.defensePenetration))?Math.max(0,Number(sk.defensePenetration)):d.defensePenetration;
@@ -85,7 +85,7 @@
       out.balance.combat??={};out.balance.combat.statCaps??={};out.balance.combat.statCaps.defenseIgnore??=.75;
       out.balance.affixes??={};out.balance.affixes.extendedValues??={};out.balance.affixes.extendedValues.defenseIgnore??={normal:0,fine:4,rare:8,legendary:12};
     }
-    (out.classes||[]).forEach((cls,job)=>(cls.skills||[]).forEach((sk,i)=>normalizeSkillExtras(sk,job,i)));
+    (out.classes||[]).forEach(cls=>(cls.skills||[]).forEach(sk=>normalizeSkillExtras(sk)));
     for(const item of out.items||[])item.statEffects=normalizeStatEffects(item.statEffects);
     return out;
   }
@@ -128,10 +128,11 @@
   };
   solo.stats=stats;
 
-  function runtimeSkillMeta(job,i){
-    const sk=CLASSES[job]?.skills?.[i];if(!sk)return skillDefaultsFor(job,i);
+  function runtimeSkillMeta(job,id){return runtimeSkillMetaOf(coreSkillById(job,id));}
+  function runtimeSkillMetaOf(sk){
+    if(!sk)return skillDefaultsFor();
     if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};
-    const d=skillDefaultsFor(job,i),m=sk[6];
+    const d=skillDefaultsFor(),m=sk[6];
     if(!Number.isFinite(m.baseCritRate))m.baseCritRate=d.baseCritRate;
     if(!Number.isFinite(m.baseCritDamage))m.baseCritDamage=d.baseCritDamage;
     if(!Number.isFinite(m.defensePenetration))m.defensePenetration=d.defensePenetration;
@@ -142,8 +143,8 @@
     m.defenseIgnore=Math.max(0,Math.min(1,Number(m.defenseIgnore)));
     return m;
   }
-  function skillCombatProfile(h,i,v=battleStats(h)){
-    const m=runtimeSkillMeta(h.job,i),base=GS('combat.baseCritDamage',1.5);
+  function skillCombatProfile(h,id,v=battleStats(h)){
+    const m=runtimeSkillMeta(h.job,id),base=GS('combat.baseCritDamage',1.5);
     return {
       critChance:Math.min(GAME_BALANCE.combat.statCaps.crit,Math.max(0,v.crit+m.baseCritRate)),
       critDamage:Math.max(1,m.baseCritDamage+(v.critDamage-base)),
@@ -189,13 +190,13 @@
   };
 
   // Skills use character crit/crit-damage plus their own editable baseline.
-  castPartySkill=function(h,i,v){
-    const sk=CLASSES[h.job].skills[i];if(!sk)return false;
-    const basePower=v.atk*skillPower(i,h)*(1+effectTotal(heroKey(h),'power')),power=basePower,element=coreSkillElement(h.job,i),profile=skillCombatProfile(h,i,v);let success=false;
+  castPartySkill=function(h,id,v){
+    const sk=coreSkillById(h.job,id);if(!sk)return false;
+    const basePower=v.atk*skillPower(id,h)*(1+effectTotal(heroKey(h),'power')),power=basePower,element=coreSkillElement(h.job,id),profile=skillCombatProfile(h,id,v);let success=false;
     if(sk[5]==='heal'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const maxHp=stats(ally).hp,beforeHp=ally.hp;ally.hp=Math.min(maxHp,beforeHp+Math.round(healingAmount(h,basePower)));const recovered=Math.max(0,ally.hp-beforeHp);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 恢復 '+Math.round(recovered)+' 生命');success=true;}
     else if(sk[5]==='shield'){const shieldResult=applyPureShield(h,basePower);note(pureShieldCastLog(h,sk[0],shieldResult));success=true;}
     else{const targets=coreSkillTargets(sk,h);if(!targets.length)return false;let total=0;const results=[];for(const e of targets){const crit=Math.random()<profile.critChance,d=resolveHit(e,power,h,element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore});total+=d;results.push(combatEnemyName(e)+' '+combatHitText(e,d,crit));}if(sk[5]==='drain'){const beforeDrain=h.hp;h.hp=Math.min(v.hp,h.hp+healingAmount(h,total));const recovered=Math.max(0,h.hp-beforeDrain);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}note(characterName(h)+'・'+sk[0]+' ['+ELEMENTS[element]+'] → '+results.join('、'),'playerDamage');success=true;}
-    if(success&&h.sockets[skillIdAt(h.job,'core',i)]===2&&sk[1]==='active'){const beforeGem=h.hp;h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.atk*GS('skills.gems.hybridActiveHealAttack',.10))));const recovered=Math.max(0,h.hp-beforeGem);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}
+    if(success&&h.sockets[id]===2&&sk[1]==='active'){const beforeGem=h.hp;h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.atk*GS('skills.gems.hybridActiveHealAttack',.10))));const recovered=Math.max(0,h.hp-beforeGem);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);}
     return success;
   };
 
@@ -225,7 +226,7 @@
     const full=compressDocument(input),clean=clone(full);
     for(const item of clean.items||[])delete item.statEffects;
     const out=compressionValidateBase(clean);
-    (out.classes||[]).forEach((cls,job)=>(cls.skills||[]).forEach((sk,i)=>Object.assign(sk,normalizeSkillExtras(full.classes?.[job]?.skills?.[i]||{},job,i))));
+    (out.classes||[]).forEach((cls,job)=>(cls.skills||[]).forEach((sk,i)=>Object.assign(sk,normalizeSkillExtras(full.classes?.[job]?.skills?.[i]||{}))));
     for(const item of out.items||[]){const src=(full.items||[]).find(x=>x.id===item.id);item.statEffects=normalizeStatEffects(src?.statEffects);}
     out.balanceSettings=clone(full.balanceSettings);out.balance=normalizeRuntimeBalance(full.balance);
     if(full.equipmentPowerSystem)out.equipmentPowerSystem=clone(full.equipmentPowerSystem);
@@ -233,10 +234,10 @@
   };
   const compressionApplyBase=applyBalanceConfig;
   applyBalanceConfig=function(input,{persist=true}={}){
-    const full=compressDocument(input),clean=clone(full),skillExtras=(full.classes||[]).map((cls,job)=>(cls.skills||[]).map((sk,i)=>normalizeSkillExtras(sk,job,i))),itemExtras=new Map((full.items||[]).map(x=>[x.id,normalizeStatEffects(x.statEffects)]));
+    const full=compressDocument(input),clean=clone(full),skillExtras=(full.classes||[]).map((cls,job)=>(cls.skills||[]).map(sk=>normalizeSkillExtras(sk))),itemExtras=new Map((full.items||[]).map(x=>[x.id,normalizeStatEffects(x.statEffects)]));
     for(const item of clean.items||[])delete item.statEffects;
     const out=compressionApplyBase(clean,{persist:false});
-    for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++)Object.assign(runtimeSkillMeta(job,i),skillExtras[job]?.[i]||skillDefaultsFor(job,i));
+    for(let job=0;job<CLASSES.length;job++)CLASSES[job].skills.forEach((sk,i)=>Object.assign(runtimeSkillMetaOf(sk),skillExtras[job]?.[i]||skillDefaultsFor()));
     for(const item of SHOP)item.statEffects=clone(itemExtras.get(item.id)||{});
     GAMEPLAY_SETTINGS.combat.damageFormula??={attackCoefficient:1,defenseCoefficient:.55,minimumDamage:1};GAMEPLAY_SETTINGS.combat.defenseEffectiveness=GAMEPLAY_SETTINGS.combat.damageFormula.defenseCoefficient;
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
@@ -247,7 +248,7 @@
   exportableBalance=function(){
     const out=compressionExportBase();out.balanceSettings=clone(GAMEPLAY_SETTINGS);out.balance=clone(GAME_BALANCE);
     out.balanceSettings.meta??={};out.balanceSettings.meta.numericCompressionVersion=COMPRESSION_VERSION;
-    (out.classes||[]).forEach((cls,job)=>(cls.skills||[]).forEach((sk,i)=>{const m=runtimeSkillMeta(job,i);sk.baseCritRate=m.baseCritRate;sk.baseCritDamage=m.baseCritDamage;sk.defensePenetration=m.defensePenetration;sk.defenseIgnore=m.defenseIgnore;}));
+    (out.classes||[]).forEach((cls,job)=>(cls.skills||[]).forEach(sk=>{const m=runtimeSkillMetaOf(coreRowFor(job,sk.id));sk.baseCritRate=m.baseCritRate;sk.baseCritDamage=m.baseCritDamage;sk.defensePenetration=m.defensePenetration;sk.defenseIgnore=m.defenseIgnore;}));
     for(const item of out.items||[]){const live=SHOP.find(x=>x.id===item.id);item.statEffects=normalizeStatEffects(live?.statEffects);}
     out.notes=[...(out.notes||[]),'傷害公式：先套防禦降低，再套百分比防禦無視，最後扣固定防禦穿透；係數位於 balanceSettings.combat.damageFormula。','技能可設定 baseCritRate / baseCritDamage / defensePenetration / defenseIgnore；角色本身的暴擊與裝備效果仍會疊加。','商店道具 statEffects 可在效果持續期間提供主屬性與衍生副屬性。'];
     return out;

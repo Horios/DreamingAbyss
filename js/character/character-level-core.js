@@ -123,18 +123,19 @@ function characterXp(h){
 function characterLevel(h){return levelFromXp(characterXp(h));}
 globalThis.characterLevel=characterLevel;globalThis.characterXp=characterXp;
 
-function runtimeCoreMeta(job,i){const sk=CLASSES[job]?.skills?.[i];if(!sk)return {};sk[6]??={};return sk[6];}
+function runtimeCoreMeta(job,id){return runtimeCoreMetaOf(coreSkillById(job,id));}
+function runtimeCoreMetaOf(sk){if(!sk)return {};sk[6]??={};return sk[6];}
 const DROPPED_SKILL_FIELDS=['mastery','requiredMastery','requiredMasteryLevel'];
 function dropRemovedFields(row){if(row&&typeof row==='object')for(const k of DROPPED_SKILL_FIELDS)delete row[k];return row;}
 function applyDefaultSkillPlan(){
   for(let job=0;job<CLASSES.length;job++){
-    CLASSES[job].skills.forEach((sk,i)=>{
-      const meta=runtimeCoreMeta(job,i);
+    CLASSES[job].skills.forEach(sk=>{
+      const meta=runtimeCoreMetaOf(sk);
       dropRemovedFields(meta);
       meta.weaponTypes=Array.isArray(meta.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[];
       delete meta.prerequisites;delete meta.prerequisiteSkill;delete meta.prerequisiteLevel;
       meta.powerPerLevel=0;
-      if(sk[1]==='proc'){ensureProcSkillMeta(job,i);meta.procChancePerLevel=0;}
+      if(sk[1]==='proc'){ensureProcSkillMetaOf(sk);meta.procChancePerLevel=0;}
     });
     for(const sk of SUPPORT[job]||[]){
       dropRemovedFields(sk);
@@ -219,13 +220,13 @@ function skillWeaponAllowed(h,meta){
   const types=Array.isArray(meta?.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[];
   return !types.length||types.includes(currentWeaponType(h));
 }
-function coreMissingRequirements(h,i,forUse=false){
-  const sk=CLASSES[h.job]?.skills?.[i];if(!sk)return ['技能不存在'];
-  const meta=runtimeCoreMeta(h.job,i),reasons=[];
+function coreMissingRequirements(h,id,forUse=false){
+  const sk=coreSkillById(h.job,id);if(!sk)return ['技能不存在'];
+  const meta=runtimeCoreMetaOf(sk),reasons=[];
   // v0.172: a skill extracted onto the companion's worn token is usable by that companion (no protagonist/partner restriction).
-  const tokenSkill=isCompanionHero(h)&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h),viaToken=!!tokenSkill&&globalThis.__EMBERWILD_SKILLS?.byId?.(skillIdAt(h.job,'core',i))?.id===tokenSkill;
+  const tokenSkill=isCompanionHero(h)&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h),viaToken=!!tokenSkill&&globalThis.__EMBERWILD_SKILLS?.byId?.(id)?.id===tokenSkill;
   if(!viaToken&&typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(h,meta))reasons.push(meta?.partnerId==null?'主角專屬':'指定夥伴專屬');
-  if(forUse&&globalThis.companionSkillDisabled?.(h,'core',i))reasons.push('技能已禁用');
+  if(forUse&&globalThis.companionSkillDisabled?.(h,'core',id))reasons.push('技能已禁用');
   if((isCompanionHero(h)||!forUse)&&!levelRequirementMet(h,sk[2]))reasons.push(`人物等級 Lv.${Number(sk[2])}`);
   if(!skillWeaponAllowed(h,meta))reasons.push(`武器 ${meta.weaponTypes.map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
@@ -237,11 +238,11 @@ function supportMissingRequirements(h,i,forUse=false){
   if(!skillWeaponAllowed(h,sk))reasons.push(`武器 ${(sk.weaponTypes||[]).map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
-learn=function(i){
-  ensureHero(state);if(!Number.isInteger(i)||!CLASSES[state.job]?.skills?.[i])return;
-  if(levelAt(state,'core',i))return toast('此技能已學會');
-  const missing=coreMissingRequirements(state,i,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
-  setLevelAt(state,'core',i,1);save();render();toast('已學會 '+CLASSES[state.job].skills[i][0]);
+learn=function(id){
+  ensureHero(state);const sk=coreSkillById(state.job,id);if(!sk)return;
+  if(skillLevel(state,'core',id))return toast('此技能已學會');
+  const missing=coreMissingRequirements(state,id,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
+  setSkillLevel(state,'core',id,1);save();render();toast('已學會 '+sk[0]);
 };
 learnSupport=function(i){
   ensureHero(state);if(!Number.isInteger(i)||!SUPPORT[state.job]?.[i])return;
@@ -251,16 +252,16 @@ learnSupport=function(i){
 };
 
 const levelSkillPowerBase=skillPower;
-skillPower=function(i,h=state){
-  if(!h||!h.skills)return levelSkillPowerBase(i,h);
-  const old=levelAt(h,'core',i);setLevelAt(h,'core',i,1);
-  try{return levelSkillPowerBase(i,h);}finally{setLevelAt(h,'core',i,old);}
+skillPower=function(id,h=state){
+  if(!h||!h.skills)return levelSkillPowerBase(id,h);
+  const old=skillLevel(h,'core',id);setSkillLevel(h,'core',id,1);
+  try{return levelSkillPowerBase(id,h);}finally{setSkillLevel(h,'core',id,old);}
 };
 const levelProcChanceBase=procChance;
-procChance=function(i,h=state){
-  if(!h||!h.skills)return levelProcChanceBase(i,h);
-  const old=levelAt(h,'core',i);setLevelAt(h,'core',i,1);
-  try{return levelProcChanceBase(i,h);}finally{setLevelAt(h,'core',i,old);}
+procChance=function(id,h=state){
+  if(!h||!h.skills)return levelProcChanceBase(id,h);
+  const old=skillLevel(h,'core',id);setSkillLevel(h,'core',id,1);
+  try{return levelProcChanceBase(id,h);}finally{setSkillLevel(h,'core',id,old);}
 };
 supportAmount=function(job,index){const sk=SUPPORT[job]?.[index];return sk?Number(sk.value)||0:0;};
 
@@ -309,10 +310,10 @@ if(typeof rewardGroupKill==='function'){
 }
 
 const levelCastBase=castPartySkill;
-castPartySkill=function(h,i,v){
-  ensureHero(h);const sk=CLASSES[h.job]?.skills?.[i];
-  if(!sk||!levelAt(h,'core',i)||coreMissingRequirements(h,i,true).length)return false;
-  return levelCastBase(h,i,v);
+castPartySkill=function(h,id,v){
+  ensureHero(h);const sk=coreSkillById(h.job,id);
+  if(!sk||!skillLevel(h,'core',id)||coreMissingRequirements(h,id,true).length)return false;
+  return levelCastBase(h,id,v);
 };
 const levelSupportBase=castSupport;
 castSupport=function(h,i){
@@ -368,8 +369,8 @@ function normalizeLevelDocument(input){
   for(const d of doc.passiveDefinitions||[])unlock(d?.unlockConditions);
   delete doc.balanceSettings.meta.masteryOverhaulVersion;doc.balanceSettings.meta.characterLevelVersion=1;
   delete doc.masteryTypes;
-  for(let job=0;job<(doc.classes||[]).length;job++)for(let i=0;i<(doc.classes[job]?.skills||[]).length;i++){
-    const sk=doc.classes[job].skills[i],fallback={},live=coreRowFor(job,sk?.id)?.[6]||{};
+  for(let job=0;job<(doc.classes||[]).length;job++)for(const sk of doc.classes[job]?.skills||[]){
+    const fallback={},live=coreRowFor(job,sk?.id)?.[6]||{};
     dropRemovedFields(sk);
     sk.weaponTypes=Array.isArray(sk.weaponTypes)?sk.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):clone(live.weaponTypes??fallback.weaponTypes??[]);
     sk.iconType=normalizeSkillIconType(sk.iconType??live.iconType,doc.skillIcons);

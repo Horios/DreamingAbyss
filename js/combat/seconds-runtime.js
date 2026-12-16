@@ -22,9 +22,9 @@
  // v0.075: each cooldown reduction source has its own percent or fixed-seconds rule (combat.seconds.cooldownReduction).
  const cdr=()=>config().cooldownReduction||Schema.defaultCooldownReduction();
  function cdrPoints(h,s){
-  const a=adapter(h,s),core=a?.kind==='core',i=a?.index,fixed=globalThis.equipmentIdentityEffectNumber;
+  const a=adapter(h,s),core=a?.kind==='core',fixed=globalThis.equipmentIdentityEffectNumber;
   return {affixAll:equipment(h).filter(g=>g.job===h.job||g.slot===1).flatMap(g=>g.affix||[]).filter(a=>a.type===16).reduce((n,a)=>n+(Number(a.value)||0),0),
-   affixSkill:core?bonusFor(i,5,h):0,fixedAll:Math.max(0,Math.round(fixed?.(h,'allCooldownReduction')||0)),fixedSkill:core?Math.max(0,Math.round(fixed?.(h,'skillCooldownReduction',i)||0)):0,
+   affixSkill:core?bonusFor(s.id,5,h):0,fixedAll:Math.max(0,Math.round(fixed?.(h,'allCooldownReduction')||0)),fixedSkill:core?Math.max(0,Math.round(fixed?.(h,'skillCooldownReduction',s.id)||0)):0,
    // v0.215 weapon base 技能冷卻 −X%: percent points added directly to the percent part (no per-point source rule).
    directPercent:Math.max(0,Number(fixed?.(h,'cooldownPct'))||0)};
  }
@@ -90,11 +90,11 @@
  function canUse(view,s){
   const x=unit(view.id),d=skill(s.id);if(!x||x.hp<=0||!d)return false;
   const hero=Object.hasOwn(x,'job'),t=timing(d),effect=d.effect||d.kind;
-  if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!living().some(h=>recoveryAction(h)&&h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9))return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,adapter(x,d).index,true).length;}
+  if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!living().some(h=>recoveryAction(h)&&h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9))return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.type==='support'?adapter(x,d).index:d.id,true).length;}
   if((t.minTargets||1)>(hero?foes:living()).filter(e=>e.hp>0).length)return false;
   if(t.requiredTargetStatusId&&!statusList().some(s=>s.statusId===t.requiredTargetStatusId&&unit(s.targetKey)?.hp>0&&(hero?foes:living()).some(x=>key(x)===s.targetKey)))return false;
   if(!hero){const c=EmberwildControlState.states[x.id];if(c?.rage||!living().length)return false;if(effect==='revive')return foes.some(e=>e.hp<=0);if(effect==='summonAllies')return !globalThis.enemySummonsAlive?.(x);if(t.condition==='injured')return foes.some(e=>e.hp>0&&e.hp/e.maxhp<config().healThreshold);if(t.condition==='missingEffect'&&effect==='shield')return x.shield<x.atk*(d.power||0);return true;}
-  if(!S.learned(x,d)||__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,adapter(x,d).index,true).length)return false;
+  if(!S.learned(x,d)||__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.type==='support'?adapter(x,d).index:d.id,true).length)return false;
   if(['revive'].includes(effect))return heroes().some(h=>h.hp<=0);
   // 任一存活隊友（含自己）的嘲諷仍在任一存活敵人身上時，不再施放嘲諷。
   if(effect==='tauntRage'||d.systemEffect==='taunt'){
@@ -142,7 +142,7 @@
    if(Object.hasOwn(x,'job')){if(engine.player(a)){const pct=heroSpeedPct(x);if(pct!==a.speedPct)engine.setSpeedPct(key(x),pct);}else needsRoster=true;}
    else{const speed=combatSpeed(x);if(speed!==a.speed)engine.setSpeed(key(x),speed);}
    x.mp=engine.mana(a,engine.now); // same value as engine.actor(id).mp without copying the actor view
-   if(Object.hasOwn(x,'job'))for(const s of a.definition.skills){const d=skill(s.id);(d.type==='support'?supportCooldowns:actorCooldowns)[memberKey(x)+'-'+adapter(x,d).index]=Math.max(0,(a.ready[s.id]-engine.now)/1e6);}
+   if(Object.hasOwn(x,'job'))for(const s of a.definition.skills){const d=skill(s.id);(d.type==='support'?supportCooldowns:actorCooldowns)[memberKey(x)+':'+s.id]=Math.max(0,(a.ready[s.id]-engine.now)/1e6);}
   }
  }
  function addTimer(id,actorId,duration,interval,payload,control=false,priority=0){
@@ -251,7 +251,7 @@
   const d=skill(s.id),before=new Set(effects),t=timing(d);currentTiming=t;
   let ok;
   try{
-   if(Object.hasOwn(x,'job'))ok=d.type==='support'?castSupport(x,adapter(x,d).index):castPartySkill(x,adapter(x,d).index,battleStats(x));
+   if(Object.hasOwn(x,'job'))ok=d.type==='support'?castSupport(x,adapter(x,d).index):castPartySkill(x,d.id,battleStats(x));
    else{const shared=sharedSkillById(d.id),old=x.atk,c=EmberwildControlState.states[x.id];x.atk*=1-(c?.fear?.damageReduction||0);try{ok=EmberwildCombatEvents.action(x,()=>castEnemySharedSkill(x,shared));}finally{x.atk=old;}EmberwildCombatEvents.endTurn(x,ok!==false);}
   }finally{currentTiming=null;}
   if(ok===false){const a=engine.find(key(x));engine.setMp(key(x),Math.min(a.definition.maxMp,engine.actor(key(x)).mp+s.mpCost*a.mpCostMultiplier));a.ready[s.id]=engine.now;engine.deferSkill(key(x),s.id,config().minimumActionIntervalSeconds);return false;}
@@ -400,7 +400,7 @@
   for(const c of Object.values(EmberwildControlState.states))for(const row of Object.values(c))delete row.secondsUntil;
   for(const inst of statusList()){const left=inst.definition.permanent?null:Math.max(.000001,(inst.expiresClock===Number.MAX_SAFE_INTEGER?inst.remainingTurns:inst.expiresClock-before)*config().durationReferenceSeconds);inst.appliedClock=0;delete inst.seconds;scheduleStatus(inst,left);}
   scheduleEffects(new Set(),null,null);scheduleControls();
-  for(const h of heroes()){const a=engine.find(key(h));for(const s of a.definition.skills){const d=skill(s.id),old=(d.type==='support'?oldSupports:oldCds)[memberKey(h)+'-'+adapter(h,d).index]||0;a.ready[s.id]=Math.round(old*actorInterval(h)*1e6);}}
+  for(const h of heroes()){const a=engine.find(key(h));for(const s of a.definition.skills){const d=skill(s.id),box=d.type==='support'?oldSupports:oldCds,old=box[memberKey(h)+':'+s.id]??box[memberKey(h)+'-'+adapter(h,d).index]??0;a.ready[s.id]=Math.round(old*actorInterval(h)*1e6);}} // index-ok: 舊離線戰鬥紀錄的冷卻 key
   const enemyCds=EmberwildEnemyCombatState.pack();for(const e of foes){const a=engine.find(key(e)),base=source.balanceSettings.monsters.catalog.find(m=>m.id===e.monsterId)?.timing.baseIntervalSeconds??config().actionReferenceSeconds;for(const s of a.definition.skills)a.ready[s.id]=Math.round((enemyCds[e.id]?.[s.id]||0)*base*1e6);}
   const c=party.offlineExploration;if(c){c.version=3;c.combat=null;}
  }
@@ -413,11 +413,11 @@
  exportableBalance=function(){const d=oldExport();return importing?d:Schema.attach(d,source);};
  const oldEnemyCast=castEnemySharedSkill;castEnemySharedSkill=function(e,s,...args){const d=skill(s?.id);if(d?.type!=='proc')return oldEnemyCast(e,s,...args);const k=key(e)+':'+d.id;if((procReady[k]||0)>partyClock)return false;const out=oldEnemyCast(e,s,...args);if(out!==false)procReady[k]=partyClock+(timing(d)?.cooldownSeconds||0);return out;};
  const oldCast=castPartySkill,oldSupport=castSupport;
- castPartySkill=function(h,i,v){const d=S.byId(skillIdAt(h?.job,'core',i)),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,i,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;};
+ castPartySkill=function(h,id,v){const d=S.byId(id),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,id,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;};
  castSupport=function(h,i){const before=new Set(effects),d=S.byId(skillIdAt(h?.job,'support',i)),out=oldSupport(h,i);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;};
  const oldNote=note;note=function(text,type){const secs=partyClock||0,stamp=String(Math.floor(secs/60)).padStart(2,'0')+':'+(secs%60).toFixed(1).padStart(4,'0');let value=String(text);if(currentTiming)value=value.replace(/\d+(?:\.\d+)? 回合/g,currentTiming.durationSeconds+' 秒');value=value.replace(/回合/g,'秒');return oldNote('['+stamp+'] '+value,type);};
- skillManaCost=function(i,h=state){return timing(S.byId(skillIdAt(h.job,'core',i)))?.mpCost||0;};
- skillCooldown=function(i,h=state){const s=S.byId(skillIdAt(h.job,'core',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
+ skillManaCost=function(id,h=state){return timing(S.byId(id))?.mpCost||0;};
+ skillCooldown=function(id,h=state){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  supportSkillCooldown=function(h,i){const s=S.byId(skillIdAt(h.job,'support',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  const oldReset=resetEncounter;resetEncounter=function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;};
  const MAX_FOES=5;

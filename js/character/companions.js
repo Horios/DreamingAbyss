@@ -104,7 +104,7 @@
     return total;
   };
   const passiveProcBase=procChance;
-  procChance=function(i,h=state){return Math.max(0,Math.min(1,passiveProcBase(i,h)+passiveEffectsFor(h).filter(e=>e.key==='procChance').reduce((n,e)=>n+e.value/100,0)));};
+  procChance=function(id,h=state){return Math.max(0,Math.min(1,passiveProcBase(id,h)+passiveEffectsFor(h).filter(e=>e.key==='procChance').reduce((n,e)=>n+e.value/100,0)));};
   function hideCompanions(p){
     const hidden=new Set(rosterPlansFor(p).filter(plan=>plan.availability==='hidden').map(plan=>plan.id));
     p.active=p.active.filter(key=>!hidden.has(key));if(!p.active.length)p.active=[memberKey(p.members[0])];
@@ -144,9 +144,10 @@
     syncHeroSkillArrays(h);
     h.skills=Object.fromEntries(CLASSES[h.job].skills.map((sk,i)=>[skillIdAt(h.job,'core',i),Number(plan.core.includes(i)&&levelRequirementMet(h,sk[2])&&skillAllowedForPartner(h,sk[6]))]).filter(([,n])=>n>0));
     h.supportLevels=Object.fromEntries(SUPPORT[h.job].map((sk,i)=>[skillIdAt(h.job,'support',i),Number(plan.support.includes(i)&&levelRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk))]).filter(([,n])=>n>0));
-    h.active=plan.active.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='active').slice(0,2).map(i=>skillIdAt(h.job,'core',i));
+    const planIds=list=>list.map(i=>[i,skillIdAt(h.job,'core',i)]); // index-ok: 夥伴方案資料仍以技能池位置記錄
+    h.active=planIds(plan.active).filter(([i,id])=>skillLevel(h,'core',id)&&!skillDisabled(h,'core',i)&&coreSkillById(h.job,id)?.[1]==='active').slice(0,2).map(([,id])=>id);
     while(h.active.length<2)h.active.push(null);
-    h.procSlots=plan.proc.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='proc').slice(0,PROC_SLOT_COUNT).map(i=>skillIdAt(h.job,'core',i));
+    h.procSlots=planIds(plan.proc).filter(([i,id])=>skillLevel(h,'core',id)&&!skillDisabled(h,'core',i)&&coreSkillById(h.job,id)?.[1]==='proc').slice(0,PROC_SLOT_COUNT).map(([,id])=>id);
     while(h.procSlots.length<PROC_SLOT_COUNT)h.procSlots.push(null);
     h.supportSlots=plan.support.filter(i=>levelAt(h,'support',i)&&!skillDisabled(h,'support',i)).slice(-2).map(i=>skillIdAt(h.job,'support',i));
     while(h.supportSlots.length<2)h.supportSlots.push(null);
@@ -385,10 +386,10 @@
       const learned=levelAt(h,isCore?'core':'support',i);
       const positions=(isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots)||[],slotLabel=isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助';
       const equipped=learned?positions.map((id,slot)=>id===skillIdAt(h.job,kind,i)?`${slotLabel}槽 ${slot+1}`:'').filter(Boolean):[];
-      const missing=level?(isCore?level.coreMissingRequirements(h,i,!!learned):level.supportMissingRequirements(h,i,!!learned)):[];
+      const missing=level?(isCore?level.coreMissingRequirements(h,skillIdAt(h.job,'core',i),!!learned):level.supportMissingRequirements(h,i,!!learned)):[];
       const growthMissing=missing;
-      const name=isCore?sk[0]:sk.name,flavor=isCore?coreSkillFlavor(h.job,i):sk.description;
-      const detail=isCore?coreSkillDetail(h.job,i,h):supportSkillDetail(h.job,i,h),status=!learned?'未解鎖':skillDisabled(h,kind,i)?'已禁用':equipped.length?'已啟用':'已解鎖';
+      const name=isCore?sk[0]:sk.name,flavor=isCore?coreSkillFlavor(h.job,skillIdAt(h.job,'core',i)):sk.description;
+      const detail=isCore?coreSkillDetail(h.job,skillIdAt(h.job,'core',i),h):supportSkillDetail(h.job,i,h),status=!learned?'未解鎖':skillDisabled(h,kind,i)?'已禁用':equipped.length?'已啟用':'已解鎖';
       const gem=isCore?h.sockets?.[skillIdAt(h.job,'core',i)]??null:null;
       // v0.225: same card layout and sectioned description as the player's skill page.
       const U=globalThis.__EMBERWILD_SKILL_SYSTEM_UI,def=U&&globalThis.__EMBERWILD_SKILLS?.system().definitions.find(d=>d.partnerId===h.companionId&&d.adapter?.job===h.job&&d.adapter?.kind===kind&&d.adapter?.index===i);

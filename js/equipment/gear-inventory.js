@@ -8,7 +8,7 @@
   const T=()=>globalThis.__EMBERWILD_TEAM_EQUIPMENT;
   const fields=()=>globalThis.equipmentNumericFields().filter(f=>!/^skill(?:EffectPct|CooldownReduction|ProcChance):/.test(f.key));
   const affixTypes=[[0,'攻擊'],[1,'生命'],[2,'防禦'],[3,'暴擊率'],[4,'技能效果'],[5,'技能冷卻／觸發率'],[6,'暴擊傷害'],[7,'防禦穿透'],[8,'生命竊取'],[9,'閃避率'],[12,'屬性增傷'],[13,'種族增傷'],[14,'屬性抗性'],[15,'攻擊加成'],[16,'全技能冷卻'],[17,'掉落率'],[18,'防禦無視']];
-  function matchingAffixes(g){return (g.affix||[]).filter(a=>String(a.type)===filter.affixType&&(!filter.affixRank||String(a.rank??0)===filter.affixRank)&&(!filter.affixElement||a.element===filter.affixElement)&&(!filter.affixRace||a.race===filter.affixRace)&&(!filter.affixSkill||g.job+':'+(a.skill??0)===filter.affixSkill));}
+  function matchingAffixes(g){return (g.affix||[]).filter(a=>String(a.type)===filter.affixType&&(!filter.affixRank||String(a.rank??0)===filter.affixRank)&&(!filter.affixElement||a.element===filter.affixElement)&&(!filter.affixRace||a.race===filter.affixRace)&&(!filter.affixSkill||g.job+':'+affixSkillId(g,a)===filter.affixSkill));}
   const compare=(n,v,op)=>({gt:n>v,gte:n>=v,eq:n===v,lte:n<=v,lt:n<v})[op]===true;
   const numeric=(g)=>globalThis.equipmentAbilitySummary(g).numeric;
   function inputLimits(key){
@@ -94,7 +94,7 @@
   };
   function affixControls(){
     const type=Number(filter.affixType),all=[['','不限']];
-    const skills=[...new Set((state?.bag||[]).flatMap(g=>(g.affix||[]).filter(a=>a.type===type&&[4,5].includes(a.type)).map(a=>g.job+':'+(a.skill??0))))].map(key=>{const [j,i]=key.split(':').map(Number);return [key,CLASSES[j].name+' · '+CLASSES[j].skills[i]?.[0]];});
+    const skills=[...new Set((state?.bag||[]).flatMap(g=>(g.affix||[]).filter(a=>a.type===type&&[4,5].includes(a.type)).map(a=>g.job+':'+affixSkillId(g,a))))].map(key=>{const at=key.indexOf(':'),j=Number(key.slice(0,at)),id=key.slice(at+1);return [key,CLASSES[j].name+' · '+(coreSkillById(j,id)?.[0]??'')];});
     return `<h3>詞綴篩選</h3><p class="small">只檢查隨機詞綴；數值條件套用於同一條詞綴，不計基底、強化或寶石。</p><div class="gear-numeric-filters">${choose('affixType','詞綴效果',[['','不限制'],...affixTypes])}${filter.affixType?choose('affixRank','詞綴品質',[...all,...AFFIX_RANK.map((name,n)=>[n,name])]):''}${[4,5].includes(type)&&filter.affixType?choose('affixSkill','詞綴技能',[...all,...skills]):''}${[12,14].includes(type)?choose('affixElement','詞綴屬性',[...all,...Object.entries(ELEMENTS)]):''}${type===13?choose('affixRace','詞綴種族',[...all,...Object.entries(RACES)]):''}${choose('affixOp','詞綴比較',[['gt','大於'],['gte','大於等於'],['eq','等於'],['lte','小於等於'],['lt','小於']])}${input('affixValue','詞綴數值')}</div>`;
   }
   function filterControls(){

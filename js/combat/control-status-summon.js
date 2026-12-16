@@ -112,7 +112,7 @@
   function summonTrap(owner,kind,meta){
     meta=normalizeControlMeta(meta,kind);
     const hp=kind==='summonFreezeTrap'?Math.max(1,meta.trapHp):1;
-    const trap={id:'summon-'+uid(),name:kind==='summonFreezeTrap'?'冰凍陷阱':'變形陷阱',kind,ownerJob:owner.job,ownerKey:memberKey(owner),hp,maxhp:hp,summonedAt:Number(partyClock)||0,power:Math.max(0,skillPower(CLASSES[owner.job].skills.findIndex(sk=>sk?.[6]?.controlId===meta.controlId),owner)||0),meta:{...meta},__controlSummon:true};
+    const trap={id:'summon-'+uid(),name:kind==='summonFreezeTrap'?'冰凍陷阱':'變形陷阱',kind,ownerJob:owner.job,ownerKey:memberKey(owner),hp,maxhp:hp,summonedAt:Number(partyClock)||0,power:Math.max(0,skillPower(coreSkillId(CLASSES[owner.job].skills.find(sk=>sk?.[6]?.controlId===meta.controlId)),owner)||0),meta:{...meta},__controlSummon:true};
     // v0.312 我方戰場上限 5 格，英雄最多 3 名，其餘格子給召喚物；滿了就替換最舊的召喚物。
     const summonCap=Math.max(1,5-(typeof heroes==='function'?heroes().length:3));
     combatSummons=combatSummons.filter(x=>x.hp>0);while(combatSummons.length>=summonCap)combatSummons.shift();
@@ -233,11 +233,11 @@
   };
 
   const controlCastBase=castPartySkill;
-  castPartySkill=function(h,i,v){
-    const sk=CLASSES[h.job]?.skills?.[i],effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCastBase(h,i,v);
+  castPartySkill=function(h,id,v){
+    const sk=coreSkillById(h.job,id),effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCastBase(h,id,v);
     const meta=normalizeControlMeta(sk[6],effect),targets=typeof coreSkillTargets==='function'?coreSkillTargets(sk,h):foes.filter(e=>e.hp>0).slice(0,1),profileV=v||battleStats(h);
     let success=false;
-    if(effect==='polymorph'){const e=targets[0];if(e)success=applyPolymorph(e,profileV.atk*skillPower(i,h),meta);}
+    if(effect==='polymorph'){const e=targets[0];if(e)success=applyPolymorph(e,profileV.atk*skillPower(id,h),meta);}
     else if(effect==='freeze'){for(const e of targets)applyFreeze(e,meta);success=targets.length>0;}
     else if(effect==='frost'){for(const e of targets)applyFrost(e,meta);success=targets.length>0;}
     else if(effect==='fear'){for(const e of targets)applyFear(e,meta);success=targets.length>0;}
@@ -245,17 +245,17 @@
       const e=singleTargetEnemyPool().sort((a,b)=>b.atk-a.atk)[0];
       if(e){applyRage(e,meta,memberKey(h));note(characterName(h)+' 嘲諷 '+combatEnemyName(e)+'，其普通攻擊將優先鎖定戰士。');success=true;}
     }else if(effect==='summonMorphTrap'||effect==='summonFreezeTrap'){
-      const trapMeta={...meta,controlId:sk[6]?.controlId,powerMultiplier:Math.max(0,skillPower(i,h))};
+      const trapMeta={...meta,controlId:sk[6]?.controlId,powerMultiplier:Math.max(0,skillPower(id,h))};
       success=summonTrap(h,effect,trapMeta);
     }
     return success;
   };
 
   const controlCoreDetailBase=coreSkillDetail;
-  coreSkillDetail=function(job,i,h=state){
-    const sk=CLASSES[job]?.skills?.[i],effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCoreDetailBase(job,i,h);
-    const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(i,h):0,head=actionTurnElementLabel(coreSkillElement(job,i))+' · 冷卻 '+cd+' 回合 · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
-    if(effect==='polymorph')return head+' · 變形護盾＝攻擊×'+Number(skillPower(i,h).toFixed(2))+' · 無法行動 '+m.duration+' 次行動（行動條照常累積） · 不會成為單體目標 · 護盾破裂立即解除 · BOSS 無效';
+  coreSkillDetail=function(job,id,h=state){
+    const sk=coreSkillById(job,id),effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCoreDetailBase(job,id,h);
+    const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(id,h):0,head=actionTurnElementLabel(coreSkillElement(job,id))+' · 冷卻 '+cd+' 回合 · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
+    if(effect==='polymorph')return head+' · 變形護盾＝攻擊×'+Number(skillPower(id,h).toFixed(2))+' · 無法行動 '+m.duration+' 次行動（行動條照常累積） · 不會成為單體目標 · 護盾破裂立即解除 · BOSS 無效';
     if(effect==='freeze')return head+' · 冰凍：無法行動 '+m.duration+' 回合；BOSS '+m.bossDuration+' 回合；冰凍期間行動條暫停';
     if(effect==='frost')return head+' · 敵方全體結霜：速度 -'+Math.round(m.slowPct*100)+'% · 持續至遭遇結束或被陷阱轉為冰凍';
     if(effect==='summonMorphTrap')return head+' · 召喚生命 1 的變形陷阱 · 被擊破時使攻擊者變形 '+m.duration+' 回合 · BOSS 無效';

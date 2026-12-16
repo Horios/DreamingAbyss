@@ -44,12 +44,12 @@
   const baseBasic=performHeroBasic;
   performHeroBasic=function(h){ensureBattle(h);const previous=context;context={h,kind:'basic'};try{return baseBasic(h);}finally{context=previous;}};
   const baseCast=castPartySkill;
-  castPartySkill=function(h,i,v){
-    ensureBattle(h);const sk=CLASSES[h?.job]?.skills[i],previous=context;context={h,kind:sk?.[1]==='active'?'active':'proc'};
+  castPartySkill=function(h,id,v){
+    ensureBattle(h);const sk=coreSkillById(h?.job,id),previous=context;context={h,kind:sk?.[1]==='active'?'active':'proc'};
     try{
       const a=item(h)?.snapshot.ability,healing=['heal','shield'].includes(sk?.[5]);let reserved=null;
       if(healing&&a?.action==='healingBonus'&&a.event===(context.kind==='active'?'activeSkill':'procSkill')){const r=runtime(h),before={used:r.used,next:r.next};if(ready(h,a.event)){reserved={r,before};v={...(v||battleStats(h)),atk:(v||battleStats(h)).atk*(1+a.value)};}}
-      const out=baseCast(h,i,v);if(out!==false)trigger(h,'skillCast');else if(reserved)Object.assign(reserved.r,reserved.before);return out;
+      const out=baseCast(h,id,v);if(out!==false)trigger(h,'skillCast');else if(reserved)Object.assign(reserved.r,reserved.before);return out;
     }finally{context=previous;}
   };
   globalThis.EmberwildTokenCombatState={pack:()=>[...combat],restore:rows=>{combat.clear();for(const [k,v] of rows||[])combat.set(k,v);}};

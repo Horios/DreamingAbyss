@@ -512,11 +512,13 @@
     return out;
   };
 
-  function fixedSkillEffectNumber(h,key,i){return identityEffectsForHero(h).filter(e=>e.key===key&&Number(e.skill)===Number(i)).reduce((n,e)=>n+(Number(e.value)||0),0);}
+  // 固定詞效果的技能欄位：新資料存 skillId；舊資料是持有者職業的技能池位置。
+  function effectSkillId(h,e){if(typeof e?.skillId==='string')return e.skillId;const n=Number(e?.skill);return Number.isInteger(n)?skillIdAt(h?.job,'core',n)??null:null;}
+  function fixedSkillEffectNumber(h,key,id){return identityEffectsForHero(h).filter(e=>e.key===key&&effectSkillId(h,e)===id).reduce((n,e)=>n+(Number(e.value)||0),0);}
   const identitySkillPowerBase=skillPower;
-  skillPower=function(i,h=state){return identitySkillPowerBase(i,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',i)/100);};
+  skillPower=function(id,h=state){return identitySkillPowerBase(id,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',id)/100);};
   const identityProcChanceBase=procChance;
-  procChance=function(i,h=state){const base=identityProcChanceBase(i,h),sk=CLASSES[h.job]?.skills?.[i],n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',i));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
+  procChance=function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
 
   heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
   partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};

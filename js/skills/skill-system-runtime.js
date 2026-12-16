@@ -55,7 +55,7 @@
   if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h)===sk.id)return true;
   const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
   if(companion(h)){const p=globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
-  const key=`${h.job}:${M.adapterFor(sk,h.job).kind}:${M.adapterFor(sk,h.job).index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
+  const adapter=M.adapterFor(sk,h.job),key=`${h.job}:${adapter.kind}:${adapter.kind==='core'?sk.id:adapter.index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
   const gates=sk.unlockConditions||{};
   if(!unlocked&&(gates.characterLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;
   const r=system.classRules.find(r=>r.job===h.job);
@@ -127,15 +127,16 @@
   try{const out=baseApply(d,{...options,persist:false});if(out===false){install(old);return false;}applyMetadata();refreshAll();if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return {...out,skillSystem:copy(system)};}catch(e){if(old)install(old);throw e;}finally{previousSystem=previous;}
  };
  const baseCoreAvailable=coreSkillAvailableToHero;
- coreSkillAvailableToHero=function(j,i,h=state){const sk=byId.get(skillIdAt(j,'core',i));return sk?learned(h,sk):baseCoreAvailable(j,i,h);};
+ coreSkillAvailableToHero=function(j,id,h=state){const sk=byId.get(id);return sk?learned(h,sk):baseCoreAvailable(j,id,h);};
  const LV=__EMBERWILD_CHARACTER_LEVEL,oldCoreMissing=LV.coreMissingRequirements,oldSupportMissing=LV.supportMissingRequirements;
- LV.coreMissingRequirements=(h,i,use)=>{const sk=byId.get(skillIdAt(h?.job,'core',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldCoreMissing(h,i,true)]:oldCoreMissing(h,i,use);};
+ LV.coreMissingRequirements=(h,id,use)=>{const sk=byId.get(id);return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldCoreMissing(h,id,true)]:oldCoreMissing(h,id,use);};
  LV.supportMissingRequirements=(h,i,use)=>{const sk=byId.get(skillIdAt(h?.job,'support',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldSupportMissing(h,i,true)]:oldSupportMissing(h,i,use);};
- function validCast(h,i,kind){const sk=byId.get(skillIdAt(h?.job,kind,i));if(!sk||!learned(h,sk)||h.hp<=0||(kind==='core'?oldCoreMissing:oldSupportMissing)(h,i,true).length)return false;return companion(h)||Object.values(h.skillLoadout||{}).some(a=>a.includes(sk.id));}
+ // validCast：核心技能傳技能 id；輔助技能仍傳技能池位置。
+ function validCast(h,ref,kind){const sk=byId.get(kind==='core'?ref:skillIdAt(h?.job,kind,ref));if(!sk||!learned(h,sk)||h.hp<=0||(kind==='core'?oldCoreMissing:oldSupportMissing)(h,ref,true).length)return false;return companion(h)||Object.values(h.skillLoadout||{}).some(a=>a.includes(sk.id));}
  const oldCast=castPartySkill,oldSupport=castSupport;
- castPartySkill=function(h,i,v){
-  if(!validCast(h,i,'core'))return false;const sk=byId.get(skillIdAt(h.job,'core',i));
-  if(!sk.systemEffect)return oldCast(h,i,v);
+ castPartySkill=function(h,id,v){
+  if(!validCast(h,id,'core'))return false;const sk=byId.get(id);
+  if(!sk.systemEffect)return oldCast(h,id,v);
   const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
   if(sk.systemEffect==='taunt'){for(const e of alive){effects=effects.filter(x=>!(x.kind==='skillTaunt'&&x.target===e.id));effects.push({source:memberKey(h),skill:sk.id,target:e.id,kind:'skillTaunt',value:memberKey(h),until:Number.MAX_SAFE_INTEGER,actionsLeft:2,name:sk.name});}}
   else if(sk.systemEffect==='guard'||sk.systemEffect==='regen'){
@@ -167,7 +168,7 @@
   }
   const d=M.migrateSave(raw,system),members=d.version===3?d.members:[d],h=members[0],b=d.buildSystem;
   if(d.skillTutorialVersion!==1&&d.story?.quests?.goddess_intro?.done){h.acquiredSkillIds??=[];for(const sk of system.definitions.filter(sk=>sk.sources.some(s=>s.rewardOnly))){const a=sk.adapter;if((h.job===a.job&&levelAt(h,'support',a.index)||b?.plans?.some(p=>p.job===a.job&&levelAt(p,'support',a.index)))&&!h.acquiredSkillIds.includes(sk.id))h.acquiredSkillIds.push(sk.id);}}d.skillTutorialVersion=1;
-  if(b){restoringBuild=b;try{for(const p of b.plans){if(p.job===null){p.skillLoadout=null;continue;}const tmp={...h,job:p.job,advanced:!!b.permanent.classes[p.job]?.advanced,...copy(p)};tmp.advanced=!!b.permanent.classes[p.job]?.advanced;refreshHero(tmp);for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(tmp[f]!==undefined)p[f]=copy(tmp[f]);for(const id of learnedIds(p,'core'))b.permanent.unlocks[`${p.job}:core:${skillIndexOf(p.job,'core',id)}`]=true;for(const id of learnedIds(p,'support'))b.permanent.unlocks[`${p.job}:support:${skillIndexOf(p.job,'support',id)}`]=true;}const p=b.plans.find(x=>x.id===b.activeId);if(p?.job!==null)for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(p[f]!==undefined)h[f]=copy(p[f]);}finally{restoringBuild=null;}}
+  if(b){restoringBuild=b;try{for(const p of b.plans){if(p.job===null){p.skillLoadout=null;continue;}const tmp={...h,job:p.job,advanced:!!b.permanent.classes[p.job]?.advanced,...copy(p)};tmp.advanced=!!b.permanent.classes[p.job]?.advanced;refreshHero(tmp);for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(tmp[f]!==undefined)p[f]=copy(tmp[f]);for(const id of learnedIds(p,'core'))b.permanent.unlocks[`${p.job}:core:${id}`]=true;for(const id of learnedIds(p,'support'))b.permanent.unlocks[`${p.job}:support:${skillIndexOf(p.job,'support',id)}`]=true;}const p=b.plans.find(x=>x.id===b.activeId);if(p?.job!==null)for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(p[f]!==undefined)h[f]=copy(p[f]);}finally{restoringBuild=null;}}
   for(const member of members)refreshHero(member);
   if(raw.skillSystemVersion!==M.VERSION&&d.offlineExploration?.combat){d.offlineExploration.combat.progress=null;d.offlineExploration.combat.actorCooldowns={};d.offlineExploration.combat.supportCooldowns={};}
   return d;
@@ -187,14 +188,14 @@
  const oldSave=save;save=function(...args){refreshAll();return oldSave(...args);};
  globalThis.configureSkill=function(type,slot,id){
   const h=state;if(!h||companion(h)||T()?.plan()?.job===null||!['active','proc'].includes(type)||!Number.isInteger(slot)||slot<0||slot>=slotCounts(h)[type])return false;
-  const sk=byId.get(id);if(id!==null&&(!sk||slotType(sk)!==type||!learned(h,sk)||(M.adapterFor(sk,h.job).kind==='core'?oldCoreMissing:oldSupportMissing)(h,M.adapterFor(sk,h.job).index,true).length))return false;
+  const sk=byId.get(id);if(id!==null&&(!sk||slotType(sk)!==type||!learned(h,sk)||(M.adapterFor(sk,h.job).kind==='core'?oldCoreMissing(h,sk.id,true):oldSupportMissing(h,M.adapterFor(sk,h.job).index,true)).length))return false;
   const old=copy(h.skillLoadout);for(const list of Object.values(h.skillLoadout))for(let n=0;n<list.length;n++)if(id!==null&&list[n]===id)list[n]=null;
   h.skillLoadout[type][slot]=id;projectHero(h);
   if(save()===false){h.skillLoadout=old;projectHero(h);T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;
  };
  globalThis.setPassiveSkillEnabled=function(id,enabled){const h=party?.members[0],sk=byId.get(id);if(!h||sk?.type!=='passive'||!learned(h,sk)||typeof enabled!=='boolean')return false;h.passiveEnabled??={};const old=h.passiveEnabled[id],hp=h.hp;h.passiveEnabled[id]=enabled;if(!globalThis.EmberwildBattleConfiguration?.pending())h.hp=Math.min(h.hp,stats(h).hp);if(save()===false){h.hp=hp;if(old===undefined)delete h.passiveEnabled[id];else h.passiveEnabled[id]=old;T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;};
- equipSkill=(i,n)=>configureSkill('active',n,byId.get(skillIdAt(state.job,'core',i))?.id);
- clearActiveSkill=n=>configureSkill('active',n,null);slotProcSkill=(i,n)=>configureSkill('proc',n,i===null?null:byId.get(skillIdAt(state.job,'core',i))?.id);clearProcSkill=n=>configureSkill('proc',n,null);slotSupport=(i,n)=>configureSkill('active',n,i===null?null:byId.get(skillIdAt(state.job,'support',i))?.id);
+ equipSkill=(id,n)=>configureSkill('active',n,byId.get(id)?.id);
+ clearActiveSkill=n=>configureSkill('active',n,null);slotProcSkill=(id,n)=>configureSkill('proc',n,id===null?null:byId.get(id)?.id);clearProcSkill=n=>configureSkill('proc',n,null);slotSupport=(i,n)=>configureSkill('active',n,i===null?null:byId.get(skillIdAt(state.job,'support',i))?.id);
  socket=()=>false;
  globalThis.toggleGearSkillSlot=function(skillId){
   const h=player();if(!h||companion(h))return false;
@@ -219,7 +220,7 @@
   toast(idx>=0?'已卸下裝備技能':'已裝載至裝備技能格');
   return true;
  };
- globalThis.__EMBERWILD_SKILLS={slotType,legacyMember,exportBeforeApply,restoringBuild:()=>restoringBuild,system:()=>system,byId:id=>byId.get(id),slotCounts,learned,passiveEnabled:(h,id)=>h?.passiveEnabled?.[id]!==false,gearSkillCap,gearSkillSlots:h=>syncGearSkillSlots(h),wornGearSkillIds,grantSkill(h,id){const sk=byId.get(id);if(!sk||!sk.jobs.includes(h.job)||!sk.sources.some(s=>s.type==='quest'))throw Error('任務技能不適用目前職業');h.acquiredSkillIds??=[];if(h.acquiredSkillIds.includes(id))return false;h.acquiredSkillIds.push(id);const a=M.adapterFor(sk,h.job);T().build().permanent.unlocks[`${h.job}:${a.kind}:${a.index}`]=true;refreshHero(h);toast('取得技能：'+sk.name+'；請前往技能頁配置輔助槽');return true;},refreshHero,refreshAll,projectHero,prepare,validCast,worn};
+ globalThis.__EMBERWILD_SKILLS={slotType,legacyMember,exportBeforeApply,restoringBuild:()=>restoringBuild,system:()=>system,byId:id=>byId.get(id),slotCounts,learned,passiveEnabled:(h,id)=>h?.passiveEnabled?.[id]!==false,gearSkillCap,gearSkillSlots:h=>syncGearSkillSlots(h),wornGearSkillIds,grantSkill(h,id){const sk=byId.get(id);if(!sk||!sk.jobs.includes(h.job)||!sk.sources.some(s=>s.type==='quest'))throw Error('任務技能不適用目前職業');h.acquiredSkillIds??=[];if(h.acquiredSkillIds.includes(id))return false;h.acquiredSkillIds.push(id);const a=M.adapterFor(sk,h.job);T().build().permanent.unlocks[`${h.job}:${a.kind}:${a.kind==='core'?sk.id:a.index}`]=true;refreshHero(h);toast('取得技能：'+sk.name+'；請前往技能頁配置輔助槽');return true;},refreshHero,refreshAll,projectHero,prepare,validCast,worn};
  install(M.normalizeDocument(baseExport()).skillSystem);applyMetadata();
  const source=globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING?null:JSON.parse(balanceSourceText()||'null');if(source)applyBalanceConfig(source,{persist:false});
  refreshAll();

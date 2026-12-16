@@ -22,7 +22,7 @@
    h.eventPassiveCooldowns??={};if((h.eventPassiveCooldowns[sk.id]||0)>0)continue;
    const seconds=globalThis.DreamingAbyssSecondsCombat;
    if(seconds?.active)seconds.reduceCooldowns(h,e.reduction);
-   else for(const cds of [actorCooldowns,supportCooldowns])for(const id of Object.keys(cds))if(id.startsWith(memberKey(h)+'-'))cds[id]=Math.max(0,cds[id]-e.reduction);
+   else for(const cds of [actorCooldowns,supportCooldowns])for(const id of Object.keys(cds))if(id.startsWith(memberKey(h)+':'))cds[id]=Math.max(0,cds[id]-e.reduction);
    h.eventPassiveCooldowns[sk.id]=e.cooldown*(seconds?.active?seconds.config().actionReferenceSeconds:1);
    note(characterName(h)+'・'+sk.name+' → 技能冷卻'+(seconds?.active?seconds.cooldownReductionText('enemyDeath',e.reduction).replace('−','減少 '):'減少 '+e.reduction+' 回合'));
   }

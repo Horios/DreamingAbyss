@@ -86,8 +86,8 @@ function customStatusTooltip(def){
 
 
 const statusCastBase=castPartySkill;
-castPartySkill=function(h,i,v){
-  const sk=CLASSES[h.job]?.skills?.[i],meta=sk?.[6];if(!sk||sk[5]!=='applyStatus')return statusCastBase(h,i,v);
+castPartySkill=function(h,id,v){
+  const sk=coreSkillById(h.job,id),meta=sk?.[6];if(!sk||sk[5]!=='applyStatus')return statusCastBase(h,id,v);
   const def=statusById(meta?.statusId);if(!def||!statusAllowedTargetsForDefinition(def).includes(meta?.statusTarget||'enemy'))return false;const targets=statusTargetsForSkill(h,meta).slice(0,meta?.statusMaxTargets??99);if(!targets.length)return false;
   let success=false;for(const target of targets)success=applyCustomStatus(def,h,target)||success;
   return success;
@@ -97,7 +97,7 @@ function customStatusRemainingTurns(inst){
   return Math.max(0,Math.ceil(inst.definition?.triggers&&inst.definition.durationClock!=='battle'?(inst.remainingTurns??inst.duration):inst.expiresClock-partyClock));
 }
 const statusCoreDetailBase=coreSkillDetail;
-coreSkillDetail=function(job,i,h=state){const sk=CLASSES[job]?.skills?.[i];if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,i,h);const def=statusById(sk[6]?.statusId),target=STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');};
+coreSkillDetail=function(job,id,h=state){const sk=coreSkillById(job,id);if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,id,h);const def=statusById(sk[6]?.statusId),target=STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');};
 
 if(typeof effectBadges==='function'){
   const statusBadgesBase=effectBadges;
@@ -212,21 +212,21 @@ if(advancedSupportDetailBase)supportSkillDetail=function(job,index,h=state){cons
 
 let advancedSpreadContext=null;
 function spreadStatusEntries(h){const key=heroKey(h);return activeStatuses.filter(x=>x.targetKey===key&&partyClock<x.expiresClock&&(x.remainingUses===null||x.remainingUses>0)).map(inst=>({inst,mods:inst.definition.modifiers.filter(m=>m.kind==='damageSpread'&&m.value>0&&m.targets>0)})).filter(x=>x.mods.length);}
-function isSingleTargetDamageSkill(h,i){const sk=CLASSES[h?.job]?.skills?.[i],meta=sk?.[6]||{};if(!sk||!['damage','drain'].includes(sk[5]))return false;const mode=meta.target||'enemy',max=Math.max(1,Math.floor(meta.maxTargets||1));return mode!=='enemies'&&max===1;}
-function beginStatusSkillCast(h,i){if(advancedSpreadContext||!h||!isSingleTargetDamageSkill(h,i))return false;const entries=spreadStatusEntries(h);if(!entries.length)return false;advancedSpreadContext={caster:h,index:i,entries,primary:null,damage:0};return true;}
+function isSingleTargetDamageSkill(h,id){const sk=coreSkillById(h?.job,id),meta=sk?.[6]||{};if(!sk||!['damage','drain'].includes(sk[5]))return false;const mode=meta.target||'enemy',max=Math.max(1,Math.floor(meta.maxTargets||1));return mode!=='enemies'&&max===1;}
+function beginStatusSkillCast(h,id){if(advancedSpreadContext||!h||!isSingleTargetDamageSkill(h,id))return false;const entries=spreadStatusEntries(h);if(!entries.length)return false;advancedSpreadContext={caster:h,skillId:id,entries,primary:null,damage:0};return true;}
 function recordSpreadDamage(target,h,dealt){if(!advancedSpreadContext||advancedSpreadContext.caster!==h||!(dealt>0)||!target)return;if(!advancedSpreadContext.primary)advancedSpreadContext.primary=target;if(advancedSpreadContext.primary===target)advancedSpreadContext.damage+=dealt;}
 function trackedStatusDamage(target,amount,bypassShield=false){const dealt=statusApplyShieldAwareDamage(target,amount,bypassShield);if(advancedSpreadContext)recordSpreadDamage(target,advancedSpreadContext.caster,dealt);return dealt;}
 const advancedResolveHitBase=resolveHit;
 resolveHit=function(e,amount,h,element,crit,options={}){const dealt=advancedResolveHitBase(e,amount,h,element,crit,options);recordSpreadDamage(e,h,dealt);return dealt;};
-function endStatusSkillCast(h,i,result){
-  const ctx=advancedSpreadContext;if(!ctx||ctx.caster!==h||ctx.index!==i)return;advancedSpreadContext=null;if(result===false)return;
+function endStatusSkillCast(h,id,result){
+  const ctx=advancedSpreadContext;if(!ctx||ctx.caster!==h||ctx.skillId!==id)return;advancedSpreadContext=null;if(result===false)return;
   for(const entry of ctx.entries){
     if(ctx.primary&&ctx.damage>0){for(const m of entry.mods){const amount=Math.max(0,Math.round(ctx.damage*Math.max(0,Number(m.value)||0))),targets=shuffleCopy(foes.filter(e=>e.hp>0&&e!==ctx.primary)).slice(0,Math.max(1,Math.floor(m.targets||1)));for(const target of targets){const dealt=statusApplyShieldAwareDamage(target,amount,false);if(dealt>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'damage',dealt);if(dealt>0)note(entry.inst.name+'・傷害擴散 → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');}}}
     consumeCustomStatusUse(entry.inst.id,1);
   }
 }
 const advancedCastPartyBase=castPartySkill;
-castPartySkill=function(h,i,v){const tracking=beginStatusSkillCast(h,i);let result;try{result=advancedCastPartyBase(h,i,v);return result;}finally{if(tracking)endStatusSkillCast(h,i,result);}};
+castPartySkill=function(h,id,v){const tracking=beginStatusSkillCast(h,id);let result;try{result=advancedCastPartyBase(h,id,v);return result;}finally{if(tracking)endStatusSkillCast(h,id,result);}};
 
 function copyAdvancedTargetMeta(raw){for(let job=0;job<(raw?.classes||[]).length;job++)for(const src of raw.classes[job]?.skills||[]){const runtime=coreRowFor(job,src?.id);if(!runtime||src?.effect!=='applyStatus')continue;runtime[6]??={};runtime[6].statusTargetStat=ADVANCED_STATUS_TARGET_STATS.includes(src.statusTargetStat)?src.statusTargetStat:'attack';runtime[6].statusTargetOrder=ADVANCED_STATUS_TARGET_ORDERS.includes(src.statusTargetOrder)?src.statusTargetOrder:'highest';runtime[6].statusTargetIncludeSelf=src.statusTargetIncludeSelf===true;}}
 function validateAdvancedStatusTarget(sk,label,defs){if(sk?.effect!=='applyStatus'&&sk?.kind!=='applyStatus')return;const target=sk.statusTarget||sk.target||'enemy',def=defs.find(x=>x.id===String(sk.statusId||''));if(!def)throw Error(label+' 引用不存在的狀態');if(!STATUS_TARGETS.includes(target))throw Error(label+' 的狀態目標無效');if(!statusAllowedTargetsForDefinition(def).includes(target))throw Error(label+' 的狀態效果與套用目標方向不相容');if(['rankedAllies','rankedEnemies'].includes(target)){if(sk.statusTargetStat!==undefined&&!ADVANCED_STATUS_TARGET_STATS.includes(sk.statusTargetStat))throw Error(label+' 的排序能力無效');if(sk.statusTargetOrder!==undefined&&!ADVANCED_STATUS_TARGET_ORDERS.includes(sk.statusTargetOrder))throw Error(label+' 的排序方向無效');if(sk.statusTargetIncludeSelf!==undefined&&typeof sk.statusTargetIncludeSelf!=='boolean')throw Error(label+' 的包含自己設定無效');}}

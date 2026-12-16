@@ -9,7 +9,7 @@ const tables = {
   support: [['warrior-armor-break-roar'], ['mage-support-a', 'mage-support-b']],
 };
 const hero = () => ({ job: 0, skills: { 'warrior-heavy-strike': 2, 'warrior-unyielding': 1 }, active: ['warrior-heavy-strike', null], procSlots: [null], sockets: { 'warrior-unyielding': 'gem-1' }, supportLevels: { 'warrior-armor-break-roar': 3 }, supportSlots: ['warrior-armor-break-roar', null] });
-const party = () => ({ version: 3, members: [hero()], buildSystem: { plans: [{ id: 'team-1', ...hero() }], permanent: { unlocks: { '0:core:0': true, '0:support:0': true }, payments: { '0:core:2': true } } } });
+const party = () => ({ version: 3, members: [hero()], buildSystem: { plans: [{ id: 'team-1', ...hero() }], permanent: { unlocks: { '0:core:warrior-heavy-strike': true, '0:support:0': true }, payments: { '0:core:warrior-unyielding': true } } } });
 
 test('T9 存檔的 skills、sockets 是以技能 id 為 key 的物件，active 是 id 陣列', () => {
   const saved = Codec.encodeSave(party(), tables);
@@ -48,4 +48,16 @@ test('T11 技能表順序打亂後存檔仍對應同一批技能', () => {
   assert.deepEqual(h.skills, { 'warrior-heavy-strike': 2, 'warrior-unyielding': 1 });
   assert.equal(h.active[0], 'warrior-heavy-strike');
   assert.equal(h.sockets['warrior-unyielding'], 'gem-1');
+});
+
+test('T12 舊存檔的核心技能解鎖位置 key 讀取時換成技能 id', () => {
+  const old = party(); old.buildSystem.permanent.unlocks = { '0:core:0': true, '0:support:0': true }; old.buildSystem.permanent.payments = { '0:core:2': true };
+  const saved = Codec.encodeSave(old, tables);
+  assert.deepEqual(Object.keys(saved.buildSystem.permanent.unlocks), ['0:core:warrior-heavy-strike', '0:support:warrior-armor-break-roar']);
+  assert.deepEqual(Object.keys(saved.buildSystem.permanent.payments), ['0:core:warrior-unyielding']);
+  const untagged = Codec.decodeSave(old, tables).buildSystem.permanent;
+  assert.deepEqual(Object.keys(untagged.unlocks), ['0:core:warrior-heavy-strike', '0:support:0']);
+  assert.deepEqual(Object.keys(untagged.payments), ['0:core:warrior-unyielding']);
+  const current = party();
+  assert.equal(Codec.decodeSave(current, tables), current, '已是 id 的執行期資料應原樣通過');
 });
