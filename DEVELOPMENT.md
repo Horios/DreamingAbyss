@@ -3151,3 +3151,9 @@ v0.333 把夥伴 id 改成字串（`lorne`、`irene`），但序章、主線與�
 
 - `js/ui/character-avatars.js`：v0.333 夥伴 id 改為字串後，頭像元件只接受整數 key，艾琳與洛恩的頭像不顯示；改為也接受字串 key，選擇器與設定頭像不再把 key 轉成數字；`ART_VER` 更新。
 - `data/art/portraits/erin.webp`：換成新的艾琳頭像。
+
+## v0.336.02 修復夥伴名冊與隊伍編成的頭像、立繪
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `1ad606c`（修復夥伴名冊與隊伍編成的頭像、立繪消失）。
+
+- `js/ui/character-avatars.js`：隊伍編成與夥伴名冊用正則找 `data-member-key="數字"` 插入頭像與完整立繪，夥伴 key 改為字串 id 後對不到；改為接受任意 key，並直接交給 `partyMember` 解析。
