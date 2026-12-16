@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+'use strict';
+// 掃描 js/，禁止以陣列位置引用技能、地圖，以及最終關卡殘留。
+// 確實需要索引的行在行尾加 `// index-ok: 原因` 豁免。
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const RULES = [
+  [/\bbyPosition\s*\(/, 'byPosition('],
+  [/\b(SKILL_ELEMENTS|SUPPORT_ELEMENTS|REGION_ELEMENTS|ORIGINAL_RACES)\b/, '位置對照表'],
+  [/===\s*6\b|\bmi\s*>\s*6\b/, '地圖索引比較'],
+  [/\bLEGACY_GATE_INDEX\b/, 'LEGACY_GATE_INDEX'],
+  [/\.skills\[(\d+|i|j|index|idx)\]/, '以索引取技能'],
+  [/\b(isFinalMap|worldIsFinalMap\w*|finalBoss)\b/, '最終關卡'],
+];
+
+function files(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? files(p) : e.name.endsWith('.js') ? [p] : [];
+  });
+}
+
+const hits = [];
+for (const file of files(path.join(ROOT, 'js'))) {
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (line.includes('index-ok:')) return;
+    for (const [re, label] of RULES) if (re.test(line)) hits.push(`${path.relative(ROOT, file)}:${i + 1} ${label}`);
+  });
+}
+if (hits.length) {
+  console.error(`check-no-index-refs: ${hits.length} 處違規`);
+  for (const h of hits) console.error('  ' + h);
+  process.exit(1);
+}
+console.log('check-no-index-refs: ok');
