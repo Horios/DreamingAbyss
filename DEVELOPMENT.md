@@ -3091,3 +3091,21 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - `js/skills/skill-system-model.js`、`js/ui/skill-system-ui.js`、`js/ui/battle-effects.js`：技能名稱與重要施法判斷改用「火球術」。
 - `js/ui/skill-art.js`：圖示對應改為 `sk_fireball`，快取版本 v0325。
 - `index.html`：快取參數更新。
+
+## v0.333 清除舊資料與改用 id 引用
+
+依「夢淵舊資料清除與 id 寫法規則測試方案」執行，合併 `claude/elegant-ritchie-kz8jfk` 的提交。不保留舊存檔相容，舊存檔載入失敗屬預期。
+
+- 規則：`CLAUDE.md` 加入「新寫法規則（id 引用）」R1～R8，新增內容相同的 `AGENTS.md`。
+- 測試：新增 `tests/id-contract.test.cjs`（T1～T8、T13）、`tests/id-save-shape.test.cjs`（T9～T11）與 `scripts/check-no-index-refs.cjs`（尚未接進 `npm test`，目前 77 處違規）。
+- 技能 id：16 個含陣列位置的 id 改名（例如 `warrior-taunt`、`lorne-provoke`）。洛恩的嘲諷改名「挑釁」，艾琳的治癒禱言改名「慈光禱言」。
+- 存檔：新增 `js/core/save-id-codec.js`。技能等級、主動與觸發槽、寶石插槽、輔助技能、永久解鎖、夥伴模板改以技能 id 為 key，讀取時轉回執行期陣列。
+- 刪除清單 A：移除 38 筆退役職業技能、16 筆輔助技能、55 筆技能定義與凝膠緩衝，設計保存在 `data/archive/skills-archive.json`（不載入）。
+- 刪除清單 B、F：`CONTROL_SKILLS` 只留嘲諷與冰凍陷阱；冰凍陷阱說明改為實際行為。
+- 刪除清單 D：刪除 `js/world/final-map.js`、`js/world/custom-final-stage.js` 與所有最終關卡資料和分支。一般地圖仍在用的規則移到 `js/world/map-runtime.js`。等級上限目前沒有解鎖途徑，日後另外設計。
+- 刪除清單 C：移除第 6 張地圖的寫死判斷與 `REGION_ELEMENTS`、`ORIGINAL_RACES`；地圖條目加上 `element`、`races`。地圖 id 改為 `map-nameless-forest`、`map-outer-wilds`。地圖開放規則改為前一張有怪物的地圖首領被擊敗即開放。
+- 刪除清單 E：移除退役技能冷卻清理、凝膠技能遷移、牧師技能屬性遷移與 `mapAccess`。
+- 夥伴：id 改為 `lorne`、`irene`，技能引用改存技能 id；劇情臨時隊友 id 改為字串。HTML 事件中的成員 key 改用 `keyArg`、`keyLiteral`。
+- 怪物：`mapIndex` 改為 `mapId`，執行期正規化時換算；新增 `js/balance/export-finalize.js` 讓匯出只留 `mapId`。
+- `index.html`：新增與刪除對應的載入標籤，改動模組的快取參數更新為 v0333。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 176。
