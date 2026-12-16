@@ -151,7 +151,7 @@
     h.supportSlots=plan.support.filter(i=>h.supportLevels[i]&&!skillDisabled(h,'support',i)).slice(-2);
     while(h.supportSlots.length<2)h.supportSlots.push(null);
     globalThis.__EMBERWILD_SKILLS?.refreshHero(h);
-    h.sockets.forEach((gem,i)=>{if(gem!==null&&!h.skills[i]){h.gems[gem]++;h.sockets[i]=null;}});
+    for(const [sid,gem] of Object.entries(h.sockets||{}))if(!h.skills[skillIndexOf(h.job,'core',sid)]){h.gems[gem]++;delete h.sockets[sid];}
     if(fullHealth)h.hp=stats(h).hp;else h.hp=Math.min(h.hp,stats(h).hp);
   }
   // Each companion keeps its own character XP (companionLevel.xp); its character level unlocks the companion's skills
@@ -190,7 +190,7 @@
         h.supportSlots=h.supportSlots.map(i=>i!==null&&h.supportLevels[i]?i:null);
       }
       globalThis.__EMBERWILD_SKILLS?.refreshHero(h);
-      h.sockets.forEach((gem,i)=>{if(gem!==null&&!h.skills[i]){h.gems[gem]++;h.sockets[i]=null;}});
+      for(const [sid,gem] of Object.entries(h.sockets||{}))if(!h.skills[skillIndexOf(h.job,'core',sid)]){h.gems[gem]++;delete h.sockets[sid];}
       h.hp=wasDead?0:fullHealth?stats(h).hp:Math.min(h.hp,stats(h).hp);
     }
   }
@@ -389,7 +389,7 @@
       const growthMissing=missing;
       const name=isCore?sk[0]:sk.name,flavor=isCore?coreSkillFlavor(h.job,i):sk.description;
       const detail=isCore?coreSkillDetail(h.job,i,h):supportSkillDetail(h.job,i,h),status=!learned?'未解鎖':skillDisabled(h,kind,i)?'已禁用':equipped.length?'已啟用':'已解鎖';
-      const gem=isCore?h.sockets?.[i]:null;
+      const gem=isCore?h.sockets?.[skillIdAt(h.job,'core',i)]??null:null;
       // v0.225: same card layout and sectioned description as the player's skill page.
       const U=globalThis.__EMBERWILD_SKILL_SYSTEM_UI,def=U&&globalThis.__EMBERWILD_SKILLS?.system().definitions.find(d=>d.partnerId===h.companionId&&d.adapter?.job===h.job&&d.adapter?.kind===kind&&d.adapter?.index===i);
       if(def)return companionCard(def,h,status,learned,[equipped.length?'已配置：'+equipped.join('、'):'',growthMissing.length?'使用條件：'+growthMissing.join('、'):'',gem!=null&&GEMS[gem]?'鑲嵌寶石：'+GEMS[gem].name:''],`data-companion-skill="${kind}:${i}"`);

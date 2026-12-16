@@ -8,7 +8,7 @@ const tables = {
   core: [['warrior-heavy-strike', 'warrior-taunt', 'warrior-unyielding'], ['mage-fireball', 'mage-curse']],
   support: [['warrior-armor-break-roar'], ['mage-support-a', 'mage-support-b']],
 };
-const hero = () => ({ job: 0, skills: [2, 0, 1], active: [0, null], procSlots: [null], sockets: [null, null, 'gem-1'], supportLevels: [3], supportSlots: [0, null] });
+const hero = () => ({ job: 0, skills: [2, 0, 1], active: [0, null], procSlots: [null], sockets: { 'warrior-unyielding': 'gem-1' }, supportLevels: [3], supportSlots: [0, null] });
 const party = () => ({ version: 3, members: [hero()], buildSystem: { plans: [{ id: 'team-1', ...hero() }], permanent: { unlocks: { '0:core:0': true, '0:support:0': true }, payments: { '0:core:2': true } } } });
 
 test('T9 存檔的 skills、sockets 是以技能 id 為 key 的物件，active 是 id 陣列', () => {
@@ -48,5 +48,5 @@ test('T11 技能表順序打亂後存檔仍對應同一批技能', () => {
   const levels = Object.fromEntries(shuffled.core[0].map((id, i) => [id, h.skills[i]]));
   assert.deepEqual(levels, { 'warrior-unyielding': 1, 'warrior-taunt': 0, 'warrior-heavy-strike': 2 });
   assert.equal(shuffled.core[0][h.active[0]], 'warrior-heavy-strike');
-  assert.equal(h.sockets[shuffled.core[0].indexOf('warrior-unyielding')], 'gem-1');
+  assert.equal(h.sockets['warrior-unyielding'], 'gem-1');
 });

@@ -59,7 +59,7 @@
     if('skills' in h)h.skills=toLevels(h.skills,core);
     if('active' in h)h.active=toRefs(h.active,core);
     if('procSlots' in h)h.procSlots=toRefs(h.procSlots,core);
-    if('sockets' in h)h.sockets=toMap(h.sockets,core);
+    if('sockets' in h&&Array.isArray(h.sockets))h.sockets=toMap(h.sockets,core); // 執行期已是 {技能id: 值}
     if('supportLevels' in h)h.supportLevels=toLevels(h.supportLevels,support);
     if('supportSlots' in h)h.supportSlots=toRefs(h.supportSlots,support);
     const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=toRefs(off.core,core).filter(Boolean);if(Array.isArray(off.support))off.support=toRefs(off.support,support).filter(Boolean);}
@@ -70,7 +70,7 @@
     if('skills' in h)h.skills=fromLevels(h.skills,core,'技能等級');
     if('active' in h)h.active=fromRefs(h.active,core,'主動槽');
     if('procSlots' in h)h.procSlots=fromRefs(h.procSlots,core,'觸發槽');
-    if('sockets' in h)h.sockets=fromMap(h.sockets,core,'寶石插槽');
+    if('sockets' in h){if(!plain(h.sockets))throw Error('寶石插槽必須是物件');for(const id of Object.keys(h.sockets))position(core,id,'寶石插槽');}
     if('supportLevels' in h)h.supportLevels=fromLevels(h.supportLevels,support,'輔助技能等級');
     if('supportSlots' in h)h.supportSlots=fromRefs(h.supportSlots,support,'輔助槽');
     const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=fromRefs(off.core,core,'夥伴停用技能');if(Array.isArray(off.support))off.support=fromRefs(off.support,support,'夥伴停用輔助技能');}
