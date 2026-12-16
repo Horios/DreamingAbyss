@@ -159,6 +159,7 @@
  const speedBase=combatSpeed;combatSpeed=function(e){return Math.max(1,Math.round(speedBase(e)*(1-Math.min(.9,effectTotal(e.id,'skillSlow')))));};
  const oldValidateParty=validateParty;
  function prepare(raw){
+  raw=EmberwildSaveIds.decodeSave(raw,skillSaveTables());
   // Check saved fields before the new skill system rebuilds its projections.
   // Keep legitimate old skill indices, but never normalize corrupted input away.
   for(const p of raw?.buildSystem?.plans||[]){

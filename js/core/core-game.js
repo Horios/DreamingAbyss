@@ -474,6 +474,9 @@ function living(){return heroes().filter(h=>h.hp>0);}
 function withHero(hero,fn){const previous=state;state=hero;try{return fn();}finally{state=previous;}}
 function syncParty(){if(!party)return;if(!DIFFICULTY_OPEN.includes(party.difficulty||0))party.difficulty=0;for(const h of party.members){h.map=party.map;h.difficulty=party.difficulty;if(party.cleared)h.won=true;}}
 function packParty(){syncParty();return party;}
+// 存檔以技能 id 為 key：執行期陣列位置只在 skillSaveTables 對應。
+function skillSaveTables(){return {core:CLASSES.map((c,job)=>c.skills.map((sk,i)=>sk?.[6]?.sharedId||sk?.[6]?.id||`job${job}-core${i}`)),support:SUPPORT.map((list,job)=>list.map((sk,i)=>sk?.id||`job${job}-support${i}`))};} // index-ok: 執行期陣列與 id 的唯一對照
+function serializeParty(space,replacer){return JSON.stringify(EmberwildSaveIds.encodeSave(packParty(),skillSaveTables()),replacer,space);}
 // v0.173: the reason of the last refused save, so a failed action can say why it was not kept.
 globalThis.__EMBERWILD_SAVE_ERROR='';
 globalThis.saveFailureText=function(){const r=globalThis.__EMBERWILD_SAVE_ERROR;return '無法儲存'+(r?'（'+r+'）':'');};
@@ -486,7 +489,7 @@ save=function(show=false){
  if(!party)party=createParty(state);
  let payload,previous=null;
  try{
-  payload=JSON.stringify(packParty(),(key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))throw Error('存檔包含非有限數值：'+key);return value;});
+  payload=serializeParty(undefined,(key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))throw Error('存檔包含非有限數值：'+key);return value;});
   previous=localStorage.getItem(KEY);
   // On the first save after backup recovery, the previous primary is known bad.
   // Never replace the only verified backup with those unreadable bytes.
@@ -539,6 +542,7 @@ function migrateLegacyGemSave(data){
  return copy;
 }
 function validateParty(data){
+ data=EmberwildSaveIds.decodeSave(data,skillSaveTables());
  data=migrateLegacyGemSave(data);
  data=EmberwildGearInventory.prepareSave(data);
  data=EmberwildTimedBoosts.prepareSave(data);
@@ -622,7 +626,7 @@ skillsView=function(){return `<section class="panel"><h2>輔助技能 · 額外�
 guideView=function(){return `<section class="panel"><h2>3.0 · 小隊遠征</h2><p>建立一位自由培養的玩家角色，再從五位固定走向夥伴中招募；最多三人出戰。角色操作頁可獨立切換對象；金幣、材料、寶石、消耗品與背包由帳號共用，角色保有各自的穿戴及技能，任務由帳號共用。夥伴加入時依出戰最低等級配置固定技能，並帶來五件普通白板裝備；升級後自動成長。</p><p>固定群怪模式，每場3～6隻。終焉王座群怪模式為噬日者及最多五隻星隕護衛。每隻怪物只結算一次戰利品，隨機交給一位出戰角色；經驗由出戰成員平分，倒下成員也分得經驗，候補不分得。治療技能自動支援生命比例最低的存活隊員，吸血僅回復本人且不計溢出傷害。</p><p>每人有兩個主動槽、兩個輔助槽，以及已配置的普攻觸發技。輔助技能不消耗主要行動；輔助處理後，每名角色在自己的回合最多只會施放 1 個可用主動技能，若沒有可用主動技能才進行普攻與觸發判定。主動技能或普攻執行後即結束該角色回合。速度縮短行動間隔，最多每秒普攻 1.5 次；不縮短技能冷卻。BUFF／DEBUFF 以戰鬥回合計時，暫停和對話框不會推進；換圖、換出戰成員會清除遭遇及效果。全隊戰後回滿生命，倒下隊員可在戰後恢復。</p><p>多來源減傷最高 75%、破甲最高 75%、敵方攻擊降低最高 70%、戰鬥暴擊率最高 85%。存檔保存全隊養成、未確認洗鍊與消耗品剩餘回合；不保存當前敵人與戰鬥技能效果。</p></section>`+solo.guideView();};
 // Android browsers ignore a click on a detached link and give no feedback: the link joins the page for the click,
 // the object URL lives long enough for slow downloads, and a toast reports the result either way.
-exportSave=function(){if(!state)return toast('請先建立角色');save();try{const blob=new Blob([JSON.stringify(packParty(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dreaming-abyss-party-${new Date().toISOString().slice(0,10)}.json`;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('已匯出存檔，請到瀏覽器的下載項目查看');}catch(error){toast('匯出失敗：'+(error?.message||error));}};
+exportSave=function(){if(!state)return toast('請先建立角色');save();try{const blob=new Blob([serializeParty(2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dreaming-abyss-party-${new Date().toISOString().slice(0,10)}.json`;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('已匯出存檔，請到瀏覽器的下載項目查看');}catch(error){toast('匯出失敗：'+(error?.message||error));}};
 importSave=async function(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;try{if(f.size>8e6)throw Error('存檔過大');const migrated=migrateWorldSave(JSON.parse(await f.text())),preview=validateParty(migrated);pendingImport=migrated;running=false;$('modal').innerHTML=`<h2>載入隊伍？</h2><p>${preview.members.map(h=>esc(characterName(h))).join('、')}</p><p>確認後取代目前全隊進度。</p><button onclick="acceptImport()">確認載入</button><button onclick="closeModal();pendingImport=null">取消</button>`;$('modal').showModal();}catch(e){pendingImport=null;console.warn('手動匯入存檔失敗',e);toast('匯入失敗：'+e.message);}};
 acceptImport=function(){if(!pendingImport)return;const data=pendingImport;try{loadParty(data);closeModal();const stored=save();pendingImport=null;render();toast(stored===false?'存檔已載入，但瀏覽器無法寫入；請先匯出 JSON 備份':'存檔已匯入');}catch(e){pendingImport=null;console.warn('套用匯入存檔失敗',e);toast('匯入失敗：'+e.message);}};
 newGame=function(){resetSession();party=null;state=null;delete globalThis.__EMBERWILD_RECOVERED_BACKUP_SESSION;delete globalThis.__EMBERWILD_UNREADABLE_PRIMARY_RAW;try{localStorage.removeItem(KEY);localStorage.removeItem(BACKUP_KEY);localStorage.removeItem(VERIFIED_KEY);}catch{}closeModal();$('wallet').textContent='';render();};

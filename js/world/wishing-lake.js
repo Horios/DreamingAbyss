@@ -114,7 +114,7 @@
    {const x={type:result.type,day:s.day};if(result.type==='gold')x.amount=result.amount;else if(result.type==='item')Object.assign(x,{kind:result.kind,key:result.key,quantity:result.quantity});else x.name=result.name;
     const hist=s.history??={};hist[r.id]=[...(hist[r.id]||[]),x].slice(-5);}
    key=ledgerKey(party);oldJournal=localStorage.getItem(key);
-   localStorage.setItem(key,JSON.stringify({day:s.day,used:s.used,txId:s.lastReward.txId,pending:JSON.stringify(packParty())}));
+   localStorage.setItem(key,JSON.stringify({day:s.day,used:s.used,txId:s.lastReward.txId,pending:serializeParty()}));
    if(save()!==true)throw Error('無法儲存，本次投入已取消');
    // If this small cleanup write fails, the complete journal safely replays the
    // same snapshot on reload rather than drawing or granting a second reward.

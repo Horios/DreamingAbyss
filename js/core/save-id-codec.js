@@ -1,0 +1,122 @@
+'use strict';
+// 存檔以技能 id 為 key（見 CLAUDE.md R5）。
+// 執行期仍以陣列保存技能狀態；寫入存檔時 encode，讀取時 decode。
+// tables = { core: [[每職業核心技能 id]], support: [[每職業輔助技能 id]] }，陣列位置只在這裡對應。
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildSaveIds=api;})(globalThis,()=>{
+  const FORMAT=1;
+  const isHero=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Number.isInteger(v.job)&&('skills' in v||'supportLevels' in v);
+  const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
+
+  function idsFor(tables,kind,job){
+    const list=tables?.[kind]?.[job];
+    if(!Array.isArray(list))throw Error('技能表不存在：'+kind+' '+job);
+    return list;
+  }
+  function toLevels(arr,ids){
+    if(!Array.isArray(arr))return arr;
+    const out={};
+    arr.forEach((n,i)=>{if(n>0&&ids[i])out[ids[i]]=n;}); // index-ok: 執行期陣列轉 id
+    return out;
+  }
+  function toRefs(arr,ids){
+    if(!Array.isArray(arr))return arr;
+    return arr.map(i=>i===null||i===undefined?null:(ids[i]??null)); // index-ok: 執行期陣列轉 id
+  }
+  function toMap(arr,ids){
+    if(!Array.isArray(arr))return arr;
+    const out={};
+    arr.forEach((v,i)=>{if(v!==null&&v!==undefined&&ids[i])out[ids[i]]=v;}); // index-ok: 執行期陣列轉 id
+    return out;
+  }
+  function position(ids,id,what){
+    if(typeof id!=='string')throw Error(what+'必須是技能 id：'+JSON.stringify(id));
+    const i=ids.indexOf(id);
+    if(i<0)throw Error(what+'的技能 id 不存在：'+id);
+    return i;
+  }
+  function fromLevels(obj,ids,what){
+    if(Array.isArray(obj))throw Error(what+'不可使用陣列');
+    if(!plain(obj))return obj;
+    const out=Array(ids.length).fill(0);
+    for(const [id,n] of Object.entries(obj))out[position(ids,id,what)]=n;
+    return out;
+  }
+  function fromRefs(arr,ids,what){
+    if(!Array.isArray(arr))return arr;
+    return arr.map(id=>id===null?null:position(ids,id,what));
+  }
+  function fromMap(obj,ids,what){
+    if(Array.isArray(obj))throw Error(what+'不可使用陣列');
+    if(!plain(obj))return obj;
+    const out=Array(ids.length).fill(null);
+    for(const [id,v] of Object.entries(obj))out[position(ids,id,what)]=v;
+    return out;
+  }
+
+  function encodeHero(h,tables){
+    if(!Array.isArray(h.skills)&&h.skills!==undefined)return h; // 已是 id 格式
+    const core=idsFor(tables,'core',h.job),support=idsFor(tables,'support',h.job);
+    if('skills' in h)h.skills=toLevels(h.skills,core);
+    if('active' in h)h.active=toRefs(h.active,core);
+    if('procSlots' in h)h.procSlots=toRefs(h.procSlots,core);
+    if('sockets' in h)h.sockets=toMap(h.sockets,core);
+    if('supportLevels' in h)h.supportLevels=toLevels(h.supportLevels,support);
+    if('supportSlots' in h)h.supportSlots=toRefs(h.supportSlots,support);
+    return h;
+  }
+  function decodeHero(h,tables){
+    const core=idsFor(tables,'core',h.job),support=idsFor(tables,'support',h.job);
+    if('skills' in h)h.skills=fromLevels(h.skills,core,'技能等級');
+    if('active' in h)h.active=fromRefs(h.active,core,'主動槽');
+    if('procSlots' in h)h.procSlots=fromRefs(h.procSlots,core,'觸發槽');
+    if('sockets' in h)h.sockets=fromMap(h.sockets,core,'寶石插槽');
+    if('supportLevels' in h)h.supportLevels=fromLevels(h.supportLevels,support,'輔助技能等級');
+    if('supportSlots' in h)h.supportSlots=fromRefs(h.supportSlots,support,'輔助槽');
+    return h;
+  }
+  function eachHero(data,fn){
+    const seen=new Set();
+    (function walk(v,depth){
+      if(!v||typeof v!=='object'||depth>6||seen.has(v))return;
+      seen.add(v);
+      if(isHero(v))fn(v);
+      for(const x of Array.isArray(v)?v:Object.values(v))walk(x,depth+1);
+    })(data,0);
+    return data;
+  }
+  // 永久解鎖與付款紀錄的 key：`職業:core|support:技能id`。
+  const UNLOCK_KEY=/^(\d+):(core|support):(.+)$/;
+  function rekey(obj,fn){
+    if(!plain(obj))return obj;
+    const out={};
+    for(const [k,v] of Object.entries(obj)){const m=UNLOCK_KEY.exec(k);out[m?fn(+m[1],m[2],m[3]):k]=v;}
+    return out;
+  }
+  function eachUnlockMap(data,fn){
+    const perm=data?.buildSystem?.permanent;
+    if(!plain(perm))return;
+    for(const field of ['unlocks','payments'])if(plain(perm[field]))perm[field]=rekey(perm[field],fn);
+  }
+  function encodeSave(data,tables){
+    const copy=JSON.parse(JSON.stringify(data));
+    eachHero(copy,h=>encodeHero(h,tables));
+    eachUnlockMap(copy,(job,kind,i)=>{
+      if(!/^\d+$/.test(i))return `${job}:${kind}:${i}`;
+      const id=idsFor(tables,kind,job)[+i];
+      if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
+      return `${job}:${kind}:${id}`;
+    });
+    if(copy&&typeof copy==='object')copy.skillSaveFormat=FORMAT;
+    return copy;
+  }
+  // 執行期物件（陣列格式、無 skillSaveFormat）原樣通過；存檔位元組一律要求 id 格式。
+  function decodeSave(data,tables){
+    if(!plain(data)||data.skillSaveFormat!==FORMAT)return data;
+    const copy=JSON.parse(JSON.stringify(data));
+    delete copy.skillSaveFormat;
+    eachHero(copy,h=>decodeHero(h,tables));
+    eachUnlockMap(copy,(job,kind,id)=>`${job}:${kind}:${position(idsFor(tables,kind,job),id,'解鎖紀錄')}`);
+    return copy;
+  }
+  return {FORMAT,encodeHero,decodeHero,encodeSave,decodeSave};
+});
