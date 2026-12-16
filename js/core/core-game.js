@@ -577,6 +577,8 @@ changeDifficulty=function(value){const mode=Number(value);if(!DIFFICULTY_OPEN.in
 function setEncounterMode(mode){if(mode!=='group')return;resetEncounter();party.encounterMode='group';save();render();}
 // v0.327 法師詛咒：受詛咒的敵人；法師的普攻與技能主目標優先選它。
 function cursedEnemy(e){return !!e&&effects.some(x=>x.curse&&x.target===e.id&&x.until>partyClock);}
+// 詛咒的受傷加成倍率；resolveHit 已透過 damageAmp 計入，其他扣血路徑（狀態、中毒、追打）用這個補上。
+function curseDamageTakenMultiplier(e){return 1+(e?effects.filter(x=>x.curse&&x.kind==='damageAmp'&&x.target===e.id&&x.until>partyClock).reduce((n,x)=>n+x.value,0):0);}
 function preferCursed(list,h){if(!h||h.job!==1||!Object.hasOwn(h,'job'))return list;const c=list.filter(cursedEnemy);return c.length?[...c,...list.filter(e=>!cursedEnemy(e))]:list;}
 function effectTotal(target,kind){return effects.filter(e=>e.target===target&&e.kind===kind&&e.until>partyClock).reduce((sum,e)=>sum+e.value,0);}
 function heroKey(h){return 'hero-'+memberKey(h);}

@@ -234,7 +234,7 @@
    else if(fx.kind==='poison'){
     const before=x.hp,maxHp=__EMBERWILD_STATUS_TEST_API.maxHp(x);
     const raw=fx.maxHpPct>0?Math.min(fx.maxDamage||Infinity,maxHp*fx.maxHpPct):(Number(fx.flatDamage)||0);
-    const dmg=Math.max(0,Number(raw.toFixed(2)));
+    const dmg=Math.max(0,Number((raw*(Object.hasOwn(x,'job')?1:(globalThis.curseDamageTakenMultiplier?.(x)??1))).toFixed(2)));
     if(dmg>0){
      x.hp=Math.max(0,Number((x.hp-dmg).toFixed(2)));
      const dealt=Math.max(0,before-x.hp);

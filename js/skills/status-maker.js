@@ -58,6 +58,7 @@ function statusMaxHp(target){return statusIsHero(target)?Math.max(1,Number(stats
 function statusAttack(target){return statusIsHero(target)?Math.max(0,Number(battleStats(target).atk)||0):Math.max(0,Number(target?.atk)||0);}
 function statusDefense(target){return statusIsHero(target)?Math.max(0,Number(battleStats(target).def)||0):Math.max(0,Number(target?.def)||0);}
 function statusApplyShieldAwareDamage(target,amount,bypassShield=false){
+  if(!statusIsHero(target))amount*=globalThis.curseDamageTakenMultiplier?.(target)??1;
   amount=Math.max(0,Math.round(amount));if(amount<=0){globalThis.EmberwildBattleEffects?.result('resolved',target,null,{critical:false});return 0;}
   const before=Math.max(0,Number(target.hp)||0);let hpDamage=amount;
   if(!bypassShield&&statusIsHero(target)){

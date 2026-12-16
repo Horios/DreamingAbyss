@@ -77,6 +77,7 @@
       if(crit)followup=Math.round(followup*critDamage);
       followup=Math.max(minimumDamage,Math.round(followup*elementFactor(element,target.element)));
       followup=Math.max(minimumDamage,Math.round(followup*(1-Math.min(cap.guard,effectTotal(target.id,'guard')))));
+      followup=Math.max(minimumDamage,Math.round(followup*(globalThis.curseDamageTakenMultiplier?.(target)??1)));
       const dealt=Math.min(target.hp,followup);
       const visual=globalThis.EmberwildBattleEffects;
       if(visual?.capturing)visual.scope({source:caster,mode:'damage',element,critical:crit},()=>{target.hp=Math.max(0,target.hp-dealt);visual.result('resolved',target,caster,{critical:crit});});
