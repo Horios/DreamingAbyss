@@ -3385,8 +3385,8 @@
   },
   {
     "id": "class1-initial0",
-    "name": "魔爆",
-    "description": "以魔力爆發攻擊最多 3 名敵人：主目標 200%，其他目標 170%。",
+    "name": "火球術",
+    "description": "投擲爆裂火球攻擊最多 3 名敵人：主目標 200%，其他目標 170%。",
     "type": "active",
     "activation": "active",
     "jobs": [

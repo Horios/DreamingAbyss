@@ -3,7 +3,7 @@
    and 夥伴技能 while keeping balance-editor custom:* SVG overrides intact. */
 (()=>{
   'use strict';
-  const VERSION='20261215-v0324';
+  const VERSION='20261215-v0325';
   const BASE='data/art/skills/';
 
   const NAME_ART={
@@ -36,7 +36,7 @@
     '變形':'sk_polymorph',
     '冰霜新星':'sk_frost_nova',
     '寒冰箭':'sk_ice_bolt',
-    '魔爆':'sk_arcane_blast',
+    '火球術':'sk_fireball',
     '火球':'sk_fireball',
     '奧術共鳴':'sk_arcane_resonance',
     '時間凝滯':'sk_time_stasis',
