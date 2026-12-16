@@ -38,8 +38,8 @@
   function teamSkillEntries(job){
     const entries=[];
     for(const [kind,list] of [['core',CLASSES[job].skills],['support',SUPPORT[job]]])list.forEach((sk,i)=>{
-      const isCore=kind==='core',meta=isCore?LV.coreMeta(job,i):sk;
-      if(meta?.partnerId!=null||isCore&&typeof coreSkillAvailableToHero==='function'&&!coreSkillAvailableToHero(job,i,T.player()))return;
+      const isCore=kind==='core',meta=isCore?LV.coreMeta(job,skillIdAt(job,'core',i)):sk;
+      if(meta?.partnerId!=null||isCore&&typeof coreSkillAvailableToHero==='function'&&!coreSkillAvailableToHero(job,skillIdAt(job,'core',i),T.player()))return;
       entries.push({kind,i,sk,key:M.key(job,kind,i),name:isCore?sk[0]:sk.name,level:Math.max(1,Math.floor(Number(isCore?sk[2]:sk.level)||1))});
     });
     return entries.sort((a,b)=>a.level-b.level||a.kind.localeCompare(b.kind)||a.i-b.i);
@@ -56,10 +56,10 @@
   globalThis.inventoryGemIcon=gemIcon;
   function teamSkillDetail(job,h,current,entry){
       const {kind,i,sk}=entry,isCore=kind==='core',perm=T.build().permanent;
-      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?levelAt(h,'core',i):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(skillIdAt(job,kind,i)),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,i,true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,i,h):supportSkillDetail(job,i,h);
+      const r=isCore?T.coreRule(job,i):T.supportRule(job,i),k=M.key(job,kind,i),unlocked=!!perm.unlocks[k],learned=current&&!!(isCore?levelAt(h,'core',i):levelAt(h,'support',i)),slots=isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots,equipped=current&&slots.includes(skillIdAt(job,kind,i)),missing=unlocked?[]:T.unlockMissing(job,kind,i),name=isCore?sk[0]:sk.name,slotFn=isCore?(sk[1]==='proc'?'slotProcSkill':'equipSkill'):'slotSupport',learnFn=isCore?'learn':'learnSupport',useMissing=learned?(isCore?LV.coreMissingRequirements(h,skillIdAt(job,'core',i),true):LV.supportMissingRequirements(h,i,true)):[],detail=isCore?coreSkillDetail(job,skillIdAt(job,'core',i),h):supportSkillDetail(job,i,h);
       const status=current?(equipped?'本隊已裝配':learned?'本隊已學習':unlocked?'已解鎖 · 本隊未學':'尚未永久解鎖'):(unlocked?'已永久解鎖':'尚未永久解鎖');
       const controls=current?`<div class="actions">${!unlocked?`<button onclick="unlockTeamSkill('${kind}',${i})" ${missing.length||T.busy()?'disabled':''}>永久解鎖</button>`:''}<button onclick="${learnFn}(${i})" ${learned||!unlocked||T.busy()?'disabled':''}>${learned?'本隊已學':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}(${i},${slot})" ${!learned||T.busy()?'disabled':''}>${slots[slot]===i?'已裝配':'設為'}${isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助'}槽 ${slot+1}</button>`).join('')}</div>`:'';
-      const flavor=isCore?coreSkillFlavor(job,i):sk.description;
+      const flavor=isCore?coreSkillFlavor(job,skillIdAt(job,'core',i)):sk.description;
       return `<article class="panel team-skill-detail" data-team-skill-detail="${k}"><div class="row"><h3>${__EMBERWILD_SKILL_UI.skillIcon(job,kind,i)}${esc(name)}</h3><span class="tag">${status}</span></div>${skillTypeBadges(job,i,kind)}${skillMechanicsDetails(job,i,kind)}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(String(detail).split(/\s*·\s*/).filter(x=>!/^需求人物等級/.test(x)).join(' · '))}</p><p class="small">取得方式：${esc(['人物等級 Lv.'+entry.level,...T.unlockSummary(job,kind,i),...r.unlockConditions.materials.map(m=>m.name+' ×'+m.quantity)].join('、'))}${unlocked?'':missing.length?' · 尚缺：'+esc(missing.join('、')):''}</p>${useMissing.length?`<p class="small">目前使用限制：${esc(useMissing.join('、'))}</p>`:''}${controls}</article>`;
   }
   function teamSkillRows(job,h,current){

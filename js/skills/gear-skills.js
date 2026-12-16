@@ -184,10 +184,10 @@
     return basicBase(h);
   };
   const castBase=castPartySkill;
-  castPartySkill=function(h,i,v){
-    const sk=S()?.byId?.(skillIdAt(h?.job,'core',i));
-    if(!sk||!['haste','bind','poison','blind','partyShield'].includes(sk.systemEffect))return castBase(h,i,v);
-    if(!S().validCast(h,i,'core'))return false;
+  castPartySkill=function(h,id,v){
+    const sk=S()?.byId?.(id);
+    if(!sk||!['haste','bind','poison','blind','partyShield'].includes(sk.systemEffect))return castBase(h,id,v);
+    if(!S().validCast(h,id,'core'))return false;
     const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
     if(sk.systemEffect==='haste'){
       const key=heroKey(h);effects=effects.filter(e=>!(e.target===key&&e.kind===HASTE&&e.skill===sk.id));
@@ -202,7 +202,7 @@
       const target=pool[0];if(!target)return false;
       const profileV=v||battleStats(h);
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
-      const dealt=resolveHit(target,profileV.atk*skillPower(i,h),h,sk.element||'physical',crit);
+      const dealt=resolveHit(target,profileV.atk*skillPower(id,h),h,sk.element||'physical',crit);
       const dur=Math.max(1,Number(sk.duration)||10);
       if(target.hp>0){
         applyPoison(target,{name:'中毒',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),duration:dur,maxHpPct:0.01,maxDamage:10,tickInterval:1});
@@ -213,7 +213,7 @@
       const target=pool[0];if(!target)return false;
       const profileV=v||battleStats(h);
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
-      const dealt=resolveHit(target,profileV.atk*skillPower(i,h),h,sk.element||'wind',crit);
+      const dealt=resolveHit(target,profileV.atk*skillPower(id,h),h,sk.element||'wind',crit);
       if(target.hp>0){
         applyBlind(target,{name:'致盲',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),actionsLeft:1});
       }

@@ -192,18 +192,18 @@
   };
   for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}
 
-  globalThis.coreSkillUsageScope=function(job,index){return sharedCoreSkillPool().find(x=>x.job===job&&x.index===index)?.usageScope||'character';};
-  globalThis.coreSkillAvailableToHero=function(job,index,h=state){return scopeAllowsHero(coreSkillUsageScope(job,index))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,CLASSES[job]?.skills?.[index]?.[6]));};
+  globalThis.coreSkillUsageScope=function(job,id){const meta=coreSkillById(job,id)?.[6];return ['character','monster','elite','boss','shared'].includes(meta?.usageScope)?meta.usageScope:'character';};
+  globalThis.coreSkillAvailableToHero=function(job,id,h=state){return scopeAllowsHero(coreSkillUsageScope(job,id))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,coreSkillById(job,id)?.[6]));};
   function cleanHeroSkillSlots(h){
     if(!h)return;
-    if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,skillIndexOf(h.job,'core',id),h)?id:null);
-    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,skillIndexOf(h.job,'core',id),h)?id:null);
+    if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
+    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
   }
-  if(typeof learn==='function'){const base=learn;learn=function(i){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物學習');return base(i);};}
-  if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(i,slot){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}
-  if(typeof slotProcSkill==='function'){const base=slotProcSkill;slotProcSkill=function(i,slot){if(i!==null&&!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}
-  if(typeof validProcIndex==='function'){const base=validProcIndex;validProcIndex=function(h,i){return coreSkillAvailableToHero(h.job,i,h)&&base(h,i);};}
-  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,i,v){if(!levelAt(h,'core',i)||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;return base(h,i,v);};}
+  if(typeof learn==='function'){const base=learn;learn=function(i){if(!coreSkillAvailableToHero(state.job,skillIdAt(state.job,'core',i)))return toast('此技能分類不提供人物學習');return base(i);};}
+  if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(i,slot){if(!coreSkillAvailableToHero(state.job,skillIdAt(state.job,'core',i)))return toast('此技能分類不提供人物使用');return base(i,slot);};}
+  if(typeof slotProcSkill==='function'){const base=slotProcSkill;slotProcSkill=function(i,slot){if(i!==null&&!coreSkillAvailableToHero(state.job,skillIdAt(state.job,'core',i)))return toast('此技能分類不提供人物使用');return base(i,slot);};}
+  if(typeof validProcSkill==='function'){const base=validProcSkill;validProcSkill=function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);};}
+  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
 
   if(typeof exportableBalance==='function'){
     const base=exportableBalance;

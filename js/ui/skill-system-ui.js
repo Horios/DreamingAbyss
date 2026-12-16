@@ -8,7 +8,7 @@
   const a=EmberwildSkillSystem.adapterFor(sk,h.job);
   if(sk.type==='passive')return [sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ');
   if(sk.systemEffect)return `持續 ${sk.duration} 回合 · 冷卻 ${sk.cooldown} 回合${['guard','slow'].includes(sk.systemEffect)?' · '+Math.round(sk.power*100)+'%':sk.systemEffect==='regen'?' · 每回合最大生命 '+Math.round(sk.power*10000)/100+'%':''}`;
-  return a.kind==='core'?coreSkillDetail(a.job,a.index,h):supportSkillDetail(a.job,a.index,h);
+  return a.kind==='core'?coreSkillDetail(a.job,sk.id,h):supportSkillDetail(a.job,a.index,h);
  }
  // v0.225: every skill gets its own glyph by name unless the balance data sets a custom icon (iconType other than auto).
  const NAMED_ICONS={"裂地斬":"swords","堅毅壁壘":"shield","反擊之刃":"repeat","浴血重擊":"droplet","聖鋼裁決":"gavel","不屈戰意":"flame-kindling","狂亂嘲諷":"siren","嘲諷":"megaphone","挑釁":"megaphone","戰吼":"volume-2","守護誓言":"shield-check","破甲怒吼":"shield-off","火焰箭":"flame","冰霜護幕":"shield-half","餘燼爆發":"bomb","奧術汲取":"hand-coins","灼熱射線":"zap","魔力迴響":"radio","變形術":"rabbit","冰霜新星":"snowflake","寒冰箭":"move-right","奧術共鳴":"sparkles","時間凝滯":"hourglass","元素灼印":"stamp","穿透箭":"arrow-right","林間休憩":"tent","連射":"chevrons-right","獵手印記":"crosshair","疾風箭雨":"wind","生命之箭":"heart","冰凍陷阱":"snowflake","變形陷阱":"rabbit","鷹眼指引":"eye","獵手標記":"target","風行庇佑":"feather","聖光審判":"sun","治癒禱言":"heart-plus","慈光禱言":"heart-plus","懲戒":"zap","生命泉源":"heart-pulse","黎明聖印":"sunrise","神聖庇護":"shield-plus","植入恐怖":"ghost","晨光祝福":"sun-medium","聖光庇護":"shield-ellipsis","光明祈願":"sparkle","苦痛蔓延":"skull","攻擊強化":"sword","防禦強化":"shield","治療強化":"heart-handshake","減傷":"shield-minus","重擊":"hammer","火球術":"flame","變形":"rabbit","火球":"flame","狙擊":"crosshair","繩索陷阱":"link","聖光":"sun","治療":"heart-plus","癒合":"bandage","追擊":"chevrons-right","順勢斬":"slash","魔力循環":"refresh-cw","箭雨":"cloud-rain","神聖光牢":"grid-3x3","凝膠緩衝":"droplets","野狼怒吼":"dog","藤蔓纏繞":"sprout","古木之心":"tree-deciduous","毒箭":"droplet","順手牽羊":"coins","喚沙":"wind","石心庇護":"shield-plus","大地震顫":"mountain"};
@@ -41,7 +41,7 @@
   if(sk.sources.some(s=>s.type==='quest'||s.type==='equipment'))parts.push(...routes(sk,h));
   return [...new Set(parts)].join(' · ');
  }
- function missing(sk,h){const a=EmberwildSkillSystem.adapterFor(sk,h.job),out=[];if(!S.learned(h,sk)){out.push(conditions(sk,h));if(sk.sources.some(s=>s.type==='equipment'))return out;}if(a.kind==='core')out.push(...__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));else if(a.kind==='support')out.push(...__EMBERWILD_CHARACTER_LEVEL.supportMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));return [...new Set(out)];}
+ function missing(sk,h){const a=EmberwildSkillSystem.adapterFor(sk,h.job),out=[];if(!S.learned(h,sk)){out.push(conditions(sk,h));if(sk.sources.some(s=>s.type==='equipment'))return out;}if(a.kind==='core')out.push(...__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,sk.id,true).filter(x=>x!=='尚未取得技能'));else if(a.kind==='support')out.push(...__EMBERWILD_CHARACTER_LEVEL.supportMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));return [...new Set(out)];}
  function acquired(sk,h){return S.learned(h,sk)||h.acquiredSkillIds?.includes(sk.id)||sk.sources.some(s=>s.type==='equipment')&&(h.bag||[]).some(g=>g.skillId===sk.id);}
  // v0.076: the skill description is split into sections (effect, numbers, cooldown and cost, learning) instead of one line.
  const SKIP_PART=/^(主動技能，獨立冷卻|觸發技能，不占行動|常駐被動，不占行動|來源：)/,TIMER_PART=/^(初始冷卻|再使用冷卻|觸發冷卻|冷卻|MP|施法|普攻觸發率)/,REQUIRE_PART=/^需求/;

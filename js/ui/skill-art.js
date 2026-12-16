@@ -152,7 +152,7 @@
   function renderLegacySkillIcon(job,kind,index){
     const raw=kind==='core'?globalThis.CLASSES?.[job]?.skills?.[index]:kind==='support'?globalThis.SUPPORT?.[job]?.[index]:null;
     if(!raw)return '';
-    const meta=kind==='core'?globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMeta?.(job,index):raw;
+    const meta=kind==='core'?globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMeta?.(job,skillIdAt(job,'core',index)):raw;
     if(hasCustomEditorSvg(meta))return '';
     const name=kind==='core'?raw[0]:raw.name;
     const type=kind==='core'?(raw[1]==='proc'?'proc':'active'):'support';
