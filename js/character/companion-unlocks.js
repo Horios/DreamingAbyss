@@ -40,8 +40,11 @@
   globalThis.companionPendingMail=function(id){syncUnlocks();return party?.mailbox?.messages.some(m=>!m.claimed&&m.attachments.some(x=>x.companionId===id))||false;};
   globalThis.companionUnlocked=function(id){syncUnlocks();return !!party?.companionUnlocks?.unlocked.includes(id);};
   globalThis.companionTicketCount=function(id){syncUnlocks();return party?.achievements?.tickets[id]||0;};
+  // v0.336: v0.333–v0.335 prologues still handed out tickets under the old numeric ids; move them to the companions' string ids.
+  const LEGACY_TICKETS={10:'lorne',13:'irene'};
   const baseValidate=validateParty;
-  validateParty=function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
+  validateParty=function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);
+    for(const [old,id] of Object.entries(LEGACY_TICKETS))if(Object.hasOwn(achievements.tickets,old)){achievements.tickets[id]=Math.min(999,(achievements.tickets[id]||0)+achievements.tickets[old]);delete achievements.tickets[old];}out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
     for(const m of out.mailbox.messages)for(const item of m.attachments)if(item.type==='gear'){
       globalThis.migrateSlimEquipmentForms?.([item.gear]);
       solo.validateSave({...copy(out.members[0]),bag:[copy(item.gear)],equipped:Array(5).fill(null)},{companion:true});

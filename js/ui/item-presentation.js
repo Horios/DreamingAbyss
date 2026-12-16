@@ -149,7 +149,7 @@
     if(kind==='material'&&(key==='粉塵'||globalThis.__EMBERWILD_CAN_SELL?.('material',key)===false))return '';
     if(kind==='material')return sellRow('material',key,materialCount(key));
     if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?sellRow('gem',key,state.gems[Number(key)]||0):'';
-    if(kind==='item'&&key.startsWith('companion-ticket-'))return `<div class="actions"><button onclick="closeItemDetails();useCompanionRecruitmentTicket(${Number(key.slice(17))})">使用招募券</button>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)?`<button onclick="itemDetailsAction(()=>sellCatalogueRecruitTicket(${Number(key.slice(17))},1))">賣出 1 張</button>`:''}</div>`;
+    if(kind==='item'&&key.startsWith('companion-ticket-'))return `<div class="actions"><button onclick="closeItemDetails();useCompanionRecruitmentTicket(${keyLiteral(key.slice(17))})">使用招募券</button>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)?`<button onclick="itemDetailsAction(()=>sellCatalogueRecruitTicket(${keyLiteral(key.slice(17))},1))">賣出 1 張</button>`:''}</div>`;
     if(kind==='item'&&definition(kind,key)){
       const def=definition(kind,key);
       const useBtn=isHealPotion(def)?'':`<button onclick="closeItemDetails();useInventoryItem(${k},${hero})">使用</button>`;

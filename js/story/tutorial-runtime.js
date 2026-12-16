@@ -97,7 +97,7 @@
    case 'prologueLesson':return prologueLesson(c.key);
    case 'prologueStage':return Number(onboardingStage()===c.key);
    case 'lakeUnlocked':return Number(!!party.wishingLake?.unlocked);
-   case 'companionTicket':return globalThis.companionTicketCount?.(Number(c.key))||0;
+   case 'companionTicket':return globalThis.companionTicketCount?.(String(c.key))||0;
    // v0.226: a quest waiting on the quest page (its record exists but was never opened), or a chapter that can be begun.
    case 'questOffered':{const r=party.story?.quests?.[c.key];return Number(r?!r.started&&!r.done:!!globalThis.__EMBERWILD_CHAPTER?.offerable?.(c.key));}
    case 'questStarted':return Number(!!party.story?.quests?.[c.key]?.started);
@@ -135,7 +135,7 @@
  // v0.178: the bag's item details are their own dialog; a step pointing into it is shown there.
  const modal=()=>{for(const id of ['enhance-window','modal','item-detail-dialog']){const d=document.getElementById(id);if(d?.open)return d;}return null;};
  // The companion whose ticket the running guide is about (its companionTicket prerequisite), or the priest's in the onboarding.
- const ticketFor=()=>{const m=tip&&byId(tip.id),c=m?.prerequisites.conditions.find(c=>c.type==='companionTicket');return c?Number(c.key):m?.id==='onboarding_helper'?13:null;};
+ const ticketFor=()=>{const m=tip&&byId(tip.id),c=m?.prerequisites.conditions.find(c=>c.type==='companionTicket');return c?String(c.key):m?.id==='onboarding_helper'?'irene':null;};
  // The first of these that is on screen (a section can be present but empty and collapsed).
  const shown=(...sels)=>sels.map(s=>$q(s)).find(el=>el&&el.getBoundingClientRect?.().height>0)||null;
  function newestGearRow(){

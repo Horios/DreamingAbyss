@@ -10,7 +10,7 @@
 (()=>{
   'use strict';
   const M=EmberwildInventory,parties=new WeakMap(),heroes=new WeakSet();
-  const ORE='material:鍛鐵',DUST='material:粉塵',TICKET=/^item:companion-ticket-(\d{1,10})$/;
+  const ORE='material:鍛鐵',DUST='material:粉塵',TICKET=/^item:companion-ticket-([a-z0-9-]{1,60})$/;
   let defCache=new Map(),ctxCache=null;
 
   /* ---------- definitions ---------- */
@@ -28,7 +28,7 @@
     if(p.kind==='gem')return GEMS?.[Number(p.key)]?.name||('寶石 '+p.key);
     if(p.kind==='material')return p.key;
     const shop=(typeof SHOP!=='undefined'?SHOP:[]).find(x=>x.id===p.key);if(shop)return shop.name;
-    const t=p.key.match(/^companion-ticket-(\d+)$/);return t?'夥伴招募券':p.key;
+    const t=p.key.match(/^companion-ticket-[a-z0-9-]{1,60}$/);return t?'夥伴招募券':p.key;
   }
   function definition(id){
     if(defCache.has(id))return defCache.get(id);
@@ -166,7 +166,7 @@
 
   /* ---------- unified API ---------- */
   function store(){const r=ensureInventory();if(!r)throw Error('尚未載入隊伍');return r;}
-  function ticketId(id){const m=String(id).match(TICKET);return m?Number(m[1]):null;}
+  function ticketId(id){const m=String(id).match(TICKET);return m?m[1]:null;}
   function tickets(){if(typeof companionTicketCount==='function')companionTicketCount(0);return party?.achievements?.tickets||{};}
   function count(id){
     const t=ticketId(id);if(t!==null)return tickets()[t]||0;

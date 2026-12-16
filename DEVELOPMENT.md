@@ -3133,3 +3133,14 @@ v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員�
 - 仍以位置記錄（下一輪與平衡器一起改）：裝備「技能加成」詞綴的 `skill`、夥伴方案、詞綴池、新手禮包、前置技能、`skills.json` 的 `adapter.index`。
 - 新版存檔舊版程式無法讀取。
 - `index.html`：改動模組的快取參數更新為 v0335。
+
+## v0.336 修正第一張夥伴招募券不能用
+
+v0.333 把夥伴 id 改成字串（`lorne`、`irene`），但序章、主線與招募券按鈕仍用舊的數字 id。新遊戲序章發的是編號 13 的招募券，沒有對應夥伴，使用時不會有反應。
+
+- `prologue-runtime.js`、`story-runtime.js`：序章發 `irene` 的招募券，商隊主線發 `lorne` 的招募券。
+- `item-presentation.js`：「使用招募券」與「賣出 1 張」按鈕改傳字串 id（原本用 `Number()` 轉成 NaN）。
+- `inventory-runtime.js`：招募券物品 id 改接受字串夥伴 id。
+- `tutorial-model.js`、`tutorial-runtime.js`、`tutorials.json`：「持有指定夥伴的招募券」條件改用字串 id，招募戰士教學的條件改為 `lorne`。
+- `companion-unlocks.js`：載入存檔時把舊編號的招募券（10、13）換成 `lorne`、`irene`，已經拿到但不能用的招募券在既有存檔中可以直接使用。
+- `index.html`：改動模組的快取參數更新為 v0336。

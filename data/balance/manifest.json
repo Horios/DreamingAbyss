@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 176,
+  "dataRevision": 177,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "c9f345496a6af9b6464fdf1fd4e8fea11881ba76cac22551e1d73a9a669e8d45",
-    "bytes": 456596
+    "sha256": "7ef6d6fedbfec2aa118df9497c295c25a386ea8ef07e1bfa045c54c5cbd73b55",
+    "bytes": 456599
   },
   "layout": {
     "": [
@@ -700,9 +700,9 @@
       "file": "systems/tutorials.json",
       "source": "tutorials",
       "present": true,
-      "version": 28,
-      "sha256": "49ae39587fe626fdbb3858ea101b0b50d3e4cd79ee725892546716e9d66b605e",
-      "bytes": 64005,
+      "version": 29,
+      "sha256": "4eaa018efd49355b78f9c3de98b59be6b7e7163b04396ecc9243b7de4902c68e",
+      "bytes": 64008,
       "dependsOn": [
         "items/items",
         "systems/story"

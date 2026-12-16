@@ -23,7 +23,7 @@
  // Runs inside the stage transaction: both rewards and joining roll back when saving fails.
  function commitStage(q,s){
   // v0.178: the priest joins by her ticket (夥伴招募券 - 艾琳), handed out with the starter gear and used in the helper stage.
-  if(s.id==='calling'){grantStarterPackDirect(playerHero().job,globalThis.__EMBERWILD_STARTER_PACK.rows(playerHero().job));if(!priest()&&!companionTicketCount(13))grantCompanionTicket(13);}
+  if(s.id==='calling'){grantStarterPackDirect(playerHero().job,globalThis.__EMBERWILD_STARTER_PACK.rows(playerHero().job));if(!priest()&&!companionTicketCount('irene'))grantCompanionTicket('irene');}
   if(s.id==='departure'){
    party.story.flags.onboarding_story_notice=false;party.story.flags.onboarding_done=true;
    // The actual first exploration just taught this module; keep it available in tutorial review.
@@ -52,7 +52,7 @@
     if(!ids.has(c.current))c.current=c.completed.includes('village')?'together':c.completed.includes('ambush_fight')?'village':'ambush';
     c.baseline={};
    }
-   if(c?.done&&!partyMember(10)&&!companionTicketCount(10)){grantCompanionTicket(10);story.flags.caravan_warrior_notice=true;}
+   if(c?.done&&!partyMember('lorne')&&!companionTicketCount('lorne')){grantCompanionTicket('lorne');story.flags.caravan_warrior_notice=true;}
    // Temporary story actors are no longer needed; their inventory is returned by the existing removal routine.
    globalThis.__EMBERWILD_PROLOGUE_HELPER?.remove();
    for(const id of ['story-ally-1','story-ally-2','story-ally-3'])globalThis.__EMBERWILD_TEMP_ALLY?.remove(id);
@@ -135,8 +135,8 @@
  function migrateTickets(){
   if(!party?.story||party.story.flags.companion_tickets_v178)return;
   S().transaction(()=>{const f=party.story.flags,r=R(),c=party.story.quests.chapter1;
-   if(r&&!r.done&&!priest()&&!companionTicketCount(13))grantCompanionTicket(13);
-   if(c?.done&&!partyMember(10)&&!companionTicketCount(10))grantCompanionTicket(10);
+   if(r&&!r.done&&!priest()&&!companionTicketCount('irene'))grantCompanionTicket('irene');
+   if(c?.done&&!partyMember('lorne')&&!companionTicketCount('lorne'))grantCompanionTicket('lorne');
    f.companion_tickets_v178=true;});
  }
  /* v0.226: the quest 裝備技能與寶石入門 was folded into the onboarding (stages charm and gem). Once per save:
