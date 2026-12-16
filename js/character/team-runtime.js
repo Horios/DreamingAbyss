@@ -172,7 +172,7 @@
           if(!(level.levelFromXp(next.permanent.classes[p.job]?.xp||0)>=need||legacySkillLevel()>=need)||!p.skillLoadout.active?.includes(starter.skillId))continue;
           const skill=d.skillSystem.definitions.find(s=>s.id===starter.skillId);
           const adapter=(skill?.adapters||[skill?.adapter]).find(a=>a?.job===p.job&&a.kind==='core');
-          if(!adapter||!p.active.includes(adapter.index)||d.classes[p.job].skills[adapter.index]?.activation!=='active')continue;
+          if(!adapter||!p.active.includes(skill.id)||d.classes[p.job].skills[adapter.index]?.activation!=='active')continue;
           setSkillLevel(p,'core',skill.id,1);
           next.permanent.unlocks[p.job+':core:'+adapter.index]=true;
         }

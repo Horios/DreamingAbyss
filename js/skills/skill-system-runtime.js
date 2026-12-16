@@ -77,7 +77,7 @@
   try{return read();}finally{exportSystem=previous;}
  }
  function emptyLoadout(h){const c=M.slots(system,h.job,true);return {active:Array(c.active).fill(null),proc:Array(c.proc).fill(null),support:[]};}
- function legacyLoadout(h){const out=emptyLoadout(h);for(const [type,field,kind] of [['active','active','core'],['proc','procSlots','core'],['support','supportSlots','support']])out[type]=out[type].map((_,n)=>byId.get(skillIdAt(h.job,kind,h[field]?.[n]))?.id??null);return out;}
+ function legacyLoadout(h){const out=emptyLoadout(h);for(const [type,field,kind] of [['active','active','core'],['proc','procSlots','core'],['support','supportSlots','support']])out[type]=out[type].map((_,n)=>byId.get(h[field]?.[n])?.id??null);return out;}
  function projectHero(h){
   if(!h||!system)return h;
   if(companion(h)){
@@ -88,12 +88,12 @@
    for(const sk of list){
     if(sk.adapter.kind==='core'||sk.adapter.kind==='support')setSkillLevel(h,sk.adapter.kind,sk.id,1);
    }
-   h.active=list.filter(sk=>sk.type==='active').map(sk=>sk.adapter.index);h.procSlots=list.filter(sk=>sk.type==='proc').map(sk=>sk.adapter.index);h.supportSlots=list.filter(sk=>sk.type==='support').map(sk=>sk.adapter.index);
+   h.active=list.filter(sk=>sk.type==='active').map(sk=>sk.id);h.procSlots=list.filter(sk=>sk.type==='proc').map(sk=>sk.id);h.supportSlots=list.filter(sk=>sk.type==='support').map(sk=>sk.id);
    return h;
   }
   if(!h.skillLoadout)return h;
-  const index=(id,kind)=>{const sk=byId.get(id),a=sk&&M.adapterFor(sk,h.job);return a?.kind===kind?a.index:null;};
-  h.active=h.skillLoadout.active.map(id=>index(id,'core'));h.procSlots=h.skillLoadout.proc.map(id=>index(id,'core'));h.supportSlots=h.skillLoadout.active.map(id=>index(id,'support'));
+  const pick=(id,kind)=>{const sk=byId.get(id),a=sk&&M.adapterFor(sk,h.job);return a?.kind===kind?id:null;};
+  h.active=h.skillLoadout.active.map(id=>pick(id,'core'));h.procSlots=h.skillLoadout.proc.map(id=>pick(id,'core'));h.supportSlots=h.skillLoadout.active.map(id=>pick(id,'support'));
   return h;
  }
  function refreshHero(h){
@@ -161,7 +161,7 @@
    if(p.job===null)continue;
    if(!p.skills||typeof p.skills!=='object'||Array.isArray(p.skills)||Object.values(p.skills).some(v=>v!==1)||!p.supportLevels||typeof p.supportLevels!=='object'||Array.isArray(p.supportLevels)||Object.values(p.supportLevels).some(v=>v!==1))throw Error('隊伍技能資料無效');
    for(const [field,kind] of [['active','core'],['procSlots','core'],['supportSlots','support']]){
-    if(!Array.isArray(p[field])||p[field].some(i=>i!==null&&(!Number.isInteger(i)||i<0||levelAt(p,kind,i)!==1)))throw Error('隊伍技能槽無效');
+    if(!Array.isArray(p[field])||p[field].some(id=>id!==null&&skillLevel(p,kind,id)!==1))throw Error('隊伍技能槽無效');
    }
    if(!p.sockets||typeof p.sockets!=='object'||Array.isArray(p.sockets)||Object.values(p.sockets).some(id=>!Object.hasOwn(raw.buildSystem.permanent?.gemInstances||{},id)))throw Error('隊伍技能寶石引用無效');
   }

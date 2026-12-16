@@ -53,14 +53,13 @@
       const c=p.job===null?0:classes[p.job].skills.length,s=p.job===null?0:(supports[p.job]||[]).length;
       const supportAt=id=>(supports[p.job]||[]).findIndex(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);p.supportLevels??={};
       const coreAt=id=>p.job===null?-1:(classes[p.job].skills||[]).findIndex(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);p.skills??={};
-      const coreList=Array.from({length:c},(_,i)=>Object.keys(p.skills).some(id=>coreAt(id)===i)?1:0);
-      const supportList=Array.from({length:s},(_,i)=>Object.keys(p.supportLevels).some(id=>supportAt(id)===i)?1:0);
+
       // Skill pools grow append-only (including independently owned companion skills).
       // Old plans keep their indices; new positions are unlearned and have no gems.
       // Never trim extra saved entries or replace malformed/nonempty data here.
       if(!object(p.skills)||Object.entries(p.skills).some(([id,n])=>coreAt(id)<0||!int(n,1,1))||!object(p.supportLevels)||Object.entries(p.supportLevels).some(([id,n])=>supportAt(id)<0||!int(n,1,1)))fail('隊伍技能學習資料無效');
       if(Object.keys(p.skills).some(id=>!perm.unlocks[key(p.job,'core',coreAt(id))])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',supportAt(id))]))fail('隊伍學習了尚未永久解鎖的技能');
-      for(const [field,list,type] of [['active',coreList,'active'],['procSlots',coreList,'proc'],['supportSlots',supportList,null]]){const slots=p[field];if(!Array.isArray(slots)||slots.length!==(p.skillLoadout?globalThis.__EMBERWILD_SKILLS?.slotCounts({job:p.job??0,advanced:true})[type||'support']??2:2)||new Set(slots.filter(v=>v!==null)).size!==slots.filter(v=>v!==null).length||slots.some(i=>i!==null&&(!int(i,0,list.length-1)||!list[i]||type&&classes[p.job].skills[i].activation!==type)))fail('隊伍技能槽無效：'+p.id+'/'+field+'（槽數 '+(slots?.length??'缺少')+'）');}
+      for(const [field,learnedOf,type] of [['active',id=>p.skills[id]>0,'active'],['procSlots',id=>p.skills[id]>0,'proc'],['supportSlots',id=>p.supportLevels[id]>0,null]]){const slots=p[field];if(!Array.isArray(slots)||slots.length!==(p.skillLoadout?globalThis.__EMBERWILD_SKILLS?.slotCounts({job:p.job??0,advanced:true})[type||'support']??2:2)||new Set(slots.filter(v=>v!==null)).size!==slots.filter(v=>v!==null).length||slots.some(id=>id!==null&&(typeof id!=='string'||!learnedOf(id)||type&&classes[p.job].skills[coreAt(id)]?.activation!==type)))fail('隊伍技能槽無效：'+p.id+'/'+field+'（槽數 '+(slots?.length??'缺少')+'）');}
       if(p.passiveEnabled!==undefined&&(!object(p.passiveEnabled)||Object.entries(p.passiveEnabled).some(([id,v])=>!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)||typeof v!=='boolean')))fail('隊伍被動啟用設定無效');
       p.passiveEnabled??={};
       // 天賦樹 allocation per plan (talent-model.js); malformed or missing rows become zero.

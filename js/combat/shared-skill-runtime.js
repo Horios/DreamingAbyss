@@ -196,8 +196,8 @@
   globalThis.coreSkillAvailableToHero=function(job,index,h=state){return scopeAllowsHero(coreSkillUsageScope(job,index))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,CLASSES[job]?.skills?.[index]?.[6]));};
   function cleanHeroSkillSlots(h){
     if(!h)return;
-    if(Array.isArray(h.active))h.active=h.active.map(i=>i===null||coreSkillAvailableToHero(h.job,i,h)?i:null);
-    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(i=>i===null||coreSkillAvailableToHero(h.job,i,h)?i:null);
+    if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,skillIndexOf(h.job,'core',id),h)?id:null);
+    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,skillIndexOf(h.job,'core',id),h)?id:null);
   }
   if(typeof learn==='function'){const base=learn;learn=function(i){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物學習');return base(i);};}
   if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(i,slot){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}

@@ -144,11 +144,11 @@
     syncHeroSkillArrays(h);
     h.skills=Object.fromEntries(CLASSES[h.job].skills.map((sk,i)=>[skillIdAt(h.job,'core',i),Number(plan.core.includes(i)&&levelRequirementMet(h,sk[2])&&skillAllowedForPartner(h,sk[6]))]).filter(([,n])=>n>0));
     h.supportLevels=Object.fromEntries(SUPPORT[h.job].map((sk,i)=>[skillIdAt(h.job,'support',i),Number(plan.support.includes(i)&&levelRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk))]).filter(([,n])=>n>0));
-    h.active=plan.active.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='active').slice(0,2);
+    h.active=plan.active.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='active').slice(0,2).map(i=>skillIdAt(h.job,'core',i));
     while(h.active.length<2)h.active.push(null);
-    h.procSlots=plan.proc.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='proc').slice(0,PROC_SLOT_COUNT);
+    h.procSlots=plan.proc.filter(i=>levelAt(h,'core',i)&&!skillDisabled(h,'core',i)&&CLASSES[h.job].skills[i]?.[1]==='proc').slice(0,PROC_SLOT_COUNT).map(i=>skillIdAt(h.job,'core',i));
     while(h.procSlots.length<PROC_SLOT_COUNT)h.procSlots.push(null);
-    h.supportSlots=plan.support.filter(i=>levelAt(h,'support',i)&&!skillDisabled(h,'support',i)).slice(-2);
+    h.supportSlots=plan.support.filter(i=>levelAt(h,'support',i)&&!skillDisabled(h,'support',i)).slice(-2).map(i=>skillIdAt(h.job,'support',i));
     while(h.supportSlots.length<2)h.supportSlots.push(null);
     globalThis.__EMBERWILD_SKILLS?.refreshHero(h);
     for(const [sid,gem] of Object.entries(h.sockets||{}))if(!skillLevel(h,'core',sid)){h.gems[gem]++;delete h.sockets[sid];}
@@ -185,9 +185,9 @@
       else{
         // Retain the builds of old saves that predate fixed companion plans.
         delete h.stats;delete h.ap;delete h.sp;
-        h.active=h.active.map(i=>i!==null&&levelAt(h,'core',i)?i:null);
-        h.procSlots=(h.procSlots||Array(PROC_SLOT_COUNT).fill(null)).map(i=>i!==null&&levelAt(h,'core',i)?i:null);
-        h.supportSlots=h.supportSlots.map(i=>i!==null&&levelAt(h,'support',i)?i:null);
+        h.active=h.active.map(id=>id!==null&&skillLevel(h,'core',id)?id:null);
+        h.procSlots=(h.procSlots||Array(PROC_SLOT_COUNT).fill(null)).map(id=>id!==null&&skillLevel(h,'core',id)?id:null);
+        h.supportSlots=h.supportSlots.map(id=>id!==null&&skillLevel(h,'support',id)?id:null);
       }
       globalThis.__EMBERWILD_SKILLS?.refreshHero(h);
       for(const [sid,gem] of Object.entries(h.sockets||{}))if(!skillLevel(h,'core',sid)){h.gems[gem]++;delete h.sockets[sid];}
@@ -329,7 +329,7 @@
   function partnerRating(h){return !h||h===party?.members[0]?null:companionPlan(h)?.rating??'D';}
   function skillAllowedForPartner(h,meta){return meta?.partnerId==null?!(h?.companionId!==undefined||!!party?.members?.slice(1).includes(h)):h?.companionId===meta.partnerId;}
   function validatePartnerSkills(doc){return EmberwildCompanionSkills.validate(doc);}
-  function cleanPartnerSkillSlots(h){h.active=h.active.map(i=>i===null||skillAllowedForPartner(h,CLASSES[h.job].skills[i]?.[6])?i:null);h.procSlots=h.procSlots.map(i=>i===null||skillAllowedForPartner(h,CLASSES[h.job].skills[i]?.[6])?i:null);h.supportSlots=h.supportSlots.map(i=>i===null||skillAllowedForPartner(h,SUPPORT[h.job][i])?i:null);}
+  function cleanPartnerSkillSlots(h){h.active=h.active.map(id=>id===null||skillAllowedForPartner(h,coreSkillById(h.job,id)?.[6])?id:null);h.procSlots=h.procSlots.map(id=>id===null||skillAllowedForPartner(h,coreSkillById(h.job,id)?.[6])?id:null);h.supportSlots=h.supportSlots.map(id=>id===null||skillAllowedForPartner(h,supportSkillById(h.job,id))?id:null);}
   function installPartnerSkills(doc){for(let j=0;j<doc.classes.length;j++){for(let i=0;i<doc.classes[j].skills.length;i++){CLASSES[j].skills[i][6]??={};CLASSES[j].skills[i][6].partnerId=doc.classes[j].skills[i].partnerId??null;}for(let i=0;i<doc.supportSkills[j].length;i++)SUPPORT[j][i].partnerId=doc.supportSkills[j][i].partnerId??null;}}
   globalThis.isPartnerEnlisted=isEnlisted;globalThis.enlistedHeroes=enlistedHeroes;globalThis.sortedEnlistedHeroes=sortedEnlistedHeroes;globalThis.partnerRating=partnerRating;globalThis.skillAllowedForPartner=skillAllowedForPartner;
   globalThis.heroGrowthDefinition=function(h){const plan=companionPlan(h)||{job:h.job};return Model.definition(plan,CLASSES,GAMEPLAY_SETTINGS);};
@@ -376,15 +376,15 @@
     const h=state,plan=companionPlan(h),level=globalThis.__EMBERWILD_CHARACTER_LEVEL;
     const core=CLASSES[h.job].skills,support=SUPPORT[h.job]||[];
     const toggle=(kind,id,unlocked)=>!globalThis.__EMBERWILD_SKILLS&&plan?`<div class="actions"><button data-companion-toggle="${memberKey(h)}:${kind}:${esc(id)}" aria-pressed="${unlocked&&!skillDisabled(h,kind,id)}" onclick="setCompanionSkillEnabled(${keyArg(h)},'${kind}',${kind==='passive'?`'${esc(id)}'`:id},${skillDisabled(h,kind,id)})" ${unlocked?'':'disabled'}>${unlocked?(skillDisabled(h,kind,id)?'啟用':'禁用'):'未解鎖'}</button></div>`:'';
-    const includes=(kind,i)=>!plan||(plan[kind]||[]).includes(i)||(kind==='core'?levelAt(h,'core',i)||h.active?.includes(i)||h.procSlots?.includes(i):levelAt(h,'support',i)||h.supportSlots?.includes(i));
+    const includes=(kind,i)=>!plan||(plan[kind]||[]).includes(i)||(kind==='core'?levelAt(h,'core',i)||h.active?.includes(skillIdAt(h.job,'core',i))||h.procSlots?.includes(skillIdAt(h.job,'core',i)):levelAt(h,'support',i)||h.supportSlots?.includes(skillIdAt(h.job,'support',i)));
     const slotGroup=(label,slots,nameOf)=>`<div class="companion-skill-slot-group"><b>${label}</b>${Array.from({length:2},(_,slot)=>{const id=slots?.[slot]??null;return `<span>槽 ${slot+1}：${esc(id===null?'未配置':nameOf(id)||'未知技能')}</span>`;}).join('')}</div>`;
-    const slots=globalThis.__EMBERWILD_SKILLS?'':`<div class="companion-skill-loadout">${slotGroup('主動技能',h.active,i=>core[i]?.[0])}${slotGroup('普攻觸發技能',h.procSlots,i=>core[i]?.[0])}${slotGroup('輔助技能',h.supportSlots,i=>support[i]?.name)}</div>`;
+    const slots=globalThis.__EMBERWILD_SKILLS?'':`<div class="companion-skill-loadout">${slotGroup('主動技能',h.active,id=>coreSkillById(h.job,id)?.[0])}${slotGroup('普攻觸發技能',h.procSlots,id=>coreSkillById(h.job,id)?.[0])}${slotGroup('輔助技能',h.supportSlots,id=>supportSkillById(h.job,id)?.name)}</div>`;
     const skillRows=(kind,list)=>list.map((sk,i)=>{
       const isCore=kind==='core',meta=isCore?sk[6]:sk;
       if(!includes(kind,i)||!skillAllowedForPartner(h,meta))return '';
       const learned=levelAt(h,isCore?'core':'support',i);
       const positions=(isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots)||[],slotLabel=isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助';
-      const equipped=learned?positions.map((id,slot)=>id===i?`${slotLabel}槽 ${slot+1}`:'').filter(Boolean):[];
+      const equipped=learned?positions.map((id,slot)=>id===skillIdAt(h.job,kind,i)?`${slotLabel}槽 ${slot+1}`:'').filter(Boolean):[];
       const missing=level?(isCore?level.coreMissingRequirements(h,i,!!learned):level.supportMissingRequirements(h,i,!!learned)):[];
       const growthMissing=missing;
       const name=isCore?sk[0]:sk.name,flavor=isCore?coreSkillFlavor(h.job,i):sk.description;

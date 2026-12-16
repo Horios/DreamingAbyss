@@ -135,10 +135,9 @@ function validateSave(input,{companion=false}={}) {
   for(const k of ['advanced','won','autoPotion'])if(typeof s[k]!=='boolean')fail('角色狀態無效');
   if(!int(s.tutorial,0,3))fail('角色進度無效');
   for(let i=0;i<skillCount;i++)if(!companion&&levelAt(s,'core',i)>0&&skillRequiresAdvanced(CLASSES[s.job].skills[i],i)&&!s.advanced)fail('尚未解鎖的技能');
-  if(!array(s.active,(s.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(s).active??2:2)||!s.active.every(i=>i===null||int(i,0,skillCount-1)&&(levelAt(s,'core',i)>0&&CLASSES[s.job].skills[i][1]==='active'))||new Set(s.active.filter(i=>i!==null)).size!==s.active.filter(i=>i!==null).length)fail('主動槽無效');
+  if(!array(s.active,(s.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(s).active??2:2)||!s.active.every(id=>id===null||skillLevel(s,'core',id)>0&&coreSkillById(s.job,id)?.[1]==='active')||new Set(s.active.filter(i=>i!==null)).size!==s.active.filter(i=>i!==null).length)fail('主動槽無效');
   // Unknown trailing active slots belong to late-installed skills. Do not expose them
   // to early renderers; the original boot bytes are rehydrated after those skills exist.
-  if(s.active.some(i=>i!==null&&i>=skillCount))s.active=s.active.map(i=>i!==null&&i>=skillCount?null:i);
   if(!object(s.sockets)||Object.keys(s.sockets).length>MAX_SAVE_SKILLS||Object.entries(s.sockets).some(([id,v])=>!int(v,0,GEMS.length-1)||!(skillLevel(s,'core',id)>0)))fail('寶石插槽無效');
   if(!Array.isArray(s.bag)||s.bag.length>EmberwildGearInventory.SAVE_LIMIT)fail('背包無效');
   for(const g of s.bag)if(g?.acquiredAt!==undefined&&(!Number.isSafeInteger(g.acquiredAt)||g.acquiredAt<0))fail('裝備取得時間無效');
