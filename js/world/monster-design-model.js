@@ -1,14 +1,13 @@
 /* Shared rules for configurable monster roles and BOSS-stage lineups. */
 (function(root){
   const roaming=m=>['normal','elite'].includes(m.kind)&&m.enabled!==false;
-  const stageEligible=m=>m.kind!=='final'&&(m.kind!=='boss'||m.enabled!==false)&&(m.bossStageCount||0)>0;
+  const stageEligible=m=>(m.kind!=='boss'||m.enabled!==false)&&(m.bossStageCount||0)>0;
   function stagePool(maps,monsters,mi){
     return monsters.filter(m=>m.mapIndex===mi&&stageEligible(m)).map(row=>({row,kind:row.kind==='boss'?'boss':row.kind==='elite'||row.bossStageElite?'elite':'normal',count:row.bossStageCount,order:row.bossStageOrder??(row.kind==='boss'?100:10)}));
   }
   function stageIssues(maps,monsters,limit=20){
     const issues=[];
     for(const [mi,map]of maps.entries()){
-      if(map.mapType==='final')continue;
       if(map.bossStageMode!==undefined&&!['fixed','random'].includes(map.bossStageMode))issues.push('BOSS 關卡模式無效：'+map.name);
       const pool=stagePool(maps,monsters,mi),total=pool.reduce((n,s)=>n+s.count,0);
       if(map.bossEnabled===false)continue;
@@ -41,7 +40,7 @@
     let match=String(key).match(/^form:(\d+):(\d+):(\d+)$/);
     if(match){const [job,slot,index]=match.slice(1).map(Number),form=doc.equipmentForms?.[job]?.[slot]?.[index];return form?{job,slot,index,form}:null;}
     match=String(key).match(/^boss:(\d+):(\d+)$/);
-    if(match){const [region,job]=match.slice(1).map(Number),map=doc.balanceSettings?.maps?.catalog?.[region];return map&&map.mapType!=='final'&&doc.classes?.[job]?{region,job}:null;}
+    if(match){const [region,job]=match.slice(1).map(Number),map=doc.balanceSettings?.maps?.catalog?.[region];return map&&doc.classes?.[job]?{region,job}:null;}
     return null;
   }
   const api={roaming,stageEligible,stagePool,stageIssues,stageRows,equipmentRef};

@@ -325,11 +325,6 @@
     "掉落規則各自獨立判定，再受怪物 maxDrops 限制。掉寶率詞條為乘算加成：基礎率 × (1 + 全隊掉寶率%)，封頂 100%。",
     "economy 控制裝備／材料／治療藥水販售價格；items.sellPrice 控制各商店道具賣價。",
     "equipment.salvage.extraRewards 可依最高詞條品質追加分解產物。",
-    "maps.catalog.mapType 可為 normal / final；final 地圖為固定關卡編成，必須有 1 名 final 首領，並可配置 normal 小怪。",
-    "maps.catalog.progressionGate 決定哪一張 final 地圖負責開放通關後區域；必須恰好一張。",
-    "普通怪以 monsters.catalog.mapIndex 分配；final 地圖使用 stageCount / stageElite / stageOrder 決定小怪數量、型態與集火隊列。",
-    "final 地圖可包含 1 名 final 首領與任意 normal 小怪；normal 小怪以 stageCount、stageElite、stageOrder 組成固定關卡。",
-    "final 關卡只有在首領與全部隨從都被擊敗後才算完成；提前擊殺首領不會提前解鎖 progressionGate。",
     "一般地圖不再隨機遭遇 BOSS；普通／菁英擊殺累積 monsters.bossMeter 進度，滿 progressPerCharge 後增加 1 次 BOSS 挑戰。",
     "一般地圖 BOSS 關卡以 bossStageCount / bossStageElite / bossStageOrder 自訂隨從；BOSS 可配置多種變體；maps.catalog.bossStageMode=fixed/random，隨機模式以 bossStageRandomCount 決定出場數，依 spawnWeight 抽取且至少包含一名 BOSS。",
     "supportSkills[].duration 與附魔 items[].duration 為舊格式時間（戰鬥回合）；遊戲依 combat.seconds.durationReferenceSeconds 換算成 timing.durationSeconds，實際以秒數計時。",
@@ -5660,12 +5655,6 @@
         "eliteDefense": 1.43,
         "bossDefense": 1.2
       },
-      "finalBoss": {
-        "level": 40,
-        "hp": 5500,
-        "attack": 95,
-        "defense": 35
-      },
       "awakened": {
         "threshold": 30,
         "hpBaseMultiplier": 1,
@@ -6352,12 +6341,6 @@
         "weaken": 0.7,
         "resistance": 0.75
       },
-      "finalBoss": {
-        "enrageAfterTurn": 45,
-        "enrageMultiplier": 4,
-        "specialEveryTurns": 5,
-        "specialMultiplier": 1.65
-      },
       "autoPotionThreshold": 0.35,
       "defeatGoldLoss": 0.05,
       "groupSize": {
@@ -6378,8 +6361,7 @@
         "kind": {
           "normal": 0,
           "elite": 2,
-          "boss": 4,
-          "final": 6
+          "boss": 4
         },
         "difficultyBonus": 2
       },
@@ -6473,10 +6455,6 @@
           "source": "actor-turns",
           "resourceBudget": 100,
           "recoveryReferencePeriods": 10
-        },
-        "finalBoss": {
-          "enrageAfterSeconds": 135,
-          "specialIntervalSeconds": 15
         },
         "actionModel": "independent",
         "recovery": {
@@ -7161,8 +7139,6 @@
           "icon": "",
           "color": "#34483a",
           "parallel": false,
-          "mapType": "normal",
-          "progressionGate": false,
           "eliteEnabled": true,
           "eliteChance": 0.06,
           "bossEnabled": true,
@@ -7180,8 +7156,6 @@
           "icon": "",
           "color": "#8c643b",
           "parallel": false,
-          "mapType": "normal",
-          "progressionGate": false,
           "eliteEnabled": true,
           "eliteChance": 0.06,
           "bossEnabled": true,
@@ -7388,8 +7362,7 @@
           "type": "material",
           "key": "光輝碎塊",
           "kinds": [
-            "boss",
-            "final"
+            "boss"
           ],
           "chanceByDifficulty": [
             0.004,
@@ -7732,8 +7705,7 @@
           "type": "monsterGear",
           "key": "",
           "kinds": [
-            "boss",
-            "final"
+            "boss"
           ],
           "chanceByDifficulty": [
             0.0666667,
@@ -7819,8 +7791,7 @@
           "type": "gemPool",
           "key": "",
           "kinds": [
-            "boss",
-            "final"
+            "boss"
           ],
           "chanceByDifficulty": [
             0.0297,
@@ -8554,8 +8525,7 @@
           "type": "monsterGear",
           "key": "",
           "kinds": [
-            "boss",
-            "final"
+            "boss"
           ],
           "chanceByDifficulty": [
             0.0666667,
@@ -8585,8 +8555,7 @@
           "type": "gemPool",
           "key": "",
           "kinds": [
-            "boss",
-            "final"
+            "boss"
           ],
           "chanceByDifficulty": [
             0.0297,
@@ -9904,8 +9873,7 @@
       "kinds": [
         "normal",
         "elite",
-        "boss",
-        "final"
+        "boss"
       ]
     },
     "catalog": [
@@ -9953,8 +9921,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10004,8 +9971,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10054,8 +10020,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10104,8 +10069,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10154,8 +10118,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10204,8 +10167,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10254,8 +10216,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10304,8 +10265,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10354,8 +10314,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"
@@ -10404,8 +10363,7 @@
           "kinds": [
             "normal",
             "elite",
-            "boss",
-            "final"
+            "boss"
           ]
         },
         "job": "all"

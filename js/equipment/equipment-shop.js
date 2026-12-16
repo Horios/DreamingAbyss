@@ -7,7 +7,7 @@
   function migrateClears(p,inferLegacy=false){
     const out={};
     for(const [i,m] of GAMEPLAY_SETTINGS.maps.catalog.entries()){
-      if(p.mapClears?.[m.id]===true||inferLegacy&&(Number(p.achievements?.bossKills?.[i])>0||(p.etherBossClaims||[]).some(key=>String(key).startsWith(i+':'))||(m.mapType==='final'&&p.cleared)))out[m.id]=true;
+      if(p.mapClears?.[m.id]===true||inferLegacy&&(Number(p.achievements?.bossKills?.[i])>0||(p.etherBossClaims||[]).some(key=>String(key).startsWith(i+':'))))out[m.id]=true;
     }
     // Retain clears if the designer temporarily removes a map from the catalog.
     for(const [id,clear] of Object.entries(p.mapClears||{}))if(clear===true)out[id]=true;

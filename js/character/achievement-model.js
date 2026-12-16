@@ -6,7 +6,7 @@
   function catalog(maps){return (maps||[]).flatMap((m,i)=>{
     const row=(kind,count=0)=>({id:id(i,kind,count),mapIndex:i,kind,count,name:kind==='open'?`開啟${m.name}`:`${m.name} · 擊敗${kind==='elite'?'菁英':'BOSS'} ${count} 隻`});
     const out=[row('open')];for(const kind of ['elite','boss']){
-      if(kind==='elite'&&(m.mapType==='final'||m.eliteEnabled===false)||kind==='boss'&&m.mapType!=='final'&&m.bossEnabled===false)continue;
+      if(kind==='elite'&&m.eliteEnabled===false||kind==='boss'&&m.bossEnabled===false)continue;
       for(let n=STEP;n<=MAX;n+=STEP)out.push(row(kind,n));
     }return out;
   });}

@@ -183,7 +183,7 @@
   const states=EmberwildControlState.states;
   for(const [actorId,c] of Object.entries(states))for(const kind of ['polymorph','freeze','fear','rage'])if(c[kind]){
    const row=c[kind];if(row.secondsUntil!==undefined)continue;if(kind==='rage'&&Number.isInteger(row.tauntHeroJob)||kind==='polymorph')continue;
-   const x=unit(actorId),duration=t?((x?.kind==='boss'||x?.kind==='final')&&kind!=='fear'?t.bossDurationSeconds:t.durationSeconds):row.turns*config().actionReferenceSeconds;
+   const x=unit(actorId),duration=t?(x?.kind==='boss'&&kind!=='fear'?t.bossDurationSeconds:t.durationSeconds):row.turns*config().actionReferenceSeconds;
    row.secondsUntil=partyClock+duration;row.total=duration;row.turns=duration;
    addTimer('control:'+actorId+':'+kind,actorId,duration,null,{kind:'control',control:kind},kind==='freeze');
   }
@@ -324,19 +324,18 @@
  function finish(){
   if(!ended&&living().length)retreatMinionsAfterBoss();
   if(ended||!foes.length||living().length&&foes.some(e=>e.hp>0))return false;
-  ended=true;const victory=living().length>0,finalAttempt=foes.some(e=>e.kind==='final');
+  ended=true;const victory=living().length>0;
   EmberwildBattleSummary.finish(victory?'victory':'wipe');
   for(const e of foes)if(e.hp<=0&&!e.rewarded)rewardGroupKill(e);
-  const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active||finalAttempt;
+  const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active;
   EmberwildCombatEvents.clear(false,victory&&!special);EmberwildTokenCombatState.restore([]);
   if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{effects=effects.filter(f=>f.kind!=='poison'&&f.kind!=='blind');cleanTimers();reviveFallen();phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
   if(!victory){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));note('全隊戰敗，生命已回滿。');refillParty();foes=[];enemy=null;}
-  else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');if(foes.some(e=>e.kind==='final'))running=false;}
+  else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');}
   if(activeBattleStat)finalizeBattleStatistics(victory?'victory':'wipe');
-  if(finalAttempt){if(victory)EmberwildFinalEncounter.complete(party.map);else EmberwildFinalEncounter.fail(party.map);}
   if(quest)EmberwildQuestEncounter.complete(quest);else if(victory&&party.bossChallenge?.active)EmberwildBossEncounter.complete();
-  // Quest and final-stage eligibility is taken before their completion hooks run.
-  if(!victory&&!quest&&!finalAttempt)globalThis.EmberwildAutoRetry?.afterWipe();
+  // Quest eligibility is taken before its completion hook runs.
+  if(!victory&&!quest)globalThis.EmberwildAutoRetry?.afterWipe();
   return true;
  }
  function thresholds(){return {...config().recovery,...party.explorationRecovery};}
@@ -435,11 +434,11 @@
  const oldReset=resetEncounter;resetEncounter=function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;};
  const MAX_FOES=5;
  const oldSpawn=spawnGroup;spawnGroup=function(...args){
-  const normal=!party.bossChallenge?.active&&!party.questChallenge&&!isFinalMap(party.map),cds=copy(actorCooldowns),supports=copy(supportCooldowns),ids=new Set(party.members.map(key)),vitals=party.members.map(h=>({h,hp:h.hp,mp:h.mp,shield:h.shield})),kept=effects.filter(f=>ids.has(f.target)),statuses=statusList().filter(s=>ids.has(s.targetKey)),controls=EmberwildControlCombatState.pack();
+  const normal=!party.bossChallenge?.active&&!party.questChallenge,cds=copy(actorCooldowns),supports=copy(supportCooldowns),ids=new Set(party.members.map(key)),vitals=party.members.map(h=>({h,hp:h.hp,mp:h.mp,shield:h.shield})),kept=effects.filter(f=>ids.has(f.target)),statuses=statusList().filter(s=>ids.has(s.targetKey)),controls=EmberwildControlCombatState.pack();
   continuing=normal;let out;try{out=oldSpawn(...args);}finally{continuing=false;}
   // At most five foes per encounter. Bosses are kept first; the rest keep their
   // configured order, which is also the order simultaneous deaths resolve in.
-  if(foes.length>MAX_FOES){const keep=new Set(foes.filter(e=>['boss','final'].includes(e.kind)).slice(0,MAX_FOES));for(const e of foes){if(keep.size>=MAX_FOES)break;keep.add(e);}foes=foes.filter(e=>keep.has(e));enemy=foes[0];}
+  if(foes.length>MAX_FOES){const keep=new Set(foes.filter(e=>e.kind==='boss').slice(0,MAX_FOES));for(const e of foes){if(keep.size>=MAX_FOES)break;keep.add(e);}foes=foes.filter(e=>keep.has(e));enemy=foes[0];}
   if(normal){for(const v of vitals){v.h.hp=Math.min(v.hp,stats(v.h).hp);if(v.mp!==undefined)v.h.mp=v.mp;v.h.shield=v.shield;}effects=kept;EmberwildStatusCombatState.seconds.replaceInstances(statuses);EmberwildControlCombatState.restore({...controls,states:Object.fromEntries(Object.entries(controls.states).filter(([id])=>ids.has(id))),summons:[]});}
   actorCooldowns=cds;supportCooldowns=supports;needsRoster=true;return out;
  };
@@ -462,7 +461,6 @@
   reduceCooldownSeconds(h,seconds){if(!engine?.actors.some(a=>a.definition.id===key(h))||!(seconds>0))return false;const a=engine.find(key(h)),now=engine.now;for(const box of [a.ready,a.readyArchive])for(const id of Object.keys(box))box[id]=Math.max(now,box[id]-Math.round(seconds*1e6));return true;},
   cooldownReductionText(source,points){return Schema.cooldownReductionText(source,points,cdr());},
   cooldownReductionSummary(points){const t=Schema.cooldownReductionTotals(points,cdr()),r=n=>Math.round(n*1e6)/1e6,parts=[];if(t.percent>0)parts.push('−'+r(t.percent)+'%');if(t.flat>0)parts.push('−'+r(t.flat)+' 秒');return parts.join(' ')||'−0 秒';},
-  bossMultiplier(e){const f=GAMEPLAY_SETTINGS.combat.finalBoss,schedule=config().finalBoss,elapsed=partyClock-encounterStart;if(elapsed>schedule.enrageAfterSeconds)return f.enrageMultiplier;e.secondsSpecialAt??=encounterStart+schedule.specialIntervalSeconds;if(partyClock>=e.secondsSpecialAt){while(e.secondsSpecialAt<=partyClock)e.secondsSpecialAt+=schedule.specialIntervalSeconds;return f.specialMultiplier;}return 1;}
  };
  install(source);
  if(party)migrateLegacy();

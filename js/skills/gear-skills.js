@@ -151,7 +151,7 @@
   };
   globalThis.__EMBERWILD_PICKPOCKET_LOOT=function(e){
     const gained={gold:0,material:0};
-    if(!e||e.kind==='boss'||e.kind==='final'||!party)return gained;
+    if(!e||e.kind==='boss'||!party)return gained;
     const sk=S()?.byId('pickpocket');
     if(!sk||sk.disabled)return gained;
     for(const h of heroes()){

@@ -19,12 +19,6 @@
     "eliteDefense": 1.43,
     "bossDefense": 1.2
   },
-  "finalBoss": {
-    "level": 40,
-    "hp": 5500,
-    "attack": 95,
-    "defense": 35
-  },
   "awakened": {
     "threshold": 30,
     "hpBaseMultiplier": 1,

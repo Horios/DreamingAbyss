@@ -320,7 +320,7 @@ if(typeof rewardGroupKill==='function'){
     const out=levelRewardGroupKillBase(e);
     if(eligible&&e.rewarded&&party){
       const cfg=levelSettings();
-      const raw=e.kind==='boss'||e.kind==='final'?cfg.bossKillXp:e.kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp;
+      const raw=e.kind==='boss'?cfg.bossKillXp:e.kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp;
       const killXp=Math.max(0,Math.floor(Number(raw)||0));
       if(killXp>0)for(const h of heroes())gainCharacterXp(h,killXp);
     }

@@ -33,7 +33,7 @@
   });
   const hp=units.reduce((n,e)=>n+e.hp,0),max=units.reduce((n,e)=>n+e.max,0);
   let name=ended?.name||currentExplorationName();
-  const boss=source.find(e=>e.kind==='boss'||e.kind==='final');if(boss&&!name.includes(boss.name))name+=' · '+boss.name;
+  const boss=source.find(e=>e.kind==='boss');if(boss&&!name.includes(boss.name))name+=' · '+boss.name;
   return {units,allies,hp,max,percent:max?hp/max*100:0,alive:units.filter(e=>e.alive).length,total:units.length,
    result:ended?.result||null,name};
  }
@@ -42,7 +42,7 @@
  const MONSTER_PAINTINGS=new Set(['map0_mob0','map0_mob1','map0_mob2','map0_boss','map1_mob0','map1_mob1','map1_mob2','map1_boss']);
  function artwork(e){
   if(artworkOwner!==party){monsterArtwork.clear();usedArtwork.clear();artworkOwner=party;}
-  if(globalThis.EmberwildAvatars?.style==='artwork'){const id=String(e.monsterId||''),boss=e.kind==='boss'||e.kind==='final';
+  if(globalThis.EmberwildAvatars?.style==='artwork'){const id=String(e.monsterId||''),boss=e.kind==='boss';
    if(MONSTER_PAINTINGS.has(id)){const file=id+(e.kind==='elite'&&!boss&&id!=='map0_boss'&&id!=='map1_boss'?'-elite':'');return `<img class="monster-img" src="data/art/monsters/${file}.webp?v=20261214-v0321" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=20261214-v0321&r='+Date.now();}">`;}}
   const name=baseMonsterName(e);if(monsterArtwork.has(name))return monsterArtwork.get(name);
   let html=enemyArt(e);
@@ -93,7 +93,7 @@
    const artKey=ally?EmberwildAvatars.resolvedId(e):[baseMonsterName(e),e.monsterId,e.kind,e.mat,e.element,e.icon,e.race,globalThis.EmberwildAvatars?.style].join('|');
    if(node.dataset.artKey!==artKey){node.querySelector('.enemy-icon-art').innerHTML=ally?EmberwildAvatars.control(e).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+EmberwildAvatars.resolvedId(e)+'">').replace(/<\/(?:button|span)>$/,'</span>'):artwork(e);node.dataset.artKey=artKey;}
    const flash=ally?null:flashes.get(row.id),state=row.alive?(row.acting?'目前行動':'存活'):ally?'倒下':'已擊敗';
-   node.classList.toggle('is-dead',!row.alive);node.classList.toggle('is-acting',row.acting);node.classList.toggle('is-boss',!ally&&(e.kind==='boss'||e.kind==='final'));
+   node.classList.toggle('is-dead',!row.alive);node.classList.toggle('is-acting',row.acting);node.classList.toggle('is-boss',!ally&&e.kind==='boss');
    node.classList.toggle('is-elite',!ally&&e.kind==='elite');
    node.dataset.effect=flash?.effect||'';
    node.title=name+' · '+state+(ally?'':' · '+fmt(row.hp)+' / '+fmt(row.max)+' HP');node.setAttribute('aria-label',name+' · 查看戰鬥詳細資訊');

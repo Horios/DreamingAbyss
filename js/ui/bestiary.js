@@ -5,7 +5,7 @@
   'use strict';
   let expandedMaps=null;
   const unique=list=>[...new Set(list.filter(Boolean))];
-  const isBossKind=k=>k==='boss'||k==='final';
+  const isBossKind=k=>k==='boss';
   function regions(){return (globalThis.explorationMapChoices?.('boss')||MAPS.map((m,i)=>({index:i,name:m.name,unlocked:true}))).filter(x=>x.unlocked);}
   function ensureExpanded(rows){
     if(!(expandedMaps instanceof Set)){
@@ -86,7 +86,7 @@
     const trait=globalThis.EmberwildMonsterTraits?.[m.id];
     const traitHTML=trait?`<p class="bestiary-drop bestiary-trait"><b>怪物特性</b>${esc(trait.title)}：${esc(trait.summary)}</p>`:'';
     if(isBossKind(m.kind)){
-      const dropKind=m.kind==='final'?'final':'boss';
+      const dropKind='boss';
       const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,[dropKind]));
       return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${traitHTML}${guide}${dropHTML(drops(m,dropKind))}</div></article>`;
     }

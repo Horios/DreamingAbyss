@@ -30,7 +30,7 @@
   function nearMonsters(){
     // Near the current map's level range (character levels were removed in v0.161).
     const h=playerHero(),here=MAPS[questRegion(h)]||MAPS[0],min=Math.max(1,here.min-5),max=here.max+5;
-    const rows=GAMEPLAY_SETTINGS.monsters.catalog.filter(m=>m.kind==='normal'&&m.enabled!==false&&solo.canVisit(m.mapIndex,h)&&!worldIsFinalMap(m.mapIndex)&&MAPS[m.mapIndex].max>=min&&MAPS[m.mapIndex].min<=max);
+    const rows=GAMEPLAY_SETTINGS.monsters.catalog.filter(m=>m.kind==='normal'&&m.enabled!==false&&solo.canVisit(m.mapIndex,h)&&MAPS[m.mapIndex].max>=min&&MAPS[m.mapIndex].min<=max);
     return rows.map(m=>({...m,levelMin:Math.max(min,MAPS[m.mapIndex].min),levelMax:Math.min(max,MAPS[m.mapIndex].max)}));
   }
   function resolveObjectives(q,map){

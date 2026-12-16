@@ -61,7 +61,7 @@
   }
   generateMarket=function(){
     const serial=(Number.isSafeInteger(party?.market?.serial)?party.market.serial:0)+1;
-    const tier=Math.max(1,regionTier((typeof worldIsFinalMap==='function'&&worldIsFinalMap(party.map))?Math.max(0,party.map-1):party.map)),offers=[];
+    const tier=Math.max(1,regionTier(party.map)),offers=[];
     for(let i=0;i<SHOP_SETTINGS.randomOffers.offerCount;i++){const rule=weightedRule();if(!rule)break;offers.push(offerFromRule(rule,serial,offers.length,tier));}
     for(const rule of SHOP_SETTINGS.randomOffers.entries)if(rule.enabled&&rule.selection==='extra'&&Math.random()<rule.chance)offers.push(offerFromRule(rule,serial,offers.length,tier));
     return {serial,offers,dayKey:localDayKey(),refreshCount:party?.market?.refreshCount||0};

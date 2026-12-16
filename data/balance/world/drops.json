@@ -194,8 +194,7 @@
       "type": "material",
       "key": "光輝碎塊",
       "kinds": [
-        "boss",
-        "final"
+        "boss"
       ],
       "chanceByDifficulty": [
         0.004,
@@ -538,8 +537,7 @@
       "type": "monsterGear",
       "key": "",
       "kinds": [
-        "boss",
-        "final"
+        "boss"
       ],
       "chanceByDifficulty": [
         0.0666667,
@@ -625,8 +623,7 @@
       "type": "gemPool",
       "key": "",
       "kinds": [
-        "boss",
-        "final"
+        "boss"
       ],
       "chanceByDifficulty": [
         0.0297,
@@ -1360,8 +1357,7 @@
       "type": "monsterGear",
       "key": "",
       "kinds": [
-        "boss",
-        "final"
+        "boss"
       ],
       "chanceByDifficulty": [
         0.0666667,
@@ -1391,8 +1387,7 @@
       "type": "gemPool",
       "key": "",
       "kinds": [
-        "boss",
-        "final"
+        "boss"
       ],
       "chanceByDifficulty": [
         0.0297,

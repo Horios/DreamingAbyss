@@ -11,7 +11,7 @@
 
   function clamp01(v,fallback=0){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):fallback;}
   function int0(v,fallback=0){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.round(v)):fallback;}
-  function isBossEnemy(e){return !!e&&(e.kind==='boss'||e.kind==='final');}
+  function isBossEnemy(e){return !!e&&e.kind==='boss';}
   function stateFor(id,create=true){if(!id)return null;if(!controlStates[id]&&create)controlStates[id]={};return controlStates[id]||null;}
   function isPolymorphed(e){const p=stateFor(e?.id,false)?.polymorph;return !!(e&&e.hp>0&&p&&p.shield>0&&p.turns>0);}
   function cleanState(id){const s=stateFor(id,false);if(s&&!Object.keys(s).length)delete controlStates[id];}
@@ -180,7 +180,7 @@
     if(target.__controlSummon){
       target.hp=Math.max(0,target.hp-1);note(combatEnemyName(e)+' 攻擊 '+target.name+'，陷阱生命 -1（剩餘 '+target.hp+'）。','enemyDamage');onTrapHit(target,e);return;
     }
-    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=e.kind==='final'?(DreamingAbyssSecondsCombat.bossMultiplier(e)):1;
+    const h=target,beforeHp=h.hp,v=battleStats(h),ev=enemyBattleStats(e),c=GAMEPLAY_SETTINGS.combat,multi=1;
     const formula=c.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:c.defenseEffectiveness,minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const effectiveDefense=Math.max(0,v.def*(1-Math.min(.95,ev.defenseIgnore))-ev.pierce);
     let hit=Math.max(minimumDamage,Math.round(ev.atk*(1-Math.min(c.caps.weaken,effectTotal(e.id,'weaken')))*multi*attackCoefficient-effectiveDefense*defenseCoefficient));

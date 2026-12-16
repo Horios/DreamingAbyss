@@ -71,11 +71,9 @@
   document.head.appendChild(style);
 
   const safeEsc=s=>typeof esc==='function'?esc(String(s)):String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const isFinal=mi=>typeof globalThis.isFinalMap==='function'?globalThis.isFinalMap(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.mapType==='final';
   const mapCfg=mi=>typeof globalThis.worldMapConfig==='function'?globalThis.worldMapConfig(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi];
   const progressEntry=mi=>typeof globalThis.bossProgressEntry==='function'?globalThis.bossProgressEntry(mi):(party?.bossProgress?.[mapCfg(mi)?.id]||{progress:0,charges:0});
   const bossRows=mi=>typeof globalThis.configuredBossStageRows==='function'?globalThis.configuredBossStageRows(mi,Math.random,{preview:true}):[];
-  const finalRows=mi=>typeof globalThis.configuredFinalStageRows==='function'?globalThis.configuredFinalStageRows(mi):[];
   const fmt=n=>Math.round((Number(n)||0)*100)/100;
   function tooltip(label,text){return `<button type="button" class="icon-help" title="${safeEsc(text)}" aria-label="${safeEsc(label+'：'+text)}">?</button>`;}
   globalThis.restartExploration=function(){
@@ -94,10 +92,6 @@
   }
 
   function bossBlock(mi){
-    if(isFinal(mi)){
-      const rows=finalRows(mi),total=rows.reduce((n,x)=>n+(x.count||0),0)||1;
-      return `<div class="boss-compact"><div class="boss-head"><b>終局關卡</b><span class="tag">${total} 隻</span></div><div class="boss-meta"><span>固定編成</span><span>${party?.bossChallenge?.active?'挑戰中':'直接由探索進入'}</span></div></div>`;
-    }
     const cfg=mapCfg(mi),bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=progressEntry(mi),enabled=cfg?.bossEnabled!==false,active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,total=enabled?bossRows(mi).reduce((n,x)=>n+(x.count||0),0):0,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,(Number(entry.progress)||0)/bm.progressPerCharge*100));
     const defeatAction=party?.bossDefeatAction==='retry'?'retry':'explore';
     const defeatToggle=`<div class="boss-defeat-toggle"><span>戰敗時（不消耗次數）：</span><div class="boss-defeat-toggle-group" role="group" aria-label="BOSS 戰敗後行為"><button type="button" class="${defeatAction==='explore'?'primary':''}" aria-pressed="${defeatAction==='explore'}" onclick="setBossDefeatAction('explore')">自動退回一般探索</button><button type="button" class="${defeatAction==='retry'?'primary':''}" aria-pressed="${defeatAction==='retry'}" onclick="setBossDefeatAction('retry')">自動重試 BOSS</button></div></div>`;
@@ -106,7 +100,7 @@
 
   let destinationOwner=null,destination={category:'explore',map:0,quest:''};
   function selectedDestination(){
-    if(destinationOwner!==party){destinationOwner=party;destination={category:isFinal(party.map)?'boss':'explore',map:party.map,quest:''};}
+    if(destinationOwner!==party){destinationOwner=party;destination={category:'explore',map:party.map,quest:''};}
     return destination;
   }
   globalThis.selectedExplorationCategory=()=>party?selectedDestination().category:'explore';
@@ -115,8 +109,8 @@
   // v0.185: the party potion supply, shown open in the 冒險配置 dialog.
   globalThis.explorationCompactSupply=()=>compactSupply().replace('<details>','<details class="exploration-supply" open>');
   globalThis.selectedExplorationMap=()=>party?selectedDestination().map:0;
-  globalThis.explorationMapChoices=category=>MAPS.map((m,i)=>({m,i})).filter(({i})=>category==='boss'||!isFinal(i)).map(({m,i})=>({index:i,name:m.name,min:m.min,recommendedGearLevel:mapRecommendedGearLevel(i),unlocked:canVisit(i)}));
-  globalThis.setExplorationCategory=function(category){if(!['explore','boss','quest'].includes(category))return;const d=selectedDestination();d.category=category;const maps=MAPS.map((_,i)=>i).filter(i=>category==='boss'||!isFinal(i));if(category!=='quest'&&!maps.includes(d.map))d.map=maps[0]??0;render();};
+  globalThis.explorationMapChoices=category=>MAPS.map((m,i)=>({m,i})).map(({m,i})=>({index:i,name:m.name,min:m.min,recommendedGearLevel:mapRecommendedGearLevel(i),unlocked:canVisit(i)}));
+  globalThis.setExplorationCategory=function(category){if(!['explore','boss','quest'].includes(category))return;const d=selectedDestination();d.category=category;const maps=MAPS.map((_,i)=>i);if(category!=='quest'&&!maps.includes(d.map))d.map=maps[0]??0;render();};
   globalThis.selectExplorationMap=function(mi){const d=selectedDestination();if(!MAPS[mi])return;d.map=mi;render();};
   globalThis.selectQuestEncounter=function(key){selectedDestination().quest=key;render();};
   const busy=()=>!!globalThis.__EMBERWILD_TEAMS?.busy();
@@ -137,7 +131,7 @@
     globalThis.expeditionChallengeResult=null;
     if(party.bossChallenge?.active&&d.category==='boss'&&d.map===party.map)return toggleBattle();
     chooseMap(d.map);
-    if(d.category==='boss'&&!isFinal(d.map))return startBossChallenge();
+    if(d.category==='boss')return startBossChallenge();
     return toggleBattle();
   };
   globalThis.refreshExplorationStatus=function(){
@@ -147,9 +141,9 @@
   function expeditionControlCard(){
     const d=selectedDestination(),mi=d.map,mode=party.difficulty||0,questRows=globalThis.questEncounterRows?.()||[];
     if(!questRows.some(x=>x.key===d.quest))d.quest=questRows.find(x=>x.unlocked)?.key||questRows[0]?.key||'';
-    const q=questRows.find(x=>x.key===d.quest),maps=MAPS.map((m,i)=>({m,i})).filter(({i})=>d.category==='boss'||!isFinal(i));
-    const enemies=d.category==='quest'?(q?.enemies||[]).map(x=>{const row=monsterCatalog().find(m=>m.id===x.monsterId);return (row?.name||x.monsterId)+' ×'+x.count;}):d.category==='boss'?(isFinal(mi)?finalRows(mi):bossRows(mi)).map(x=>x.row.name+' ×'+x.count):monsterCatalog().filter(m=>m.mapIndex===mi&&['normal','elite'].includes(m.kind)&&m.enabled!==false).map(m=>m.name);
-    const info=d.category==='quest'?(q?`任務來源：${safeEsc(q.source)} · ${q.completed?'已通關':q.unlocked?'已開放':'尚未符合任務進度'} · ${q.repeatable?'可重複挑戰':'完成後不可重複挑戰'}`:'依任務進度開放，目前沒有已設定的任務關卡。'):d.category==='boss'&&!isFinal(mi)?`累積挑戰 ${progressEntry(mi).charges} 次 · 保留原有連續挑戰與獎勵規則`:`推薦等級 ${mapRecommendedGearLevel(mi)}（目前人物 Lv.${globalThis.EmberwildStages?.characterLevel?.(playerHero())??1}） · ${isFinal(mi)?'擊敗全部敵人後結束挑戰':'持續探索，直到暫停或停止'}`;
+    const q=questRows.find(x=>x.key===d.quest),maps=MAPS.map((m,i)=>({m,i}));
+    const enemies=d.category==='quest'?(q?.enemies||[]).map(x=>{const row=monsterCatalog().find(m=>m.id===x.monsterId);return (row?.name||x.monsterId)+' ×'+x.count;}):d.category==='boss'?bossRows(mi).map(x=>x.row.name+' ×'+x.count):monsterCatalog().filter(m=>m.mapIndex===mi&&['normal','elite'].includes(m.kind)&&m.enabled!==false).map(m=>m.name);
+    const info=d.category==='quest'?(q?`任務來源：${safeEsc(q.source)} · ${q.completed?'已通關':q.unlocked?'已開放':'尚未符合任務進度'} · ${q.repeatable?'可重複挑戰':'完成後不可重複挑戰'}`:'依任務進度開放，目前沒有已設定的任務關卡。'):d.category==='boss'?`累積挑戰 ${progressEntry(mi).charges} 次 · 保留原有連續挑戰與獎勵規則`:`推薦等級 ${mapRecommendedGearLevel(mi)}（目前人物 Lv.${globalThis.EmberwildStages?.characterLevel?.(playerHero())??1}） · 持續探索，直到暫停或停止`;
     const result=globalThis.expeditionChallengeResult;
     return `<section class="panel battle-map-column expedition-control-card"><div class="control-head"><h2>探索與挑戰</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div><div class="exploration-categories" role="group" aria-label="關卡分類">${[['explore','一般探索'],['boss','BOSS 難關'],['quest','任務關卡']].map(([id,name])=>`<button aria-pressed="${d.category===id}" class="${d.category===id?'primary':''}" onclick="setExplorationCategory('${id}')">${name}</button>`).join('')}</div><div class="exploration-selection"><label><span>${d.category==='quest'?'任務關卡':'選擇地圖'}</span>${d.category==='quest'?`<select aria-label="任務關卡" onchange="selectQuestEncounter(this.value)">${questRows.map(x=>`<option value="${x.key}" ${x.key===d.quest?'selected':''}>${safeEsc(x.name)} · ${x.unlocked?'可挑戰':x.completed?'已完成':'未解鎖'}</option>`).join('')||'<option>目前無任務關卡</option>'}</select>`:`<select aria-label="探索地圖" onchange="selectExplorationMap(Number(this.value))">${maps.map(({m,i})=>`<option value="${i}" ${i===mi?'selected':''}>${safeEsc(m.name)} · 推薦等級 ${mapRecommendedGearLevel(i)}${canVisit(i)?'':' · 未解鎖'}</option>`).join('')}</select>`}</label><div class="exploration-destination-detail"><b>${safeEsc(d.category==='quest'?q?.name||'任務關卡':MAPS[mi]?.name)}</b><p>${info}</p><p>敵人：${safeEsc(enemies.join('、')||'未設定')}</p></div><div class="exploration-primary-actions">${explorationControlButtons()}</div></div><div class="exploration-live-status"><span>目前${running||busy()?'探索':'所在'}：</span><b data-exploration-name>${safeEsc(currentExplorationName())}</b><small>${running||busy()?'選擇其他目的地僅供準備，停止後再開始才會切換。':'選擇目的地後按下開始。'}</small></div>${result?`<div class="exploration-result" role="status">${safeEsc(result.name)} · ${result.success?'挑戰成功':'挑戰失敗'}${result.key?`<button onclick="openStory('${result.key.split('/')[0]}')">查看任務</button>`:''}</div>`:''}<div class="exploration-secondary-settings">${typeof timedBoostManagement==='function'?timedBoostManagement():''}<details class="exploration-secondary"><summary>${DIFFICULTY_OPEN.length<2?'隊伍補給':'難度與隊伍補給'}</summary><label class="control-row">${DIFFICULTY_OPEN.length<2?'':`<span>難度</span><select aria-label="探索難度" onchange="changeDifficulty(this.value)">${MODES.map((x,i)=>`<option value="${i}" ${i===mode?'selected':''}>${safeEsc(x.name)}</option>`).join('')}</select>`}<button onclick="showRegionBestiary()">目前地區圖鑑</button></label>${DIFFICULTY_OPEN.length<2?'':'<p class="small">切換難度會停止探索並放棄目前遭遇。</p>'}${compactSupply()}${combatContributionPanel()}</details></div></section>`;
   }
