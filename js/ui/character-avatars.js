@@ -21,7 +21,7 @@
   const PAINTED=new Set(['guardian','guardian-f','mage','mage-f','ranger','ranger-f','healer','healer-f','erin','veteran']);
   const STYLE_KEY='emberwild-art-style',STYLES=['artwork','simple'];
   let style='artwork';try{const v=localStorage.getItem(STYLE_KEY);if(STYLES.includes(v))style=v;}catch{}
-  const ART_VER='20261216-v0334';
+  const ART_VER='20261216-v0336-01';
   const painted=()=>style==='artwork';
   const svgOf=c=>c.art||byId.get(c.base).art;
   const retryHandler=`onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=${ART_VER}&r='+Date.now();}else{this.onerror=null;const p=this.parentElement;if(p&&globalThis.EmberwildAvatars?.svgFallback){p.innerHTML=globalThis.EmberwildAvatars.svgFallback(this.dataset.avatarKey||'');}}"`;

@@ -3144,3 +3144,10 @@ v0.333 把夥伴 id 改成字串（`lorne`、`irene`），但序章、主線與�
 - `tutorial-model.js`、`tutorial-runtime.js`、`tutorials.json`：「持有指定夥伴的招募券」條件改用字串 id，招募戰士教學的條件改為 `lorne`。
 - `companion-unlocks.js`：載入存檔時把舊編號的招募券（10、13）換成 `lorne`、`irene`，已經拿到但不能用的招募券在既有存檔中可以直接使用。
 - `index.html`：改動模組的快取參數更新為 v0336。
+
+## v0.336.01 修復夥伴頭像消失並更換艾琳頭像
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `c2ba85b`（修復夥伴艾琳與洛恩頭像消失，更換艾琳頭像）。
+
+- `js/ui/character-avatars.js`：v0.333 夥伴 id 改為字串後，頭像元件只接受整數 key，艾琳與洛恩的頭像不顯示；改為也接受字串 key，選擇器與設定頭像不再把 key 轉成數字；`ART_VER` 更新。
+- `data/art/portraits/erin.webp`：換成新的艾琳頭像。
