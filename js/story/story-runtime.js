@@ -35,9 +35,9 @@
   case 'gearBaseGem':return Number(wornReward(h,c.key)?.skillSockets?.gems[c.slot]!=null);
   case 'encounter':return p.encounters[c.key]||0;
   case 'companions':return party.members.length-1;case 'party':return party.buildSystem?.plans?.find(x=>x.id===party.buildSystem.activeId)?.job===null?0:heroes().length;
-  case 'region':return Number(!!MAPS[Number(c.key)]&&solo.canVisit(Number(c.key),h));case 'visit':return Number(p.visits[c.key]||party.map===Number(c.key));case 'explore':return p.explore[c.key]||0;
+  case 'region':{const mi=mapRef(c.key);return Number(!!MAPS[mi]&&solo.canVisit(mi,h));}case 'visit':{const mi=mapRef(c.key);return Number(p.visits[mi]||party.map===mi);}case 'explore':return p.explore[mapRef(c.key)]||0;
   case 'kill':{const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===c.key);return m?h.kills[m.material]||0:0;}case 'kills':return h.totalKills;
-  case 'boss':return party.achievements?.bossKills[c.key]||0;case 'bosses':return sum(party.achievements?.bossKills);
+  case 'boss':return party.achievements?.bossKills[mapRef(c.key)]||0;case 'bosses':return sum(party.achievements?.bossKills);
   case 'stock':return countStock(c);case 'acquired':return p.acquired[c.itemType+':'+c.key]||0;
 
   case 'enhance':return Math.max(p.enhance,...h.bag.map(g=>g.plus||0),0);case 'enhanceLevel':return Math.max(p.enhanceLevel,...h.bag.map(g=>g.plus||0),0);case 'characterLevel':return characterLevel(h);

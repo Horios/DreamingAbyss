@@ -17,9 +17,9 @@
     if(o.type==='item')return h.consumables[o.key]||0;
     if(o.type==='kill')return h.kills[o.key]||0;
     if(o.type==='totalKills')return h.totalKills;
-    if(o.type==='region')return Number(!!MAPS[o.key]&&solo.canVisit(o.key,h));
+    if(o.type==='region'){const mi=mapRef(o.key);return Number(!!MAPS[mi]&&solo.canVisit(mi,h));}
     const values=party.achievements?.[o.type==='bossKill'?'bossKills':'eliteKills']||{};
-    return o.key===-1?Object.values(values).reduce((n,v)=>n+v,0):(values[o.key]||0);
+    return o.key===-1?Object.values(values).reduce((n,v)=>n+v,0):(values[mapRef(o.key)]||0);
   }
   function setCount(o,n){const h=playerHero();if(o.type==='potion')setHealPotionCount(o.key,n);else if(o.type==='item')h.consumables[o.key]=n;else setMaterialCount(o.key,n);}
   const tier=map=>regionTier(map);
@@ -124,7 +124,7 @@
   globalThis.sideQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:design().side.filter(sideReady).length,new:design().side.filter(q=>M.eligible(q,context())&&!playerHero().claimed.includes(q.id)&&!sideReady(q)&&!party.story?.flags['side_started_'+q.id]).length};};
   globalThis.dailyQuestReminder=function(){if(!party||!state)return {ready:0,new:0};return {ready:questReadyCount(),new:0};};
   globalThis.startSideQuest=function(id){const q=design().side.find(q=>q.id===id);if(!q||!M.eligible(q,context()))return false;party.story??={version:1,quests:{},flags:{},unlocks:{},vip:0,autoBuy:false};const key='side_started_'+id,old=party.story.flags[key];party.story.flags[key]=true;if(!save()){if(old===undefined)delete party.story.flags[key];else party.story.flags[key]=old;return false;}render();showSideQuestDialogue(q,'accept');return true;};
-  function objectiveName(o){if(o.type==='nearKill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===o.key);return (m?.name||o.key)+' · '+(MAPS[m?.mapIndex]?.name||'未知地區');}if(o.type==='salvage')return '分解裝備件數';if(o.type==='enhance')return '成功強化次數';if(['potion','item'].includes(o.type))return itemName(o.key);if(o.type==='totalKills')return '累計擊殺';if(o.type==='kill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.material===o.key);return '擊敗 '+(m?.name||o.key);}if(o.type==='region')return '開放 '+(MAPS[o.key]?.name||o.key);if(['bossKill','eliteKill'].includes(o.type))return (o.key===-1?'全部地區':MAPS[o.key]?.name||o.key)+(o.type==='bossKill'?' BOSS 擊殺':' 菁英擊殺');return o.key;}
+  function objectiveName(o){if(o.type==='nearKill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===o.key);return (m?.name||o.key)+' · '+(MAPS[m?.mapIndex]?.name||'未知地區');}if(o.type==='salvage')return '分解裝備件數';if(o.type==='enhance')return '成功強化次數';if(['potion','item'].includes(o.type))return itemName(o.key);if(o.type==='totalKills')return '累計擊殺';if(o.type==='kill'){const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.material===o.key);return '擊敗 '+(m?.name||o.key);}if(o.type==='region')return '開放 '+(MAPS[mapRef(o.key)]?.name||o.key);if(['bossKill','eliteKill'].includes(o.type))return (o.key===-1?'全部地區':MAPS[mapRef(o.key)]?.name||o.key)+(o.type==='bossKill'?' BOSS 擊殺':' 菁英擊殺');return o.key;}
   function progressHTML(q){return `<ul class="quest-objectives">${q.objectives.map(o=>`<li class="${count(o)>=o.quantity?'quest-met':''}"><span>${esc(objectiveName(o))}</span><span>${count(o)} / ${o.quantity} ${o.consume?'· 交付消耗':'· 不消耗'}</span></li>`).join('')}</ul>`;}
   function rewardText(r){
     const list=[];for(const [k,name] of [['gold','金幣'],['ore','鍛鐵'],['dust','粉塵']])if(r[k]||r[k+'PerTier'])list.push((r[k]||0)+(r[k+'PerTier']?'＋每階 '+r[k+'PerTier']:'')+' '+name);
@@ -150,7 +150,7 @@
     const counts={available:0,locked:0,done:0};
     const rows=d.side.filter(q=>q.enabled||h.claimed.includes(q.id)).map(q=>{const done=h.claimed.includes(q.id),unlocked=M.eligible(q,context()),status=done?'done':unlocked?'available':'locked';counts[status]++;return {q,done,unlocked,status};});
     const side=rows.filter(x=>sideFilter==='all'||x.status===sideFilter).map(({q,done,unlocked})=>{
-      const missing=q.prerequisites.filter(id=>!h.claimed.includes(id)).map(id=>d.side.find(p=>p.id===id)?.title||id),locks=[...(!q.enabled?['任務已停用']:[]),...(q.mapIndices.length&&!q.mapIndices.includes(party.map)?['需在 '+q.mapIndices.map(i=>MAPS[i]?.name).join('、')]:[]),...(missing.length?['前置支線：'+missing.join('、')]:[])];
+      const missing=q.prerequisites.filter(id=>!h.claimed.includes(id)).map(id=>d.side.find(p=>p.id===id)?.title||id),locks=[...(!q.enabled?['任務已停用']:[]),...(q.mapIndices.length&&!q.mapIndices.map(mapRef).includes(party.map)?['需在 '+q.mapIndices.map(mapRef).map(i=>MAPS[i]?.name).join('、')]:[]),...(missing.length?['前置支線：'+missing.join('、')]:[])];
       const speaker=q.npc||'營地委託人';
       const dialogueBlock=done&&(q.acceptDialogue||q.completeDialogue)
         ?`<div class="quest-dialogue-log">${q.acceptDialogue?`<blockquote class="quest-dialogue"><span class="quest-dialogue-tag">委託</span><b>${esc(speaker)}</b>：「${esc(q.acceptDialogue)}」</blockquote>`:''}${q.completeDialogue?`<blockquote class="quest-dialogue is-complete"><span class="quest-dialogue-tag">交付</span><b>${esc(speaker)}</b>：「${esc(q.completeDialogue)}」</blockquote>`:''}</div>`

@@ -15,8 +15,8 @@
       mkSide('slime_gel','滲水的藥膏罐','營地藥師','在無名密林收集 5 份黏稠凝膠，交給營地藥師調配防水藥膏。','林子這陣子濕氣重，大夥身上的擦傷老是好不了。幫我弄五份苔原史萊姆的凝膠回來吧，混進草藥裡能敷得牢些。','這幾份夠清亮，也沒混進爛葉子。拿去，這點工錢和料子你收好。',[objective('material','黏稠凝膠',5)],{gold:Math.round(legacy.side?.[0]?.gold??60),ore:Math.round(legacy.side?.[0]?.ore??3),dust:3,randomGems:Math.round(legacy.side?.[0]?.gem??1)}),
       mkSide('wolves','林道巡夜的隱患','巡林老獵手','擊敗 8 頭林間野狼，並帶回 4 顆完整狼牙交給巡林老獵手。','昨晚狼群都摸到營地柵欄外頭了，膽子越來越大。順路幫我教訓幾頭林間野狼，再挑四顆沒崩口的狼牙帶回來，我好掛在路口鎮一鎮。','牙口夠利，看來這回真是把領頭的幾頭都打怕了。夜裡總算能少點一根火把，謝啦。',[objective('kill','完整狼牙',8),objective('material','完整狼牙',4)],{gold:Math.round(legacy.side?.[1]?.gold??90),ore:Math.round(legacy.side?.[1]?.ore??5),dust:5,randomGems:Math.round(legacy.side?.[1]?.gem??1)}),
       mkSide('treant_core','枯枝與新芽','營地木匠','收集 3 塊活性樹芯與 2 瓶治療藥水(小)，送去給趕工修車的營地木匠。','前兩天修補貨車軸心，才發現尋常木料撐不住林裡的爛泥路。替我找三塊迷路樹精的活性樹芯，再順手帶兩瓶小瓶治療藥水來，我手背被木刺劃得實在使不上勁。','好傢伙，這樹芯裡頭還帶著生氣呢，車軸這回肯定結實。藥水也來得正好，總算不用單手敲釘子了。',[objective('material','活性樹芯',3),objective('potion','heal_small',2)],{gold:Math.round(legacy.side?.[2]?.gold??130),ore:Math.round(legacy.side?.[2]?.ore??8),dust:8,randomGems:Math.round(legacy.side?.[2]?.gem??1)}),
-      mkSide('forest_elite','霧裡的不速之客','商隊哨兵','在無名密林擊敗 2 頭菁英魔物，替營地哨兵排除林道威脅。','林子深處最近老有幾頭體格特別壯的傢伙四處晃悠，尋常哨兵根本攔不住。要是你在探索時撞上了，幫大夥兒放倒兩頭吧。','那幾頭棘手的傢伙真被你解決了？怪不得今早巡邏的人回來說林道安靜了不少。這份謝禮你一定得收下。',[objective('eliteKill',0,2)],{gold:180,ore:10,dust:10,randomGems:1},['wolves']),
-      mkSide('ancient_ring','古木的低語','老伐木工','擊敗無名密林首領古木守望者，並帶回 1 片古木年輪交給老伐木工。','林子最裡頭那棵古木守望者活了不知多少年，最近連它的根系都在發狂。你若真有本事放倒它，替我取一片古木年輪回來，我想親眼看看這片林子到底變了多少。','紋路竟然在最外圈全扭成一團了……看來這場異變比大夥想的還要深。辛苦你跑這一趟，這些東西留在我這老頭子手裡也沒用，全交給你吧。',[objective('bossKill',0,1),objective('material','古木年輪',1)],{gold:300,ore:15,dust:15,randomGems:2},['treant_core'])
+      mkSide('forest_elite','霧裡的不速之客','商隊哨兵','在無名密林擊敗 2 頭菁英魔物，替營地哨兵排除林道威脅。','林子深處最近老有幾頭體格特別壯的傢伙四處晃悠，尋常哨兵根本攔不住。要是你在探索時撞上了，幫大夥兒放倒兩頭吧。','那幾頭棘手的傢伙真被你解決了？怪不得今早巡邏的人回來說林道安靜了不少。這份謝禮你一定得收下。',[objective('eliteKill','map-nameless-forest',2)],{gold:180,ore:10,dust:10,randomGems:1},['wolves']),
+      mkSide('ancient_ring','古木的低語','老伐木工','擊敗無名密林首領古木守望者，並帶回 1 片古木年輪交給老伐木工。','林子最裡頭那棵古木守望者活了不知多少年，最近連它的根系都在發狂。你若真有本事放倒它，替我取一片古木年輪回來，我想親眼看看這片林子到底變了多少。','紋路竟然在最外圈全扭成一團了……看來這場異變比大夥想的還要深。辛苦你跑這一趟，這些東西留在我這老頭子手裡也沒用，全交給你吧。',[objective('bossKill','map-nameless-forest',1),objective('material','古木年輪',1)],{gold:300,ore:15,dust:15,randomGems:2},['treant_core'])
     ];
     const make=(id,title,description,type,key,n,max=n)=>{const q=entry(id,title);q.objectives=[{...objective(type,key,n),quantityMax:max}];q.rewards=reward();q.description=description;return q;};
     const expanded=[
@@ -33,7 +33,9 @@
     // v0.161: no character level, so quests have no level range, level objectives or XP rewards.
     for(const q of [...out.daily.entries,...(Array.isArray(out.side)?out.side:[])]){if(!q||typeof q!=='object')continue;delete q.minLevel;delete q.maxLevel;if(q.rewards&&typeof q.rewards==='object')delete q.rewards.xp;if(Array.isArray(q.objectives))q.objectives=q.objectives.filter(o=>o?.type!=='level');}
     return out;}
-  function objectivesIssues(rows,{daily=false,resolved=false,mapCount=1000,items}={}){
+  function objectivesIssues(rows,{daily=false,resolved=false,mapCount=1000,mapIds,items}={}){
+    // 地圖引用可寫地圖 id，或舊的位置數字；-1 表示全部地區（不適用於開放地圖）。
+    const mapOk=k=>int(k,0,mapCount-1)||typeof k==='string'&&(Array.isArray(mapIds)?mapIds.includes(k):/^[a-z][a-z0-9-]{0,59}$/.test(k));
     const errors=[];
     if(!Array.isArray(rows)||!rows.length||rows.length>16)return ['需求必須有 1～16 項'];
     const seen=new Set();
@@ -43,7 +45,7 @@
       if(!inventory&&o.consume)errors.push('進度型需求不能消耗');
       if((!daily||resolved)&&(o.quantityMax!==o.quantity||o.perTier!==0))errors.push('支線或已抽取需求使用固定數量');
       if(o.type==='region'&&o.quantity!==1)errors.push('開放地圖需求數量固定為 1');
-      if(['region','bossKill','eliteKill'].includes(o.type)&&!(int(o.key,0,mapCount-1)||o.key===-1&&o.type!=='region'))errors.push('需求地圖不存在');
+      if(['region','bossKill','eliteKill'].includes(o.type)&&!(mapOk(o.key)||o.key===-1&&o.type!=='region'))errors.push('需求地圖不存在');
       if(['material','potion','item','kill'].includes(o.type)&&!text(o.key))errors.push('需求名稱或 ID 無效');
       if(['totalKills','salvage','enhance'].includes(o.type)&&o.key!=='')errors.push('全怪擊殺與作業需求不指定品項');
       if(o.type==='nearKill'&&(!text(o.key)||(!resolved&&o.key!=='@nearLevel')))errors.push('附近怪物需求必須使用 @nearLevel');
@@ -81,7 +83,7 @@
       if(q.npc!==undefined&&(typeof q.npc!=='string'||q.npc.length>40||/[<>\u0000-\u001f]/.test(q.npc)))add('委託人名稱無效');
       for(const [field,label] of [['acceptDialogue','委託對白'],['completeDialogue','交付對白']])if(q[field]!==undefined&&(typeof q[field]!=='string'||q[field].length>600||/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(q[field])))add(label+'無效');
       if(!Number.isFinite(q.weight)||q.weight<=0||q.weight>1000000)add('抽選權重無效');
-      if(!Array.isArray(q.mapIndices)||q.mapIndices.length>100||new Set(q.mapIndices).size!==q.mapIndices.length||q.mapIndices.some(i=>!int(i,0,(context.mapCount??1000)-1)))add('出現地圖無效');
+      if(!Array.isArray(q.mapIndices)||q.mapIndices.length>100||new Set(q.mapIndices).size!==q.mapIndices.length||q.mapIndices.some(i=>!(int(i,0,(context.mapCount??1000)-1)||typeof i==='string'&&(Array.isArray(context.mapIds)?context.mapIds.includes(i):/^[a-z][a-z0-9-]{0,59}$/.test(i)))))add('出現地圖無效');
       if(!Array.isArray(q.prerequisites)||q.prerequisites.length>32||new Set(q.prerequisites).size!==q.prerequisites.length||q.prerequisites.some(id=>!sideIds.has(id)||id===q.id))add('前置支線不存在、自我引用或重複');
       for(const e of objectivesIssues(q.objectives,{...context,daily:kind==='每日委託'}))add(e);
       for(const e of rewardIssues(q.rewards,context))add(e);

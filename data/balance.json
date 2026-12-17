@@ -6897,7 +6897,7 @@
             "objectives": [
               {
                 "type": "eliteKill",
-                "key": 0,
+                "key": "map-nameless-forest",
                 "quantity": 2,
                 "quantityMax": 2,
                 "perTier": 0,
@@ -6936,7 +6936,7 @@
             "objectives": [
               {
                 "type": "bossKill",
-                "key": 0,
+                "key": "map-nameless-forest",
                 "quantity": 1,
                 "quantityMax": 1,
                 "perTier": 0,

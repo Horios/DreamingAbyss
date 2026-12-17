@@ -3338,3 +3338,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 ## v0.343.03 傳說裝備彩色名稱保留給 +10
 
 - `equipmentNameClass`：傳說詞綴且強化 +10 以上為彩色（`effect-rainbow`）；強化滿級但未達 +10 為金色。目前強化上限為 +5，因此現階段都顯示金色；之後開放 +10 時彩色自動出現。強化上限未變更。
+
+## v0.343.04 委託目標與劇情條件的地區改用地圖 id
+
+- 新增 `mapRef(key)`（`js/core/core-game.js`）：地圖 id、位置數字或數字字串都換成目前的地圖位置，找不到回傳 -1。
+- 委託目標 `region`／`bossKill`／`eliteKill` 的 `key`、委託 `mapIndices`，以及劇情條件 `region`／`visit`／`explore`／`boss` 的 `key` 改為可寫地圖 id；讀取與顯示都經由 `mapRef`。存檔中已有的委託若存位置數字，照樣讀取。
+- 驗證：委託目標與 `mapIndices` 接受地圖 id（以 `mapIds` 檢查存在）；劇情地區條件接受地圖 id 或位置數字。
+- 資料：支線兩個目標（菁英擊殺、BOSS 擊殺）由 `0` 改為 `map-nameless-forest`；內建預設委託同步。
+- 測試：`tests/map-ref-conditions.test.cjs`。

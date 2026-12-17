@@ -100,7 +100,7 @@
    for(const c of g.conditions){if(!c||!Object.hasOwn(TYPES,c.type)||!key(c.key)||!num(c.count)||c.count<1||!['lifetime','stage'].includes(c.mode)||!['material','item'].includes(c.itemType)){add(label+'條件無效');continue;}
     if(['gearWorn','gearBaseGem'].includes(c.type)&&(!gear.has(c.key)||c.mode!=='lifetime'||c.count!==1||c.type==='gearBaseGem'&&(!num(c.slot)||c.slot>2)))add(label+'裝備條件引用或孔位無效');
     if(c.type==='skillSlotted'&&(c.mode!=='lifetime'||c.count!==1||ctx.skills&&!ctx.skills.some(s=>s.id===c.key)))add(label+'配置技能引用無效');
-    if(['region','visit','explore','boss'].includes(c.type)&&(!/^\d+$/.test(c.key)||ctx.maps&& !ctx.maps[Number(c.key)]))add(label+'不存在的地區 '+c.key);
+    if(['region','visit','explore','boss'].includes(c.type)&&(/^\d+$/.test(c.key)?ctx.maps&&!ctx.maps[Number(c.key)]:!/^[a-z][a-z0-9-]{0,59}$/.test(c.key)||ctx.maps&&!ctx.maps.some(m=>m?.id===c.key)))add(label+'不存在的地區 '+c.key);
     if(c.type==='kill'&&ctx.monsters&&!ctx.monsters.some(m=>m.id===c.key))add(label+'不存在的怪物 '+c.key);
     if(c.type==='quest'&&!qs.has(c.key))add(label+'不存在的任務 '+c.key);
     if(c.type==='encounter'){const [q,s]=c.key.split('/');if(!qs.get(q)?.stages?.some(x=>x.id===s&&x.encounter?.enabled))add(label+'不存在的任務關卡 '+c.key);}
