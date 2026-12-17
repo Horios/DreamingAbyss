@@ -28,3 +28,12 @@ test('寫入再讀回相同', () => {
   const back = Codec.decodeSave(Codec.encodeSave(runtime(), tables), tables);
   assert.deepEqual(back.members[0].bag, runtime().members[0].bag);
 });
+test('BOSS 裝備的家族存成家族 id，讀檔換回位置', () => {
+  const data = { version: 3, map: 0, members: [{ job: 0, map: 0, bag: [{ id: 'x', slot: 2, rar: 2, job: 0, boss: 2, region: 0 }] }] };
+  const s = Codec.encodeSave(data, tables);
+  assert.equal(s.members[0].bag[0].boss, 'dusk-hex');
+  assert.equal(s.members[0].bag[0].region, 'map-a');
+  const back = Codec.decodeSave(s, tables);
+  assert.equal(back.members[0].bag[0].boss, 2);
+  assert.equal(back.members[0].bag[0].region, 0);
+});

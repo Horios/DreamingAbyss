@@ -37,3 +37,10 @@ test('不存在的職業 id 會被系統驗證擋下', () => {
   d.balanceSettings.combat.seconds.classes[0].job = 'no-such-class';
   assert.ok(D.inspect(d).some(x => x.field === 'balanceSettings.combat.seconds'));
 });
+test('BOSS 家族：資料用家族 id，執行期用位置', () => {
+  const d = published(), run = R.toRuntime(structuredClone(d));
+  assert.ok(d.balanceSettings.maps.catalog.every(m => typeof m.family === 'string'));
+  assert.ok(run.balanceSettings.maps.catalog.every(m => Number.isInteger(m.family)));
+  assert.ok(run.equipmentPowerSystem.bossAffixes.every(p => /_\d+$/.test(p.id)));
+  assert.ok(d.balanceSettings.equipment.exclusiveEnhance.bindings.filter(b => b.equipment.startsWith('boss:')).every(b => /^boss:[a-z]/.test(b.equipment)));
+});

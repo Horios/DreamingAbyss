@@ -5596,7 +5596,7 @@
             "monster": "moss-slime"
           },
           {
-            "equipment": "boss:0",
+            "equipment": "boss:ancient-oath",
             "material": "古木年輪",
             "monster": "ancient-warden"
           },
@@ -5621,7 +5621,7 @@
             "monster": "ruin-golem"
           },
           {
-            "equipment": "boss:2",
+            "equipment": "boss:dusk-hex",
             "material": "魔力石塊",
             "monster": "ruin-golem"
           }
@@ -7095,7 +7095,7 @@
           "name": "無名密林",
           "min": 1,
           "max": 5,
-          "family": 0,
+          "family": "ancient-oath",
           "icon": "",
           "color": "#34483a",
           "parallel": false,
@@ -7119,7 +7119,7 @@
           "name": "城外荒野",
           "min": 6,
           "max": 10,
-          "family": 2,
+          "family": "dusk-hex",
           "icon": "",
           "color": "#8c643b",
           "parallel": false,
@@ -8582,7 +8582,7 @@
     "schemaVersion": 5,
     "bossAffixes": [
       {
-        "id": "legacy_low_0",
+        "id": "legacy_low_ancient-oath",
         "group": "legacy",
         "family": 0,
         "high": false,
@@ -8604,7 +8604,7 @@
         "textStyleId": ""
       },
       {
-        "id": "legacy_low_2",
+        "id": "legacy_low_dusk-hex",
         "group": "legacy",
         "family": 2,
         "high": false,
@@ -10603,25 +10603,25 @@
     },
     {
       "kind": "equipment",
-      "key": "boss:0:0",
+      "key": "boss:map-nameless-forest:warrior",
       "iconType": "auto",
       "description": ""
     },
     {
       "kind": "equipment",
-      "key": "boss:0:1",
+      "key": "boss:map-nameless-forest:mage",
       "iconType": "auto",
       "description": ""
     },
     {
       "kind": "equipment",
-      "key": "boss:0:2",
+      "key": "boss:map-nameless-forest:archer",
       "iconType": "auto",
       "description": ""
     },
     {
       "kind": "equipment",
-      "key": "boss:0:3",
+      "key": "boss:map-nameless-forest:priest",
       "iconType": "auto",
       "description": ""
     },
@@ -11116,25 +11116,25 @@
     },
     {
       "kind": "equipment",
-      "key": "boss:1:0",
+      "key": "boss:map-outer-wilds:warrior",
       "iconType": "auto",
       "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
     },
     {
       "kind": "equipment",
-      "key": "boss:1:1",
+      "key": "boss:map-outer-wilds:mage",
       "iconType": "auto",
       "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
     },
     {
       "kind": "equipment",
-      "key": "boss:1:2",
+      "key": "boss:map-outer-wilds:archer",
       "iconType": "auto",
       "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
     },
     {
       "kind": "equipment",
-      "key": "boss:1:3",
+      "key": "boss:map-outer-wilds:priest",
       "iconType": "auto",
       "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
     },

@@ -21,7 +21,7 @@ const SLOTS=['武器','護甲','副手','飾品'];const RARITY=['普通','精良
 const QUESTS=[{id:'slime_gel',title:'滲水的藥膏罐',desc:'在無名密林收集 5 份黏稠凝膠，交給營地藥師調配防水藥膏。',mat:'黏稠凝膠',n:5,gold:60,ore:3},{id:'wolves',title:'林道巡夜的隱患',desc:'擊敗 8 頭林間野狼，並帶回 4 顆完整狼牙交給巡林老獵手。',mat:'完整狼牙',n:4,gold:90,ore:5},{id:'treant_core',title:'枯枝與新芽',desc:'收集 3 塊活性樹芯與 2 瓶治療藥水(小)，送去給趕工修車的營地木匠。',mat:'活性樹芯',n:3,gold:130,ore:8}];
 
 const CLASS_GEAR=[['長劍','板甲','戰旗','飾品'],['法杖','法袍','魔典','飾品'],['長弓','皮甲','箭袋','飾品'],['權杖','聖衣','聖徽','飾品']];
-const BOSS_GEAR=['古木誓約','礦脈共鳴','暮沼咒印','永凍之誓','熔核意志','隕星遺產'];
+const BOSS_GEAR=EmberwildBossFamilies.FAMILIES.map(f=>f.name);
 
 const MODES=[{name:'普通',hp:1,atk:1,def:1,xp:1,equip:[.22,.55,1],gem:[.04,.12,.35],boss:.25,ore:1,rare:.0015},{name:'困難',hp:1.8,atk:1.35,def:1.2,xp:1.3,equip:[.38,.75,1],gem:[.08,.22,.5],boss:.4,ore:1.5,rare:.004},{name:'地獄',hp:3,atk:1.8,def:1.45,xp:1.65,equip:[.55,.95,1],gem:[.13,.35,.7],boss:.6,ore:2,rare:.008}];
 // 目前開放的難度（困難、地獄暫時關閉，數值保留）。

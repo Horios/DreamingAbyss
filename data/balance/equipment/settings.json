@@ -332,7 +332,7 @@
         "monster": "moss-slime"
       },
       {
-        "equipment": "boss:0",
+        "equipment": "boss:ancient-oath",
         "material": "古木年輪",
         "monster": "ancient-warden"
       },
@@ -357,7 +357,7 @@
         "monster": "ruin-golem"
       },
       {
-        "equipment": "boss:2",
+        "equipment": "boss:dusk-hex",
         "material": "魔力石塊",
         "monster": "ruin-golem"
       }

@@ -27,5 +27,7 @@
     for(const [o,k] of sites(doc))o[k]=Array.isArray(o[k])?o[k].map(one):o[k]===null?null:one(o[k]);
     return doc;
   }
-  return {toRuntime:doc=>convert(doc,false),toData:doc=>convert(doc,true),classIds};
+  // 同一個載入／匯出邊界也轉換 BOSS 裝備家族。
+  const families=()=>typeof globalThis.EmberwildBossFamilies==='object'?globalThis.EmberwildBossFamilies:(typeof require==='function'?require('../equipment/boss-families.js'):null);
+  return {toRuntime:doc=>{convert(doc,false);families()?.toRuntime(doc);return doc;},toData:doc=>{convert(doc,true);families()?.toData(doc);return doc;},classIds};
 });

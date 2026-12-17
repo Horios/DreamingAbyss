@@ -3279,3 +3279,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 ## v0.341.02 補職業引用轉換的測試
 
 - 新增 `tests/class-refs.test.cjs`：發布資料轉成執行期再轉回完全相同；執行期職業引用都是位置且重複轉換不變；資料用職業 id；發布資料載入各系統模型後 `EmberwildBalanceDocument.inspect` 無錯誤且不修改傳入資料；不存在的職業 id 會被擋下。
+
+## v0.342 BOSS 裝備改用 id 引用
+
+- BOSS 裝備物品 key 由 `boss:<地圖位置>:<職業位置>` 改為 `boss:<地圖id>:<職業id>`（物品目錄、顯示、`equipmentRef`）。
+- BOSS 裝備家族加上 id：`ancient-oath`（古木誓約）、`vein-resonance`（礦脈共鳴）、`dusk-hex`（暮沼咒印）、`frost-vow`（永凍之誓）、`molten-will`（熔核意志）、`star-legacy`（隕星遺產）。新增純函式模組 `js/equipment/boss-families.js`，`BOSS_GEAR` 名稱由此產生。
+- 資料：地圖 `family`、專屬強化對應 `boss:<家族>`、BOSS 詞綴設定 id 的家族尾碼（`legacy_low_ancient-oath`）改用家族 id；載入時轉成位置，匯出時轉回（併入 `EmberwildClassRefs` 的轉換邊界）。
+- 存檔（`bossSaveFormat: 1`）：裝備的 `boss` 存家族 id。
+- 測試：`id-save-forms` 新增 BOSS 家族存檔案例；`class-refs` 新增家族轉換案例。驗證：瀏覽器取得 BOSS 裝備後存檔、重新整理讀回。

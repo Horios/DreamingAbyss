@@ -2,7 +2,7 @@
   "schemaVersion": 5,
   "bossAffixes": [
     {
-      "id": "legacy_low_0",
+      "id": "legacy_low_ancient-oath",
       "group": "legacy",
       "family": 0,
       "high": false,
@@ -24,7 +24,7 @@
       "textStyleId": ""
     },
     {
-      "id": "legacy_low_2",
+      "id": "legacy_low_dusk-hex",
       "group": "legacy",
       "family": 2,
       "high": false,

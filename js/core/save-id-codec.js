@@ -243,6 +243,20 @@
     })(data);
     return true;
   }
+
+  // BOSS 裝備家族（v0.342）：裝備的 boss 存家族 id（ancient-oath），執行期用位置。
+  const bossFamilies=()=>root.EmberwildBossFamilies||(typeof require==='function'?require('../equipment/boss-families.js'):null);
+  function convertBoss(data,toId){
+    const F=bossFamilies();if(!plain(data)||!F)return false;
+    const seen=new Set();
+    (function walk(v){
+      if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);
+      if(Array.isArray(v)){v.forEach(walk);return;}
+      if(Number.isInteger(v.slot)&&'boss' in v&&v.boss!==undefined&&v.boss!==null){if(toId&&Number.isInteger(v.boss))v.boss=F.idOf(v.boss)??v.boss;else if(!toId&&typeof v.boss==='string'){const i=F.index(v.boss);if(i>=0)v.boss=i;}}
+      for(const x of Object.values(v))walk(x);
+    })(data);
+    return true;
+  }
   function encodeMaps(data,maps){
     if(!Array.isArray(maps)||!maps.length||maps.some(id=>typeof id!=='string'))return false;
     eachMapRef(data,(v,what)=>{if(!Number.isInteger(v))return v;const id=maps[v];if(!id)throw Error('地圖位置不存在：'+what+' '+v);return id;}); // index-ok: 執行期位置轉 id
@@ -260,6 +274,7 @@
     if(Array.isArray(maps)){if(renameAchievementIds(copy,maps))changed=true;eachMapKeyed(copy,v=>{if(typeof v!=='string')return undefined;changed=true;return maps.indexOf(v);});}
     if('gemSaveFormat' in copy){convertGems(copy,false);delete copy.gemSaveFormat;changed=true;}
     if('jobSaveFormat' in copy){if(!convertJobs(copy,jobs,false))throw Error('職業表未載入，無法讀取職業 id 存檔');delete copy.jobSaveFormat;changed=true;}
+    if('bossSaveFormat' in copy){convertBoss(copy,false);delete copy.bossSaveFormat;changed=true;}
     if('formSaveFormat' in copy){if(!convertForms(copy,forms,false))throw Error('裝備外型表未載入，無法讀取外型 id 存檔');delete copy.formSaveFormat;changed=true;}
     if(!changed)return data;
     delete copy.mapSaveFormat;
@@ -276,7 +291,7 @@
       if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
       return `${job}:${kind}:${id}`;
     });
-    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;convertGems(copy,true);copy.gemSaveFormat=1;if(convertForms(copy,tables?.forms,true))copy.formSaveFormat=1;if(convertJobs(copy,tables?.jobs,true))copy.jobSaveFormat=1;}
+    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;convertGems(copy,true);copy.gemSaveFormat=1;if(convertForms(copy,tables?.forms,true))copy.formSaveFormat=1;if(convertBoss(copy,true))copy.bossSaveFormat=1;if(convertJobs(copy,tables?.jobs,true))copy.jobSaveFormat=1;}
     return copy;
   }
   // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的核心解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。

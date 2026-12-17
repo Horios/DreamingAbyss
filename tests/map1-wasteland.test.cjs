@@ -14,7 +14,7 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   assert.equal(map1.id,'map-outer-wilds');
   assert.equal(map1.name,'城外荒野');
   assert.equal(map1.bossEnabled,true,'Map 2 has BOSS enabled');
-  assert.equal(map1.family,2,'Map 2 family=2 produces BOSS offhand');
+  assert.equal(map1.family,'dusk-hex','Map 2 uses the dusk-hex family (BOSS offhand)');
   assert.equal(map1.bossChance,0);
   assert.equal(map1.eliteEnabled,true);
   assert.equal(map1.recommendedGearLevel,10);

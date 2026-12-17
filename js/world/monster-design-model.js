@@ -41,6 +41,9 @@
     if(match){const [job,slot,index]=match.slice(1).map(Number),form=doc.equipmentForms?.[job]?.[slot]?.[index];return form?{job,slot,index,form}:null;}
     match=String(key).match(/^form:([a-z][a-z0-9-]{0,59})$/);
     if(match)for(const [job,slots] of (doc.equipmentForms||[]).entries())for(const [slot,list] of (slots||[]).entries())for(const [index,form] of (list||[]).entries())if(form?.id===match[1])return {job,slot,index,form};
+    // BOSS 裝備：boss:<地圖id>:<職業id>（舊資料 boss:<地圖位置>:<職業位置> 仍可讀）。
+    match=String(key).match(/^boss:([a-z][a-z0-9-]{0,59}):([a-z][a-z0-9-]{0,59})$/);
+    if(match){const maps=doc.balanceSettings?.maps?.catalog||[],classes=doc.classes||[],region=maps.findIndex(m=>m?.id===match[1]),job=classes.findIndex(c=>c?.id===match[2]);return region>=0&&job>=0?{region,job}:null;}
     match=String(key).match(/^boss:(\d+):(\d+)$/);
     if(match){const [region,job]=match.slice(1).map(Number),map=doc.balanceSettings?.maps?.catalog?.[region];return map&&doc.classes?.[job]?{region,job}:null;}
     return null;
