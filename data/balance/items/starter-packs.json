@@ -1,5 +1,5 @@
-[
-  [
+{
+  "warrior": [
     {
       "formId": "long-sword",
       "baseAttack": 4,
@@ -17,7 +17,7 @@
       }
     }
   ],
-  [
+  "mage": [
     {
       "formId": "wooden-staff",
       "baseAttack": 4,
@@ -35,7 +35,7 @@
       }
     }
   ],
-  [
+  "archer": [
     {
       "formId": "longbow",
       "baseAttack": 4,
@@ -53,7 +53,7 @@
       }
     }
   ],
-  [
+  "priest": [
     {
       "formId": "scepter",
       "baseAttack": 4,
@@ -71,4 +71,4 @@
       }
     }
   ]
-]
+}

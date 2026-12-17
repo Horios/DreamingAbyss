@@ -3,6 +3,10 @@
   const kinds=['equipment','item','material','gem','token','skill'],copy=x=>structuredClone(x);
   // 裝備外型列以 form:<外型id> 為 key；舊的 form:<職業>:<部位>:<序號> 依目前文件換成 id。
   let formDoc=null;const formRowKey=k=>{const m=/^form:(\d+):(\d+):(\d+)$/.exec(String(k));if(m){const id=formDoc?.equipmentForms?.[+m[1]]?.[+m[2]]?.[+m[3]]?.id;return id?'form:'+id:null;}return /^form:[a-z][a-z0-9-]*$/.test(String(k))?String(k):null;};
+  // 依職業分組的表在資料裡以職業 id 為 key；欄位路徑用職業 id（共用裝備群組為 shared）。
+  const ClassRefs=root.EmberwildClassRefs||(typeof require==='function'?require('../character/class-refs.js'):null);
+  const view=doc=>ClassRefs?ClassRefs.runtimeView(doc):doc;
+  const classKey=(doc,job)=>doc?.classes?.[job]?.id??(Number(job)===(doc?.classes?.length??-1)?'shared':job);
   const GemIds=root.EmberwildGemIds||(typeof require==='function'?require('../items/gem-ids.js'):null),gemKey=k=>{const id=GemIds.idOf(GemIds.index(typeof k==='number'?k:String(k)));return id||k;}; // 目錄裡的寶石以 id 為 key
   function monsterRows(doc){const maps=doc?.balanceSettings?.maps?.catalog||[];return (doc?.balanceSettings?.monsters?.catalog||[]).map(m=>m&&typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:maps.findIndex(x=>x.id===m.mapId)}:m);} // 怪物以 mapId 指向地圖，換算地圖位置供查找
   const materialGlyphs={'鍛鐵':'anvil','粉塵':'sparkles','寶石粉塵':'gem','以太鍛鐵':'anvil','光輝碎塊':'sparkles','升級卷軸':'scroll-text'};
@@ -68,7 +72,7 @@
   function itemDescription(doc,kind,key){return descriptionRecord(doc,kind,key)?.description??'';}
   function migrateDescriptions(input,{hydrate=false}={}){
     const doc=copy(input),list=doc.inventoryIcons||[],meta=new Map(list.map(r=>[r.kind+':'+r.key,r]));
-    const rows=entries(doc).filter(r=>r.kind!=='skill');
+    const rows=entries(view(doc)).filter(r=>r.kind!=='skill'); // 只讀取執行期格式；回傳的 doc 保持原格式
     for(const row of rows){
       let record=meta.get(row.id);
       if(!record){record={kind:row.kind,key:row.key,iconType:'auto'};list.push(record);meta.set(row.id,record);}
@@ -159,10 +163,10 @@
       if(row.kind==='token'){row.slot=4;const index=doc.companionTokens?.catalog?.findIndex(x=>x.id===row.key),t=doc.companionTokens?.catalog?.[index];add('token',row.key,'monster','信物掉落','companionTokens','companionTokens.catalog.'+index+'.drop',{chanceByDifficulty:doc.companionTokens?.drop?.chanceByDifficulty,refId:row.key},doc.companionTokens?.drop?.enabled!==false&&t?.drop?.enabled!==false);row.jobs=t?.job===undefined||t.job==='all'?(doc.classes||[]).map((_,i)=>i):[Number(t.job)];use('token',row.key,'equip','夥伴穿戴','companionTokens','companionTokens.catalog.'+index);}
       if(row.kind==='gem'){add('gem',row.key,'craft','粉塵合成隨機寶石','balanceSettings:skills','balanceSettings.skills.gems',{quantity:1});use('gem',row.key,'socket','裝備鑲嵌／卸除','balanceSettings:skills','balanceSettings.skills.gems');}
       if(row.kind==='item'){const item=doc.items?.find(x=>x.id===row.key);if(item){row.elements=item.element?[item.element]:[];row.storage=item.type==='healPotion'?'共用治療藥水庫':'共用消耗品庫';use('item',row.key,'consume',item.type==='healPotion'?'自動喝水':'使用消耗品',item.type==='healPotion'?'potions':'items','items.'+doc.items.indexOf(item),{quantity:1});}else if(row.key==='level_scroll'){row.storage='共用材料庫（升級卷軸）';use('item',row.key,'consume','已停用（角色等級已移除）','balanceSettings:progression','balanceSettings.progression');}else if(row.key.startsWith('companion-ticket-')){const p=doc.companions?.find(x=>'companion-ticket-'+x.id===row.key);row.storage='夥伴招募券庫';if(p){if(p.unlockCondition?.type==='achievement'){add('item',row.key,'quest','夥伴解鎖成就','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');add('item',row.key,'mail','成就信箱附件','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}else add('item',row.key,'shop','指定夥伴招募券','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition',{price:p.unlockCondition?.price});use('item',row.key,'consume','解鎖 '+p.name+'／重複券轉換','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}}}
-      if(row.kind==='equipment'&&row.index!==undefined){const form=doc.equipmentForms?.[row.job]?.[row.slot]?.[row.index];row.jobs=form?.wearableJobs||[row.job];row.elements=(form?.fixedEffects||[]).filter(e=>e.key==='basicElement').map(e=>e.value);use('equipment',row.key,'equip','主角穿戴','equipment','equipmentForms.'+row.job+'.'+row.slot+'.'+row.index);}
+      if(row.kind==='equipment'&&row.index!==undefined){const form=doc.equipmentForms?.[row.job]?.[row.slot]?.[row.index];row.jobs=form?.wearableJobs||[row.job];row.elements=(form?.fixedEffects||[]).filter(e=>e.key==='basicElement').map(e=>e.value);use('equipment',row.key,'equip','主角穿戴','equipment','equipmentForms.'+classKey(doc,row.job)+'.'+row.slot+'.'+row.index);}
     }
-    for(const [job,pack]of (doc.starterPacks||[]).entries())for(const [i,g]of pack.entries())add('equipment','form:'+(g.formId||doc.equipmentForms?.[g.group]?.[g.slot]?.[g.form]?.id||g.group+':'+g.slot+':'+g.form),'initial',(doc.classes?.[job]?.name||job)+' 初始裝備','starterPacks','starterPacks.'+job+'.'+i);
-    for(const [job,rows]of (doc.starterPackItems||[]).entries())for(const [i,row]of rows.entries())add(row.kind,row.key,'initial',(doc.classes?.[job]?.name||job)+' 新手禮包','starterPacks','starterPackItems.'+job+'.'+i,{quantity:row.quantity});
+    for(const [job,pack]of (doc.starterPacks||[]).entries())for(const [i,g]of pack.entries())add('equipment','form:'+(g.formId||doc.equipmentForms?.[g.group]?.[g.slot]?.[g.form]?.id||g.group+':'+g.slot+':'+g.form),'initial',(doc.classes?.[job]?.name||job)+' 初始裝備','starterPacks','starterPacks.'+classKey(doc,job)+'.'+i);
+    for(const [job,rows]of (doc.starterPackItems||[]).entries())for(const [i,row]of rows.entries())add(row.kind,row.key,'initial',(doc.classes?.[job]?.name||job)+' 新手禮包','starterPacks','starterPackItems.'+classKey(doc,job)+'.'+i,{quantity:row.quantity});
     for(const [i,r]of (doc.balanceSettings?.equipment?.salvage?.extraRewards||[]).entries()){const path='balanceSettings.equipment.salvage.extraRewards.'+i;if(r.type==='gem'&&r.key==='random')for(let g=0;g<5;g++)add('gem',gemKey(g),'salvage','品質 '+r.quality+' 分解產物','balanceSettings:equipment',path,{quantity:r.quantity});else add(['ore','dust'].includes(r.type)?'material':r.type,r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key,'salvage','品質 '+r.quality+' 分解產物','balanceSettings:equipment',path,{quantity:r.quantity});}
     for(const [i,r]of (doc.inventoryIcons||[]).entries())for(const [j,x]of (r.salvageRewards||[]).entries()){const key=x.type==='ore'?'鍛鐵':x.type==='dust'?'粉塵':x.key,kind=['ore','dust'].includes(x.type)?'material':x.type;add(kind,key,'salvage',(byId.get(r.kind+':'+r.key)?.name||r.key)+' 個別分解','inventoryIcons','inventoryIcons.'+i+'.salvageRewards.'+j,{quantity:x.quantity,refId:r.kind+':'+r.key});}
     for(const key of ['鍛鐵','粉塵'])add('material',key,'salvage','裝備與信物基本分解','balanceSettings:equipment','balanceSettings.equipment.salvage');
@@ -243,5 +247,6 @@
     return errors;
   }
   function validate(doc,library){const errors=issues(doc,library);if(errors.length)throw Error(errors.join('\n'));return doc.inventoryIcons===undefined?undefined:copy(doc.inventoryIcons);}
-  const api={itemDescription,migrateDescriptions,descriptionDefaults,VERSION:2,sourceLabels,itemDetailsVersion:2,kinds,entries,object,query,categoryPath,economics,fallback,issues,validate};root.EmberwildInventoryIcons=api;if(typeof module==='object'&&module.exports)module.exports=api;
+  const withView=fn=>(doc,...rest)=>fn(view(doc),...rest);
+const api={itemDescription,migrateDescriptions,descriptionDefaults,VERSION:2,sourceLabels,itemDetailsVersion:2,kinds,entries:withView(entries),object:withView(object),query:withView(query),categoryPath:withView(categoryPath),economics:withView(economics),fallback,issues:withView(issues),validate:withView(validate)};root.EmberwildInventoryIcons=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

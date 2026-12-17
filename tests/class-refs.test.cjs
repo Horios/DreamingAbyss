@@ -57,7 +57,8 @@ test('技能 adapter：核心與輔助技能的位置不存在資料裡，載入
 });
 test('新手禮包與 BOSS 詞綴設定：資料用 id，執行期補回位置', () => {
   const d = published(), run = R.toRuntime(structuredClone(d));
-  for (const [job, pack] of d.starterPacks.entries()) for (const [i, e] of pack.entries()) {
+  assert.deepEqual(Object.keys(d.starterPacks), d.classes.map(c => c.id));
+  for (const [job, pack] of d.classes.map(c => d.starterPacks[c.id]).entries()) for (const [i, e] of pack.entries()) {
     assert.equal(typeof e.formId, 'string');
     assert.ok(!('group' in e) && !('form' in e) && !('slot' in e));
     const r = run.starterPacks[job][i];
@@ -65,4 +66,20 @@ test('新手禮包與 BOSS 詞綴設定：資料用 id，執行期補回位置',
   }
   assert.ok(d.equipmentPowerSystem.bossAffixes.every(p => typeof p.family === 'string'));
   assert.ok(run.equipmentPowerSystem.bossAffixes.every(p => Number.isInteger(p.family) && p.id.endsWith('_' + p.family)));
+});
+test('依職業分組的表在資料裡以職業 id 為 key，執行期依職業順序排成陣列', () => {
+  const d = published(), run = R.toRuntime(structuredClone(d)), ids = d.classes.map(c => c.id);
+  for (const k of ['supportSkills', 'starterPacks', 'starterPackItems']) {
+    assert.deepEqual(Object.keys(d[k]), ids, k);
+    assert.ok(Array.isArray(run[k]) && run[k].length === ids.length, k);
+    ids.forEach((id, i) => assert.deepEqual(run[k][i], R.toRuntime(structuredClone(d))[k][i]));
+  }
+  assert.deepEqual(Object.keys(d.equipmentForms), [...ids, 'shared']);
+  assert.equal(run.equipmentForms.length, ids.length + 1);
+  assert.equal(run.equipmentForms[ids.length][3][0].id, d.equipmentForms.shared[3][0].id);
+  // 職業順序改變：每個職業仍拿到自己的表
+  const swapped = structuredClone(d); swapped.classes.reverse();
+  const r2 = R.toRuntime(swapped);
+  assert.equal(r2.supportSkills[0][0]?.id, d.supportSkills[ids.at(-1)][0]?.id);
+  assert.equal(r2.equipmentForms[0][0][0].id, d.equipmentForms[ids.at(-1)][0][0].id);
 });

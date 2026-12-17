@@ -37,6 +37,7 @@
     return sort([...chosen.values()]);
   }
   function equipmentRef(key,doc){
+    {const R=globalThis.EmberwildClassRefs||(typeof require==='function'?require('../character/class-refs.js'):null);if(R)doc=R.runtimeView(doc);}
     let match=String(key).match(/^form:(\d+):(\d+):(\d+)$/);
     if(match){const [job,slot,index]=match.slice(1).map(Number),form=doc.equipmentForms?.[job]?.[slot]?.[index];return form?{job,slot,index,form}:null;}
     match=String(key).match(/^form:([a-z][a-z0-9-]{0,59})$/);

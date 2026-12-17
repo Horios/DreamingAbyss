@@ -10,12 +10,12 @@
     "skillCooldown": "battleSeconds",
     "statusDuration": "battleSeconds"
   },
-  "starterPackItems": [
-    [],
-    [],
-    [],
-    []
-  ],
+  "starterPackItems": {
+    "warrior": [],
+    "mage": [],
+    "archer": [],
+    "priest": []
+  },
   "companionSkillVersion": 1,
   "companionNameVersion": 1,
   "teamSettings": {

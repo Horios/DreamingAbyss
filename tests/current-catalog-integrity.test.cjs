@@ -29,7 +29,7 @@ test('passive definitions represent assigned live skills with matching stable ad
  for(const sk of definitions)assert.equal(sk.adapter.index,passives.get(sk.id),'skill-system passive adapter is stale: '+sk.id);
 });
 test('equipment and quest skills retain real references',()=>{
- const forms=new Set(d.equipmentForms.flatMap(rows=>rows.flatMap(forms=>forms.map(x=>x.id))));
+ const forms=new Set(Object.values(d.equipmentForms).flatMap(rows=>rows.flatMap(forms=>forms.map(x=>x.id))));
  const skillIds=new Set(d.skillSystem.definitions.map(x=>x.id));
  for(const row of d.story.gearRewards||[]){assert(forms.has(row.formId),'quest gear form missing: '+row.formId);assert(skillIds.has(row.skillId),'quest equipment skill missing: '+row.skillId);}
  for(const row of d.skillSystem.equipment.pool||[])assert(skillIds.has(row.skillId),'equipment skill missing: '+row.skillId);

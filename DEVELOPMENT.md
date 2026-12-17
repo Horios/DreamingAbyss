@@ -3313,3 +3313,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - BOSS 詞綴設定（`equipmentPowerSystem.bossAffixes`）的 `family` 改用家族 id（v0.342 只改了 id 尾碼，漏了此欄位）。
 - 執行期內容與改版前相同（已比對）。`starterPacks` 外層仍依職業順序排列。
 - 測試：`class-refs` 新增新手禮包與 BOSS 詞綴設定案例。驗證：瀏覽器新建戰士取得新手禮包長劍，無錯誤。
+
+## v0.343 依職業分組的表改以職業 id 為 key
+
+- `supportSkills`、`starterPacks`、`starterPackItems` 由依職業順序排列的陣列改為 `{職業id: 內容}`；`equipmentForms` 改為 `{warrior, mage, archer, priest, shared}`（`shared` 為共用裝備群組）。
+- 載入時 `EmberwildClassRefs.toRuntime` 依 `classes` 順序轉回陣列（共用群組排在最後），執行期程式不變；匯出時轉回物件。調整職業順序時，各職業仍對應到自己的表。
+- `EmberwildClassRefs.runtimeView(doc)`：拿到匯出格式時回傳執行期格式的副本（不快取，平衡編輯器會原地修改草稿）。物品目錄模型與 `equipmentRef` 讀取前先轉換；物品目錄的欄位路徑改用職業 id（例：`equipmentForms.shared.3.0`）。
+- 測試：`class-refs` 新增依職業分組表的案例（含職業順序反轉）；直接讀資料的測試改用物件 key 或執行期資料。
+- 驗證：瀏覽器開機、新建角色取得新手禮包、讀使用者存檔、各分頁無錯誤；`exportableBalance()` 輸出以職業 id 為 key 的表。

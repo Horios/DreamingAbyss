@@ -4000,8 +4000,8 @@
       }
     }
   ],
-  "supportSkills": [
-    [
+  "supportSkills": {
+    "warrior": [
       {
         "id": "warrior-armor-break-roar",
         "name": "破甲怒吼",
@@ -4049,12 +4049,12 @@
         "requiredLevel": 10
       }
     ],
-    [],
-    [],
-    []
-  ],
-  "equipmentForms": [
-    [
+    "mage": [],
+    "archer": [],
+    "priest": []
+  },
+  "equipmentForms": {
+    "warrior": [
       [
         {
           "id": "long-sword",
@@ -4226,7 +4226,7 @@
         }
       ]
     ],
-    [
+    "mage": [
       [
         {
           "id": "wooden-staff",
@@ -4394,7 +4394,7 @@
         }
       ]
     ],
-    [
+    "archer": [
       [
         {
           "id": "longbow",
@@ -4572,7 +4572,7 @@
         }
       ]
     ],
-    [
+    "priest": [
       [
         {
           "id": "scepter",
@@ -4675,7 +4675,7 @@
         }
       ]
     ],
-    [
+    "shared": [
       [
         {
           "id": "vine-staff",
@@ -4841,7 +4841,7 @@
         }
       ]
     ]
-  ],
+  },
   "items": [
     {
       "id": "imbue_fire",
@@ -8744,8 +8744,8 @@
       "durationClock": "target"
     }
   ],
-  "starterPacks": [
-    [
+  "starterPacks": {
+    "warrior": [
       {
         "formId": "long-sword",
         "baseAttack": 4,
@@ -8763,7 +8763,7 @@
         }
       }
     ],
-    [
+    "mage": [
       {
         "formId": "wooden-staff",
         "baseAttack": 4,
@@ -8781,7 +8781,7 @@
         }
       }
     ],
-    [
+    "archer": [
       {
         "formId": "longbow",
         "baseAttack": 4,
@@ -8799,7 +8799,7 @@
         }
       }
     ],
-    [
+    "priest": [
       {
         "formId": "scepter",
         "baseAttack": 4,
@@ -8817,13 +8817,13 @@
         }
       }
     ]
-  ],
-  "starterPackItems": [
-    [],
-    [],
-    [],
-    []
-  ],
+  },
+  "starterPackItems": {
+    "warrior": [],
+    "mage": [],
+    "archer": [],
+    "priest": []
+  },
   "textStyles": [],
   "companionSkillVersion": 1,
   "companionNameVersion": 1,

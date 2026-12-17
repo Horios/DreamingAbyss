@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const seed=require('../data/balance.json');
+const seed=require('./balance-runtime-doc.cjs')();
 const root=path.resolve(__dirname,'..');
 const D=require('../js/world/drop-rework-model.js');
 const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));

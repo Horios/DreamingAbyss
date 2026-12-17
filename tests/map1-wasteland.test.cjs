@@ -43,19 +43,19 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
 
   // Exclusive gear forms & formRules
   const formRule=id=>doc.skillSystem.equipment.formRules.find(r=>r.formId===id);
-  const quiver=doc.equipmentForms[4][2][2];
+  const quiver=doc.equipmentForms.shared[2][2];
   assert.equal(quiver.id,'venom-quiver');
   assert.equal(quiver.name,'淬毒箭袋');
   assert.deepEqual(quiver.wearableJobs,['archer'],'淬毒箭袋 is archer-only offhand');
   assert.equal(formRule('venom-quiver')?.skillId,'venom-arrow');
 
-  const gloves=doc.equipmentForms[4][3][3];
+  const gloves=doc.equipmentForms.shared[3][3];
   assert.equal(gloves.id,'thief-gloves');
   assert.equal(gloves.name,'竊盜手套');
   assert.deepEqual(gloves.wearableJobs,['warrior','mage','archer','priest'],'竊盜手套 is universal accessory');
   assert.equal(formRule('thief-gloves')?.skillId,'pickpocket');
 
-  const sword=doc.equipmentForms[4][0][1];
+  const sword=doc.equipmentForms.shared[0][1];
   assert.equal(sword.id,'eagle-feather-sword');
   assert.equal(sword.name,'鷹羽飾劍');
   assert.deepEqual(sword.wearableJobs,['warrior'],'鷹羽飾劍 is warrior-only weapon');
@@ -86,7 +86,7 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   assert.equal(sand.timing.cooldownSeconds,12);
 
   // 石之心 & 大地震顫 & BOSS offhand affix
-  const stoneHeart=doc.equipmentForms[4][3][4];
+  const stoneHeart=doc.equipmentForms.shared[3][4];
   assert.equal(stoneHeart.id,'stone-heart');
   assert.equal(stoneHeart.name,'石之心');
   assert.deepEqual(stoneHeart.wearableJobs,['warrior','mage','archer','priest']);

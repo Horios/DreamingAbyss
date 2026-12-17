@@ -1,5 +1,5 @@
-[
-  [
+{
+  "warrior": [
     {
       "id": "warrior-armor-break-roar",
       "name": "破甲怒吼",
@@ -47,7 +47,7 @@
       "requiredLevel": 10
     }
   ],
-  [],
-  [],
-  []
-]
+  "mage": [],
+  "archer": [],
+  "priest": []
+}
