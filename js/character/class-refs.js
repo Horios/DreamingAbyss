@@ -56,20 +56,24 @@
   // 依職業分組的表：資料以職業 id 為 key（{warrior: [...]}），執行期是依 classes 順序排列的陣列。
   // equipmentForms 另有共用群組，key 為 shared，執行期排在所有職業之後。
   const CLASS_TABLES=['supportSkills','starterPacks','starterPackItems'],SHARED='shared';
+  // 巢狀位置的依職業表：[父物件取法, 欄位名]。
+  const NESTED_TABLES=[[d=>d?.balanceSettings?.progression?.characterLevel,'classBonus']];
   function tablesToArrays(doc){
     const ids=classIds(doc);if(!ids)return;
     for(const k of CLASS_TABLES){const t=doc?.[k];if(t&&typeof t==='object'&&!Array.isArray(t))doc[k]=ids.map(id=>t[id]??[]);}
+    for(const [parent,k] of NESTED_TABLES){const o=parent(doc),t=o?.[k];if(t&&typeof t==='object'&&!Array.isArray(t))o[k]=ids.map(id=>t[id]??{});}
     const f=doc?.equipmentForms;if(f&&typeof f==='object'&&!Array.isArray(f))doc.equipmentForms=[...ids.map(id=>f[id]??[[],[],[],[]]),f[SHARED]??[[],[],[],[]]];
   }
   function tablesToObjects(doc){
     const ids=classIds(doc);if(!ids)return;
     for(const k of CLASS_TABLES){const t=doc?.[k];if(Array.isArray(t)&&t.length===ids.length)doc[k]=Object.fromEntries(ids.map((id,i)=>[id,t[i]]));} // index-ok: 執行期陣列轉以職業 id 為 key
+    for(const [parent,k] of NESTED_TABLES){const o=parent(doc),t=o?.[k];if(Array.isArray(t)&&t.length===ids.length)o[k]=Object.fromEntries(ids.map((id,i)=>[id,t[i]]));} // index-ok: 同上
     const f=doc?.equipmentForms;if(Array.isArray(f)&&f.length===ids.length+1)doc.equipmentForms={...Object.fromEntries(ids.map((id,i)=>[id,f[i]])),[SHARED]:f[ids.length]}; // index-ok: 同上
   }
   // 純模型拿到匯出格式（物件表、職業 id）時，轉成執行期格式的副本；已是執行期格式則原樣回傳。
   function runtimeView(doc){
     if(!doc||typeof doc!=='object')return doc;
-    const isData=[...CLASS_TABLES,'equipmentForms'].some(k=>doc[k]&&typeof doc[k]==='object'&&!Array.isArray(doc[k]));
+    const isData=[...CLASS_TABLES,'equipmentForms'].some(k=>doc[k]&&typeof doc[k]==='object'&&!Array.isArray(doc[k]))||NESTED_TABLES.some(([parent,k])=>{const t=parent(doc)?.[k];return t&&typeof t==='object'&&!Array.isArray(t);});
     if(!isData)return doc;
     return api.toRuntime(JSON.parse(JSON.stringify(doc))); // 不快取：平衡編輯器會原地修改草稿
   }

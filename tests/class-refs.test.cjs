@@ -83,3 +83,11 @@ test('依職業分組的表在資料裡以職業 id 為 key，執行期依職業
   assert.equal(r2.supportSkills[0][0]?.id, d.supportSkills[ids.at(-1)][0]?.id);
   assert.equal(r2.equipmentForms[0][0][0].id, d.equipmentForms[ids.at(-1)][0][0].id);
 });
+test('職業等級加成 classBonus 以職業 id 為 key，執行期依職業順序排成陣列', () => {
+  const d = published(), ids = d.classes.map(c => c.id), t = d.balanceSettings.progression.characterLevel.classBonus;
+  assert.deepEqual(Object.keys(t), ids);
+  const run = R.toRuntime(structuredClone(d)).balanceSettings.progression.characterLevel.classBonus;
+  ids.forEach((id, i) => assert.deepEqual(run[i], t[id]));
+  const swapped = structuredClone(d); swapped.classes.reverse();
+  assert.deepEqual(R.toRuntime(swapped).balanceSettings.progression.characterLevel.classBonus[0], t[ids.at(-1)]);
+});

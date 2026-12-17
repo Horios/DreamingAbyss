@@ -3321,3 +3321,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `EmberwildClassRefs.runtimeView(doc)`：拿到匯出格式時回傳執行期格式的副本（不快取，平衡編輯器會原地修改草稿）。物品目錄模型與 `equipmentRef` 讀取前先轉換；物品目錄的欄位路徑改用職業 id（例：`equipmentForms.shared.3.0`）。
 - 測試：`class-refs` 新增依職業分組表的案例（含職業順序反轉）；直接讀資料的測試改用物件 key 或執行期資料。
 - 驗證：瀏覽器開機、新建角色取得新手禮包、讀使用者存檔、各分頁無錯誤；`exportableBalance()` 輸出以職業 id 為 key 的表。
+
+## v0.343.01 職業等級加成改以職業 id 為 key
+
+- `balanceSettings.progression.characterLevel.classBonus` 由依職業順序的陣列改為 `{職業id: {hp, atk, def, crit}}`；載入時轉回陣列，匯出時轉回物件（`EmberwildClassRefs` 新增巢狀依職業表的處理）。
+- 測試：`class-refs` 新增 classBonus 案例（含職業順序反轉）。驗證：瀏覽器執行期為陣列、匯出為職業 id 物件，無錯誤。
