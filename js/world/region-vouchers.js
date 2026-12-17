@@ -275,7 +275,7 @@
  function itemsHTML(items,approx){const rows=Object.entries(items).filter(([,n])=>n>=(approx?.05:1)).sort((a,b)=>b[1]-a[1]);return rows.length?`<ul class="region-voucher-items">${rows.map(([k,n])=>`<li>${esc(itemName(k))} <b>${approx?'約 ':''}×${approx?(n>=10?fmt(n):Math.round(n*10)/10):fmt(n)}</b></li>`).join('')}</ul>`:'<p class="small">無</p>';}
  // Standard item slots (item-presentation.js virtual items): the ticket carries only a short description;
  // earnings are calculated when the player chooses to use it.
- const VIRTUAL=/^region-voucher:(v\d+)$/,MAIL_VIRTUAL=/^region-voucher-mail:(\d+):([012])(?::(\d+))?$/;
+ const VIRTUAL=/^region-voucher:(v\d+)$/,MAIL_VIRTUAL=/^region-voucher-mail:([a-z0-9-]{1,60}):([012])(?::(\d+))?$/;
  const regionName=(map,difficulty)=>MAPS[map]?.name?MAPS[map].name+(difficulty?'（'+modeName(difficulty)+'）':''):'地區';
  globalThis.__EMBERWILD_VIRTUAL_ITEM=function(key){
   if(key==='voucher-xp')return {name:'經驗值',glyph:'sparkles',description:'舊版收益券的經驗收益，領取後沒有效果。'};
@@ -284,13 +284,13 @@
    detail:()=>`<p>持有 ${fmt(n)} 張</p>`,actions:()=>`<div class="actions"><button onclick="closeItemDetails();useXpVouchers()">使用</button></div>`};}
   if(key==='voucher-gold')return {name:'金幣',glyph:'coins',description:'收益券的金幣收益。領取附件後直接入帳。'};
   const mail=MAIL_VIRTUAL.exec(key);
-  if(mail){const name=regionName(Number(mail[1]),Number(mail[2])),minutes=Number(mail[3]||30);return {name:name+' '+minutes+' 分鐘收益券',glyph:'ticket',description:`記錄在 ${name} 探索 ${minutes} 分鐘的收益。領取後放入背包的道具欄，使用時才計算收益。`};}
+  if(mail){const mi=(globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog||[]).findIndex(m=>m?.id===mail[1]),name=regionName(mi<0&&/^\d+$/.test(mail[1])?Number(mail[1]):mi,Number(mail[2])),minutes=Number(mail[3]||30);return {name:name+' '+minutes+' 分鐘收益券',glyph:'ticket',description:`記錄在 ${name} 探索 ${minutes} 分鐘的收益。領取後放入背包的道具欄，使用時才計算收益。`};}
   const m=VIRTUAL.exec(key),s=m&&party?ledger().stacks.find(x=>x.id===m[1]):null;if(!s)return null;
   return {name:s.mapName+' '+s.minutes+' 分鐘收益券',glyph:'ticket',description:`記錄在 ${s.mapName} 探索 ${s.minutes} 分鐘的收益。使用時計算金幣、經驗券與道具，收益寄到信箱。`,
    detail:()=>`<p>持有 ${fmt(s.count)} 張</p>`,
    actions:()=>`<div class="actions"><button onclick="closeItemDetails();useRegionVouchers('${esc(s.id)}',1)">使用</button>${s.count>1?`<button onclick="closeItemDetails();useRegionVouchers('${esc(s.id)}',${s.count})">全部使用（${fmt(s.count)}）</button>`:''}</div>`};
  };
- globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY=a=>a?.type==='regionVoucher'?`region-voucher-mail:${a.voucher.map}:${a.voucher.difficulty}:${a.voucher.minutes||30}`:a?.type==='voucherXp'?'voucher-xp':a?.type==='voucherXpTicket'?'xp-voucher-mail':a?.type==='voucherGold'?'voucher-gold':null;
+ globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY=a=>a?.type==='regionVoucher'?`region-voucher-mail:${globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[a.voucher.map]?.id??a.voucher.map}:${a.voucher.difficulty}:${a.voucher.minutes||30}`:a?.type==='voucherXp'?'voucher-xp':a?.type==='voucherXpTicket'?'xp-voucher-mail':a?.type==='voucherGold'?'voucher-gold':null;
  function inventorySlots(){
   if(!party)return {slots:[],action:''};const l=ledger();
   return {slots:[...l.stacks.map(s=>`<div class="account-item-row icon-only-row" data-voucher-stack="${esc(s.id)}">${itemSlotHTML('item','region-voucher:'+s.id,{count:s.count,context:'inventory'})}</div>`),

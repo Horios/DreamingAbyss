@@ -3209,3 +3209,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 夥伴解鎖條件（`type: region`／`elite`）改用 `mapId`。
 - 存檔：成就擊殺數、夥伴解鎖的地區與菁英數、以太首殺紀錄（`地圖:難度`）存成地圖 id，讀檔時換回位置；已不存在的地圖那筆移除。舊存檔的成就 id 讀檔時自動改名。
 - 驗證：底層測試新增 `tests/achievement-id.test.cjs` 與 `id-save-maps` 的成就案例；瀏覽器把存檔改成舊格式（舊成就 id、數字 key）可讀取，擊殺數與首殺紀錄保留並改寫成地圖 id。
+
+## v0.338.01 地區券信件 key 改用地圖 id，新增手動點查清單
+
+- 地區券信件附件的顯示 key 由 `region-voucher-mail:<地圖位置>:…` 改為 `region-voucher-mail:<地圖id>:…`；只用於畫面顯示，不寫入存檔。
+- 新增 `docs/MANUAL_CHECKLIST_ID_REFS.md`：id 改版後的人工點查清單，已用瀏覽器代點的項目已標註。
