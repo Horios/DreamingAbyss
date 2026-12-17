@@ -1638,7 +1638,8 @@ function gearAffixTier(g){if(!g)return -1;if(globalThis.EmberwildTokens?.isToken
 function gearTierKey(g){const t=gearAffixTier(g);return t<0?'none':String(t);}
 function gearTierName(g){const t=gearAffixTier(g);return t<0?'無詞綴':AFFIX_RANK[t];}
 function gearQualityRank(g){return Array.isArray(g.affix)&&g.affix.length?Math.max(...g.affix.map(a=>Math.max(0,Math.min(3,Number(a.rank)||0)))):0;}
-equipmentNameClass=function(g){const rank=gearAffixTier(g);return rank===3&&(g.plus||0)>=RULES.enhanceMax?'effect-quality-3 effect-max-gold':'effect-quality-'+gearTierKey(g);};
+// 傳說詞綴：強化 +10 以上為彩色，強化滿級（未達 +10）為金色。
+equipmentNameClass=function(g){const rank=gearAffixTier(g),plus=g.plus||0;return rank===3&&plus>=10?'effect-rainbow':rank===3&&plus>=RULES.enhanceMax?'effect-quality-3 effect-max-gold':'effect-quality-'+gearTierKey(g);};
 equipmentNameHTML=function(g){const rank=gearQualityRank(g);return `<span class="enhanced-name ${equipmentNameClass(g)}" title="附加能力：${gearTierName(g)}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;};
 
 // Legacy rar is retained only for save compatibility. It no longer changes equipment power or presentation.
