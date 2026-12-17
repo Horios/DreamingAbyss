@@ -3381,3 +3381,7 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - v0.343.10 改了 `passive-model.js`、`seconds-runtime.js`、`companions.js`、`title-screen.js`、`skill-art.js` 卻沒有更新 `index.html` 的快取參數，瀏覽器沿用舊程式讀新資料：舊的被動合約不認得 `restHpPct`，被動定義整批被拒，老兵喘息不顯示也不生效；存檔欄位與圖示修正也沒有載入。六支檔案的快取參數改為 `20261217-v0343-11`。
 - `restHpPct` 加入 `companions.js` 與 `battle-summary.js` 的非屬性被動清單，不再被當作角色數值套用或顯示。
+
+## v0.343.12 修正技能改 id 後探索中存檔無法讀取
+
+- `js/combat/battle-configuration.js`：探索中存檔的戰鬥配置快照記錄已學技能與被動啟用狀態。洛恩被動從 `lorne-attack-boost` 改為 `lorne-veteran-respite` 後，快照裡的舊 id 找不到技能，驗證丟出「戰鬥配置角色無效」，主要存檔與備份都被拒。改為驗證前先移除不存在的技能 id。

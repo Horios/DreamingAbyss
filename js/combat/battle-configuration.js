@@ -50,6 +50,9 @@
   if(data.active!==undefined&&(!Array.isArray(data.active)||!data.active.length||data.active.length>3||new Set(data.active).size!==data.active.length||data.active.some(k=>!members.some(h=>memberKey(h)===k))))throw Error('戰鬥配置出戰隊員無效');
   for(const r of data.heroes){
    const h=members.find(h=>memberKey(h)===r.key),c=r.config;
+   // 技能刪除或改 id 後，舊快照的已學清單丟掉不存在的 id，不拒絕整份存檔。
+   if(Array.isArray(r.learned))r.learned=r.learned.filter(id=>S.byId(id));
+   if(c?.passiveEnabled&&typeof c.passiveEnabled==='object'&&!Array.isArray(c.passiveEnabled))for(const id of Object.keys(c.passiveEnabled))if(!S.byId(id))delete c.passiveEnabled[id];
    if(!h||!c||Object.keys(c).some(k=>!fields.includes(k))||!Array.isArray(r.gear)||r.gear.length>5||!Array.isArray(r.learned)||new Set(r.learned).size!==r.learned.length||r.learned.some(id=>!S.byId(id)?.jobs.includes(h.job)))throw Error('戰鬥配置角色無效');
    // v0.334: skills／supportLevels 存 {技能id: 等級}；舊快照仍可能是陣列。
    const badLevel=n=>!Number.isInteger(n)||n<0||n>5;
