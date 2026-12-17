@@ -1,14 +1,14 @@
 [
   {
-    "id": "lorne-attack-boost",
-    "name": "攻擊強化",
-    "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
+    "id": "lorne-veteran-respite",
+    "name": "老兵喘息",
+    "description": "戰鬥外休息時，自身恢復的生命加倍。",
     "kind": "buff",
     "target": "self",
     "effects": [
       {
-        "key": "attackPct",
-        "value": 10
+        "key": "restHpPct",
+        "value": 100
       }
     ],
     "requiredLevel": 8,

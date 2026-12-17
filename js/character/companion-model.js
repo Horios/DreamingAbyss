@@ -3,7 +3,7 @@
   const ratings=['D','C','B','A','S','SS','SSS'],statKeys=['hp','atk','def','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'];
   const copy=x=>JSON.parse(JSON.stringify(x));
   const defaultPlans=[
-    {id:'lorne',job:0,description:'專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。',name:'洛恩',core:['lorne-provoke'],active:['lorne-provoke'],proc:[],support:['warrior-armor-break-roar'],passives:['lorne-attack-boost'],weapon:'sword'},
+    {id:'lorne',job:0,description:'專注劍術輸出；技能：挑釁、老兵喘息、破甲怒吼。',name:'洛恩',core:['lorne-provoke'],active:['lorne-provoke'],proc:[],support:['warrior-armor-break-roar'],passives:['lorne-veteran-respite'],weapon:'sword'},
     {id:'irene',job:3,description:'專注隊伍治療；技能：慈光禱言、復活、神聖庇護。',name:'艾琳',core:['irene-mercy-prayer','irene-resurrection','irene-sanctuary'],active:['irene-mercy-prayer','irene-resurrection'],proc:['irene-sanctuary'],support:[],passives:[],weapon:'holyStaff'},
   ].map(p=>({...p,rating:'D'}));
   function definition(plan,classes,settings){

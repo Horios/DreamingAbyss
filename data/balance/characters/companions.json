@@ -2,7 +2,7 @@
   {
     "id": "lorne",
     "job": "warrior",
-    "description": "專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。",
+    "description": "專注劍術輸出；技能：挑釁、老兵喘息、破甲怒吼。",
     "core": [
       "lorne-provoke"
     ],
@@ -20,7 +20,7 @@
     },
     "duplicateTicketGold": 100,
     "passives": [
-      "lorne-attack-boost"
+      "lorne-veteran-respite"
     ],
     "initialStats": {
       "hp": 47,

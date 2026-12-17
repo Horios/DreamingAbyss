@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 200,
+  "dataRevision": 201,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "79da5c3430a9cb1fc370b0a7300ebf6b05ace49ee7efd688674714e4e697da4a",
-    "bytes": 460061
+    "sha256": "4b96447241351e197637805d8cec1c2de087a59cdb03518ab1cb2ba033f71730",
+    "bytes": 460030
   },
   "layout": {
     "": [
@@ -288,9 +288,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 47,
-      "sha256": "66d2234e0f45a656c1c5c00b2767dff45f32b3e74664e9960fe36aaa4e20e91f",
-      "bytes": 42004,
+      "version": 48,
+      "sha256": "d8829c96a35b4b3ec1937b821130157d38637e4ab38a40c095b3f0104762151c",
+      "bytes": 41987,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -390,9 +390,9 @@
       "file": "characters/companions.json",
       "source": "companions",
       "present": true,
-      "version": 16,
-      "sha256": "3ab3dbf7c8fd6bd608199451b6dafde8759d55a9188f83e6d72ff766538584b2",
-      "bytes": 2767,
+      "version": 17,
+      "sha256": "4d045296530d5e11e6af8abc0f7cc6230d0b6c7873f4f05123c84e57a31c7332",
+      "bytes": 2770,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -406,9 +406,9 @@
       "file": "characters/passives.json",
       "source": "passiveDefinitions",
       "present": true,
-      "version": 21,
-      "sha256": "9bb901da1d879c877436811305aa65f8b077ffdb7d65d6b50bed341fe1bc3301",
-      "bytes": 2716,
+      "version": 22,
+      "sha256": "254386fb2d8bf4ba0346523f6081ba8016b561ad523c0b650b5ad973a060a5fc",
+      "bytes": 2699,
       "dependsOn": [],
       "validators": [
         "field-rules"
@@ -700,8 +700,8 @@
       "file": "systems/tutorials.json",
       "source": "tutorials",
       "present": true,
-      "version": 30,
-      "sha256": "553b58c3d23946df910b52884a9180675f5d57f9ce65d5913f1e5d01143c45ad",
+      "version": 31,
+      "sha256": "411078250c66f4acc8009d8db81fe0501d24270529613215113bee5a17720ff5",
       "bytes": 65842,
       "dependsOn": [
         "items/items",
