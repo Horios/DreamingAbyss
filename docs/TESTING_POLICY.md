@@ -28,7 +28,7 @@
 - 高階測試已全部刪除：瀏覽器測試、載入完整遊戲的整合測試、跨倉庫完整流程（`scripts/full-test.cjs`）與長時間模擬。原本混在整合測試檔裡、不需載入遊戲的測試案例已抽出保留。
 - `npm test` 跑 `tests/*.test.cjs` 全部檔案，每個檔都必須是底層測試。新增測試檔放在 `tests/` 即自動納入。
 - CI（`.github/workflows/test-skill-gems.yml`）只跑平衡模組一致性檢查、`npm test` 與預覽版號檢查，部署前也以此為檢查。
-- `tests/runtime.cjs`、`tests/headless-runtime.cjs` 保留給 `tools/perf-probe.cjs` 與 `scripts/audit-seconds-migration.cjs` 手動使用，測試檔不得引用。
+- `tests/runtime.cjs` 保留給 `tools/perf-probe.cjs` 手動使用，測試檔不得引用。
 - 跳過的測試（`{skip:...}`）直接刪除，不保留在套件中。
 
 ## 何時重新評估

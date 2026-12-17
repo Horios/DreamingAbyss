@@ -3223,3 +3223,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `js/character/team-model.js`：存檔裡的 `1:core:tutorial_echo-job1` 這類帶職業尾碼的 key 改回職業技能表的 id（`1:core:tutorial_echo`），付款紀錄一起改；對不到職業技能的紀錄移除，不再讓整份存檔驗證失敗。
 - 測試：`tests/team-unlock-keys.test.cjs`；`id-save-shape` T10 改為驗證寬鬆處理；`id-save-maps` 新增已刪除地圖成就案例。
 - 驗證：使用者提供的存檔在瀏覽器可讀，解鎖紀錄保留。
+
+## v0.338.03 測試工具整理、預設地圖補 id
+
+- 刪除 `tests/headless-runtime.cjs` 與 `scripts/audit-seconds-migration.cjs`：後者是秒制遷移前的一次性稽核，讀取已移除的 `combat.speed.heroBase`，無法執行；前者因此沒有使用者，且屬於載入完整遊戲的高階工具。`docs/TESTING_POLICY.md`、`tests/README.md` 同步。
+- `scripts/check-no-index-refs.cjs` 新增規則：字串 id 轉數字比對、以減法排序 id、位置型怪物 id、位置型成就 id、以地圖位置組 id。
+- `js/core/game-catalog.js` 內建地圖補上 `id: 'map-nameless-forest'`；`js/world/dynamic-world.js` 不再以 `'map'+位置` 補 id（缺 id 改為報錯）；平衡資料驗證失敗退回預設值時，略過預設資料裡地圖不存在的怪物。原本退回預設值的路徑會因怪物 `mapId` 對不到地圖而再次失敗，遊戲無法開啟。
+- `js/combat/manual-boss.js`：`mapKey` 不再以位置補 id。
+- 平衡編輯器測試改用技能 id 查找，不再讀 `adapter.job`、`adapter.index`、`deleted`。

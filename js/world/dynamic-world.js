@@ -6,7 +6,7 @@
   function defaultMapCatalogFromRuntime(){
     const ec=GAMEPLAY_SETTINGS_DEFAULTS.monsters?.encounter||{bossChance:.05,eliteChance:.12};
     return MAPS.map((m,i)=>{return {
-      id:'map'+i,name:m.name,min:m.min,max:m.max,family:Number.isInteger(m.family)?m.family:0,
+      id:typeof m.id==='string'&&m.id?m.id:(()=>{throw Error('內建地圖缺少 id：'+m.name);})(),name:m.name,min:m.min,max:m.max,family:Number.isInteger(m.family)?m.family:0,
       icon:typeof m.icon==='string'?m.icon:'',color:typeof m.color==='string'?m.color:'#34324a',parallel:!!m.parallel,
       element:typeof m.element==='string'?m.element:'physical',races:Array.isArray(m.races)?[...m.races]:[],
       eliteEnabled:true,eliteChance:Number(ec.eliteChance)||0,
@@ -72,7 +72,7 @@
     const def=GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog[i]||GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog[0];
     const src=row&&typeof row==='object'?row:{};
     return {
-      id:typeof src.id==='string'&&src.id.trim()?src.id.trim():'map'+i,
+      id:typeof src.id==='string'&&src.id.trim()?src.id.trim():(()=>{throw Error('地圖缺少 id：'+(src.name||'第 '+(i+1)+' 張'));})(),
       name:typeof src.name==='string'&&src.name.trim()?src.name.trim():(def?.name||('地圖 '+(i+1))),
       min:Number.isFinite(src.min)?Math.round(src.min):(def?.min||1),max:Number.isFinite(src.max)?Math.round(src.max):(def?.max||1),
       family:Number.isInteger(src.family)?src.family:(def?.family??0),icon:typeof src.icon==='string'?src.icon:(def?.icon||''),
@@ -234,6 +234,7 @@
   try{
     const saved=balanceSourceText();if(saved){const parsed=JSON.parse(saved);const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(parsed?.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=parsed.equipmentForms;try{if(parsed?.balanceSettings)GAMEPLAY_SETTINGS=normalizeGameplaySettings(parsed.balanceSettings);}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}}else GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);
     globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
-  }catch(e){console.warn('地圖／怪物動態設定初始化失敗，使用目前可用設定',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS_DEFAULTS);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}
+  }catch(e){console.warn('地圖／怪物動態設定初始化失敗，使用目前可用設定',e);const fallback=cloneWorld(GAMEPLAY_SETTINGS_DEFAULTS),ids=new Set((fallback.maps?.catalog||[]).map(m=>m.id));if(Array.isArray(fallback.monsters?.catalog))fallback.monsters.catalog=fallback.monsters.catalog.filter(m=>typeof m?.mapId!=='string'||ids.has(m.mapId)); // 預設資料只有內建地圖：其他地圖的怪物略過
+    GAMEPLAY_SETTINGS=normalizeGameplaySettings(fallback);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}
   if(state)render();
 })();

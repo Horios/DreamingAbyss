@@ -3,7 +3,7 @@
 (function installManualBossChallengeSystem(){
   const clone=v=>JSON.parse(JSON.stringify(v));
   const mapConfig=mi=>typeof worldMapConfig==='function'?worldMapConfig(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi];
-  const mapKey=mi=>String(mapConfig(mi)?.id||('map'+mi));
+  const mapKey=mi=>mapConfig(mi)?.id??null;
 
   GAMEPLAY_SETTINGS_DEFAULTS.monsters.bossMeter ??={normalProgress:1,eliteMultiplier:1.5,progressPerCharge:100,maxCharges:100,maxStageEnemies:20};
   GAMEPLAY_SETTINGS.monsters.bossMeter ??=clone(GAMEPLAY_SETTINGS_DEFAULTS.monsters.bossMeter);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// 掃描 js/，禁止以陣列位置引用技能、地圖，以及最終關卡殘留。
+// 掃描 js/，禁止以陣列位置引用技能、地圖、怪物、成就，以及最終關卡殘留。
 // 確實需要索引的行在行尾加 `// index-ok: 原因` 豁免。
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,6 +13,11 @@ const RULES = [
   [/\bLEGACY_GATE_INDEX\b/, 'LEGACY_GATE_INDEX'],
   [/\.skills\[(\d+|i|j|index|idx)\]/, '以索引取技能'],
   [/\b(isFinalMap|worldIsFinalMap\w*|finalBoss)\b/, '最終關卡'],
+  [/\.has\(Number\((id|key|k|pid|cid)\)\)/, '字串 id 轉數字比對'],
+  [/\ba\.id\s*-\s*b\.id\b/, '以減法排序 id'],
+  [/['"`]map\d+_(mob|boss|elite)/, '位置型怪物 id'],
+  [/['"`]region-\d+-(open|elite|boss)/, '位置型成就 id'],
+  [/\$\{(mi|mapIndex|map)\}_|['"]map['"]\s*\+\s*(mi|i|mapIndex)\b/, '以地圖位置組 id'],
 ];
 
 function files(dir) {
