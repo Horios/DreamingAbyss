@@ -87,12 +87,13 @@
   function rekey(obj,fn){
     if(!plain(obj))return obj;
     const out={};
-    for(const [k,v] of Object.entries(obj)){const m=UNLOCK_KEY.exec(k);out[m?fn(+m[1],m[2],m[3]):k]=v;}
+    for(const [k,v] of Object.entries(obj)){const m=UNLOCK_KEY.exec(k),key=m?fn(+m[1],m[2],m[3]):k;if(key!==null)out[key]=v;}
     return out;
   }
   // 執行期核心技能 key 已是技能 id；舊的位置 key 在 encode／decode 時一律換成 id。
   function coreUnlockId(tables,job,ref){
-    if(!/^\d+$/.test(ref)){position(idsFor(tables,'core',job),ref,'解鎖紀錄');return ref;}
+    // 已是 id 的 key 原樣保留：除了職業技能表，裝備、教學、怪物技能也會寫入永久解鎖。
+    if(!/^\d+$/.test(ref))return ref;
     const id=idsFor(tables,'core',job)[+ref]; // index-ok: 舊位置 key 轉技能 id
     if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':core:'+ref);
     return id;
@@ -160,8 +161,9 @@
   // 舊成就 id（region-0-boss-1000）換成地圖 id（region-map-nameless-forest-boss-1000）。
   function renameAchievementIds(data,maps){
     const a=data?.achievements;if(!plain(a)||!Array.isArray(maps))return false;let changed=false;
-    const fix=x=>{const m=typeof x==='string'&&x.match(/^region-(\d+)-(open|elite|boss)(-\d+)?$/);if(!m||!maps[+m[1]])return x;changed=true;return 'region-'+maps[+m[1]]+'-'+m[2]+(m[3]||'');}; // index-ok: 舊成就 id 的地圖位置
-    for(const f of ['completed','readCompleted'])if(Array.isArray(a[f]))a[f]=a[f].map(fix);
+    // 對不到地圖（地圖已刪除）的舊成就移除，否則整份存檔驗證失敗。
+    const fix=x=>{const m=typeof x==='string'&&x.match(/^region-(\d+)-(open|elite|boss)(-\d+)?$/);if(!m)return x;changed=true;return maps[+m[1]]?'region-'+maps[+m[1]]+'-'+m[2]+(m[3]||''):null;}; // index-ok: 舊成就 id 的地圖位置
+    for(const f of ['completed','readCompleted'])if(Array.isArray(a[f]))a[f]=[...new Set(a[f].map(fix).filter(x=>x!==null))];
     return changed;
   }
   function encodeMaps(data,maps){
@@ -213,7 +215,8 @@
     delete copy.skillSaveFormat;
     eachHero(copy,h=>decodeHero(h,tables));
     eachProfile(copy,p=>decodeProfile(p,tables));
-    eachUnlockMap(copy,(job,kind,id)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,id)}`:`${job}:${kind}:${position(idsFor(tables,kind,job),id,'解鎖紀錄')}`);
+    // 對不到的輔助技能 id（技能已刪除）移除該筆。
+    eachUnlockMap(copy,(job,kind,id)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,id)}`:(idsFor(tables,kind,job).includes(id)?`${job}:${kind}:${idsFor(tables,kind,job).indexOf(id)}`:null));
     return copy;
   }
   return {FORMAT,encodeHero,decodeHero,encodeSave,decodeSave,prepareLegacy,renameLegacyIds,LEGACY_MONSTER_IDS};

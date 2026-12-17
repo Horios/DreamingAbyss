@@ -3214,3 +3214,12 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - 地區券信件附件的顯示 key 由 `region-voucher-mail:<地圖位置>:…` 改為 `region-voucher-mail:<地圖id>:…`；只用於畫面顯示，不寫入存檔。
 - 新增 `docs/MANUAL_CHECKLIST_ID_REFS.md`：id 改版後的人工點查清單，已用瀏覽器代點的項目已標註。
+
+## v0.338.02 修復舊存檔讀取失敗（永久解鎖紀錄）
+
+使用者 v0.336 的存檔在 v0.338.01 讀不進來，v0.336.05 也一樣，原因是 v0.335 的技能 id 化。
+
+- `js/core/save-id-codec.js`：永久解鎖紀錄的核心技能 key 若已是 id，原樣保留（不再要求一定在職業技能表裡）；對不到的輔助技能 id 移除該筆。舊存檔裡已刪除地圖的成就（`region-3-open` 等）移除，避免成就驗證失敗。
+- `js/character/team-model.js`：存檔裡的 `1:core:tutorial_echo-job1` 這類帶職業尾碼的 key 改回職業技能表的 id（`1:core:tutorial_echo`），付款紀錄一起改；對不到職業技能的紀錄移除，不再讓整份存檔驗證失敗。
+- 測試：`tests/team-unlock-keys.test.cjs`；`id-save-shape` T10 改為驗證寬鬆處理；`id-save-maps` 新增已刪除地圖成就案例。
+- 驗證：使用者提供的存檔在瀏覽器可讀，解鎖紀錄保留。

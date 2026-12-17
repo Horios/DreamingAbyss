@@ -37,8 +37,11 @@ test('T10 存檔驗證拒絕不存在的技能 id 與數字索引', () => {
   assert.throws(() => Codec.decodeSave(numeric, tables), /技能 id/);
   const arrays = structuredClone(saved); arrays.members[0].skills = [1, 0, 0];
   assert.throws(() => Codec.decodeSave(arrays, tables), /必須是物件/);
-  const unlock = structuredClone(saved); unlock.buildSystem.permanent.unlocks['0:core:ghost'] = true;
-  assert.throws(() => Codec.decodeSave(unlock, tables), /不存在/);
+  // 永久解鎖也記錄職業技能表以外的技能（裝備、教學、怪物技能），不可讓整份存檔讀取失敗。
+  const unlock = structuredClone(saved); unlock.buildSystem.permanent.unlocks['0:core:tutorial_echo-job0'] = true; unlock.buildSystem.permanent.unlocks['0:support:removed-support'] = true;
+  const loaded = Codec.decodeSave(unlock, tables).buildSystem.permanent.unlocks;
+  assert.equal(loaded['0:core:tutorial_echo-job0'], true);
+  assert.ok(!Object.keys(loaded).some(k => k.includes('removed-support')));
 });
 
 test('T11 技能表順序打亂後存檔仍對應同一批技能', () => {

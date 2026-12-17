@@ -43,8 +43,13 @@
     if(b?.version!==VERSION||!int(b.serial,2,1e9)||!Array.isArray(b.plans)||!b.plans.length||b.plans.length>12||!object(perm)||!int(perm.playerKey,0,1e9)||!object(perm.classes)||!object(perm.unlocks)||!object(perm.payments)||!object(perm.gemInstances)||!int(perm.gemSerial,1,1e9))fail('永久養成或隊伍資料無效');
     const hasCore=(j,id)=>(classes[j]?.skills||[]).some(sk=>sk?.id===id||sk?.id===id+'-job'+j);
     const validKey=k=>{const m=/^(\d+):(core|support):(.+)$/.exec(k);if(!m||!classes[+m[1]])return false;return m[2]==='core'?hasCore(+m[1],m[3]):/^\d+$/.test(m[3])&&+m[3]<(supports[+m[1]]||[]).length;};
-    for(const [k,v] of Object.entries(perm.unlocks))if(!validKey(k)||v!==true)fail('永久技能解鎖無效');
-    for(const [k,v] of Object.entries(perm.payments))if(!validKey(k)||v!==true||!perm.unlocks[k])fail('技能材料消耗成果無效');
+    // 對不到目前職業技能的解鎖紀錄（技能已刪除或不屬於職業技能表）直接移除，不讓整份存檔讀取失敗。
+    // 共用技能在職業技能表的 id 不帶職業尾碼（tutorial_echo），舊紀錄可能寫成 tutorial_echo-job1：改回技能表的 id。
+    const canonical=k=>{const m=/^(\d+):core:(.+)-job(\d+)$/.exec(k);return m&&m[1]===m[3]&&(classes[+m[1]]?.skills||[]).some(sk=>sk?.id===m[2])?m[1]+':core:'+m[2]:k;};
+    for(const f of ['unlocks','payments'])for(const k of Object.keys(perm[f])){const c=canonical(k);if(c!==k){if(perm[f][k]===true)perm[f][c]=true;delete perm[f][k];}}
+    for(const f of ['unlocks','payments'])for(const k of Object.keys(perm[f]))if(!validKey(k))delete perm[f][k];
+    for(const [k,v] of Object.entries(perm.unlocks))if(v!==true)fail('永久技能解鎖無效');
+    for(const [k,v] of Object.entries(perm.payments))if(v!==true||!perm.unlocks[k])fail('技能材料消耗成果無效');
     for(const [k,v] of Object.entries(perm.classes))if(!/^\d+$/.test(k)||!classes[Number(k)]||!object(v)||typeof v.activated!=='boolean'||typeof v.advanced!=='boolean'||!int(v.xp)||!v.activated&&(v.xp||v.advanced))fail('職業永久成長無效');
     for(const [k,v] of Object.entries(perm.gemInstances))if(!/^gem-\d+$/.test(k)||!int(v,0,14))fail('技能寶石實體無效');
     if(Object.keys(perm.gemInstances).some(k=>Number(k.slice(4))>=perm.gemSerial))fail('技能寶石序號無效');

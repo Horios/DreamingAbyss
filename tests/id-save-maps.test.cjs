@@ -77,3 +77,12 @@ test('成就、夥伴解鎖與以太首殺的地圖 key 存成地圖 id，舊成
   assert.deepEqual(out.achievements.readCompleted, ['region-map-nameless-forest-open']);
   assert.deepEqual(out.achievements.eliteKills, { 0: 1 });
 });
+
+test('舊存檔裡已刪除地圖的成就移除，存檔仍可驗證', () => {
+  const A = require('../js/character/achievement-model.js');
+  const old = { version: 3, members: [], achievements: { version: 3, eliteKills: { 0: 1, 3: 2 }, bossKills: {}, completed: ['region-0-open', 'region-3-open', 'region-5-boss-1000'], readCompleted: ['region-3-open'], rewardCompanions: [], tickets: {} } };
+  const out = Codec.prepareLegacy(old, maps);
+  assert.deepEqual(out.achievements.completed, ['region-map-nameless-forest-open']);
+  assert.deepEqual(out.achievements.readCompleted, []);
+  assert.doesNotThrow(() => A.validateState(out.achievements));
+});
