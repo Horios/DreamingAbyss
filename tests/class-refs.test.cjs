@@ -44,3 +44,14 @@ test('BOSS 家族：資料用家族 id，執行期用位置', () => {
   assert.ok(run.equipmentPowerSystem.bossAffixes.every(p => /_\d+$/.test(p.id)));
   assert.ok(d.balanceSettings.equipment.exclusiveEnhance.bindings.filter(b => b.equipment.startsWith('boss:')).every(b => /^boss:[a-z]/.test(b.equipment)));
 });
+test('技能 adapter：核心與輔助技能的位置不存在資料裡，載入時依技能 id 推回', () => {
+  const d = published(), run = R.toRuntime(structuredClone(d));
+  const all = doc => doc.skillSystem.definitions.flatMap(s => [s.adapter, ...(s.adapters || [])].filter(Boolean).map(a => ({ s, a })));
+  assert.deepEqual(all(d).filter(({ a }) => a.kind !== 'passive' && 'index' in a).map(({ s }) => s.id), []);
+  for (const { s, a } of all(run)) {
+    if (a.kind === 'passive') { assert.ok(Number.isInteger(a.index), s.id); continue; }
+    const list = a.kind === 'core' ? run.classes[a.job].skills : run.supportSkills[a.job];
+    const row = list[a.index];
+    assert.ok(row && (row.id === s.id || row.id === s.id + '-job' + a.job || row.sharedId === s.id), s.id + ' ' + a.kind + ' ' + a.job + ':' + a.index);
+  }
+});

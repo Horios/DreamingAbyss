@@ -12180,7 +12180,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 0,
           "kind": "core"
         },
         "sources": [
@@ -12238,7 +12237,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 0,
           "kind": "support"
         },
         "sources": [
@@ -12296,7 +12294,6 @@
         ],
         "adapter": {
           "job": "mage",
-          "index": 0,
           "kind": "core"
         },
         "sources": [
@@ -12361,7 +12358,6 @@
         ],
         "adapter": {
           "job": "archer",
-          "index": 0,
           "kind": "core"
         },
         "sources": [
@@ -12417,7 +12413,6 @@
         ],
         "adapter": {
           "job": "priest",
-          "index": 0,
           "kind": "core"
         },
         "sources": [
@@ -12473,7 +12468,6 @@
         ],
         "adapter": {
           "job": "priest",
-          "index": 1,
           "kind": "core"
         },
         "sources": [
@@ -12530,7 +12524,6 @@
         ],
         "adapter": {
           "job": "priest",
-          "index": 2,
           "kind": "core"
         },
         "sources": [
@@ -12603,7 +12596,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 1,
           "kind": "core"
         },
         "sources": [
@@ -12675,7 +12667,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 2,
           "kind": "core"
         },
         "sources": [
@@ -12738,7 +12729,6 @@
         ],
         "adapter": {
           "job": "mage",
-          "index": 1,
           "kind": "core"
         },
         "sources": [
@@ -12802,7 +12792,6 @@
         ],
         "adapter": {
           "job": "mage",
-          "index": 2,
           "kind": "core"
         },
         "sources": [
@@ -12873,7 +12862,6 @@
         ],
         "adapter": {
           "job": "archer",
-          "index": 1,
           "kind": "core"
         },
         "sources": [
@@ -12937,7 +12925,6 @@
         ],
         "adapter": {
           "job": "priest",
-          "index": 3,
           "kind": "core"
         },
         "sources": [
@@ -13027,7 +13014,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 3,
           "kind": "core"
         },
         "sources": [
@@ -13043,22 +13029,18 @@
         "adapters": [
           {
             "job": "warrior",
-            "index": 3,
             "kind": "core"
           },
           {
             "job": "mage",
-            "index": 3,
             "kind": "core"
           },
           {
             "job": "archer",
-            "index": 2,
             "kind": "core"
           },
           {
             "job": "priest",
-            "index": 4,
             "kind": "core"
           }
         ],
@@ -13085,7 +13067,6 @@
         ],
         "adapter": {
           "job": "archer",
-          "index": 3,
           "kind": "core"
         },
         "sources": [
@@ -13148,7 +13129,6 @@
         ],
         "adapter": {
           "job": "priest",
-          "index": 5,
           "kind": "core"
         },
         "sources": [
@@ -13217,7 +13197,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 4,
           "kind": "core"
         },
         "sources": [
@@ -13271,22 +13250,18 @@
         "adapters": [
           {
             "job": "warrior",
-            "index": 4,
             "kind": "core"
           },
           {
             "job": "mage",
-            "index": 4,
             "kind": "core"
           },
           {
             "job": "archer",
-            "index": 4,
             "kind": "core"
           },
           {
             "job": "priest",
-            "index": 6,
             "kind": "core"
           }
         ],
@@ -13307,7 +13282,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 5,
           "kind": "core"
         },
         "sources": [
@@ -13362,22 +13336,18 @@
         "adapters": [
           {
             "job": "warrior",
-            "index": 5,
             "kind": "core"
           },
           {
             "job": "mage",
-            "index": 5,
             "kind": "core"
           },
           {
             "job": "archer",
-            "index": 5,
             "kind": "core"
           },
           {
             "job": "priest",
-            "index": 7,
             "kind": "core"
           }
         ]
@@ -13479,7 +13449,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 6,
           "kind": "core"
         },
         "sources": [
@@ -13574,7 +13543,6 @@
         ],
         "adapter": {
           "job": "priest",
-          "index": 8,
           "kind": "core"
         },
         "sources": [
@@ -13634,7 +13602,6 @@
         "defenseIgnore": 0,
         "adapter": {
           "job": "warrior",
-          "index": 7,
           "kind": "core"
         },
         "cooldown": 6,
@@ -13689,7 +13656,6 @@
         "defenseIgnore": 0,
         "adapter": {
           "job": "warrior",
-          "index": 8,
           "kind": "core"
         },
         "cooldown": 2,
@@ -13722,7 +13688,6 @@
         ],
         "adapter": {
           "job": "archer",
-          "index": 6,
           "kind": "core"
         },
         "sources": [
@@ -13777,22 +13742,18 @@
         "adapters": [
           {
             "job": "warrior",
-            "index": 9,
             "kind": "core"
           },
           {
             "job": "mage",
-            "index": 6,
             "kind": "core"
           },
           {
             "job": "archer",
-            "index": 6,
             "kind": "core"
           },
           {
             "job": "priest",
-            "index": 9,
             "kind": "core"
           }
         ]
@@ -13858,7 +13819,6 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 10,
           "kind": "core"
         },
         "sources": [
@@ -13913,22 +13873,18 @@
         "adapters": [
           {
             "job": "warrior",
-            "index": 10,
             "kind": "core"
           },
           {
             "job": "mage",
-            "index": 7,
             "kind": "core"
           },
           {
             "job": "archer",
-            "index": 7,
             "kind": "core"
           },
           {
             "job": "priest",
-            "index": 10,
             "kind": "core"
           }
         ]
@@ -13968,7 +13924,6 @@
         "defenseIgnore": 0,
         "adapter": {
           "job": "warrior",
-          "index": 11,
           "kind": "core"
         },
         "cooldown": 4,
@@ -14001,28 +13956,23 @@
         ],
         "adapter": {
           "job": "warrior",
-          "index": 12,
           "kind": "core"
         },
         "adapters": [
           {
             "job": "warrior",
-            "index": 12,
             "kind": "core"
           },
           {
             "job": "mage",
-            "index": 8,
             "kind": "core"
           },
           {
             "job": "archer",
-            "index": 8,
             "kind": "core"
           },
           {
             "job": "priest",
-            "index": 11,
             "kind": "core"
           }
         ],

@@ -3287,3 +3287,9 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 資料：地圖 `family`、專屬強化對應 `boss:<家族>`、BOSS 詞綴設定 id 的家族尾碼（`legacy_low_ancient-oath`）改用家族 id；載入時轉成位置，匯出時轉回（併入 `EmberwildClassRefs` 的轉換邊界）。
 - 存檔（`bossSaveFormat: 1`）：裝備的 `boss` 存家族 id。
 - 測試：`id-save-forms` 新增 BOSS 家族存檔案例；`class-refs` 新增家族轉換案例。驗證：瀏覽器取得 BOSS 裝備後存檔、重新整理讀回。
+
+## v0.342.01 技能 adapter 不再存職業技能表位置
+
+- 技能系統 `adapter`／`adapters[]` 的核心與輔助技能不再存 `index`（在職業技能表內的位置）。載入時 `EmberwildClassRefs.toRuntime` 依技能 id（含共用技能的 `-job<N>` 形式）在 `classes[職業].skills`、`supportSkills[職業]` 找回位置；匯出時移除。執行期的技能系統與改版前相同（已逐項比對）。
+- 被動技能的 `index` 是技能自身的槽位編號，不指向任何表，保留。
+- 測試：`class-refs` 新增 adapter 案例（資料不含核心／輔助 index、執行期每個 adapter 指回同 id 的技能）。驗證：瀏覽器執行期每個技能都有位置，`exportableBalance()` 不含核心／輔助 index。

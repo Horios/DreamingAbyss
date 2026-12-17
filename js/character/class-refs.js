@@ -27,7 +27,22 @@
     for(const [o,k] of sites(doc))o[k]=Array.isArray(o[k])?o[k].map(one):o[k]===null?null:one(o[k]);
     return doc;
   }
+  // 技能系統 adapter 的 index（核心／輔助技能在職業技能表內的位置）：資料不存，載入時依技能 id 推回。
+  // 被動技能的 index 是技能自己的槽位編號，不指向任何表，保留。
+  function skillTable(doc,kind,job){return kind==='core'?arr(doc?.classes?.[job]?.skills):kind==='support'?arr(doc?.supportSkills?.[job]):null;}
+  function adapterIndex(doc,s,a){
+    const list=skillTable(doc,a.kind,a.job);if(!list)return -1;
+    return list.findIndex(k=>k&&(k.id===s.id||k.id===s.id+'-job'+a.job||k.sharedId===s.id)); // index-ok: 依技能 id 找出職業技能表位置
+  }
+  function convertAdapters(doc,toId){
+    for(const s of arr(doc?.skillSystem?.definitions))for(const a of [s?.adapter,...arr(s?.adapters)]){
+      if(!a||typeof a!=='object'||!['core','support'].includes(a.kind)||!Number.isInteger(a.job))continue;
+      const i=adapterIndex(doc,s,a);
+      if(toId){if(i>=0&&a.index===i)delete a.index;}
+      else if(!Number.isInteger(a.index)&&i>=0)a.index=i;
+    }
+  }
   // 同一個載入／匯出邊界也轉換 BOSS 裝備家族。
   const families=()=>typeof globalThis.EmberwildBossFamilies==='object'?globalThis.EmberwildBossFamilies:(typeof require==='function'?require('../equipment/boss-families.js'):null);
-  return {toRuntime:doc=>{convert(doc,false);families()?.toRuntime(doc);return doc;},toData:doc=>{convert(doc,true);families()?.toData(doc);return doc;},classIds};
+  return {toRuntime:doc=>{convert(doc,false);convertAdapters(doc,false);families()?.toRuntime(doc);return doc;},toData:doc=>{convertAdapters(doc,true);convert(doc,true);families()?.toData(doc);return doc;},classIds};
 });
