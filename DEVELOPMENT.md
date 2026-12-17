@@ -3366,3 +3366,7 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `data/balance/combat/rules.json`：隨機詞墜的冷卻換算 `affixAll`、`affixSkill` 從每點 3 秒改為 0.5 秒。
 - `js/equipment/affix-pool.js`、`js/balance/game-balance-defaults.js`、`js/combat/action-turn-cooldown.js`、`js/combat/seconds-schema.js`：預設值同步。
 - 舊裝備已擲出的冷卻詞墜保留，依新換算顯示。
+
+## v0.343.09 修正挑釁效果讓存檔無法讀取
+
+- `js/combat/offline-exploration.js`：離線戰鬥快照驗證要求每個效果的 `value` 是數字，但挑釁（`skillTaunt`）的 `value` 存施放者 key（夥伴為字串，如 `lorne`）。存檔時若有挑釁效果，下次開機主要存檔與備份都會被拒，退回開機驗證存檔。改為 `skillTaunt` 允許字串 `value`。
