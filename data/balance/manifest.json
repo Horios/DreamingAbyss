@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 199,
+  "dataRevision": 200,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "e298444f78b575745fe878aac4abcd33e1f707ac672ed29c8f7630320ed7c47b",
-    "bytes": 460585
+    "sha256": "79da5c3430a9cb1fc370b0a7300ebf6b05ace49ee7efd688674714e4e697da4a",
+    "bytes": 460061
   },
   "layout": {
     "": [
@@ -248,9 +248,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 14,
-      "sha256": "c93d5e33214e43f417c34820cabd1d6723a2c60e33f55c009c62feb447b5e081",
-      "bytes": 3236,
+      "version": 15,
+      "sha256": "8e273214073f2b0ac2070ded991dff2d524a27b01f758ae75aae8d6e9545a42b",
+      "bytes": 3240,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
@@ -453,9 +453,9 @@
       "file": "equipment/affix-pools.json",
       "source": "balance",
       "present": true,
-      "version": 6,
-      "sha256": "36462a2d3c0a7d762051b67899eb2d8b9f4ac6a0cc3b18987798a57d3a10394b",
-      "bytes": 28851,
+      "version": 7,
+      "sha256": "e4ad0a5ea294d5a9517f87e5b861eaba12adec2379ae3e0361c3ff6191515d20",
+      "bytes": 28371,
       "dependsOn": [],
       "validators": [
         "field-rules"

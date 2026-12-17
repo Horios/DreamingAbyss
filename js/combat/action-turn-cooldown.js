@@ -1,5 +1,5 @@
 
-GAME_BALANCE_DEFAULTS.affixes.extendedValues.allCooldownReduction ??= {normal:0,fine:0,rare:1,legendary:2};
+GAME_BALANCE_DEFAULTS.affixes.extendedValues.allCooldownReduction ??= {normal:0,fine:0,rare:0,legendary:1};
 GAME_BALANCE=normalizeRuntimeBalance(GAME_BALANCE);
 const actionTurnBalanceReferenceBase=balanceReference;
 balanceReference=function(){const r=actionTurnBalanceReferenceBase();r.affixTypes['16']='全主動技能冷卻縮減';r.balancePaths['balance.affixes.extendedValues.allCooldownReduction']='全技能冷卻縮減詞條；只影響有冷卻的主動技能，數值為冷卻縮減點數（換算見 balanceSettings.combat.seconds.cooldownReduction）';return r;};

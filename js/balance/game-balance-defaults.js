@@ -19,7 +19,7 @@ const GAME_BALANCE_DEFAULTS={
       critPercent:{min:2,max:4,cap:12}
     },
     skillEffectPercent:{normal:0,fine:18,rare:30,legendary:45},
-    cooldownReduction:{normal:0,fine:1,rare:1,legendary:2},
+    cooldownReduction:{normal:0,fine:0,rare:0,legendary:1},
     extendedValues:{
       critDamage:{normal:5,fine:10,rare:15,legendary:20},
       pierce:{normal:5,fine:10,rare:15,legendary:20},

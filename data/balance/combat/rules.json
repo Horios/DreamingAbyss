@@ -139,11 +139,11 @@
       "sources": {
         "affixAll": {
           "mode": "flat",
-          "value": 3
+          "value": 0.5
         },
         "affixSkill": {
           "mode": "flat",
-          "value": 3
+          "value": 0.5
         },
         "fixedAll": {
           "mode": "flat",
