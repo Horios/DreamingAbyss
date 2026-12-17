@@ -4,7 +4,7 @@
   const copy=v=>JSON.parse(JSON.stringify(v)),ID=/^[a-zA-Z0-9_-]{1,80}$/,TYPES=['material','potion','item','kill','totalKills','region','bossKill','eliteKill','nearKill','salvage','enhance'];
   const int=(v,min=0,max=1e9)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
   const text=(v,max=80)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[<>\u0000-\u001f]/.test(v)&&!['__proto__','constructor','prototype'].includes(v);
-  const reward=()=>({gold:0,goldPerTier:0,ore:0,orePerTier:0,dust:0,randomGems:0,gemCounts:[0,0,0],materials:[],potions:[],items:[],gear:[],choice:'all',gearChance:.5});
+  const reward=()=>({gold:0,goldPerTier:0,ore:0,orePerTier:0,dust:0,randomGems:0,gemCounts:{},materials:[],potions:[],items:[],gear:[],choice:'all',gearChance:.5});
   const objective=(type='material',key='黏稠凝膠',quantity=1)=>({type,key,quantity,quantityMax:quantity,perTier:0,consume:['material','potion','item'].includes(type)});
   const entry=(id,title)=>({id,title,description:'',enabled:true,weight:1,mapIndices:[],prerequisites:[],objectives:[objective()],rewards:reward()});
   function defaults(legacy={}){
@@ -58,7 +58,8 @@
   function rewardIssues(r,{items}={}){
     if(!r||typeof r!=='object')return ['獎勵設定無效'];const errors=[];
     for(const k of ['gold','goldPerTier','ore','orePerTier','dust','randomGems'])if(!int(r[k],0,k==='randomGems'?1000:['gold','ore','dust'].includes(k)?1e12:1e9))errors.push('獎勵 '+k+' 必須為非負整數');
-    if(!Array.isArray(r.gemCounts)||r.gemCounts.length!==3||r.gemCounts.some(n=>!int(n,0,1000)))errors.push('指定寶石獎勵無效');
+    if(Array.isArray(r.gemCounts))r.gemCounts=Object.fromEntries(r.gemCounts.map((n,i)=>[(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).idOf(i),n]).filter(([,n])=>n>0)); // index-ok: 舊資料的寶石位置轉 id
+  if(!r.gemCounts||typeof r.gemCounts!=='object'||Array.isArray(r.gemCounts)||Object.entries(r.gemCounts).some(([k,n])=>!(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).isId(k)||!int(n,0,1000)))errors.push('指定寶石獎勵無效');
     if(!['all','gearOrGems'].includes(r.choice)||!Number.isFinite(r.gearChance)||r.gearChance<0||r.gearChance>1)errors.push('獎勵抽選機率無效');
     for(const kind of ['materials','potions','items']){
       const rows=r[kind];if(!Array.isArray(rows)||rows.length>16){errors.push('獎勵清單無效：'+kind);continue;}
@@ -66,7 +67,7 @@
         if(items&&kind!=='materials'){const item=items.find(i=>i.id===x?.key);if(!item||(kind==='potions')!==(item.type==='healPotion'))errors.push('獎勵道具不存在或類型不符：'+x?.key);}}
     }
     if(!Array.isArray(r.gear)||r.gear.length>8)errors.push('裝備獎勵清單無效');else for(const g of r.gear)if(!g||!int(g.quantity,1,10)||!int(g.slot,-1,3)||!int(g.rar,0,3)||!int(g.job,-1,3)||!Number.isFinite(g.legendaryChance)||g.legendaryChance<0||g.legendaryChance>1)errors.push('裝備獎勵無效');
-    if(r.choice==='gearOrGems'&&(!r.gear?.length||!(r.randomGems>0||r.gemCounts?.some(n=>n>0))))errors.push('裝備／寶石二選一需同時設計兩種獎勵');
+    if(r.choice==='gearOrGems'&&(!r.gear?.length||!(r.randomGems>0||Object.values(r.gemCounts||{}).some(n=>n>0))))errors.push('裝備／寶石二選一需同時設計兩種獎勵');
     return errors;
   }
   function issues(d,context={}){

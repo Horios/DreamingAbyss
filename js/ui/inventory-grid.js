@@ -113,8 +113,8 @@
     list.sort((a,b)=>{
       if(mode==='qty')return b.qty-a.qty||a.order-b.order;
       if(mode==='name')return nm(a).localeCompare(nm(b),'zh-Hant')||a.order-b.order;
-      if(mode==='tier'&&a.kind==='gem'&&b.kind==='gem')return Number(b.key)-Number(a.key)||a.order-b.order;
-      if(t.id==='gems')return (Number(a.key)%GEM_KINDS)-(Number(b.key)%GEM_KINDS)||Number(a.key)-Number(b.key)||a.order-b.order;
+      if(mode==='tier'&&a.kind==='gem'&&b.kind==='gem')return gemIndex(b.key)-gemIndex(a.key)||a.order-b.order;
+      if(t.id==='gems')return (gemIndex(a.key)%GEM_KINDS)-(gemIndex(b.key)%GEM_KINDS)||gemIndex(a.key)-gemIndex(b.key)||a.order-b.order;
       return cats.indexOf(a.def.category)-cats.indexOf(b.def.category)||a.order-b.order;
     });
     return list;
@@ -220,7 +220,7 @@
   globalThis.setBagTokenSort=v=>{if(v==='kind'){tokenKindSort=true;render();return true;}tokenKindSort=false;return setTokenSort(v);};
   globalThis.toggleGemBatch=()=>{gemMulti=!gemMulti;gemPicked.clear();render();return gemMulti;};
   globalThis.setGemBatchTier=v=>{gemTier=String(v);render();return true;};
-  globalThis.pickGemBatch=function(all){gemPicked.clear();for(const e of stackEntries(byId.gems))if(all||gemTier==='all'||String(GEMS[Number(e.key)]?.tier)===gemTier)gemPicked.add(e.ref);render();return gemPicked.size;};
+  globalThis.pickGemBatch=function(all){gemPicked.clear();for(const e of stackEntries(byId.gems))if(all||gemTier==='all'||String(GEMS[gemIndex(e.key)]?.tier)===gemTier)gemPicked.add(e.ref);render();return gemPicked.size;};
   globalThis.clearGemBatch=()=>{gemPicked.clear();render();};
   function gemCounts(){const out={};for(const e of stackEntries(byId.gems))if(gemPicked.has(e.ref))out[e.key]=(out[e.key]||0)+e.qty;return out;}
   // drop-rework.js (loaded later) defines the salvage; the batch mode ends after a confirmed salvage, as on cancel.
@@ -283,7 +283,7 @@
     const e=resolve(t,list);
     const filtered=t.id==='equipment'&&gearFiltersActive()||t.id==='tokens'&&tokenQuality!=='all';
     const cap=usage?.tabs?.[t.tab]?.capacity||0,used=usage?.tabs?.[t.tab]?.used||0;
-    const cells=list.map(x=>x.g?gearCell(x.g,{picked:picked.has(x.g.id),disabled:batch&&!(t.id==='tokens'?T().actionable(x.g):G().actionable(x.g))}):stackCell(x.ref,x.kind,x.key,x.qty,P().name(x.kind,x.key),{tier:x.kind==='gem'?(GEMS[Number(x.key)]?.tier?GEMS[Number(x.key)].tier+'階':''):'',picked:gemMulti&&gemPicked.has(x.ref)})).join('');
+    const cells=list.map(x=>x.g?gearCell(x.g,{picked:picked.has(x.g.id),disabled:batch&&!(t.id==='tokens'?T().actionable(x.g):G().actionable(x.g))}):stackCell(x.ref,x.kind,x.key,x.qty,P().name(x.kind,x.key),{tier:x.kind==='gem'?(GEMS[gemIndex(x.key)]?.tier?GEMS[gemIndex(x.key)].tier+'階':''):'',picked:gemMulti&&gemPicked.has(x.ref)})).join('');
     // Empty slots only describe the real bag: never while a filter hides items.
     const pad=filtered?0:Math.max(0,cap-Math.max(used,list.length));
     const tools=t.id==='equipment'?equipmentTools():t.id==='tokens'?tokenTools():stackTools(t);

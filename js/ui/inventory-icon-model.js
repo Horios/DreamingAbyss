@@ -1,6 +1,7 @@
 /* Shared inventory catalogue derived from the existing balance references. */
 (function(root){
   const kinds=['equipment','item','material','gem','token','skill'],copy=x=>structuredClone(x);
+  const GemIds=root.EmberwildGemIds||(typeof require==='function'?require('../items/gem-ids.js'):null),gemKey=k=>{const i=GemIds?GemIds.index(k):Number(k);return i>=0?i:k;};
   function monsterRows(doc){const maps=doc?.balanceSettings?.maps?.catalog||[];return (doc?.balanceSettings?.monsters?.catalog||[]).map(m=>m&&typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:maps.findIndex(x=>x.id===m.mapId)}:m);} // 怪物以 mapId 指向地圖，換算地圖位置供查找
   const materialGlyphs={'鍛鐵':'anvil','粉塵':'sparkles','寶石粉塵':'gem','以太鍛鐵':'anvil','光輝碎塊':'sparkles','升級卷軸':'scroll-text'};
   const tokenGlyphs={berserk:'swords',guardian:'shield',pursuit:'crosshair',arcane:'wand-sparkles',echo:'audio-lines',hunt:'bow-arrow',prayer:'hand-heart',revival:'heart-pulse',plunder:'droplets',endurance:'hourglass'};
@@ -48,8 +49,8 @@
       const label=r.name||r.key;
       if(r.type==='sourceMaterial')for(const m of targets)if(m.material)source('material',m.material,'monster',m.name+' · '+label,'balanceSettings:drops');
       if(['material','item','ore','dust','token','equipment'].includes(r.type))source(['ore','dust'].includes(r.type)?'material':r.type,r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key,'monster',label,'balanceSettings:drops');
-      if(r.type==='gem')source('gem',Number(r.key),'monster',label,'balanceSettings:drops');
-      if(r.type==='gemPool')for(const p of r.pool||[])source('gem',Number(p.key),'monster',label,'balanceSettings:drops');
+      if(r.type==='gem')source('gem',gemKey(r.key),'monster',label,'balanceSettings:drops');
+      if(r.type==='gemPool')for(const p of r.pool||[])source('gem',gemKey(p.key),'monster',label,'balanceSettings:drops');
       if(r.type==='monsterGear')for(const p of r.pool||[]){const m=String(p.key).match(/^form:(\d+):(\d+):(\d+)$/);if(m)source('equipment','form:'+m[1]+':'+m[2]+':'+m[3],'monster',label,'balanceSettings:drops');}
       if(r.type==='bossGear')for(const row of out.filter(x=>x.kind==='equipment'))if(r.type==='bossGear'?row.region!==undefined&&targets.some(m=>m.mapIndex===row.region):row.index!==undefined&&!row.exclusive)source('equipment',row.key,'monster',label,'balanceSettings:drops');
     }
@@ -142,8 +143,8 @@
         grant('equipment',r.key,m.name+' · '+({normal:'普通怪',elite:'菁英怪',boss:'首領',final:'終局首領'}[kind]||kind),{region:m.mapIndex,monsterId:m.id});
       }
       else if(['material','item','ore','dust','token'].includes(r.type))grant(['ore','dust'].includes(r.type)?'material':r.type,r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key,r.name||r.key);
-      else if(r.type==='gem')grant('gem',Number(r.key),r.name);
-      else if(r.type==='gemPool')for(const p of r.pool||[])grant('gem',Number(p.key),r.name);
+      else if(r.type==='gem')grant('gem',gemKey(r.key),r.name);
+      else if(r.type==='gemPool')for(const p of r.pool||[])grant('gem',gemKey(p.key),r.name);
       else if(r.type==='monsterGear')for(const p of r.pool||[])grant('equipment',p.key,r.name);
       else if(r.type==='bossGear')for(const row of out.filter(x=>x.kind==='equipment'))if(r.type==='bossGear'?row.region!==undefined&&targets.some(m=>m.mapIndex===row.region):row.index!==undefined&&!row.exclusive)grant('equipment',row.key,r.name);
     }
@@ -166,7 +167,7 @@
     for(const [key,label,path]of [['鍛鐵','裝備強化','equipment.enhance'],['以太鍛鐵','高階裝備強化','equipment.enhance'],['粉塵','強化／洗鍊','equipment.enhance'],['光輝碎塊','保留詞條洗鍊','equipment.salvage']])use('material',key,'upgrade',label,'balanceSettings:equipment','balanceSettings.'+path);
     use('material','寶石粉塵','craft','寶石製作','balanceSettings:skills','balanceSettings.skills.gems.dustUpgrade',{});
     add('material','寶石粉塵','salvage','寶石分解','balanceSettings:skills','balanceSettings.skills.gems.dustSalvage',{});
-    const rewards=(r,label,path)=>{if(!r)return;for(const [kind,key,n]of [['material','鍛鐵',r.ore],['material','粉塵',r.dust],...((r.materials||[]).map(x=>['material',x.key,x.quantity])),...((r.items||[]).map(x=>['item',x.key,x.quantity])),...((r.potions||[]).map(x=>['item',x.key,x.quantity])),...((r.gemCounts||[]).map((n,i)=>['gem',String(i),n]))])if(n>0)add(kind,key,'quest',label,path.includes('.daily.')?'dailyQuests':'sideQuests',path,{quantity:n});if(r.randomGems>0)for(let g=0;g<5;g++)add('gem',g,'quest',label,path.includes('.daily.')?'dailyQuests':'sideQuests',path,{quantity:r.randomGems});};
+    const rewards=(r,label,path)=>{if(!r)return;for(const [kind,key,n]of [['material','鍛鐵',r.ore],['material','粉塵',r.dust],...((r.materials||[]).map(x=>['material',x.key,x.quantity])),...((r.items||[]).map(x=>['item',x.key,x.quantity])),...((r.potions||[]).map(x=>['item',x.key,x.quantity])),...(Array.isArray(r.gemCounts)?r.gemCounts.map((n,i)=>['gem',String(i),n]):Object.entries(r.gemCounts||{}).map(([k,n])=>['gem',String(gemKey(k)),n]))])if(n>0)add(kind,key,'quest',label,path.includes('.daily.')?'dailyQuests':'sideQuests',path,{quantity:n});if(r.randomGems>0)for(let g=0;g<5;g++)add('gem',g,'quest',label,path.includes('.daily.')?'dailyQuests':'sideQuests',path,{quantity:r.randomGems});};
     for(const [kind,quests]of [['daily',doc.balanceSettings?.quests?.design?.daily?.entries||[]],['side',doc.balanceSettings?.quests?.design?.side||[]]])for(const [i,q]of quests.entries()){
       const path='balanceSettings.quests.design.'+(kind==='daily'?'daily.entries.':'side.')+i;rewards(q.rewards,q.title,path+'.rewards');for(const o of q.objectives||[])if(o.type==='material'){const keys=o.key==='@currentMap'?monsters.filter(m=>m.kind==='normal').map(m=>m.material):[o.key];for(const key of keys)use('material',key,'quest',q.title,path.includes('.daily.')?'dailyQuests':'sideQuests',path,{quantity:o.quantity,quantityMax:o.quantityMax,refId:q.id});}
     }

@@ -2,7 +2,7 @@
 // 存檔以技能 id 為 key（見 CLAUDE.md R5）。
 // 執行期仍以陣列保存技能狀態；寫入存檔時 encode，讀取時 decode。
 // tables = { core: [[每職業核心技能 id]], support: [[每職業輔助技能 id]] }，陣列位置只在這裡對應。
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildSaveIds=api;})(globalThis,()=>{
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildSaveIds=api;})(globalThis,(root)=>{
   const FORMAT=1;
   const isHero=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Number.isInteger(v.job)&&('skills' in v||'supportLevels' in v);
   const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -166,6 +166,38 @@
     for(const f of ['completed','readCompleted'])if(Array.isArray(a[f]))a[f]=[...new Set(a[f].map(fix).filter(x=>x!==null))];
     return changed;
   }
+
+  // 寶石（v0.339）：存檔用寶石 id（gem-attack-1），執行期用位置。
+  // 成員 gems 陣列 ↔ {寶石id: 數量}；寶石實例、裝備插槽、委託寶石、{kind|type:'gem',key}、'gem:位置' 字串。
+  const gemIds=()=>root.EmberwildGemIds||(typeof require==='function'?require('../items/gem-ids.js'):null);
+  function convertGems(data,toId){
+    const GemIds=gemIds();
+    if(!plain(data)||!GemIds)throw Error('寶石 id 模組未載入');
+    const one=v=>{if(toId){const i=typeof v==='string'&&/^\d+$/.test(v)?Number(v):v;return Number.isInteger(i)?GemIds.idOf(i)??v:v;}const i=GemIds.index(v);return typeof v==='string'&&!/^\d+$/.test(v)&&i>=0?i:v;};
+    const oneKey=k=>{const v=one(k);return typeof v==='number'?String(v):v;};
+    const str=t=>{if(typeof t!=='string')return t;const m=/^gem:(.+)$/.exec(t);return m?'gem:'+oneKey(m[1]):t;};
+    const heroes=Array.isArray(data.members)?data.members:[Number.isInteger(data.job)?data:null];
+    for(const h of heroes){
+      if(!plain(h))continue;
+      if(toId&&Array.isArray(h.gems)){const o={};h.gems.forEach((n,i)=>{if(n>0&&GemIds.idOf(i))o[GemIds.idOf(i)]=n;});h.gems=o;} // index-ok: 執行期陣列轉 id
+      else if(!toId&&plain(h.gems)){const a=Array(GemIds.COUNT).fill(0);for(const [k,n] of Object.entries(h.gems)){const i=GemIds.index(k);if(i>=0)a[i]=n;}h.gems=a;} // index-ok: id 轉執行期陣列
+      for(const q of Array.isArray(h.board?.tasks)?h.board.tasks:[]){if(!plain(q))continue;if('gem' in q&&q.gem!==undefined)q.gem=one(q.gem);}
+    }
+    const inst=data.buildSystem?.permanent?.gemInstances;
+    if(plain(inst))for(const k of Object.keys(inst))inst[k]=one(inst[k]);
+    (function walk(v){
+      if(Array.isArray(v)){v.forEach(walk);return;}
+      if(!plain(v))return;
+      if(plain(v.skillSockets)&&Array.isArray(v.skillSockets.gems))v.skillSockets.gems=v.skillSockets.gems.map(x=>x===null?null:one(x));
+      if((v.kind==='gem'||v.type==='gem')&&typeof v.key==='string'&&v.key!=='random')v.key=oneKey(v.key);
+      for(const [k,x] of Object.entries(v)){
+        const nk=str(k);if(nk!==k){delete v[k];v[nk]=x;}
+        if(typeof x==='string'){const s2=str(x);if(s2!==x)v[nk]=s2;}
+        else if(Array.isArray(x)&&x.some(y=>typeof y==='string'&&y.startsWith('gem:')))v[nk]=x.map(str);
+        if(x&&typeof x==='object')walk(v[nk]);
+      }
+    })(data);
+  }
   function encodeMaps(data,maps){
     if(!Array.isArray(maps)||!maps.length||maps.some(id=>typeof id!=='string'))return false;
     eachMapRef(data,(v,what)=>{if(!Number.isInteger(v))return v;const id=maps[v];if(!id)throw Error('地圖位置不存在：'+what+' '+v);return id;}); // index-ok: 執行期位置轉 id
@@ -181,6 +213,7 @@
     let changed=legacy||'mapSaveFormat' in copy;
     if(Array.isArray(maps))eachMapRef(copy,(v,what)=>{if(typeof v!=='string')return v;if(what!=='boss')changed=true;return maps.indexOf(v);});
     if(Array.isArray(maps)){if(renameAchievementIds(copy,maps))changed=true;eachMapKeyed(copy,v=>{if(typeof v!=='string')return undefined;changed=true;return maps.indexOf(v);});}
+    if('gemSaveFormat' in copy){convertGems(copy,false);delete copy.gemSaveFormat;changed=true;}
     if(!changed)return data;
     delete copy.mapSaveFormat;
     return copy;
@@ -196,7 +229,7 @@
       if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
       return `${job}:${kind}:${id}`;
     });
-    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;}
+    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;convertGems(copy,true);copy.gemSaveFormat=1;}
     return copy;
   }
   // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的核心解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。

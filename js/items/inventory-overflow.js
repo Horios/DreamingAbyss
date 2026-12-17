@@ -30,7 +30,7 @@
   }
   function attachmentFor(id,quantity){
     const p=items().model.parseId(id);if(!p)return null;
-    const name=p.kind==='gem'?(GEMS[Number(p.key)]?.name||'寶石'):p.kind==='item'?(SHOP.find(x=>x.id===p.key)?.name||p.key):p.key;
+    const name=p.kind==='gem'?(GEMS[gemIndex(p.key)]?.name||'寶石'):p.kind==='item'?(SHOP.find(x=>x.id===p.key)?.name||p.key):p.key;
     return {type:'catalogue',kind:p.kind,key:p.key,name,quantity};
   }
   const isUniqueGear=g=>!globalThis.EmberwildTokens?.isToken?.(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
@@ -156,7 +156,7 @@
     if(!a||typeof a!=='object'||!Number.isSafeInteger(a.quantity)||a.quantity<1||a.quantity>1e12||typeof a.name!=='string'||!a.name.trim()||a.name.length>200)return null;
     if(a.type==='gear')return a.gear&&typeof a.gear.id==='string'&&Number.isInteger(a.gear.plus)&&a.gear.plus>=0&&a.quantity===1?{type:'gear',name:a.name,quantity:1,gear:copy(a.gear)}:null;
     if(a.type!=='catalogue'||!['item','material','gem'].includes(a.kind)||typeof a.key!=='string'||!a.key||a.key.length>100||/[<>]/.test(a.key)||['__proto__','constructor','prototype'].includes(a.key))return null;
-    if(a.kind==='gem'&&!(Number.isInteger(Number(a.key))&&Number(a.key)>=0&&Number(a.key)<GEMS.length))return null;
+    if(a.kind==='gem'&&!(Number.isInteger(gemIndex(a.key))&&gemIndex(a.key)>=0&&gemIndex(a.key)<GEMS.length))return null;
     return {type:'catalogue',kind:a.kind,key:a.key,name:a.name,quantity:a.quantity};
   }
   EmberwildAchievements.validateMailbox=function(raw){

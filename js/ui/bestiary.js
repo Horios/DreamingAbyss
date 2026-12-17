@@ -20,11 +20,11 @@
   const chance=(rule,kind)=>effectiveDropChance(rule,{difficulty:party.difficulty||0,kind},0);
   const tier=c=>c>=.1?'常見':c>=.01?'少見':'稀有';
   function ruleName(r){
-    if(r.type==='gem')return GEMS[Number(r.key)]?.name||'技能寶石';
+    if(r.type==='gem')return GEMS[gemIndex(r.key)]?.name||'技能寶石';
     if(r.type==='ore')return '鍛鐵';
     // v0.206: the bestiary names the actual equipment of the monster's pool so players can look up sources.
     if(r.type==='monsterGear')return (r.pool||[]).map(p=>{const k=String(p.key).split(':');return ITEM_FORMS?.[Number(k[1])]?.[Number(k[2])]?.[Number(k[3])]?.name;}).filter(Boolean);
-    if(r.type==='gemPool')return (r.pool||[]).map(p=>GEMS[Number(p.key)]?.name).filter(Boolean);
+    if(r.type==='gemPool')return (r.pool||[]).map(p=>GEMS[gemIndex(p.key)]?.name).filter(Boolean);
     if(r.type==='equipment'){const k=String(r.key||'').split(':');const f=ITEM_FORMS?.[Number(k[1])]?.[Number(k[2])]?.[Number(k[3])];return f?.name||r.name;}
     return String(r.name||r.key||'').replace(/（[^）]*）$/,'');
   }

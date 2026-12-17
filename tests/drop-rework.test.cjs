@@ -23,9 +23,9 @@ test('data: shared gear, legendary, random gem, potion drops are gone; dust is i
  for(const [mi] of seed.balanceSettings.maps.catalog.entries()){
   const normals=monsters.filter(m=>m.mapId===seed.balanceSettings.maps.catalog[mi].id&&m.kind==='normal').map(m=>m.id),gems=entries.filter(e=>e.type==='gemPool'&&e.kinds.some(k=>k==='normal'||k==='elite')&&e.sources.some(id=>normals.includes(id)));
   if(normals.length)assert.equal(new Set(gems.flatMap(g=>g.pool.map(p=>p.key))).size,1,'one gem kind on map '+mi);
-  const boss=entries.find(e=>e.type==='gemPool'&&e.id==='gem_map'+mi+'_boss');if(boss)assert.equal(boss.pool.length,3);
+  const boss=entries.find(e=>e.type==='gemPool'&&e.id==='gem_'+seed.balanceSettings.maps.catalog[mi].id+'_boss');if(boss)assert.equal(boss.pool.length,3);
  }
- const kinds=new Set(entries.filter(e=>e.type==='gemPool').flatMap(e=>e.pool.map(p=>p.key)));assert([...kinds].length&&[...kinds].every(k=>['0','1','2','3','4'].includes(k)));
+ const kinds=new Set(entries.filter(e=>e.type==='gemPool').flatMap(e=>e.pool.map(p=>p.key)));assert([...kinds].length&&[...kinds].every(k=>/^gem-(attack|speed|crit|life|guard)-1$/.test(k)));
 });
 
 test('gem craft plan uses lower gems first and fills tier-2 shortfall from tier-1',()=>{

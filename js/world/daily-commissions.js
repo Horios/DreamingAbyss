@@ -1,6 +1,8 @@
 /* Account quests: five immutable daily choices at Taipei midnight; four claims per day. */
 (()=>{
   const C=EmberwildCommissions,M=EmberwildQuestDesign,copy=M.copy;
+  // 指定寶石獎勵：資料是 {寶石id: 數量}，舊委託存的是陣列；一律轉成 {位置: 數量}。
+  const gemCountMap=r=>{const out={};const src=r?.gemCounts;if(Array.isArray(src))src.forEach((n,i)=>{if(n>0)out[i]=n;});else if(src&&typeof src==='object')for(const [k,n] of Object.entries(src)){const i=gemIndex(k);if(i>=0&&n>0)out[i]=(out[i]||0)+n;}return out;}; // index-ok: 寶石 id 轉位置
   const retiredTask=q=>!q.done&&(q.objectives||[]).some(o=>REMOVED_CRAFT_MATERIALS.has(o.key));
   const retiredBonus=q=>(q.rewards?.materials||[]).some(x=>REMOVED_CRAFT_MATERIALS.has(x.key));
   const current=b=>b?.dailyVersion===2&&b.day>=C.day(Date.now())&&C.validBoard(b)&&!b.tasks.some(q=>retiredTask(q)||retiredBonus(q));
@@ -23,7 +25,7 @@
   const tier=map=>regionTier(map);
   function resolveRewards(r,map){
     const out=copy(r),t=tier(map);out.gold+=out.goldPerTier*t;out.ore+=out.orePerTier*t;out.goldPerTier=out.orePerTier=0;
-    if(out.choice==='gearOrGems'){if(Math.random()<out.gearChance){out.randomGems=0;out.gemCounts=[0,0,0];}else out.gear=[];out.choice='all';}
+    if(out.choice==='gearOrGems'){if(Math.random()<out.gearChance){out.randomGems=0;out.gemCounts={};}else out.gear=[];out.choice='all';}
     out.gear=out.gear.map(g=>({...g,slot:g.slot===-1?rand(4):g.slot,job:g.job===-1?rand(4):g.job,rar:Math.random()<g.legendaryChance?3:g.rar,legendaryChance:0}));
     return out;
   }
@@ -58,13 +60,13 @@
   buildBoard=function(){return ensureBoard();};
   refreshBoard=confirmRefresh=function(){toast('每天五項選四項完成，台灣時間 00:00 更新');return false;};
   claimRepeat=function(){toast('常駐募集已改為每日委託');return false;};
-  function legacyTask(q){const b=GAMEPLAY_SETTINGS.quests.board;return {objectives:[M.objective(q.source==='potion'?'potion':'material',q.source==='potion'?q.item:q.mat,q.n)],rewards:{...M.reward(),gold:tier(q.map)*Math.round(b.goldPerTier),ore:tier(q.map)*Math.round(b.orePerTier),randomGems:0,gemCounts:[0,1,2].map(i=>q.kind==='gem'&&i===q.gem?Math.round(b.gemReward):0),gear:q.kind==='gear'?[{quantity:1,tier:tier(q.map),slot:q.slot,rar:q.rar,job:q.job,legendaryChance:0}]:[]}};}
+  function legacyTask(q){const b=GAMEPLAY_SETTINGS.quests.board;return {objectives:[M.objective(q.source==='potion'?'potion':'material',q.source==='potion'?q.item:q.mat,q.n)],rewards:{...M.reward(),gold:tier(q.map)*Math.round(b.goldPerTier),ore:tier(q.map)*Math.round(b.orePerTier),randomGems:0,gemCounts:q.kind==='gem'&&gemId(q.gem)?{[gemId(q.gem)]:Math.round(b.gemReward)}:{},gear:q.kind==='gear'?[{quantity:1,tier:tier(q.map),slot:q.slot,rar:q.rar,job:q.job,legendaryChance:0}]:[]}};}
   function requirements(q){return q.designVersion===1?q:legacyTask(q);}
   function blocked(q){
     const h=playerHero(),r=q.rewards,slots=r.gear.reduce((n,g)=>n+g.quantity,0);
     if(q.objectives.some(o=>['potion','item'].includes(o.type)&&!SHOP.some(i=>i.id===o.key))||['potions','items'].some(k=>r[k].some(x=>!SHOP.some(i=>i.id===x.key))))return '任務需要的道具目前未開放，請稍後再領取。';
     if(h.bag.length+slots>RULES.bagCapacity)return '背包空間不足，請先整理裝備。';
-    if(h.gold+r.gold>1e12||h.ore+r.ore>1e12||h.dust+r.dust>1e12||h.gems.some((v,i)=>v+r.gemCounts[i]+r.randomGems>1e9))return '獎勵庫存已達上限。';
+    if(h.gold+r.gold>1e12||h.ore+r.ore>1e12||h.dust+r.dust>1e12||h.gems.some((v,i)=>v+(gemCountMap(r)[i]||0)+r.randomGems>1e9))return '獎勵庫存已達上限。';
     for(const [key,type] of [['materials','material'],['potions','potion'],['items','item']])for(const x of r[key])if(count({type,key:x.key})+x.quantity>1e9)return '獎勵庫存已達上限。';
     return '';
   }
@@ -72,7 +74,7 @@
   function sideReady(q){return q&&M.eligible(q,context())&&!playerHero().claimed.includes(q.id)&&q.objectives.every(o=>count(o)>=o.quantity)&&!blocked({...q,rewards:{...q.rewards,gold:q.rewards.gold+q.rewards.goldPerTier*tier(questRegion(playerHero())),ore:q.rewards.ore+q.rewards.orePerTier*tier(questRegion(playerHero()))}});}
   function grant(r){
     const h=playerHero();h.gold+=r.gold;h.ore+=r.ore;h.dust+=r.dust;
-    r.gemCounts.forEach((v,i)=>h.gems[i]+=v);for(let i=0;i<r.randomGems;i++)h.gems[rand(3)]++;
+    for(const [i,v] of Object.entries(gemCountMap(r)))h.gems[i]+=v;for(let i=0;i<r.randomGems;i++)h.gems[rand(3)]++;
     for(const [key,type] of [['materials','material'],['potions','potion'],['items','item']])for(const x of r[key]){const o={type,key:x.key};setCount(o,count(o)+x.quantity);}
     for(const g of r.gear)for(let i=0;i<g.quantity;i++)withHero(h,()=>addGear(gear(g.slot,g.rar,g.job)));
   }
@@ -126,7 +128,7 @@
   function progressHTML(q){return `<ul class="quest-objectives">${q.objectives.map(o=>`<li class="${count(o)>=o.quantity?'quest-met':''}"><span>${esc(objectiveName(o))}</span><span>${count(o)} / ${o.quantity} ${o.consume?'· 交付消耗':'· 不消耗'}</span></li>`).join('')}</ul>`;}
   function rewardText(r){
     const list=[];for(const [k,name] of [['gold','金幣'],['ore','鍛鐵'],['dust','粉塵']])if(r[k]||r[k+'PerTier'])list.push((r[k]||0)+(r[k+'PerTier']?'＋每階 '+r[k+'PerTier']:'')+' '+name);
-    if(r.randomGems)list.push('隨機寶石 ×'+r.randomGems);r.gemCounts.forEach((n,i)=>{if(n)list.push(GEMS[i].name+' ×'+n);});
+    if(r.randomGems)list.push('隨機寶石 ×'+r.randomGems);for(const [i,n] of Object.entries(gemCountMap(r)))if(n)list.push(GEMS[i].name+' ×'+n);
     for(const k of ['materials','potions','items'])for(const x of r[k])list.push((k==='materials'?x.key:itemName(x.key))+' ×'+x.quantity);
     for(const g of r.gear)list.push(`${g.rar===3?'傳說':RARITY[g.rar]} ${g.job===-1?'隨機職業':CLASSES[g.job].name}${g.slot===-1?'隨機部位':SLOTS[g.slot]} ×${g.quantity}`);
     return list.length?list.join(' · '):'無物品獎勵';

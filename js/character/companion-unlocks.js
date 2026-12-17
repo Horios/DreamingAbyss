@@ -145,7 +145,7 @@
         else if(item.type==='gear'){
           if(bag.length+item.quantity>RULES.bagCapacity)throw Error('背包空間不足，請整理後再領取附件');
           for(let i=0;i<item.quantity;i++)bag.push({...copy(item.gear),id:uid()});
-        }else if(item.kind==='gem')add(gems,Number(item.key),item.quantity);
+        }else if(item.kind==='gem')add(gems,gemIndex(item.key),item.quantity);
         else if(item.kind==='material'){
           if(item.key==='鍛鐵'){ore+=item.quantity;if(ore>1e12)throw Error('鍛鐵庫存已達上限');}
           else if(item.key==='粉塵'){dust+=item.quantity;if(dust>1e12)throw Error('粉塵庫存已達上限');}

@@ -13,7 +13,7 @@
    M.gear(g,{legacy:true,system:rules()});
    for(const id of g.skillSockets.gems){
     if(id===null)continue;
-    const {stat,unit,values}=rules().gems.find(g=>g.kind===id%5).base;
+    const {stat,unit,values}=rules().gems.find(g=>g.kind===EmberwildGemIds.KIND_IDS[id%EmberwildGemIds.KIND_IDS.length]).base;
     const box=unit==='ratio'&&stat!=='crit'?ratios:base;
     box[stat]=(box[stat]||0)+values[Math.floor(id/5)];
    }

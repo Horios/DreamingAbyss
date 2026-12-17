@@ -6,11 +6,15 @@ const MAPS=[{id:'map-nameless-forest',name:'無名密林',min:1,max:5,icon:'',co
 const GEM_NAMES=['赤焰石','疾風石','靈巧石','生息石','守護石'];
 const GEM_COLORS=['#ec5555','#51b878','#a57be4','#e9eef7','#559ff0'];
 const GEM_KINDS=GEM_NAMES.length;
+// 寶石 id：gem-<種類>-<階級>。資料與存檔用 id，執行期用 GEMS 的位置；gemIndex 同時接受 id 與舊的數字。
+const GEM_KIND_IDS=EmberwildGemIds.KIND_IDS;
 const GEMS=Array.from({length:GEM_KINDS*3},(_,id)=>{
  const kind=id%GEM_KINDS,tier=Math.floor(id/GEM_KINDS);
  const desc=['攻擊 +'+2*(tier+1),'速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
- return {name:GEM_NAMES[kind]+'・'+(tier+1)+'階',desc,icon:'',color:GEM_COLORS[kind],kind,tier:tier+1};
+ return {id:'gem-'+GEM_KIND_IDS[kind]+'-'+(tier+1),name:GEM_NAMES[kind]+'・'+(tier+1)+'階',desc,icon:'',color:GEM_COLORS[kind],kind,tier:tier+1};
 });
+function gemIndex(k){return EmberwildGemIds.index(k);}
+function gemId(i){return GEMS[gemIndex(i)]?.id??null;}
 
 const SLOTS=['武器','護甲','副手','飾品'];const RARITY=['普通','精良','稀有','傳說'];const AFFIX=['攻擊','生命','防禦','暴擊'];
 

@@ -43,7 +43,7 @@
  }
  function itemName(key){
   const [kind,id]=key.split(/:(.+)/);
-  if(kind==='gem')return GEMS[Number(id)]?.name||'寶石';
+  if(kind==='gem')return GEMS[gemIndex(id)]?.name||'寶石';
   if(kind==='material')return id;
   if(id==='legacy-potion')return '治療藥水';
   return SHOP.find(x=>x.id===id)?.name||globalThis.__EMBERWILD_INVENTORY_STOCK?.item?.(id)?.name||id;
@@ -119,7 +119,7 @@
   if(kind==='reward'&&['voucherGold','voucherXpTicket'].includes(a.type))return {type:a.type,name:a.name,quantity:a.quantity};
   if(a.type==='gear')return a.gear&&typeof a.gear.id==='string'&&Number.isInteger(a.gear.plus)&&a.gear.plus>=0&&a.quantity===1?{type:'gear',name:a.name,quantity:1,gear:copy(a.gear)}:null;
   if(a.type!=='catalogue'||!['item','material','gem'].includes(a.kind)||typeof a.key!=='string'||!a.key||a.key.length>100||/[<>]/.test(a.key)||['__proto__','constructor','prototype'].includes(a.key))return null;
-  if(a.kind==='gem'&&!(Number.isInteger(Number(a.key))&&Number(a.key)>=0&&Number(a.key)<GEMS.length))return null;
+  if(a.kind==='gem'&&!(Number.isInteger(gemIndex(a.key))&&gemIndex(a.key)>=0&&gemIndex(a.key)<GEMS.length))return null;
   return {type:'catalogue',kind:a.kind,key:a.key,name:a.name,quantity:a.quantity};
  }
  EmberwildAchievements.validateMailbox=function(raw){

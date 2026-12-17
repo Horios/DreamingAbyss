@@ -3231,3 +3231,12 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `js/core/game-catalog.js` 內建地圖補上 `id: 'map-nameless-forest'`；`js/world/dynamic-world.js` 不再以 `'map'+位置` 補 id（缺 id 改為報錯）；平衡資料驗證失敗退回預設值時，略過預設資料裡地圖不存在的怪物。原本退回預設值的路徑會因怪物 `mapId` 對不到地圖而再次失敗，遊戲無法開啟。
 - `js/combat/manual-boss.js`：`mapKey` 不再以位置補 id。
 - 平衡編輯器測試改用技能 id 查找，不再讀 `adapter.job`、`adapter.index`、`deleted`。
+
+## v0.339 寶石改用 id 引用
+
+- 寶石 id：`gem-<種類>-<階級>`，種類為 `attack`、`speed`、`crit`、`life`、`guard`（例：`gem-life-2`）。新增純函式模組 `js/items/gem-ids.js`（`EmberwildGemIds`），`GEMS` 每筆帶 `id`，全域 `gemIndex()` 同時接受 id 與舊的數字。
+- 資料：寶石掉落池、劇情寶石獎勵、任務 `gemCounts`（改為 `{寶石id: 數量}`）、技能系統寶石種類（`kind: 'attack'`）改用 id；寶石掉落規則 id 由 `gem_map0_*` 改為 `gem_<地圖id>_*`。
+- 程式：`GEMS[Number(key)]`、`gems[Number(key)]` 一律改為 `gemIndex(key)`；劇情、掉落、任務、信件的寶石驗證接受 id。
+- 存檔（`gemSaveFormat: 1`）：成員寶石數量存成 `{寶石id: 數量}`；寶石實例、裝備插槽、物資委託寶石、信件附件與 `gem:位置` 字串改存 id，讀檔時換回位置。舊存檔照舊讀取。
+- 測試：`tests/id-save-gems.test.cjs`；`drop-rework`、`onboarding-lessons` 的寶石斷言改為 id。
+- 驗證：使用者提供的舊存檔在瀏覽器可讀，再存檔後寶石為 id，重新整理後讀回。

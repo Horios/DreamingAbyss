@@ -559,7 +559,7 @@
       ]
     },
     {
-      "id": "gem_map0_normal",
+      "id": "gem_map-nameless-forest_normal",
       "name": "地圖寶石（無名密林）",
       "enabled": true,
       "quantityMin": 1,
@@ -581,13 +581,13 @@
       ],
       "pool": [
         {
-          "key": "1",
+          "key": "gem-speed-1",
           "weight": 1
         }
       ]
     },
     {
-      "id": "gem_map0_elite",
+      "id": "gem_map-nameless-forest_elite",
       "name": "地圖寶石（菁英，無名密林）",
       "enabled": true,
       "quantityMin": 1,
@@ -609,7 +609,7 @@
       ],
       "pool": [
         {
-          "key": "1",
+          "key": "gem-speed-1",
           "weight": 1
         }
       ]
@@ -635,15 +635,15 @@
       ],
       "pool": [
         {
-          "key": "1",
+          "key": "gem-speed-1",
           "weight": 2
         },
         {
-          "key": "2",
+          "key": "gem-crit-1",
           "weight": 1
         },
         {
-          "key": "3",
+          "key": "gem-life-1",
           "weight": 1
         }
       ]
@@ -1161,7 +1161,7 @@
       ]
     },
     {
-      "id": "gem_map1_normal",
+      "id": "gem_map-outer-wilds_normal",
       "name": "地圖寶石（城外荒野）",
       "enabled": true,
       "quantityMin": 1,
@@ -1183,13 +1183,13 @@
       ],
       "pool": [
         {
-          "key": "0",
+          "key": "gem-attack-1",
           "weight": 1
         }
       ]
     },
     {
-      "id": "gem_map1_elite",
+      "id": "gem_map-outer-wilds_elite",
       "name": "地圖寶石（菁英，城外荒野）",
       "enabled": true,
       "quantityMin": 1,
@@ -1211,7 +1211,7 @@
       ],
       "pool": [
         {
-          "key": "0",
+          "key": "gem-attack-1",
           "weight": 1
         }
       ]
@@ -1399,15 +1399,15 @@
       ],
       "pool": [
         {
-          "key": "0",
+          "key": "gem-attack-1",
           "weight": 2
         },
         {
-          "key": "1",
+          "key": "gem-speed-1",
           "weight": 1
         },
         {
-          "key": "4",
+          "key": "gem-guard-1",
           "weight": 1
         }
       ]

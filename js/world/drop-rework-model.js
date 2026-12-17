@@ -35,7 +35,7 @@
       if(!p||typeof p.key!=='string'||keys.has(p.key)||!Number.isFinite(p.weight)||p.weight<=0||p.weight>1e6){out.push('掉落池項目無效或重複：'+r.id);continue;}
       keys.add(p.key);
       if(r.type==='monsterGear'){const ref=parseForm(p.key);if(!ref||formExists&&!formExists(ref))out.push('怪物一般裝備池引用不存在的一般裝備：'+r.id+' '+p.key);}
-      else if(!/^\d{1,2}$/.test(p.key)||Number(p.key)>=gemCount)out.push('寶石掉落池引用不存在的寶石：'+r.id+' '+p.key);
+      else if(!(((globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(p.key))>=0&&(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(p.key)<gemCount))out.push('寶石掉落池引用不存在的寶石：'+r.id+' '+p.key);
     }
     if(r.type==='monsterGear'&&r.sources?.length!==1)out.push('怪物一般裝備池只能對應一種怪物：'+r.id);
     return out;

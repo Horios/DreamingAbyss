@@ -97,11 +97,7 @@
             "orePerTier": 0,
             "dust": 0,
             "randomGems": 0,
-            "gemCounts": [
-              0,
-              0,
-              0
-            ],
+            "gemCounts": {},
             "materials": [],
             "potions": [],
             "items": [],
@@ -135,11 +131,7 @@
             "orePerTier": 0,
             "dust": 0,
             "randomGems": 0,
-            "gemCounts": [
-              0,
-              0,
-              0
-            ],
+            "gemCounts": {},
             "materials": [],
             "potions": [],
             "items": [],
@@ -173,11 +165,7 @@
             "orePerTier": 0,
             "dust": 0,
             "randomGems": 0,
-            "gemCounts": [
-              0,
-              0,
-              0
-            ],
+            "gemCounts": {},
             "materials": [],
             "potions": [],
             "items": [],
@@ -211,11 +199,7 @@
             "orePerTier": 0,
             "dust": 0,
             "randomGems": 0,
-            "gemCounts": [
-              0,
-              0,
-              0
-            ],
+            "gemCounts": {},
             "materials": [],
             "potions": [],
             "items": [],
@@ -249,11 +233,7 @@
             "orePerTier": 0,
             "dust": 0,
             "randomGems": 0,
-            "gemCounts": [
-              0,
-              0,
-              0
-            ],
+            "gemCounts": {},
             "materials": [],
             "potions": [],
             "items": [],
@@ -305,11 +285,7 @@
           "orePerTier": 0,
           "dust": 3,
           "randomGems": 1,
-          "gemCounts": [
-            0,
-            0,
-            0
-          ],
+          "gemCounts": {},
           "materials": [],
           "potions": [],
           "items": [],
@@ -354,11 +330,7 @@
           "orePerTier": 0,
           "dust": 5,
           "randomGems": 1,
-          "gemCounts": [
-            0,
-            0,
-            0
-          ],
+          "gemCounts": {},
           "materials": [],
           "potions": [],
           "items": [],
@@ -403,11 +375,7 @@
           "orePerTier": 0,
           "dust": 8,
           "randomGems": 1,
-          "gemCounts": [
-            0,
-            0,
-            0
-          ],
+          "gemCounts": {},
           "materials": [],
           "potions": [],
           "items": [],
@@ -446,11 +414,7 @@
           "orePerTier": 0,
           "dust": 10,
           "randomGems": 1,
-          "gemCounts": [
-            0,
-            0,
-            0
-          ],
+          "gemCounts": {},
           "materials": [],
           "potions": [],
           "items": [],
@@ -497,11 +461,7 @@
           "orePerTier": 0,
           "dust": 15,
           "randomGems": 2,
-          "gemCounts": [
-            0,
-            0,
-            0
-          ],
+          "gemCounts": {},
           "materials": [],
           "potions": [],
           "items": [],

@@ -229,7 +229,7 @@
   },
   "gems": [
     {
-      "kind": 0,
+      "kind": "attack",
       "base": {
         "stat": "atk",
         "unit": "ratio",
@@ -241,7 +241,7 @@
       }
     },
     {
-      "kind": 1,
+      "kind": "speed",
       "base": {
         "stat": "speedPct",
         "unit": "percent",
@@ -253,7 +253,7 @@
       }
     },
     {
-      "kind": 2,
+      "kind": "crit",
       "base": {
         "stat": "crit",
         "unit": "ratio",
@@ -265,7 +265,7 @@
       }
     },
     {
-      "kind": 3,
+      "kind": "life",
       "base": {
         "stat": "hp",
         "unit": "flat",
@@ -277,7 +277,7 @@
       }
     },
     {
-      "kind": 4,
+      "kind": "guard",
       "base": {
         "stat": "def",
         "unit": "flat",

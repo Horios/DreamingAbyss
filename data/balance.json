@@ -6594,11 +6594,7 @@
                 "orePerTier": 0,
                 "dust": 0,
                 "randomGems": 0,
-                "gemCounts": [
-                  0,
-                  0,
-                  0
-                ],
+                "gemCounts": {},
                 "materials": [],
                 "potions": [],
                 "items": [],
@@ -6632,11 +6628,7 @@
                 "orePerTier": 0,
                 "dust": 0,
                 "randomGems": 0,
-                "gemCounts": [
-                  0,
-                  0,
-                  0
-                ],
+                "gemCounts": {},
                 "materials": [],
                 "potions": [],
                 "items": [],
@@ -6670,11 +6662,7 @@
                 "orePerTier": 0,
                 "dust": 0,
                 "randomGems": 0,
-                "gemCounts": [
-                  0,
-                  0,
-                  0
-                ],
+                "gemCounts": {},
                 "materials": [],
                 "potions": [],
                 "items": [],
@@ -6708,11 +6696,7 @@
                 "orePerTier": 0,
                 "dust": 0,
                 "randomGems": 0,
-                "gemCounts": [
-                  0,
-                  0,
-                  0
-                ],
+                "gemCounts": {},
                 "materials": [],
                 "potions": [],
                 "items": [],
@@ -6746,11 +6730,7 @@
                 "orePerTier": 0,
                 "dust": 0,
                 "randomGems": 0,
-                "gemCounts": [
-                  0,
-                  0,
-                  0
-                ],
+                "gemCounts": {},
                 "materials": [],
                 "potions": [],
                 "items": [],
@@ -6802,11 +6782,7 @@
               "orePerTier": 0,
               "dust": 3,
               "randomGems": 1,
-              "gemCounts": [
-                0,
-                0,
-                0
-              ],
+              "gemCounts": {},
               "materials": [],
               "potions": [],
               "items": [],
@@ -6851,11 +6827,7 @@
               "orePerTier": 0,
               "dust": 5,
               "randomGems": 1,
-              "gemCounts": [
-                0,
-                0,
-                0
-              ],
+              "gemCounts": {},
               "materials": [],
               "potions": [],
               "items": [],
@@ -6900,11 +6872,7 @@
               "orePerTier": 0,
               "dust": 8,
               "randomGems": 1,
-              "gemCounts": [
-                0,
-                0,
-                0
-              ],
+              "gemCounts": {},
               "materials": [],
               "potions": [],
               "items": [],
@@ -6943,11 +6911,7 @@
               "orePerTier": 0,
               "dust": 10,
               "randomGems": 1,
-              "gemCounts": [
-                0,
-                0,
-                0
-              ],
+              "gemCounts": {},
               "materials": [],
               "potions": [],
               "items": [],
@@ -6994,11 +6958,7 @@
               "orePerTier": 0,
               "dust": 15,
               "randomGems": 2,
-              "gemCounts": [
-                0,
-                0,
-                0
-              ],
+              "gemCounts": {},
               "materials": [],
               "potions": [],
               "items": [],
@@ -7741,7 +7701,7 @@
           ]
         },
         {
-          "id": "gem_map0_normal",
+          "id": "gem_map-nameless-forest_normal",
           "name": "地圖寶石（無名密林）",
           "enabled": true,
           "quantityMin": 1,
@@ -7763,13 +7723,13 @@
           ],
           "pool": [
             {
-              "key": "1",
+              "key": "gem-speed-1",
               "weight": 1
             }
           ]
         },
         {
-          "id": "gem_map0_elite",
+          "id": "gem_map-nameless-forest_elite",
           "name": "地圖寶石（菁英，無名密林）",
           "enabled": true,
           "quantityMin": 1,
@@ -7791,7 +7751,7 @@
           ],
           "pool": [
             {
-              "key": "1",
+              "key": "gem-speed-1",
               "weight": 1
             }
           ]
@@ -7817,15 +7777,15 @@
           ],
           "pool": [
             {
-              "key": "1",
+              "key": "gem-speed-1",
               "weight": 2
             },
             {
-              "key": "2",
+              "key": "gem-crit-1",
               "weight": 1
             },
             {
-              "key": "3",
+              "key": "gem-life-1",
               "weight": 1
             }
           ]
@@ -8343,7 +8303,7 @@
           ]
         },
         {
-          "id": "gem_map1_normal",
+          "id": "gem_map-outer-wilds_normal",
           "name": "地圖寶石（城外荒野）",
           "enabled": true,
           "quantityMin": 1,
@@ -8365,13 +8325,13 @@
           ],
           "pool": [
             {
-              "key": "0",
+              "key": "gem-attack-1",
               "weight": 1
             }
           ]
         },
         {
-          "id": "gem_map1_elite",
+          "id": "gem_map-outer-wilds_elite",
           "name": "地圖寶石（菁英，城外荒野）",
           "enabled": true,
           "quantityMin": 1,
@@ -8393,7 +8353,7 @@
           ],
           "pool": [
             {
-              "key": "0",
+              "key": "gem-attack-1",
               "weight": 1
             }
           ]
@@ -8581,15 +8541,15 @@
           ],
           "pool": [
             {
-              "key": "0",
+              "key": "gem-attack-1",
               "weight": 2
             },
             {
-              "key": "1",
+              "key": "gem-speed-1",
               "weight": 1
             },
             {
-              "key": "4",
+              "key": "gem-guard-1",
               "weight": 1
             }
           ]
@@ -11544,7 +11504,7 @@
                 },
                 {
                   "type": "gem",
-                  "key": "0",
+                  "key": "gem-attack-1",
                   "quantity": 1
                 }
               ]
@@ -11686,7 +11646,7 @@
               "items": [
                 {
                   "type": "gem",
-                  "key": "0",
+                  "key": "gem-attack-1",
                   "quantity": 1
                 }
               ]
@@ -14346,7 +14306,7 @@
     },
     "gems": [
       {
-        "kind": 0,
+        "kind": "attack",
         "base": {
           "stat": "atk",
           "unit": "ratio",
@@ -14358,7 +14318,7 @@
         }
       },
       {
-        "kind": 1,
+        "kind": "speed",
         "base": {
           "stat": "speedPct",
           "unit": "percent",
@@ -14370,7 +14330,7 @@
         }
       },
       {
-        "kind": 2,
+        "kind": "crit",
         "base": {
           "stat": "crit",
           "unit": "ratio",
@@ -14382,7 +14342,7 @@
         }
       },
       {
-        "kind": 3,
+        "kind": "life",
         "base": {
           "stat": "hp",
           "unit": "flat",
@@ -14394,7 +14354,7 @@
         }
       },
       {
-        "kind": 4,
+        "kind": "guard",
         "base": {
           "stat": "def",
           "unit": "flat",

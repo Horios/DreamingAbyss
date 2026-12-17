@@ -41,7 +41,7 @@
         if(item.type==='companionTicket'){
           if(!(typeof item.companionId==='string'&&/^[a-z0-9-]{1,60}$/.test(item.companionId))||m.rewardKey.startsWith('companion-')&&m.rewardKey!=='companion-'+item.companionId)fail();
         }else if(item.type==='catalogue'){
-          if(!['item','material','gem'].includes(item.kind)||typeof item.key!=='string'||!item.key||item.key.length>100||/[<>]/.test(item.key)||['__proto__','constructor','prototype'].includes(item.key)||item.kind==='gem'&&!['0','1','2'].includes(item.key))fail();
+          if(!['item','material','gem'].includes(item.kind)||typeof item.key!=='string'||!item.key||item.key.length>100||/[<>]/.test(item.key)||['__proto__','constructor','prototype'].includes(item.key)||item.kind==='gem'&&(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(item.key)<0)fail();
         }else if(item.type==='gear'){
           if(!item.gear||typeof item.gear.id!=='string'||!Number.isInteger(item.gear.plus)||item.gear.plus<0)fail();
         }else fail();

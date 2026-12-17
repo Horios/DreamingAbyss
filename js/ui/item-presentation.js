@@ -45,7 +45,7 @@
   const mailIdentity=a=>a.gear?gearIdentity(a.gear):a.type==='companionTicket'?{kind:'item',key:'companion-ticket-'+a.companionId}:globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY?.(a)?{kind:'item',key:globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY(a)}:{kind:a.kind,key:a.key};
   function rawName(kind,key){
     const virtual=virtualItem(kind,key);if(virtual)return virtual.name;
-    if(kind==='gem')return GEMS[Number(key)]?.name||key;
+    if(kind==='gem')return GEMS[gemIndex(key)]?.name||key;
     if(kind==='item'&&key.startsWith('companion-ticket-'))return '夥伴招募券 - '+(exportableBalance().companions?.find(p=>p.id===key.slice(17))?.name||'夥伴');
     if(kind==='equipment'){
       const ref=globalThis.EmberwildMonsterDesign?.equipmentRef(key,exportableBalance());
@@ -119,11 +119,11 @@
     if(g)detail=gearInfoDetail(g,ref.full);
     else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=key.slice(17),p=exportableBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
     else if(item&&key!=='level_scroll'&&ref.context!=='shop')detail='<p>'+esc(supplyDetail(item))+'</p>';
-    else if(kind==='gem'&&!description)detail='<p>'+esc(GEMS[Number(key)]?.desc||'技能鑲嵌寶石')+'</p>';
+    else if(kind==='gem'&&!description)detail='<p>'+esc(GEMS[gemIndex(key)]?.desc||'技能鑲嵌寶石')+'</p>';
     if(ref.context==='inventory'){
       if(item)detail+='<p>持有 '+(state?__EMBERWILD_INVENTORY_STOCK.count(key):0)+' · 售價 '+(key==='level_scroll'?materialSellPrice('升級卷軸'):typeof itemSellPrice==='function'?itemSellPrice(key):0)+' 金幣／個</p>';
       else if(kind==='item'&&key.startsWith('companion-ticket-'))detail+='<p>持有 '+(Number.isFinite(ref.quantity)?ref.quantity.toLocaleString():'0')+'</p>';
-      else if(kind==='gem')detail+='<p>持有 '+(state?state.gems[Number(key)]||0:0)+' · 售價 '+(typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(Number(key)):0)+' 金幣／個</p>';
+      else if(kind==='gem')detail+='<p>持有 '+(state?state.gems[gemIndex(key)]||0:0)+' · 售價 '+(typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(Number(key)):0)+' 金幣／個</p>';
       else if(kind==='material'){const sellable=key!=='粉塵'&&globalThis.__EMBERWILD_CAN_SELL?.('material',key)!==false;detail+='<p>材料庫存：'+(state?materialCount(key).toLocaleString():'0')+(sellable?' · 售價 '+(typeof materialSellPrice==='function'?materialSellPrice(key):0)+' 金幣／個':' · 不可販售')+'</p>';}
     }
     if(ref.context==='shop')detail+=`<p>${esc(ref.quantityLabel||'商品數量')}：${Number.isFinite(ref.quantity)?ref.quantity.toLocaleString():'1'} · ${esc(ref.priceLabel||'價格')}：${Number.isFinite(ref.price)?ref.price.toLocaleString():'0'} 金幣</p>`;
@@ -148,7 +148,7 @@
     // v0.277: unsellable materials (粉塵) show no sell controls.
     if(kind==='material'&&(key==='粉塵'||globalThis.__EMBERWILD_CAN_SELL?.('material',key)===false))return '';
     if(kind==='material')return sellRow('material',key,materialCount(key));
-    if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?sellRow('gem',key,state.gems[Number(key)]||0):'';
+    if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?sellRow('gem',key,state.gems[gemIndex(key)]||0):'';
     if(kind==='item'&&key.startsWith('companion-ticket-'))return `<div class="actions"><button onclick="closeItemDetails();useCompanionRecruitmentTicket(${keyLiteral(key.slice(17))})">使用招募券</button>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)?`<button onclick="itemDetailsAction(()=>sellCatalogueRecruitTicket(${keyLiteral(key.slice(17))},1))">賣出 1 張</button>`:''}</div>`;
     if(kind==='item'&&definition(kind,key)){
       const def=definition(kind,key);
@@ -160,7 +160,7 @@
   /* v0.286: one sell row for stacks: 最小 / quantity / 最大 / 賣出; 賣出 asks for confirmation with the quantity and gold. */
   function unitPrice(kind,key){
     if(kind==='material')return typeof materialSellPrice==='function'?materialSellPrice(key):0;
-    if(kind==='gem')return typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(Number(key)):0;
+    if(kind==='gem')return typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(gemIndex(key)):0;
     if(key==='level_scroll')return typeof materialSellPrice==='function'?materialSellPrice('升級卷軸'):0;
     return typeof itemSellPrice==='function'?itemSellPrice(key):0;
   }
@@ -174,7 +174,7 @@
   };
   globalThis.confirmItemSell=function(kind,key){
     const input=document.getElementById('item-detail-quantity');
-    const have=kind==='material'?materialCount(key):kind==='gem'?(state.gems[Number(key)]||0):__EMBERWILD_INVENTORY_STOCK.count(key);
+    const have=kind==='material'?materialCount(key):kind==='gem'?(state.gems[gemIndex(key)]||0):__EMBERWILD_INVENTORY_STOCK.count(key);
     const qty=Math.max(0,Math.min(have,Math.floor(Number(input?.value)||0)));
     if(qty<1){toast('請輸入要販售的數量');return false;}
     const unit=unitPrice(kind,key),total=unit*qty;
@@ -182,7 +182,7 @@
     if(!d){d=document.createElement('dialog');d.id='item-sell-confirm';document.body.appendChild(d);}
     d.innerHTML=`<h2>確認賣出</h2><p><b>${esc(name(kind,key))}</b> × ${qty.toLocaleString()}</p><p>單價 ${unit.toLocaleString()} 金幣 · 共獲得 <b class="gold">${total.toLocaleString()} 金幣</b></p><div class="actions"><button type="button" data-sell-cancel>取消</button><button type="button" class="primary" data-sell-ok>確認賣出</button></div>`;
     d.querySelector('[data-sell-cancel]').onclick=()=>d.close();
-    d.querySelector('[data-sell-ok]').onclick=()=>{d.close();itemDetailsAction(()=>kind==='material'?sellMaterial(key,qty):kind==='gem'?sellCatalogueGem(Number(key),qty):sellInventoryItem(key,qty));};
+    d.querySelector('[data-sell-ok]').onclick=()=>{d.close();itemDetailsAction(()=>kind==='material'?sellMaterial(key,qty):kind==='gem'?sellCatalogueGem(gemIndex(key),qty):sellInventoryItem(key,qty));};
     if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
     return true;
   };

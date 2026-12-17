@@ -115,7 +115,7 @@
     else if(type==='potion'){const item=healPotionItems().find(x=>x.id==='heal_small')||healPotionItems()[0];if(item)setHealPotionCount(item.id,healPotionCount(item.id)+n);else state.potions+=n;}
     else if(type==='material')state.materials[key]=(state.materials[key]||0)+n;
     else if(type==='item'){const item=SHOP.find(x=>x.id===key);if(isHealPotion(item))setHealPotionCount(key,healPotionCount(key)+n);else if(item)state.consumables[key]=(state.consumables[key]||0)+n;}
-    else if(type==='gem'){for(let i=0;i<n;i++){const gi=key==='random'?rand(3):Number(key);if(Number.isInteger(gi)&&gi>=0&&gi<3)state.gems[gi]=(state.gems[gi]||0)+1;}}
+    else if(type==='gem'){for(let i=0;i<n;i++){const gi=key==='random'?rand(3):gemIndex(key);if(Number.isInteger(gi)&&gi>=0&&gi<3)state.gems[gi]=(state.gems[gi]||0)+1;}}
   }
   function salvageRewardPlan(g,includeEnhance=true){
     const identity=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g),custom=identity&&globalThis.__EMBERWILD_ITEM_DETAILS?.(identity.kind,identity.key)?.salvageRewards;
