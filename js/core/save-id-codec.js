@@ -198,6 +198,26 @@
       }
     })(data);
   }
+
+  // 職業（v0.340）：存檔裡的 job／formJob 存職業 id（warrior），永久解鎖 key 的職業前綴與職業成長紀錄的 key 也是。
+  // 執行期仍用 CLASSES 的位置。玩家識別 playerId 不是職業引用，不轉換。
+  function convertJobs(data,jobs,toId){
+    if(!plain(data)||!Array.isArray(jobs)||!jobs.length||jobs.some(id=>typeof id!=='string'))return false;
+    const one=v=>toId?(Number.isInteger(v)&&jobs[v]?jobs[v]:v):(typeof v==='string'&&jobs.includes(v)?jobs.indexOf(v):v); // index-ok: 職業位置與 id 互轉
+    const seen=new Set();
+    (function walk(v){
+      if(!v||typeof v!=='object'||seen.has(v))return;seen.add(v);
+      if(Array.isArray(v)){v.forEach(walk);return;}
+      for(const f of ['job','formJob'])if(f in v&&v[f]!==null)v[f]=one(v[f]);
+      for(const x of Object.values(v))walk(x);
+    })(data);
+    const perm=data.buildSystem?.permanent;
+    if(plain(perm)){
+      for(const f of ['unlocks','payments'])if(plain(perm[f])){const out={};for(const [k,x] of Object.entries(perm[f])){const m=/^([^:]+):(core|support):(.+)$/.exec(k);out[m?one(/^\d+$/.test(m[1])?Number(m[1]):m[1])+':'+m[2]+':'+m[3]:k]=x;}perm[f]=out;}
+      if(plain(perm.classes)){const out={};for(const [k,x] of Object.entries(perm.classes))out[one(/^\d+$/.test(k)?Number(k):k)]=x;perm.classes=out;}
+    }
+    return true;
+  }
   function encodeMaps(data,maps){
     if(!Array.isArray(maps)||!maps.length||maps.some(id=>typeof id!=='string'))return false;
     eachMapRef(data,(v,what)=>{if(!Number.isInteger(v))return v;const id=maps[v];if(!id)throw Error('地圖位置不存在：'+what+' '+v);return id;}); // index-ok: 執行期位置轉 id
@@ -205,7 +225,7 @@
     return true;
   }
   // 讀檔第一步：怪物 id 改名、地圖 id 換回位置。可重複呼叫。
-  function prepareLegacy(data,maps){
+  function prepareLegacy(data,maps,jobs){
     if(!plain(data))return data;
     const text=JSON.stringify(data);LEGACY_MONSTER_RE.lastIndex=0;
     const legacy=LEGACY_MONSTER_RE.test(text);LEGACY_MONSTER_RE.lastIndex=0;
@@ -214,6 +234,7 @@
     if(Array.isArray(maps))eachMapRef(copy,(v,what)=>{if(typeof v!=='string')return v;if(what!=='boss')changed=true;return maps.indexOf(v);});
     if(Array.isArray(maps)){if(renameAchievementIds(copy,maps))changed=true;eachMapKeyed(copy,v=>{if(typeof v!=='string')return undefined;changed=true;return maps.indexOf(v);});}
     if('gemSaveFormat' in copy){convertGems(copy,false);delete copy.gemSaveFormat;changed=true;}
+    if('jobSaveFormat' in copy){if(!convertJobs(copy,jobs,false))throw Error('職業表未載入，無法讀取職業 id 存檔');delete copy.jobSaveFormat;changed=true;}
     if(!changed)return data;
     delete copy.mapSaveFormat;
     return copy;
@@ -229,13 +250,13 @@
       if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
       return `${job}:${kind}:${id}`;
     });
-    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;convertGems(copy,true);copy.gemSaveFormat=1;}
+    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;convertGems(copy,true);copy.gemSaveFormat=1;if(convertJobs(copy,tables?.jobs,true))copy.jobSaveFormat=1;}
     return copy;
   }
   // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的核心解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。
   function decodeSave(data,tables){
     if(!plain(data))return data;
-    data=prepareLegacy(data,tables?.maps);
+    data=prepareLegacy(data,tables?.maps,tables?.jobs);
     if(data.skillSaveFormat!==FORMAT){
       // 沒有格式標記的舊資料：只把核心技能的位置 key 換成 id，其餘原樣。
       const perm=data?.buildSystem?.permanent;

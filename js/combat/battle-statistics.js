@@ -6,7 +6,7 @@ let activeBattleStat=null;
 let statsRewardingKill=false;
 
 // 存放時以地圖 id 為 key；執行期以位置為 key。
-function battleStatisticsById(stats){const out={maps:{}};for(const [mi,rows] of Object.entries(stats?.maps||{})){const id=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.id;out.maps[id||mi]=rows;}return out;}
+function battleStatisticsById(stats){const out={maps:{}};for(const [mi,rows] of Object.entries(stats?.maps||{})){const id=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.id;out.maps[id||mi]=rows.map(r=>Array.isArray(r?.deaths)?{...r,deaths:r.deaths.map(d=>Number.isInteger(d?.job)&&CLASSES[d.job]?.id?{...d,job:CLASSES[d.job].id}:d)}:r);}return out;}
 function normalizeBattleStatistics(raw){
   const out={maps:{}};
   const maps=raw&&typeof raw==='object'&&raw.maps&&typeof raw.maps==='object'?raw.maps:{};
@@ -16,6 +16,7 @@ function normalizeBattleStatistics(raw){
     for(const r of src.slice(-BATTLE_STATS_LIMIT)){
       if(!r||typeof r!=='object')continue;
       const deaths=Array.isArray(r.deaths)?r.deaths.slice(0,8).flatMap(d=>{
+        if(d&&typeof d.job==='string'){const j=CLASSES.findIndex(c=>c.id===d.job);d={...d,job:j};}
         if(!d||!Number.isInteger(d.job)||d.job<0||d.job>=CLASSES.length)return [];
         const memberId=typeof d.memberId==='string'&&/^[a-z0-9-]{1,60}$/.test(d.memberId)?d.memberId:d.job;
         return [{job:d.job,memberId,name:String(d.name||CLASSES[d.job].name).slice(0,60),cause:String(d.cause||'未知').slice(0,160)}];

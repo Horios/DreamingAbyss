@@ -3245,3 +3245,10 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `inventoryIcons` 的寶石列 key 由 `"0"`～`"14"` 改為寶石 id；`js/ui/inventory-icon-model.js` 目錄內的寶石列以 id 為 key；`js/ui/inventory-icons-runtime.js` 以 `GEMS[i].id` 查顯示名稱與描述。
 - `tests/inventory-icons.test.cjs` 斷言改為寶石 id。平衡編輯器的寶石分類改以寶石 id 找列。
+
+## v0.340 職業 id 與存檔職業改用 id
+
+- 職業 id：`warrior`、`mage`、`archer`、`priest`。`classes[].id` 由位置數字改為字串；內建 `CLASSES` 帶 `id`，載入平衡資料時沿用資料的 id，匯出時輸出 id。
+- 存檔（`jobSaveFormat: 1`）：所有 `job`、`formJob`（角色、隊伍、裝備、委託、夥伴模板、戰鬥統計）、永久解鎖 key 的職業前綴（`mage:core:mage-fireball`）、職業成長紀錄的 key 改存職業 id；讀檔時換回位置。玩家識別 `playerId` 不是職業引用，維持原值。戰鬥統計的獨立存放也改存職業 id。
+- 測試：`tests/id-save-jobs.test.cjs`（含職業順序改變後讀檔）。
+- 驗證：使用者提供的舊存檔、新建角色在瀏覽器可讀，再存檔後職業為 id。資料內其他以位置指定職業的欄位（夥伴、商店、技能規則等）在下一版處理。
