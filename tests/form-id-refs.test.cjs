@@ -22,3 +22,12 @@ test('一般裝備掉落池、專屬強化對應與裝備掉落都能解析', ()
   assert.deepEqual(D.parseForm('form:long-sword', doc.equipmentForms), { job: 0, slot: 0, index: 0 });
   assert.equal(D.formKey(0, 0, 0, doc.equipmentForms), 'form:long-sword');
 });
+test('內建預設資料的專屬強化對應與發布資料一致', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/balance/gameplay-defaults.js'), 'utf8') + ';this.D=GAMEPLAY_SETTINGS_DEFAULTS', ctx);
+  const key = b => b.equipment + '|' + b.material + '|' + b.monster;
+  const defaults = ctx.D.equipment.exclusiveEnhance.bindings.map(key).sort();
+  assert.deepEqual(defaults, doc.balanceSettings.equipment.exclusiveEnhance.bindings.map(key).sort());
+  assert.deepEqual(D.exclusiveIssues(ctx.D.equipment.exclusiveEnhance), []);
+});
