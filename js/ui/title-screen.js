@@ -47,7 +47,9 @@
     for(const raw of [snapshot.primary,snapshot.backup,snapshot.verified??null]){
       if(raw===null)continue;
       try{
-        const data=JSON.parse(raw),members=data?.version===3?data.members:[1,2].includes(data?.version)?[data]:null;
+        const data=JSON.parse(raw);if('jobSaveFormat' in data){const ids=CLASSES.map(c=>c.id),pos=v=>typeof v==='string'&&ids.includes(v)?ids.indexOf(v):v; // index-ok: 存檔職業 id 轉執行期職業位置
+          for(const h of data.version===3&&Array.isArray(data.members)?data.members:[data])if(h&&typeof h==='object')h.job=pos(h.job);const cls=data.buildSystem?.permanent?.classes;if(cls&&typeof cls==='object'){const out={};for(const [k,x] of Object.entries(cls))out[pos(k)]=x;data.buildSystem.permanent.classes=out;}}
+        const members=data?.version===3?data.members:[1,2].includes(data?.version)?[data]:null;
         if(Array.isArray(members)&&members.length>=1&&members.length<=65&&members.every(h=>Number.isInteger(h?.job)&&CLASSES[h.job]))return {members,buildSystem:data.buildSystem,playTimeMs:Math.max(Number.isSafeInteger(data.playTimeMs)?data.playTimeMs:0,cachedPlayTime(slot))};
       }catch{}
     }

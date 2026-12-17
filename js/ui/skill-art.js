@@ -25,6 +25,7 @@
     '順勢斬':'sk_cleave_sweep',
     '追擊':'sk_pursuit',
     '攻擊強化':'sk_atk_boost',
+    '老兵喘息':'sk_veteran_respite',
 
     // Mage
     '火焰箭':'sk_fire_bolt',
