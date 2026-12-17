@@ -7,12 +7,12 @@
   function availability(p){let value=p.availability??'visible';if(['unlocked','locked'].includes(value))value='visible';if(!Object.hasOwn(availabilityLabels,value))throw Error('夥伴顯示狀態無效：'+p.id);return value;}
   function duplicateTicketGold(p){const value=p.duplicateTicketGold??100;if(!Number.isSafeInteger(value)||value<0||value>1e9)throw Error('重複招募券轉換金幣無效：'+p.id);return value;}
   function unlockCondition(p,maps){
-    const c=p.unlockCondition??{type:p.availability==='locked'?'region':'initial',mapIndex:1};
+    const c=p.unlockCondition??{type:p.availability==='locked'?'region':'initial',mapId:maps?.[1]?.id};
     if(!c||typeof c!=='object'||Array.isArray(c)||!Object.hasOwn(unlockTypes,c.type)&&!['region','elite'].includes(c.type))throw Error('夥伴解鎖條件無效：'+p.id);
     if(['region','elite'].includes(c.type)){
-      if(!Number.isInteger(c.mapIndex)||c.mapIndex<0||c.mapIndex>999||maps&&!maps[c.mapIndex])throw Error('夥伴解鎖地區無效：'+p.id);
+      if(typeof c.mapId!=='string'||'mapIndex' in c||maps&&!maps.some(m=>m?.id===c.mapId))throw Error('夥伴解鎖地區無效：'+p.id);
       if(c.type==='elite'&&(!Number.isSafeInteger(c.count)||c.count<1||c.count>1000))throw Error('夥伴菁英數量無效：'+p.id);
-      return {type:'achievement',achievementIds:Achievements.conditions([Achievements.id(c.mapIndex,c.type==='region'?'open':'elite',c.type==='elite'?Math.ceil(c.count/50)*50:0)],maps)};
+      return {type:'achievement',achievementIds:Achievements.conditions([Achievements.id(c.mapId,c.type==='region'?'open':'elite',c.type==='elite'?Math.ceil(c.count/50)*50:0)],maps)};
     }
     if(c.type==='achievement')return {type:'achievement',achievementIds:Achievements.conditions(c.achievementIds,maps)};
     if(c.type==='ticket'){

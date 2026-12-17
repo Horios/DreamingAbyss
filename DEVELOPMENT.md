@@ -3201,3 +3201,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 驗證：瀏覽器新建角色、存檔、重新整理可讀回，存檔內地圖為 id；把存檔改成舊格式（數字地圖、舊怪物 id）可讀取並改寫成新格式。
 
 尚未改成 id 的位置引用：夥伴解鎖條件與技能解鎖條件的 `mapIndex`、成就 id（`region-0-boss-1000`）與成就進度的地區位置。
+
+## v0.338 解鎖條件與成就改用地圖 id
+
+- 成就 id 由地圖位置改為地圖 id：`region-0-boss-1000` → `region-map-nameless-forest-boss-1000`。`EmberwildAchievements.parse` 回傳 `mapId`，`catalog` 的每列同時帶 `mapId` 與執行期 `mapIndex`。
+- 技能解鎖條件（`unlockConditions.bossKills`／`eliteKills`／`bossEquipment`）改用 `mapId`，`null` 表示任意地區（原本的 `mapIndex: -1`）。
+- 夥伴解鎖條件（`type: region`／`elite`）改用 `mapId`。
+- 存檔：成就擊殺數、夥伴解鎖的地區與菁英數、以太首殺紀錄（`地圖:難度`）存成地圖 id，讀檔時換回位置；已不存在的地圖那筆移除。舊存檔的成就 id 讀檔時自動改名。
+- 驗證：底層測試新增 `tests/achievement-id.test.cjs` 與 `id-save-maps` 的成就案例；瀏覽器把存檔改成舊格式（舊成就 id、數字 key）可讀取，擊殺數與首殺紀錄保留並改寫成地圖 id。

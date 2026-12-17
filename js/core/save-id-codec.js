@@ -146,9 +146,28 @@
     })(data);
     if(plain(data.bossChallenge)&&typeof data.bossChallenge.mapId==='string'){const i=fn(data.bossChallenge.mapId,'boss');if(Number.isInteger(i))data.bossChallenge.mapIndex=i;}
   }
+
+  // 以地圖為 key 的進度：成就擊殺數、夥伴解鎖的地區與菁英數、以太首殺紀錄（「地圖:難度」）。
+  // conv(值) 把位置轉 id（寫入）或 id 轉位置（讀取）；undefined 表示原樣保留，-1 表示地圖已不存在、移除該筆。
+  function eachMapKeyed(data,conv){
+    if(!plain(data))return;
+    const rekey=o=>{if(!plain(o))return o;const out={};for(const [k,v] of Object.entries(o)){const n=/^\d+$/.test(k)?Number(k):k,c=conv(n);if(c===-1)continue;out[c===undefined?k:String(c)]=v;}return out;};
+    if(plain(data.achievements)){for(const f of ['eliteKills','bossKills'])if(plain(data.achievements[f]))data.achievements[f]=rekey(data.achievements[f]);}
+    const cu=data.companionUnlocks;
+    if(plain(cu)){if(plain(cu.eliteKills))cu.eliteKills=rekey(cu.eliteKills);if(Array.isArray(cu.regions))cu.regions=cu.regions.map(v=>{const c=conv(v);return c===undefined?v:c;}).filter(v=>v!==-1);}
+    if(Array.isArray(data.etherBossClaims))data.etherBossClaims=data.etherBossClaims.map(k=>{const m=typeof k==='string'&&k.match(/^(.+):(\d)$/);if(!m)return k;const n=/^\d+$/.test(m[1])?Number(m[1]):m[1],c=conv(n);return c===undefined?k:c===-1?null:c+':'+m[2];}).filter(k=>k!==null);
+  }
+  // 舊成就 id（region-0-boss-1000）換成地圖 id（region-map-nameless-forest-boss-1000）。
+  function renameAchievementIds(data,maps){
+    const a=data?.achievements;if(!plain(a)||!Array.isArray(maps))return false;let changed=false;
+    const fix=x=>{const m=typeof x==='string'&&x.match(/^region-(\d+)-(open|elite|boss)(-\d+)?$/);if(!m||!maps[+m[1]])return x;changed=true;return 'region-'+maps[+m[1]]+'-'+m[2]+(m[3]||'');}; // index-ok: 舊成就 id 的地圖位置
+    for(const f of ['completed','readCompleted'])if(Array.isArray(a[f]))a[f]=a[f].map(fix);
+    return changed;
+  }
   function encodeMaps(data,maps){
     if(!Array.isArray(maps)||!maps.length||maps.some(id=>typeof id!=='string'))return false;
     eachMapRef(data,(v,what)=>{if(!Number.isInteger(v))return v;const id=maps[v];if(!id)throw Error('地圖位置不存在：'+what+' '+v);return id;}); // index-ok: 執行期位置轉 id
+    eachMapKeyed(data,v=>Number.isInteger(v)?maps[v]:undefined); // index-ok: 執行期位置轉 id
     return true;
   }
   // 讀檔第一步：怪物 id 改名、地圖 id 換回位置。可重複呼叫。
@@ -159,6 +178,7 @@
     const copy=legacy?renameLegacyIds(data):JSON.parse(text);
     let changed=legacy||'mapSaveFormat' in copy;
     if(Array.isArray(maps))eachMapRef(copy,(v,what)=>{if(typeof v!=='string')return v;if(what!=='boss')changed=true;return maps.indexOf(v);});
+    if(Array.isArray(maps)){if(renameAchievementIds(copy,maps))changed=true;eachMapKeyed(copy,v=>{if(typeof v!=='string')return undefined;changed=true;return maps.indexOf(v);});}
     if(!changed)return data;
     delete copy.mapSaveFormat;
     return copy;

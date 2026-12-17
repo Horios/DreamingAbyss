@@ -4025,7 +4025,7 @@
           "bossKills": [],
           "eliteKills": [
             {
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "count": 10
             }
           ],
@@ -12264,7 +12264,7 @@
           "bossKills": [],
           "eliteKills": [
             {
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "count": 10
             }
           ],

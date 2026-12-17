@@ -111,7 +111,7 @@
   for(const [job,c] of array(d.classes).entries())for(const [i,skill] of array(c?.skills).entries()){
    const u=skill.unlockConditions;if(!u)continue;
    for(const id of array(u.quests))if(!questIds.has(id))add('classes.'+job+'.skills.'+i+'.unlockConditions.quests','引用不存在的任務：'+id,skill);
-   for(const key of ['bossKills','eliteKills','bossEquipment'])for(const row of array(u[key]))if(Number.isInteger(mapCount)&&(row.mapIndex<-1||row.mapIndex>=mapCount))add('classes.'+job+'.skills.'+i+'.unlockConditions.'+key,'引用不存在的地圖',skill);
+   for(const key of ['bossKills','eliteKills','bossEquipment'])for(const row of array(u[key]))if(row?.mapId!=null&&!array(d.balanceSettings?.maps?.catalog).some(m=>m?.id===row.mapId))add('classes.'+job+'.skills.'+i+'.unlockConditions.'+key,'引用不存在的地圖',skill);
   }
   });
   run('wishingLake',()=>{if(d.wishingLake!==undefined&&root.EmberwildWishingLake)for(const reason of root.EmberwildWishingLake.issues(d.wishingLake,d))errors.push(issue('wishingLake',reason));});

@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 180,
+  "dataRevision": 181,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "719a706123102512a388251dc121836677459dd5b7554f3072f1d84b78d76f80",
-    "bytes": 457134
+    "sha256": "5818bc36e1b3992a31166ac93fec31c63df9ddab6ba843badc402011d24f3d0c",
+    "bytes": 457168
   },
   "layout": {
     "": [
@@ -288,9 +288,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 44,
-      "sha256": "08f54ffb034bb205d51e5fe4039ef4075e7e7f391758e1438ed5dffe2cd61db8",
-      "bytes": 42166,
+      "version": 45,
+      "sha256": "ca43468a1a3dfccf94ee819a5a1cb57283100e49c16ffd6e28a365fa8a09a963",
+      "bytes": 42183,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -359,9 +359,9 @@
       "file": "characters/support-skills.json",
       "source": "supportSkills",
       "present": true,
-      "version": 14,
-      "sha256": "cf190b2f7bde6f05cfb0199ee7ed28d24e56084940581a6bcef70c313502e75f",
-      "bytes": 1222,
+      "version": 15,
+      "sha256": "fcaa4113b3924091fe7dd0e602b0d8d27e77f150f402a5709857a71b7ba27af9",
+      "bytes": 1239,
       "dependsOn": [],
       "validators": [
         "field-rules",

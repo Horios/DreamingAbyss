@@ -78,7 +78,7 @@
       "bossKills": [],
       "eliteKills": [
         {
-          "mapIndex": 0,
+          "mapId": "map-nameless-forest",
           "count": 10
         }
       ],

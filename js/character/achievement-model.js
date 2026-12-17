@@ -1,10 +1,11 @@
 /* Shared achievement identities, staged goals and player-save validation. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EmberwildAchievements=api;})(globalThis,function(){
   const copy=x=>JSON.parse(JSON.stringify(x)),STEP=50,MAX=1000;
-  const id=(map,kind,count=0)=>`region-${map}-${kind}${kind==='open'?'':'-'+count}`;
-  function parse(value){const m=typeof value==='string'&&value.match(/^region-(0|[1-9]\d{0,2})-(open|elite|boss)(?:-(\d+))?$/);if(!m)return null;const count=Number(m[3]||0);if(m[2]==='open'?!!m[3]:count<STEP||count>MAX||count%STEP!==0||m[3]!==String(count))return null;return {mapIndex:Number(m[1]),kind:m[2],count};}
+  // 成就 id 以地圖 id 組成（R2）：region-<地圖id>-open、region-<地圖id>-elite-50。
+  const id=(mapId,kind,count=0)=>`region-${mapId}-${kind}${kind==='open'?'':'-'+count}`;
+  function parse(value){const m=typeof value==='string'&&value.match(/^region-([a-z][a-z0-9-]{0,59}?)-(open|elite|boss)(?:-(\d+))?$/);if(!m)return null;const count=Number(m[3]||0);if(m[2]==='open'?!!m[3]:count<STEP||count>MAX||count%STEP!==0||m[3]!==String(count))return null;return {mapId:m[1],kind:m[2],count};}
   function catalog(maps){return (maps||[]).flatMap((m,i)=>{
-    const row=(kind,count=0)=>({id:id(i,kind,count),mapIndex:i,kind,count,name:kind==='open'?`開啟${m.name}`:`${m.name} · 擊敗${kind==='elite'?'菁英':'BOSS'} ${count} 隻`});
+    const row=(kind,count=0)=>({id:id(m.id,kind,count),mapId:m.id,mapIndex:i,kind,count,name:kind==='open'?`開啟${m.name}`:`${m.name} · 擊敗${kind==='elite'?'菁英':'BOSS'} ${count} 隻`});
     const out=[row('open')];for(const kind of ['elite','boss']){
       if(kind==='elite'&&m.eliteEnabled===false||kind==='boss'&&m.bossEnabled===false)continue;
       for(let n=STEP;n<=MAX;n+=STEP)out.push(row(kind,n));
