@@ -114,6 +114,55 @@
     for(const k of ['core','active','proc'])if(Array.isArray(p[k]))p[k]=p[k].map(id=>position(core,id,'夥伴模板技能'));
     if(Array.isArray(p.support))p.support=p.support.map(id=>position(support,id,'夥伴模板輔助技能'));
   }
+
+  // 怪物 id 改名（v0.337）：舊存檔裡的位置型怪物 id 與由它組成的掉落 id 一律換成新 id。
+  const LEGACY_MONSTER_IDS={map0_mob0:'moss-slime',map0_mob1:'forest-wolf',map0_mob2:'lost-treant',map0_boss:'ancient-warden',map1_mob0:'desert-viper',map1_mob1:'road-bandit',map1_mob2:'sand-vulture',map1_boss:'ruin-golem'};
+  const LEGACY_MONSTER_RE=/(^|[^A-Za-z0-9-])(map[01]_(?:mob[0-2]|boss))(?![0-9])/g;
+  const renameText=t=>typeof t==='string'&&t.includes('map')?t.replace(LEGACY_MONSTER_RE,(_,pre,id)=>pre+LEGACY_MONSTER_IDS[id]):t;
+  function renameLegacyIds(v){
+    if(typeof v==='string')return renameText(v);
+    if(Array.isArray(v))return v.map(renameLegacyIds);
+    if(!plain(v))return v;
+    const out={};for(const [k,x] of Object.entries(v))out[renameText(k)]=renameLegacyIds(x);
+    return out;
+  }
+  // 存檔的地圖引用（R5）：party.map、成員 map、委託 map、裝備 region、地區券 map 存地圖 id；執行期仍是位置。
+  const isGear=v=>plain(v)&&Number.isInteger(v.slot)&&'region' in v&&'boss' in v;
+  const isVoucher=v=>plain(v)&&typeof v.snapshotId==='string'&&'map' in v;
+  function eachMapRef(data,fn){
+    if(!plain(data))return;
+    if('map' in data)data.map=fn(data.map,'party');
+    for(const h of Array.isArray(data.members)?data.members:[plain(data)&&Number.isInteger(data.job)?data:null]){
+      if(!plain(h))continue;
+      if(h!==data&&'map' in h)h.map=fn(h.map,'member');
+      for(const q of Array.isArray(h.board?.tasks)?h.board.tasks:[])if(plain(q)&&'map' in q)q.map=fn(q.map,'task');
+    }
+    (function walk(v){
+      if(Array.isArray(v)){v.forEach(walk);return;}
+      if(!plain(v))return;
+      if(isGear(v)&&v.region!==undefined)v.region=fn(v.region,'gear');
+      if(isVoucher(v))v.map=fn(v.map,'voucher');
+      for(const x of Object.values(v))if(x&&typeof x==='object')walk(x);
+    })(data);
+    if(plain(data.bossChallenge)&&typeof data.bossChallenge.mapId==='string'){const i=fn(data.bossChallenge.mapId,'boss');if(Number.isInteger(i))data.bossChallenge.mapIndex=i;}
+  }
+  function encodeMaps(data,maps){
+    if(!Array.isArray(maps)||!maps.length||maps.some(id=>typeof id!=='string'))return false;
+    eachMapRef(data,(v,what)=>{if(!Number.isInteger(v))return v;const id=maps[v];if(!id)throw Error('地圖位置不存在：'+what+' '+v);return id;}); // index-ok: 執行期位置轉 id
+    return true;
+  }
+  // 讀檔第一步：怪物 id 改名、地圖 id 換回位置。可重複呼叫。
+  function prepareLegacy(data,maps){
+    if(!plain(data))return data;
+    const text=JSON.stringify(data);LEGACY_MONSTER_RE.lastIndex=0;
+    const legacy=LEGACY_MONSTER_RE.test(text);LEGACY_MONSTER_RE.lastIndex=0;
+    const copy=legacy?renameLegacyIds(data):JSON.parse(text);
+    let changed=legacy||'mapSaveFormat' in copy;
+    if(Array.isArray(maps))eachMapRef(copy,(v,what)=>{if(typeof v!=='string')return v;if(what!=='boss')changed=true;return maps.indexOf(v);});
+    if(!changed)return data;
+    delete copy.mapSaveFormat;
+    return copy;
+  }
   function encodeSave(data,tables){
     const copy=JSON.parse(JSON.stringify(data));
     eachHero(copy,h=>encodeHero(h,tables));
@@ -125,12 +174,13 @@
       if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
       return `${job}:${kind}:${id}`;
     });
-    if(copy&&typeof copy==='object')copy.skillSaveFormat=FORMAT;
+    if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;}
     return copy;
   }
   // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的核心解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。
   function decodeSave(data,tables){
     if(!plain(data))return data;
+    data=prepareLegacy(data,tables?.maps);
     if(data.skillSaveFormat!==FORMAT){
       // 沒有格式標記的舊資料：只把核心技能的位置 key 換成 id，其餘原樣。
       const perm=data?.buildSystem?.permanent;
@@ -146,5 +196,5 @@
     eachUnlockMap(copy,(job,kind,id)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,id)}`:`${job}:${kind}:${position(idsFor(tables,kind,job),id,'解鎖紀錄')}`);
     return copy;
   }
-  return {FORMAT,encodeHero,decodeHero,encodeSave,decodeSave};
+  return {FORMAT,encodeHero,decodeHero,encodeSave,decodeSave,prepareLegacy,renameLegacyIds,LEGACY_MONSTER_IDS};
 });

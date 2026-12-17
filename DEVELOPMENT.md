@@ -3188,3 +3188,16 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/character/companions.js`：`companionId` 已是字串，清理存檔夥伴模板時仍用 `Number(id)` 比對，已招募夥伴的模板每次讀檔都被刪除；名冊排序用 `a.id-b.id` 得到 NaN，改照資料表順序。
 - 粉塵掉落 id 由 `base_dust_map0_*` 改為 `base_dust_<地圖id>_*`。新增 `tests/string-id-compare.test.cjs`。
+## v0.337 怪物、任務關卡與存檔地圖改用 id 引用
+
+陣列改 id 後的檢查（接續 v0.336.05 之後的修正提交）。
+
+- 怪物 id 去掉地圖位置：`map0_mob0` → `moss-slime`、`map0_mob1` → `forest-wolf`、`map0_mob2` → `lost-treant`、`map0_boss` → `ancient-warden`、`map1_mob0` → `desert-viper`、`map1_mob1` → `road-bandit`、`map1_mob2` → `sand-vulture`、`map1_boss` → `ruin-golem`。由怪物 id 組成的掉落 id（`*_material_*`、`gear_pool_*`）一起改名；怪物圖檔改名。
+- 任務關卡（`story.json` 的 `encounter`）以 `mapId` 指向地圖，不再用 `mapIndex`。
+- 存檔的地圖引用改存地圖 id（`mapSaveFormat: 1`）：隊伍與成員的 `map`、物資委託的 `map`、裝備的 `region`、地區券的 `map`。讀檔時換回目前位置；不存在的地圖 id 交給世界遷移改回可用地圖。
+- 舊存檔：讀檔時舊怪物 id 與舊掉落 id 自動改名，數字地圖照舊讀取（`EmberwildSaveIds.prepareLegacy`）。
+- 戰鬥統計存放時以地圖 id 為 key；死亡紀錄接受字串夥伴 id（原本只接受 10～999 的數字，字串夥伴都被記成職業）。
+- `tests/id-contract.test.cjs` 的位置型 id 規則補上 `map0_` 開頭。新增 `tests/id-save-maps.test.cjs`。
+- 驗證：瀏覽器新建角色、存檔、重新整理可讀回，存檔內地圖為 id；把存檔改成舊格式（數字地圖、舊怪物 id）可讀取並改寫成新格式。
+
+尚未改成 id 的位置引用：夥伴解鎖條件與技能解鎖條件的 `mapIndex`、成就 id（`region-0-boss-1000`）與成就進度的地區位置。

@@ -154,7 +154,7 @@
   for(const q of design.quests){const r=record(q.id);if(!q.enabled||q.hidden&&!r)continue;
    for(const s of q.stages){const e=s.encounter;if(!e?.enabled)continue;const key=q.id+'/'+s.id,completed=(stats().encounters[key]||0)>0;
     const reached=!!r&&(r.current===s.id&&!r.done||e.repeatable&&(r.completed.includes(s.id)||r.done));
-    out.push({key,questId:q.id,stageId:s.id,name:e.name,source:q.name,mapIndex:e.mapIndex,enemies:copy(e.enemies),repeatable:e.repeatable,training:e.training===true,foeName:e.training===true&&M.prologueQuest(design)?.prologue?.training?.name||'',completed,unlocked:!!r?.started&&reached&&(!completed||e.repeatable)&&canVisit(e.mapIndex)});
+    out.push({key,questId:q.id,stageId:s.id,name:e.name,source:q.name,mapIndex:(globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog||[]).findIndex(m=>m.id===e.mapId),enemies:copy(e.enemies),repeatable:e.repeatable,training:e.training===true,foeName:e.training===true&&M.prologueQuest(design)?.prologue?.training?.name||'',completed,unlocked:!!r?.started&&reached&&(!completed||e.repeatable)&&canVisit(e.mapIndex)});
    }
   }return out;
  }

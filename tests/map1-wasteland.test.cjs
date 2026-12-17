@@ -25,7 +25,7 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   const map1Boss=map1Units.find(m=>m.kind==='boss');
   assert.equal(map1Mobs.length,3);
   assert(map1Boss,'Map 2 BOSS exists');
-  assert.equal(map1Boss.id,'map1_boss');
+  assert.equal(map1Boss.id,'ruin-golem');
   assert.equal(map1Boss.name,'廢墟石像');
   assert.equal(map1Boss.material,'魔力石塊');
   assert(map1Boss.hpMultiplier>2,'廢墟石像 has high HP');
@@ -33,13 +33,13 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   assert(map1Boss.timing.baseIntervalSeconds>=4,'廢墟石像 has slow attack speed');
   assert(map1Boss.skillAssignments.some(x=>x.skillId==='boss-earth-tremor'),'廢墟石像 casts 大地震顫');
   const byId=Object.fromEntries(map1Mobs.map(m=>[m.id,m]));
-  assert.equal(byId.map1_mob0.name,'荒漠毒蛇');
-  assert.equal(byId.map1_mob0.material,'毒蛇之牙');
-  assert.equal(byId.map1_mob1.name,'商道劫匪');
-  assert.equal(byId.map1_mob1.material,'劫匪銅幣');
-  assert(byId.map1_mob1.timing.baseIntervalSeconds<byId.map1_mob0.timing.baseIntervalSeconds,'商道劫匪 attacks faster');
-  assert.equal(byId.map1_mob2.name,'喚沙禿鷹');
-  assert.equal(byId.map1_mob2.material,'裹沙之羽');
+  assert.equal(byId['desert-viper'].name,'荒漠毒蛇');
+  assert.equal(byId['desert-viper'].material,'毒蛇之牙');
+  assert.equal(byId['road-bandit'].name,'商道劫匪');
+  assert.equal(byId['road-bandit'].material,'劫匪銅幣');
+  assert(byId['road-bandit'].timing.baseIntervalSeconds<byId['desert-viper'].timing.baseIntervalSeconds,'商道劫匪 attacks faster');
+  assert.equal(byId['sand-vulture'].name,'喚沙禿鷹');
+  assert.equal(byId['sand-vulture'].material,'裹沙之羽');
 
   // Exclusive gear forms & formRules
   const formRule=id=>doc.skillSystem.equipment.formRules.find(r=>r.formId===id);
@@ -108,9 +108,10 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   assert.equal(ME.expected(doc,0).dust,100);
   assert.equal(ME.expected(doc,1).dust,200);
 
+  const onMap=(id,mapId)=>doc.balanceSettings.monsters.catalog.find(m=>m.id===id)?.mapId===mapId;
   // Zero overlap between Map 1 and Map 2 general gear drop pools
-  const map0PoolKeys=new Set(doc.balanceSettings.drops.entries.filter(d=>d.type==='monsterGear'&&d.sources.some(s=>s.startsWith('map0_'))).flatMap(d=>d.pool.map(p=>p.key)));
-  const map1PoolKeys=new Set(doc.balanceSettings.drops.entries.filter(d=>d.type==='monsterGear'&&d.sources.some(s=>s.startsWith('map1_'))).flatMap(d=>d.pool.map(p=>p.key)));
+  const map0PoolKeys=new Set(doc.balanceSettings.drops.entries.filter(d=>d.type==='monsterGear'&&d.sources.some(s=>onMap(s,'map-nameless-forest'))).flatMap(d=>d.pool.map(p=>p.key)));
+  const map1PoolKeys=new Set(doc.balanceSettings.drops.entries.filter(d=>d.type==='monsterGear'&&d.sources.some(s=>onMap(s,'map-outer-wilds'))).flatMap(d=>d.pool.map(p=>p.key)));
   assert(map1PoolKeys.size>=6,'Map 2 drops distinct Lv.10 standard gear');
   for(const k of map1PoolKeys)assert(!map0PoolKeys.has(k),'Map 2 general gear drop must not overlap Map 1: '+k);
 
@@ -126,13 +127,13 @@ test('Map 2 城外荒野 catalog, monsters, drops, exclusive gear, economy and a
   const artFiles=[
     'data/art/backgrounds/map1.webp',
     'data/art/backgrounds/map1-boss.webp',
-    'data/art/monsters/map1_mob0.webp',
-    'data/art/monsters/map1_mob0-elite.webp',
-    'data/art/monsters/map1_mob1.webp',
-    'data/art/monsters/map1_mob1-elite.webp',
-    'data/art/monsters/map1_mob2.webp',
-    'data/art/monsters/map1_mob2-elite.webp',
-    'data/art/monsters/map1_boss.webp',
+    'data/art/monsters/desert-viper.webp',
+    'data/art/monsters/desert-viper-elite.webp',
+    'data/art/monsters/road-bandit.webp',
+    'data/art/monsters/road-bandit-elite.webp',
+    'data/art/monsters/sand-vulture.webp',
+    'data/art/monsters/sand-vulture-elite.webp',
+    'data/art/monsters/ruin-golem.webp',
     'data/art/items/mat_viper_fang.webp',
     'data/art/items/mat_bandit_coin.webp',
     'data/art/items/mat_sand_feather.webp',

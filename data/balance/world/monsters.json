@@ -29,7 +29,7 @@
   },
   "catalog": [
     {
-      "id": "map0_mob0",
+      "id": "moss-slime",
       "name": "苔原史萊姆",
       "mapId": "map-nameless-forest",
       "kind": "normal",
@@ -95,7 +95,7 @@
       }
     },
     {
-      "id": "map0_mob1",
+      "id": "forest-wolf",
       "name": "林間野狼",
       "mapId": "map-nameless-forest",
       "kind": "normal",
@@ -161,7 +161,7 @@
       }
     },
     {
-      "id": "map0_mob2",
+      "id": "lost-treant",
       "name": "迷路樹精",
       "mapId": "map-nameless-forest",
       "kind": "normal",
@@ -227,7 +227,7 @@
       }
     },
     {
-      "id": "map0_boss",
+      "id": "ancient-warden",
       "name": "古木守望者",
       "mapId": "map-nameless-forest",
       "kind": "boss",
@@ -300,7 +300,7 @@
       }
     },
     {
-      "id": "map1_mob0",
+      "id": "desert-viper",
       "name": "荒漠毒蛇",
       "mapId": "map-outer-wilds",
       "kind": "normal",
@@ -366,7 +366,7 @@
       }
     },
     {
-      "id": "map1_mob1",
+      "id": "road-bandit",
       "name": "商道劫匪",
       "mapId": "map-outer-wilds",
       "kind": "normal",
@@ -432,7 +432,7 @@
       }
     },
     {
-      "id": "map1_mob2",
+      "id": "sand-vulture",
       "name": "喚沙禿鷹",
       "mapId": "map-outer-wilds",
       "kind": "normal",
@@ -498,7 +498,7 @@
       }
     },
     {
-      "id": "map1_boss",
+      "id": "ruin-golem",
       "name": "廢墟石像",
       "mapId": "map-outer-wilds",
       "kind": "boss",

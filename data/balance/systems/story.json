@@ -38,7 +38,7 @@
             "conditions": [
               {
                 "type": "kill",
-                "key": "map0_mob0",
+                "key": "moss-slime",
                 "count": 3,
                 "mode": "lifetime",
                 "itemType": "material"
@@ -60,11 +60,11 @@
           "encounter": {
             "enabled": true,
             "name": "林道史萊姆",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": [
               {
-                "monsterId": "map0_mob0",
+                "monsterId": "moss-slime",
                 "count": 3
               }
             ]
@@ -449,11 +449,11 @@
           "encounter": {
             "enabled": false,
             "name": "戰鬥練習",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": [
               {
-                "monsterId": "map0_mob0",
+                "monsterId": "moss-slime",
                 "count": 2
               }
             ],
@@ -566,7 +566,7 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
@@ -644,7 +644,7 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
@@ -678,7 +678,7 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
@@ -712,7 +712,7 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
@@ -746,11 +746,11 @@
           "encounter": {
             "enabled": true,
             "name": "林道護衛戰",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": [
               {
-                "monsterId": "map0_mob1",
+                "monsterId": "forest-wolf",
                 "count": 3
               }
             ]
@@ -789,7 +789,7 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
@@ -833,7 +833,7 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },

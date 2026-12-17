@@ -5,17 +5,19 @@ const BATTLE_STATS_STORAGE_KEY=battleStatsKeyForSlot(ACTIVE_SAVE_SLOT);
 let activeBattleStat=null;
 let statsRewardingKill=false;
 
+// 存放時以地圖 id 為 key；執行期以位置為 key。
+function battleStatisticsById(stats){const out={maps:{}};for(const [mi,rows] of Object.entries(stats?.maps||{})){const id=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.id;out.maps[id||mi]=rows;}return out;}
 function normalizeBattleStatistics(raw){
   const out={maps:{}};
   const maps=raw&&typeof raw==='object'&&raw.maps&&typeof raw.maps==='object'?raw.maps:{};
   for(let mi=0;mi<MAPS.length;mi++){
-    const src=Array.isArray(maps[mi])?maps[mi]:Array.isArray(maps[String(mi)])?maps[String(mi)]:[];
+    const mapId=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[mi]?.id,src=mapId&&Array.isArray(maps[mapId])?maps[mapId]:Array.isArray(maps[mi])?maps[mi]:[]; // index-ok: 舊統計以位置為 key
     const rows=[];
     for(const r of src.slice(-BATTLE_STATS_LIMIT)){
       if(!r||typeof r!=='object')continue;
       const deaths=Array.isArray(r.deaths)?r.deaths.slice(0,8).flatMap(d=>{
         if(!d||!Number.isInteger(d.job)||d.job<0||d.job>=CLASSES.length)return [];
-        const memberId=Number.isInteger(d.memberId)&&d.memberId>=10&&d.memberId<=999?d.memberId:d.job;
+        const memberId=typeof d.memberId==='string'&&/^[a-z0-9-]{1,60}$/.test(d.memberId)?d.memberId:d.job;
         return [{job:d.job,memberId,name:String(d.name||CLASSES[d.job].name).slice(0,60),cause:String(d.cause||'未知').slice(0,160)}];
       }):[];
       const drops={};
@@ -82,9 +84,9 @@ createParty=function(hero){const p=battleStatsCreatePartyBase(hero);p.battleStat
 const battleStatsValidatePartyBase=validateParty;
 validateParty=function(data){const p=battleStatsValidatePartyBase(data);p.battleStatistics=normalizeBattleStatistics(data?.battleStatistics);return p;};
 const battleStatsPackPartyBase=packParty;
-packParty=function(){const out=battleStatsPackPartyBase();if(party)out.battleStatistics=normalizeBattleStatistics(party.battleStatistics);return out;};
+packParty=function(){const out=battleStatsPackPartyBase();if(party)out.battleStatistics=battleStatisticsById(normalizeBattleStatistics(party.battleStatistics));return out;};
 const battleStatsSaveBase=save;
-save=function(show=false){if(!saveReady)return;if(party){try{localStorage.setItem(BATTLE_STATS_STORAGE_KEY,JSON.stringify(normalizeBattleStatistics(party.battleStatistics)));}catch{}}return battleStatsSaveBase(show);};
+save=function(show=false){if(!saveReady)return;if(party){try{localStorage.setItem(BATTLE_STATS_STORAGE_KEY,JSON.stringify(battleStatisticsById(normalizeBattleStatistics(party.battleStatistics))));}catch{}}return battleStatsSaveBase(show);};
 const battleStatsNewGameBase=newGame;
 newGame=function(){try{localStorage.removeItem(BATTLE_STATS_STORAGE_KEY);}catch{}activeBattleStat=null;return battleStatsNewGameBase();};
 const battleStatsResetEncounterBase=resetEncounter;

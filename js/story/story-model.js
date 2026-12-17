@@ -125,8 +125,8 @@
    if(!graph.has(q.entry))add(label+'開始階段不存在');
    for(const s of q.stages){if(!s||!graph.has(s.id))continue;const sl=label+s.id+'：';
     if(s.encounter!==undefined){const e=s.encounter;
-     if(!e||typeof e.enabled!=='boolean'||typeof e.name!=='string'||typeof e.repeatable!=='boolean'||!Number.isInteger(e.mapIndex)||e.mapIndex<0||ctx.maps&&!ctx.maps[e.mapIndex]||!Array.isArray(e.enemies))add(sl+'任務關卡設定無效');
-     else if(e.enabled){if(!e.name.trim()||!e.enemies.length||e.enemies.reduce((n,x)=>n+x.count,0)>20)add(sl+'任務關卡需一般地區與 1～20 隻敵人');for(const x of e.enemies){const m=ctx.monsters?.find(m=>m.id===x.monsterId);if(!x||typeof x.monsterId!=='string'||!Number.isInteger(x.count)||x.count<1||x.count>20||ctx.monsters&&(!m||(m.mapId!==undefined?m.mapId!==ctx.maps?.[e.mapIndex]?.id:m.mapIndex!==e.mapIndex)))add(sl+'任務關卡敵人引用無效');}}
+     if(!e||typeof e.enabled!=='boolean'||typeof e.name!=='string'||typeof e.repeatable!=='boolean'||typeof e.mapId!=='string'||'mapIndex' in e||ctx.maps&&!ctx.maps.some(m=>m.id===e.mapId)||!Array.isArray(e.enemies))add(sl+'任務關卡設定無效');
+     else if(e.enabled){if(!e.name.trim()||!e.enemies.length||e.enemies.reduce((n,x)=>n+x.count,0)>20)add(sl+'任務關卡需一般地區與 1～20 隻敵人');for(const x of e.enemies){const m=ctx.monsters?.find(m=>m.id===x.monsterId);if(!x||typeof x.monsterId!=='string'||!Number.isInteger(x.count)||x.count<1||x.count>20||ctx.monsters&&(!m||m.mapId!==e.mapId))add(sl+'任務關卡敵人引用無效');}}
     }
     conditions(s.conditions,sl);rewards(s.rewards,sl);effects(s.effects,sl);
     if(typeof s.name!=='string'||typeof s.speaker!=='string'||typeof s.description!=='string'||!Array.isArray(s.dialogue)||s.dialogue.some(x=>!x||!['npc','player','narrator'].includes(x.kind)||typeof x.speaker!=='string'||typeof x.text!=='string'))add(sl+'劇情文字無效');

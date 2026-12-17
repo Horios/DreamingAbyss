@@ -309,57 +309,57 @@
       {
         "equipment": "form:4:0:0",
         "material": "活性樹芯",
-        "monster": "map0_mob2"
+        "monster": "lost-treant"
       },
       {
         "equipment": "form:4:2:0",
         "material": "活性樹芯",
-        "monster": "map0_mob2"
+        "monster": "lost-treant"
       },
       {
         "equipment": "form:4:2:1",
         "material": "古木年輪",
-        "monster": "map0_boss"
+        "monster": "ancient-warden"
       },
       {
         "equipment": "form:4:3:1",
         "material": "完整狼牙",
-        "monster": "map0_mob1"
+        "monster": "forest-wolf"
       },
       {
         "equipment": "form:4:3:2",
         "material": "黏稠凝膠",
-        "monster": "map0_mob0"
+        "monster": "moss-slime"
       },
       {
         "equipment": "boss:0",
         "material": "古木年輪",
-        "monster": "map0_boss"
+        "monster": "ancient-warden"
       },
       {
         "equipment": "form:4:0:1",
         "material": "裹沙之羽",
-        "monster": "map1_mob2"
+        "monster": "sand-vulture"
       },
       {
         "equipment": "form:4:2:2",
         "material": "毒蛇之牙",
-        "monster": "map1_mob0"
+        "monster": "desert-viper"
       },
       {
         "equipment": "form:4:3:3",
         "material": "劫匪銅幣",
-        "monster": "map1_mob1"
+        "monster": "road-bandit"
       },
       {
         "equipment": "form:4:3:4",
         "material": "魔力石塊",
-        "monster": "map1_boss"
+        "monster": "ruin-golem"
       },
       {
         "equipment": "boss:2",
         "material": "魔力石塊",
-        "monster": "map1_boss"
+        "monster": "ruin-golem"
       }
     ]
   },

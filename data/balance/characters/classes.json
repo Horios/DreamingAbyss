@@ -389,7 +389,7 @@
         "cooldown": 6,
         "effect": "summonAllies",
         "element": "physical",
-        "summonMonsterId": "map0_mob2",
+        "summonMonsterId": "lost-treant",
         "summonCount": 2,
         "summonKind": "elite",
         "timing": {

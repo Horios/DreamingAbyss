@@ -499,7 +499,8 @@ function slotIdAt(job,kind,i){return i===null||i===undefined?null:skillIdAt(job,
 function levelAt(h,kind,i){return skillLevel(h,kind,skillIdAt(h?.job,kind,i));}
 function setLevelAt(h,kind,i,n){setSkillLevel(h,kind,skillIdAt(h?.job,kind,i),n);}
 function learnedIds(h,kind){const box=h?.[levelField(kind)];if(!box)return [];return Array.isArray(box)?box.map((v,i)=>v>0?skillIdAt(h.job,kind,i):null).filter(Boolean):Object.keys(box).filter(id=>box[id]>0);} // index-ok: 過渡期陣列格式
-function skillSaveTables(){return {core:CLASSES.map((c,job)=>c.skills.map((_,i)=>skillIdAt(job,'core',i))),support:SUPPORT.map((list,job)=>list.map((_,i)=>skillIdAt(job,'support',i)))};}
+function saveMapIds(){const c=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog;return Array.isArray(c)&&c.length===MAPS.length?c.map(m=>m?.id):null;}
+function skillSaveTables(){return {maps:saveMapIds(),core:CLASSES.map((c,job)=>c.skills.map((_,i)=>skillIdAt(job,'core',i))),support:SUPPORT.map((list,job)=>list.map((_,i)=>skillIdAt(job,'support',i)))};}
 function serializeParty(space,replacer){return JSON.stringify(EmberwildSaveIds.encodeSave(packParty(),skillSaveTables()),replacer,space);}
 // v0.173: the reason of the last refused save, so a failed action can say why it was not kept.
 globalThis.__EMBERWILD_SAVE_ERROR='';

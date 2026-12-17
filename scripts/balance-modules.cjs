@@ -8,7 +8,7 @@
    node scripts/balance-modules.cjs resync                re-split after a legacy publisher wrote data/balance.json only
    node scripts/balance-modules.cjs affected --base REF   changed modules, change kinds and the tests they need
    node scripts/balance-modules.cjs validate --base REF   incremental validation of the changes (or --full)
-   node scripts/balance-modules.cjs refs monster map0_mob0 which records reference an id
+   node scripts/balance-modules.cjs refs monster moss-slime which records reference an id
    node scripts/balance-modules.cjs bench                 incremental vs full timings for one monster HP edit */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');

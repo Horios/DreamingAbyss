@@ -2225,7 +2225,7 @@
           "cooldown": 6,
           "effect": "summonAllies",
           "element": "physical",
-          "summonMonsterId": "map0_mob2",
+          "summonMonsterId": "lost-treant",
           "summonCount": 2,
           "summonKind": "elite",
           "timing": {
@@ -5573,57 +5573,57 @@
           {
             "equipment": "form:4:0:0",
             "material": "活性樹芯",
-            "monster": "map0_mob2"
+            "monster": "lost-treant"
           },
           {
             "equipment": "form:4:2:0",
             "material": "活性樹芯",
-            "monster": "map0_mob2"
+            "monster": "lost-treant"
           },
           {
             "equipment": "form:4:2:1",
             "material": "古木年輪",
-            "monster": "map0_boss"
+            "monster": "ancient-warden"
           },
           {
             "equipment": "form:4:3:1",
             "material": "完整狼牙",
-            "monster": "map0_mob1"
+            "monster": "forest-wolf"
           },
           {
             "equipment": "form:4:3:2",
             "material": "黏稠凝膠",
-            "monster": "map0_mob0"
+            "monster": "moss-slime"
           },
           {
             "equipment": "boss:0",
             "material": "古木年輪",
-            "monster": "map0_boss"
+            "monster": "ancient-warden"
           },
           {
             "equipment": "form:4:0:1",
             "material": "裹沙之羽",
-            "monster": "map1_mob2"
+            "monster": "sand-vulture"
           },
           {
             "equipment": "form:4:2:2",
             "material": "毒蛇之牙",
-            "monster": "map1_mob0"
+            "monster": "desert-viper"
           },
           {
             "equipment": "form:4:3:3",
             "material": "劫匪銅幣",
-            "monster": "map1_mob1"
+            "monster": "road-bandit"
           },
           {
             "equipment": "form:4:3:4",
             "material": "魔力石塊",
-            "monster": "map1_boss"
+            "monster": "ruin-golem"
           },
           {
             "equipment": "boss:2",
             "material": "魔力石塊",
-            "monster": "map1_boss"
+            "monster": "ruin-golem"
           }
         ]
       },
@@ -5665,7 +5665,7 @@
       },
       "catalog": [
         {
-          "id": "map0_mob0",
+          "id": "moss-slime",
           "name": "苔原史萊姆",
           "mapId": "map-nameless-forest",
           "kind": "normal",
@@ -5731,7 +5731,7 @@
           }
         },
         {
-          "id": "map0_mob1",
+          "id": "forest-wolf",
           "name": "林間野狼",
           "mapId": "map-nameless-forest",
           "kind": "normal",
@@ -5797,7 +5797,7 @@
           }
         },
         {
-          "id": "map0_mob2",
+          "id": "lost-treant",
           "name": "迷路樹精",
           "mapId": "map-nameless-forest",
           "kind": "normal",
@@ -5863,7 +5863,7 @@
           }
         },
         {
-          "id": "map0_boss",
+          "id": "ancient-warden",
           "name": "古木守望者",
           "mapId": "map-nameless-forest",
           "kind": "boss",
@@ -5936,7 +5936,7 @@
           }
         },
         {
-          "id": "map1_mob0",
+          "id": "desert-viper",
           "name": "荒漠毒蛇",
           "mapId": "map-outer-wilds",
           "kind": "normal",
@@ -6002,7 +6002,7 @@
           }
         },
         {
-          "id": "map1_mob1",
+          "id": "road-bandit",
           "name": "商道劫匪",
           "mapId": "map-outer-wilds",
           "kind": "normal",
@@ -6068,7 +6068,7 @@
           }
         },
         {
-          "id": "map1_mob2",
+          "id": "sand-vulture",
           "name": "喚沙禿鷹",
           "mapId": "map-outer-wilds",
           "kind": "normal",
@@ -6134,7 +6134,7 @@
           }
         },
         {
-          "id": "map1_boss",
+          "id": "ruin-golem",
           "name": "廢墟石像",
           "mapId": "map-outer-wilds",
           "kind": "boss",
@@ -7183,7 +7183,7 @@
     "drops": {
       "entries": [
         {
-          "id": "map0_mob0_material_normal",
+          "id": "moss-slime_material_normal",
           "name": "黏稠凝膠",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7199,11 +7199,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0"
+            "moss-slime"
           ]
         },
         {
-          "id": "map0_mob0_material_elite",
+          "id": "moss-slime_material_elite",
           "name": "黏稠凝膠（菁英）",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7219,11 +7219,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0"
+            "moss-slime"
           ]
         },
         {
-          "id": "map0_mob1_material_normal",
+          "id": "forest-wolf_material_normal",
           "name": "完整狼牙",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7239,11 +7239,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob1"
+            "forest-wolf"
           ]
         },
         {
-          "id": "map0_mob1_material_elite",
+          "id": "forest-wolf_material_elite",
           "name": "完整狼牙（菁英）",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7259,11 +7259,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob1"
+            "forest-wolf"
           ]
         },
         {
-          "id": "map0_mob2_material_normal",
+          "id": "lost-treant_material_normal",
           "name": "活性樹芯",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7279,11 +7279,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob2"
+            "lost-treant"
           ]
         },
         {
-          "id": "map0_mob2_material_elite",
+          "id": "lost-treant_material_elite",
           "name": "活性樹芯（菁英）",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7299,11 +7299,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob2"
+            "lost-treant"
           ]
         },
         {
-          "id": "map0_boss_material",
+          "id": "ancient-warden_material",
           "name": "古木年輪",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7319,7 +7319,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_boss"
+            "ancient-warden"
           ]
         },
         {
@@ -7339,8 +7339,8 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_boss",
-            "map1_boss"
+            "ancient-warden",
+            "ruin-golem"
           ]
         },
         {
@@ -7361,12 +7361,12 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2",
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant",
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ]
         },
         {
@@ -7386,8 +7386,8 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_boss",
-            "map1_boss"
+            "ancient-warden",
+            "ruin-golem"
           ]
         },
         {
@@ -7407,7 +7407,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0"
+            "moss-slime"
           ]
         },
         {
@@ -7427,7 +7427,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0"
+            "moss-slime"
           ]
         },
         {
@@ -7447,7 +7447,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob1"
+            "forest-wolf"
           ]
         },
         {
@@ -7467,7 +7467,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob1"
+            "forest-wolf"
           ]
         },
         {
@@ -7487,7 +7487,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob2"
+            "lost-treant"
           ]
         },
         {
@@ -7507,7 +7507,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob2"
+            "lost-treant"
           ]
         },
         {
@@ -7527,11 +7527,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_boss"
+            "ancient-warden"
           ]
         },
         {
-          "id": "gear_pool_map0_mob0_normal",
+          "id": "gear_pool_moss-slime_normal",
           "name": "一般裝備（苔原史萊姆）",
           "enabled": true,
           "quantityMin": 1,
@@ -7547,7 +7547,7 @@
             0.00113333
           ],
           "sources": [
-            "map0_mob0"
+            "moss-slime"
           ],
           "pool": [
             {
@@ -7561,7 +7561,7 @@
           ]
         },
         {
-          "id": "gear_pool_map0_mob0_elite",
+          "id": "gear_pool_moss-slime_elite",
           "name": "一般裝備（菁英苔原史萊姆）",
           "enabled": true,
           "quantityMin": 1,
@@ -7577,7 +7577,7 @@
             0.00333333
           ],
           "sources": [
-            "map0_mob0"
+            "moss-slime"
           ],
           "pool": [
             {
@@ -7591,7 +7591,7 @@
           ]
         },
         {
-          "id": "gear_pool_map0_mob1_normal",
+          "id": "gear_pool_forest-wolf_normal",
           "name": "一般裝備（林間野狼）",
           "enabled": true,
           "quantityMin": 1,
@@ -7607,7 +7607,7 @@
             0.00113333
           ],
           "sources": [
-            "map0_mob1"
+            "forest-wolf"
           ],
           "pool": [
             {
@@ -7621,7 +7621,7 @@
           ]
         },
         {
-          "id": "gear_pool_map0_mob1_elite",
+          "id": "gear_pool_forest-wolf_elite",
           "name": "一般裝備（菁英林間野狼）",
           "enabled": true,
           "quantityMin": 1,
@@ -7637,7 +7637,7 @@
             0.00333333
           ],
           "sources": [
-            "map0_mob1"
+            "forest-wolf"
           ],
           "pool": [
             {
@@ -7651,7 +7651,7 @@
           ]
         },
         {
-          "id": "gear_pool_map0_mob2_normal",
+          "id": "gear_pool_lost-treant_normal",
           "name": "一般裝備（迷路樹精）",
           "enabled": true,
           "quantityMin": 1,
@@ -7667,7 +7667,7 @@
             0.00113333
           ],
           "sources": [
-            "map0_mob2"
+            "lost-treant"
           ],
           "pool": [
             {
@@ -7681,7 +7681,7 @@
           ]
         },
         {
-          "id": "gear_pool_map0_mob2_elite",
+          "id": "gear_pool_lost-treant_elite",
           "name": "一般裝備（菁英迷路樹精）",
           "enabled": true,
           "quantityMin": 1,
@@ -7697,7 +7697,7 @@
             0.00333333
           ],
           "sources": [
-            "map0_mob2"
+            "lost-treant"
           ],
           "pool": [
             {
@@ -7711,7 +7711,7 @@
           ]
         },
         {
-          "id": "gear_pool_map0_boss",
+          "id": "gear_pool_ancient-warden",
           "name": "一般裝備（古木守望者）",
           "enabled": true,
           "quantityMin": 1,
@@ -7727,7 +7727,7 @@
             0.1
           ],
           "sources": [
-            "map0_boss"
+            "ancient-warden"
           ],
           "pool": [
             {
@@ -7757,9 +7757,9 @@
             0.011
           ],
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant"
           ],
           "pool": [
             {
@@ -7785,9 +7785,9 @@
             0.0297
           ],
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant"
           ],
           "pool": [
             {
@@ -7797,7 +7797,7 @@
           ]
         },
         {
-          "id": "gem_map0_boss",
+          "id": "gem_ancient-warden",
           "name": "首領寶石（無名密林）",
           "enabled": true,
           "quantityMin": 1,
@@ -7813,7 +7813,7 @@
             0.0605
           ],
           "sources": [
-            "map0_boss"
+            "ancient-warden"
           ],
           "pool": [
             {
@@ -7847,9 +7847,9 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant"
           ],
           "independent": true
         },
@@ -7870,9 +7870,9 @@
           "quantityMin": 1,
           "quantityMax": 2,
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant"
           ],
           "independent": true
         },
@@ -7893,9 +7893,9 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant"
           ],
           "independent": true
         },
@@ -7916,14 +7916,14 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map0_mob0",
-            "map0_mob1",
-            "map0_mob2"
+            "moss-slime",
+            "forest-wolf",
+            "lost-treant"
           ],
           "independent": true
         },
         {
-          "id": "map1_mob0_material_normal",
+          "id": "desert-viper_material_normal",
           "name": "毒蛇之牙",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7939,11 +7939,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob0"
+            "desert-viper"
           ]
         },
         {
-          "id": "map1_mob0_material_elite",
+          "id": "desert-viper_material_elite",
           "name": "毒蛇之牙（菁英）",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7959,11 +7959,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob0"
+            "desert-viper"
           ]
         },
         {
-          "id": "map1_mob1_material_normal",
+          "id": "road-bandit_material_normal",
           "name": "劫匪銅幣",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7979,11 +7979,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob1"
+            "road-bandit"
           ]
         },
         {
-          "id": "map1_mob1_material_elite",
+          "id": "road-bandit_material_elite",
           "name": "劫匪銅幣（菁英）",
           "enabled": true,
           "type": "sourceMaterial",
@@ -7999,11 +7999,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob1"
+            "road-bandit"
           ]
         },
         {
-          "id": "map1_mob2_material_normal",
+          "id": "sand-vulture_material_normal",
           "name": "裹沙之羽",
           "enabled": true,
           "type": "sourceMaterial",
@@ -8019,11 +8019,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob2"
+            "sand-vulture"
           ]
         },
         {
-          "id": "map1_mob2_material_elite",
+          "id": "sand-vulture_material_elite",
           "name": "裹沙之羽（菁英）",
           "enabled": true,
           "type": "sourceMaterial",
@@ -8039,7 +8039,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob2"
+            "sand-vulture"
           ]
         },
         {
@@ -8059,7 +8059,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob0"
+            "desert-viper"
           ]
         },
         {
@@ -8079,7 +8079,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob0"
+            "desert-viper"
           ]
         },
         {
@@ -8099,7 +8099,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob1"
+            "road-bandit"
           ]
         },
         {
@@ -8119,7 +8119,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob1"
+            "road-bandit"
           ]
         },
         {
@@ -8139,7 +8139,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob2"
+            "sand-vulture"
           ]
         },
         {
@@ -8159,11 +8159,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob2"
+            "sand-vulture"
           ]
         },
         {
-          "id": "gear_pool_map1_mob0_normal",
+          "id": "gear_pool_desert-viper_normal",
           "name": "一般裝備（荒漠毒蛇）",
           "enabled": true,
           "quantityMin": 1,
@@ -8179,7 +8179,7 @@
             0.00113333
           ],
           "sources": [
-            "map1_mob0"
+            "desert-viper"
           ],
           "pool": [
             {
@@ -8193,7 +8193,7 @@
           ]
         },
         {
-          "id": "gear_pool_map1_mob0_elite",
+          "id": "gear_pool_desert-viper_elite",
           "name": "一般裝備（菁英荒漠毒蛇）",
           "enabled": true,
           "quantityMin": 1,
@@ -8209,7 +8209,7 @@
             0.00333333
           ],
           "sources": [
-            "map1_mob0"
+            "desert-viper"
           ],
           "pool": [
             {
@@ -8223,7 +8223,7 @@
           ]
         },
         {
-          "id": "gear_pool_map1_mob1_normal",
+          "id": "gear_pool_road-bandit_normal",
           "name": "一般裝備（商道劫匪）",
           "enabled": true,
           "quantityMin": 1,
@@ -8239,7 +8239,7 @@
             0.00113333
           ],
           "sources": [
-            "map1_mob1"
+            "road-bandit"
           ],
           "pool": [
             {
@@ -8253,7 +8253,7 @@
           ]
         },
         {
-          "id": "gear_pool_map1_mob1_elite",
+          "id": "gear_pool_road-bandit_elite",
           "name": "一般裝備（菁英商道劫匪）",
           "enabled": true,
           "quantityMin": 1,
@@ -8269,7 +8269,7 @@
             0.00333333
           ],
           "sources": [
-            "map1_mob1"
+            "road-bandit"
           ],
           "pool": [
             {
@@ -8283,7 +8283,7 @@
           ]
         },
         {
-          "id": "gear_pool_map1_mob2_normal",
+          "id": "gear_pool_sand-vulture_normal",
           "name": "一般裝備（喚沙禿鷹）",
           "enabled": true,
           "quantityMin": 1,
@@ -8299,7 +8299,7 @@
             0.00113333
           ],
           "sources": [
-            "map1_mob2"
+            "sand-vulture"
           ],
           "pool": [
             {
@@ -8313,7 +8313,7 @@
           ]
         },
         {
-          "id": "gear_pool_map1_mob2_elite",
+          "id": "gear_pool_sand-vulture_elite",
           "name": "一般裝備（菁英喚沙禿鷹）",
           "enabled": true,
           "quantityMin": 1,
@@ -8329,7 +8329,7 @@
             0.00333333
           ],
           "sources": [
-            "map1_mob2"
+            "sand-vulture"
           ],
           "pool": [
             {
@@ -8359,9 +8359,9 @@
             0.011
           ],
           "sources": [
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ],
           "pool": [
             {
@@ -8387,9 +8387,9 @@
             0.0297
           ],
           "sources": [
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ],
           "pool": [
             {
@@ -8415,9 +8415,9 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ],
           "independent": true
         },
@@ -8438,9 +8438,9 @@
           "quantityMin": 1,
           "quantityMax": 2,
           "sources": [
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ],
           "independent": true
         },
@@ -8461,9 +8461,9 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ],
           "independent": true
         },
@@ -8484,14 +8484,14 @@
           "quantityMin": 2,
           "quantityMax": 2,
           "sources": [
-            "map1_mob0",
-            "map1_mob1",
-            "map1_mob2"
+            "desert-viper",
+            "road-bandit",
+            "sand-vulture"
           ],
           "independent": true
         },
         {
-          "id": "map1_boss_material",
+          "id": "ruin-golem_material",
           "name": "魔力石塊",
           "enabled": true,
           "type": "sourceMaterial",
@@ -8507,7 +8507,7 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_boss"
+            "ruin-golem"
           ]
         },
         {
@@ -8527,11 +8527,11 @@
           "quantityMin": 1,
           "quantityMax": 1,
           "sources": [
-            "map1_boss"
+            "ruin-golem"
           ]
         },
         {
-          "id": "gear_pool_map1_boss",
+          "id": "gear_pool_ruin-golem",
           "name": "一般裝備（廢墟石像）",
           "enabled": true,
           "quantityMin": 1,
@@ -8547,7 +8547,7 @@
             0.1
           ],
           "sources": [
-            "map1_boss"
+            "ruin-golem"
           ],
           "pool": [
             {
@@ -8561,7 +8561,7 @@
           ]
         },
         {
-          "id": "gem_map1_boss",
+          "id": "gem_ruin-golem",
           "name": "首領寶石（城外荒野）",
           "enabled": true,
           "quantityMin": 1,
@@ -8577,7 +8577,7 @@
             0.0605
           ],
           "sources": [
-            "map1_boss"
+            "ruin-golem"
           ],
           "pool": [
             {
@@ -11327,7 +11327,7 @@
               "conditions": [
                 {
                   "type": "kill",
-                  "key": "map0_mob0",
+                  "key": "moss-slime",
                   "count": 3,
                   "mode": "lifetime",
                   "itemType": "material"
@@ -11349,11 +11349,11 @@
             "encounter": {
               "enabled": true,
               "name": "林道史萊姆",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": [
                 {
-                  "monsterId": "map0_mob0",
+                  "monsterId": "moss-slime",
                   "count": 3
                 }
               ]
@@ -11738,11 +11738,11 @@
             "encounter": {
               "enabled": false,
               "name": "戰鬥練習",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": [
                 {
-                  "monsterId": "map0_mob0",
+                  "monsterId": "moss-slime",
                   "count": 2
                 }
               ],
@@ -11855,7 +11855,7 @@
             "encounter": {
               "enabled": false,
               "name": "任務關卡",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": []
             },
@@ -11933,7 +11933,7 @@
             "encounter": {
               "enabled": false,
               "name": "任務關卡",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": []
             },
@@ -11967,7 +11967,7 @@
             "encounter": {
               "enabled": false,
               "name": "任務關卡",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": []
             },
@@ -12001,7 +12001,7 @@
             "encounter": {
               "enabled": false,
               "name": "任務關卡",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": []
             },
@@ -12035,11 +12035,11 @@
             "encounter": {
               "enabled": true,
               "name": "林道護衛戰",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": [
                 {
-                  "monsterId": "map0_mob1",
+                  "monsterId": "forest-wolf",
                   "count": 3
                 }
               ]
@@ -12078,7 +12078,7 @@
             "encounter": {
               "enabled": false,
               "name": "任務關卡",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": []
             },
@@ -12122,7 +12122,7 @@
             "encounter": {
               "enabled": false,
               "name": "任務關卡",
-              "mapIndex": 0,
+              "mapId": "map-nameless-forest",
               "repeatable": false,
               "enemies": []
             },
@@ -13680,7 +13680,7 @@
         "cooldown": 6,
         "effect": "summonAllies",
         "element": "physical",
-        "summonMonsterId": "map0_mob2",
+        "summonMonsterId": "lost-treant",
         "summonCount": 2,
         "summonKind": "elite",
         "timing": {

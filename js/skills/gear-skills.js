@@ -113,22 +113,22 @@
   }
   globalThis.__EMBERWILD_CONSUME_BLIND=consumeBlind;
   const MONSTER_TRAITS=Object.freeze({
-    map1_mob0:{
+    'desert-viper':{
       id:'viper-venom',
       title:'毒牙噬咬',
       summary:'普通攻擊有 50% 機率使目標中毒，每秒造成 1 點真實傷害（不受防禦與減免影響），持續 5 秒。'
     },
-    map1_mob1:{
+    'road-bandit':{
       id:'bandit-swift',
       title:'疾速襲擊',
       summary:'沒有特殊異常狀態，但普通攻擊速度較快（基礎間隔 1.6 秒）。'
     },
-    map1_mob2:{
+    'sand-vulture':{
       id:'vulture-blind',
       title:'揚沙致盲',
       summary:'普通攻擊有 30% 機率附加 1 次致盲，使目標下次普通攻擊不造成傷害，生效後移除。'
     },
-    map1_boss:{
+    'ruin-golem':{
       id:'golem-earth-tremor',
       title:'大地震顫',
       summary:'高血量、低速度、高攻擊。每隔一段時間施放「大地震顫」，對我方全體造成群體物理傷害。'
@@ -137,12 +137,12 @@
   globalThis.EmberwildMonsterTraits=MONSTER_TRAITS;
   globalThis.__EMBERWILD_ON_ENEMY_BASIC_HIT=function(e,h){
     if(!e||!h||!(h.hp>0))return;
-    if(e.monsterId==='map1_mob0'){
+    if(e.monsterId==='desert-viper'){
       if(Math.random()<0.5){
         applyPoison(h,{name:'中毒',skill:'enemy-viper-poison',source:e.id,sourceName:globalThis.combatEnemyName?.(e)||e.name,duration:5,flatDamage:1,tickInterval:1});
         note((globalThis.combatEnemyName?.(e)||e.name)+' 的毒液使 '+characterName(h)+' 中毒（每秒 1 點傷害，持續 5 秒）','enemyDamage');
       }
-    }else if(e.monsterId==='map1_mob2'){
+    }else if(e.monsterId==='sand-vulture'){
       if(Math.random()<0.3){
         applyBlind(h,{name:'致盲',skill:'enemy-vulture-blind',source:e.id,sourceName:globalThis.combatEnemyName?.(e)||e.name,actionsLeft:1});
         note((globalThis.combatEnemyName?.(e)||e.name)+' 揚起風沙，使 '+characterName(h)+' 陷入致盲（下次普攻不造成傷害）','enemyDamage');
