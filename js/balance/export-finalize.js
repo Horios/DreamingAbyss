@@ -13,3 +13,9 @@
     return out;
   };
 })();
+/* 職業引用：資料用職業 id；外部（平衡編輯器）直接呼叫驗證時先轉成執行期位置，與 applyBalanceConfig 一致。 */
+(function installValidateClassRefs(){
+  if(typeof validateBalanceConfig!=='function')return;
+  const base=validateBalanceConfig;
+  validateBalanceConfig=function(input,...rest){return base.call(this,(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(input))),...rest);};
+})();

@@ -3271,3 +3271,7 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 驗證：瀏覽器開機、新建角色、讀使用者存檔、各分頁無錯誤；存檔內裝備為外型 id。
 - 對照：長劍 long-sword、巨斧 great-axe、荒野鋼劍 wild-steel-sword、破岩戰斧 rockbreaker-axe、鐵甲 iron-armor、荒原重甲 wasteland-heavy-armor、皮盾 leather-shield、鋼鑄圓盾 cast-steel-shield、木腕甲 wooden-bracer、鐵鍛護腕 forged-iron-bracer、木杖 wooden-staff、水晶球 crystal-orb、砂晶法杖 sandcrystal-staff、秘紋法球 rune-orb、布袍 cloth-robe、行沙法袍 sandwalker-robe、法書 spellbook、荒野魔典 wild-grimoire、硬木符印 hardwood-sigil、晶砂符印 crystal-sand-sigil、長弓 longbow、手弩 hand-crossbow、獵風長弓 windhunter-bow、疾射連弩 rapid-crossbow、皮衣 leather-vest、風行輕甲 windrunner-armor、皮箭袋 leather-quiver、強化箭囊 reinforced-quiver、木戒指 wooden-ring、銅鍛指環 forged-copper-ring、權杖 scepter、聖銀權杖 holy-silver-scepter、聖徽 holy-emblem、銀紋聖徽 silver-emblem、手鍊 bracelet、靈石手鍊 spirit-stone-bracelet、啟程護符 journey-charm。
 - 尚未處理：BOSS 裝備 key `boss:<地圖位置>:<職業位置>`、技能 `adapter.index`。
+
+## v0.341.01 平衡編輯器驗證時轉換職業引用
+
+- `js/balance/export-finalize.js`：`validateBalanceConfig` 先把職業 id 轉成執行期位置再驗證。平衡編輯器直接以匯出格式（職業 id）呼叫驗證，v0.340.01 起會被秒數戰鬥設定等驗證拒絕。
