@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const balance = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/balance.json'), 'utf8'));
 const settings = balance.balanceSettings || {};
 const ELEMENTS = new Set(['physical', 'fire', 'ice', 'wind', 'light', 'shadow']);
-const INDEX_ID = /(core|support|initial|proc|active)\d+$|^map\d+($|_)|^job\d+-|^partner\d+-|^class\d+-/;
+const INDEX_ID = /(core|support|initial|proc|active)\d+$|-job\d+$|^map\d+($|_)|^job\d+-|^partner\d+-|^class\d+-/;
 
 const classSkills = () => (balance.classes || []).flatMap(c => c.skills || []);
 const supportSkills = () => Object.values(balance.supportSkills || {}).flat();

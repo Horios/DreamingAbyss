@@ -464,7 +464,7 @@
     },
     {
       "job": 0,
-      "id": "gel-guard-job0",
+      "id": "gel-guard-job-warrior",
       "name": "凝膠緩衝",
       "description": "缺少凝膠緩衝時施放，使自身承受的傷害降低 15%，持續 6 秒。",
       "activation": "active",
@@ -947,7 +947,7 @@
     },
     {
       "job": 1,
-      "id": "gel-guard-job1",
+      "id": "gel-guard-job-mage",
       "name": "凝膠緩衝",
       "description": "缺少凝膠緩衝時施放，使自身承受的傷害降低 15%，持續 6 秒。",
       "activation": "active",
@@ -1420,7 +1420,7 @@
     },
     {
       "job": 2,
-      "id": "gel-guard-job2",
+      "id": "gel-guard-job-archer",
       "name": "凝膠緩衝",
       "description": "缺少凝膠緩衝時施放，使自身承受的傷害降低 15%，持續 6 秒。",
       "activation": "active",
@@ -1938,7 +1938,7 @@
     },
     {
       "job": 3,
-      "id": "gel-guard-job3",
+      "id": "gel-guard-job-priest",
       "name": "凝膠緩衝",
       "description": "缺少凝膠緩衝時施放，使自身承受的傷害降低 15%，持續 6 秒。",
       "activation": "active",

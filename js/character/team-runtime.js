@@ -146,7 +146,7 @@
     for(const p of next.plans){
       for(const [key,id] of Object.entries(p.tokens)){const h=partyMember(key),g=findGear(id),definition=g&&d.companionTokens.catalog.find(t=>t.id===g.tokenId);if(id&&!EmberwildTokens.canEquip(g&&{...g,snapshot:definition||g.snapshot},h))p.tokens[key]=null;}
       if(p.job===null)continue;
-      {const has=(pool,id)=>(pool||[]).some(sk=>sk?.id===id||sk?.id===id+'-job'+p.job);
+      {const has=(pool,id)=>(pool||[]).some(sk=>sk?.id===id||sk?.id===id+'-job-'+d.classes[p.job]?.id);
       if(Object.keys(p.supportLevels||{}).some(id=>!has(d.supportSkills[p.job],id))||Object.keys(p.skills||{}).some(id=>!has(d.classes[p.job].skills,id)))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');}
       // Convert only the unoccupied tail of legacy 2/2/2 slots to the
       // currently configured stable-ID skill slot sizes.
@@ -187,7 +187,7 @@
     for(const p of next.plans){
       if(p.job===null)continue;
       for(const [sid,id] of Object.entries(p.sockets||{})){
-        const i=d.classes?.[p.job]?.skills?.findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job'+p.job);
+        const i=d.classes?.[p.job]?.skills?.findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job-'+d.classes?.[p.job]?.id);
         if(i>=0&&skillLevel(p,'core',sid))continue;
         const wasUnlocked=next.permanent.unlocks[M.key(p.job,'core',sid)]===true;
         const skill=d.skillSystem?.definitions.find(s=>s.id===sid);

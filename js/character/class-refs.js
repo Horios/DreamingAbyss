@@ -32,7 +32,7 @@
   function skillTable(doc,kind,job){return kind==='core'?arr(doc?.classes?.[job]?.skills):kind==='support'?arr(doc?.supportSkills?.[job]):null;}
   function adapterIndex(doc,s,a){
     const list=skillTable(doc,a.kind,a.job);if(!list)return -1;
-    return list.findIndex(k=>k&&(k.id===s.id||k.id===s.id+'-job'+a.job||k.sharedId===s.id)); // index-ok: 依技能 id 找出職業技能表位置
+    return list.findIndex(k=>k&&(k.id===s.id||k.id===s.id+'-job-'+doc?.classes?.[a.job]?.id||k.sharedId===s.id)); // index-ok: 依技能 id 找出職業技能表位置
   }
   function convertAdapters(doc,toId){
     for(const s of arr(doc?.skillSystem?.definitions))for(const a of [s?.adapter,...arr(s?.adapters)]){

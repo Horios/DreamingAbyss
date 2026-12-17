@@ -1993,7 +1993,7 @@
           }
         },
         {
-          "id": "tutorial_echo-job0",
+          "id": "tutorial_echo-job-warrior",
           "name": "追擊",
           "activation": "proc",
           "requiredLevel": 1,
@@ -2039,7 +2039,7 @@
           }
         },
         {
-          "id": "wolf-double-bite-job0",
+          "id": "wolf-double-bite-job-warrior",
           "name": "野狼怒吼",
           "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
@@ -2090,7 +2090,7 @@
           "duration": 10
         },
         {
-          "id": "living-core-renewal-job0",
+          "id": "living-core-renewal-job-warrior",
           "name": "藤蔓纏繞",
           "description": "開場 1 秒後施放：隨機綑綁一名敵人，使其普通攻擊重新蓄力（重置到完整間隔一次）。",
           "activation": "active",
@@ -2284,7 +2284,7 @@
           }
         },
         {
-          "id": "venom-arrow-job0",
+          "id": "venom-arrow-job-warrior",
           "name": "毒箭",
           "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
           "activation": "active",
@@ -2334,7 +2334,7 @@
           }
         },
         {
-          "id": "sand-call-job0",
+          "id": "sand-call-job-warrior",
           "name": "喚沙",
           "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
           "activation": "active",
@@ -2428,7 +2428,7 @@
           }
         },
         {
-          "id": "stone-heart-shield-job0",
+          "id": "stone-heart-shield-job-warrior",
           "name": "石心庇護",
           "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
           "activation": "active",
@@ -2643,7 +2643,7 @@
           "systemEffect": "curse"
         },
         {
-          "id": "tutorial_echo-job1",
+          "id": "tutorial_echo-job-mage",
           "name": "追擊",
           "activation": "proc",
           "requiredLevel": 1,
@@ -2689,7 +2689,7 @@
           }
         },
         {
-          "id": "wolf-double-bite-job1",
+          "id": "wolf-double-bite-job-mage",
           "name": "野狼怒吼",
           "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
@@ -2740,7 +2740,7 @@
           "duration": 10
         },
         {
-          "id": "living-core-renewal-job1",
+          "id": "living-core-renewal-job-mage",
           "name": "藤蔓纏繞",
           "description": "開場 1 秒後施放：隨機綑綁一名敵人，使其普通攻擊重新蓄力（重置到完整間隔一次）。",
           "activation": "active",
@@ -2790,7 +2790,7 @@
           }
         },
         {
-          "id": "venom-arrow-job1",
+          "id": "venom-arrow-job-mage",
           "name": "毒箭",
           "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
           "activation": "active",
@@ -2840,7 +2840,7 @@
           }
         },
         {
-          "id": "sand-call-job1",
+          "id": "sand-call-job-mage",
           "name": "喚沙",
           "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
           "activation": "active",
@@ -2890,7 +2890,7 @@
           }
         },
         {
-          "id": "stone-heart-shield-job1",
+          "id": "stone-heart-shield-job-mage",
           "name": "石心庇護",
           "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
           "activation": "active",
@@ -3058,7 +3058,7 @@
           }
         },
         {
-          "id": "tutorial_echo-job2",
+          "id": "tutorial_echo-job-archer",
           "name": "追擊",
           "activation": "proc",
           "requiredLevel": 1,
@@ -3152,7 +3152,7 @@
           }
         },
         {
-          "id": "wolf-double-bite-job2",
+          "id": "wolf-double-bite-job-archer",
           "name": "野狼怒吼",
           "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
@@ -3203,7 +3203,7 @@
           "duration": 10
         },
         {
-          "id": "living-core-renewal-job2",
+          "id": "living-core-renewal-job-archer",
           "name": "藤蔓纏繞",
           "description": "開場 1 秒後施放：隨機綑綁一名敵人，使其普通攻擊重新蓄力（重置到完整間隔一次）。",
           "activation": "active",
@@ -3253,7 +3253,7 @@
           }
         },
         {
-          "id": "venom-arrow-job2",
+          "id": "venom-arrow-job-archer",
           "name": "毒箭",
           "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
           "activation": "active",
@@ -3303,7 +3303,7 @@
           }
         },
         {
-          "id": "sand-call-job2",
+          "id": "sand-call-job-archer",
           "name": "喚沙",
           "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
           "activation": "active",
@@ -3353,7 +3353,7 @@
           }
         },
         {
-          "id": "stone-heart-shield-job2",
+          "id": "stone-heart-shield-job-archer",
           "name": "石心庇護",
           "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
           "activation": "active",
@@ -3596,7 +3596,7 @@
           }
         },
         {
-          "id": "tutorial_echo-job3",
+          "id": "tutorial_echo-job-priest",
           "name": "追擊",
           "activation": "proc",
           "requiredLevel": 1,
@@ -3693,7 +3693,7 @@
           "statusTargetIncludeSelf": false
         },
         {
-          "id": "wolf-double-bite-job3",
+          "id": "wolf-double-bite-job-priest",
           "name": "野狼怒吼",
           "description": "開場 3 秒後施放：獲得「狼奔」，自身速度 +18%，持續 10 秒。",
           "activation": "active",
@@ -3744,7 +3744,7 @@
           "duration": 10
         },
         {
-          "id": "living-core-renewal-job3",
+          "id": "living-core-renewal-job-priest",
           "name": "藤蔓纏繞",
           "description": "開場 1 秒後施放：隨機綑綁一名敵人，使其普通攻擊重新蓄力（重置到完整間隔一次）。",
           "activation": "active",
@@ -3841,7 +3841,7 @@
           "powerPerLevel": 0
         },
         {
-          "id": "venom-arrow-job3",
+          "id": "venom-arrow-job-priest",
           "name": "毒箭",
           "description": "對單一敵人造成一次傷害並使其進入中毒狀態，持續 10 秒，每秒造成目標 1% 最大生命值的傷害（每次上限 10 點，不受防禦與減免影響）。首次冷卻 1 秒，再使用冷卻 15 秒。",
           "activation": "active",
@@ -3891,7 +3891,7 @@
           }
         },
         {
-          "id": "sand-call-job3",
+          "id": "sand-call-job-priest",
           "name": "喚沙",
           "description": "對單一敵人造成一次傷害，並額外附加 1 次致盲效果（致盲狀態下，下次普通攻擊不造成傷害，生效後移除）。首次冷卻 2 秒，再使用冷卻 12 秒。",
           "activation": "active",
@@ -3941,7 +3941,7 @@
           }
         },
         {
-          "id": "stone-heart-shield-job3",
+          "id": "stone-heart-shield-job-priest",
           "name": "石心庇護",
           "description": "主動對我方全隊附加少量護盾，吸收接下來的傷害。首次冷卻 3 秒，再使用冷卻 20 秒。",
           "activation": "active",

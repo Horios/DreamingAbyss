@@ -3351,3 +3351,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/ui/skill-system-ui.js`：技能詳細資料的「效果」區先顯示技能說明，再列出 `detail()` 拆出的段落；被動技能的 `detail()` 已包含整段說明，因此重複。與說明相同或互相包含的段落不再列出。
 - 檢查：以瀏覽器逐一開啟全部技能的詳細資料、裝備技能區塊，以及技能、隊伍編成、穿戴、背包頁，尋找重複的長句。修正前只有技能詳細資料重複（修復凝膠、古木之心、順手牽羊），修正後無重複。
+
+## v0.343.07 存檔補上漏轉的地圖 key、共用技能 id 不再帶職業位置
+
+- `js/core/save-id-codec.js`：劇情永久統計（`progressStats.visits`、`explore`）、掛機統計（`idleStatistics.regions` 與進行中取樣的 `region`）、收益券時間餘數（`regionVouchers.remainders`）原本以地圖位置為 key 寫進存檔，地圖重新排序後會對到別張地圖。現在寫入時轉成地圖 id，讀取時轉回位置，已刪除的地圖移除該筆。
+- 共用技能在各職業的複本 id 從「技能id-job職業位置」（`tutorial_echo-job1`）改為「技能id-job-職業id」（`tutorial_echo-job-mage`）。舊存檔讀取時自動改名。
+- `js/story/story-runtime.js`：任務條件標籤改用 `mapRef` 取地圖名稱，條件 key 為地圖 id 時不再顯示原始 id。
+- `js/ui/visual-colors.js`：職業卡片顏色以職業 id 為 key。
+- 檢查：新增 `tests/id-save-map-keys.test.cjs`（存檔不得有純數字 key、地圖與職業換序後讀檔一致）；`id-contract` 禁止 `-job數字` 結尾的 id；`check-no-index-refs` 新增三條規則：以地圖位置寫入存檔容器、`'-job'+` 組 id、`MAPS[Number(x.key)]`。

@@ -119,7 +119,7 @@
     for(const sk of s.definitions){
       for(const adapter of adapters(sk)){
       const {adapters:unused,adapter:primary,type,jobs,sources,disabled,...row}=copy(sk),{job,index,kind}=adapter;
-      if(sk.adapters)row.id=sk.id+'-job'+job;
+      if(sk.adapters)row.id=sk.id+'-job-'+d.classes[job].id;
       if(kind==='passive'){d.passiveDefinitions[index]=row;continue;}
       const list=kind==='core'?d.classes[job].skills:d.supportSkills[job];
       if(index>list.length)throw Error('技能引擎對照不可跳號：'+sk.id);

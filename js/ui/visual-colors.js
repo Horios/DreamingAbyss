@@ -7,7 +7,7 @@
 (()=>{
  'use strict';
  const HEX=/^#[0-9a-fA-F]{6}$/;
- const CLASS_DEFAULTS=Object.freeze(['#c4563a','#7d5fd0','#4f9a55','#c9a540']);
+ const CLASS_DEFAULTS=Object.freeze({warrior:'#c4563a',mage:'#7d5fd0',archer:'#4f9a55',priest:'#c9a540'});
  const ELEMENT_DEFAULTS=Object.freeze({physical:'#3f6a56',fire:'#8a3d2e',ice:'#2f5f86',wind:'#3d7a4a',light:'#8a7a36',shadow:'#5a3d7a'});
  const FIELD_DEFAULT='#34483a',MONSTER_DEFAULT=ELEMENT_DEFAULTS.physical,CLASS_FALLBACK='#6f8a9a';
  const ok=v=>typeof v==='string'&&HEX.test(v);
@@ -17,7 +17,7 @@
   const take=(value,label,put)=>{if(value===undefined||value===null||value==='')return;if(!ok(value)){errors.push(label+'必須是 #RRGGBB 色碼');return;}put(value.toLowerCase());};
   (doc?.balanceSettings?.maps?.catalog||[]).forEach((m,i)=>{if(m&&typeof m==='object')take(m.battlefieldColor,`地圖「${m.name||i+1}」戰場底色`,v=>{if(typeof m.id==='string')out.maps[m.id]=v;});});
   for(const m of doc?.balanceSettings?.monsters?.catalog||[])if(m&&typeof m==='object')take(m.cardColor,`怪物「${m.name||m.id}」卡片顏色`,v=>{if(m.id!==undefined)out.monsters[String(m.id)]=v;});
-  (doc?.classes||[]).forEach((c,i)=>{if(c&&typeof c==='object')take(c.cardColor,`職業「${c.name||i}」卡片顏色`,v=>{out.classes[i]=v;});});
+  (doc?.classes||[]).forEach((c,i)=>{if(c&&typeof c==='object')take(c.cardColor,`職業「${c.name||i}」卡片顏色`,v=>{if(typeof c.id==='string')out.classes[c.id]=v;});});
   return {out,errors};
  }
  const baseApply=applyBalanceConfig;
@@ -32,7 +32,7 @@
   const doc=baseExport.apply(this,args);
   for(const m of doc?.balanceSettings?.maps?.catalog||[])if(m&&store.maps[m.id])m.battlefieldColor=store.maps[m.id];
   for(const m of doc?.balanceSettings?.monsters?.catalog||[])if(m&&store.monsters[String(m.id)])m.cardColor=store.monsters[String(m.id)];
-  (doc?.classes||[]).forEach((c,i)=>{if(c&&store.classes[i])c.cardColor=store.classes[i];});
+  for(const c of doc?.classes||[])if(c&&store.classes[c.id])c.cardColor=store.classes[c.id];
   return doc;
  };
  function mapRow(map){return typeof worldMapConfig==='function'?worldMapConfig(map):null;}
@@ -41,6 +41,7 @@
   const row=e&&typeof monsterCatalogEntry==='function'?monsterCatalogEntry(e.monsterId):null;
   return (row&&store.monsters[String(row.id)])||ELEMENT_DEFAULTS[row?.element||e?.element]||MONSTER_DEFAULT;
  }
- function cls(job){return store.classes[job]||CLASS_DEFAULTS[job]||CLASS_FALLBACK;}
+ // 職業以 id 對應顏色；呼叫端可傳職業 id 或執行期職業位置。
+ function cls(job){const id=typeof job==='string'?job:CLASSES[job]?.id;return store.classes[id]||CLASS_DEFAULTS[id]||CLASS_FALLBACK;}
  globalThis.EmberwildVisualColors={battlefield,monster,cls,CLASS_DEFAULTS,ELEMENT_DEFAULTS,FIELD_DEFAULT,get explicit(){return JSON.parse(JSON.stringify(store));}};
 })();

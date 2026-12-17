@@ -52,7 +52,7 @@ test('技能 adapter：核心與輔助技能的位置不存在資料裡，載入
     if (a.kind === 'passive') { assert.ok(Number.isInteger(a.index), s.id); continue; }
     const list = a.kind === 'core' ? run.classes[a.job].skills : run.supportSkills[a.job];
     const row = list[a.index];
-    assert.ok(row && (row.id === s.id || row.id === s.id + '-job' + a.job || row.sharedId === s.id), s.id + ' ' + a.kind + ' ' + a.job + ':' + a.index);
+    assert.ok(row && (row.id === s.id || row.id === s.id + '-job-' + run.classes[a.job].id || row.sharedId === s.id), s.id + ' ' + a.kind + ' ' + a.job + ':' + a.index);
   }
 });
 test('新手禮包與 BOSS 詞綴設定：資料用 id，執行期補回位置', () => {

@@ -13,3 +13,10 @@ test('解鎖紀錄的職業尾碼 id 改回技能表 id，失效紀錄移除', (
   assert.deepEqual(Object.keys(out.permanent.unlocks).sort(), ['1:core:mage-fireball', '1:core:tutorial_echo', '1:support:0']);
   assert.deepEqual(out.permanent.payments, { '1:core:tutorial_echo': true });
 });
+
+test('解鎖紀錄的「-job-職業id」尾碼也改回技能表 id', () => {
+  const ids = [{ id: 'warrior' }, { id: 'mage' }];
+  const named = classes.map((c, i) => ({ ...c, ...ids[i] }));
+  const out = M.validate(build({ '1:core:tutorial_echo-job-mage': true }), { ...ctx, classes: named });
+  assert.deepEqual(Object.keys(out.permanent.unlocks), ['1:core:tutorial_echo']);
+});

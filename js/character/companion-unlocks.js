@@ -65,8 +65,8 @@
     if(!e||e.rewarded||!party)return baseReward(e);
     syncUnlocks();const a=party.achievements,before=a.completed.length,beforeMail=party.mailbox.serial,region=e.region??party.map;
     if(Number.isInteger(region)&&MAPS[region]){
-      if(e.kind==='elite'){a.eliteKills[region]=Math.min(1e12,(a.eliteKills[region]||0)+1);party.companionUnlocks.eliteKills[region]=a.eliteKills[region];}
-      if(e.kind==='boss')a.bossKills[region]=Math.min(1e12,(a.bossKills[region]||0)+1);
+      if(e.kind==='elite'){a.eliteKills[region]=Math.min(1e12,(a.eliteKills[region]||0)+1);party.companionUnlocks.eliteKills[region]=a.eliteKills[region];} // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
+      if(e.kind==='boss')a.bossKills[region]=Math.min(1e12,(a.bossKills[region]||0)+1); // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
     }
     const out=baseReward(e);syncUnlocks();globalThis.__EMBERWILD_TEAMS?.refreshUnlocks?.();if(a.completed.length>before||party.mailbox.serial>beforeMail)save();return out;
   };

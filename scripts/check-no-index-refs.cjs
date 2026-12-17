@@ -18,6 +18,10 @@ const RULES = [
   [/['"`]map\d+_(mob|boss|elite)/, '位置型怪物 id'],
   [/['"`]region-\d+-(open|elite|boss)/, '位置型成就 id'],
   [/\$\{(mi|mapIndex|map)\}_|['"]map['"]\s*\+\s*(mi|i|mapIndex)\b/, '以地圖位置組 id'],
+  [/\bMAPS\[Number\(\w+\.key\)/, '條件的地圖 id 當成位置（改用 mapRef）'],
+  [/['"]-job['"]\s*\+/, '技能 id 帶職業位置（改用 -job-職業id）'],
+  // 以地圖位置當 key 寫進存檔的資料：必須在 save-id-codec 的 eachMapKeyed 轉換，並在該行加 index-ok 註明。
+  [/\.(eliteKills|bossKills|visits|explore|remainders|regions)(\?\.)?\[[^\]]+\]\s*(\?\?)?=(?!=)|\[(String\()?party\.map\)?\]\s*(\?\?)?=(?!=)|\b(party\.)?map\s*\+\s*['"]:['"]/, '以地圖位置為存檔 key'],
 ];
 
 function files(dir) {

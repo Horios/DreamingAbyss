@@ -41,7 +41,7 @@ function ensureBattleStatistics(){
 }
 function currentMapBattleRecords(){
   const stats=ensureBattleStatistics();
-  return stats.maps[party.map]||(stats.maps[party.map]=[]);
+  return stats.maps[party.map]||(stats.maps[party.map]=[]); // index-ok: 執行期地圖位置，存檔由 battleStatisticsById 轉 id
 }
 function beginBattleStatistics(){
   if(!party)return;
@@ -121,7 +121,7 @@ globalThis.requestResetMapBattleStatistics=function(){
   if(!$('modal').open)$('modal').showModal();return true;
 };
 globalThis.confirmResetMapBattleStatistics=function(){
-  if(!party)return false;ensureBattleStatistics().maps[party.map]=[];closeModal();save();render();return true;
+  if(!party)return false;ensureBattleStatistics().maps[party.map]=[];closeModal();save();render();return true; // index-ok: 執行期地圖位置，存檔由 battleStatisticsById 轉 id
 };
 function statisticsView(){
   const a=aggregateCurrentMapStatistics(),m=MAPS[party.map];

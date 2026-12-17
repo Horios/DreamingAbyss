@@ -156,7 +156,21 @@
     if(plain(data.achievements)){for(const f of ['eliteKills','bossKills'])if(plain(data.achievements[f]))data.achievements[f]=rekey(data.achievements[f]);}
     const cu=data.companionUnlocks;
     if(plain(cu)){if(plain(cu.eliteKills))cu.eliteKills=rekey(cu.eliteKills);if(Array.isArray(cu.regions))cu.regions=cu.regions.map(v=>{const c=conv(v);return c===undefined?v:c;}).filter(v=>v!==-1);}
-    if(Array.isArray(data.etherBossClaims))data.etherBossClaims=data.etherBossClaims.map(k=>{const m=typeof k==='string'&&k.match(/^(.+):(\d)$/);if(!m)return k;const n=/^\d+$/.test(m[1])?Number(m[1]):m[1],c=conv(n);return c===undefined?k:c===-1?null:c+':'+m[2];}).filter(k=>k!==null);
+    // 「地圖:難度」字串：地圖換成 id（寫入）或位置（讀取）；null 表示地圖已不存在。
+    const pair=k=>{const m=typeof k==='string'&&k.match(/^(.+):(\d)$/);if(!m)return k;const n=/^\d+$/.test(m[1])?Number(m[1]):m[1],c=conv(n);return c===undefined?k:c===-1?null:c+':'+m[2];};
+    if(Array.isArray(data.etherBossClaims))data.etherBossClaims=data.etherBossClaims.map(pair).filter(k=>k!==null);
+    // 劇情永久統計：造訪與探索次數以地圖為 key。
+    const ps=data.progressStats;
+    if(plain(ps))for(const f of ['visits','explore'])if(plain(ps[f]))ps[f]=rekey(ps[f]);
+    // 掛機統計：地區 key 與進行中的取樣都是「地圖:難度」，地區紀錄內的 map 欄位跟著 key 走。
+    // 地區收益券的時間餘數：key 為「地圖:難度」。
+    const rv=data.regionVouchers;
+    if(plain(rv)&&plain(rv.remainders)){const out={};for(const [k,v] of Object.entries(rv.remainders)){const nk=pair(k);if(nk!==null)out[nk]=v;}rv.remainders=out;}
+    const idle=data.idleStatistics;
+    if(plain(idle)){
+      if(plain(idle.regions)){const out={};for(const [k,r] of Object.entries(idle.regions)){const nk=pair(k);if(nk===null)continue;if(plain(r)&&nk!==k){const m=String(nk).match(/^(.+):\d$/);r.map=/^\d+$/.test(m[1])?Number(m[1]):m[1];}out[nk]=r;}idle.regions=out;}
+      if(plain(idle.progress))for(const f of ['current','pending','run'])if(plain(idle.progress[f])&&typeof idle.progress[f].region==='string'){const nk=pair(idle.progress[f].region);if(nk===null)idle.progress[f]=null;else idle.progress[f].region=nk;}
+    }
   }
   // 舊成就 id（region-0-boss-1000）換成地圖 id（region-map-nameless-forest-boss-1000）。
   function renameAchievementIds(data,maps){
@@ -266,10 +280,14 @@
   // 讀檔第一步：怪物 id 改名、地圖 id 換回位置。可重複呼叫。
   function prepareLegacy(data,maps,jobs,forms){
     if(!plain(data))return data;
-    const text=JSON.stringify(data);LEGACY_MONSTER_RE.lastIndex=0;
+    let text=JSON.stringify(data);
+    // 共用技能在各職業的複本 id 舊為「技能id-job職業位置」，改為「技能id-job-職業id」（含組合 key 結尾）。
+    let jobRenamed=false;
+    if(Array.isArray(jobs)&&/-job\d+"/.test(text)){text=text.replace(/-job(\d+)"/g,(m,n)=>{const id=jobs[+n];if(typeof id!=='string')return m;jobRenamed=true;return '-job-'+id+'"';});if(jobRenamed)data=JSON.parse(text);}
+    LEGACY_MONSTER_RE.lastIndex=0;
     const legacy=LEGACY_MONSTER_RE.test(text);LEGACY_MONSTER_RE.lastIndex=0;
     const copy=legacy?renameLegacyIds(data):JSON.parse(text);
-    let changed=legacy||'mapSaveFormat' in copy;
+    let changed=legacy||jobRenamed||'mapSaveFormat' in copy;
     if(Array.isArray(maps))eachMapRef(copy,(v,what)=>{if(typeof v!=='string')return v;if(what!=='boss')changed=true;return maps.indexOf(v);});
     if(Array.isArray(maps)){if(renameAchievementIds(copy,maps))changed=true;eachMapKeyed(copy,v=>{if(typeof v!=='string')return undefined;changed=true;return maps.indexOf(v);});}
     if('gemSaveFormat' in copy){convertGems(copy,false);delete copy.gemSaveFormat;changed=true;}

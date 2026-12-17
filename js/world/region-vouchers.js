@@ -31,7 +31,7 @@
  const S=()=>globalThis.EmberwildIdleStatistics;
  const XP_NAME='經驗券（100 經驗）';
  const copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
- const regionKey=(map,difficulty)=>map+':'+difficulty;
+ const regionKey=(map,difficulty)=>map+':'+difficulty; // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
  const num=(v,min=0,max=1e15)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):0;
  const modeName=d=>MODES?.[d]?.name||['普通','困難','地獄'][d]||'';
  function eligibleMap(map){return Number.isInteger(map)&&map>=0&&map<MAPS.length;}
@@ -64,7 +64,7 @@
  function normalize(raw){
   const out=emptyLedger();if(!raw||typeof raw!=='object'||raw.version!==RULES.version)return out;
   out.serial=Math.floor(num(raw.serial,0,1e12));out.xpTickets=Math.floor(num(raw.xpTickets,0,1e9));
-  for(const [k,v] of Object.entries(raw.remainders||{}).slice(0,200))if(/^\d+:[012]$/.test(k)&&eligibleMap(Number(k.split(':')[0])))out.remainders[k]=Math.floor(num(v,0,RULES.ticketMs-1));
+  for(const [k,v] of Object.entries(raw.remainders||{}).slice(0,200))if(/^\d+:[012]$/.test(k)&&eligibleMap(Number(k.split(':')[0])))out.remainders[k]=Math.floor(num(v,0,RULES.ticketMs-1)); // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
   const ids=new Set();
   for(const s of Array.isArray(raw.stacks)?raw.stacks.slice(0,RULES.maxStacks):[]){
    const v=voucherOf(s),count=Number(s?.count);
@@ -96,7 +96,7 @@
  function issue(map,difficulty,ms){
   const v=ticketFor(map,difficulty);if(!v)throw Error('此地區尚未建立收益樣本，無法改領收益券');
   const l=ledger(),q=quote(map,difficulty,ms),key=regionKey(map,difficulty);
-  if(q.remainder)l.remainders[key]=q.remainder;else delete l.remainders[key];
+  if(q.remainder)l.remainders[key]=q.remainder;else delete l.remainders[key]; // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
   if(!q.tickets)return 0;
   const mailbox=party.mailbox??=EmberwildAchievements.mailboxDefaults(),id=++mailbox.serial;
   mailbox.messages.push({id,rewardKey:'voucher-'+id,subject:`${v.mapName} ${v.minutes} 分鐘收益券 ×${q.tickets}`,body:`離線探索改領收益券。每張代表在 ${v.mapName} 探索 ${v.minutes} 分鐘的收益。領取後放入背包的道具欄；使用時才計算金幣、經驗券與道具，收益寄到信箱。`,at:Date.now(),read:false,claimed:false,
