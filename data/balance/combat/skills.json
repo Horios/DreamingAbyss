@@ -30,10 +30,10 @@
     },
     "type": "proc",
     "jobs": [
-      0
+      "warrior"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 0,
       "kind": "core"
     },
@@ -88,10 +88,10 @@
     "partnerId": "lorne",
     "type": "support",
     "jobs": [
-      0
+      "warrior"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 0,
       "kind": "support"
     },
@@ -146,10 +146,10 @@
     },
     "type": "active",
     "jobs": [
-      1
+      "mage"
     ],
     "adapter": {
-      "job": 1,
+      "job": "mage",
       "index": 0,
       "kind": "core"
     },
@@ -211,10 +211,10 @@
     },
     "type": "active",
     "jobs": [
-      2
+      "archer"
     ],
     "adapter": {
-      "job": 2,
+      "job": "archer",
       "index": 0,
       "kind": "core"
     },
@@ -267,10 +267,10 @@
     },
     "type": "active",
     "jobs": [
-      3
+      "priest"
     ],
     "adapter": {
-      "job": 3,
+      "job": "priest",
       "index": 0,
       "kind": "core"
     },
@@ -323,10 +323,10 @@
     },
     "type": "active",
     "jobs": [
-      3
+      "priest"
     ],
     "adapter": {
-      "job": 3,
+      "job": "priest",
       "index": 1,
       "kind": "core"
     },
@@ -380,10 +380,10 @@
     },
     "type": "proc",
     "jobs": [
-      3
+      "priest"
     ],
     "adapter": {
-      "job": 3,
+      "job": "priest",
       "index": 2,
       "kind": "core"
     },
@@ -421,10 +421,10 @@
     "partnerId": "lorne",
     "type": "passive",
     "jobs": [
-      0
+      "warrior"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 0,
       "kind": "passive"
     },
@@ -453,10 +453,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0
+      "warrior"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 1,
       "kind": "core"
     },
@@ -525,10 +525,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0
+      "warrior"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 2,
       "kind": "core"
     },
@@ -588,10 +588,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      1
+      "mage"
     ],
     "adapter": {
-      "job": 1,
+      "job": "mage",
       "index": 1,
       "kind": "core"
     },
@@ -652,10 +652,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      1
+      "mage"
     ],
     "adapter": {
-      "job": 1,
+      "job": "mage",
       "index": 2,
       "kind": "core"
     },
@@ -723,10 +723,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      2
+      "archer"
     ],
     "adapter": {
-      "job": 2,
+      "job": "archer",
       "index": 1,
       "kind": "core"
     },
@@ -787,10 +787,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      3
+      "priest"
     ],
     "adapter": {
-      "job": 3,
+      "job": "priest",
       "index": 3,
       "kind": "core"
     },
@@ -874,13 +874,13 @@
     },
     "type": "proc",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 3,
       "kind": "core"
     },
@@ -896,22 +896,22 @@
     "commonEffectKeys": [],
     "adapters": [
       {
-        "job": 0,
+        "job": "warrior",
         "index": 3,
         "kind": "core"
       },
       {
-        "job": 1,
+        "job": "mage",
         "index": 3,
         "kind": "core"
       },
       {
-        "job": 2,
+        "job": "archer",
         "index": 2,
         "kind": "core"
       },
       {
-        "job": 3,
+        "job": "priest",
         "index": 4,
         "kind": "core"
       }
@@ -935,10 +935,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      2
+      "archer"
     ],
     "adapter": {
-      "job": 2,
+      "job": "archer",
       "index": 3,
       "kind": "core"
     },
@@ -998,10 +998,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      3
+      "priest"
     ],
     "adapter": {
-      "job": 3,
+      "job": "priest",
       "index": 5,
       "kind": "core"
     },
@@ -1064,13 +1064,13 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 4,
       "kind": "core"
     },
@@ -1124,22 +1124,22 @@
     },
     "adapters": [
       {
-        "job": 0,
+        "job": "warrior",
         "index": 4,
         "kind": "core"
       },
       {
-        "job": 1,
+        "job": "mage",
         "index": 4,
         "kind": "core"
       },
       {
-        "job": 2,
+        "job": "archer",
         "index": 4,
         "kind": "core"
       },
       {
-        "job": 3,
+        "job": "priest",
         "index": 6,
         "kind": "core"
       }
@@ -1154,13 +1154,13 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 5,
       "kind": "core"
     },
@@ -1215,22 +1215,22 @@
     },
     "adapters": [
       {
-        "job": 0,
+        "job": "warrior",
         "index": 5,
         "kind": "core"
       },
       {
-        "job": 1,
+        "job": "mage",
         "index": 5,
         "kind": "core"
       },
       {
-        "job": 2,
+        "job": "archer",
         "index": 5,
         "kind": "core"
       },
       {
-        "job": 3,
+        "job": "priest",
         "index": 7,
         "kind": "core"
       }
@@ -1252,13 +1252,13 @@
     "partnerId": null,
     "type": "passive",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 3,
       "kind": "passive"
     },
@@ -1295,13 +1295,13 @@
     "partnerId": null,
     "type": "passive",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 1,
       "kind": "passive"
     },
@@ -1329,10 +1329,10 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0
+      "warrior"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 6,
       "kind": "core"
     },
@@ -1424,10 +1424,10 @@
     },
     "type": "active",
     "jobs": [
-      3
+      "priest"
     ],
     "adapter": {
-      "job": 3,
+      "job": "priest",
       "index": 8,
       "kind": "core"
     },
@@ -1462,7 +1462,7 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0
+      "warrior"
     ],
     "sources": [],
     "usageScope": "boss",
@@ -1487,7 +1487,7 @@
     "defensePenetration": 0,
     "defenseIgnore": 0,
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 7,
       "kind": "core"
     },
@@ -1517,7 +1517,7 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0
+      "warrior"
     ],
     "sources": [],
     "usageScope": "boss",
@@ -1542,7 +1542,7 @@
     "defensePenetration": 0,
     "defenseIgnore": 0,
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 8,
       "kind": "core"
     },
@@ -1569,13 +1569,13 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 2,
+      "job": "archer",
       "index": 6,
       "kind": "core"
     },
@@ -1630,22 +1630,22 @@
     },
     "adapters": [
       {
-        "job": 0,
+        "job": "warrior",
         "index": 9,
         "kind": "core"
       },
       {
-        "job": 1,
+        "job": "mage",
         "index": 6,
         "kind": "core"
       },
       {
-        "job": 2,
+        "job": "archer",
         "index": 6,
         "kind": "core"
       },
       {
-        "job": 3,
+        "job": "priest",
         "index": 9,
         "kind": "core"
       }
@@ -1671,13 +1671,13 @@
     "partnerId": null,
     "type": "passive",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 2,
       "kind": "passive"
     },
@@ -1705,13 +1705,13 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 10,
       "kind": "core"
     },
@@ -1766,22 +1766,22 @@
     },
     "adapters": [
       {
-        "job": 0,
+        "job": "warrior",
         "index": 10,
         "kind": "core"
       },
       {
-        "job": 1,
+        "job": "mage",
         "index": 7,
         "kind": "core"
       },
       {
-        "job": 2,
+        "job": "archer",
         "index": 7,
         "kind": "core"
       },
       {
-        "job": 3,
+        "job": "priest",
         "index": 10,
         "kind": "core"
       }
@@ -1794,7 +1794,7 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0
+      "warrior"
     ],
     "sources": [],
     "usageScope": "boss",
@@ -1821,7 +1821,7 @@
     "defensePenetration": 0,
     "defenseIgnore": 0,
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 11,
       "kind": "core"
     },
@@ -1848,34 +1848,34 @@
     "type": "active",
     "activation": "active",
     "jobs": [
-      0,
-      1,
-      2,
-      3
+      "warrior",
+      "mage",
+      "archer",
+      "priest"
     ],
     "adapter": {
-      "job": 0,
+      "job": "warrior",
       "index": 12,
       "kind": "core"
     },
     "adapters": [
       {
-        "job": 0,
+        "job": "warrior",
         "index": 12,
         "kind": "core"
       },
       {
-        "job": 1,
+        "job": "mage",
         "index": 8,
         "kind": "core"
       },
       {
-        "job": 2,
+        "job": "archer",
         "index": 8,
         "kind": "core"
       },
       {
-        "job": 3,
+        "job": "priest",
         "index": 11,
         "kind": "core"
       }

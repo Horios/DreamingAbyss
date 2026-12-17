@@ -61,22 +61,22 @@
     },
     "classes": [
       {
-        "job": 0,
+        "job": "warrior",
         "baseIntervalSeconds": 2,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
-        "job": 1,
+        "job": "mage",
         "baseIntervalSeconds": 2.4,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
-        "job": 2,
+        "job": "archer",
         "baseIntervalSeconds": 1.8,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
-        "job": 3,
+        "job": "priest",
         "baseIntervalSeconds": 2.65,
         "minIntervalSeconds": 0.6666666666666666
       }

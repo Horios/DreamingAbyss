@@ -4,7 +4,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const M=require('../js/story/story-model.js');
 const root=path.resolve(__dirname,'..');
-const seed=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json'),'utf8'));
+const seed=require('./balance-runtime-doc.cjs')();
 const stage=r=>r.run('__EMBERWILD_PROLOGUE.stage()');
 test('data: the onboarding carries the charm, gem and lesson-skill stages and the old quest is gone',()=>{
  assert.deepEqual(M.issues(seed.story,{skills:seed.skillSystem.definitions,forms:seed.equipmentForms}),[]);

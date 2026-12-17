@@ -212,7 +212,7 @@
   map:d=>{const n=(get(d,'balanceSettings.maps.catalog')||[]).length;return {has:v=>Number.isInteger(v)&&v>=0&&v<n};},
   mapId:d=>new Set((get(d,'balanceSettings.maps.catalog')||[]).map(r=>r?.id)),
   skill:d=>new Set((get(d,'skillSystem.definitions')||[]).filter(s=>!s?.deleted).map(r=>r?.id)),
-  class:d=>{const n=(get(d,'classes')||[]).length;return {has:v=>Number.isInteger(v)&&v>=0&&v<n};},
+  class:d=>new Set((get(d,'classes')||[]).map(r=>r?.id)),
   companion:d=>new Set((get(d,'companions')||[]).map(r=>r?.id)),
   quest:d=>new Set(['tutorial',...(get(d,'balanceSettings.quests.design.side')||get(d,'balanceSettings.quests.side')||[]).map(r=>r?.id)])
  };

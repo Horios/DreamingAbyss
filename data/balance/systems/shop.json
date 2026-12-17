@@ -303,7 +303,7 @@
         {
           "id": "job0-slot0-form0",
           "formId": "job0-slot0-form0",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -312,7 +312,7 @@
         {
           "id": "job0-slot0-form2",
           "formId": "job0-slot0-form2",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -321,7 +321,7 @@
         {
           "id": "job0-slot1-form0",
           "formId": "job0-slot1-form0",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 80,
           "quantity": 1,
           "canEnhance": true,
@@ -330,7 +330,7 @@
         {
           "id": "job0-slot2-form0",
           "formId": "job0-slot2-form0",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -339,7 +339,7 @@
         {
           "id": "job0-slot3-form0",
           "formId": "job0-slot3-form0",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -348,7 +348,7 @@
         {
           "id": "job1-slot0-form0",
           "formId": "job1-slot0-form0",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -357,7 +357,7 @@
         {
           "id": "job1-slot0-form2",
           "formId": "job1-slot0-form2",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -366,7 +366,7 @@
         {
           "id": "job1-slot1-form0",
           "formId": "job1-slot1-form0",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 80,
           "quantity": 1,
           "canEnhance": true,
@@ -375,7 +375,7 @@
         {
           "id": "job1-slot2-form0",
           "formId": "job1-slot2-form0",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -384,7 +384,7 @@
         {
           "id": "job1-slot3-form0",
           "formId": "job1-slot3-form0",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -393,7 +393,7 @@
         {
           "id": "job2-slot0-form0",
           "formId": "job2-slot0-form0",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -402,7 +402,7 @@
         {
           "id": "job2-slot0-form1",
           "formId": "job2-slot0-form1",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -411,7 +411,7 @@
         {
           "id": "job2-slot1-form0",
           "formId": "job2-slot1-form0",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 80,
           "quantity": 1,
           "canEnhance": true,
@@ -420,7 +420,7 @@
         {
           "id": "job2-slot2-form0",
           "formId": "job2-slot2-form0",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -429,7 +429,7 @@
         {
           "id": "job2-slot3-form0",
           "formId": "job2-slot3-form0",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -438,7 +438,7 @@
         {
           "id": "job3-slot0-form0",
           "formId": "job3-slot0-form0",
-          "job": 3,
+          "job": "priest",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
@@ -447,7 +447,7 @@
         {
           "id": "job3-slot2-form0",
           "formId": "job3-slot2-form0",
-          "job": 3,
+          "job": "priest",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -456,7 +456,7 @@
         {
           "id": "job3-slot3-form0",
           "formId": "job3-slot3-form0",
-          "job": 3,
+          "job": "priest",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
@@ -478,7 +478,7 @@
         {
           "id": "job0-slot0-form10a",
           "formId": "job0-slot0-form10a",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -487,7 +487,7 @@
         {
           "id": "job0-slot0-form10b",
           "formId": "job0-slot0-form10b",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -496,7 +496,7 @@
         {
           "id": "job0-slot1-form10",
           "formId": "job0-slot1-form10",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 210,
           "quantity": 1,
           "canEnhance": true,
@@ -505,7 +505,7 @@
         {
           "id": "job0-slot2-form10",
           "formId": "job0-slot2-form10",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -514,7 +514,7 @@
         {
           "id": "job0-slot3-form10",
           "formId": "job0-slot3-form10",
-          "job": 0,
+          "job": "warrior",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -523,7 +523,7 @@
         {
           "id": "job1-slot0-form10a",
           "formId": "job1-slot0-form10a",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -532,7 +532,7 @@
         {
           "id": "job1-slot0-form10b",
           "formId": "job1-slot0-form10b",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -541,7 +541,7 @@
         {
           "id": "job1-slot1-form10",
           "formId": "job1-slot1-form10",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 210,
           "quantity": 1,
           "canEnhance": true,
@@ -550,7 +550,7 @@
         {
           "id": "job1-slot2-form10",
           "formId": "job1-slot2-form10",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -559,7 +559,7 @@
         {
           "id": "job1-slot3-form10",
           "formId": "job1-slot3-form10",
-          "job": 1,
+          "job": "mage",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -568,7 +568,7 @@
         {
           "id": "job2-slot0-form10a",
           "formId": "job2-slot0-form10a",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -577,7 +577,7 @@
         {
           "id": "job2-slot0-form10b",
           "formId": "job2-slot0-form10b",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -586,7 +586,7 @@
         {
           "id": "job2-slot1-form10",
           "formId": "job2-slot1-form10",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 210,
           "quantity": 1,
           "canEnhance": true,
@@ -595,7 +595,7 @@
         {
           "id": "job2-slot2-form10",
           "formId": "job2-slot2-form10",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -604,7 +604,7 @@
         {
           "id": "job2-slot3-form10",
           "formId": "job2-slot3-form10",
-          "job": 2,
+          "job": "archer",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -613,7 +613,7 @@
         {
           "id": "job3-slot0-form10",
           "formId": "job3-slot0-form10",
-          "job": 3,
+          "job": "priest",
           "unitPrice": 240,
           "quantity": 1,
           "canEnhance": true,
@@ -622,7 +622,7 @@
         {
           "id": "job3-slot2-form10",
           "formId": "job3-slot2-form10",
-          "job": 3,
+          "job": "priest",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
@@ -631,7 +631,7 @@
         {
           "id": "job3-slot3-form10",
           "formId": "job3-slot3-form10",
-          "job": 3,
+          "job": "priest",
           "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,

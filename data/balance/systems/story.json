@@ -273,22 +273,22 @@
             "after": [],
             "options": [
               {
-                "job": 0,
+                "job": "warrior",
                 "text": "戰士",
                 "description": "拎起刀劍與盾牌，站到隊伍最前頭硬扛猛攻"
               },
               {
-                "job": 1,
+                "job": "mage",
                 "text": "法師",
                 "description": "引動元素魔力，在後排以法術壓制整片戰場"
               },
               {
-                "job": 2,
+                "job": "archer",
                 "text": "弓箭手",
                 "description": "憑著銳利眼力與靈巧身手，從遠處精準狙擊"
               },
               {
-                "job": 3,
+                "job": "priest",
                 "text": "牧師",
                 "description": "以聖光守護同伴、撫平傷口，關鍵時刻也能反擊"
               }

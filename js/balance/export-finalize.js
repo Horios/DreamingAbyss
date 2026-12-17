@@ -8,6 +8,8 @@
       if(!m||typeof m!=='object'||!('mapIndex' in m))return m;
       const row={};for(const [k,v] of Object.entries(m)){if(k==='mapIndex'){if(m.mapId===undefined)row.mapId=maps[v]?.id;continue;}row[k]=v;}return row;
     });
+    // 職業引用匯出為職業 id。
+    (globalThis.EmberwildClassRefs?.toData??(x=>x))(out);
     return out;
   };
 })();

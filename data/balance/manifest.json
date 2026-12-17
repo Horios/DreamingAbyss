@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 185,
+  "dataRevision": 186,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "94ea3bf1f6d07957d840e0ab1612f996743993893d924cff52778db212f5cb3d",
-    "bytes": 456791
+    "sha256": "73cc138616430d801f8f37322eafbf8958f31da62a8e09814a7537bf24ebb2b3",
+    "bytes": 458532
   },
   "layout": {
     "": [
@@ -248,9 +248,9 @@
       "file": "combat/rules.json",
       "source": "balanceSettings.combat",
       "present": true,
-      "version": 13,
-      "sha256": "bdcc121a6b15fee6beb20feaad1209ca022ec62135f9c3056bd3108c3b3e1e00",
-      "bytes": 3209,
+      "version": 14,
+      "sha256": "c93d5e33214e43f417c34820cabd1d6723a2c60e33f55c009c62feb447b5e081",
+      "bytes": 3236,
       "dependsOn": [
         "characters/companion-settings",
         "combat/skills",
@@ -288,9 +288,9 @@
       "file": "combat/skills.json",
       "source": "skillSystem.definitions",
       "present": true,
-      "version": 45,
-      "sha256": "ca43468a1a3dfccf94ee819a5a1cb57283100e49c16ffd6e28a365fa8a09a963",
-      "bytes": 42183,
+      "version": 46,
+      "sha256": "2ff0ec5bfc61d474a5eb9241b02299db5cd4f13701d043667870f08dd5743312",
+      "bytes": 42959,
       "dependsOn": [
         "characters/classes",
         "characters/companions",
@@ -309,9 +309,9 @@
       "file": "combat/skill-system.json",
       "source": "skillSystem.*",
       "present": true,
-      "version": 21,
-      "sha256": "909cbf8b8354ad0f61e5697af3063b505ec09c7bf07214eed54ed221508f50fb",
-      "bytes": 5418,
+      "version": 22,
+      "sha256": "25860b705f4488f91099ae8dd67a718a975657e016d6901f2d2bd4af47569c49",
+      "bytes": 5445,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -390,9 +390,9 @@
       "file": "characters/companions.json",
       "source": "companions",
       "present": true,
-      "version": 15,
-      "sha256": "5b782b6d87143b3b1f7dcf959a3cbdcbe0c12df43f509d71f7d6934bc07bd53f",
-      "bytes": 2752,
+      "version": 16,
+      "sha256": "3ab3dbf7c8fd6bd608199451b6dafde8759d55a9188f83e6d72ff766538584b2",
+      "bytes": 2767,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -436,9 +436,9 @@
       "file": "equipment/forms.json",
       "source": "equipmentForms",
       "present": true,
-      "version": 14,
-      "sha256": "9e94e9ab94b2c9d327d3a5db7a24ba906a4f4e8d2f1fdd78cfd008dcf243de24",
-      "bytes": 14302,
+      "version": 15,
+      "sha256": "8ab1b434a2dff44e2a8c0e6a12f8677c27825e94d6bc1eb3ee3fb7e63e574759",
+      "bytes": 14929,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -619,9 +619,9 @@
       "file": "systems/story.json",
       "source": "story",
       "present": true,
-      "version": 39,
-      "sha256": "ff466143f4efbad4d53ae3e277a6a255ae26f216170a0893d82e091ad3e96d57",
-      "bytes": 26484,
+      "version": 40,
+      "sha256": "b8fd5e6d98189e2bfc330a6800848bf2139d08d166ec1fea58272b4bdea435d3",
+      "bytes": 26511,
       "dependsOn": [
         "combat/skills",
         "equipment/forms",
@@ -642,9 +642,9 @@
       "file": "systems/shop.json",
       "source": "shopSettings",
       "present": true,
-      "version": 10,
-      "sha256": "46f3240ad554a86643db6be7b8a03200042aac0928f3ca187f1fa781404388ee",
-      "bytes": 15372,
+      "version": 11,
+      "sha256": "435aad9ae38c74eb304b48c50c8ff7436298d555e672d4634db7fe1d131bd840",
+      "bytes": 15614,
       "dependsOn": [
         "items/items",
         "world/maps"

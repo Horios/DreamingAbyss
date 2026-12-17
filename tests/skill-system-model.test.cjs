@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const M=require('../js/skills/skill-system-model.js'),legacy=require('../data/balance.json');
+const M=require('../js/skills/skill-system-model.js'),legacy=require('./balance-runtime-doc.cjs')();
 test('canonical IDs project all legacy skills without changing their positions and retain existing initial skills and keep three class skills per class (v0.261)',()=>{
  const d=M.normalizeDocument(legacy),s=d.skillSystem;assert.equal(new Set(s.definitions.map(x=>x.id)).size,s.definitions.length);
  for(let j=0;j<4;j++){assert.equal(s.classRules[j].initial.length,3);assert.deepEqual(s.classRules[j].initial.map(x=>x.level),[[1,5,10],[1,3,10],[1,3,10],[1,3,10]][j]);/* v0.261: three class skills, the last at Lv.10 */assert.equal(s.classRules[j].advanced.length,0);/* v0.248: 1 native active + 1 passive */legacy.classes[j].skills.forEach((sk,i)=>assert.equal(d.classes[j].skills[i].id,sk.id));assert.deepEqual(M.slots(s,j,false),{active:3,proc:1,support:1});assert.deepEqual(M.slots(s,j,true),{active:3,proc:2,support:2});}

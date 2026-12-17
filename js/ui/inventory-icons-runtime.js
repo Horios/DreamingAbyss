@@ -10,7 +10,7 @@
   applyBalanceConfig=(input,options={})=>{
     const canonical=M.migrateDescriptions(input,{hydrate:true}),next=M.validate(canonical,__EMBERWILD_SKILL_ICONS),out=baseApply(canonical,options);
     templates=EmberwildIconColors.validate(input);EmberwildIconColors.use(templates);definitions=next;customIcons=structuredClone(input.skillIcons||[]);lookup=new Map((next||[]).map(r=>[r.kind+':'+r.key,r]));applyGemLabels();
-    if(options.persist!==false){const doc=exportableBalance();localStorage.setItem(BALANCE_KEY,JSON.stringify(doc));if(globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=doc;localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}}
+    if(options.persist!==false){const doc=exportableBalance();localStorage.setItem(BALANCE_KEY,JSON.stringify(doc));if(globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(structuredClone(doc));localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}}
     if(party)render();return out;
   };
   globalThis.__EMBERWILD_INVENTORY_ICON=(kind,key,fallback,options={})=>{

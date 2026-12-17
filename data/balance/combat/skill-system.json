@@ -2,7 +2,7 @@
   "version": 1,
   "classRules": [
     {
-      "job": 0,
+      "job": "warrior",
       "initial": [
         {
           "skillId": "warrior-heavy-strike",
@@ -33,7 +33,7 @@
       "description": "堅守前線，以嘲諷與橫掃穩定輸出並保護隊伍。"
     },
     {
-      "job": 1,
+      "job": "mage",
       "initial": [
         {
           "skillId": "mage-fireball",
@@ -64,7 +64,7 @@
       "description": "以群體魔法清理敵群，並透過法力循環穩定施法。"
     },
     {
-      "job": 2,
+      "job": "archer",
       "initial": [
         {
           "skillId": "archer-multishot",
@@ -95,7 +95,7 @@
       "description": "兼具精準點射與箭雨覆蓋，節奏俐落。"
     },
     {
-      "job": 3,
+      "job": "priest",
       "initial": [
         {
           "skillId": "priest-holy-light",

@@ -1,7 +1,7 @@
 [
   {
     "id": "lorne",
-    "job": 0,
+    "job": "warrior",
     "description": "專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。",
     "core": [
       "lorne-provoke"
@@ -66,7 +66,7 @@
   },
   {
     "id": "irene",
-    "job": 3,
+    "job": "priest",
     "description": "專注隊伍治療；技能：慈光禱言、復活、神聖庇護。",
     "core": [
       "irene-mercy-prayer",

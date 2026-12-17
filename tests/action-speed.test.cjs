@@ -87,7 +87,7 @@ test('migration: older documents and saves convert the speed fields once',()=>{
  const catalog=T.normalize({...T.defaults,catalog:[{...T.defaults.catalog[2],effects:[{key:'speed',value:2}]}]});assert.equal(catalog.catalog[0].effects[0].key,'speedPct');
  const P=require('../js/skills/passive-model.js');assert.equal(P.normalize([{id:'x',name:'x',effects:[{key:'speed',value:3}]}])[0].effects[0].key,'speedPct');
  const C=require('../js/character/companion-model.js');assert.equal(C.validatePlanStats({id:20,initialStats:{hp:1,atk:1,speed:102.5}}).initialStats.speed,undefined);
- assert.throws(()=>M.validate({...require('../data/balance.json').skillSystem,definitions:require('../data/balance.json').skillSystem.definitions.map(d=>d.systemEffect==='haste'?{...d,speedPct:'18'}:d)}),/速度/);
+ assert.throws(()=>M.validate({...require('./balance-runtime-doc.cjs')().skillSystem,definitions:require('./balance-runtime-doc.cjs')().skillSystem.definitions.map(d=>d.systemEffect==='haste'?{...d,speedPct:'18'}:d)}),/速度/);
  // v0.264: attackSpeedPct (普攻速度) in old documents and saves becomes speedPct with the same value.
  const g={kind:1,base:{stat:'attackSpeedPct',unit:'percent',values:[1,2,3]}},s2={levelGateVersion:1,classRules:[],definitions:[{id:'w',systemEffect:'haste',attackSpeedPct:12}],gems:[g]};
  M.migrateLevelGates(s2);assert.equal(s2.gems[0].base.stat,'speedPct');assert.equal(s2.definitions[0].speedPct,12);assert.equal(Object.hasOwn(s2.definitions[0],'attackSpeedPct'),false);

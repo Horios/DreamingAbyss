@@ -40,7 +40,7 @@
    if((s.dialogue||[]).some(l=>!line(l)))add(label+'對話來源標記無效');
    if(s.choices?.length||s.branches?.length)add(label+'序章不使用任務選項或條件分歧');
    if(x.action)seen.push(x.action);
-   if(x.action==='chooseClass'){const o=x.options;if(!Array.isArray(o)||o.length!==(ctx.classes?.length||4)||o.some((c,i)=>!c||c.job!==i||!text(c.text,40)||!c.text.trim()||!text(c.description,200)))add(label+'職業選項必須依序對應全部初始職業');}
+   if(x.action==='chooseClass'){const o=x.options;if(!Array.isArray(o)||o.length!==(ctx.classes?.length||4)||o.some((c,i)=>!c||c.job!==i&&c.job!==ctx.classes?.[i]?.id||!text(c.text,40)||!c.text.trim()||!text(c.description,200)))add(label+'職業選項必須依序對應全部初始職業');}
    if(s.encounter?.enabled&&(s.encounter.training!==true||s.encounter.repeatable))add(label+'序章戰鬥必須是不可重複的訓練戰（training）');
   }
   if(seen.join()!==PROLOGUE_ORDER.join())add('系統事件必須各出現一次並依序排列：'+PROLOGUE_ORDER.map(k=>PROLOGUE_ACTIONS[k]).join(' → ')+'（目前：'+(seen.map(k=>PROLOGUE_ACTIONS[k]).join(' → ')||'無')+'）');

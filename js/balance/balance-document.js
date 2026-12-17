@@ -25,6 +25,8 @@
  function inspect(d,{complete=true,scope=null,report=null}={}){
   const errors=[],add=(p,r,o)=>errors.push(issue(p,r,o));
   if(!d||typeof d!=='object'||Array.isArray(d))return [issue('$','必須為 JSON 物件')];
+  // 資料以職業 id 引用職業；各系統驗證檢查的是遊戲載入後的內容（職業位置）。
+  {const R=root.EmberwildClassRefs||(typeof require==='function'?require('../character/class-refs.js'):null);if(R)d=R.toRuntime(structuredClone(d));}
   const ran=[],run=(name,fn)=>{if(scope&&!scope.touches(READS[name]))return;ran.push(name);fn();};
   run('preflight',()=>{
   if(d.schema!==SCHEMA)add('schema','不支援的 schema');

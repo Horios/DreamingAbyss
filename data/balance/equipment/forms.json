@@ -5,7 +5,7 @@
         "id": "job0-slot0-form0",
         "name": "長劍",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -19,7 +19,7 @@
         "id": "job0-slot0-form2",
         "name": "巨斧",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -37,7 +37,7 @@
         "id": "job0-slot0-form10a",
         "name": "荒野鋼劍",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -51,7 +51,7 @@
         "id": "job0-slot0-form10b",
         "name": "破岩戰斧",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -75,7 +75,7 @@
         "id": "job0-slot1-form0",
         "name": "鐵甲",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -88,7 +88,7 @@
         "id": "job0-slot1-form10",
         "name": "荒原重甲",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -107,7 +107,7 @@
         "id": "job0-slot2-form0",
         "name": "皮盾",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -121,7 +121,7 @@
         "id": "job0-slot2-form10",
         "name": "鋼鑄圓盾",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -141,10 +141,10 @@
         "id": "job0-slot3-form0",
         "name": "木腕甲",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -157,10 +157,10 @@
         "id": "job0-slot3-form10",
         "name": "鐵鍛護腕",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -183,7 +183,7 @@
           }
         ],
         "wearableJobs": [
-          1
+          "mage"
         ],
         "weaponType": "staff"
       },
@@ -197,7 +197,7 @@
           }
         ],
         "wearableJobs": [
-          1
+          "mage"
         ],
         "weaponType": "grimoire"
       },
@@ -205,7 +205,7 @@
         "id": "job1-slot0-form10a",
         "name": "砂晶法杖",
         "wearableJobs": [
-          1
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -223,7 +223,7 @@
         "id": "job1-slot0-form10b",
         "name": "秘紋法球",
         "wearableJobs": [
-          1
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -243,8 +243,8 @@
         "id": "job1-slot1-form0",
         "name": "布袍",
         "wearableJobs": [
-          1,
-          3
+          "mage",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -257,8 +257,8 @@
         "id": "job1-slot1-form10",
         "name": "行沙法袍",
         "wearableJobs": [
-          1,
-          3
+          "mage",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -277,7 +277,7 @@
         "id": "job1-slot2-form0",
         "name": "法書",
         "wearableJobs": [
-          1
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -290,7 +290,7 @@
         "id": "job1-slot2-form10",
         "name": "荒野魔典",
         "wearableJobs": [
-          1
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -309,10 +309,10 @@
         "id": "job1-slot3-form0",
         "name": "硬木符印",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -325,10 +325,10 @@
         "id": "job1-slot3-form10",
         "name": "晶砂符印",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -345,7 +345,7 @@
         "id": "job2-slot0-form0",
         "name": "長弓",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -363,7 +363,7 @@
         "id": "job2-slot0-form1",
         "name": "手弩",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -377,7 +377,7 @@
         "id": "job2-slot0-form10a",
         "name": "獵風長弓",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -399,7 +399,7 @@
         "id": "job2-slot0-form10b",
         "name": "疾射連弩",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -419,7 +419,7 @@
         "id": "job2-slot1-form0",
         "name": "皮衣",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -432,7 +432,7 @@
         "id": "job2-slot1-form10",
         "name": "風行輕甲",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -455,7 +455,7 @@
         "id": "job2-slot2-form0",
         "name": "皮箭袋",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -468,7 +468,7 @@
         "id": "job2-slot2-form10",
         "name": "強化箭囊",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -487,10 +487,10 @@
         "id": "job2-slot3-form0",
         "name": "木戒指",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -503,10 +503,10 @@
         "id": "job2-slot3-form10",
         "name": "銅鍛指環",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -529,7 +529,7 @@
           }
         ],
         "wearableJobs": [
-          3
+          "priest"
         ],
         "weaponType": "holyStaff"
       },
@@ -537,7 +537,7 @@
         "id": "job3-slot0-form10",
         "name": "聖銀權杖",
         "wearableJobs": [
-          3
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -558,7 +558,7 @@
         "id": "job3-slot2-form0",
         "name": "聖徽",
         "wearableJobs": [
-          3
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -571,7 +571,7 @@
         "id": "job3-slot2-form10",
         "name": "銀紋聖徽",
         "wearableJobs": [
-          3
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -590,10 +590,10 @@
         "id": "job3-slot3-form0",
         "name": "手鍊",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -606,10 +606,10 @@
         "id": "job3-slot3-form10",
         "name": "靈石手鍊",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -626,7 +626,7 @@
         "id": "vine-staff",
         "name": "纏藤法杖",
         "wearableJobs": [
-          1
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -640,7 +640,7 @@
         "id": "eagle-feather-sword",
         "name": "鷹羽飾劍",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -657,10 +657,10 @@
         "id": "living-core-talisman",
         "name": "活芯護符",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -673,10 +673,10 @@
         "id": "ancient-heart-bracer",
         "name": "古木之心護腕",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -689,7 +689,7 @@
         "id": "venom-quiver",
         "name": "淬毒箭袋",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -704,10 +704,10 @@
         "id": "job4-slot3-form0",
         "name": "啟程護符",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -720,10 +720,10 @@
         "id": "wolf-fang-pendant",
         "name": "狼牙綴飾",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -736,10 +736,10 @@
         "id": "gel-charm",
         "name": "凝膠護符",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -752,10 +752,10 @@
         "id": "thief-gloves",
         "name": "竊盜手套",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -768,10 +768,10 @@
         "id": "stone-heart",
         "name": "石之心",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {

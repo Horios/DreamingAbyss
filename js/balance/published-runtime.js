@@ -15,7 +15,7 @@
   const d=validateBalanceConfig(input);validationDepth++;
   try{const result=baseApply(d,options);extras={schemaVersion:1,crafting:structuredClone(d.crafting)};
    if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
-   if(options.persist!==false&&globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=exportableBalance();localStorage.setItem(BALANCE_KEY,JSON.stringify(globalThis.__EMBERWILD_BALANCE_SOURCE));localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}
+   if(options.persist!==false&&globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(exportableBalance());localStorage.setItem(BALANCE_KEY,JSON.stringify((globalThis.EmberwildClassRefs?.toData??(x=>x))(structuredClone(globalThis.__EMBERWILD_BALANCE_SOURCE))));localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}
    return result;}finally{validationDepth--;}
  };
  const resetBase=resetBalanceJSON;resetBalanceJSON=()=>resetBase(globalThis.__EMBERWILD_PUBLISHED_BALANCE||defaults);

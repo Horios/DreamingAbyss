@@ -4060,7 +4060,7 @@
           "id": "job0-slot0-form0",
           "name": "長劍",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4074,7 +4074,7 @@
           "id": "job0-slot0-form2",
           "name": "巨斧",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4092,7 +4092,7 @@
           "id": "job0-slot0-form10a",
           "name": "荒野鋼劍",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4106,7 +4106,7 @@
           "id": "job0-slot0-form10b",
           "name": "破岩戰斧",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4130,7 +4130,7 @@
           "id": "job0-slot1-form0",
           "name": "鐵甲",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4143,7 +4143,7 @@
           "id": "job0-slot1-form10",
           "name": "荒原重甲",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4162,7 +4162,7 @@
           "id": "job0-slot2-form0",
           "name": "皮盾",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4176,7 +4176,7 @@
           "id": "job0-slot2-form10",
           "name": "鋼鑄圓盾",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4196,10 +4196,10 @@
           "id": "job0-slot3-form0",
           "name": "木腕甲",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4212,10 +4212,10 @@
           "id": "job0-slot3-form10",
           "name": "鐵鍛護腕",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4238,7 +4238,7 @@
             }
           ],
           "wearableJobs": [
-            1
+            "mage"
           ],
           "weaponType": "staff"
         },
@@ -4252,7 +4252,7 @@
             }
           ],
           "wearableJobs": [
-            1
+            "mage"
           ],
           "weaponType": "grimoire"
         },
@@ -4260,7 +4260,7 @@
           "id": "job1-slot0-form10a",
           "name": "砂晶法杖",
           "wearableJobs": [
-            1
+            "mage"
           ],
           "fixedEffects": [
             {
@@ -4278,7 +4278,7 @@
           "id": "job1-slot0-form10b",
           "name": "秘紋法球",
           "wearableJobs": [
-            1
+            "mage"
           ],
           "fixedEffects": [
             {
@@ -4298,8 +4298,8 @@
           "id": "job1-slot1-form0",
           "name": "布袍",
           "wearableJobs": [
-            1,
-            3
+            "mage",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4312,8 +4312,8 @@
           "id": "job1-slot1-form10",
           "name": "行沙法袍",
           "wearableJobs": [
-            1,
-            3
+            "mage",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4332,7 +4332,7 @@
           "id": "job1-slot2-form0",
           "name": "法書",
           "wearableJobs": [
-            1
+            "mage"
           ],
           "fixedEffects": [
             {
@@ -4345,7 +4345,7 @@
           "id": "job1-slot2-form10",
           "name": "荒野魔典",
           "wearableJobs": [
-            1
+            "mage"
           ],
           "fixedEffects": [
             {
@@ -4364,10 +4364,10 @@
           "id": "job1-slot3-form0",
           "name": "硬木符印",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4380,10 +4380,10 @@
           "id": "job1-slot3-form10",
           "name": "晶砂符印",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4400,7 +4400,7 @@
           "id": "job2-slot0-form0",
           "name": "長弓",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4418,7 +4418,7 @@
           "id": "job2-slot0-form1",
           "name": "手弩",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4432,7 +4432,7 @@
           "id": "job2-slot0-form10a",
           "name": "獵風長弓",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4454,7 +4454,7 @@
           "id": "job2-slot0-form10b",
           "name": "疾射連弩",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4474,7 +4474,7 @@
           "id": "job2-slot1-form0",
           "name": "皮衣",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4487,7 +4487,7 @@
           "id": "job2-slot1-form10",
           "name": "風行輕甲",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4510,7 +4510,7 @@
           "id": "job2-slot2-form0",
           "name": "皮箭袋",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4523,7 +4523,7 @@
           "id": "job2-slot2-form10",
           "name": "強化箭囊",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4542,10 +4542,10 @@
           "id": "job2-slot3-form0",
           "name": "木戒指",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4558,10 +4558,10 @@
           "id": "job2-slot3-form10",
           "name": "銅鍛指環",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4584,7 +4584,7 @@
             }
           ],
           "wearableJobs": [
-            3
+            "priest"
           ],
           "weaponType": "holyStaff"
         },
@@ -4592,7 +4592,7 @@
           "id": "job3-slot0-form10",
           "name": "聖銀權杖",
           "wearableJobs": [
-            3
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4613,7 +4613,7 @@
           "id": "job3-slot2-form0",
           "name": "聖徽",
           "wearableJobs": [
-            3
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4626,7 +4626,7 @@
           "id": "job3-slot2-form10",
           "name": "銀紋聖徽",
           "wearableJobs": [
-            3
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4645,10 +4645,10 @@
           "id": "job3-slot3-form0",
           "name": "手鍊",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4661,10 +4661,10 @@
           "id": "job3-slot3-form10",
           "name": "靈石手鍊",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4681,7 +4681,7 @@
           "id": "vine-staff",
           "name": "纏藤法杖",
           "wearableJobs": [
-            1
+            "mage"
           ],
           "fixedEffects": [
             {
@@ -4695,7 +4695,7 @@
           "id": "eagle-feather-sword",
           "name": "鷹羽飾劍",
           "wearableJobs": [
-            0
+            "warrior"
           ],
           "fixedEffects": [
             {
@@ -4712,10 +4712,10 @@
           "id": "living-core-talisman",
           "name": "活芯護符",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4728,10 +4728,10 @@
           "id": "ancient-heart-bracer",
           "name": "古木之心護腕",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4744,7 +4744,7 @@
           "id": "venom-quiver",
           "name": "淬毒箭袋",
           "wearableJobs": [
-            2
+            "archer"
           ],
           "fixedEffects": [
             {
@@ -4759,10 +4759,10 @@
           "id": "job4-slot3-form0",
           "name": "啟程護符",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4775,10 +4775,10 @@
           "id": "wolf-fang-pendant",
           "name": "狼牙綴飾",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4791,10 +4791,10 @@
           "id": "gel-charm",
           "name": "凝膠護符",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4807,10 +4807,10 @@
           "id": "thief-gloves",
           "name": "竊盜手套",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -4823,10 +4823,10 @@
           "id": "stone-heart",
           "name": "石之心",
           "wearableJobs": [
-            0,
-            1,
-            2,
-            3
+            "warrior",
+            "mage",
+            "archer",
+            "priest"
           ],
           "fixedEffects": [
             {
@@ -6395,22 +6395,22 @@
         },
         "classes": [
           {
-            "job": 0,
+            "job": "warrior",
             "baseIntervalSeconds": 2,
             "minIntervalSeconds": 0.6666666666666666
           },
           {
-            "job": 1,
+            "job": "mage",
             "baseIntervalSeconds": 2.4,
             "minIntervalSeconds": 0.6666666666666666
           },
           {
-            "job": 2,
+            "job": "archer",
             "baseIntervalSeconds": 1.8,
             "minIntervalSeconds": 0.6666666666666666
           },
           {
-            "job": 3,
+            "job": "priest",
             "baseIntervalSeconds": 2.65,
             "minIntervalSeconds": 0.6666666666666666
           }
@@ -8838,7 +8838,7 @@
   "companions": [
     {
       "id": "lorne",
-      "job": 0,
+      "job": "warrior",
       "description": "專注劍術輸出；技能：挑釁、攻擊強化、破甲怒吼。",
       "core": [
         "lorne-provoke"
@@ -8903,7 +8903,7 @@
     },
     {
       "id": "irene",
-      "job": 3,
+      "job": "priest",
       "description": "專注隊伍治療；技能：慈光禱言、復活、神聖庇護。",
       "core": [
         "irene-mercy-prayer",
@@ -9481,7 +9481,7 @@
           {
             "id": "job0-slot0-form0",
             "formId": "job0-slot0-form0",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9490,7 +9490,7 @@
           {
             "id": "job0-slot0-form2",
             "formId": "job0-slot0-form2",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9499,7 +9499,7 @@
           {
             "id": "job0-slot1-form0",
             "formId": "job0-slot1-form0",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 80,
             "quantity": 1,
             "canEnhance": true,
@@ -9508,7 +9508,7 @@
           {
             "id": "job0-slot2-form0",
             "formId": "job0-slot2-form0",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9517,7 +9517,7 @@
           {
             "id": "job0-slot3-form0",
             "formId": "job0-slot3-form0",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9526,7 +9526,7 @@
           {
             "id": "job1-slot0-form0",
             "formId": "job1-slot0-form0",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9535,7 +9535,7 @@
           {
             "id": "job1-slot0-form2",
             "formId": "job1-slot0-form2",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9544,7 +9544,7 @@
           {
             "id": "job1-slot1-form0",
             "formId": "job1-slot1-form0",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 80,
             "quantity": 1,
             "canEnhance": true,
@@ -9553,7 +9553,7 @@
           {
             "id": "job1-slot2-form0",
             "formId": "job1-slot2-form0",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9562,7 +9562,7 @@
           {
             "id": "job1-slot3-form0",
             "formId": "job1-slot3-form0",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9571,7 +9571,7 @@
           {
             "id": "job2-slot0-form0",
             "formId": "job2-slot0-form0",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9580,7 +9580,7 @@
           {
             "id": "job2-slot0-form1",
             "formId": "job2-slot0-form1",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9589,7 +9589,7 @@
           {
             "id": "job2-slot1-form0",
             "formId": "job2-slot1-form0",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 80,
             "quantity": 1,
             "canEnhance": true,
@@ -9598,7 +9598,7 @@
           {
             "id": "job2-slot2-form0",
             "formId": "job2-slot2-form0",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9607,7 +9607,7 @@
           {
             "id": "job2-slot3-form0",
             "formId": "job2-slot3-form0",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9616,7 +9616,7 @@
           {
             "id": "job3-slot0-form0",
             "formId": "job3-slot0-form0",
-            "job": 3,
+            "job": "priest",
             "unitPrice": 90,
             "quantity": 1,
             "canEnhance": true,
@@ -9625,7 +9625,7 @@
           {
             "id": "job3-slot2-form0",
             "formId": "job3-slot2-form0",
-            "job": 3,
+            "job": "priest",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9634,7 +9634,7 @@
           {
             "id": "job3-slot3-form0",
             "formId": "job3-slot3-form0",
-            "job": 3,
+            "job": "priest",
             "unitPrice": 60,
             "quantity": 1,
             "canEnhance": true,
@@ -9656,7 +9656,7 @@
           {
             "id": "job0-slot0-form10a",
             "formId": "job0-slot0-form10a",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9665,7 +9665,7 @@
           {
             "id": "job0-slot0-form10b",
             "formId": "job0-slot0-form10b",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9674,7 +9674,7 @@
           {
             "id": "job0-slot1-form10",
             "formId": "job0-slot1-form10",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 210,
             "quantity": 1,
             "canEnhance": true,
@@ -9683,7 +9683,7 @@
           {
             "id": "job0-slot2-form10",
             "formId": "job0-slot2-form10",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9692,7 +9692,7 @@
           {
             "id": "job0-slot3-form10",
             "formId": "job0-slot3-form10",
-            "job": 0,
+            "job": "warrior",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9701,7 +9701,7 @@
           {
             "id": "job1-slot0-form10a",
             "formId": "job1-slot0-form10a",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9710,7 +9710,7 @@
           {
             "id": "job1-slot0-form10b",
             "formId": "job1-slot0-form10b",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9719,7 +9719,7 @@
           {
             "id": "job1-slot1-form10",
             "formId": "job1-slot1-form10",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 210,
             "quantity": 1,
             "canEnhance": true,
@@ -9728,7 +9728,7 @@
           {
             "id": "job1-slot2-form10",
             "formId": "job1-slot2-form10",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9737,7 +9737,7 @@
           {
             "id": "job1-slot3-form10",
             "formId": "job1-slot3-form10",
-            "job": 1,
+            "job": "mage",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9746,7 +9746,7 @@
           {
             "id": "job2-slot0-form10a",
             "formId": "job2-slot0-form10a",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9755,7 +9755,7 @@
           {
             "id": "job2-slot0-form10b",
             "formId": "job2-slot0-form10b",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9764,7 +9764,7 @@
           {
             "id": "job2-slot1-form10",
             "formId": "job2-slot1-form10",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 210,
             "quantity": 1,
             "canEnhance": true,
@@ -9773,7 +9773,7 @@
           {
             "id": "job2-slot2-form10",
             "formId": "job2-slot2-form10",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9782,7 +9782,7 @@
           {
             "id": "job2-slot3-form10",
             "formId": "job2-slot3-form10",
-            "job": 2,
+            "job": "archer",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9791,7 +9791,7 @@
           {
             "id": "job3-slot0-form10",
             "formId": "job3-slot0-form10",
-            "job": 3,
+            "job": "priest",
             "unitPrice": 240,
             "quantity": 1,
             "canEnhance": true,
@@ -9800,7 +9800,7 @@
           {
             "id": "job3-slot2-form10",
             "formId": "job3-slot2-form10",
-            "job": 3,
+            "job": "priest",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -9809,7 +9809,7 @@
           {
             "id": "job3-slot3-form10",
             "formId": "job3-slot3-form10",
-            "job": 3,
+            "job": "priest",
             "unitPrice": 170,
             "quantity": 1,
             "canEnhance": true,
@@ -11522,22 +11522,22 @@
               "after": [],
               "options": [
                 {
-                  "job": 0,
+                  "job": "warrior",
                   "text": "戰士",
                   "description": "拎起刀劍與盾牌，站到隊伍最前頭硬扛猛攻"
                 },
                 {
-                  "job": 1,
+                  "job": "mage",
                   "text": "法師",
                   "description": "引動元素魔力，在後排以法術壓制整片戰場"
                 },
                 {
-                  "job": 2,
+                  "job": "archer",
                   "text": "弓箭手",
                   "description": "憑著銳利眼力與靈巧身手，從遠處精準狙擊"
                 },
                 {
-                  "job": 3,
+                  "job": "priest",
                   "text": "牧師",
                   "description": "以聖光守護同伴、撫平傷口，關鍵時刻也能反擊"
                 }
@@ -12176,10 +12176,10 @@
         },
         "type": "proc",
         "jobs": [
-          0
+          "warrior"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 0,
           "kind": "core"
         },
@@ -12234,10 +12234,10 @@
         "partnerId": "lorne",
         "type": "support",
         "jobs": [
-          0
+          "warrior"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 0,
           "kind": "support"
         },
@@ -12292,10 +12292,10 @@
         },
         "type": "active",
         "jobs": [
-          1
+          "mage"
         ],
         "adapter": {
-          "job": 1,
+          "job": "mage",
           "index": 0,
           "kind": "core"
         },
@@ -12357,10 +12357,10 @@
         },
         "type": "active",
         "jobs": [
-          2
+          "archer"
         ],
         "adapter": {
-          "job": 2,
+          "job": "archer",
           "index": 0,
           "kind": "core"
         },
@@ -12413,10 +12413,10 @@
         },
         "type": "active",
         "jobs": [
-          3
+          "priest"
         ],
         "adapter": {
-          "job": 3,
+          "job": "priest",
           "index": 0,
           "kind": "core"
         },
@@ -12469,10 +12469,10 @@
         },
         "type": "active",
         "jobs": [
-          3
+          "priest"
         ],
         "adapter": {
-          "job": 3,
+          "job": "priest",
           "index": 1,
           "kind": "core"
         },
@@ -12526,10 +12526,10 @@
         },
         "type": "proc",
         "jobs": [
-          3
+          "priest"
         ],
         "adapter": {
-          "job": 3,
+          "job": "priest",
           "index": 2,
           "kind": "core"
         },
@@ -12567,10 +12567,10 @@
         "partnerId": "lorne",
         "type": "passive",
         "jobs": [
-          0
+          "warrior"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 0,
           "kind": "passive"
         },
@@ -12599,10 +12599,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0
+          "warrior"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 1,
           "kind": "core"
         },
@@ -12671,10 +12671,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0
+          "warrior"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 2,
           "kind": "core"
         },
@@ -12734,10 +12734,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          1
+          "mage"
         ],
         "adapter": {
-          "job": 1,
+          "job": "mage",
           "index": 1,
           "kind": "core"
         },
@@ -12798,10 +12798,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          1
+          "mage"
         ],
         "adapter": {
-          "job": 1,
+          "job": "mage",
           "index": 2,
           "kind": "core"
         },
@@ -12869,10 +12869,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          2
+          "archer"
         ],
         "adapter": {
-          "job": 2,
+          "job": "archer",
           "index": 1,
           "kind": "core"
         },
@@ -12933,10 +12933,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          3
+          "priest"
         ],
         "adapter": {
-          "job": 3,
+          "job": "priest",
           "index": 3,
           "kind": "core"
         },
@@ -13020,13 +13020,13 @@
         },
         "type": "proc",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 3,
           "kind": "core"
         },
@@ -13042,22 +13042,22 @@
         "commonEffectKeys": [],
         "adapters": [
           {
-            "job": 0,
+            "job": "warrior",
             "index": 3,
             "kind": "core"
           },
           {
-            "job": 1,
+            "job": "mage",
             "index": 3,
             "kind": "core"
           },
           {
-            "job": 2,
+            "job": "archer",
             "index": 2,
             "kind": "core"
           },
           {
-            "job": 3,
+            "job": "priest",
             "index": 4,
             "kind": "core"
           }
@@ -13081,10 +13081,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          2
+          "archer"
         ],
         "adapter": {
-          "job": 2,
+          "job": "archer",
           "index": 3,
           "kind": "core"
         },
@@ -13144,10 +13144,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          3
+          "priest"
         ],
         "adapter": {
-          "job": 3,
+          "job": "priest",
           "index": 5,
           "kind": "core"
         },
@@ -13210,13 +13210,13 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 4,
           "kind": "core"
         },
@@ -13270,22 +13270,22 @@
         },
         "adapters": [
           {
-            "job": 0,
+            "job": "warrior",
             "index": 4,
             "kind": "core"
           },
           {
-            "job": 1,
+            "job": "mage",
             "index": 4,
             "kind": "core"
           },
           {
-            "job": 2,
+            "job": "archer",
             "index": 4,
             "kind": "core"
           },
           {
-            "job": 3,
+            "job": "priest",
             "index": 6,
             "kind": "core"
           }
@@ -13300,13 +13300,13 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 5,
           "kind": "core"
         },
@@ -13361,22 +13361,22 @@
         },
         "adapters": [
           {
-            "job": 0,
+            "job": "warrior",
             "index": 5,
             "kind": "core"
           },
           {
-            "job": 1,
+            "job": "mage",
             "index": 5,
             "kind": "core"
           },
           {
-            "job": 2,
+            "job": "archer",
             "index": 5,
             "kind": "core"
           },
           {
-            "job": 3,
+            "job": "priest",
             "index": 7,
             "kind": "core"
           }
@@ -13398,13 +13398,13 @@
         "partnerId": null,
         "type": "passive",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 3,
           "kind": "passive"
         },
@@ -13441,13 +13441,13 @@
         "partnerId": null,
         "type": "passive",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 1,
           "kind": "passive"
         },
@@ -13475,10 +13475,10 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0
+          "warrior"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 6,
           "kind": "core"
         },
@@ -13570,10 +13570,10 @@
         },
         "type": "active",
         "jobs": [
-          3
+          "priest"
         ],
         "adapter": {
-          "job": 3,
+          "job": "priest",
           "index": 8,
           "kind": "core"
         },
@@ -13608,7 +13608,7 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0
+          "warrior"
         ],
         "sources": [],
         "usageScope": "boss",
@@ -13633,7 +13633,7 @@
         "defensePenetration": 0,
         "defenseIgnore": 0,
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 7,
           "kind": "core"
         },
@@ -13663,7 +13663,7 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0
+          "warrior"
         ],
         "sources": [],
         "usageScope": "boss",
@@ -13688,7 +13688,7 @@
         "defensePenetration": 0,
         "defenseIgnore": 0,
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 8,
           "kind": "core"
         },
@@ -13715,13 +13715,13 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 2,
+          "job": "archer",
           "index": 6,
           "kind": "core"
         },
@@ -13776,22 +13776,22 @@
         },
         "adapters": [
           {
-            "job": 0,
+            "job": "warrior",
             "index": 9,
             "kind": "core"
           },
           {
-            "job": 1,
+            "job": "mage",
             "index": 6,
             "kind": "core"
           },
           {
-            "job": 2,
+            "job": "archer",
             "index": 6,
             "kind": "core"
           },
           {
-            "job": 3,
+            "job": "priest",
             "index": 9,
             "kind": "core"
           }
@@ -13817,13 +13817,13 @@
         "partnerId": null,
         "type": "passive",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 2,
           "kind": "passive"
         },
@@ -13851,13 +13851,13 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 10,
           "kind": "core"
         },
@@ -13912,22 +13912,22 @@
         },
         "adapters": [
           {
-            "job": 0,
+            "job": "warrior",
             "index": 10,
             "kind": "core"
           },
           {
-            "job": 1,
+            "job": "mage",
             "index": 7,
             "kind": "core"
           },
           {
-            "job": 2,
+            "job": "archer",
             "index": 7,
             "kind": "core"
           },
           {
-            "job": 3,
+            "job": "priest",
             "index": 10,
             "kind": "core"
           }
@@ -13940,7 +13940,7 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0
+          "warrior"
         ],
         "sources": [],
         "usageScope": "boss",
@@ -13967,7 +13967,7 @@
         "defensePenetration": 0,
         "defenseIgnore": 0,
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 11,
           "kind": "core"
         },
@@ -13994,34 +13994,34 @@
         "type": "active",
         "activation": "active",
         "jobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "adapter": {
-          "job": 0,
+          "job": "warrior",
           "index": 12,
           "kind": "core"
         },
         "adapters": [
           {
-            "job": 0,
+            "job": "warrior",
             "index": 12,
             "kind": "core"
           },
           {
-            "job": 1,
+            "job": "mage",
             "index": 8,
             "kind": "core"
           },
           {
-            "job": 2,
+            "job": "archer",
             "index": 8,
             "kind": "core"
           },
           {
-            "job": 3,
+            "job": "priest",
             "index": 11,
             "kind": "core"
           }
@@ -14079,7 +14079,7 @@
     ],
     "classRules": [
       {
-        "job": 0,
+        "job": "warrior",
         "initial": [
           {
             "skillId": "warrior-heavy-strike",
@@ -14110,7 +14110,7 @@
         "description": "堅守前線，以嘲諷與橫掃穩定輸出並保護隊伍。"
       },
       {
-        "job": 1,
+        "job": "mage",
         "initial": [
           {
             "skillId": "mage-fireball",
@@ -14141,7 +14141,7 @@
         "description": "以群體魔法清理敵群，並透過法力循環穩定施法。"
       },
       {
-        "job": 2,
+        "job": "archer",
         "initial": [
           {
             "skillId": "archer-multishot",
@@ -14172,7 +14172,7 @@
         "description": "兼具精準點射與箭雨覆蓋，節奏俐落。"
       },
       {
-        "job": 3,
+        "job": "priest",
         "initial": [
           {
             "skillId": "priest-holy-light",

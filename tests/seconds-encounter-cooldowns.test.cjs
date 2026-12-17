@@ -4,7 +4,7 @@ const path=require('node:path');
 const {performance}=require('node:perf_hooks');
 const root=path.resolve(__dirname,'..');
 const S=require('../js/combat/seconds-schema.js');
-const doc=require('../data/balance.json');
+const doc=require('./balance-runtime-doc.cjs')();
 const json=(r,x)=>JSON.parse(r.run('JSON.stringify('+x+')'));
 const step=r=>{r.run('DreamingAbyssSecondsCombat.step();if(document.getElementById("modal")?.open)closeModal();');};
 function untilPhase(r,phase,limit=20000){for(let i=0;i<limit&&r.run('DreamingAbyssSecondsCombat.phase')!==phase;i++){r.run('for(const e of foes)e.hp=Math.min(e.hp,1);');step(r);}assert.equal(r.run('DreamingAbyssSecondsCombat.phase'),phase);}

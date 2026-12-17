@@ -3252,3 +3252,12 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 存檔（`jobSaveFormat: 1`）：所有 `job`、`formJob`（角色、隊伍、裝備、委託、夥伴模板、戰鬥統計）、永久解鎖 key 的職業前綴（`mage:core:mage-fireball`）、職業成長紀錄的 key 改存職業 id；讀檔時換回位置。玩家識別 `playerId` 不是職業引用，維持原值。戰鬥統計的獨立存放也改存職業 id。
 - 測試：`tests/id-save-jobs.test.cjs`（含職業順序改變後讀檔）。
 - 驗證：使用者提供的舊存檔、新建角色在瀏覽器可讀，再存檔後職業為 id。資料內其他以位置指定職業的欄位（夥伴、商店、技能規則等）在下一版處理。
+
+## v0.340.01 資料內的職業引用改用職業 id
+
+- 新增純函式模組 `js/character/class-refs.js`（`EmberwildClassRefs`）：`toRuntime` 把資料的職業 id 轉成執行期位置，`toData` 轉回。涵蓋夥伴 `job`、商店裝備 `job`、技能系統 `classRules.job`／`adapter.job`／`adapters[].job`／`jobs`、秒數戰鬥職業 `job`、序章職業選項 `job`、裝備外型 `wearableJobs`。
+- 載入：發布資料、本機平衡資料、`applyBalanceConfig`、`balanceSourceText` 都先轉成位置；`EmberwildBalanceDocument.inspect` 在系統驗證前轉換（不修改傳入的資料）。匯出：`export-finalize.js` 最後轉回職業 id。
+- `balance-modules` 的職業引用檢查改以職業 id 比對；序章職業選項驗證接受職業 id。
+- 測試：驗證純模型的測試改用 `tests/balance-runtime-doc.cjs`（遊戲載入後的資料）；直接檢查資料的斷言改為職業 id。
+- 驗證：瀏覽器開機、新建角色、讀使用者存檔、各分頁無錯誤；`exportableBalance()` 輸出職業 id，執行期為位置；平衡編輯器測試 23 項通過。
+- 尚未處理：技能 `adapter.index`（職業技能表內的位置）與裝備外型 `form:<職業>:<部位>:<序號>` 仍以位置引用。
