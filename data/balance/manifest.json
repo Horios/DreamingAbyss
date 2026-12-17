@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 194,
+  "dataRevision": 197,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "d3787b4b218d6f7c4f0f3d4dc7bd923c221841c9af19f78e378ef33da9b32f8f",
-    "bytes": 458195
+    "sha256": "d100ed1eac8d70f0e570cd31ac455a68c90d266cc19ba3f310bc6e5ca1b2d8ad",
+    "bytes": 460407
   },
   "layout": {
     "": [
@@ -558,9 +558,9 @@
       "file": "items/starter-packs.json",
       "source": "starterPacks",
       "present": true,
-      "version": 8,
-      "sha256": "9752628cf34fba041302bfaba3f657a5d03787a3658c6ce8c6ca03bfca2c8230",
-      "bytes": 1226,
+      "version": 10,
+      "sha256": "b6eb305912515f6b7fdd59770153294dd27d88570f37836b7a45c766af53f3bf",
+      "bytes": 1450,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -700,9 +700,9 @@
       "file": "systems/tutorials.json",
       "source": "tutorials",
       "present": true,
-      "version": 29,
-      "sha256": "4eaa018efd49355b78f9c3de98b59be6b7e7163b04396ecc9243b7de4902c68e",
-      "bytes": 64008,
+      "version": 30,
+      "sha256": "553b58c3d23946df910b52884a9180675f5d57f9ce65d5913f1e5d01143c45ad",
+      "bytes": 65842,
       "dependsOn": [
         "items/items",
         "systems/story"

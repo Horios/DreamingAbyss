@@ -4,7 +4,7 @@
 (()=>{
  'use strict';
  const M=EmberwildTutorial,copy=M.copy,STORY=()=>globalThis.__EMBERWILD_STORY,PRO=()=>globalThis.__EMBERWILD_PROLOGUE;
- const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','enhanceOpened','socketSelected','gemSocketed','itemsOpened','itemDetailsOpened','ticketUsed','blessingOpened','blessingApplied'];
+ const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','enhanceOpened','socketSelected','gemSocketed','enhanceClosed','explorePageOpened','itemsOpened','itemDetailsOpened','ticketUsed','blessingOpened','blessingApplied'];
  let design=M.defaults();
  // v0.176: a 說明彈窗 (type notice) guide shown as a popup: {id,mode}. It holds no step and takes no focus.
  let tip=null;
@@ -190,6 +190,8 @@
    return shown(`[onclick*="openEnhanceWindow('${g.id}'"]`,`main [onclick="selectWornSlot(${keyArg(h)},${pos})"]`);},
   'enhance.socketTab':()=>$q(`#enhance-window[open] .enhance-menu [onclick*="'socket'"]`),
   'enhance.socketSlot':()=>$q('#enhance-window[open] .enhance-socket'),
+  'enhance.close':()=>$q('#enhance-window[open] .enhance-close'),
+  'nav.explore':()=>$q('.game-menu-item[data-page="battle"]'),
   'enhance.gemChoice':()=>$q('#enhance-window[open] .enhance-gem-grid [onclick*="enhanceWindowGem("]:not([disabled])'),
   'enhance.blessingTab':()=>$q(`#enhance-window[open] .enhance-menu [onclick*="'blessing'"]`),
   'enhance.blessingPanel':()=>$q('#enhance-window[open] .enhance-blessing-guide'),
@@ -238,6 +240,8 @@
   if(typeof unifiedWear==='function')globalThis.unifiedGearWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch{}return out;};
   wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>!wearDepth&&wornSignature()!==before});
   wrap('openSkillSlot',{kind:'skillSlotOpened',after:out=>out!==false});
+  wrap('setTab',{kind:'explorePageOpened',after:(out,before,page)=>page==='battle'});
+  document.addEventListener?.('close',e=>{if(e.target?.id==='enhance-window')count('enhanceClosed');},true);
   wrap('chooseSkillSlot',{kind:'skillSlotted',after:out=>out===true});
   wrap('openSkillCatalog',{kind:'catalogOpened',after:out=>out!==false});
   wrap('setWorkshopAction',{kind:'socketsOpened',after:(out,before,action)=>out===true&&action==='socket'});

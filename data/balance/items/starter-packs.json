@@ -3,11 +3,14 @@
     {
       "formId": "long-sword",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -21,11 +24,14 @@
     {
       "formId": "wooden-staff",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -39,11 +45,14 @@
     {
       "formId": "longbow",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -57,11 +66,14 @@
     {
       "formId": "scepter",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,

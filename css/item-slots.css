@@ -117,3 +117,5 @@
 #app .seconds-battle-xp{flex:1 1 auto;min-width:0}
 #app .seconds-battle-xp>b{flex:0 0 auto;white-space:nowrap;overflow:visible;text-overflow:clip}
 #app .seconds-battle-xp>progress{flex:1 1 60px;min-width:40px}
+/* v0.343.02 傳說詞綴且強化滿級的裝備：名稱改為金色（原為彩色漸層）。 */
+.effect-max-gold,.effect-quality-3.effect-max-gold{color:#ffc93c!important;-webkit-text-fill-color:currentColor;background:none;font-weight:700}

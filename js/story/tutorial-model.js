@@ -43,7 +43,7 @@
  // Lessons the prologue already teaches (its fixed system actions). A step can be left out for players who did them.
  const LESSONS={equipLesson:'穿戴裝備',skillLesson:'裝入技能',recruitHelper:'加入隊友'};
  // Events the game reports to a waiting step. They come from the game's own handlers, after they succeed.
- const EVENTS={explorationStarted:'開始探索',gearSelected:'在背包點選裝備',wearOpened:'按下背包的「穿戴」',gearEquipped:'完成穿戴',skillSlotOpened:'開啟技能槽',skillSlotted:'裝入技能',catalogOpened:'開啟技能圖鑑',socketsOpened:'開啟裝備的鑲嵌孔',enhanceOpened:'開啟強化視窗',itemsOpened:'開啟背包的道具分類',itemDetailsOpened:'開啟道具詳細資料',ticketUsed:'使用夥伴招募券',socketSelected:'點選鑲嵌孔',gemSocketed:'鑲嵌或拆除寶石',blessingOpened:'開啟女神恩賜分頁',blessingApplied:'完成女神恩賜升階'};
+ const EVENTS={explorationStarted:'開始探索',gearSelected:'在背包點選裝備',wearOpened:'按下背包的「穿戴」',gearEquipped:'完成穿戴',skillSlotOpened:'開啟技能槽',skillSlotted:'裝入技能',catalogOpened:'開啟技能圖鑑',socketsOpened:'開啟裝備的鑲嵌孔',enhanceOpened:'開啟強化視窗',itemsOpened:'開啟背包的道具分類',itemDetailsOpened:'開啟道具詳細資料',ticketUsed:'使用夥伴招募券',socketSelected:'點選鑲嵌孔',gemSocketed:'鑲嵌或拆除寶石',enhanceClosed:'關閉強化視窗',explorePageOpened:'進入探索頁',blessingOpened:'開啟女神恩賜分頁',blessingApplied:'完成女神恩賜升階'};
  const ADVANCE={next:'按「下一步」',click:'點擊高亮目標',event:'等待遊戲事件',condition:'等待狀態成立',page:'進入指定頁面'};
  const TRIGGERS={pageEnter:'首次進入頁面時開始',unlock:'條件成立時立即提示',manual:'只能從教學回顧開始'};
  const PLACEMENTS={auto:'自動',top:'目標上方',bottom:'目標下方',left:'目標左側',right:'目標右側',center:'畫面中央'};
@@ -94,6 +94,8 @@
   'enhance.socketTab':{label:'強化視窗的「寶石鑲嵌」分頁',page:'worn'},
   'enhance.socketSlot':{label:'強化視窗鑲嵌的第一孔',page:'worn'},
   'enhance.gemChoice':{label:'強化視窗可鑲嵌的寶石',page:'worn'},
+  'enhance.close':{label:'強化視窗的關閉按鈕',page:'worn'},
+  'nav.explore':{label:'上方選單的「探索」'},
   'enhance.blessingTab':{label:'強化視窗的「女神恩賜」分頁',page:'worn'},
   'enhance.blessingPanel':{label:'強化視窗的女神恩賜說明區',page:'worn'},
   'gear.gemChoice':{label:'裝備視窗鑲嵌可放入的寶石',page:'worn'},
@@ -180,13 +182,16 @@
    step('slot','觸發技能槽','裝備附帶的技能要裝進技能槽才會使用。點選第一個觸發槽。',{page:'skills',target:'skills.firstProcSlot',advance:{type:'event',key:'skillSlotOpened'}}),
    step('echo','裝入追擊','點選「追擊」的「裝入」。觸發技能會在普攻時依觸發率發動。',{page:'skills',target:'skills.echoChoice',advance:{type:'event',key:'skillSlotted'}})
   ]}),
-  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在強化視窗的寶石鑲嵌把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。',
+  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在強化視窗的寶石鑲嵌把赤焰石鑲進啟程護符的第一孔；完成後告知已獲贈第二顆赤焰石，引導關閉強化視窗並前往探索。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueStage','gem')]),skippable:false,steps:[
    // v0.316.01: the worn slot only has 「強化」; the lesson opens the window, then the 寶石鑲嵌 tab.
    step('move','打開強化','女神另外給了一顆赤焰石。按護符的「強化」打開強化視窗。',{page:'worn',target:'worn.socketOpen',advance:{type:'event',key:'enhanceOpened'}}),
    step('tab','寶石鑲嵌','點選視窗上方的「寶石鑲嵌」。',{page:'worn',target:'enhance.socketTab',advance:{type:'event',key:'socketsOpened'}}),
    step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'enhance.socketSlot',advance:{type:'event',key:'socketSelected'}}),
-   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'enhance.gemChoice',advance:{type:'event',key:'gemSocketed'}})
+   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'enhance.gemChoice',advance:{type:'event',key:'gemSocketed'}}),
+   step('gift','第二顆赤焰石','女神又送你一顆赤焰石，已放進背包。之後可以鑲進其他裝備的孔位。',{page:'worn',target:'',advance:{type:'next'}}),
+   step('close','關閉強化視窗','按視窗右上角的關閉，回到穿戴頁。',{page:'worn',target:'enhance.close',advance:{type:'event',key:'enhanceClosed'}}),
+   step('explore','前往探索','點選上方選單的「探索」，準備第一場戰鬥。',{page:'worn',target:'nav.explore',advance:{type:'event',key:'explorePageOpened'}})
   ]}),
   makeModule({id:'onboarding_practice',title:'首次探索戰鬥',category:'battle',description:'新手引導：開始探索並完成第一場戰鬥。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueStage','practice')]),skippable:false,steps:[

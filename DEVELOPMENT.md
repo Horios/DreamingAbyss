@@ -3326,3 +3326,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `balanceSettings.progression.characterLevel.classBonus` 由依職業順序的陣列改為 `{職業id: {hp, atk, def, crit}}`；載入時轉回陣列，匯出時轉回物件（`EmberwildClassRefs` 新增巢狀依職業表的處理）。
 - 測試：`class-refs` 新增 classBonus 案例（含職業順序反轉）。驗證：瀏覽器執行期為陣列、匯出為職業 id 物件，無錯誤。
+
+## v0.343.02 修復洛恩任務無法開戰、寶石教學順序、新手引導外框、新手武器與滿強化傳說裝備顏色
+
+- 洛恩任務（商隊遇襲）無法開始戰鬥：v0.337 任務關卡改用 `mapId` 後，`questEncounterRows` 判斷可否前往仍讀 `e.mapIndex`（已不存在），所有任務關卡都被判為未開放，顯示「任務進度尚未開放此關卡，或關卡已完成」。改以 `mapId` 換算的位置判斷。
+- 鑲嵌寶石教學：鑲完第一顆後，序章不再自動切到探索頁（原本會在強化視窗開著時跳出探索教學）。教學新增三步：告知已獲贈第二顆赤焰石 → 關閉強化視窗（新事件 `enhanceClosed`，目標 `enhance.close`）→ 點上方選單「探索」（新事件 `explorePageOpened`，目標 `nav.explore`）；進入探索頁後才開始首次探索教學。
+- 新手引導框（`.prologue-task`）加上沿外框流動的光線；完成後與減少動態設定時停用。全域 `animation:none!important` 下以較高優先權啟用。
+- 新手禮包武器：四個職業的武器改為 +5，附稀有攻擊力詞綴（數值 2，取詞綴池上限）。型別檢查允許 `affixes` 陣列中的空位。新增 `tests/starter-weapon.test.cjs`。
+- 傳說詞綴且強化滿級（+5）的裝備名稱由彩色漸層改為金色（`effect-quality-3 effect-max-gold`）。

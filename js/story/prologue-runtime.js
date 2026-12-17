@@ -104,7 +104,7 @@
      const id=stage();if(!completeStoryStage('prologue','',id))break;
      if(stage()==='charm'){const target=guideTarget(Q().stages.find(s=>s.id==='charm'));if(target&&tab!==target)setTab(target);}
      if(stage()==='gem'&&tab!=='worn')setTab('worn');
-     if(stage()==='practice'&&tab!=='battle')setTab('battle');
+     // 練習戰鬥：不自動切到探索頁，由鑲嵌寶石教學引導玩家關閉強化視窗後自己點「探索」。
      if(stage()==='helper'&&tab!=='equipment')setTab('equipment');
     }
    }finally{busy=false;}
