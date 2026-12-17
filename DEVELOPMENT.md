@@ -3293,3 +3293,7 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 技能系統 `adapter`／`adapters[]` 的核心與輔助技能不再存 `index`（在職業技能表內的位置）。載入時 `EmberwildClassRefs.toRuntime` 依技能 id（含共用技能的 `-job<N>` 形式）在 `classes[職業].skills`、`supportSkills[職業]` 找回位置；匯出時移除。執行期的技能系統與改版前相同（已逐項比對）。
 - 被動技能的 `index` 是技能自身的槽位編號，不指向任何表，保留。
 - 測試：`class-refs` 新增 adapter 案例（資料不含核心／輔助 index、執行期每個 adapter 指回同 id 的技能）。驗證：瀏覽器執行期每個技能都有位置，`exportableBalance()` 不含核心／輔助 index。
+
+## v0.342.02 刪除內建預設資料裡凝膠護甲的殘留
+
+- `js/balance/gameplay-defaults.js`：移除專屬強化對應 `form:4:1:0`（v0.323 已刪除的凝膠護甲），該外型已不存在，對應不會生效。
