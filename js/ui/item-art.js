@@ -8,52 +8,52 @@
   const BASE='data/art/items/';
 
   const EQUIPMENT_ART={
-    'form:0:0:0':'eq_form_0_0_0',
-    'form:0:0:1':'eq_form_0_0_1',
-    'form:0:0:2':'eq_form_0_0_2',
-    'form:0:0:3':'eq_form_0_0_3',
-    'form:0:1:0':'eq_form_0_1_0',
-    'form:0:1:1':'eq_form_0_1_1',
-    'form:0:2:0':'eq_form_0_2_0',
-    'form:0:2:1':'eq_form_0_2_1',
-    'form:0:3:0':'eq_form_0_3_0',
-    'form:0:3:1':'eq_form_0_3_1',
-    'form:1:0:0':'eq_form_1_0_0',
-    'form:1:0:1':'eq_form_1_0_1',
-    'form:1:0:2':'eq_form_1_0_2',
-    'form:1:0:3':'eq_form_1_0_3',
-    'form:1:1:0':'eq_form_1_1_0',
-    'form:1:1:1':'eq_form_1_1_1',
-    'form:1:2:0':'eq_form_1_2_0',
-    'form:1:2:1':'eq_form_1_2_1',
-    'form:1:3:0':'eq_form_1_3_0',
-    'form:1:3:1':'eq_form_1_3_1',
-    'form:2:0:0':'eq_form_2_0_0',
-    'form:2:0:1':'eq_form_2_0_1',
-    'form:2:0:2':'eq_form_2_0_2',
-    'form:2:0:3':'eq_form_2_0_3',
-    'form:2:1:0':'eq_form_2_1_0',
-    'form:2:1:1':'eq_form_2_1_1',
-    'form:2:2:0':'eq_form_2_2_0',
-    'form:2:2:1':'eq_form_2_2_1',
-    'form:2:3:0':'eq_form_2_3_0',
-    'form:2:3:1':'eq_form_2_3_1',
-    'form:3:0:0':'eq_form_3_0_0',
-    'form:3:0:1':'eq_form_3_0_1',
-    'form:3:2:0':'eq_form_3_2_0',
-    'form:3:2:1':'eq_form_3_2_1',
-    'form:3:3:0':'eq_form_3_3_0',
-    'form:3:3:1':'eq_form_3_3_1',
-    'form:4:0:0':'eq_form_4_0_0',
-    'form:4:0:1':'eq_form_4_0_1',
-    'form:4:2:0':'eq_form_4_2_0',
-    'form:4:2:1':'eq_form_4_2_1',
-    'form:4:2:2':'eq_form_4_2_2',
-    'form:4:3:0':'eq_form_4_3_0',
-    'form:4:3:1':'eq_form_4_3_1',
-    'form:4:3:2':'eq_form_4_3_2',
-    'form:4:3:3':'eq_form_4_3_3',
-    'form:4:3:4':'eq_form_4_3_4',
+    'form:long-sword':'eq_long-sword',
+    'form:great-axe':'eq_great-axe',
+    'form:wild-steel-sword':'eq_wild-steel-sword',
+    'form:rockbreaker-axe':'eq_rockbreaker-axe',
+    'form:iron-armor':'eq_iron-armor',
+    'form:wasteland-heavy-armor':'eq_wasteland-heavy-armor',
+    'form:leather-shield':'eq_leather-shield',
+    'form:cast-steel-shield':'eq_cast-steel-shield',
+    'form:wooden-bracer':'eq_wooden-bracer',
+    'form:forged-iron-bracer':'eq_forged-iron-bracer',
+    'form:wooden-staff':'eq_wooden-staff',
+    'form:crystal-orb':'eq_crystal-orb',
+    'form:sandcrystal-staff':'eq_sandcrystal-staff',
+    'form:rune-orb':'eq_rune-orb',
+    'form:cloth-robe':'eq_cloth-robe',
+    'form:sandwalker-robe':'eq_sandwalker-robe',
+    'form:spellbook':'eq_spellbook',
+    'form:wild-grimoire':'eq_wild-grimoire',
+    'form:hardwood-sigil':'eq_hardwood-sigil',
+    'form:crystal-sand-sigil':'eq_crystal-sand-sigil',
+    'form:longbow':'eq_longbow',
+    'form:hand-crossbow':'eq_hand-crossbow',
+    'form:windhunter-bow':'eq_windhunter-bow',
+    'form:rapid-crossbow':'eq_rapid-crossbow',
+    'form:leather-vest':'eq_leather-vest',
+    'form:windrunner-armor':'eq_windrunner-armor',
+    'form:leather-quiver':'eq_leather-quiver',
+    'form:reinforced-quiver':'eq_reinforced-quiver',
+    'form:wooden-ring':'eq_wooden-ring',
+    'form:forged-copper-ring':'eq_forged-copper-ring',
+    'form:scepter':'eq_scepter',
+    'form:holy-silver-scepter':'eq_holy-silver-scepter',
+    'form:holy-emblem':'eq_holy-emblem',
+    'form:silver-emblem':'eq_silver-emblem',
+    'form:bracelet':'eq_bracelet',
+    'form:spirit-stone-bracelet':'eq_spirit-stone-bracelet',
+    'form:vine-staff':'eq_vine-staff',
+    'form:eagle-feather-sword':'eq_eagle-feather-sword',
+    'form:living-core-talisman':'eq_living-core-talisman',
+    'form:ancient-heart-bracer':'eq_ancient-heart-bracer',
+    'form:venom-quiver':'eq_venom-quiver',
+    'form:journey-charm':'eq_journey-charm',
+    'form:wolf-fang-pendant':'eq_wolf-fang-pendant',
+    'form:gel-charm':'eq_gel-charm',
+    'form:thief-gloves':'eq_thief-gloves',
+    'form:stone-heart':'eq_stone-heart',
     'boss:0:0':'eq_boss_0_0',
     'boss:0:1':'eq_boss_0_1',
     'boss:0:2':'eq_boss_0_2',
@@ -132,16 +132,16 @@
   };
 
   const WEAPON_FALLBACK={
-    sword:'eq_form_0_0_0',
-    axe:'eq_form_0_0_1',
-    hammer:'eq_form_0_0_1',
-    staff:'eq_form_1_0_0',
-    grimoire:'eq_form_1_0_1',
-    bow:'eq_form_2_0_0',
-    crossbow:'eq_form_2_0_1',
-    holyStaff:'eq_form_3_0_0'
+    sword:'eq_long-sword',
+    axe:'eq_great-axe',
+    hammer:'eq_great-axe',
+    staff:'eq_wooden-staff',
+    grimoire:'eq_crystal-orb',
+    bow:'eq_longbow',
+    crossbow:'eq_hand-crossbow',
+    holyStaff:'eq_scepter'
   };
-  const SLOT_FALLBACK=['eq_form_0_0_0','eq_form_0_1_0','eq_form_0_2_0','eq_form_4_3_0'];
+  const SLOT_FALLBACK=['eq_long-sword','eq_iron-armor','eq_leather-shield','eq_journey-charm'];
 
   function resolveFile(kind,key,g){
     const k=String(key??'');
@@ -176,7 +176,7 @@
       if(!k&&g&&!g.id&&g.form===undefined&&g.boss===undefined)return 'item_unidentified';
       if(EQUIPMENT_ART[k])return EQUIPMENT_ART[k];
       if(g){
-        const derived=g.boss!==undefined?'boss:'+g.region+':'+g.job:'form:'+(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job??0))+':'+g.slot+':'+(g.form||0);
+        const derived=g.boss!==undefined?'boss:'+g.region+':'+g.job:(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job??0),g.slot,g.form||0)||'form:'+(g.formJob??g.job??0)+':'+g.slot+':'+(g.form||0));
         if(EQUIPMENT_ART[derived])return EQUIPMENT_ART[derived];
         if(g.slot===0&&g.weaponType&&WEAPON_FALLBACK[g.weaponType])return WEAPON_FALLBACK[g.weaponType];
         if(Number.isInteger(g.slot)&&SLOT_FALLBACK[g.slot])return SLOT_FALLBACK[g.slot];
@@ -188,7 +188,7 @@
       }
       const slot=Number(parts[2]);
       if(Number.isInteger(slot)&&SLOT_FALLBACK[slot])return SLOT_FALLBACK[slot];
-      return 'eq_form_0_0_0';
+      return 'eq_long-sword';
     }
     return null;
   }

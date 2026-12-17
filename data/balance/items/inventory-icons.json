@@ -1,133 +1,133 @@
 [
   {
     "kind": "equipment",
-    "key": "form:0:0:0",
+    "key": "form:long-sword",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:0:1",
+    "key": "form:great-axe",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:1:0",
+    "key": "form:iron-armor",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:2:0",
+    "key": "form:leather-shield",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:3:0",
+    "key": "form:wooden-bracer",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:0:0",
+    "key": "form:wooden-staff",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:0:1",
+    "key": "form:crystal-orb",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:1:0",
+    "key": "form:cloth-robe",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:2:0",
+    "key": "form:spellbook",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:3:0",
+    "key": "form:hardwood-sigil",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:0:0",
+    "key": "form:longbow",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:0:1",
+    "key": "form:hand-crossbow",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:1:0",
+    "key": "form:leather-vest",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:2:0",
+    "key": "form:leather-quiver",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:3:0",
+    "key": "form:wooden-ring",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:0:0",
+    "key": "form:scepter",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:2:0",
+    "key": "form:holy-emblem",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:3:0",
+    "key": "form:bracelet",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:0",
+    "key": "form:journey-charm",
     "iconType": "auto",
     "description": "新手教學取得的通用飾品，四個職業皆可穿戴。"
   },
   {
     "kind": "equipment",
-    "key": "form:4:2:0",
+    "key": "form:living-core-talisman",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:2:1",
+    "key": "form:ancient-heart-bracer",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:1",
+    "key": "form:wolf-fang-pendant",
     "iconType": "auto",
     "description": ""
   },
@@ -557,13 +557,13 @@
   },
   {
     "kind": "equipment",
-    "key": "form:4:0:0",
+    "key": "form:vine-staff",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:2",
+    "key": "form:gel-charm",
     "iconType": "auto",
     "description": ""
   },
@@ -577,19 +577,19 @@
   },
   {
     "kind": "equipment",
-    "key": "form:4:0:1",
+    "key": "form:eagle-feather-sword",
     "iconType": "auto",
     "description": "喚沙禿鷹掉落的戰士專屬武器，劍鍔繫有荒野禿鷹的羽飾，附帶主動技能「喚沙」。"
   },
   {
     "kind": "equipment",
-    "key": "form:4:2:2",
+    "key": "form:venom-quiver",
     "iconType": "auto",
     "description": "荒漠毒蛇掉落的弓箭手專用副手，箭囊內滲有蛇毒，附帶主動技能「毒箭」。"
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:3",
+    "key": "form:thief-gloves",
     "iconType": "auto",
     "description": "商道劫匪掉落的通用飾品，輕便靈巧，附帶被動技能「順手牽羊」。"
   },
@@ -640,7 +640,7 @@
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:4",
+    "key": "form:stone-heart",
     "iconType": "auto",
     "description": "廢墟石像掉落的通用飾品，蘊含穩定魔力，附帶主動技能「石心庇護」，可為全隊附加護盾。"
   },
@@ -670,109 +670,109 @@
   },
   {
     "kind": "equipment",
-    "key": "form:0:0:2",
+    "key": "form:wild-steel-sword",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:0:3",
+    "key": "form:rockbreaker-axe",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:1:1",
+    "key": "form:wasteland-heavy-armor",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:2:1",
+    "key": "form:cast-steel-shield",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:3:1",
+    "key": "form:forged-iron-bracer",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:0:2",
+    "key": "form:sandcrystal-staff",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:0:3",
+    "key": "form:rune-orb",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:1:1",
+    "key": "form:sandwalker-robe",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:2:1",
+    "key": "form:wild-grimoire",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:3:1",
+    "key": "form:crystal-sand-sigil",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:0:2",
+    "key": "form:windhunter-bow",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:0:3",
+    "key": "form:rapid-crossbow",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:1:1",
+    "key": "form:windrunner-armor",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:2:1",
+    "key": "form:reinforced-quiver",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:3:1",
+    "key": "form:forged-copper-ring",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:0:1",
+    "key": "form:holy-silver-scepter",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:2:1",
+    "key": "form:silver-emblem",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:3:1",
+    "key": "form:spirit-stone-bracelet",
     "iconType": "auto",
     "description": ""
   }

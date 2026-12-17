@@ -885,7 +885,7 @@
     {
       "id": "initiation_charm",
       "name": "啟程護符",
-      "formId": "job4-slot3-form0",
+      "formId": "journey-charm",
       "skillId": "tutorial_echo",
       "socketCount": 2,
       "level": 1,

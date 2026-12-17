@@ -301,8 +301,8 @@
       "order": 1,
       "entries": [
         {
-          "id": "job0-slot0-form0",
-          "formId": "job0-slot0-form0",
+          "id": "long-sword",
+          "formId": "long-sword",
           "job": "warrior",
           "unitPrice": 90,
           "quantity": 1,
@@ -310,8 +310,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot0-form2",
-          "formId": "job0-slot0-form2",
+          "id": "great-axe",
+          "formId": "great-axe",
           "job": "warrior",
           "unitPrice": 90,
           "quantity": 1,
@@ -319,8 +319,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot1-form0",
-          "formId": "job0-slot1-form0",
+          "id": "iron-armor",
+          "formId": "iron-armor",
           "job": "warrior",
           "unitPrice": 80,
           "quantity": 1,
@@ -328,8 +328,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot2-form0",
-          "formId": "job0-slot2-form0",
+          "id": "leather-shield",
+          "formId": "leather-shield",
           "job": "warrior",
           "unitPrice": 60,
           "quantity": 1,
@@ -337,8 +337,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot3-form0",
-          "formId": "job0-slot3-form0",
+          "id": "wooden-bracer",
+          "formId": "wooden-bracer",
           "job": "warrior",
           "unitPrice": 60,
           "quantity": 1,
@@ -346,8 +346,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot0-form0",
-          "formId": "job1-slot0-form0",
+          "id": "wooden-staff",
+          "formId": "wooden-staff",
           "job": "mage",
           "unitPrice": 90,
           "quantity": 1,
@@ -355,8 +355,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot0-form2",
-          "formId": "job1-slot0-form2",
+          "id": "crystal-orb",
+          "formId": "crystal-orb",
           "job": "mage",
           "unitPrice": 90,
           "quantity": 1,
@@ -364,8 +364,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot1-form0",
-          "formId": "job1-slot1-form0",
+          "id": "cloth-robe",
+          "formId": "cloth-robe",
           "job": "mage",
           "unitPrice": 80,
           "quantity": 1,
@@ -373,8 +373,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot2-form0",
-          "formId": "job1-slot2-form0",
+          "id": "spellbook",
+          "formId": "spellbook",
           "job": "mage",
           "unitPrice": 60,
           "quantity": 1,
@@ -382,8 +382,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot3-form0",
-          "formId": "job1-slot3-form0",
+          "id": "hardwood-sigil",
+          "formId": "hardwood-sigil",
           "job": "mage",
           "unitPrice": 60,
           "quantity": 1,
@@ -391,8 +391,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot0-form0",
-          "formId": "job2-slot0-form0",
+          "id": "longbow",
+          "formId": "longbow",
           "job": "archer",
           "unitPrice": 90,
           "quantity": 1,
@@ -400,8 +400,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot0-form1",
-          "formId": "job2-slot0-form1",
+          "id": "hand-crossbow",
+          "formId": "hand-crossbow",
           "job": "archer",
           "unitPrice": 90,
           "quantity": 1,
@@ -409,8 +409,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot1-form0",
-          "formId": "job2-slot1-form0",
+          "id": "leather-vest",
+          "formId": "leather-vest",
           "job": "archer",
           "unitPrice": 80,
           "quantity": 1,
@@ -418,8 +418,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot2-form0",
-          "formId": "job2-slot2-form0",
+          "id": "leather-quiver",
+          "formId": "leather-quiver",
           "job": "archer",
           "unitPrice": 60,
           "quantity": 1,
@@ -427,8 +427,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot3-form0",
-          "formId": "job2-slot3-form0",
+          "id": "wooden-ring",
+          "formId": "wooden-ring",
           "job": "archer",
           "unitPrice": 60,
           "quantity": 1,
@@ -436,8 +436,8 @@
           "canReroll": true
         },
         {
-          "id": "job3-slot0-form0",
-          "formId": "job3-slot0-form0",
+          "id": "scepter",
+          "formId": "scepter",
           "job": "priest",
           "unitPrice": 90,
           "quantity": 1,
@@ -445,8 +445,8 @@
           "canReroll": true
         },
         {
-          "id": "job3-slot2-form0",
-          "formId": "job3-slot2-form0",
+          "id": "holy-emblem",
+          "formId": "holy-emblem",
           "job": "priest",
           "unitPrice": 60,
           "quantity": 1,
@@ -454,8 +454,8 @@
           "canReroll": true
         },
         {
-          "id": "job3-slot3-form0",
-          "formId": "job3-slot3-form0",
+          "id": "bracelet",
+          "formId": "bracelet",
           "job": "priest",
           "unitPrice": 60,
           "quantity": 1,
@@ -476,8 +476,8 @@
       "order": 2,
       "entries": [
         {
-          "id": "job0-slot0-form10a",
-          "formId": "job0-slot0-form10a",
+          "id": "wild-steel-sword",
+          "formId": "wild-steel-sword",
           "job": "warrior",
           "unitPrice": 240,
           "quantity": 1,
@@ -485,8 +485,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot0-form10b",
-          "formId": "job0-slot0-form10b",
+          "id": "rockbreaker-axe",
+          "formId": "rockbreaker-axe",
           "job": "warrior",
           "unitPrice": 240,
           "quantity": 1,
@@ -494,8 +494,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot1-form10",
-          "formId": "job0-slot1-form10",
+          "id": "wasteland-heavy-armor",
+          "formId": "wasteland-heavy-armor",
           "job": "warrior",
           "unitPrice": 210,
           "quantity": 1,
@@ -503,8 +503,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot2-form10",
-          "formId": "job0-slot2-form10",
+          "id": "cast-steel-shield",
+          "formId": "cast-steel-shield",
           "job": "warrior",
           "unitPrice": 170,
           "quantity": 1,
@@ -512,8 +512,8 @@
           "canReroll": true
         },
         {
-          "id": "job0-slot3-form10",
-          "formId": "job0-slot3-form10",
+          "id": "forged-iron-bracer",
+          "formId": "forged-iron-bracer",
           "job": "warrior",
           "unitPrice": 170,
           "quantity": 1,
@@ -521,8 +521,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot0-form10a",
-          "formId": "job1-slot0-form10a",
+          "id": "sandcrystal-staff",
+          "formId": "sandcrystal-staff",
           "job": "mage",
           "unitPrice": 240,
           "quantity": 1,
@@ -530,8 +530,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot0-form10b",
-          "formId": "job1-slot0-form10b",
+          "id": "rune-orb",
+          "formId": "rune-orb",
           "job": "mage",
           "unitPrice": 240,
           "quantity": 1,
@@ -539,8 +539,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot1-form10",
-          "formId": "job1-slot1-form10",
+          "id": "sandwalker-robe",
+          "formId": "sandwalker-robe",
           "job": "mage",
           "unitPrice": 210,
           "quantity": 1,
@@ -548,8 +548,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot2-form10",
-          "formId": "job1-slot2-form10",
+          "id": "wild-grimoire",
+          "formId": "wild-grimoire",
           "job": "mage",
           "unitPrice": 170,
           "quantity": 1,
@@ -557,8 +557,8 @@
           "canReroll": true
         },
         {
-          "id": "job1-slot3-form10",
-          "formId": "job1-slot3-form10",
+          "id": "crystal-sand-sigil",
+          "formId": "crystal-sand-sigil",
           "job": "mage",
           "unitPrice": 170,
           "quantity": 1,
@@ -566,8 +566,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot0-form10a",
-          "formId": "job2-slot0-form10a",
+          "id": "windhunter-bow",
+          "formId": "windhunter-bow",
           "job": "archer",
           "unitPrice": 240,
           "quantity": 1,
@@ -575,8 +575,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot0-form10b",
-          "formId": "job2-slot0-form10b",
+          "id": "rapid-crossbow",
+          "formId": "rapid-crossbow",
           "job": "archer",
           "unitPrice": 240,
           "quantity": 1,
@@ -584,8 +584,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot1-form10",
-          "formId": "job2-slot1-form10",
+          "id": "windrunner-armor",
+          "formId": "windrunner-armor",
           "job": "archer",
           "unitPrice": 210,
           "quantity": 1,
@@ -593,8 +593,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot2-form10",
-          "formId": "job2-slot2-form10",
+          "id": "reinforced-quiver",
+          "formId": "reinforced-quiver",
           "job": "archer",
           "unitPrice": 170,
           "quantity": 1,
@@ -602,8 +602,8 @@
           "canReroll": true
         },
         {
-          "id": "job2-slot3-form10",
-          "formId": "job2-slot3-form10",
+          "id": "forged-copper-ring",
+          "formId": "forged-copper-ring",
           "job": "archer",
           "unitPrice": 170,
           "quantity": 1,
@@ -611,8 +611,8 @@
           "canReroll": true
         },
         {
-          "id": "job3-slot0-form10",
-          "formId": "job3-slot0-form10",
+          "id": "holy-silver-scepter",
+          "formId": "holy-silver-scepter",
           "job": "priest",
           "unitPrice": 240,
           "quantity": 1,
@@ -620,8 +620,8 @@
           "canReroll": true
         },
         {
-          "id": "job3-slot2-form10",
-          "formId": "job3-slot2-form10",
+          "id": "silver-emblem",
+          "formId": "silver-emblem",
           "job": "priest",
           "unitPrice": 170,
           "quantity": 1,
@@ -629,8 +629,8 @@
           "canReroll": true
         },
         {
-          "id": "job3-slot3-form10",
-          "formId": "job3-slot3-form10",
+          "id": "spirit-stone-bracelet",
+          "formId": "spirit-stone-bracelet",
           "job": "priest",
           "unitPrice": 170,
           "quantity": 1,

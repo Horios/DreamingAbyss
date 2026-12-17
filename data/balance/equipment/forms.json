@@ -2,7 +2,7 @@
   [
     [
       {
-        "id": "job0-slot0-form0",
+        "id": "long-sword",
         "name": "長劍",
         "wearableJobs": [
           "warrior"
@@ -16,7 +16,7 @@
         "weaponType": "sword"
       },
       {
-        "id": "job0-slot0-form2",
+        "id": "great-axe",
         "name": "巨斧",
         "wearableJobs": [
           "warrior"
@@ -34,7 +34,7 @@
         "weaponType": "axe"
       },
       {
-        "id": "job0-slot0-form10a",
+        "id": "wild-steel-sword",
         "name": "荒野鋼劍",
         "wearableJobs": [
           "warrior"
@@ -48,7 +48,7 @@
         "weaponType": "sword"
       },
       {
-        "id": "job0-slot0-form10b",
+        "id": "rockbreaker-axe",
         "name": "破岩戰斧",
         "wearableJobs": [
           "warrior"
@@ -72,7 +72,7 @@
     ],
     [
       {
-        "id": "job0-slot1-form0",
+        "id": "iron-armor",
         "name": "鐵甲",
         "wearableJobs": [
           "warrior"
@@ -85,7 +85,7 @@
         ]
       },
       {
-        "id": "job0-slot1-form10",
+        "id": "wasteland-heavy-armor",
         "name": "荒原重甲",
         "wearableJobs": [
           "warrior"
@@ -104,7 +104,7 @@
     ],
     [
       {
-        "id": "job0-slot2-form0",
+        "id": "leather-shield",
         "name": "皮盾",
         "wearableJobs": [
           "warrior"
@@ -118,7 +118,7 @@
         "baseStat": "defense"
       },
       {
-        "id": "job0-slot2-form10",
+        "id": "cast-steel-shield",
         "name": "鋼鑄圓盾",
         "wearableJobs": [
           "warrior"
@@ -138,7 +138,7 @@
     ],
     [
       {
-        "id": "job0-slot3-form0",
+        "id": "wooden-bracer",
         "name": "木腕甲",
         "wearableJobs": [
           "warrior",
@@ -154,7 +154,7 @@
         ]
       },
       {
-        "id": "job0-slot3-form10",
+        "id": "forged-iron-bracer",
         "name": "鐵鍛護腕",
         "wearableJobs": [
           "warrior",
@@ -174,7 +174,7 @@
   [
     [
       {
-        "id": "job1-slot0-form0",
+        "id": "wooden-staff",
         "name": "木杖",
         "fixedEffects": [
           {
@@ -188,7 +188,7 @@
         "weaponType": "staff"
       },
       {
-        "id": "job1-slot0-form2",
+        "id": "crystal-orb",
         "name": "水晶球",
         "fixedEffects": [
           {
@@ -202,7 +202,7 @@
         "weaponType": "grimoire"
       },
       {
-        "id": "job1-slot0-form10a",
+        "id": "sandcrystal-staff",
         "name": "砂晶法杖",
         "wearableJobs": [
           "mage"
@@ -220,7 +220,7 @@
         "weaponType": "staff"
       },
       {
-        "id": "job1-slot0-form10b",
+        "id": "rune-orb",
         "name": "秘紋法球",
         "wearableJobs": [
           "mage"
@@ -240,7 +240,7 @@
     ],
     [
       {
-        "id": "job1-slot1-form0",
+        "id": "cloth-robe",
         "name": "布袍",
         "wearableJobs": [
           "mage",
@@ -254,7 +254,7 @@
         ]
       },
       {
-        "id": "job1-slot1-form10",
+        "id": "sandwalker-robe",
         "name": "行沙法袍",
         "wearableJobs": [
           "mage",
@@ -274,7 +274,7 @@
     ],
     [
       {
-        "id": "job1-slot2-form0",
+        "id": "spellbook",
         "name": "法書",
         "wearableJobs": [
           "mage"
@@ -287,7 +287,7 @@
         ]
       },
       {
-        "id": "job1-slot2-form10",
+        "id": "wild-grimoire",
         "name": "荒野魔典",
         "wearableJobs": [
           "mage"
@@ -306,7 +306,7 @@
     ],
     [
       {
-        "id": "job1-slot3-form0",
+        "id": "hardwood-sigil",
         "name": "硬木符印",
         "wearableJobs": [
           "warrior",
@@ -322,7 +322,7 @@
         ]
       },
       {
-        "id": "job1-slot3-form10",
+        "id": "crystal-sand-sigil",
         "name": "晶砂符印",
         "wearableJobs": [
           "warrior",
@@ -342,7 +342,7 @@
   [
     [
       {
-        "id": "job2-slot0-form0",
+        "id": "longbow",
         "name": "長弓",
         "wearableJobs": [
           "archer"
@@ -360,7 +360,7 @@
         "weaponType": "bow"
       },
       {
-        "id": "job2-slot0-form1",
+        "id": "hand-crossbow",
         "name": "手弩",
         "wearableJobs": [
           "archer"
@@ -374,7 +374,7 @@
         "weaponType": "crossbow"
       },
       {
-        "id": "job2-slot0-form10a",
+        "id": "windhunter-bow",
         "name": "獵風長弓",
         "wearableJobs": [
           "archer"
@@ -396,7 +396,7 @@
         "weaponType": "bow"
       },
       {
-        "id": "job2-slot0-form10b",
+        "id": "rapid-crossbow",
         "name": "疾射連弩",
         "wearableJobs": [
           "archer"
@@ -416,7 +416,7 @@
     ],
     [
       {
-        "id": "job2-slot1-form0",
+        "id": "leather-vest",
         "name": "皮衣",
         "wearableJobs": [
           "archer"
@@ -429,7 +429,7 @@
         ]
       },
       {
-        "id": "job2-slot1-form10",
+        "id": "windrunner-armor",
         "name": "風行輕甲",
         "wearableJobs": [
           "archer"
@@ -452,7 +452,7 @@
     ],
     [
       {
-        "id": "job2-slot2-form0",
+        "id": "leather-quiver",
         "name": "皮箭袋",
         "wearableJobs": [
           "archer"
@@ -465,7 +465,7 @@
         ]
       },
       {
-        "id": "job2-slot2-form10",
+        "id": "reinforced-quiver",
         "name": "強化箭囊",
         "wearableJobs": [
           "archer"
@@ -484,7 +484,7 @@
     ],
     [
       {
-        "id": "job2-slot3-form0",
+        "id": "wooden-ring",
         "name": "木戒指",
         "wearableJobs": [
           "warrior",
@@ -500,7 +500,7 @@
         ]
       },
       {
-        "id": "job2-slot3-form10",
+        "id": "forged-copper-ring",
         "name": "銅鍛指環",
         "wearableJobs": [
           "warrior",
@@ -520,7 +520,7 @@
   [
     [
       {
-        "id": "job3-slot0-form0",
+        "id": "scepter",
         "name": "權杖",
         "fixedEffects": [
           {
@@ -534,7 +534,7 @@
         "weaponType": "holyStaff"
       },
       {
-        "id": "job3-slot0-form10",
+        "id": "holy-silver-scepter",
         "name": "聖銀權杖",
         "wearableJobs": [
           "priest"
@@ -555,7 +555,7 @@
     [],
     [
       {
-        "id": "job3-slot2-form0",
+        "id": "holy-emblem",
         "name": "聖徽",
         "wearableJobs": [
           "priest"
@@ -568,7 +568,7 @@
         ]
       },
       {
-        "id": "job3-slot2-form10",
+        "id": "silver-emblem",
         "name": "銀紋聖徽",
         "wearableJobs": [
           "priest"
@@ -587,7 +587,7 @@
     ],
     [
       {
-        "id": "job3-slot3-form0",
+        "id": "bracelet",
         "name": "手鍊",
         "wearableJobs": [
           "warrior",
@@ -603,7 +603,7 @@
         ]
       },
       {
-        "id": "job3-slot3-form10",
+        "id": "spirit-stone-bracelet",
         "name": "靈石手鍊",
         "wearableJobs": [
           "warrior",
@@ -701,7 +701,7 @@
     ],
     [
       {
-        "id": "job4-slot3-form0",
+        "id": "journey-charm",
         "name": "啟程護符",
         "wearableJobs": [
           "warrior",

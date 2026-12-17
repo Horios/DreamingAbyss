@@ -1,6 +1,8 @@
 /* Shared inventory catalogue derived from the existing balance references. */
 (function(root){
   const kinds=['equipment','item','material','gem','token','skill'],copy=x=>structuredClone(x);
+  // 裝備外型列以 form:<外型id> 為 key；舊的 form:<職業>:<部位>:<序號> 依目前文件換成 id。
+  let formDoc=null;const formRowKey=k=>{const m=/^form:(\d+):(\d+):(\d+)$/.exec(String(k));if(m){const id=formDoc?.equipmentForms?.[+m[1]]?.[+m[2]]?.[+m[3]]?.id;return id?'form:'+id:null;}return /^form:[a-z][a-z0-9-]*$/.test(String(k))?String(k):null;};
   const GemIds=root.EmberwildGemIds||(typeof require==='function'?require('../items/gem-ids.js'):null),gemKey=k=>{const id=GemIds.idOf(GemIds.index(typeof k==='number'?k:String(k)));return id||k;}; // 目錄裡的寶石以 id 為 key
   function monsterRows(doc){const maps=doc?.balanceSettings?.maps?.catalog||[];return (doc?.balanceSettings?.monsters?.catalog||[]).map(m=>m&&typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:maps.findIndex(x=>x.id===m.mapId)}:m);} // 怪物以 mapId 指向地圖，換算地圖位置供查找
   const materialGlyphs={'鍛鐵':'anvil','粉塵':'sparkles','寶石粉塵':'gem','以太鍛鐵':'anvil','光輝碎塊':'sparkles','升級卷軸':'scroll-text'};
@@ -12,10 +14,10 @@
     const type=item?.type||'',ticket=key==='level_scroll'||key.startsWith('companion-ticket-')||type==='levelScroll'||type==='timedBoost';
     return 'lucide:'+(ticket?'ticket':['healPotion','imbue','ward','elementTonic'].includes(type)?'flask-round':'package');
   }
-  function entries(doc){
+  function entries(doc){formDoc=doc;
     const out=[],seen=new Set(),add=(kind,key,name,item)=>{key=String(key);const id=kind+':'+key;if(!key||seen.has(id))return;seen.add(id);out.push({id,kind,key,name:name||key,fallback:fallback(kind,key,item)});};
     const exclusive=new Set([...(doc.skillSystem?.equipment?.formRules||[]).filter(r=>r.dropOnly).map(r=>r.formId),...(doc.story?.gearRewards||[]).map(r=>r.formId)]);
-    for(const [job,slots] of (doc.equipmentForms||[]).entries())for(const [slot,forms] of slots.entries())for(const [index,form] of forms.entries()){add('equipment','form:'+job+':'+slot+':'+index,form.name,{...form,slot});Object.assign(out.at(-1),{job,slot,index,weaponType:form.weaponType,...(exclusive.has(form.id)?{exclusive:true}:{})});}
+    for(const [job,slots] of (doc.equipmentForms||[]).entries())for(const [slot,forms] of slots.entries())for(const [index,form] of forms.entries()){add('equipment','form:'+(form.id||job+':'+slot+':'+index),form.name,{...form,slot});Object.assign(out.at(-1),{job,slot,index,weaponType:form.weaponType,...(exclusive.has(form.id)?{exclusive:true}:{})});}
     for(const [region,map] of (doc.balanceSettings?.maps?.catalog||[]).entries())if(map.bossEnabled!==false)for(const [job,cls] of (doc.classes||[]).entries()){const slot=[0,1,2,0,1,3][Math.max(0,Math.min(5,map.family??0))];add('equipment','boss:'+region+':'+job,map.name+' BOSS・'+cls.name+'・'+['武器','護甲','副手','飾品'][slot],{slot});Object.assign(out.at(-1),{job,slot,region});}
     for(const [job,cls] of (doc.classes||[]).entries())for(const [index,sk]of (cls.skills||[]).entries())add('skill','core:'+job+':'+index,sk.name);
     for(const [job,list]of (doc.supportSkills||[]).entries())for(const [index,sk]of list.entries())add('skill','support:'+job+':'+index,sk.name);
@@ -51,7 +53,7 @@
       if(['material','item','ore','dust','token','equipment'].includes(r.type))source(['ore','dust'].includes(r.type)?'material':r.type,r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key,'monster',label,'balanceSettings:drops');
       if(r.type==='gem')source('gem',gemKey(r.key),'monster',label,'balanceSettings:drops');
       if(r.type==='gemPool')for(const p of r.pool||[])source('gem',gemKey(p.key),'monster',label,'balanceSettings:drops');
-      if(r.type==='monsterGear')for(const p of r.pool||[]){const m=String(p.key).match(/^form:(\d+):(\d+):(\d+)$/);if(m)source('equipment','form:'+m[1]+':'+m[2]+':'+m[3],'monster',label,'balanceSettings:drops');}
+      if(r.type==='monsterGear')for(const p of r.pool||[]){const m=formRowKey(p.key);if(m)source('equipment',m,'monster',label,'balanceSettings:drops');}
       if(r.type==='bossGear')for(const row of out.filter(x=>x.kind==='equipment'))if(r.type==='bossGear'?row.region!==undefined&&targets.some(m=>m.mapIndex===row.region):row.index!==undefined&&!row.exclusive)source('equipment',row.key,'monster',label,'balanceSettings:drops');
     }
     if(doc.companionTokens?.drop?.enabled!==false)for(const t of doc.companionTokens?.catalog||[])if(t.drop?.enabled!==false)source('token',t.id,'monster','信物掉落設定','companionTokens');
@@ -130,7 +132,7 @@
       else add(['ore','dust'].includes(r.type)?'material':r.type,r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key,'shop',label,'shopSettings',path,rule,active);
     }
     for(const [i,stage]of (doc.shopSettings?.equipmentStages||[]).entries())for(const [j,e]of stage.entries.entries()){
-      for(const [group,slots]of (doc.equipmentForms||[]).entries())for(const [slot,forms]of slots.entries())for(const [index,form]of forms.entries())if(form.id===e.formId)add('equipment','form:'+group+':'+slot+':'+index,'shop',stage.name,'shopSettings','shopSettings.equipmentStages.'+i+'.entries.'+j,{price:e.unitPrice,quantity:e.quantity,level:stage.level,refId:e.id});
+      for(const [group,slots]of (doc.equipmentForms||[]).entries())for(const [slot,forms]of slots.entries())for(const [index,form]of forms.entries())if(form.id===e.formId)add('equipment','form:'+form.id,'shop',stage.name,'shopSettings','shopSettings.equipmentStages.'+i+'.entries.'+j,{price:e.unitPrice,quantity:e.quantity,level:stage.level,refId:e.id});
     }
     for(const [i,r]of (doc.balanceSettings?.drops?.entries||[]).entries()){
       const path='balanceSettings.drops.entries.'+i,targets=monsters.filter(m=>(!r.sources?.length||r.sources.includes(m.id))&&(!r.kinds?.length||r.kinds.includes(m.kind)||m.kind==='normal'&&m.eliteEnabled!==false&&r.kinds.includes('elite'))),rule={chanceByDifficulty:r.chanceByDifficulty,quantityMin:r.quantityMin,quantityMax:r.quantityMax,refId:r.id};
@@ -159,7 +161,7 @@
       if(row.kind==='item'){const item=doc.items?.find(x=>x.id===row.key);if(item){row.elements=item.element?[item.element]:[];row.storage=item.type==='healPotion'?'共用治療藥水庫':'共用消耗品庫';use('item',row.key,'consume',item.type==='healPotion'?'自動喝水':'使用消耗品',item.type==='healPotion'?'potions':'items','items.'+doc.items.indexOf(item),{quantity:1});}else if(row.key==='level_scroll'){row.storage='共用材料庫（升級卷軸）';use('item',row.key,'consume','已停用（角色等級已移除）','balanceSettings:progression','balanceSettings.progression');}else if(row.key.startsWith('companion-ticket-')){const p=doc.companions?.find(x=>'companion-ticket-'+x.id===row.key);row.storage='夥伴招募券庫';if(p){if(p.unlockCondition?.type==='achievement'){add('item',row.key,'quest','夥伴解鎖成就','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');add('item',row.key,'mail','成就信箱附件','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}else add('item',row.key,'shop','指定夥伴招募券','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition',{price:p.unlockCondition?.price});use('item',row.key,'consume','解鎖 '+p.name+'／重複券轉換','companionUnlocks','companions.'+doc.companions.indexOf(p)+'.unlockCondition');}}}
       if(row.kind==='equipment'&&row.index!==undefined){const form=doc.equipmentForms?.[row.job]?.[row.slot]?.[row.index];row.jobs=form?.wearableJobs||[row.job];row.elements=(form?.fixedEffects||[]).filter(e=>e.key==='basicElement').map(e=>e.value);use('equipment',row.key,'equip','主角穿戴','equipment','equipmentForms.'+row.job+'.'+row.slot+'.'+row.index);}
     }
-    for(const [job,pack]of (doc.starterPacks||[]).entries())for(const [i,g]of pack.entries())add('equipment','form:'+g.group+':'+g.slot+':'+g.form,'initial',(doc.classes?.[job]?.name||job)+' 初始裝備','starterPacks','starterPacks.'+job+'.'+i);
+    for(const [job,pack]of (doc.starterPacks||[]).entries())for(const [i,g]of pack.entries())add('equipment','form:'+(doc.equipmentForms?.[g.group]?.[g.slot]?.[g.form]?.id||g.group+':'+g.slot+':'+g.form),'initial',(doc.classes?.[job]?.name||job)+' 初始裝備','starterPacks','starterPacks.'+job+'.'+i);
     for(const [job,rows]of (doc.starterPackItems||[]).entries())for(const [i,row]of rows.entries())add(row.kind,row.key,'initial',(doc.classes?.[job]?.name||job)+' 新手禮包','starterPacks','starterPackItems.'+job+'.'+i,{quantity:row.quantity});
     for(const [i,r]of (doc.balanceSettings?.equipment?.salvage?.extraRewards||[]).entries()){const path='balanceSettings.equipment.salvage.extraRewards.'+i;if(r.type==='gem'&&r.key==='random')for(let g=0;g<5;g++)add('gem',gemKey(g),'salvage','品質 '+r.quality+' 分解產物','balanceSettings:equipment',path,{quantity:r.quantity});else add(['ore','dust'].includes(r.type)?'material':r.type,r.type==='ore'?'鍛鐵':r.type==='dust'?'粉塵':r.key,'salvage','品質 '+r.quality+' 分解產物','balanceSettings:equipment',path,{quantity:r.quantity});}
     for(const [i,r]of (doc.inventoryIcons||[]).entries())for(const [j,x]of (r.salvageRewards||[]).entries()){const key=x.type==='ore'?'鍛鐵':x.type==='dust'?'粉塵':x.key,kind=['ore','dust'].includes(x.type)?'material':x.type;add(kind,key,'salvage',(byId.get(r.kind+':'+r.key)?.name||r.key)+' 個別分解','inventoryIcons','inventoryIcons.'+i+'.salvageRewards.'+j,{quantity:x.quantity,refId:r.kind+':'+r.key});}

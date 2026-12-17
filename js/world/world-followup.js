@@ -10,7 +10,7 @@
   // MAPS-length validation on the next reload. Migrate map-dependent fields and
   // hydrate once more after the dynamic map catalog is installed.
   function migrateWorldSaveForCurrentMaps(raw){
-    const d=EmberwildSaveIds.prepareLegacy(JSON.parse(JSON.stringify(raw)),skillSaveTables().maps,skillSaveTables().jobs);
+    const d=EmberwildSaveIds.prepareLegacy(JSON.parse(JSON.stringify(raw)),skillSaveTables().maps,skillSaveTables().jobs,skillSaveTables().forms);
     const validMap=i=>Number.isInteger(i)&&i>=0&&i<MAPS.length;
     const validBoardTask=q=>q&&validMap(q.map)&&EmberwildCommissions.validSource(q,MAPS);
     const scrubBoard=b=>{if(!b||typeof b!=='object')return;if(Array.isArray(b.tasks)){b.tasks=b.tasks.filter(validBoardTask);if(![1,2].includes(b.dailyVersion)&&b.tasks.length!==3)b.next=0;}};

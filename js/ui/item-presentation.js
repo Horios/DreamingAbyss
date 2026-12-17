@@ -34,7 +34,7 @@
     document.documentElement.dataset.itemDisplay=displayMode;refreshDisplayChoices();
   });
   const fallback='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4M12 11v10"/></svg>';
-  function gearIdentity(g){return globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(globalThis.EmberwildTokens?.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:g.boss!==undefined?'boss:'+g.region+':'+g.job:'form:'+(g.formJob??g.job)+':'+g.slot+':'+(g.form||0)});}
+  function gearIdentity(g){return globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(globalThis.EmberwildTokens?.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:g.boss!==undefined?'boss:'+g.region+':'+g.job:(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job),g.slot,g.form||0)||'form:'+(g.formJob??g.job)+':'+g.slot+':'+(g.form||0))});}
   function definition(kind,key){
     if(kind==='item')return globalThis.__EMBERWILD_INVENTORY_STOCK?.item(key);
     if(kind==='token')return exportableBalance().companionTokens?.catalog?.find(t=>t.id===key);

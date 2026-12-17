@@ -213,7 +213,7 @@
       "name": "凝膠護符",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:2",
+      "key": "form:gel-charm",
       "kinds": [
         "normal"
       ],
@@ -233,7 +233,7 @@
       "name": "凝膠護符",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:2",
+      "key": "form:gel-charm",
       "kinds": [
         "elite"
       ],
@@ -253,7 +253,7 @@
       "name": "狼牙綴飾",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:1",
+      "key": "form:wolf-fang-pendant",
       "kinds": [
         "normal"
       ],
@@ -273,7 +273,7 @@
       "name": "狼牙綴飾",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:1",
+      "key": "form:wolf-fang-pendant",
       "kinds": [
         "elite"
       ],
@@ -293,7 +293,7 @@
       "name": "纏藤法杖",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:0:0",
+      "key": "form:vine-staff",
       "kinds": [
         "normal"
       ],
@@ -313,7 +313,7 @@
       "name": "纏藤法杖",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:0:0",
+      "key": "form:vine-staff",
       "kinds": [
         "elite"
       ],
@@ -333,7 +333,7 @@
       "name": "古木之心護腕",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:2:1",
+      "key": "form:ancient-heart-bracer",
       "kinds": [
         "boss"
       ],
@@ -369,11 +369,11 @@
       ],
       "pool": [
         {
-          "key": "form:3:0:0",
+          "key": "form:scepter",
           "weight": 1
         },
         {
-          "key": "form:3:3:0",
+          "key": "form:bracelet",
           "weight": 1
         }
       ]
@@ -399,11 +399,11 @@
       ],
       "pool": [
         {
-          "key": "form:3:0:0",
+          "key": "form:scepter",
           "weight": 1
         },
         {
-          "key": "form:3:3:0",
+          "key": "form:bracelet",
           "weight": 1
         }
       ]
@@ -429,11 +429,11 @@
       ],
       "pool": [
         {
-          "key": "form:2:0:0",
+          "key": "form:longbow",
           "weight": 1
         },
         {
-          "key": "form:2:1:0",
+          "key": "form:leather-vest",
           "weight": 1
         }
       ]
@@ -459,11 +459,11 @@
       ],
       "pool": [
         {
-          "key": "form:2:0:0",
+          "key": "form:longbow",
           "weight": 1
         },
         {
-          "key": "form:2:1:0",
+          "key": "form:leather-vest",
           "weight": 1
         }
       ]
@@ -489,11 +489,11 @@
       ],
       "pool": [
         {
-          "key": "form:1:0:1",
+          "key": "form:crystal-orb",
           "weight": 1
         },
         {
-          "key": "form:1:1:0",
+          "key": "form:cloth-robe",
           "weight": 1
         }
       ]
@@ -519,11 +519,11 @@
       ],
       "pool": [
         {
-          "key": "form:1:0:1",
+          "key": "form:crystal-orb",
           "weight": 1
         },
         {
-          "key": "form:1:1:0",
+          "key": "form:cloth-robe",
           "weight": 1
         }
       ]
@@ -549,11 +549,11 @@
       ],
       "pool": [
         {
-          "key": "form:0:0:0",
+          "key": "form:long-sword",
           "weight": 1
         },
         {
-          "key": "form:0:1:0",
+          "key": "form:iron-armor",
           "weight": 1
         }
       ]
@@ -865,7 +865,7 @@
       "name": "淬毒箭袋",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:2:2",
+      "key": "form:venom-quiver",
       "kinds": [
         "normal"
       ],
@@ -885,7 +885,7 @@
       "name": "淬毒箭袋",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:2:2",
+      "key": "form:venom-quiver",
       "kinds": [
         "elite"
       ],
@@ -905,7 +905,7 @@
       "name": "竊盜手套",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:3",
+      "key": "form:thief-gloves",
       "kinds": [
         "normal"
       ],
@@ -925,7 +925,7 @@
       "name": "竊盜手套",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:3",
+      "key": "form:thief-gloves",
       "kinds": [
         "elite"
       ],
@@ -945,7 +945,7 @@
       "name": "鷹羽飾劍",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:0:1",
+      "key": "form:eagle-feather-sword",
       "kinds": [
         "normal"
       ],
@@ -965,7 +965,7 @@
       "name": "鷹羽飾劍",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:0:1",
+      "key": "form:eagle-feather-sword",
       "kinds": [
         "elite"
       ],
@@ -1001,11 +1001,11 @@
       ],
       "pool": [
         {
-          "key": "form:2:0:3",
+          "key": "form:rapid-crossbow",
           "weight": 1
         },
         {
-          "key": "form:2:1:1",
+          "key": "form:windrunner-armor",
           "weight": 1
         }
       ]
@@ -1031,11 +1031,11 @@
       ],
       "pool": [
         {
-          "key": "form:2:0:3",
+          "key": "form:rapid-crossbow",
           "weight": 1
         },
         {
-          "key": "form:2:1:1",
+          "key": "form:windrunner-armor",
           "weight": 1
         }
       ]
@@ -1061,11 +1061,11 @@
       ],
       "pool": [
         {
-          "key": "form:0:0:2",
+          "key": "form:wild-steel-sword",
           "weight": 1
         },
         {
-          "key": "form:0:2:1",
+          "key": "form:cast-steel-shield",
           "weight": 1
         }
       ]
@@ -1091,11 +1091,11 @@
       ],
       "pool": [
         {
-          "key": "form:0:0:2",
+          "key": "form:wild-steel-sword",
           "weight": 1
         },
         {
-          "key": "form:0:2:1",
+          "key": "form:cast-steel-shield",
           "weight": 1
         }
       ]
@@ -1121,11 +1121,11 @@
       ],
       "pool": [
         {
-          "key": "form:1:0:2",
+          "key": "form:sandcrystal-staff",
           "weight": 1
         },
         {
-          "key": "form:3:0:1",
+          "key": "form:holy-silver-scepter",
           "weight": 1
         }
       ]
@@ -1151,11 +1151,11 @@
       ],
       "pool": [
         {
-          "key": "form:1:0:2",
+          "key": "form:sandcrystal-staff",
           "weight": 1
         },
         {
-          "key": "form:3:0:1",
+          "key": "form:holy-silver-scepter",
           "weight": 1
         }
       ]
@@ -1333,7 +1333,7 @@
       "name": "石之心",
       "enabled": true,
       "type": "equipment",
-      "key": "form:4:3:4",
+      "key": "form:stone-heart",
       "kinds": [
         "boss"
       ],
@@ -1369,11 +1369,11 @@
       ],
       "pool": [
         {
-          "key": "form:0:1:1",
+          "key": "form:wasteland-heavy-armor",
           "weight": 1
         },
         {
-          "key": "form:1:1:1",
+          "key": "form:sandwalker-robe",
           "weight": 1
         }
       ]

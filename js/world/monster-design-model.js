@@ -39,6 +39,8 @@
   function equipmentRef(key,doc){
     let match=String(key).match(/^form:(\d+):(\d+):(\d+)$/);
     if(match){const [job,slot,index]=match.slice(1).map(Number),form=doc.equipmentForms?.[job]?.[slot]?.[index];return form?{job,slot,index,form}:null;}
+    match=String(key).match(/^form:([a-z][a-z0-9-]{0,59})$/);
+    if(match)for(const [job,slots] of (doc.equipmentForms||[]).entries())for(const [slot,list] of (slots||[]).entries())for(const [index,form] of (list||[]).entries())if(form?.id===match[1])return {job,slot,index,form};
     match=String(key).match(/^boss:(\d+):(\d+)$/);
     if(match){const [region,job]=match.slice(1).map(Number),map=doc.balanceSettings?.maps?.catalog?.[region];return map&&doc.classes?.[job]?{region,job}:null;}
     return null;

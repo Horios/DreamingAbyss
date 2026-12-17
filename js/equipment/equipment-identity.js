@@ -267,7 +267,7 @@
       return region===0||(region===undefined&&g.boss===0);
     }
     const fj=equipmentFormGroup(g),form=baseFormForGear(g);
-    if(!form||form.id==='job4-slot3-form0')return false;
+    if(!form||form.id==='journey-charm')return false;
     // 只接受技能裝備（怪物專屬）與 BOSS 製作裝備，普通掉落裝備不能施予恩賜。
     return fj===4&&MAP0_EXCLUSIVE_FORM_IDS.has(form.id);
   }

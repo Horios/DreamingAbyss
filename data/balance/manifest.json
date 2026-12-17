@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 186,
+  "dataRevision": 188,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "73cc138616430d801f8f37322eafbf8958f31da62a8e09814a7537bf24ebb2b3",
-    "bytes": 458532
+    "sha256": "d71f469b68e3cbf21269d28edb2e36e1e77346843972c99fac8601e321256421",
+    "bytes": 459007
   },
   "layout": {
     "": [
@@ -214,9 +214,9 @@
       "file": "world/drops.json",
       "source": "balanceSettings.drops",
       "present": true,
-      "version": 23,
-      "sha256": "57fe0fee2baebd43e8b45e78e502da54efae36c1ce215bfa8a1007ad7dcf8e91",
-      "bytes": 27501,
+      "version": 24,
+      "sha256": "3d052618ad62e601104001cb537ba3361d5f3034067325e460365122feb24ac6",
+      "bytes": 27844,
       "dependsOn": [
         "items/items",
         "world/monsters"
@@ -436,9 +436,9 @@
       "file": "equipment/forms.json",
       "source": "equipmentForms",
       "present": true,
-      "version": 15,
-      "sha256": "8ab1b434a2dff44e2a8c0e6a12f8677c27825e94d6bc1eb3ee3fb7e63e574759",
-      "bytes": 14929,
+      "version": 16,
+      "sha256": "16b2190a8b2313d23c5e0bb82895230a8ccef5d50ceb375e26b10eab1a04248f",
+      "bytes": 14811,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -483,9 +483,9 @@
       "file": "equipment/settings.json",
       "source": "balanceSettings.equipment",
       "present": true,
-      "version": 15,
-      "sha256": "f97224a302ba16bf29bb4b2ab53149dfd45999610ff74a18b2018f0092801126",
-      "bytes": 7234,
+      "version": 16,
+      "sha256": "f7686c9e89c866b69536e599f856c502e6e649ba0fa7c97a3cf488b6a6d90fbf",
+      "bytes": 7319,
       "dependsOn": [],
       "validators": [
         "field-rules",
@@ -522,9 +522,9 @@
       "file": "items/inventory-icons.json",
       "source": "inventoryIcons",
       "present": true,
-      "version": 32,
-      "sha256": "a8523c75a98d0da9c0b79873f6dec8d0153ee0107726c293e82db2db827127c6",
-      "bytes": 18375,
+      "version": 33,
+      "sha256": "31038c856baa70051e4e92a11d8a8113686094a34164da13d8a8301e9950261e",
+      "bytes": 18773,
       "dependsOn": [
         "characters/classes",
         "characters/companion-settings",
@@ -619,9 +619,9 @@
       "file": "systems/story.json",
       "source": "story",
       "present": true,
-      "version": 40,
-      "sha256": "b8fd5e6d98189e2bfc330a6800848bf2139d08d166ec1fea58272b4bdea435d3",
-      "bytes": 26511,
+      "version": 41,
+      "sha256": "0e7bc1e2b46acc8107f38b7c15fe1b2b0d40ae13d08d8660449f6ced91338322",
+      "bytes": 26508,
       "dependsOn": [
         "combat/skills",
         "equipment/forms",
@@ -642,9 +642,9 @@
       "file": "systems/shop.json",
       "source": "shopSettings",
       "present": true,
-      "version": 11,
-      "sha256": "435aad9ae38c74eb304b48c50c8ff7436298d555e672d4634db7fe1d131bd840",
-      "bytes": 15614,
+      "version": 12,
+      "sha256": "0da02489155efaa33549347a4575eb142ea9b7d2797e256d8e7f4aed8aba610b",
+      "bytes": 15384,
       "dependsOn": [
         "items/items",
         "world/maps"

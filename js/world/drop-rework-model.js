@@ -24,9 +24,16 @@
     const nextSettings={...settings,drops:{...settings.drops,entries}};
     return settings===doc?nextSettings:{...doc,balanceSettings:nextSettings};
   }
-  function parseForm(key){const m=String(key).match(FORM);return m?{job:Number(m[1]),slot:Number(m[2]),index:Number(m[3])}:null;}
+  // 一般裝備引用：資料寫 form:<外型id>；舊資料 form:<職業>:<部位>:<序號> 仍可讀。回傳外型在裝備表內的位置。
+  const liveForms=()=>typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:null;
+  function formRefById(id,forms=liveForms()){
+    for(const [job,slots] of (Array.isArray(forms)?forms:[]).entries())for(const [slot,list] of (Array.isArray(slots)?slots:[]).entries())for(const [index,f] of (Array.isArray(list)?list:[]).entries())if(f?.id===id)return {job,slot,index};
+    return null;
+  }
+  function parseForm(key,forms){const m=String(key).match(FORM);if(m)return {job:Number(m[1]),slot:Number(m[2]),index:Number(m[3])};const n=/^form:([a-z][a-z0-9-]{0,59})$/.exec(String(key));return n?formRefById(n[1],forms):null;}
+  const formKey=(job,slot,index,forms=liveForms())=>{const id=forms?.[job]?.[slot]?.[index]?.id;return id?'form:'+id:null;};
   /* formExists(ref) checks the general equipment catalogue (optional); gemCount is the number of gem ids. */
-  function ruleIssues(r,{formExists,gemCount=15}={}){
+  function ruleIssues(r,{formExists,gemCount=15,forms}={}){
     const out=[];if(!r||!NEW_TYPES.includes(r.type))return out;
     const pool=r.pool,max=r.type==='monsterGear'?2:3;
     if(!Array.isArray(pool)||pool.length<1||pool.length>max){out.push((r.type==='monsterGear'?'怪物一般裝備池需要 1～2 種裝備：':'寶石掉落池需要 1～3 種寶石：')+r.id);return out;}
@@ -34,7 +41,7 @@
     for(const p of pool){
       if(!p||typeof p.key!=='string'||keys.has(p.key)||!Number.isFinite(p.weight)||p.weight<=0||p.weight>1e6){out.push('掉落池項目無效或重複：'+r.id);continue;}
       keys.add(p.key);
-      if(r.type==='monsterGear'){const ref=parseForm(p.key);if(!ref||formExists&&!formExists(ref))out.push('怪物一般裝備池引用不存在的一般裝備：'+r.id+' '+p.key);}
+      if(r.type==='monsterGear'){const ref=parseForm(p.key,forms);if(!ref||formExists&&!formExists(ref))out.push('怪物一般裝備池引用不存在的一般裝備：'+r.id+' '+p.key);}
       else if(!(((globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(p.key))>=0&&(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(p.key)<gemCount))out.push('寶石掉落池引用不存在的寶石：'+r.id+' '+p.key);
     }
     if(r.type==='monsterGear'&&r.sources?.length!==1)out.push('怪物一般裝備池只能對應一種怪物：'+r.id);
@@ -65,7 +72,7 @@
     if(!Array.isArray(cfg.quantityByLevel)||cfg.quantityByLevel.some(n=>!Number.isSafeInteger(n)||n<0||n>9999))out.push('專屬素材消耗量必須是 0～9999 的整數陣列');
     if(!Array.isArray(cfg.bindings))out.push('專屬素材對應必須是陣列');
     else{const seen=new Set();for(const b of cfg.bindings){
-      if(!b||typeof b.equipment!=='string'||!/^(?:form:4:\d:\d{1,2}|boss:\d{1,2})$/.test(b.equipment)||seen.has(b.equipment)||typeof b.material!=='string'||!b.material.trim()||b.material.length>100||typeof b.monster!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(b.monster)){out.push('專屬素材對應無效或重複：'+(b?.equipment??''));continue;}
+      if(!b||typeof b.equipment!=='string'||!/^(?:form:4:\d:\d{1,2}|form:[a-z][a-z0-9-]{0,59}|boss:\d{1,2})$/.test(b.equipment)||seen.has(b.equipment)||typeof b.material!=='string'||!b.material.trim()||b.material.length>100||typeof b.monster!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(b.monster)){out.push('專屬素材對應無效或重複：'+(b?.equipment??''));continue;}
       seen.add(b.equipment);}}
     return out;
   }
@@ -109,6 +116,6 @@
     if(settings===undefined)return [];const b=settings?.dustByTier;
     return !Array.isArray(b)||b.length!==3||b.some(n=>!Number.isSafeInteger(n)||n<0||n>1e9)?['寶石分解粉塵必須是 3 個非負整數']:[];
   }
-  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
+  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,formRefById,formKey,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
   root.EmberwildDropRework=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

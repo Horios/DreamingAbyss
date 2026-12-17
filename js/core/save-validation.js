@@ -8,7 +8,7 @@
 // Runs only when the loaded catalogue is the slim one; target indexes are looked up by form id.
 const REMOVED_CRAFT_MATERIALS=new Set(['紅色草','藍色草','紅色草泥','小蟲','清水','藥水瓶']);
 const SLIM_REMOVED_FORM_IDS=new Set(['job0-slot0-form1','job0-slot1-form1','job1-slot0-form1','job1-slot1-form1','job2-slot0-form2','job2-slot1-form1','job3-slot0-form1','job3-slot0-form2','job3-slot1-form0','job3-slot1-form1']);
-const SLIM_ARMOR_BY_CLASS=['job0-slot1-form0','job1-slot1-form0','job2-slot1-form0','job1-slot1-form0'];
+const SLIM_ARMOR_BY_CLASS=['iron-armor','cloth-robe','leather-vest','cloth-robe'];
 function slimFormRef(id){if(typeof ITEM_FORMS==='undefined')return null;for(let group=0;group<ITEM_FORMS.length;group++)for(let slot=0;slot<(ITEM_FORMS[group]||[]).length;slot++){const index=(ITEM_FORMS[group][slot]||[]).findIndex(f=>f?.id===id);if(index>=0)return {group,slot,index,form:ITEM_FORMS[group][slot][index]};}return null;}
 function slimEquipmentTarget(g,wearerJob){
  if(!g||typeof g!=='object'||g.boss!==undefined||g.tokenId!==undefined||g.devWeaponTypeOverride||!Number.isInteger(g.form)||!Number.isInteger(g.slot))return null;
@@ -27,17 +27,17 @@ function slimEquipmentTarget(g,wearerJob){
  if(g.slot!==0)return null;
  if(current){
   // Index 1 of the warrior and mage weapons was 穿甲槍／霜紋杖 before v0.215 and is the axe／水晶球 now.
-  if((group===0||group===1)&&g.form===1&&g.weaponType!==current.weaponType)return group===0?'job0-slot0-form0':'job1-slot0-form0';
+  if((group===0||group===1)&&g.form===1&&g.weaponType!==current.weaponType)return group===0?'long-sword':'wooden-staff';
   return null;
  }
- if(group===0)return g.form===2?'job0-slot0-form2':'job0-slot0-form0';
- if(group===1)return g.form===2?'job1-slot0-form2':'job1-slot0-form0';
- if(group===2)return 'job2-slot0-form0';
- return 'job3-slot0-form0';
+ if(group===0)return g.form===2?'great-axe':'long-sword';
+ if(group===1)return g.form===2?'crystal-orb':'wooden-staff';
+ if(group===2)return 'longbow';
+ return 'scepter';
 }
 function migrateSlimEquipmentForms(list,{wearerJob=null,worn=null}={}){
  if(!Array.isArray(list)||typeof ITEM_FORMS==='undefined')return list;
- const forms=ITEM_FORMS.flat(2);if(forms.some(f=>SLIM_REMOVED_FORM_IDS.has(f?.id))||!forms.some(f=>f?.id==='job0-slot0-form2'))return list;
+ const forms=ITEM_FORMS.flat(2);if(forms.some(f=>SLIM_REMOVED_FORM_IDS.has(f?.id))||!forms.some(f=>f?.id==='great-axe'))return list;
  const wornIds=new Set(Array.isArray(worn)?worn.filter(Boolean):[]);
  for(const g of list){
   const id=slimEquipmentTarget(g,wornIds.has(g?.id)?wearerJob:null);if(!id)continue;

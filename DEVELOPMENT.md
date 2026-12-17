@@ -3261,3 +3261,13 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 測試：驗證純模型的測試改用 `tests/balance-runtime-doc.cjs`（遊戲載入後的資料）；直接檢查資料的斷言改為職業 id。
 - 驗證：瀏覽器開機、新建角色、讀使用者存檔、各分頁無錯誤；`exportableBalance()` 輸出職業 id，執行期為位置；平衡編輯器測試 23 項通過。
 - 尚未處理：技能 `adapter.index`（職業技能表內的位置）與裝備外型 `form:<職業>:<部位>:<序號>` 仍以位置引用。
+
+## v0.341 裝備外型改用 id 引用
+
+- 外型 id 去掉位置：`job0-slot0-form0` → `long-sword` 等 37 個（對照見本節下方），既有的具名 id（`vine-staff` 等）不變。裝備圖檔由 `eq_form_<職業>_<部位>_<序號>.webp` 改名為 `eq_<外型id>.webp`。
+- 一般裝備引用由 `form:<職業>:<部位>:<序號>` 改為 `form:<外型id>`：掉落池、裝備掉落、專屬強化對應、物品目錄、新手禮包、預設資料。`EmberwildDropRework.parseForm` 同時接受兩種寫法並新增 `formKey`、`formRefById`；`EmberwildMonsterDesign.equipmentRef` 接受外型 id。
+- 存檔（`formSaveFormat: 1`）：裝備存 `formId`，不存外型序號 `form`；讀檔時依目前的外型表換回序號，外型被刪除時改用該部位第一個外型。舊存檔照舊讀取。
+- 測試：`tests/id-save-forms.test.cjs`（含外型順序改變、外型刪除）、`tests/form-id-refs.test.cjs`（發布資料的外型引用都能解析）。
+- 驗證：瀏覽器開機、新建角色、讀使用者存檔、各分頁無錯誤；存檔內裝備為外型 id。
+- 對照：長劍 long-sword、巨斧 great-axe、荒野鋼劍 wild-steel-sword、破岩戰斧 rockbreaker-axe、鐵甲 iron-armor、荒原重甲 wasteland-heavy-armor、皮盾 leather-shield、鋼鑄圓盾 cast-steel-shield、木腕甲 wooden-bracer、鐵鍛護腕 forged-iron-bracer、木杖 wooden-staff、水晶球 crystal-orb、砂晶法杖 sandcrystal-staff、秘紋法球 rune-orb、布袍 cloth-robe、行沙法袍 sandwalker-robe、法書 spellbook、荒野魔典 wild-grimoire、硬木符印 hardwood-sigil、晶砂符印 crystal-sand-sigil、長弓 longbow、手弩 hand-crossbow、獵風長弓 windhunter-bow、疾射連弩 rapid-crossbow、皮衣 leather-vest、風行輕甲 windrunner-armor、皮箭袋 leather-quiver、強化箭囊 reinforced-quiver、木戒指 wooden-ring、銅鍛指環 forged-copper-ring、權杖 scepter、聖銀權杖 holy-silver-scepter、聖徽 holy-emblem、銀紋聖徽 silver-emblem、手鍊 bracelet、靈石手鍊 spirit-stone-bracelet、啟程護符 journey-charm。
+- 尚未處理：BOSS 裝備 key `boss:<地圖位置>:<職業位置>`、技能 `adapter.index`。

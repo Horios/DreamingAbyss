@@ -19,16 +19,16 @@ test('Direct equipment stats and each displayed contribution are integral and mo
   }
 });test('accessory forms each have their own base and enhancement rule',()=>{
   const A=(id,p)=>curve.accessoryStats(id,p);
-  assert.deepEqual(A('job3-slot3-form0',0).total,{atk:0,hp:0,def:0});assert.deepEqual(A('job3-slot3-form0',0).effects,[{key:'crit',value:1}]);
-  assert.deepEqual(A('job3-slot3-form0',3).total,{atk:3,hp:0,def:0});assert.equal(A('job3-slot3-form0',4).effects[0].value,3);
-  assert.deepEqual(A('job2-slot3-form0',2).total,{atk:5,hp:0,def:0});
-  assert.equal(A('job3-slot2-form0',3).effects[0].key,'restHp');assert.equal(A('job3-slot2-form0',3).effects[0].value,2.5);
-  assert.equal(A('job1-slot3-form0',1).effects[0].key,'restMp');assert.equal(A('job1-slot3-form0',1).effects[0].value,1.5);
-  assert.deepEqual(A('job0-slot3-form0',5).total,{atk:0,hp:16,def:0});
-  assert.equal(A('job0-slot0-form0',1),null);
+  assert.deepEqual(A('bracelet',0).total,{atk:0,hp:0,def:0});assert.deepEqual(A('bracelet',0).effects,[{key:'crit',value:1}]);
+  assert.deepEqual(A('bracelet',3).total,{atk:3,hp:0,def:0});assert.equal(A('bracelet',4).effects[0].value,3);
+  assert.deepEqual(A('wooden-ring',2).total,{atk:5,hp:0,def:0});
+  assert.equal(A('holy-emblem',3).effects[0].key,'restHp');assert.equal(A('holy-emblem',3).effects[0].value,2.5);
+  assert.equal(A('hardwood-sigil',1).effects[0].key,'restMp');assert.equal(A('hardwood-sigil',1).effects[0].value,1.5);
+  assert.deepEqual(A('wooden-bracer',5).total,{atk:0,hp:16,def:0});
+  assert.equal(A('long-sword',1),null);
 });
 test('mage and archer off-hands have their own base and enhancement rule',()=>{
-  assert.deepEqual(curve.accessoryStats('job1-slot2-form0',2).total,{atk:5,hp:0,def:0});
-  const q=curve.accessoryStats('job2-slot2-form0',3);assert.deepEqual(q.total,{atk:3,hp:0,def:0});assert.deepEqual(q.effects,[{key:'speedPct',value:6}]);
-  assert.equal(curve.accessoryStats('job0-slot2-form0',1),null);
+  assert.deepEqual(curve.accessoryStats('spellbook',2).total,{atk:5,hp:0,def:0});
+  const q=curve.accessoryStats('leather-quiver',3);assert.deepEqual(q.total,{atk:3,hp:0,def:0});assert.deepEqual(q.effects,[{key:'speedPct',value:6}]);
+  assert.equal(curve.accessoryStats('leather-shield',1),null);
 });

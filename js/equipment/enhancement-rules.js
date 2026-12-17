@@ -50,7 +50,7 @@
   const levelMultiplier=g=>Math.max(1,Math.ceil((Number(typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g?.equipmentLevel)||1)/Math.max(1,Number(settings().costLevelStep)||5)));
   /* v0.206: monster-exclusive equipment (catalogue key form:4:* or a BOSS template boss:<region>) also spends the material
      bound to it in balanceSettings.equipment.exclusiveEnhance.bindings, quantityByLevel[target-1] per attempt. */
-  const exclusiveKey=g=>!g||isToken(g)?null:g.boss!==undefined?'boss:'+g.boss:g.formJob===4&&Number.isInteger(g.form)?'form:4:'+g.slot+':'+g.form:null;
+  const exclusiveKey=g=>!g||isToken(g)?null:g.boss!==undefined?'boss:'+g.boss:g.formJob===4&&Number.isInteger(g.form)?(EmberwildDropRework.formKey(4,g.slot,g.form)||'form:4:'+g.slot+':'+g.form):null;
   function exclusiveCost(g,target){
     const key=exclusiveKey(g);if(!key)return null;const cfg=GAMEPLAY_SETTINGS.equipment?.exclusiveEnhance,b=cfg?.bindings?.find(x=>x.equipment===key);if(!b)return null;
     return {material:b.material,monster:b.monster,quantity:Math.max(0,Math.floor(Number(cfg.quantityByLevel?.[target-1])||0))};
