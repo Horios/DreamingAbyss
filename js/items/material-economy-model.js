@@ -15,7 +15,7 @@
  function calibrateDust(d){
   const rows=d.balanceSettings.drops.entries;d.balanceSettings.drops.entries=rows.filter(r=>!(r.type==='material'&&r.key==='粉塵'));
   maps(d).forEach((m,mi)=>{const mix=killMix(d,mi),mult=k=>k==='elite'?3:1,denom=mix.reduce((s,x)=>s+x.share*mult(x.kind),0),base=m.recommendedGearLevel/36/denom;
-   for(const kind of [...new Set(mix.map(x=>x.kind))]){const target=base*mult(kind),quantity=Math.max(1,Math.ceil(target*1.8));if(quantity>999)throw Error('粉塵掉落數量超過上限');d.balanceSettings.drops.entries.push({id:`base_dust_map${mi}_${kind}`,name:'粉塵',enabled:true,type:'material',key:'粉塵',kinds:[kind],chanceByDifficulty:[1,1.4,1.8].map(x=>target*x/quantity),quantityMin:quantity,quantityMax:quantity,sources:[...new Set(mix.filter(x=>x.kind===kind).map(x=>x.id))],independent:true});}
+   for(const kind of [...new Set(mix.map(x=>x.kind))]){const target=base*mult(kind),quantity=Math.max(1,Math.ceil(target*1.8));if(quantity>999)throw Error('粉塵掉落數量超過上限');d.balanceSettings.drops.entries.push({id:`base_dust_${m.id}_${kind}`,name:'粉塵',enabled:true,type:'material',key:'粉塵',kinds:[kind],chanceByDifficulty:[1,1.4,1.8].map(x=>target*x/quantity),quantityMin:quantity,quantityMax:quantity,sources:[...new Set(mix.filter(x=>x.kind===kind).map(x=>x.id))],independent:true});}
   });return d;
  }
  const api={killMix,expected,calibrateDust};root.EmberwildMaterialEconomy=api;if(typeof module==='object'&&module.exports)module.exports=api;

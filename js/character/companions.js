@@ -118,9 +118,9 @@
     p.companionNames=storedNames(p.companionNames);
     // Preserve only acquired snapshots; new recruits come from the live catalog.
     const owned=new Set(p.members.map(h=>h.companionId).filter(id=>id!==undefined));
-    for(const id of Object.keys(p.companionProfiles))if(!owned.has(Number(id)))delete p.companionProfiles[id];
+    for(const id of Object.keys(p.companionProfiles))if(!owned.has(id))delete p.companionProfiles[id];
     const known=new Set([...owned,...plans.map(plan=>plan.id)]);
-    for(const id of Object.keys(p.companionNames))if(!known.has(Number(id)))delete p.companionNames[id];
+    for(const id of Object.keys(p.companionNames))if(!known.has(id))delete p.companionNames[id];
     for(const plan of plans){
       const member=p.members.find(h=>h.companionId===plan.id);
       if(!member)continue;
@@ -135,7 +135,7 @@
       if(member)member.name=plan.name;
     }
   }
-  function rosterPlansFor(p){return [...new Map([...plans,...Object.values(p?.companionProfiles||{})].map(x=>[x.id,x])).values()].sort((a,b)=>a.id-b.id);}
+  function rosterPlansFor(p){return [...new Map([...plans,...Object.values(p?.companionProfiles||{})].map(x=>[x.id,x])).values()];}
   function applyPlan(h,{fullHealth=false}={}){
     const plan=companionPlan(h);if(!plan)return;
     h.name=plan.name;

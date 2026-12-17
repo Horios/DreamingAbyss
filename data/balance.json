@@ -7877,7 +7877,7 @@
           "independent": true
         },
         {
-          "id": "base_dust_map0_normal",
+          "id": "base_dust_map-nameless-forest_normal",
           "name": "粉塵",
           "enabled": true,
           "type": "material",
@@ -7900,7 +7900,7 @@
           "independent": true
         },
         {
-          "id": "base_dust_map0_elite",
+          "id": "base_dust_map-nameless-forest_elite",
           "name": "粉塵",
           "enabled": true,
           "type": "material",
@@ -8445,7 +8445,7 @@
           "independent": true
         },
         {
-          "id": "base_dust_map1_normal",
+          "id": "base_dust_map-outer-wilds_normal",
           "name": "粉塵",
           "enabled": true,
           "type": "material",
@@ -8468,7 +8468,7 @@
           "independent": true
         },
         {
-          "id": "base_dust_map1_elite",
+          "id": "base_dust_map-outer-wilds_elite",
           "name": "粉塵",
           "enabled": true,
           "type": "material",

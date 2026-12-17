@@ -2,11 +2,11 @@
   "schema": "dreaming-abyss-balance-modules-v1",
   "formatVersion": 1,
   "documentSchema": "emberwild-balance-v1",
-  "dataRevision": 177,
+  "dataRevision": 178,
   "integrated": {
     "file": "data/balance.json",
-    "sha256": "7ef6d6fedbfec2aa118df9497c295c25a386ea8ef07e1bfa045c54c5cbd73b55",
-    "bytes": 456599
+    "sha256": "ba4933e53f11f377d7fa14177f5419cab79a20e67e2307bd751a0c976511227d",
+    "bytes": 456651
   },
   "layout": {
     "": [
@@ -214,9 +214,9 @@
       "file": "world/drops.json",
       "source": "balanceSettings.drops",
       "present": true,
-      "version": 19,
-      "sha256": "e1bd000587a4823709d958e507fc3d063856073af096a596091dee68552f3fac",
-      "bytes": 27021,
+      "version": 20,
+      "sha256": "7fd4fa4009525df4f30eec4415b34fe9389d975d694350e10a640a7daee60bb0",
+      "bytes": 27073,
       "dependsOn": [
         "items/items",
         "world/monsters"

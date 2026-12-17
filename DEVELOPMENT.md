@@ -3183,3 +3183,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `js/combat/battle-configuration.js`：快照驗證接受 id 物件，檢查技能 id 屬於該職業、等級 0～5；舊陣列快照照舊接受。
 - `index.html`：該檔快取參數更新為 `20261216-v0336-05`。
 - 驗證：新建角色開始探索後，存檔可通過 `validateParty`；戰鬥中重新整理兩次都讀取主要存檔，無載入警告。
+
+## v0.336.06 修復夥伴模板讀檔被清空
+
+- `js/character/companions.js`：`companionId` 已是字串，清理存檔夥伴模板時仍用 `Number(id)` 比對，已招募夥伴的模板每次讀檔都被刪除；名冊排序用 `a.id-b.id` 得到 NaN，改照資料表順序。
+- 粉塵掉落 id 由 `base_dust_map0_*` 改為 `base_dust_<地圖id>_*`。新增 `tests/string-id-compare.test.cjs`。
