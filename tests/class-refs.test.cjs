@@ -1,0 +1,39 @@
+'use strict';
+// 平衡資料的職業引用：資料用職業 id，載入時轉成執行期位置，匯出時轉回。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const R = require('../js/character/class-refs.js');
+// 載入各系統的純模型，讓 inspect 跑到與遊戲相同的系統驗證。
+for (const f of ['../js/items/gem-ids.js', '../js/skills/skill-system-model.js', '../js/combat/seconds-schema.js', '../js/story/story-model.js']) require(f);
+const D = require('../js/balance/balance-document.js');
+const published = () => structuredClone(require('../data/balance.json'));
+
+test('轉成執行期再轉回，與發布資料完全相同', () => {
+  const d = published();
+  assert.deepEqual(R.toData(R.toRuntime(structuredClone(d))), d);
+});
+test('執行期資料的職業引用都是位置，重複轉換結果不變', () => {
+  const run = R.toRuntime(published());
+  const jobs = [...run.companions.map(c => c.job), ...run.skillSystem.classRules.map(r => r.job), ...run.balanceSettings.combat.seconds.classes.map(c => c.job),
+    ...run.shopSettings.equipmentStages.flatMap(s => s.entries.map(e => e.job)), ...run.equipmentForms.flat(2).flatMap(f => f.wearableJobs || []),
+    ...run.skillSystem.definitions.flatMap(s => [...(s.jobs || []), ...(s.adapter ? [s.adapter.job] : [])])];
+  assert.ok(jobs.length > 50);
+  assert.ok(jobs.every(j => Number.isInteger(j) && j >= 0 && j < run.classes.length), JSON.stringify(jobs.filter(j => !Number.isInteger(j))));
+  assert.deepEqual(R.toRuntime(structuredClone(run)), run);
+});
+test('資料裡的職業引用都是職業 id', () => {
+  const d = published(), ids = d.classes.map(c => c.id);
+  assert.deepEqual(ids, ['warrior', 'mage', 'archer', 'priest']);
+  assert.ok(d.companions.every(c => ids.includes(c.job)));
+  assert.ok(d.skillSystem.classRules.every(r => ids.includes(r.job)));
+});
+test('發布資料通過系統驗證，且驗證不修改傳入的資料', () => {
+  const d = published(), before = JSON.stringify(d);
+  assert.deepEqual(D.inspect(d), []);
+  assert.equal(JSON.stringify(d), before);
+});
+test('不存在的職業 id 會被系統驗證擋下', () => {
+  const d = published();
+  d.balanceSettings.combat.seconds.classes[0].job = 'no-such-class';
+  assert.ok(D.inspect(d).some(x => x.field === 'balanceSettings.combat.seconds'));
+});

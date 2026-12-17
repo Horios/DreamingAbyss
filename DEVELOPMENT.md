@@ -3275,3 +3275,7 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 ## v0.341.01 平衡編輯器驗證時轉換職業引用
 
 - `js/balance/export-finalize.js`：`validateBalanceConfig` 先把職業 id 轉成執行期位置再驗證。平衡編輯器直接以匯出格式（職業 id）呼叫驗證，v0.340.01 起會被秒數戰鬥設定等驗證拒絕。
+
+## v0.341.02 補職業引用轉換的測試
+
+- 新增 `tests/class-refs.test.cjs`：發布資料轉成執行期再轉回完全相同；執行期職業引用都是位置且重複轉換不變；資料用職業 id；發布資料載入各系統模型後 `EmberwildBalanceDocument.inspect` 無錯誤且不修改傳入資料；不存在的職業 id 會被擋下。
