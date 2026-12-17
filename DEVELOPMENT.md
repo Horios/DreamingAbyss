@@ -3376,3 +3376,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 洛恩被動 `lorne-attack-boost`（攻擊強化）改為 `lorne-veteran-respite`（老兵喘息）：新增被動效果 `restHpPct`，值 100，戰鬥外休息時自身恢復生命加倍（`js/combat/seconds-runtime.js`）。
 - 老兵喘息使用專屬圖示 `data/art/skills/sk_veteran_respite.webp`。
 - `js/ui/title-screen.js`：存檔改存職業 id（`warrior`）後，標題畫面仍要求 `job` 為整數，欄位顯示「存檔資料無法判讀」但實際可讀取。改為先把職業 id 轉回職業位置再判讀。
+
+## v0.343.11 老兵喘息在測試版沒有生效
+
+- v0.343.10 改了 `passive-model.js`、`seconds-runtime.js`、`companions.js`、`title-screen.js`、`skill-art.js` 卻沒有更新 `index.html` 的快取參數，瀏覽器沿用舊程式讀新資料：舊的被動合約不認得 `restHpPct`，被動定義整批被拒，老兵喘息不顯示也不生效；存檔欄位與圖示修正也沒有載入。六支檔案的快取參數改為 `20261217-v0343-11`。
+- `restHpPct` 加入 `companions.js` 與 `battle-summary.js` 的非屬性被動清單，不再被當作角色數值套用或顯示。

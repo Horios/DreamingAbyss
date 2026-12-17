@@ -143,7 +143,7 @@
  const effectLabels={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'承受傷害增加',critical:'暴擊率提升',regen:'持續恢復最大生命',slow:'速度降低',skillSlow:'速度降低',speedPct:'速度提升',haste:'速度提升',followup:'追打',poison:'中毒',blind:'致盲'};
  const PURE_STAT_BUFF_EFFECTS=new Set(['attack','power','guard','critical','speedPct','haste']);
  const PURE_STAT_DEBUFF_EFFECTS=new Set(['weaken','fracture','damageAmp','slow','skillSlow']);
- const NON_STAT_PASSIVE_KEYS=new Set(['regenPerSecond','smallPotionHealPct','lowHpFullHeal','killBonusGoldChance','killBonusMaterialChance']);
+ const NON_STAT_PASSIVE_KEYS=new Set(['regenPerSecond','restHpPct','smallPotionHealPct','lowHpFullHeal','killBonusGoldChance','killBonusMaterialChance']);
  const NON_STAT_CUSTOM_MODS=new Set(['damageSpread','taunt','polymorph','freeze','frost','fear']);
  function isPureStatStatus(entry){
   if(entry.sourceType==='effect'){return PURE_STAT_BUFF_EFFECTS.has(entry.effectKind)||PURE_STAT_DEBUFF_EFFECTS.has(entry.effectKind);}
