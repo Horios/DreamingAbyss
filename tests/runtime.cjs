@@ -1,10 +1,5 @@
 const fs=require('node:fs');
 const path=require('node:path');
-function balanceRoot(root=path.resolve(__dirname,'..')) {
-  const candidates=[process.env.EMBERWILD_BALANCE_ROOT,path.resolve(root,'../DreamingAbyss-BalanceEditor'),path.resolve(root,'../Emberwild-Balance')].filter(Boolean);
-  for(const candidate of candidates)if(fs.existsSync(path.join(candidate,'balance-editor.html')))return path.resolve(candidate);
-  throw Error('找不到平衡器 balance-editor.html；請設定 EMBERWILD_BALANCE_ROOT 或將 DreamingAbyss-BalanceEditor（相容舊名 Emberwild-Balance）放在遊戲同層目錄。');
-}
 async function openRuntime(root,entry='index.html',storage={},options={}) {
   const {chromium}=require('playwright');
   const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})});
@@ -12,6 +7,8 @@ async function openRuntime(root,entry='index.html',storage={},options={}) {
   const errors=[];
   if(options.clockTime){await page.clock.install({time:options.clockTime});await page.clock.pauseAt(options.clockTime);}
   page.on('pageerror',e=>errors.push(e.message));
+  // Most layout tests measure the open report column; the folded default is tested on its own.
+  if(!options.journalFolded)await page.addInitScript(()=>{try{if(!sessionStorage.getItem('__journalDefault')){sessionStorage.setItem('__journalDefault','1');localStorage.setItem('dreamingAbyss.journalCollapsed','0');localStorage.setItem('dreamingAbyss.journalTipSeen','1');}}catch{}});
   // The static test server has no release service; the editor's /api/ calls fail by design and are not page errors.
   page.on('console',m=>{if(m.type()!=='error')return;if(/^Failed to load resource/.test(m.text())&&/\/api\//.test(m.location()?.url||''))return;errors.push(m.text());});
   await page.route('http://localhost/**',async route=>{
@@ -41,11 +38,6 @@ async function openRuntime(root,entry='index.html',storage={},options={}) {
   for(const method of ['reload','goto']){const original=page[method].bind(page);page[method]=async(...args)=>{const result=await original(...args);await waitForBoot();return result;};}
   return {browser,page,errors};
 }
-async function openEditorSection(page,id){
-  const button=page.locator('[data-sec="'+id+'"]');
-  if(!await button.isVisible())await page.locator('.nav-group').filter({has:button}).locator('summary').click();
-  await button.click();
-}
 async function installCompanionFixtures(page){
   const setup=()=>{
     globalThis.__testCloneCompanion=function(doc,id,name,sourceId=10){
@@ -59,9 +51,4 @@ async function installCompanionFixtures(page){
   };
   await page.addInitScript(setup);await page.evaluate(setup);
 }
-// The preview no longer shows a balance JSON button (the developer mode owns imports);
-// tests import through the same importBalanceJSON handler the button used.
-async function importBalanceFile(page,name,buffer){
-  return page.evaluate(({name,text})=>importBalanceJSON({target:{files:[new File([text],name,{type:'application/json'})],value:''}}),{name,text:Buffer.from(buffer).toString('utf8')});
-}
-module.exports={balanceRoot,importBalanceFile,openRuntime,openEditorSection,installCompanionFixtures};
+module.exports={openRuntime,installCompanionFixtures};

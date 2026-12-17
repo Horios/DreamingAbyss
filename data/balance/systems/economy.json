@@ -47,6 +47,22 @@
     {
       "key": "寶石粉塵",
       "sellPrice": 2
+    },
+    {
+      "key": "毒蛇之牙",
+      "sellPrice": 2
+    },
+    {
+      "key": "劫匪銅幣",
+      "sellPrice": 2
+    },
+    {
+      "key": "裹沙之羽",
+      "sellPrice": 2
+    },
+    {
+      "key": "魔力石塊",
+      "sellPrice": 3
     }
   ]
 }

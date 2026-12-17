@@ -1,22 +1,22 @@
 /* Independent event/status layers leave the actor border, elite badge and numbering intact. */
-.battle-fx{--fx-color:#ff796f;--fx-rgb:255,121,111;--fx-accent:#b8c2cf;--fx-accent-rgb:184,194,207;--fx-time:950ms;--fx-angle:0deg;position:absolute;inset:3px 1px 7px;z-index:3;border:1px solid var(--fx-color);border-radius:7px;color:var(--fx-color);pointer-events:none;contain:layout style;animation:var(--fx-motion,fx-ring) var(--fx-time) ease-in-out both!important}
+.battle-fx{--fx-color:#ff796f;--fx-rgb:255,121,111;--fx-accent:#8a94a3;--fx-accent-rgb:138,148,163;--fx-time:950ms;--fx-angle:0deg;position:absolute;inset:3px 1px 7px;z-index:3;border:1px solid var(--fx-color);border-radius:7px;color:var(--fx-color);pointer-events:none;contain:layout style;animation:var(--fx-motion,fx-ring) var(--fx-time) ease-in-out both!important}
 .battle-fx>svg{position:absolute;inset:-1px;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px currentColor);animation:var(--fx-glyph,fx-impact) var(--fx-time) ease-in-out both!important}
 .battle-fx>b{position:absolute;top:12px;left:-3px;right:-3px;text-align:center;font-size:10px;line-height:16px;color:var(--fx-color);text-shadow:0 1px 3px #000,0 0 5px #000;background:#121725d9}
 .battle-fx-slash,.battle-fx-tpl-slash:not(.battle-fx-cast):not(.battle-fx-attack){border-color:transparent}
 .battle-fx-slash,.battle-fx-tpl-slash{--fx-glyph:fx-slash}
-.battle-fx-slash>svg,.battle-fx-tpl-slash>svg{transform:scaleX(var(--fx-direction));filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 2px var(--fx-accent))}
+.battle-fx-slash>svg,.battle-fx-tpl-slash>svg{transform:scaleX(var(--fx-direction));filter:drop-shadow(0 0 3px currentColor)}
 .battle-fx-tpl-slash.battle-fx-var-heavy,.battle-fx-tpl-slash.battle-fx-var-aoe{--fx-glyph:fx-slash-heavy}
 .battle-fx-ranged,.battle-fx-tpl-arrow{--fx-glyph:fx-pierce}
 .battle-fx-ranged>svg,.battle-fx-tpl-arrow>svg{filter:drop-shadow(0 0 4px currentColor)}
 .battle-fx-tpl-arrow.battle-fx-var-multi{--fx-glyph:fx-volley}
 .battle-fx-light,.battle-fx-tpl-holy{--fx-glyph:fx-holy}
 .battle-fx-light>svg,.battle-fx-tpl-holy>svg{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 2px var(--fx-accent))}
-.battle-fx-fire{--fx-glyph:fx-flame}
-.battle-fx-ice,.battle-fx-break{--fx-glyph:fx-shatter}
-.battle-fx-lightning{--fx-glyph:fx-electric}
-.battle-fx-wind{--fx-glyph:fx-gale}
-.battle-fx-shadow{--fx-glyph:fx-void}
-.battle-fx-magic{--fx-glyph:fx-arcane}
+.battle-fx-tpl-elemental.battle-fx-fire{--fx-glyph:fx-flame}
+.battle-fx-tpl-elemental.battle-fx-ice,.battle-fx-break{--fx-glyph:fx-shatter}
+.battle-fx-tpl-elemental.battle-fx-lightning{--fx-glyph:fx-electric}
+.battle-fx-tpl-elemental.battle-fx-wind{--fx-glyph:fx-gale}
+.battle-fx-tpl-elemental.battle-fx-shadow{--fx-glyph:fx-void}
+.battle-fx-tpl-elemental.battle-fx-magic{--fx-glyph:fx-arcane}
 .battle-fx-impact,.battle-fx-tpl-impact{--fx-glyph:fx-impact-heavy}
 .battle-fx-hit{background:rgba(var(--fx-rgb),0.231);--fx-motion:fx-hit}.battle-fx-hit>svg{display:none}
 .battle-fx-heal,.battle-fx-potion,.battle-fx-drain{--fx-glyph:fx-rise}
@@ -74,8 +74,8 @@
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-arrow:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(125deg,rgba(var(--fx-rgb),0.16),rgba(var(--fx-accent-rgb),0.09) 60%,transparent 90%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-holy:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(180deg,rgba(var(--fx-accent-rgb),0.18),rgba(var(--fx-rgb),0.14) 55%,transparent 92%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(90deg,rgba(var(--fx-rgb),0.065),rgba(var(--fx-rgb),0.16) 65%,rgba(var(--fx-accent-rgb),0.1))}
-.squad-field .unit>.battle-fx-health.battle-fx-fire{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.063),rgba(var(--fx-rgb),0.149))}
-.squad-field .unit>.battle-fx-health.battle-fx-ice{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.031),rgba(var(--fx-rgb),0.137))}
+.squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental.battle-fx-fire{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.063),rgba(var(--fx-rgb),0.149))}
+.squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental.battle-fx-ice{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.031),rgba(var(--fx-rgb),0.137))}
 @media(max-width:900px){.squad-field .unit>.battle-fx-health{height:94px}.squad-field .unit>.battle-fx-health>svg{top:12px}}
 
 /* Effects occupy separate semantic layers and leave text above the color wash. */
@@ -118,3 +118,10 @@
 @keyframes battle-number-simple{0%{opacity:0;transform:translate(-50%,-50%) scaleY(var(--number-compression))}18%,68%{opacity:1;transform:translate(-50%,calc(-50% - var(--number-rise,36px)*.18)) scaleY(var(--number-compression))}100%{opacity:0;transform:translate(-50%,calc(-50% - var(--number-rise,36px)*.36)) scaleY(var(--number-compression))}}
 @media(prefers-reduced-motion:reduce){.battle-number{animation-name:battle-number-simple!important}}
 .battle-number[data-caption]:not([data-caption=""])::before{content:attr(data-caption);position:absolute;bottom:100%;left:0;right:0;font-size:10px;line-height:1;font-weight:700}
+
+/* The same event plays on the portrait and on the card. Show one glyph: the card's, enlarged and centered on the card. */
+.squad-field .unit [data-hero-id]>.battle-fx>svg,.squad-field .unit [data-enemy-id]>.battle-fx>svg,.squad-field .unit [data-hero-id]>.battle-fx>.battle-fx-projectile,.squad-field .unit [data-enemy-id]>.battle-fx>.battle-fx-projectile{display:none}
+.squad-field .unit>.battle-fx-health>svg,.squad-allies .unit>.battle-fx-health>svg{inset:auto;left:50%;top:50%;right:auto;width:96px;height:96px;max-width:60%;max-height:80%;margin:-48px 0 0 -48px;opacity:.9}
+.squad-field .unit>.battle-fx-health .battle-fx-projectile{left:50%;top:50%;right:auto}
+.squad-field .unit>.battle-fx-health>b{left:50%;right:auto;transform:translateX(-50%);font-size:12px}
+@media(max-width:600px){.squad-field .unit>.battle-fx-health>svg,.squad-allies .unit>.battle-fx-health>svg{width:72px;height:72px;margin:-36px 0 0 -36px}}

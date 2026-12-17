@@ -8,12 +8,12 @@
   const a=EmberwildSkillSystem.adapterFor(sk,h.job);
   if(sk.type==='passive')return [sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ');
   if(sk.systemEffect)return `持續 ${sk.duration} 回合 · 冷卻 ${sk.cooldown} 回合${['guard','slow'].includes(sk.systemEffect)?' · '+Math.round(sk.power*100)+'%':sk.systemEffect==='regen'?' · 每回合最大生命 '+Math.round(sk.power*10000)/100+'%':''}`;
-  return a.kind==='core'?coreSkillDetail(a.job,a.index,h):supportSkillDetail(a.job,a.index,h);
+  return a.kind==='core'?coreSkillDetail(a.job,sk.id,h):supportSkillDetail(a.job,a.index,h);
  }
  // v0.225: every skill gets its own glyph by name unless the balance data sets a custom icon (iconType other than auto).
- const NAMED_ICONS={"裂地斬":"swords","堅毅壁壘":"shield","反擊之刃":"repeat","浴血重擊":"droplet","聖鋼裁決":"gavel","不屈戰意":"flame-kindling","狂亂嘲諷":"siren","嘲諷":"megaphone","戰吼":"volume-2","守護誓言":"shield-check","破甲怒吼":"shield-off","火焰箭":"flame","冰霜護幕":"shield-half","餘燼爆發":"bomb","奧術汲取":"hand-coins","隕星墜落":"orbit","魔力迴響":"radio","變形術":"rabbit","冰霜新星":"snowflake","寒冰箭":"move-right","奧術共鳴":"sparkles","時間凝滯":"hourglass","元素灼印":"stamp","穿透箭":"arrow-right","林間休憩":"tent","連射":"chevrons-right","獵手印記":"crosshair","疾風箭雨":"wind","生命之箭":"heart","冰凍陷阱":"snowflake","變形陷阱":"rabbit","鷹眼指引":"eye","獵手標記":"target","風行庇佑":"feather","聖光審判":"sun","治癒禱言":"heart-plus","懲戒":"zap","生命泉源":"heart-pulse","黎明聖印":"sunrise","神聖庇護":"shield-plus","植入恐怖":"ghost","晨光祝福":"sun-medium","聖光庇護":"shield-ellipsis","光明祈願":"sparkle","苦痛蔓延":"skull","攻擊強化":"sword","防禦強化":"shield","治療強化":"heart-handshake","減傷":"shield-minus","重擊":"hammer","魔爆":"bomb","變形":"rabbit","火球":"flame","狙擊":"crosshair","繩索陷阱":"link","聖光":"sun","治療":"heart-plus","癒合":"bandage","追擊":"chevrons-right","順勢斬":"slash","魔力循環":"refresh-cw","箭雨":"cloud-rain","神聖光牢":"grid-3x3","凝膠緩衝":"droplets","野狼怒吼":"dog","藤蔓纏繞":"sprout","凝膠復原":"droplets","古木之心":"tree-deciduous"};
+ const NAMED_ICONS={"裂地斬":"swords","堅毅壁壘":"shield","反擊之刃":"repeat","浴血重擊":"droplet","聖鋼裁決":"gavel","不屈戰意":"flame-kindling","狂亂嘲諷":"siren","嘲諷":"megaphone","挑釁":"megaphone","戰吼":"volume-2","守護誓言":"shield-check","破甲怒吼":"shield-off","火焰箭":"flame","冰霜護幕":"shield-half","餘燼爆發":"bomb","奧術汲取":"hand-coins","灼熱射線":"zap","魔力迴響":"radio","變形術":"rabbit","冰霜新星":"snowflake","寒冰箭":"move-right","奧術共鳴":"sparkles","時間凝滯":"hourglass","元素灼印":"stamp","穿透箭":"arrow-right","林間休憩":"tent","連射":"chevrons-right","獵手印記":"crosshair","疾風箭雨":"wind","生命之箭":"heart","冰凍陷阱":"snowflake","變形陷阱":"rabbit","鷹眼指引":"eye","獵手標記":"target","風行庇佑":"feather","聖光審判":"sun","治癒禱言":"heart-plus","慈光禱言":"heart-plus","懲戒":"zap","生命泉源":"heart-pulse","黎明聖印":"sunrise","神聖庇護":"shield-plus","植入恐怖":"ghost","晨光祝福":"sun-medium","聖光庇護":"shield-ellipsis","光明祈願":"sparkle","苦痛蔓延":"skull","攻擊強化":"sword","防禦強化":"shield","治療強化":"heart-handshake","減傷":"shield-minus","重擊":"hammer","火球術":"flame","變形":"rabbit","火球":"flame","狙擊":"crosshair","繩索陷阱":"link","聖光":"sun","治療":"heart-plus","癒合":"bandage","追擊":"chevrons-right","順勢斬":"slash","魔力循環":"refresh-cw","箭雨":"cloud-rain","神聖光牢":"grid-3x3","凝膠緩衝":"droplets","野狼怒吼":"dog","藤蔓纏繞":"sprout","古木之心":"tree-deciduous","毒箭":"droplet","順手牽羊":"coins","喚沙":"wind","石心庇護":"shield-plus","大地震顫":"mountain"};
  function namedIcon(sk){const g=NAMED_ICONS[sk.name];if(!g||sk.iconType&&sk.iconType!=='auto')return '';const tone=sk.type==='passive'?'tone-passive':sk.type==='proc'||sk.adapter?.kind==='proc'?'tone-proc':sk.type==='support'?'tone-support':'tone-active';return `<span class="skill-icon-glyph icon-lucide icon-named ${tone}" data-skill-glyph="${g}" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+g,[],{size:24})}</span>`;}
- function icon(sk){const named=namedIcon(sk);if(named)return named;if(sk.type==='passive')return `<span class="skill-icon-glyph" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor(sk.kind==='debuff'?'skull':'shield')}</span>`;return __EMBERWILD_SKILL_UI.skillIcon(sk.adapter.job,sk.adapter.kind,sk.adapter.index)||`<span class="skill-icon-glyph" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('magic')}</span>`;}
+ function icon(sk){const painted=globalThis.EmberwildSkillArt?.icon?.(sk);if(painted)return painted;const named=namedIcon(sk);if(named)return named;if(sk.type==='passive')return `<span class="skill-icon-glyph" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor(sk.kind==='debuff'?'skull':'shield')}</span>`;return __EMBERWILD_SKILL_UI.skillIcon(sk.adapter.job,sk.adapter.kind,sk.adapter.index)||`<span class="skill-icon-glyph" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('magic')}</span>`;}
  function stage(sk,h){return sk.requiresAdvanced||sk.sources.some(s=>s.type==='advanced')||S.system().classRules.find(r=>r.job===h.job)?.advanced.some(r=>r.skillId===sk.id)?'職業':'職業';}
  const questItems=q=>[...(q.rewards?.items||[]),...q.stages.flatMap(s=>s.rewards.items)];
  function routes(sk,h){
@@ -37,11 +37,11 @@
   if(sk.sources.some(s=>s.type==='equipment'))return '裝備附帶';
   const a=EmberwildSkillSystem.adapterFor(sk,h.job),parts=[];const need=sk.requiredLevel??sk.level??0;if(need>1)parts.push('人物等級 Lv.'+Number(need));
   if(sk.weaponTypes?.length)parts.push('武器：'+sk.weaponTypes.map(k=>__EMBERWILD_CHARACTER_LEVEL?.weaponTypes?.[k]||k).join('／'));
-  if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,a.index));
+  if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,a.kind==='core'?sk.id:a.index));
   if(sk.sources.some(s=>s.type==='quest'||s.type==='equipment'))parts.push(...routes(sk,h));
   return [...new Set(parts)].join(' · ');
  }
- function missing(sk,h){const a=EmberwildSkillSystem.adapterFor(sk,h.job),out=[];if(!S.learned(h,sk)){out.push(conditions(sk,h));if(sk.sources.some(s=>s.type==='equipment'))return out;}if(a.kind==='core')out.push(...__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));else if(a.kind==='support')out.push(...__EMBERWILD_CHARACTER_LEVEL.supportMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));return [...new Set(out)];}
+ function missing(sk,h){const a=EmberwildSkillSystem.adapterFor(sk,h.job),out=[];if(!S.learned(h,sk)){out.push(conditions(sk,h));if(sk.sources.some(s=>s.type==='equipment'))return out;}if(a.kind==='core')out.push(...__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,sk.id,true).filter(x=>x!=='尚未取得技能'));else if(a.kind==='support')out.push(...__EMBERWILD_CHARACTER_LEVEL.supportMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));return [...new Set(out)];}
  function acquired(sk,h){return S.learned(h,sk)||h.acquiredSkillIds?.includes(sk.id)||sk.sources.some(s=>s.type==='equipment')&&(h.bag||[]).some(g=>g.skillId===sk.id);}
  // v0.076: the skill description is split into sections (effect, numbers, cooldown and cost, learning) instead of one line.
  const SKIP_PART=/^(主動技能，獨立冷卻|觸發技能，不占行動|常駐被動，不占行動|來源：)/,TIMER_PART=/^(初始冷卻|再使用冷卻|觸發冷卻|冷卻|MP|施法|普攻觸發率)/,REQUIRE_PART=/^需求/;
@@ -51,6 +51,9 @@
   const parts=String(detail(sk,h)||'').split(/\s*·\s*/).map(x=>x.trim()).filter(Boolean).filter(x=>!SKIP_PART.test(x));
   const effect=[],numbers=[],timers=[],require=[];
   for(const x of parts){if(TIMER_PART.test(x))timers.push(x);else if(REQUIRE_PART.test(x))require.push(x);else if(/[。；]/.test(x)||x.length>26)effect.push(x);else numbers.push(x);}
+  // 被動等技能的 detail() 已包含技能說明；與說明相同（或互相包含）的段落不再重複列出。
+  const norm=x=>String(x||'').replace(/[\s。．.，,；;：:、]/g,''),desc=norm(sk.description);
+  if(desc){for(let i=effect.length-1;i>=0;i--){const e=norm(effect[i]);if(e&&(e===desc||desc.includes(e)||e.includes(desc)))effect.splice(i,1);}}
   const from=routes(sk,h),learn=['取得方式：'+(from.length?from.join('／'):sk.partnerId!=null?'夥伴專屬，達到人物等級自動學會':'—')];
   const section=(title,body)=>body?`<section class="skill-detail-section"><h4>${title}</h4>${body}</section>`:'';
   return `<div class="skill-detail">${section('效果',(sk.description?`<p>${esc(sk.description)}</p>`:'')+effect.map(x=>`<p class="small">${esc(x)}</p>`).join(''))}${section('數值',numbers.length?`<dl class="skill-detail-grid">${rows(numbers)}</dl>`:'')}${section('冷卻與消耗',timers.length?`<dl class="skill-detail-grid">${rows(timers)}</dl>`:'')}${section('學習條件',`<dl class="skill-detail-grid">${rows(learn)}</dl>`)}</div>`;
@@ -73,7 +76,7 @@
  $('modal').addEventListener('close',()=>$('modal').classList.remove('skill-system-dialog','skill-slot-dialog','skill-catalog-dialog'));
  const statNames={atk:'攻擊',hp:'生命',def:'防禦',speedPct:'速度',crit:'暴擊'};
  function gemText(id){
-  const {stat,unit,values}=S.system().gems.find(x=>x.kind===id%5).base,value=values[Math.floor(id/5)];
+  const {stat,unit,values}=S.system().gems.find(x=>x.kind===EmberwildGemIds.KIND_IDS[id%EmberwildGemIds.KIND_IDS.length]).base,value=values[Math.floor(id/5)];
   return statNames[stat]+' +'+(unit==='ratio'?Math.round(value*10000)/100+'%':unit==='percent'?value+'%':value);
  }
  let socketSelection=null;
@@ -89,16 +92,29 @@
   const selected=socketSelection&&socketSelection.n<x.count?socketSelection.n:-1,id=selected<0?null:x.gems[selected];
   const owned=GEMS.map((gem,type)=>({gem,type})).filter(({type})=>h.gems[type]>0);
   const slots=x.gems.map((gem,n)=>`<button type="button" class="equipment-socket-slot ${gem===null?'empty':''}" data-equipment-socket="${n}" aria-label="第 ${n+1} 孔：${gem===null?'空孔':esc(GEMS[gem].name)}" aria-pressed="${selected===n}" title="${gem===null?'空孔':esc(GEMS[gem].name)+' · '+esc(gemText(gem))}" onclick="selectEquipmentSocket('${esc(g.id)}',${n})">${socketIcon(gem)}<small>第 ${n+1} 孔</small></button>`).join('');
-  const choices=selected>=0?`<div class="equipment-socket-choices" aria-label="第 ${selected+1} 孔寶石"><p class="small">第 ${selected+1} 孔 · ${id===null?'空孔':esc(GEMS[id].name)+' · '+esc(gemText(id))}</p><div class="equipment-gem-grid">${owned.map(({gem,type})=>{return `<button type="button" class="equipment-gem-choice" data-equipment-gem="${type}" aria-label="鑲嵌${esc(gem.name)}" aria-pressed="${id===type}" title="${esc(gemText(type))}" onclick="socketEquipmentGem('${esc(g.id)}',${selected},${type})" ${id===type?'disabled':''}>${socketIcon(type)}<span>${esc(gem.name)}</span><small>×${h.gems[type]}</small></button>`;}).join('')||'<p class="small">目前沒有可鑲嵌的已持有寶石。</p>'}</div><button type="button" class="equipment-gem-remove" onclick="socketEquipmentGem('${esc(g.id)}',${selected},-1)" ${id===null?'disabled':''}>免費拆除第 ${selected+1} 孔寶石</button></div>`:'';
-  return `<section class="equipment-socket-editor" data-socket-equipment="${esc(g.id)}">${sk?'':'<h3>裝備技能</h3><p class="small">無附帶技能</p>'}${globalThis.__EMBERWILD_STORY?.protectedGear(g)?'<p class="small">教學進行中，完成後可出售或分解此裝備。</p>':''}<h3>鑲嵌孔 ${x.gems.filter(id=>id!==null).length}／${x.count}</h3><div class="equipment-socket-list">${slots||'<p class="small">此裝備沒有鑲嵌孔。</p>'}</div>${choices}<p class="small">點選孔位後選擇寶石。寶石提供屬性加成。拆除與替換免費；出售或分解時，寶石會退回庫存。</p></section>`;
+  const choices=selected>=0?`<div class="equipment-socket-choices" aria-label="第 ${selected+1} 孔寶石"><p class="small">第 ${selected+1} 孔 · ${id===null?'空孔':esc(GEMS[id].name)+' · '+esc(gemText(id))}</p><div class="equipment-gem-grid">${owned.map(({gem,type})=>{return `<button type="button" class="equipment-gem-choice" data-equipment-gem="${type}" aria-label="鑲嵌${esc(gem.name)}" aria-pressed="${id===type}" title="${esc(gemText(type))}" onclick="socketEquipmentGem('${esc(g.id)}',${selected},${type})" ${id===type?'disabled':''}>${socketIcon(type)}<span>${esc(gem.name)}</span><small>×${h.gems[type]}</small></button>`;}).join('')||'<p class="small">目前沒有可鑲嵌的已持有寶石。</p>'}</div><button type="button" class="equipment-gem-remove" onclick="socketEquipmentGem('${esc(g.id)}',${selected},-1)" ${id===null?'disabled':''}>拆除第 ${selected+1} 孔寶石</button></div>`:'';
+  return `<section class="equipment-socket-editor" data-socket-equipment="${esc(g.id)}">${sk?'':'<h3>裝備技能</h3><p class="small">無附帶技能</p>'}${globalThis.__EMBERWILD_STORY?.protectedGear(g)?'<p class="small">教學進行中，完成後可出售或分解此裝備。</p>':''}<h3>鑲嵌孔 ${x.gems.filter(id=>id!==null).length}／${x.count}</h3><div class="equipment-socket-list">${slots||'<p class="small">此裝備沒有鑲嵌孔。</p>'}</div>${choices}<p class="small">點選孔位後選擇寶石。寶石提供屬性加成；出售或分解時寶石會退回庫存。</p></section>`;
  }
 
+ /* Equipment skills (worn gear or extracted into a token) as a standalone skill entry: type, cooldown, MP, first cast
+    and the effect text. The leading "開場 N 秒後施放：" of a description moves into the first-cast line. */
+ globalThis.equipmentSkillFacts=function(sk){
+  const t=sk.timing||{},rows=[['類型',labels[sk.type]||sk.type]];
+  if(sk.type==='proc')rows.push(['發動','普通攻擊時判定']);
+  if(Number(t.cooldownSeconds)>0)rows.push(['冷卻',t.cooldownSeconds+' 秒']);
+  if(sk.type!=='passive'&&sk.type!=='proc'){rows.push(['MP',(t.mpCost||0)+'']);if(Number(t.initialCooldownSeconds)>0)rows.push(['首次施放','開場 '+t.initialCooldownSeconds+' 秒後']);}
+  return rows;
+ };
+ globalThis.equipmentSkillEntryHTML=function(sk,{title=''}={}){
+  const text=String(sk.description||'').replace(/^開場\s*[\d.]+\s*秒後施放[：:]\s*/,'');
+  return `<div class="equipment-skill-entry" data-equipment-skill="${esc(sk.id)}"><b class="equipment-skill-name">${title?esc(title)+'：':''}${esc(sk.name)}</b><div class="equipment-skill-facts">${globalThis.equipmentSkillFacts(sk).map(([k,v])=>`<div class="equipment-skill-fact"><span class="equipment-skill-fact-label">${esc(k)}</span>：${esc(v)}</div>`).join('')}</div><p class="equipment-skill-effect">${esc(text)}</p></div>`;
+ };
  const attributeBase=globalThis.equipmentAttributeDetailsHTML;
  globalThis.equipmentAttributeDetailsHTML=function(g,...args){
   const html=attributeBase(g,...args),sk=!EmberwildTokens.isToken(g)&&S.byId(g?.skillId);
   if(!sk)return html;
   const h=party.members[0],active=S.worn(h).some(item=>item.id===g.id)&&S.learned(h,sk);
-  return html+`<section class="equipment-skill-description"><h3>裝備技能${active?' · 可配置':''}</h3><b class="equipment-skill-name">${esc(sk.name)} · ${labels[sk.type]}${usableBy(sk,h)?'':`（限${esc(skillJobsText(sk))}）`}</b>${usableBy(sk,h)?'':`<p class="small equipment-skill-limit">目前職業（${esc(CLASSES[h.job]?.name||'')}）無法啟用此裝備技能。</p>`}<p class="equipment-skill-effect">${esc(sk.description||detail(sk,h))}</p></section>`;
+  return html+`<section class="equipment-skill-description"><h3>裝備技能${active?' · 可配置':''}</h3>${globalThis.equipmentSkillEntryHTML(sk.description?sk:{...sk,description:detail(sk,h)})}${usableBy(sk,h)?'':`<p class="small equipment-skill-limit">限${esc(skillJobsText(sk))}；目前職業（${esc(CLASSES[h.job]?.name||'')}）無法啟用此裝備技能。</p>`}</section>`;
  };
  globalThis.showWornEquipmentDetail=function(id){
   const g=findGear(id);if(!g||EmberwildTokens.isToken(g)||!gearWearer(id))return false;
@@ -113,7 +129,7 @@
   // v0.173: the worn page rows (contentOnly) are all worn, so they show the sockets in place of the worn checkmark.
   let html=slotBase(g,options);const gems=g?.skillSockets?.gems;if(options?.contentOnly)html=html.replace(/<span class="item-slot-worn"[\s\S]*?<\/svg><\/span>/,'');if(!gems?.length)return html;
   const label=gems.map((id,i)=>'第 '+(i+1)+' 孔：'+(GEMS[id]?.name||'空孔')).join('、');
-  const icons=gems.map(id=>`<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="${esc(GEMS[id]?.color||'none')}" stroke="currentColor"/></svg>`).join('');
+  const icons=gems.map(id=>{const c=GEMS[id]?.color;return c?`<span class="gem-socket-pip is-filled" style="--socket-gem:${esc(c)}" aria-hidden="true"></span>`:`<span class="gem-socket-pip is-empty" aria-hidden="true"></span>`;}).join('');
   const badge=`<span class="equipment-socket-badge" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</span>`;
   if(options?.contentOnly)return html.replace(/(<\/span>)$/,` ${badge.replace('class="equipment-socket-badge"','class="equipment-socket-badge worn-socket-badge"')}$1`);
   return html.replace(/(<\/button>)$/,badge+'$1');

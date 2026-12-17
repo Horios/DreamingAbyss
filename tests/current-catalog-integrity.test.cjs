@@ -6,7 +6,7 @@ const d=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json'),'utf8'));
 test('published materials and daily tasks do not retain retired recipes or unobtainable materials',()=>{
  const gathered=new Set();
  const monsterMaterials=new Set((d.balanceSettings.monsters.catalog||[]).map(x=>x.material).filter(Boolean));
- const crafted=new Set(['以太鍛鐵']);
+ const crafted=new Set(['以太鍛鐵','女神恩賜－荒野']);
  const builtIn=new Set(['鍛鐵','粉塵','以太鍛鐵','光輝碎塊','寶石粉塵']);
  const available=new Set([...gathered,...monsterMaterials,...crafted,...builtIn]);
  for(const r of d.balanceSettings.economy.materialPrices||[]){
@@ -29,7 +29,7 @@ test('passive definitions represent assigned live skills with matching stable ad
  for(const sk of definitions)assert.equal(sk.adapter.index,passives.get(sk.id),'skill-system passive adapter is stale: '+sk.id);
 });
 test('equipment and quest skills retain real references',()=>{
- const forms=new Set(d.equipmentForms.flatMap(rows=>rows.flatMap(forms=>forms.map(x=>x.id))));
+ const forms=new Set(Object.values(d.equipmentForms).flatMap(rows=>rows.flatMap(forms=>forms.map(x=>x.id))));
  const skillIds=new Set(d.skillSystem.definitions.map(x=>x.id));
  for(const row of d.story.gearRewards||[]){assert(forms.has(row.formId),'quest gear form missing: '+row.formId);assert(skillIds.has(row.skillId),'quest equipment skill missing: '+row.skillId);}
  for(const row of d.skillSystem.equipment.pool||[])assert(skillIds.has(row.skillId),'equipment skill missing: '+row.skillId);

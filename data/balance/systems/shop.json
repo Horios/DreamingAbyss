@@ -244,10 +244,10 @@
         "quantity": 1
       },
       {
-        "id": "heal_standard",
+        "id": "heal_small_vip",
         "enabled": true,
         "type": "item",
-        "key": "heal_standard",
+        "key": "heal_small_vip",
         "name": "",
         "unitPrice": null,
         "quantity": 1
@@ -262,10 +262,28 @@
         "quantity": 1
       },
       {
+        "id": "heal_greater_vip",
+        "enabled": true,
+        "type": "item",
+        "key": "heal_greater_vip",
+        "name": "",
+        "unitPrice": null,
+        "quantity": 1
+      },
+      {
         "id": "heal_supreme",
         "enabled": true,
         "type": "item",
         "key": "heal_supreme",
+        "name": "",
+        "unitPrice": null,
+        "quantity": 1
+      },
+      {
+        "id": "heal_supreme_vip",
+        "enabled": true,
+        "type": "item",
+        "key": "heal_supreme_vip",
         "name": "",
         "unitPrice": null,
         "quantity": 1
@@ -276,170 +294,345 @@
     {
       "id": "equipment_lv1",
       "name": "Lv.1 裝備",
-      "mapId": "map0",
+      "mapId": "map-nameless-forest",
       "level": 1,
       "initiallyUnlocked": true,
       "unlockMapIds": [],
       "order": 1,
       "entries": [
         {
-          "id": "job0-slot0-form0",
-          "formId": "job0-slot0-form0",
-          "job": 0,
+          "id": "long-sword",
+          "formId": "long-sword",
+          "job": "warrior",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job0-slot0-form2",
-          "formId": "job0-slot0-form2",
-          "job": 0,
+          "id": "great-axe",
+          "formId": "great-axe",
+          "job": "warrior",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job0-slot1-form0",
-          "formId": "job0-slot1-form0",
-          "job": 0,
+          "id": "iron-armor",
+          "formId": "iron-armor",
+          "job": "warrior",
           "unitPrice": 80,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job0-slot2-form0",
-          "formId": "job0-slot2-form0",
-          "job": 0,
+          "id": "leather-shield",
+          "formId": "leather-shield",
+          "job": "warrior",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job0-slot3-form0",
-          "formId": "job0-slot3-form0",
-          "job": 0,
+          "id": "wooden-bracer",
+          "formId": "wooden-bracer",
+          "job": "warrior",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job1-slot0-form0",
-          "formId": "job1-slot0-form0",
-          "job": 1,
+          "id": "wooden-staff",
+          "formId": "wooden-staff",
+          "job": "mage",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job1-slot0-form2",
-          "formId": "job1-slot0-form2",
-          "job": 1,
+          "id": "crystal-orb",
+          "formId": "crystal-orb",
+          "job": "mage",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job1-slot1-form0",
-          "formId": "job1-slot1-form0",
-          "job": 1,
+          "id": "cloth-robe",
+          "formId": "cloth-robe",
+          "job": "mage",
           "unitPrice": 80,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job1-slot2-form0",
-          "formId": "job1-slot2-form0",
-          "job": 1,
+          "id": "spellbook",
+          "formId": "spellbook",
+          "job": "mage",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job1-slot3-form0",
-          "formId": "job1-slot3-form0",
-          "job": 1,
+          "id": "hardwood-sigil",
+          "formId": "hardwood-sigil",
+          "job": "mage",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job2-slot0-form0",
-          "formId": "job2-slot0-form0",
-          "job": 2,
+          "id": "longbow",
+          "formId": "longbow",
+          "job": "archer",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job2-slot0-form1",
-          "formId": "job2-slot0-form1",
-          "job": 2,
+          "id": "hand-crossbow",
+          "formId": "hand-crossbow",
+          "job": "archer",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job2-slot1-form0",
-          "formId": "job2-slot1-form0",
-          "job": 2,
+          "id": "leather-vest",
+          "formId": "leather-vest",
+          "job": "archer",
           "unitPrice": 80,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job2-slot2-form0",
-          "formId": "job2-slot2-form0",
-          "job": 2,
+          "id": "leather-quiver",
+          "formId": "leather-quiver",
+          "job": "archer",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job2-slot3-form0",
-          "formId": "job2-slot3-form0",
-          "job": 2,
+          "id": "wooden-ring",
+          "formId": "wooden-ring",
+          "job": "archer",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job3-slot0-form0",
-          "formId": "job3-slot0-form0",
-          "job": 3,
+          "id": "scepter",
+          "formId": "scepter",
+          "job": "priest",
           "unitPrice": 90,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job3-slot2-form0",
-          "formId": "job3-slot2-form0",
-          "job": 3,
+          "id": "holy-emblem",
+          "formId": "holy-emblem",
+          "job": "priest",
           "unitPrice": 60,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true
         },
         {
-          "id": "job3-slot3-form0",
-          "formId": "job3-slot3-form0",
-          "job": 3,
+          "id": "bracelet",
+          "formId": "bracelet",
+          "job": "priest",
           "unitPrice": 60,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        }
+      ]
+    },
+    {
+      "id": "equipment_lv10",
+      "name": "Lv.10 荒野套裝",
+      "mapId": "map-outer-wilds",
+      "level": 10,
+      "initiallyUnlocked": false,
+      "unlockMapIds": [
+        "map-nameless-forest"
+      ],
+      "order": 2,
+      "entries": [
+        {
+          "id": "wild-steel-sword",
+          "formId": "wild-steel-sword",
+          "job": "warrior",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "rockbreaker-axe",
+          "formId": "rockbreaker-axe",
+          "job": "warrior",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "wasteland-heavy-armor",
+          "formId": "wasteland-heavy-armor",
+          "job": "warrior",
+          "unitPrice": 210,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "cast-steel-shield",
+          "formId": "cast-steel-shield",
+          "job": "warrior",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "forged-iron-bracer",
+          "formId": "forged-iron-bracer",
+          "job": "warrior",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "sandcrystal-staff",
+          "formId": "sandcrystal-staff",
+          "job": "mage",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "rune-orb",
+          "formId": "rune-orb",
+          "job": "mage",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "sandwalker-robe",
+          "formId": "sandwalker-robe",
+          "job": "mage",
+          "unitPrice": 210,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "wild-grimoire",
+          "formId": "wild-grimoire",
+          "job": "mage",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "crystal-sand-sigil",
+          "formId": "crystal-sand-sigil",
+          "job": "mage",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "windhunter-bow",
+          "formId": "windhunter-bow",
+          "job": "archer",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "rapid-crossbow",
+          "formId": "rapid-crossbow",
+          "job": "archer",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "windrunner-armor",
+          "formId": "windrunner-armor",
+          "job": "archer",
+          "unitPrice": 210,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "reinforced-quiver",
+          "formId": "reinforced-quiver",
+          "job": "archer",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "forged-copper-ring",
+          "formId": "forged-copper-ring",
+          "job": "archer",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "holy-silver-scepter",
+          "formId": "holy-silver-scepter",
+          "job": "priest",
+          "unitPrice": 240,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "silver-emblem",
+          "formId": "silver-emblem",
+          "job": "priest",
+          "unitPrice": 170,
+          "quantity": 1,
+          "canEnhance": true,
+          "canReroll": true
+        },
+        {
+          "id": "spirit-stone-bracelet",
+          "formId": "spirit-stone-bracelet",
+          "job": "priest",
+          "unitPrice": 170,
           "quantity": 1,
           "canEnhance": true,
           "canReroll": true

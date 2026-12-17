@@ -38,7 +38,7 @@
         "hp": 25,
         "atk": 11,
         "def": 4,
-        "crit": 0.17,
+        "crit": 0.12,
         "critDamage": 1.5
       }
     },
@@ -93,12 +93,6 @@
         "eliteAttack": 1.2,
         "eliteDefense": 1.1,
         "bossDefense": 1.2
-      },
-      "finalBoss": {
-        "level": 40,
-        "hp": 5500,
-        "attack": 95,
-        "defense": 35
       }
     },
     "rewards": {
@@ -180,15 +174,15 @@
     return out;
   }
   function baseMonsterStats(settings,level,kind='normal',row={}){
-    const n=settings.monsters.normal,k=settings.monsters.kindMultipliers,f=settings.monsters.finalBoss;
-    const hp=Number(row.baseStats?.hp)>0?row.baseStats.hp:kind==='final'?f.hp:(n.hpBase+level*n.hpPerLevel+level*level*n.hpQuadratic)*(kind==='boss'?k.bossHp:kind==='elite'?k.eliteHp:1);
-    const atk=Number(row.baseStats?.attack)>0?row.baseStats.attack:kind==='final'?f.attack:(n.attackBase+level*n.attackPerLevel)*(kind==='boss'?k.bossAttack:kind==='elite'?k.eliteAttack:1);
-    const def=Number(row.baseStats?.defense)>=0?row.baseStats.defense:kind==='final'?f.defense:level*n.defensePerLevel*(kind==='boss'?k.bossDefense:kind==='elite'?k.eliteDefense:1);
+    const n=settings.monsters.normal,k=settings.monsters.kindMultipliers;
+    const hp=Number(row.baseStats?.hp)>0?row.baseStats.hp:(n.hpBase+level*n.hpPerLevel+level*level*n.hpQuadratic)*(kind==='boss'?k.bossHp:kind==='elite'?k.eliteHp:1);
+    const atk=Number(row.baseStats?.attack)>0?row.baseStats.attack:(n.attackBase+level*n.attackPerLevel)*(kind==='boss'?k.bossAttack:kind==='elite'?k.eliteAttack:1);
+    const def=Number(row.baseStats?.defense)>=0?row.baseStats.defense:level*n.defensePerLevel*(kind==='boss'?k.bossDefense:kind==='elite'?k.eliteDefense:1);
     return {hp:Math.max(1,Math.round(hp*(row.hpMultiplier??1))),atk:Math.max(1,Math.round(atk*(row.attackMultiplier??1))),def:Math.max(0,Math.round(def*(row.defenseMultiplier??1)))};
   }
   function scaleMonsterStats(settings,level,kind,mode,base){
     const a=settings.monsters.awakened,d=settings.difficulty.modes[mode]||settings.difficulty.modes[0];let {hp,atk,def}=base;
-    if(level>a.threshold&&kind!=='final'){
+    if(level>a.threshold){
       const n=level-a.threshold;
       hp=Math.round(hp*(a.hpBaseMultiplier+n*a.hpPerLevel));
       atk=Math.round(atk*(a.attackBaseMultiplier+n*a.attackPerLevel));
@@ -198,7 +192,7 @@
   }
   function monsterStats(settings,level,kind='normal',mode=0,row={}){return scaleMonsterStats(settings,level,kind,mode,baseMonsterStats(settings,level,kind,row));}
   function enemyGold(settings,level,kind='normal',mode=0){
-    const c=settings.rewards?.gold??defaults.settings.rewards.gold,key=kind==='final'?'boss':kind;
+    const c=settings.rewards?.gold??defaults.settings.rewards.gold,key=kind;
     const base=c.base+level*c.perLevel+level*level*(c.quadratic??0);
     const mult=c.kindMultiplier?.[key]??settings.rewards.kindMultiplier[key]??1;
     const difficulty=settings.difficulty.modes[mode]?.goldMultiplier??1;
@@ -223,6 +217,27 @@
     const total=enhancedGearStats(body,plus,profile,levels),enhance=Object.fromEntries(['hp','atk','def'].map(k=>[k,total[k]-body[k]]));
     return {raw:rounded(raw),body,enhance,total};
   }
-  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile};
+  // 飾品與法師／弓箭手／牧師副手各自的白值、強化成長與固定效果。restHp/restMp 為戰鬥外每次休息額外回復的固定值。
+  const ACCESSORY_RULES={
+    'bracelet':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'crit',value:1+Math.floor(p/2)}]},
+    'wooden-ring':{base:{atk:3,hp:0},perPlus:{atk:1},effects:()=>[]},
+    'holy-emblem':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restHp',value:1+.5*p}]},
+    'hardwood-sigil':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restMp',value:1+.5*p}]},
+    'spellbook':{base:{atk:3,hp:0},perPlus:{atk:1},effects:()=>[]},
+    'leather-quiver':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'speedPct',value:5+Math.floor(p/2)}]},
+    'wooden-bracer':{base:{atk:0,hp:6},perPlus:{hp:2},effects:()=>[]},
+    // 10 級版本：白值 ×2，強化成長與 1 級版本相同。
+    'spirit-stone-bracelet':{base:{atk:0,hp:0},perPlus:{atk:1},effects:p=>[{key:'crit',value:2+Math.floor(p/2)}]},
+    'forged-copper-ring':{base:{atk:6,hp:0},perPlus:{atk:1},effects:()=>[]},
+    'crystal-sand-sigil':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restMp',value:2+.5*p}]},
+    'forged-iron-bracer':{base:{atk:0,hp:12},perPlus:{hp:2},effects:()=>[]}
+  };
+  function accessoryStats(formId,plus){
+    const r=ACCESSORY_RULES[formId];if(!r)return null;
+    const p=Math.max(0,Math.floor(Number(plus)||0)),raw={atk:r.base.atk||0,hp:r.base.hp||0,def:0};
+    const enhance={atk:(r.perPlus.atk||0)*p,hp:(r.perPlus.hp||0)*p,def:0};
+    return {raw,body:{...raw},enhance,total:{atk:raw.atk+enhance.atk,hp:raw.hp+enhance.hp,def:0},effects:r.effects(p)};
+  }
+  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile,accessoryStats};
   return api;
 });

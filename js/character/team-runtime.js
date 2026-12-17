@@ -12,7 +12,7 @@
     if(!cache||!raw)return M.rules(raw);
     const rules=cache.teamRules??=new WeakMap();if(!rules.has(raw))rules.set(raw,M.rules(raw));return rules.get(raw);
   }
-  const coreRule=(j,i)=>replayRule(level.coreMeta(j,i)),supportRule=(j,i)=>replayRule(SUPPORT[j]?.[i]);
+  const coreRule=(j,id)=>replayRule(level.coreMeta(j,id)),supportRule=(j,i)=>replayRule(SUPPORT[j]?.[i]);
   const costs=()=>0;
   const budgets=()=>M.budget(0,GAMEPLAY_SETTINGS.progression,build().permanent);
   globalThis.__EMBERWILD_TEAM_GAIN=(h,n)=>{if(h!==player()||!build()||plan()?.job===null)return;const c=build().permanent.classes[h.job];if(c?.activated)c.xp=Math.min(level.maxCharacterXp(),c.xp+Math.max(0,Math.floor(Number(n)||0)));refreshUnlocks();};
@@ -20,7 +20,7 @@
     const h=player();p.skills=copy(h.skills);p.supportLevels=copy(h.supportLevels);p.active=copy(h.active);p.procSlots=copy(h.procSlots);p.supportSlots=copy(h.supportSlots);p.equipped=copy(h.equipped);if(h.skillLoadout)p.skillLoadout=copy(h.skillLoadout);p.passiveEnabled=copy(h.passiveEnabled||{});
     p.playerActive=party.active.includes(memberKey(h));p.companions=party.active.filter(k=>k!==memberKey(h));p.enlisted=(party.enlisted||party.members.map(memberKey)).filter(k=>k!==memberKey(h));
     p.tokens=Object.fromEntries(party.members.slice(1).map(h=>[memberKey(h),h.tokenId??null]));
-    p.sockets??=Array(h.skills.length).fill(null);
+    p.sockets??={};
     if(p.job===null){Object.assign(p,M.blank(p.id,p.name));}
   }
   function migrate(){
@@ -28,9 +28,9 @@
     h.playerId??=h.job;
     const permanent={playerKey:memberKey(h),classes:{},unlocks:{},payments:{},gemInstances:{},gemSerial:1};
     CLASSES.forEach((_,j)=>permanent.classes[j]={activated:j===h.job,xp:j===h.job?Number(h.companionLevel?.xp)||0:0,advanced:j===h.job&&h.advanced});
-    const p=M.blank('team-1','隊伍 1',h.job,h.skills.length,h.supportLevels.length);party.buildSystem={version:M.VERSION,activeId:p.id,serial:2,plans:[p],permanent};snapshot(p);
-    for(const [kind,list] of [['core',h.skills],['support',h.supportLevels]])list.forEach((v,i)=>{if(v)permanent.unlocks[M.key(h.job,kind,i)]=true;});
-    h.sockets.forEach((type,i)=>{if(type!==null){const id='gem-'+permanent.gemSerial++;permanent.gemInstances[id]=type;p.sockets[i]=id;}});
+    const p=M.blank('team-1','隊伍 1',h.job);party.buildSystem={version:M.VERSION,activeId:p.id,serial:2,plans:[p],permanent};snapshot(p);
+    for(const id of learnedIds(h,'core'))permanent.unlocks[M.key(h.job,'core',id)]=true;for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',skillIndexOf(h.job,'support',id))]=true;
+    for(const [sid,type] of Object.entries(h.sockets||{})){const id='gem-'+permanent.gemSerial++;permanent.gemInstances[id]=type;p.sockets[sid]=id;}
     delete h.sp;
     refreshUnlocks();syncPoints();
   }
@@ -44,26 +44,27 @@
     const h=player(),hp=new Map(party.members.map(x=>[memberKey(x),x.hp]));h.playerId=build().permanent.playerKey;
     h.job=p.job??0;h.advanced=p.job!==null&&!!build().permanent.classes[p.job]?.advanced;
     for(const field of ['skills','supportLevels','active','procSlots','supportSlots','equipped'])h[field]=copy(p[field]);
-    if(p.job===null){h.skills=Array(CLASSES[0].skills.length).fill(0);h.supportLevels=SUPPORT[0].map(()=>0);}
-    h.sockets=p.job===null?h.skills.map(()=>null):p.sockets.map(id=>id===null?null:build().permanent.gemInstances[id]);
+    if(p.job===null){h.skills={};h.supportLevels={};}
+    h.sockets=p.job===null?{}:Object.fromEntries(Object.entries(p.sockets||{}).map(([sid,id])=>[sid,build().permanent.gemInstances[id]]));
     h.skillLoadout=p.skillLoadout?copy(p.skillLoadout):undefined;h.passiveEnabled=copy(p.passiveEnabled||{});globalThis.__EMBERWILD_SKILLS?.refreshHero(h);delete h.mastery;party.active=[...(p.playerActive?[memberKey(h)]:[]),...p.companions];party.enlisted=[memberKey(h),...p.enlisted];party.selected=memberKey(h);state=h;
     for(const x of party.members.slice(1)){const key=memberKey(x),id=p.tokens[key]??null;x.tokenId=id&&EmberwildTokens.canEquip(findGear(id),x)?id:null;p.tokens[key]=x.tokenId;}
     pageHeroSelection.clear();forgeSelection=null;pendingAffix=null;
     for(const x of party.members){x.hp=Math.min(hp.get(memberKey(x))??0,stats(x).hp);if(x.hp<=0)x.hp=0;}
     syncPoints();
   }
-  function unlockMissing(j,kind,i){
-    const h=player(),perm=build().permanent,c=perm.classes[j],sk=kind==='core'?CLASSES[j]?.skills?.[i]:SUPPORT[j]?.[i],r=kind==='core'?coreRule(j,i):supportRule(j,i),meta=kind==='core'?level.coreMeta(j,i):sk,reasons=[];
+  // 核心技能以技能 id 指定；輔助技能仍是位置（之後一批再換）。
+  function unlockMissing(j,kind,ref){
+    const h=player(),perm=build().permanent,c=perm.classes[j],sk=kind==='core'?coreSkillById(j,ref):SUPPORT[j]?.[ref],r=kind==='core'?coreRule(j,ref):supportRule(j,ref),meta=kind==='core'?level.coreMeta(j,ref):sk,reasons=[];
     if(!sk)return ['技能不存在'];if(!c?.activated)reasons.push('尚未使用此職業');if(meta.partnerId!==null&&meta.partnerId!==undefined)reasons.push('指定夥伴專屬');
     const need=kind==='core'?sk[2]:sk.level;if(!(level.levelFromXp(c?.xp||0)>=need||legacySkillLevel()>=need))reasons.push('人物等級 Lv.'+need);
     if(r.unlockConditions.characterLevel&&level.levelFromXp(c?.xp||0)<r.unlockConditions.characterLevel)reasons.push('人物等級 Lv.'+r.unlockConditions.characterLevel);
     for(const q of r.unlockConditions.quests)if(!(q==='tutorial'&&h.tutorial>=3)&&!h.claimed.includes(q))reasons.push('永久任務：'+q);
     for(const m of r.unlockConditions.materials)if(materialCount(m.name)<m.quantity)reasons.push(m.name+' ×'+m.quantity);
-    const achievements=party?.achievements||{},sum=obj=>Object.values(obj||{}).reduce((n,v)=>n+(Number(v)||0),0),mapName=i=>i<0?'任意區域':(MAPS[i]?.name||('區域 '+i)),bossName=i=>i<0?'任意 BOSS':(MAPS[i]?.boss?.[0]||mapName(i)+' BOSS');
-    for(const x of r.unlockConditions.bossKills){const n=x.mapIndex<0?sum(achievements.bossKills):(achievements.bossKills?.[x.mapIndex]||0);if(n<x.count)reasons.push('擊敗 '+bossName(x.mapIndex)+' '+n+'/'+x.count);}
-    for(const x of r.unlockConditions.eliteKills){const n=x.mapIndex<0?sum(achievements.eliteKills):(achievements.eliteKills?.[x.mapIndex]||0);if(n<x.count)reasons.push('擊敗 '+mapName(x.mapIndex)+'菁英 '+n+'/'+x.count);}
+    const at=x=>x.mapId==null?-1:(()=>{const i=MAPS.findIndex((_,k)=>globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[k]?.id===x.mapId);return i<0?9999:i;})(),achievements=party?.achievements||{},sum=obj=>Object.values(obj||{}).reduce((n,v)=>n+(Number(v)||0),0),mapName=i=>i<0?'任意區域':(MAPS[i]?.name||('區域 '+i)),bossName=i=>i<0?'任意 BOSS':(MAPS[i]?.boss?.[0]||mapName(i)+' BOSS');
+    for(const x of r.unlockConditions.bossKills){const mi=at(x),n=mi<0?sum(achievements.bossKills):(achievements.bossKills?.[mi]||0);if(n<x.count)reasons.push('擊敗 '+bossName(mi)+' '+n+'/'+x.count);}
+    for(const x of r.unlockConditions.eliteKills){const mi=at(x),n=mi<0?sum(achievements.eliteKills):(achievements.eliteKills?.[mi]||0);if(n<x.count)reasons.push('擊敗 '+mapName(mi)+'菁英 '+n+'/'+x.count);}
     if(r.unlockConditions.bossEquipment.length){const seen=new Set(),owned=[];for(const g of party?.sharedGear?.items||[]){if(g?.id&&!seen.has(g.id)){seen.add(g.id);owned.push(g);}}for(const member of party?.members||[])for(const g of member?.bag||[]){if(g?.id&&!seen.has(g.id)){seen.add(g.id);owned.push(g);}}const bossGear=owned.filter(g=>g?.boss!==undefined);
-    for(const x of r.unlockConditions.bossEquipment){const n=bossGear.filter(g=>x.mapIndex<0||(g.region??g.boss)===x.mapIndex).length;if(n<x.quantity)reasons.push('持有 '+bossName(x.mapIndex)+'裝備 '+n+'/'+x.quantity);}}
+    for(const x of r.unlockConditions.bossEquipment){const mi=at(x),n=bossGear.filter(g=>mi<0||(g.region??g.boss)===mi).length;if(n<x.quantity)reasons.push('持有 '+bossName(mi)+'裝備 '+n+'/'+x.quantity);}}
     return reasons;
   }
   function refreshUnlocks(){
@@ -72,7 +73,7 @@
     // rather than scanning every skill on every point of character XP.
     const key=cache?JSON.stringify([legacySkillLevel(),h.tutorial,h.claimed,h.bag.length,party.achievements, Object.values(perm.classes).map(c=>[c.activated,c.advanced,level.levelFromXp(c.xp)])]):null;
     if(cache?.unlockOwner===perm&&cache.unlockKey===key)return;
-    CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach((_,i)=>{const k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,i).length)perm.unlocks[k]=true;});});
+    CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach((sk,i)=>{const ref=kind==='core'?coreSkillId(sk):i,k=M.key(j,kind,ref),r=kind==='core'?coreRule(j,ref):supportRule(j,ref);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,ref).length)perm.unlocks[k]=true;});});
     if(cache){cache.unlockOwner=perm;cache.unlockKey=key;}
   }
   function busy(){return !!(running||partyBusy||foes.some(e=>e.hp>0));}
@@ -91,7 +92,7 @@
   globalThis.copyTeamPlan=function(id=build()?.activeId){if(!safe()||build().plans.length>=cfg.maxPlans)return false;return transaction(()=>{const b=build(),source=b.plans.find(p=>p.id===id);if(!source)throw Error('找不到隊伍');const p=copy(source);p.id='team-'+b.serial++;p.name=Array.from(source.name).slice(0,20).join('')+' 複本';b.plans.push(p);});};
   globalThis.renameTeamPlan=function(id,name){if(!safe())return false;if(name===undefined)name=prompt('隊伍名稱（最多 24 字）',build().plans.find(p=>p.id===id)?.name||'');if(typeof name!=='string'||!name.trim()||Array.from(name.trim()).length>24||/[\u0000-\u001f]/.test(name))return false;return transaction(()=>{const p=build().plans.find(p=>p.id===id);if(!p)throw Error('找不到隊伍');p.name=name.trim();});};
   globalThis.switchTeamPlan=function(id){if(!safe()||id===build().activeId||!build().plans.some(p=>p.id===id))return false;return transaction(()=>{build().activeId=id;apply(plan());refreshUnlocks();});};
-  function releaseSockets(p){const ids=p.sockets.filter(Boolean);p.sockets=p.sockets.map(()=>null);for(const id of ids)if(!build().plans.some(other=>other.sockets.includes(id))){const type=build().permanent.gemInstances[id];player().gems[type]++;delete build().permanent.gemInstances[id];}}
+  function releaseSockets(p){const ids=Object.values(p.sockets||{});p.sockets={};for(const id of ids)if(!build().plans.some(other=>Object.values(other.sockets||{}).includes(id))){const type=build().permanent.gemInstances[id];player().gems[type]++;delete build().permanent.gemInstances[id];}}
   globalThis.clearTeamPlan=function(id=build()?.activeId){
     if(!safe())return false;const p=build().plans.find(p=>p.id===id);if(!p)return false;
     if(!confirm('清空「'+p.name+'」的整體配置？主角職業、技能、裝備、寶石及夥伴配置將全部清空，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'))return false;
@@ -103,12 +104,13 @@
     const p=b.plans[index];if(!confirm('刪除隊伍方案「'+p.name+'」？整個方案及其配置將永久移除，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'+(id===b.activeId?'刪除後切換至第一個方案「'+b.plans[0].name+'」。':'')))return false;
     return transaction(()=>{releaseSockets(p);b.plans.splice(index,1);if(id===b.activeId){b.activeId=b.plans[0].id;apply(plan());}});
   };
-  globalThis.resetSkills=function(){if(state!==player()||!safe()||!confirm('免費重置本隊所有技能學習與裝配？永久解鎖與人物等級保留。'))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills.fill(0);p.supportLevels.fill(0);p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
-  function learnTeam(kind,i){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,list=kind==='core'?player().skills:player().supportLevels,k=M.key(j,kind,i),r=kind==='core'?coreRule(j,i):supportRule(j,i);if(!Number.isInteger(i)||i<0||i>=list.length||list[i])return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,i).join('、'));return false;}return transaction(()=>{list[i]=1;});}
+  globalThis.resetSkills=function(){if(state!==player()||!safe()||!confirm('重置本隊所有技能學習與裝配？永久解鎖與人物等級保留。'))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills={};p.supportLevels={};p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
+  const lv=(h,kind,ref)=>kind==='core'?skillLevel(h,'core',ref):levelAt(h,kind,ref),exists=(j,kind,ref)=>kind==='core'?!!coreSkillById(j,ref):Number.isInteger(ref)&&ref>=0&&ref<SUPPORT[j].length;
+  function learnTeam(kind,ref){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,k=M.key(j,kind,ref);if(!exists(j,kind,ref)||lv(player(),kind,ref))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,ref).join('、'));return false;}return transaction(()=>{if(kind==='core')setSkillLevel(player(),'core',ref,1);else setLevelAt(player(),kind,ref,1);});}
   const learnBase=learn,supportBase=learnSupport;
-  learn=function(i){return state===player()?learnTeam('core',i):learnBase(i);};learnSupport=function(i){return state===player()?learnTeam('support',i):supportBase(i);};
-  globalThis.unlockTeamSkill=function(kind,i){if(!safe()||!['core','support'].includes(kind)||plan().job===null)return false;const j=plan().job,k=M.key(j,kind,i);if(build().permanent.unlocks[k])return true;const missing=unlockMissing(j,kind,i);if(missing.length){toast('尚未達成：'+missing.join('、'));return false;}return transaction(()=>{const r=kind==='core'?coreRule(j,i):supportRule(j,i);for(const m of r.unlockConditions.materials)setMaterialCount(m.name,materialCount(m.name)-m.quantity);build().permanent.unlocks[k]=true;if(r.unlockConditions.materials.length)build().permanent.payments[k]=true;});};
-  const socketBase=socket;socket=function(i,value){if(state!==player())return socketBase(i,value);if(!safe()||plan().job===null||!Number.isInteger(i)||!player().skills[i])return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,i))return false;if(type>=0&&player().gems[type]<1)return false;return transaction(()=>{const old=p.sockets[i];p.sockets[i]=null;if(old&&!build().plans.some(other=>other.sockets.includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[i]=id;}player().sockets=p.sockets.map(id=>id?build().permanent.gemInstances[id]:null);});};
+  learn=function(id){return state===player()?learnTeam('core',id):learnBase(id);};learnSupport=function(i){return state===player()?learnTeam('support',i):supportBase(i);};
+  globalThis.unlockTeamSkill=function(kind,ref){if(!safe()||!['core','support'].includes(kind)||plan().job===null)return false;const j=plan().job,k=M.key(j,kind,ref);if(build().permanent.unlocks[k])return true;const missing=unlockMissing(j,kind,ref);if(missing.length){toast('尚未達成：'+missing.join('、'));return false;}return transaction(()=>{const r=kind==='core'?coreRule(j,ref):supportRule(j,ref);for(const m of r.unlockConditions.materials)setMaterialCount(m.name,materialCount(m.name)-m.quantity);build().permanent.unlocks[k]=true;if(r.unlockConditions.materials.length)build().permanent.payments[k]=true;});};
+  const socketBase=socket;socket=function(sid,value){if(state!==player())return socketBase(sid,value);if(!safe()||plan().job===null||!skillLevel(player(),'core',sid))return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,sid))return false;if(type>=0&&player().gems[type]<1)return false;return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
   const baseSave=save;save=function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);};
   const basePack=packParty;packParty=function(){capture();const out=basePack();out.buildSystem=copy(build());return out;};
   // v0.215: equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
@@ -129,25 +131,23 @@
     return data;
   }
   function validateBuild(data,p){data=dropUnwearablePlanGear(data,p);return M.validate(data,{classes:classDocs(),supports:SUPPORT,members:p.members,items:p.members.flatMap(h=>h.bag),progression:GAMEPLAY_SETTINGS.progression,config:cfg,wearable:(g,j,i)=>!EmberwildTokens.isToken(g)&&gearWearableJobs(g).includes(j)&&gearEquipPositions(g).includes(i)});}
-  const baseValidate=validateParty;validateParty=function(input){const d=M.prepareSave(input),p=baseValidate(d);if(d.buildSystem!==undefined)p.buildSystem=validateBuild(d.buildSystem,p);return p;};
+  const baseValidate=validateParty;validateParty=function(input){input=EmberwildSaveIds.decodeSave(input,skillSaveTables());const d=M.prepareSave(input),p=baseValidate(d);if(d.buildSystem!==undefined)p.buildSystem=validateBuild(d.buildSystem,p);return p;};
   const baseLoad=loadParty;loadParty=function(input){
     const d=M.prepareSave(input);validateParty(d);hydrating=true;try{baseLoad(d);if(d.buildSystem)party.buildSystem=validateBuild(d.buildSystem,party);else delete party.buildSystem;}finally{hydrating=false;}
     migrate();apply(plan());if(party.enlisted.includes(d.selected)){party.selected=d.selected;state=partyMember(d.selected);}refreshUnlocks();syncPoints();return party;
   };
   const baseStart=start;start=function(...args){const out=baseStart(...args);migrate();capture();save();render();return out;};
   const baseBalanceValidate=validateBalanceConfig;validateBalanceConfig=function(input){return baseBalanceValidate(M.normalizeDocument(input));};
-  function applyRules(d){cfg=M.settings(d.teamSettings);d.classes.forEach((c,j)=>c.skills.forEach((sk,i)=>Object.assign(level.coreMeta(j,i),M.rules(sk))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(SUPPORT[j][i],M.rules(sk))));}
-  const baseExport=exportableBalance;exportableBalance=function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach((sk,i)=>Object.assign(sk,coreRule(j,i)));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(sk,supportRule(j,i))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;};
+  function applyRules(d){cfg=M.settings(d.teamSettings);d.classes.forEach((c,j)=>c.skills.forEach(sk=>Object.assign(level.coreMeta(j,coreSkillId(coreRowFor(j,sk.id))),M.rules(sk))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(SUPPORT[j][i],M.rules(sk))));}
+  const baseExport=exportableBalance;exportableBalance=function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach(sk=>Object.assign(sk,coreRule(j,coreSkillId(coreRowFor(j,sk.id)))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(sk,supportRule(j,i))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;};
   function stageBalanceBuild(d,refundedGems=[]){
     if(!build())return null;
     const next=copy(build());
     for(const p of next.plans){
-      for(const [key,id] of Object.entries(p.tokens)){const h=partyMember(Number(key)),g=findGear(id),definition=g&&d.companionTokens.catalog.find(t=>t.id===g.tokenId);if(id&&!EmberwildTokens.canEquip(g&&{...g,snapshot:definition||g.snapshot},h))p.tokens[key]=null;}
+      for(const [key,id] of Object.entries(p.tokens)){const h=partyMember(key),g=findGear(id),definition=g&&d.companionTokens.catalog.find(t=>t.id===g.tokenId);if(id&&!EmberwildTokens.canEquip(g&&{...g,snapshot:definition||g.snapshot},h))p.tokens[key]=null;}
       if(p.job===null)continue;
-      for(const [field,count,empty] of [['skills',d.classes[p.job].skills.length,0],['sockets',d.classes[p.job].skills.length,null],['supportLevels',d.supportSkills[p.job].length,0]]){
-        if(p[field].slice(count).some(v=>v!==empty))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');
-        p[field]=Array.from({length:count},(_,i)=>p[field][i]??empty);
-      }
+      {const has=(pool,id)=>(pool||[]).some(sk=>sk?.id===id||sk?.id===id+'-job-'+d.classes[p.job]?.id);
+      if(Object.keys(p.supportLevels||{}).some(id=>!has(d.supportSkills[p.job],id))||Object.keys(p.skills||{}).some(id=>!has(d.classes[p.job].skills,id)))throw Error('平衡設定會刪除「'+p.name+'」的已學習技能或寶石；請先調整方案');}
       // Convert only the unoccupied tail of legacy 2/2/2 slots to the
       // currently configured stable-ID skill slot sizes.
       if(p.skillLoadout){
@@ -174,9 +174,9 @@
           if(!(level.levelFromXp(next.permanent.classes[p.job]?.xp||0)>=need||legacySkillLevel()>=need)||!p.skillLoadout.active?.includes(starter.skillId))continue;
           const skill=d.skillSystem.definitions.find(s=>s.id===starter.skillId);
           const adapter=(skill?.adapters||[skill?.adapter]).find(a=>a?.job===p.job&&a.kind==='core');
-          if(!adapter||!p.active.includes(adapter.index)||d.classes[p.job].skills[adapter.index]?.activation!=='active')continue;
-          p.skills[adapter.index]=1;
-          next.permanent.unlocks[p.job+':core:'+adapter.index]=true;
+          if(!adapter||!p.active.includes(skill.id)||d.classes[p.job].skills[adapter.index]?.activation!=='active')continue;
+          setSkillLevel(p,'core',skill.id,1);
+          next.permanent.unlocks[M.key(p.job,'core',skill.id)]=true;
         }
       }
     }
@@ -186,21 +186,21 @@
     const displaced=new Set();
     for(const p of next.plans){
       if(p.job===null)continue;
-      for(let i=0;i<p.sockets.length;i++){
-        const id=p.sockets[i];
-        if(id===null||p.skills[i])continue;
-        const wasUnlocked=next.permanent.unlocks[p.job+':core:'+i]===true;
-        const skill=d.skillSystem?.definitions.find(s=>(s.adapters||[s.adapter]).some(a=>a?.job===p.job&&a.kind==='core'&&a.index===i));
+      for(const [sid,id] of Object.entries(p.sockets||{})){
+        const i=d.classes?.[p.job]?.skills?.findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job-'+d.classes?.[p.job]?.id);
+        if(i>=0&&skillLevel(p,'core',sid))continue;
+        const wasUnlocked=next.permanent.unlocks[M.key(p.job,'core',sid)]===true;
+        const skill=d.skillSystem?.definitions.find(s=>s.id===sid);
         const gearOnly=skill?.sources?.some(s=>s.type==='equipment')===true;
         const rule=d.skillSystem?.classRules.find(r=>r.job===p.job);
         const retired=skill&&!skill.sources.length&&![...(rule?.initial||[]),...(rule?.advanced||[])].some(r=>r.skillId===skill.id);
         if(!wasUnlocked||!(gearOnly||retired)||!Object.hasOwn(next.permanent.gemInstances,id))continue;
-        p.sockets[i]=null;
+        delete p.sockets[sid];
         displaced.add(id);
       }
     }
     for(const id of displaced){
-      if(next.plans.some(p=>p.sockets.includes(id)))continue;
+      if(next.plans.some(p=>Object.values(p.sockets||{}).includes(id)))continue;
       refundedGems.push(next.permanent.gemInstances[id]);
       delete next.permanent.gemInstances[id];
     }
@@ -285,7 +285,7 @@
   globalThis.stopTeamExploration=function(){
     if(!party)return false;running=false;if(typeof activeBattleStat!=='undefined'&&activeBattleStat)finalizeBattleStatistics('abandoned');resetBattleState();save();render();return true;
   };
-  function unlockSummary(j,kind,i){const r=kind==='core'?coreRule(j,i):supportRule(j,i),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(x.mapIndex)+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(x.mapIndex)+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(x.mapIndex)+'裝備 ×'+x.quantity));return parts;}
+  function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],at=x=>x.mapId==null?-1:(()=>{const i=MAPS.findIndex((_,k)=>globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[k]?.id===x.mapId);return i<0?9999:i;})(),mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(at(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(at(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(at(x))+'裝備 ×'+x.quantity));return parts;}
   globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockMissing,unlockSummary,coreRule,supportRule,settings:()=>copy(cfg),validateBuild,resetBattleState};
   // Read the exact boot bytes after all late validators are installed.
   const boot=globalThis.__EMBERWILD_TEAM_BOOT_RAW;

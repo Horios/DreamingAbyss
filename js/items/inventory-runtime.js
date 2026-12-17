@@ -10,7 +10,7 @@
 (()=>{
   'use strict';
   const M=EmberwildInventory,parties=new WeakMap(),heroes=new WeakSet();
-  const ORE='material:鍛鐵',DUST='material:粉塵',TICKET=/^item:companion-ticket-(\d{1,10})$/;
+  const ORE='material:鍛鐵',DUST='material:粉塵',TICKET=/^item:companion-ticket-([a-z0-9-]{1,60})$/;
   let defCache=new Map(),ctxCache=null;
 
   /* ---------- definitions ---------- */
@@ -25,10 +25,10 @@
   const details=(kind,key)=>globalThis.__EMBERWILD_ITEM_DETAILS?.(kind,key);
   function healIds(){try{return new Set((typeof healPotionItems==='function'?healPotionItems():[]).map(x=>x.id));}catch{return new Set();}}
   function itemName(p){
-    if(p.kind==='gem')return GEMS?.[Number(p.key)]?.name||('寶石 '+p.key);
+    if(p.kind==='gem')return GEMS?.[gemIndex(p.key)]?.name||('寶石 '+p.key);
     if(p.kind==='material')return p.key;
     const shop=(typeof SHOP!=='undefined'?SHOP:[]).find(x=>x.id===p.key);if(shop)return shop.name;
-    const t=p.key.match(/^companion-ticket-(\d+)$/);return t?'夥伴招募券':p.key;
+    const t=p.key.match(/^companion-ticket-[a-z0-9-]{1,60}$/);return t?'夥伴招募券':p.key;
   }
   function definition(id){
     if(defCache.has(id))return defCache.get(id);
@@ -36,7 +36,7 @@
     const name=globalThis.__EMBERWILD_ITEM_NAME?.(p.kind,p.key,itemName(p))||itemName(p);
     let canSell;try{canSell=globalThis.__EMBERWILD_CAN_SELL?.(p.kind,p.key);}catch{}
     const d=Object.freeze(M.definition(id,{settings:gameplaySettingsRef()?.inventory,ctx:context(),details,name,
-      description:globalThis.__EMBERWILD_ITEM_DESCRIPTION?.(p.kind,p.key)||'',rarity:p.kind==='gem'?Math.floor(Number(p.key)/5):null,canSell:typeof canSell==='boolean'?canSell:undefined}));
+      description:globalThis.__EMBERWILD_ITEM_DESCRIPTION?.(p.kind,p.key)||'',rarity:p.kind==='gem'?Math.floor(gemIndex(p.key)/5):null,canSell:typeof canSell==='boolean'?canSell:undefined}));
     defCache.set(id,d);return d;
   }
   const capOf=id=>definition(id).maxStack;
@@ -62,7 +62,7 @@
   function refresh(r,id){
     const p=M.parseId(id),n=M.total(r.store,id);
     for(const name of ['materials','consumables','healingPotions']){const v=r.views[name];if(!v)continue;if(viewOf(id)===name&&n>0)v.target[p.key]=n;else delete v.target[p.key];}
-    if(p.kind==='gem'&&r.views.gems){const i=Number(p.key);if(i<r.views.gems.target.length)r.views.gems.target[i]=n;}
+    if(p.kind==='gem'&&r.views.gems){const i=gemIndex(p.key);if(i<r.views.gems.target.length)r.views.gems.target[i]=n;}
   }
   function refreshAll(r){
     for(const name of ['materials','consumables','healingPotions'])if(r.views[name])for(const k of Object.keys(r.views[name].target))delete r.views[name].target[k];
@@ -166,7 +166,7 @@
 
   /* ---------- unified API ---------- */
   function store(){const r=ensureInventory();if(!r)throw Error('尚未載入隊伍');return r;}
-  function ticketId(id){const m=String(id).match(TICKET);return m?Number(m[1]):null;}
+  function ticketId(id){const m=String(id).match(TICKET);return m?m[1]:null;}
   function tickets(){if(typeof companionTicketCount==='function')companionTicketCount(0);return party?.achievements?.tickets||{};}
   function count(id){
     const t=ticketId(id);if(t!==null)return tickets()[t]||0;
@@ -208,9 +208,28 @@
     const r=store(),loose=gearBag().filter(g=>!wearer(g)),tokens=loose.filter(g=>globalThis.EmberwildTokens?.isToken(g)).length,extra={};
     const add=([tab,n])=>{if(n)extra[tab]=(extra[tab]||0)+n;};
     add(ledgerSlots('item:region-voucher',(party?.regionVouchers?.stacks||[]).map(v=>v?.count)));
+    add(ledgerSlots('item:xp-voucher',[party?.regionVouchers?.xpTickets||0]));
     for(const [t,n] of Object.entries(tickets()))add(ledgerSlots('item:companion-ticket-'+t,[n]));
     const usage=M.slotUsage(r.store,{tabOf:id=>{const d=definition(id);return d.occupiesSlot?d.tab:null;},instances:{equipment:loose.length-tokens,token:tokens},extra,settings:gameplaySettingsRef()?.inventory});
+    const bought=M.normalizeExpansions(party?.bagExpansions);
+    for(const [k,t] of Object.entries(usage.tabs)){t.base=t.capacity;t.purchased=bought[k];t.capacity=M.expandedCapacity(t.base,bought[k],t.maxCapacity);t.free=Math.max(0,t.capacity-t.used);t.over=Math.max(0,t.used-t.capacity);}
     return {...usage,enforced:true};
+  }
+  /* Gold slot expansion: quote / buy `count` slots (multiple of 10) for one tab; the whole amount is paid at once. */
+  function expansionQuote(tab,count){
+    const t=slots().tabs[tab];if(!t)throw Error('未知的背包分頁：'+tab);
+    const limit=Math.min(M.EXPANSION.max,t.maxCapacity),room=Math.max(0,limit-t.capacity);
+    if(count===undefined)return {tab,capacity:t.capacity,room,gold:0};
+    if(count>room)throw RangeError(t.label+'最多還能擴充 '+room+' 格');
+    return {tab,capacity:t.capacity,room,count,after:t.capacity+count,gold:M.expansionCost(t.capacity,count)};
+  }
+  function expand(tab,count){
+    const q=expansionQuote(tab,count);
+    if(!(Number(state.gold)>=q.gold))throw Error('金幣不足：需要 '+q.gold.toLocaleString()+' 金幣');
+    const bought=M.normalizeExpansions(party.bagExpansions);bought[tab]+=count;
+    state.gold-=q.gold;party.bagExpansions=bought;
+    if(typeof save==='function')save();
+    return q;
   }
   function byCategory(category){
     if(!M.CATEGORIES[category])throw Error('未知的物品分類：'+category);
@@ -230,7 +249,7 @@
     const ids=new Set();for(const g of gearBag()){if(ids.has(g.id))problems.push('裝備識別碼重複 '+g.id);ids.add(g.id);}
     return problems;
   }
-  const api={VERSION:M.VERSION,audit,model:M,definition,gearDefinition,count,has,add,remove,removeMany,merge,split,stacks,snapshot,restore,getGear,createGear,addGear:addGearInstance,slots,byCategory,settings,
+  const api={VERSION:M.VERSION,audit,model:M,definition,gearDefinition,count,has,add,remove,removeMany,merge,split,stacks,snapshot,restore,getGear,createGear,addGear:addGearInstance,slots,expansionQuote,expand,byCategory,settings,
     ensure:ensureInventory,_debug:()=>parties.get(party)};
   globalThis.EmberwildItems=api;
   /* Existing bag page: show the computed slot usage next to the category tabs. */

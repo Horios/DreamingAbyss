@@ -13,14 +13,17 @@
  const active=()=>creating()||runningGuide();
  const stage=()=>creating()?(draft()?.name?'calling':'creation'):runningGuide()?R().current:null;
  const worn=()=>{const h=playerHero();return h.bag.some(g=>g.starterPack&&h.equipped.includes(g.id));};
- const priest=()=>party?.members.slice(1).find(h=>h.companionId===13||h.job===3&&![900000001,900000002,900000003,900000004].includes(h.companionId));
+ const charmWorn=()=>{const h=playerHero();if(!h)return false;const list=globalThis.__EMBERWILD_SKILLS?.worn?.(h);return list?list.some(g=>g.storyRewardKey==='initiation_charm'):(h.bag||[]).some(g=>g.storyRewardKey==='initiation_charm'&&(h.equipped||[]).includes(g.id));};
+ const guideTarget=s=>s?.id==='charm'&&charmWorn()?'skills':(s?.guides?.[0]||'');
+ const guideDescription=s=>s?.id==='charm'&&charmWorn()?'已穿戴「啟程護符」，請前往技能頁將附帶的「追擊」裝進觸發槽。':(s?.description||'');
+ const priest=()=>party?.members.slice(1).find(h=>h.companionId==='irene'||h.job===3&&!['prologue-helper','story-ally-1','story-ally-2','story-ally-3'].includes(h.companionId));
  // v0.226: the charm and gem lessons finish on their stage conditions (charm worn, 追擊 slotted, gem in the first socket).
  const stageMet=id=>{const s=Q()?.stages.find(x=>x.id===id);return !!s&&S().met(s.conditions,R());};
  function satisfied(){switch(stage()){case 'calling':return true;case 'gift':return worn();case 'charm':case 'gem':return stageMet(stage());case 'practice':return !!party.story.flags.onboarding_battle;case 'helper':return !!priest();case 'departure':return true;default:return false;}}
  // Runs inside the stage transaction: both rewards and joining roll back when saving fails.
  function commitStage(q,s){
   // v0.178: the priest joins by her ticket (夥伴招募券 - 艾琳), handed out with the starter gear and used in the helper stage.
-  if(s.id==='calling'){grantStarterPackDirect(playerHero().job,globalThis.__EMBERWILD_STARTER_PACK.rows(playerHero().job));if(!priest()&&!companionTicketCount(13))grantCompanionTicket(13);}
+  if(s.id==='calling'){grantStarterPackDirect(playerHero().job,globalThis.__EMBERWILD_STARTER_PACK.rows(playerHero().job));if(!priest()&&!companionTicketCount('irene'))grantCompanionTicket('irene');}
   if(s.id==='departure'){
    party.story.flags.onboarding_story_notice=false;party.story.flags.onboarding_done=true;
    // The actual first exploration just taught this module; keep it available in tutorial review.
@@ -49,10 +52,10 @@
     if(!ids.has(c.current))c.current=c.completed.includes('village')?'together':c.completed.includes('ambush_fight')?'village':'ambush';
     c.baseline={};
    }
-   if(c?.done&&!partyMember(10)&&!companionTicketCount(10)){grantCompanionTicket(10);story.flags.caravan_warrior_notice=true;}
+   if(c?.done&&!partyMember('lorne')&&!companionTicketCount('lorne')){grantCompanionTicket('lorne');story.flags.caravan_warrior_notice=true;}
    // Temporary story actors are no longer needed; their inventory is returned by the existing removal routine.
    globalThis.__EMBERWILD_PROLOGUE_HELPER?.remove();
-   for(const id of [900000002,900000003,900000004])globalThis.__EMBERWILD_TEMP_ALLY?.remove(id);
+   for(const id of ['story-ally-1','story-ally-2','story-ally-3'])globalThis.__EMBERWILD_TEMP_ALLY?.remove(id);
    if(party.questChallenge?.key?.startsWith('prologue/')){party.questChallenge=null;running=false;}
    story.flags.opening_v2=true;
   });
@@ -69,7 +72,7 @@
   if(!completeStoryStage('prologue','','calling'))return;
   clearDraft();chosenJob=null;setTab('equipment');
  };
- globalThis.prologueOpenTask=function(){const s=Q()?.stages.find(s=>s.id===stage());if(s?.guides[0])setTab(s.guides[0]);};
+ globalThis.prologueOpenTask=function(){const target=guideTarget(Q()?.stages.find(s=>s.id===stage()));if(target)setTab(target);};
  // v0.185: the goddess's opening lines type out quickly, one paragraph per sentence; the name box appears afterwards.
  // A tap on the dialogue shows everything at once.
  let introDone=false,introTimer=null;
@@ -89,7 +92,7 @@
  function creationView(){
   const pick=stage()==='calling',options=Q().stages.find(s=>s.id==='calling').prologue.options;
   return {sceneKey:'creation',head:{eyebrow:'女神',title:pick?'選擇初始職業':'你的名字'},attrs:'data-stage="'+stage()+'"',line:null,advance:null,
-   body:pick?`<div class="prologue-options" role="radiogroup">${options.map(o=>`<button type="button" class="prologue-option${chosenJob===o.job?' selected':''}" role="radio" aria-checked="${chosenJob===o.job}" onclick="prologuePickClass(${o.job})"><b>${esc(o.text)}</b><span>${esc(o.description)}</span></button>`).join('')}</div>`:`<div class="prologue-goddess" data-goddess-intro="${introDone?'done':'typing'}" onclick="prologueFinishIntro()">${introLines().map(x=>`<p class="goddess-line${introDone?'':' pending'}" data-text="${esc(x.text)}">${x.who?`<b>${esc(x.who)}：</b>`:''}<span>${introDone?esc(x.text):''}</span></p>`).join('')}</div>${introDone?`<label for="prologue-name">名字</label><input id="prologue-name" maxlength="20" autocomplete="off" onkeydown="if(event.key===\'Enter\')prologueConfirmName()">`:'<p class="small goddess-skip">點一下對話可直接顯示全部</p>'}`,
+   body:pick?`<div class="prologue-options" role="radiogroup">${options.map(o=>`<button type="button" class="prologue-option${chosenJob===o.job?' selected':''}" role="radio" aria-checked="${chosenJob===o.job}" onclick="prologuePickClass(${o.job})"><b>${esc(o.text)}</b><span>${esc(o.description)}</span></button>`).join('')}</div>`:`<div class="prologue-goddess" data-goddess-intro="${introDone?'done':'typing'}" onclick="prologueFinishIntro()">${introLines().map(x=>`<p class="goddess-line${introDone?'':' pending'}" data-text="${esc(x.text)}">${x.who?`<b>${esc(x.who)}：</b>`:''}<span>${introDone?esc(x.text):''}</span></p>`).join('')}</div>${introDone?`<label for="prologue-name">名字</label><input id="prologue-name" maxlength="20" autocomplete="off" onkeydown="if(event.key===\'Enter\')prologueConfirmName()">`:'<p class="small goddess-skip">點一下對話顯示全部</p>'}`,
    actions:`<button type="button" onclick="backToTitle()">返回標題</button>`+(pick?`<button type="button" class="primary" onclick="prologueConfirmClass()" ${CLASSES[chosenJob]?'':'disabled'}>開始冒險</button>`:(introDone?'<button type="button" class="primary" onclick="prologueConfirmName()">選擇職業</button>':'')),focus:pick||!introDone?'':'#prologue-name',signature:'creation|'+pick+'|'+chosenJob+'|'+introDone};
  }
  function draw(){
@@ -99,9 +102,9 @@
    busy=true;try{
     for(let i=0;i<8&&runningGuide()&&satisfied();i++){
      const id=stage();if(!completeStoryStage('prologue','',id))break;
-     if(stage()==='charm'&&tab!=='equipment')setTab('equipment');
+     if(stage()==='charm'){const target=guideTarget(Q().stages.find(s=>s.id==='charm'));if(target&&tab!==target)setTab(target);}
      if(stage()==='gem'&&tab!=='worn')setTab('worn');
-     if(stage()==='practice'&&tab!=='battle')setTab('battle');
+     // 練習戰鬥：不自動切到探索頁，由鑲嵌寶石教學引導玩家關閉強化視窗後自己點「探索」。
      if(stage()==='helper'&&tab!=='equipment')setTab('equipment');
     }
    }finally{busy=false;}
@@ -109,11 +112,16 @@
   W.render(S()?.dialogueView?.()||null);
   if(runningGuide()){
    const s=Q().stages.find(s=>s.id===stage());if(!s)return;
+   const target=guideTarget(s),label=EmberwildStory.GUIDES[target]||'前往背包';
    const host=document.getElementById('app').querySelector?.('.layout>main');
-   if(host&&!host.querySelector('.prologue-task'))host.insertAdjacentHTML('afterbegin',`<aside class="prologue-task" data-stage="${s.id}"><div><b>新手引導 · ${esc(s.name)}</b><p>${esc(s.description)}</p></div><button onclick="prologueOpenTask()">${esc(EmberwildStory.GUIDES[s.guides[0]]||'前往背包')}</button></aside>`);
+   if(host){
+    const prev=host.querySelector('.prologue-task');
+    if(prev&&(prev.dataset.stage!==s.id||prev.dataset.guide!==target))prev.remove();
+    if(!host.querySelector('.prologue-task'))host.insertAdjacentHTML('afterbegin',`<aside class="prologue-task" data-stage="${s.id}" data-guide="${esc(target)}"><div><b>新手引導 · ${esc(s.name)}</b><p>${esc(guideDescription(s))}</p></div><button onclick="prologueOpenTask()">${esc(label)}</button></aside>`);
+   }
   }
   if(party&&!globalThis.__EMBERWILD_TITLE?.open()&&R()?.done&&!party.story.flags.onboarding_story_notice){
-   if(S().transaction(()=>{party.story.flags.onboarding_story_notice=true;}))toast('主線任務已有「商隊事件」，可自行開始；也可繼續自由探索。');
+   if(S().transaction(()=>{party.story.flags.onboarding_story_notice=true;}))toast('主線任務「商隊遇襲」已開啟，可隨時前往救援，也能繼續自由探索。');
   }
   if(party?.story?.flags?.caravan_warrior_notice){if(S().transaction(()=>{delete party.story.flags.caravan_warrior_notice;}))toast('獲得夥伴招募券 - 洛恩，到背包 → 特殊使用');}
  }
@@ -127,8 +135,8 @@
  function migrateTickets(){
   if(!party?.story||party.story.flags.companion_tickets_v178)return;
   S().transaction(()=>{const f=party.story.flags,r=R(),c=party.story.quests.chapter1;
-   if(r&&!r.done&&!priest()&&!companionTicketCount(13))grantCompanionTicket(13);
-   if(c?.done&&!partyMember(10)&&!companionTicketCount(10))grantCompanionTicket(10);
+   if(r&&!r.done&&!priest()&&!companionTicketCount('irene'))grantCompanionTicket('irene');
+   if(c?.done&&!partyMember('lorne')&&!companionTicketCount('lorne'))grantCompanionTicket('lorne');
    f.companion_tickets_v178=true;});
  }
  /* v0.226: the quest 裝備技能與寶石入門 was folded into the onboarding (stages charm and gem). Once per save:

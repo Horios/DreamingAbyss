@@ -223,3 +223,4 @@ header>button,header>label.button{width:86px;height:30px;box-sizing:border-box;t
 .start .creation-skill-preview b{font-size:13px}
 .start .creation-skill-meta{display:block;font-size:11px;color:var(--muted);line-height:1.6;margin-top:2px}
 .start .creation-skill-preview p{margin:4px 0 0;font-size:12px;line-height:1.6}
+.difficulty-panel:not([open]){display:block}.difficulty-panel>summary{cursor:pointer;font-weight:600}

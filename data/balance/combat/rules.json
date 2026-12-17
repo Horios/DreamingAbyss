@@ -7,12 +7,6 @@
     "weaken": 0.7,
     "resistance": 0.75
   },
-  "finalBoss": {
-    "enrageAfterTurn": 45,
-    "enrageMultiplier": 4,
-    "specialEveryTurns": 5,
-    "specialMultiplier": 1.65
-  },
   "autoPotionThreshold": 0.35,
   "defeatGoldLoss": 0.05,
   "groupSize": {
@@ -33,8 +27,7 @@
     "kind": {
       "normal": 0,
       "elite": 2,
-      "boss": 4,
-      "final": 6
+      "boss": 4
     },
     "difficultyBonus": 2
   },
@@ -68,22 +61,22 @@
     },
     "classes": [
       {
-        "job": 0,
+        "job": "warrior",
         "baseIntervalSeconds": 2,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
-        "job": 1,
-        "baseIntervalSeconds": 2.65,
+        "job": "mage",
+        "baseIntervalSeconds": 2.4,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
-        "job": 2,
-        "baseIntervalSeconds": 1.4,
+        "job": "archer",
+        "baseIntervalSeconds": 1.8,
         "minIntervalSeconds": 0.6666666666666666
       },
       {
-        "job": 3,
+        "job": "priest",
         "baseIntervalSeconds": 2.65,
         "minIntervalSeconds": 0.6666666666666666
       }
@@ -129,16 +122,13 @@
       "resourceBudget": 100,
       "recoveryReferencePeriods": 10
     },
-    "finalBoss": {
-      "enrageAfterSeconds": 135,
-      "specialIntervalSeconds": 15
-    },
     "actionModel": "independent",
     "recovery": {
-      "hpFractionPerSecond": 0.02,
       "mpRegenMultiplier": 1,
       "minimumHpRatio": 1,
-      "minimumMpRatio": 0
+      "minimumMpRatio": 0,
+      "restHpFraction": 0.05,
+      "restMpFraction": 0.05
     },
     "cooldownReduction": {
       "diminishing": {

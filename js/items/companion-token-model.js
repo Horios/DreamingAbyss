@@ -8,9 +8,9 @@
   const actions=['attack','guard','critical','power','heal','shield','extraDamage','damageBonus','healingBonus'];
   const elements=['physical','fire','ice','wind','light','shadow'],races=['beast','plant','undead','construct','demon','spirit'];
   const ability=(event,action,value,extra={})=>({event,action,value,chance:1,duration:2,cooldown:1,maxTriggers:0,threshold:0,...extra});
-  const token=(id,name,effects,ability)=>({id,name,description:'',job:'all',quality:1,effects,ability,drop:{enabled:true,weight:1,minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss','final']}});
+  const token=(id,name,effects,ability)=>({id,name,description:'',job:'all',quality:1,effects,ability,drop:{enabled:true,weight:1,minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss']}});
   const fx=(key,value)=>({key,value});
-  const defaults={schemaVersion:VERSION,qualityMultipliers:[1,1.12,1.25,1.4],drop:{enabled:true,chanceByDifficulty:[.008,.012,.016],qualityWeights:[61,26,11,2],minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss','final']},catalog:[
+  const defaults={schemaVersion:VERSION,qualityMultipliers:[1,1.12,1.25,1.4],drop:{enabled:true,chanceByDifficulty:[.008,.012,.016],qualityWeights:[61,26,11,2],minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss']},catalog:[
     token('berserk','狂戰信物',[fx('flatAttack',2),fx('critDamage',5),fx('flatHp',6)],ability('kill','attack',.12)),
     token('guardian','守護信物',[fx('flatHp',10),fx('flatDefense',2),fx('elementResistPct',3)],ability('receivedHit','guard',.10,{cooldown:2})),
     token('pursuit','追擊信物',[fx('flatAttack',2),fx('speedPct',2),fx('crit',2)],ability('basicHit','extraDamage',.35,{chance:.18,duration:0})),
@@ -48,11 +48,11 @@
     return copy(a);
   }
   function validateDrop(d,global=false){
-    assert(d&&typeof d.enabled==='boolean'&&integer(d.minLevel,1,60)&&integer(d.maxLevel,d.minLevel,60)&&Array.isArray(d.maps)&&d.maps.every(x=>integer(x,0,999))&&Array.isArray(d.monsters)&&d.monsters.every(ident)&&Array.isArray(d.kinds)&&d.kinds.every(x=>['normal','elite','boss','final'].includes(x)),'信物掉落條件無效');
+    assert(d&&typeof d.enabled==='boolean'&&integer(d.minLevel,1,60)&&integer(d.maxLevel,d.minLevel,60)&&Array.isArray(d.maps)&&d.maps.every(x=>integer(x,0,999))&&Array.isArray(d.monsters)&&d.monsters.every(ident)&&Array.isArray(d.kinds)&&d.kinds.every(x=>['normal','elite','boss'].includes(x)),'信物掉落條件無效');
     if(global){assert(Array.isArray(d.chanceByDifficulty)&&d.chanceByDifficulty.length===3&&d.chanceByDifficulty.every(x=>number(x,0,1))&&Array.isArray(d.qualityWeights)&&d.qualityWeights.length===4&&d.qualityWeights.every(x=>number(x))&&d.qualityWeights.some(x=>x>0),'信物掉落機率／品質權重無效');}else assert(number(d.weight),'信物掉落權重無效');
     return copy(d);
   }
-  function validateDefinition(d){assert(d&&ident(d.id)&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=80&&!/[<>]/.test(d.name)&&typeof d.description==='string'&&d.description.length<=2000&&integer(d.quality,0,3)&&(d.qualityFixed===undefined||typeof d.qualityFixed==='boolean'),'信物定義無效');assert(d.job===undefined||['all','0','1','2','3'].includes(d.job),'信物職業無效');return {...copy(d),job:d.job??'all',effects:validateEffects(d.effects),ability:validateAbility(d.ability),drop:validateDrop(d.drop)};}
+  function validateDefinition(d){assert(d&&ident(d.id)&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=80&&!/[<>]/.test(d.name)&&(d.description===undefined||typeof d.description==='string'&&d.description.length<=2000)&&integer(d.quality,0,3)&&(d.qualityFixed===undefined||typeof d.qualityFixed==='boolean'),'信物定義無效');assert(d.job===undefined||['all','0','1','2','3'].includes(d.job),'信物職業無效');return {...copy(d),description:d.description??'',job:d.job??'all',effects:validateEffects(d.effects),ability:validateAbility(d.ability),drop:validateDrop(d.drop)};}
   function normalize(raw){
     if(raw===undefined)return copy(defaults);
     assert(raw&&raw.schemaVersion===VERSION&&Array.isArray(raw.catalog)&&raw.catalog.length<=512&&Array.isArray(raw.qualityMultipliers)&&raw.qualityMultipliers.length===4&&raw.qualityMultipliers.every(x=>number(x,.01,10)),'信物設定無效');

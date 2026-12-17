@@ -13,3 +13,4 @@
 .gem-upgrade-table th{text-align:left;padding-right:12px;font-weight:600}
 .exclusive-enhance-note{display:block;margin-top:4px}
 @media (max-width:640px){.identify-bar button{flex:1 1 100%}}
+.craft-gem-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:8px 0}.crafting-gems>.actions .item-slot{min-width:220px}

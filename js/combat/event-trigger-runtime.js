@@ -20,9 +20,9 @@
   for(const h of living())for(const sk of passives(h)){
    const e=sk.eventPassive;if(e.event!=='enemyDeath')continue;
    h.eventPassiveCooldowns??={};if((h.eventPassiveCooldowns[sk.id]||0)>0)continue;
-   const seconds=globalThis.EmberwildSecondsCombat;
+   const seconds=globalThis.DreamingAbyssSecondsCombat;
    if(seconds?.active)seconds.reduceCooldowns(h,e.reduction);
-   else for(const cds of [actorCooldowns,supportCooldowns])for(const id of Object.keys(cds))if(id.startsWith(memberKey(h)+'-'))cds[id]=Math.max(0,cds[id]-e.reduction);
+   else for(const cds of [actorCooldowns,supportCooldowns])for(const id of Object.keys(cds))if(id.startsWith(memberKey(h)+':'))cds[id]=Math.max(0,cds[id]-e.reduction);
    h.eventPassiveCooldowns[sk.id]=e.cooldown*(seconds?.active?seconds.config().actionReferenceSeconds:1);
    note(characterName(h)+'・'+sk.name+' → 技能冷卻'+(seconds?.active?seconds.cooldownReductionText('enemyDeath',e.reduction).replace('−','減少 '):'減少 '+e.reduction+' 回合'));
   }
@@ -76,7 +76,7 @@
     if(sk)for(let n=0;n<sk.eventPassive.maxAttacks;n++){
      const target=foes.filter(e=>e.hp>0).sort((a,b)=>a.hp-b.hp||String(a.id).localeCompare(String(b.id)))[0];if(!target)break;
      const dealt=resolveHit(target,battleStats(actor).atk*sk.eventPassive.power,actor,sk.element||'physical',false),killed=target.hp<=0;
-     note(characterName(actor)+'・'+sk.name+' '+(n+1)+' → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');
+     note(characterName(actor)+'・'+sk.name+' '+(n+1)+' → '+combatEnemyName(target)+' '+combatHitText(target,dealt,false),'playerDamage');
      scanDeaths();drain();if(!killed)break;
     }
    }
@@ -103,7 +103,7 @@
  performEnemyAction=function(e,...args){const out=action(e,()=>enemyAction(e,...args));endTurn(e,out!=='controlled');return out;};
  const reset=resetEncounter,spawn=spawnGroup;
  resetEncounter=function(...args){clear(true);return reset(...args);};
- spawnGroup=function(...args){clear(false,!!globalThis.EmberwildSecondsCombat?.continuing);return spawn(...args);};
+ spawnGroup=function(...args){clear(false,!!globalThis.DreamingAbyssSecondsCombat?.continuing);return spawn(...args);};
  status().addDefinition(EmberwildSkillSystem.clearingStatus());
  globalThis.EmberwildCombatEvents={action,endTurn,scanDeaths,drain,clear,emit(event,target,instanceId){scanDeaths();drain();if(target?.hp>0){enqueueStatus(event,target,true,1,instanceId);drain();}}};
 })();

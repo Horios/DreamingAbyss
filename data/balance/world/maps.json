@@ -3,20 +3,29 @@
     {
       "min": 1,
       "max": 5
+    },
+    {
+      "min": 6,
+      "max": 10
     }
   ],
   "catalog": [
     {
-      "id": "map0",
+      "id": "map-nameless-forest",
       "name": "無名密林",
       "min": 1,
       "max": 5,
-      "family": 0,
+      "family": "ancient-oath",
       "icon": "",
       "color": "#34483a",
       "parallel": false,
-      "mapType": "normal",
-      "progressionGate": false,
+      "element": "wind",
+      "races": [
+        "spirit",
+        "beast",
+        "plant",
+        "plant"
+      ],
       "eliteEnabled": true,
       "eliteChance": 0.06,
       "bossEnabled": true,
@@ -24,6 +33,30 @@
       "bossStageMode": "fixed",
       "bossStageRandomCount": 1,
       "recommendedGearLevel": 5
+    },
+    {
+      "id": "map-outer-wilds",
+      "name": "城外荒野",
+      "min": 6,
+      "max": 10,
+      "family": "dusk-hex",
+      "icon": "",
+      "color": "#8c643b",
+      "parallel": false,
+      "element": "shadow",
+      "races": [
+        "beast",
+        "spirit",
+        "undead",
+        "undead"
+      ],
+      "eliteEnabled": true,
+      "eliteChance": 0.06,
+      "bossEnabled": true,
+      "bossChance": 0,
+      "bossStageMode": "fixed",
+      "bossStageRandomCount": 1,
+      "recommendedGearLevel": 10
     }
   ]
 }

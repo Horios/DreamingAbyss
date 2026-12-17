@@ -2,18 +2,18 @@
   "version": 1,
   "classRules": [
     {
-      "job": 0,
+      "job": "warrior",
       "initial": [
         {
-          "skillId": "class0-initial2",
+          "skillId": "warrior-heavy-strike",
           "level": 1
         },
         {
-          "skillId": "class0-initial0",
+          "skillId": "warrior-taunt",
           "level": 5
         },
         {
-          "skillId": "job0-core5",
+          "skillId": "warrior-unyielding",
           "level": 10
         }
       ],
@@ -33,18 +33,18 @@
       "description": "堅守前線，以嘲諷與橫掃穩定輸出並保護隊伍。"
     },
     {
-      "job": 1,
+      "job": "mage",
       "initial": [
         {
-          "skillId": "class1-initial0",
+          "skillId": "mage-fireball",
           "level": 1
         },
         {
-          "skillId": "class1-initial1",
+          "skillId": "mage-curse",
           "level": 3
         },
         {
-          "skillId": "job1-core4",
+          "skillId": "mage-searing-ray",
           "level": 10
         }
       ],
@@ -64,10 +64,10 @@
       "description": "以群體魔法清理敵群，並透過法力循環穩定施法。"
     },
     {
-      "job": 2,
+      "job": "archer",
       "initial": [
         {
-          "skillId": "class2-initial0",
+          "skillId": "archer-multishot",
           "level": 1
         },
         {
@@ -75,7 +75,7 @@
           "level": 3
         },
         {
-          "skillId": "job2-core6",
+          "skillId": "archer-freeze-trap",
           "level": 10
         }
       ],
@@ -95,14 +95,14 @@
       "description": "兼具精準點射與箭雨覆蓋，節奏俐落。"
     },
     {
-      "job": 3,
+      "job": "priest",
       "initial": [
         {
-          "skillId": "class3-initial0",
+          "skillId": "priest-holy-light",
           "level": 1
         },
         {
-          "skillId": "job3-core1",
+          "skillId": "priest-healing-prayer",
           "level": 3
         },
         {
@@ -129,18 +129,13 @@
   "equipment": {
     "formRules": [
       {
-        "formId": "gel-armor",
-        "skillId": "gel-recovery",
-        "dropOnly": true
-      },
-      {
         "formId": "living-core-talisman",
         "skillId": "living-core-renewal",
         "dropOnly": true
       },
       {
         "formId": "gel-charm",
-        "skillId": "gel-recovery",
+        "skillId": "gel-mending",
         "dropOnly": true
       },
       {
@@ -156,6 +151,26 @@
       {
         "formId": "ancient-heart-bracer",
         "skillId": "ancient-heart-revival",
+        "dropOnly": true
+      },
+      {
+        "formId": "venom-quiver",
+        "skillId": "venom-arrow",
+        "dropOnly": true
+      },
+      {
+        "formId": "thief-gloves",
+        "skillId": "pickpocket",
+        "dropOnly": true
+      },
+      {
+        "formId": "eagle-feather-sword",
+        "skillId": "sand-call",
+        "dropOnly": true
+      },
+      {
+        "formId": "stone-heart",
+        "skillId": "stone-heart-shield",
         "dropOnly": true
       }
     ],
@@ -214,19 +229,19 @@
   },
   "gems": [
     {
-      "kind": 0,
+      "kind": "attack",
       "base": {
         "stat": "atk",
-        "unit": "flat",
+        "unit": "ratio",
         "values": [
-          2,
-          4,
-          6
+          0.03,
+          0.05,
+          0.08
         ]
       }
     },
     {
-      "kind": 1,
+      "kind": "speed",
       "base": {
         "stat": "speedPct",
         "unit": "percent",
@@ -238,7 +253,7 @@
       }
     },
     {
-      "kind": 2,
+      "kind": "crit",
       "base": {
         "stat": "crit",
         "unit": "ratio",
@@ -250,7 +265,7 @@
       }
     },
     {
-      "kind": 3,
+      "kind": "life",
       "base": {
         "stat": "hp",
         "unit": "flat",
@@ -262,7 +277,7 @@
       }
     },
     {
-      "kind": 4,
+      "kind": "guard",
       "base": {
         "stat": "def",
         "unit": "flat",

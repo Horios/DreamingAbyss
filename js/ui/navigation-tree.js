@@ -5,7 +5,7 @@
   const VERSION=1,copy=value=>structuredClone(value);
   const PAGES={
     battle:'荒野探索',bestiary:'怪物圖鑑',
-    roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',
+    roster:'隊伍編成',partnerRoster:'夥伴名冊',character:'角色能力',skills:'技能',talents:'天賦樹',
     equipment:'背包',worn:'裝備',town:'城鎮',
     'story-main':'主線','story-side':'支線','story-npc':'NPC 任務',quests:'委託'
   };
@@ -13,7 +13,7 @@
   const TOWN_SUBVIEWS=new Set(['town','crafting','shop','wishingLake']);
   const DEFAULTS={version:VERSION,groups:[
     {id:'explore',label:'探索',expanded:false,pages:[['battle','荒野探索']]},
-    {id:'team',label:'整備',expanded:false,pages:[['roster','隊伍編成'],['worn','裝備'],['equipment','背包'],['skills','技能'],['character','角色能力'],['partnerRoster','夥伴名冊']]},
+    {id:'team',label:'整備',expanded:false,pages:[['roster','隊伍編成'],['worn','裝備'],['equipment','背包'],['skills','技能'],['talents','天賦樹'],['character','角色能力'],['partnerRoster','夥伴名冊']]},
     {id:'town',label:'城鎮',expanded:false,pages:[['town','城鎮']]},
     {id:'missions',label:'任務',expanded:false,pages:[['story-main','主線'],['story-side','支線'],['story-npc','NPC 任務'],['quests','委託']]},
     {id:'codex',label:'圖鑑',expanded:false,pages:[['bestiary','怪物圖鑑']]}
@@ -39,6 +39,8 @@
       for(let i=groups.length-1;i>=0;i--)if(!groups[i].pages.length)groups.splice(i,1);
     }
     if(!pageIds.has('bestiary')){let g=groups.find(x=>x.id==='codex');if(!g){g={id:'codex',label:'圖鑑',expanded:false,pages:[]};groups.push(g);}g.pages.unshift({id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
+    // v0.309 天賦樹 joins 整備 right after 技能.
+    if(!pageIds.has('talents')){const g=groups.find(x=>x.pages.some(p=>p.id==='skills'))||groups.find(x=>x.id==='team')||groups[0];const at=g.pages.findIndex(p=>p.id==='skills');g.pages.splice(at<0?g.pages.length:at+1,0,{id:'talents',label:'天賦樹'});pageIds.add('talents');}
     if(!pageIds.has('town')){groups.splice(Math.min(2,groups.length),0,{id:'town',label:'城鎮',expanded:false,pages:[{id:'town',label:'城鎮'}]});pageIds.add('town');}
     const missing=Object.keys(PAGES).filter(id=>!pageIds.has(id));
     if(missing.length)throw Error('導覽列表缺少頁籤：'+missing.join('、'));
@@ -52,6 +54,7 @@
     if(page.id==='town')return TOWN_SUBVIEWS.has(current);
     return current===page.id;
   }
+  // v0.305: every entry opens its page in the centre; the left column only shows 總覽.
   function action(page){
     if(page.id.startsWith('story-'))return `openStory('','${page.id.slice(6)}')`;
     return `setTab('${page.id}')`;
@@ -61,7 +64,9 @@
   }
 
   const icons={bestiary:'book-open-text',wishingLake:'waves',battle:'swords',statistics:'chart-no-axes-combined',shop:'store',guide:'book-open',roster:'users',partnerRoster:'contact',character:'user-round',skills:'sparkles',equipment:'backpack',worn:'shield',forge:'hammer',crafting:'anvil',town:'anvil','story-main':'scroll-text','story-side':'scroll','story-npc':'message-circle',quests:'clipboard-list'};
-  const navIcon=id=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(icons[id]||'folder'),[],{size:18});
+  // v0.309.01 天賦樹: an evolution tree, one root node splitting into three branches that end in nodes.
+  const TALENT_ICON='<svg class="talent-tree-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.2"/><path d="M12 6.2v4.3"/><path d="M12 10.5c-3.5 0-7 1.6-7 5.3"/><path d="M12 10.5c3.5 0 7 1.6 7 5.3"/><path d="M12 10.5v5.3"/><circle cx="5" cy="18.3" r="2.2"/><circle cx="12" cy="18.3" r="2.2"/><circle cx="19" cy="18.3" r="2.2"/></svg>';
+  const navIcon=id=>id==='talents'?TALENT_ICON:__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(icons[id]||'folder'),[],{size:18});
   // Top menu categories use the same Lucide line icons as the rest of the interface.
   const groupIcons={explore:'swords',team:'users',town:'anvil',codex:'book-open-text','adventure-config':'users',skills:'scroll-text',gear:'swords',bag:'backpack',partners:'handshake',character:'user-round',missions:'clipboard-list',map:'compass',shop:'store',crafting:'anvil',adventure:'compass',equipment:'backpack'};
   // 城鎮: several houses side by side, drawn in the same 24-unit line style as the Lucide icons.
@@ -80,8 +85,7 @@
   function pageReminder(page){
     if(page.id==='town'){
       const lake=globalThis.wishingLakeReminder?.()?.ready||0;
-      const mail=globalThis.numberReminderCount?.('mailbox')||0;
-      const count=lake+mail;
+      const count=lake;
       return {isNew:false,count,html:count?`<span class="number-badge" aria-label="城鎮提醒 ${count}">${count}</span>`:''};
     }
     if(taskPages.has(page.id)){
@@ -102,6 +106,7 @@
     const items=orderedGroups().map(group=>{
       const pages=group.pages.map(page=>({page,reminder:pageReminder(page)})),activePage=group.pages.find(page=>active(page,current));
       if(activePage)lastPage.set(group.id,activePage.id);
+      // The category button opens its last visited page in the centre (the left column then returns to 總覽 if it showed it).
       const target=group.pages.find(page=>page.id===lastPage.get(group.id))||group.pages[0];
       return `<button type="button" class="game-menu-item ${activePage?'active':''}" data-nav-group="${esc(group.id)}" data-page="${esc(target.id)}" onclick="${action(target)}" ${activePage?'aria-current="page"':''}><span class="game-nav-label">${groupIcon(group)}${esc(group.label)}</span>${groupBadge(pages)}</button>`;
     }).join('');
@@ -112,6 +117,19 @@
     if(!group||group.pages.length<2)return '';
     return `<nav class="game-subtabs" aria-label="${esc(group.label)}分頁">${group.pages.map(page=>{const on=active(page,current),reminder=pageReminder(page);return `<button type="button" data-subpage="${esc(page.id)}" class="${on?'active':''}" onclick="${action(page)}" ${on?'aria-current="page"':''}><span class="game-nav-label">${navIcon(page.id)}${esc(page.label)}</span>${reminder.html}</button>`;}).join('')}</nav>`;
   };
+  // Combat redraws #app many times a second. A press that starts on a menu button which a redraw then replaces
+  // loses its click (the button under pointerdown is gone by pointerup). Replay it on the new copy of that button.
+  if(typeof document!=='undefined'&&document.addEventListener){
+    const navKey=e=>e?.closest?.('[data-nav-group],.game-subtabs [data-subpage]');
+    const idOf=b=>b?.dataset.navGroup?'g:'+b.dataset.navGroup:b?.dataset.subpage?'p:'+b.dataset.subpage:'';
+    let pressed=null;
+    document.addEventListener('pointerdown',e=>{const b=navKey(e.target);pressed=b?{button:b,id:idOf(b)}:null;},true);
+    document.addEventListener('pointerup',e=>{
+      const p=pressed;pressed=null;if(!p||p.button.isConnected)return;
+      const b=navKey(document.elementFromPoint?.(e.clientX,e.clientY));
+      if(b&&idOf(b)===p.id)setTimeout(()=>{if(b.isConnected)b.click();},0);
+    },true);
+  }
   globalThis.EmberwildNavigation=Object.freeze({VERSION,PAGES:Object.freeze({...PAGES}),defaults:()=>copy(DEFAULTS),normalize,get design(){return copy(design);},get order(){return orderedGroups().map(g=>g.id);}});
 
   const exportBase=exportableBalance;

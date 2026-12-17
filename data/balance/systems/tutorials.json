@@ -942,7 +942,7 @@
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "新手引導：在裝備視窗把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。",
+      "description": "新手引導：在強化視窗的寶石鑲嵌把赤焰石鑲進啟程護符的第一孔；完成後告知已獲贈第二顆赤焰石，引導關閉強化視窗並前往探索。",
       "trigger": {
         "type": "pageEnter",
         "page": "worn",
@@ -962,10 +962,32 @@
       "steps": [
         {
           "id": "move",
-          "title": "裝備詳情",
-          "text": "女神另外給了一顆赤焰石。按護符的「詳情」打開裝備視窗。",
+          "title": "打開強化",
+          "text": "女神另外給了一顆赤焰石。按護符的「強化」打開強化視窗。",
           "page": "worn",
-          "target": "worn.socketButton",
+          "target": "worn.socketOpen",
+          "placement": "auto",
+          "advance": {
+            "type": "event",
+            "key": "enhanceOpened"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "tab",
+          "title": "寶石鑲嵌",
+          "text": "點選視窗上方的「寶石鑲嵌」。",
+          "page": "worn",
+          "target": "enhance.socketTab",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -987,7 +1009,7 @@
           "title": "選擇孔位",
           "text": "點選第一孔。",
           "page": "worn",
-          "target": "gear.socketSlot",
+          "target": "enhance.socketSlot",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -1007,13 +1029,78 @@
         {
           "id": "gem",
           "title": "放入寶石",
-          "text": "點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。",
+          "text": "點選赤焰石放進去。鑲嵌後攻擊力會提高。完成後女神會再送你一顆赤焰石。",
           "page": "worn",
-          "target": "gear.gemChoice",
+          "target": "enhance.gemChoice",
           "placement": "auto",
           "advance": {
             "type": "event",
             "key": "gemSocketed"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "gift",
+          "title": "第二顆赤焰石",
+          "text": "女神又送你一顆赤焰石，已放進背包。之後可以鑲進其他裝備的孔位。",
+          "page": "worn",
+          "target": "",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "close",
+          "title": "關閉強化視窗",
+          "text": "按視窗右上角的關閉，回到穿戴頁。",
+          "page": "worn",
+          "target": "enhance.close",
+          "placement": "auto",
+          "advance": {
+            "type": "event",
+            "key": "enhanceClosed"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "explore",
+          "title": "前往探索",
+          "text": "點選上方選單的「探索」，準備第一場戰鬥。",
+          "page": "worn",
+          "target": "nav.explore",
+          "placement": "auto",
+          "advance": {
+            "type": "event",
+            "key": "explorePageOpened"
           },
           "optional": false,
           "requires": {
@@ -1263,12 +1350,12 @@
     },
     {
       "id": "caravan_quest",
-      "title": "商隊事件",
+      "title": "商隊遇襲",
       "category": "quests",
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "新手引導結束後，到任務頁開始主線「商隊事件」。完成後可以取得「夥伴招募券 - 洛恩」。",
+      "description": "新手引導結束後，到任務頁開始主線「商隊遇襲」。完成後可取得「夥伴招募券 - 洛恩」。",
       "trigger": {
         "type": "pageEnter",
         "page": "equipment",
@@ -1299,7 +1386,7 @@
         {
           "id": "card",
           "title": "主線任務",
-          "text": "林間的商隊正被魔物襲擊，戰士洛恩在護衛商隊。主線任務「商隊事件」已經可以開始。",
+          "text": "無名密林的林道上有商隊被狼群圍困，護衛洛恩正孤身擋在車前。主線任務「商隊遇襲」已經可以開始。",
           "page": "story",
           "target": "story.card",
           "placement": "auto",
@@ -1320,7 +1407,7 @@
         {
           "id": "begin",
           "title": "閱讀劇情",
-          "text": "按「閱讀劇情」前往救援。完成後會取得「夥伴招募券 - 洛恩」。",
+          "text": "按「閱讀劇情」前往救援，完成後可獲得「夥伴招募券 - 洛恩」。",
           "page": "story",
           "target": "story.begin",
           "placement": "auto",
@@ -1360,7 +1447,7 @@
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "完成商隊事件後取得「夥伴招募券 - 洛恩」，在背包使用讓戰士洛恩加入隊伍。",
+      "description": "完成主線「商隊遇襲」後取得「夥伴招募券 - 洛恩」，在背包使用即可邀請戰士洛恩入隊。",
       "trigger": {
         "type": "pageEnter",
         "page": "equipment",
@@ -1377,7 +1464,7 @@
           },
           {
             "type": "companionTicket",
-            "key": "10",
+            "key": "lorne",
             "count": 1
           }
         ]
@@ -1939,10 +2026,10 @@
         },
         {
           "id": "move",
-          "title": "裝備詳情鑲嵌",
-          "text": "按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。",
+          "title": "打開鑲嵌",
+          "text": "按裝備的「強化」打開強化視窗，再點選「寶石鑲嵌」。",
           "page": "worn",
-          "target": "worn.socketButton",
+          "target": "worn.socketOpen",
           "placement": "auto",
           "advance": {
             "type": "next"
@@ -1961,9 +2048,9 @@
         {
           "id": "gem",
           "title": "放入寶石",
-          "text": "在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。",
+          "text": "在強化視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。出售或分解裝備時寶石會退回庫存。",
           "page": "worn",
-          "target": "worn.socketButton",
+          "target": "worn.socketOpen",
           "placement": "auto",
           "advance": {
             "type": "next"
@@ -2264,6 +2351,104 @@
       "replayable": true,
       "skippable": true,
       "interrupt": "end",
+      "revision": 1,
+      "reprompt": false
+    },
+    {
+      "id": "goddess_blessing",
+      "title": "女神恩賜",
+      "category": "equipment",
+      "type": "notice",
+      "enabled": true,
+      "implemented": true,
+      "description": "消耗素材製作女神恩賜，可提升低一階地圖的怪物專屬裝備數值。",
+      "trigger": {
+        "type": "manual",
+        "page": "",
+        "notify": false,
+        "notifyText": ""
+      },
+      "prerequisites": {
+        "mode": "all",
+        "conditions": [
+          {
+            "type": "prologueDone",
+            "key": "",
+            "count": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "craft",
+          "title": "合成恩賜素材",
+          "text": "在城鎮「素材製作」消耗怪物素材製作女神恩賜。",
+          "page": "",
+          "target": "enhance.blessingTab",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "scope",
+          "title": "適用裝備範圍",
+          "text": "僅限低一階地圖的技能裝備與 BOSS 製作裝備。怪物掉落的普通裝備、新手裝、劇情裝與商店裝不能使用。",
+          "page": "",
+          "target": "enhance.blessingPanel",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        },
+        {
+          "id": "apply",
+          "title": "施予恩賜升階",
+          "text": "在強化工坊「女神恩賜」分頁放入低一階地圖的技能裝備或 BOSS 製作裝備，消耗女神恩賜與金幣提升基底數值。強化等級、詞綴、寶石與裝備技能都會保留。怪物掉落的普通裝備不能使用。",
+          "page": "",
+          "target": "enhance.blessingPanel",
+          "placement": "auto",
+          "advance": {
+            "type": "next"
+          },
+          "optional": false,
+          "requires": {
+            "mode": "all",
+            "conditions": []
+          },
+          "onReplay": "same",
+          "skipIf": {
+            "mode": "all",
+            "conditions": []
+          }
+        }
+      ],
+      "completion": {
+        "type": "steps"
+      },
+      "replayable": true,
+      "skippable": true,
+      "interrupt": "pause",
       "revision": 1,
       "reprompt": false
     }

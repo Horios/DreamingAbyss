@@ -16,7 +16,7 @@
    encounterDelaySeconds:(p.actionIntervalMs||1500)/1000,healThreshold:.75,
    mana:{maxMp:100,regenPerSecond:round(100/(reference*10)),costMultiplier:1},
    classes:[0,1,2,3].map(job=>({job,baseIntervalSeconds:actionReference,minIntervalSeconds:AS().DEFAULT_MIN_INTERVAL})),speedRule:{...AS().DEFAULTS},
-   encounterByTeamSize:copy(DEFAULT_TEAM_ENCOUNTERS),finalBoss:{enrageAfterSeconds:(combat.finalBoss?.enrageAfterTurn??45)*actionReference,specialIntervalSeconds:(combat.finalBoss?.specialEveryTurns||5)*actionReference},migration:{version:1,source:'actor-turns',resourceBudget:100,recoveryReferencePeriods:10}};
+   encounterByTeamSize:copy(DEFAULT_TEAM_ENCOUNTERS),migration:{version:1,source:'actor-turns',resourceBudget:100,recoveryReferencePeriods:10}};
  }
  // v0.215: the number of monsters of a normal encounter depends on the number of deployed characters (1–3).
  // Each team size lists {count, weight}; one encounter draws one count by weight. Replaces groupWeights (3／4／5 for every team).
@@ -39,7 +39,7 @@
   const active=isActive(skill),power=Math.abs(Number(skill.power??skill.value)||1),area=skill.target==='enemies'||skill.target==='allies'||Number(skill.maxTargets)>1;
   const control=['polymorph','freeze','frost','fear','tauntRage','summonFreezeTrap','summonMorphTrap'].includes(skill.effect);
   const mp=active?round(config.mana.maxMp*Math.min(.25,Math.max(.08,.08*Math.sqrt(power)+(area?.04:0)+(control?.04:0)))):0;
-  const heal=skill.effect==='heal'||skill.effect==='revive'||skill.kind==='regen',buff=skill.type==='support'||['guard','regen','taunt','haste'].includes(skill.systemEffect)||skill.effect==='shield';
+  const heal=skill.effect==='heal'||skill.effect==='revive'||skill.kind==='regen',buff=skill.type==='support'||['guard','regen','taunt','haste','partyShield'].includes(skill.systemEffect)||skill.effect==='shield';
   return {cooldownSeconds:active?round((Math.max(0,Number(skill.cooldown)||0)+(Number(skill.cooldown)>0?1:0))*interval):0,
    mpCost:mp,castSeconds:0,actionCostSeconds:0,priority:heal?0:buff?1:2,
    durationSeconds:round(Math.max(0,Number(skill.duration)||0)*(control?interval:config.durationReferenceSeconds)),
@@ -53,7 +53,7 @@
  const INITIAL_ROLES={defense:[0,0,0],heal:[.15,.5,2],taunt:[.15,.5,2],buff:[.2,1,4],debuff:[.2,1,4],control:[.3,2,6],area:[.35,2,6],damage:[.25,1,4]};
  function initialCooldownRole(skill){
   const k=skill.kind,e=skill.effect,se=skill.systemEffect;
-  if(e==='shield'||e==='revive'||k==='guard'||se==='guard')return 'defense';
+  if(e==='shield'||e==='revive'||k==='guard'||se==='guard'||se==='partyShield')return 'defense';
   if(e==='heal'||k==='regen'||se==='regen')return 'heal';
   if(e==='tauntRage'||se==='taunt')return 'taunt';
   if(['polymorph','freeze','frost','fear','summonFreezeTrap','summonMorphTrap'].includes(e)||se==='slow'||se==='bind')return 'control';
@@ -84,7 +84,6 @@
  function normalize(input){
   const doc=copy(input);doc.balanceSettings??={};doc.balanceSettings.combat??={};doc.balanceSettings.meta??={};
   const c=doc.balanceSettings.combat.seconds===undefined?defaults(doc):copy(doc.balanceSettings.combat.seconds);
-  c.finalBoss??={enrageAfterSeconds:(doc.balanceSettings.combat.finalBoss?.enrageAfterTurn??45)*c.actionReferenceSeconds,specialIntervalSeconds:(doc.balanceSettings.combat.finalBoss?.specialEveryTurns||5)*c.actionReferenceSeconds};
   c.actionModel??='independent';
   // v0.264: heroes and companions use speed percent with a per-class minimum action interval (the speed cap); the removed
   // attackSpeed.maxAttacksPerSecond becomes each class's minIntervalSeconds (1 / maxAttacksPerSecond).
@@ -94,7 +93,7 @@
   c.cooldownReduction??=defaultCooldownReduction();
   c.encounterByTeamSize??=copy(DEFAULT_TEAM_ENCOUNTERS);delete c.groupWeights;
   delete c.cooldownReduction.sources?.onCast;
-  c.recovery??={hpFractionPerSecond:round((doc.balanceSettings.rewards?.postVictoryHeal??.12)/c.durationReferenceSeconds),mpRegenMultiplier:1,minimumHpRatio:1,minimumMpRatio:0};
+  c.recovery??={mpRegenMultiplier:1,minimumHpRatio:1,minimumMpRatio:0};delete c.recovery.hpFractionPerSecond;/* v0.280: per-second recovery regeneration removed (rest action) */c.recovery.restHpFraction??=.05;c.recovery.restMpFraction??=.05;
   doc.balanceSettings.combat.seconds=c;doc.balanceSettings.meta.combatTimingVersion=VERSION;doc.balanceSettings.meta.independentActionsVersion=1;doc.balanceSettings.meta.continuousExplorationVersion=1;
   for(const s of doc.skillSystem?.definitions||[]){s.timing??=timing(s,s.adapter?.job??s.jobs?.[0]??0,c);if(isActive(s))s.timing.initialCooldownSeconds??=defaultInitialCooldownSeconds(s);}
   for(const s of doc.statusDefinitions||[]){s.timing??={durationSeconds:s.permanent?null:round(s.duration*c.durationReferenceSeconds),periodicIntervalSeconds:c.periodicIntervalSeconds,triggerIntervalSeconds:c.triggerIntervalSeconds};if(s.control)s.timing.bossControlDurationSeconds??=round(s.control.bossDuration*c.actionReferenceSeconds);}
@@ -109,8 +108,7 @@
   const c=doc?.balanceSettings?.combat?.seconds;if(c?.actionModel!=='independent')fail('必須使用個人行動間隔讀條時間軸');if(!c||c.version!==VERSION)fail('缺少版本 1');
   for(const k of ['referenceSpeed','minimumActionIntervalSeconds','actionReferenceSeconds','durationReferenceSeconds','periodicIntervalSeconds','triggerIntervalSeconds'])if(!finite(c[k],.000001,3600))fail(k+' 必須為正秒數／速度');
   if(!finite(c.encounterDelaySeconds,0,3600)||!finite(c.healThreshold,0,1))fail('遭遇等待或治療門檻無效');
-  if(!c.finalBoss||!finite(c.finalBoss.enrageAfterSeconds)||!finite(c.finalBoss.specialIntervalSeconds,.000001))fail('終局首領計時無效');
-  if(!c.recovery||!finite(c.recovery.hpFractionPerSecond)||!finite(c.recovery.mpRegenMultiplier)||!finite(c.recovery.minimumHpRatio,0,1)||!finite(c.recovery.minimumMpRatio,0,1))fail('脫戰恢復與遭遇門檻無效');
+  if(!c.recovery||!finite(c.recovery.mpRegenMultiplier)||!finite(c.recovery.minimumHpRatio,0,1)||!finite(c.recovery.minimumMpRatio,0,1)||!finite(c.recovery.restHpFraction,0,1)||!finite(c.recovery.restMpFraction,0,1))fail('脫戰恢復與遭遇門檻無效');
   if(c.cooldownReduction!==undefined)validateCooldownReduction(c.cooldownReduction);
   if(!c.mana||!finite(c.mana.maxMp,1)||!finite(c.mana.regenPerSecond)||!finite(c.mana.costMultiplier))fail('魔力預算無效');
   if(c.attackSpeed!==undefined)fail('attackSpeed 已移除，請改用 speedRule 與各職業 minIntervalSeconds');

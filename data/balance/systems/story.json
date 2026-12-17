@@ -3,10 +3,10 @@
   "quests": [
     {
       "id": "shop_rescue",
-      "name": "商店任務線",
+      "name": "泥濘林道的行商",
       "type": "npc",
-      "npc": "商人",
-      "description": "解救商人並協助收集材料，取得永久銅級 VIP 資格。",
+      "npc": "行商巴爾",
+      "description": "替受困林道的行商巴爾解圍，並讓他驗看凝膠成色，換取商店永久折扣資格。",
       "enabled": true,
       "hidden": false,
       "unlock": {
@@ -18,14 +18,19 @@
       "stages": [
         {
           "id": "rescue",
-          "name": "解救商人",
-          "speaker": "商人",
-          "description": "我在無名密林被史萊姆包圍了，請幫我擊敗 3 隻苔原史萊姆。",
+          "name": "解圍林道",
+          "speaker": "行商巴爾",
+          "description": "前往無名密林擊敗 3 隻苔原史萊姆，替被堵在路上的行商巴爾開路。",
           "dialogue": [
             {
+              "kind": "narrator",
+              "speaker": "旁白",
+              "text": "幾隻半透明的苔原史萊姆堵在窄路中央，一名背著大行囊的商人正手忙腳亂地護著自己的貨籃。"
+            },
+            {
               "kind": "npc",
-              "speaker": "商人",
-              "text": "我在無名密林被史萊姆包圍了，請幫我擊敗 3 隻苔原史萊姆。"
+              "speaker": "行商巴爾",
+              "text": "哎喲，總算來了個能打的！前面這幾隻黏呼呼的史萊姆把我的車轍全糊死了，麻煩你幫我清掉幾隻，我好把貨拖出來！"
             }
           ],
           "conditions": {
@@ -33,7 +38,7 @@
             "conditions": [
               {
                 "type": "kill",
-                "key": "map0_mob0",
+                "key": "moss-slime",
                 "count": 3,
                 "mode": "lifetime",
                 "itemType": "material"
@@ -54,12 +59,12 @@
           ],
           "encounter": {
             "enabled": true,
-            "name": "解救商人",
-            "mapIndex": 0,
+            "name": "林道史萊姆",
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": [
               {
-                "monsterId": "map0_mob0",
+                "monsterId": "moss-slime",
                 "count": 3
               }
             ]
@@ -67,14 +72,19 @@
         },
         {
           "id": "supplies",
-          "name": "收集材料",
-          "speaker": "商人",
-          "description": "請準備 2 個黏稠凝膠讓我查看；此階段不消耗材料。",
+          "name": "驗看凝膠",
+          "speaker": "行商巴爾",
+          "description": "背包持有 2 份黏稠凝膠即可向巴爾回報（僅供驗看，不會消耗材料）。",
           "dialogue": [
             {
               "kind": "npc",
-              "speaker": "商人",
-              "text": "請準備 2 個黏稠凝膠讓我查看；此階段不消耗材料。"
+              "speaker": "行商巴爾",
+              "text": "呼，可算脫身了！對了，聽說這片林子的史萊姆凝膠最近在鎮上挺搶手，能不能借我看兩份？"
+            },
+            {
+              "kind": "npc",
+              "speaker": "行商巴爾",
+              "text": "放心，我只瞧瞧成色跟黏度，絕不白拿你的東西。"
             }
           ],
           "conditions": {
@@ -105,14 +115,19 @@
         },
         {
           "id": "vip",
-          "name": "商人的謝禮",
-          "speaker": "商人",
-          "description": "謝謝你的協助。這張銅級 VIP 卡讓商店商品常駐 95 折。",
+          "name": "熟客銅牌",
+          "speaker": "行商巴爾",
+          "description": "巴爾對凝膠的成色很滿意，遞給你一張銅級 VIP 熟客牌，往後商店商品常駐 95 折。",
           "dialogue": [
             {
               "kind": "npc",
-              "speaker": "商人",
-              "text": "謝謝你的協助。這張銅級 VIP 卡讓商店商品常駐 95 折。"
+              "speaker": "行商巴爾",
+              "text": "嗯，透亮又不帶雜質，果然是上等貨！多虧你幫忙解圍，又讓我長了見識。"
+            },
+            {
+              "kind": "npc",
+              "speaker": "行商巴爾",
+              "text": "這塊銅牌你收著。往後在營地商店買東西，只要亮出它，一律給你打九五折，算我交你這個朋友！"
             }
           ],
           "conditions": {
@@ -130,7 +145,7 @@
           "choices": [
             {
               "id": "thanks",
-              "text": "收下 VIP 卡",
+              "text": "收下熟客銅牌",
               "conditions": {
                 "mode": "all",
                 "conditions": []
@@ -159,10 +174,10 @@
     },
     {
       "id": "prologue",
-      "name": "新手引導",
+      "name": "初醒與啟程",
       "type": "main",
       "npc": "女神",
-      "description": "命名與選擇職業後，透過實際操作學習裝備、探索與招募。",
+      "description": "喚醒意識、挑選力量，並在動身前熟悉裝備、戰鬥與招募夥伴的基本步驟。",
       "enabled": true,
       "hidden": true,
       "unlock": {
@@ -174,32 +189,26 @@
       "stages": [
         {
           "id": "creation",
-          "name": "造物",
+          "name": "初醒",
           "speaker": "女神",
-          "description": "女神詢問你的名字。",
+          "description": "在柔和微光中醒來，女神正等著聽見你的名字。",
           "dialogue": [
             {
               "kind": "npc",
               "speaker": "女神",
-              "text": "醒啦？我是女神，你是我創造出來的使者。",
+              "text": "醒過來了？太好了，看來意識很清晰。別緊張，你是我剛剛才親手喚醒的新生命，這裡是我暫時落腳的地方。",
               "source": "draft"
             },
             {
               "kind": "npc",
               "speaker": "女神",
-              "text": "有個叫艾斯蘭的世界讓我一直很在意。那裡有森林、礦坑和沼澤，也有很多我還搞不懂的事。",
+              "text": "外頭有個叫『艾斯蘭』的世界，最近似乎有些異常動靜。我因為一些原因無法直接插手，只好拜託你替我走一趟。",
               "source": "draft"
             },
             {
               "kind": "npc",
               "speaker": "女神",
-              "text": "我現在沒辦法親自過去，所以想請你替我走一趟。要去哪裡、要做什麼都由你決定，看到有趣的事再回來告訴我就好。",
-              "source": "draft"
-            },
-            {
-              "kind": "npc",
-              "speaker": "女神",
-              "text": "出發前先告訴我你的名字，再選一種力量當作起點。",
+              "text": "不用考慮什麼沉重的使命——想去哪裡、想幫誰都憑你高興，記得跟我分享見聞就行。先替自己取個名字，準備好我們就挑個順手的職業出發吧！",
               "source": "draft"
             }
           ],
@@ -220,7 +229,7 @@
           "prologue": {
             "scene": 1,
             "action": "nameHero",
-            "hint": "在造物室醒來。",
+            "hint": "在微光中醒來，替自己取一個名字。",
             "steps": [],
             "after": []
           }
@@ -229,7 +238,7 @@
           "id": "calling",
           "name": "選擇力量",
           "speaker": "女神",
-          "description": "選擇初始職業。",
+          "description": "挑選一種與你契合的戰鬥方式。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -246,7 +255,7 @@
               },
               {
                 "type": "gem",
-                "key": "0",
+                "key": "gem-attack-1",
                 "quantity": 1
               }
             ]
@@ -259,29 +268,29 @@
           "prologue": {
             "scene": 1,
             "action": "chooseClass",
-            "hint": "選擇一種力量作為起點。",
+            "hint": "挑選一種與你契合的力量作為起點。",
             "steps": [],
             "after": [],
             "options": [
               {
-                "job": 0,
+                "job": "warrior",
                 "text": "戰士",
-                "description": "使用武器進行近距離戰鬥"
+                "description": "拎起刀劍與盾牌，站到隊伍最前頭硬扛猛攻"
               },
               {
-                "job": 1,
+                "job": "mage",
                 "text": "法師",
-                "description": "運用魔力施展法術"
+                "description": "引動元素魔力，在後排以法術壓制整片戰場"
               },
               {
-                "job": 2,
+                "job": "archer",
                 "text": "弓箭手",
-                "description": "使用遠距離武器攻擊"
+                "description": "憑著銳利眼力與靈巧身手，從遠處精準狙擊"
               },
               {
-                "job": 3,
+                "job": "priest",
                 "text": "牧師",
-                "description": "使用神聖力量攻擊、治療與輔助"
+                "description": "以聖光守護同伴、撫平傷口，關鍵時刻也能反擊"
               }
             ]
           }
@@ -290,7 +299,7 @@
           "id": "gift",
           "name": "女神的贈禮",
           "speaker": "女神",
-          "description": "前往背包選擇新手武器，按「穿戴」並選擇武器欄位。",
+          "description": "打開背包選取新手武器，按下「穿戴」即可裝上。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -312,7 +321,7 @@
           "prologue": {
             "scene": 1,
             "action": "equipLesson",
-            "hint": "前往背包選擇新手武器，按「穿戴」並選擇武器欄位。",
+            "hint": "打開背包選取新手武器，按下「穿戴」即可裝上。",
             "steps": [],
             "after": []
           }
@@ -321,7 +330,7 @@
           "id": "charm",
           "name": "護符與裝備技能",
           "speaker": "女神",
-          "description": "在背包點選「啟程護符」穿上，再到技能頁把護符附帶的「追擊」裝進觸發技能槽。",
+          "description": "在背包穿上「啟程護符」，再到技能頁將護符附帶的「追擊」裝進觸發槽。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -358,7 +367,7 @@
           "prologue": {
             "scene": 1,
             "action": "",
-            "hint": "在背包點選「啟程護符」穿上，再到技能頁把護符附帶的「追擊」裝進觸發技能槽。",
+            "hint": "在背包穿上「啟程護符」，再到技能頁將護符附帶的「追擊」裝進觸發槽。",
             "steps": [],
             "after": []
           }
@@ -367,7 +376,7 @@
           "id": "gem",
           "name": "鑲嵌寶石",
           "speaker": "女神",
-          "description": "按啟程護符的「移到工坊」，在「鑲嵌」選第一孔放入赤焰石。完成後學會一招新技能。",
+          "description": "點開啟程護符的「鑲嵌」，將赤焰石放入第一孔，完成後會再獲贈一顆赤焰石。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -388,7 +397,7 @@
             "items": [
               {
                 "type": "gem",
-                "key": "0",
+                "key": "gem-attack-1",
                 "quantity": 1
               }
             ]
@@ -403,7 +412,7 @@
           "prologue": {
             "scene": 1,
             "action": "",
-            "hint": "按啟程護符的「移到工坊」，在「鑲嵌」選第一孔放入赤焰石。完成後學會一招新技能。",
+            "hint": "點開啟程護符的「鑲嵌」，將赤焰石放入第一孔，完成後會再獲贈一顆赤焰石。",
             "steps": [],
             "after": []
           }
@@ -412,7 +421,7 @@
           "id": "practice",
           "name": "首次探索戰鬥",
           "speaker": "女神",
-          "description": "開始無名密林探索。角色會自動攻擊並施放已配置技能；戰鬥結束後可查看戰報與掉落。",
+          "description": "前往無名密林開始探索，角色會自動應戰並施放技能，打完一場即可查看戰利品。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -433,18 +442,18 @@
           "prologue": {
             "scene": 1,
             "action": "",
-            "hint": "開始無名密林探索。角色會自動攻擊並施放已配置技能；戰鬥結束後可查看戰報與掉落。",
+            "hint": "前往無名密林開始探索，角色會自動應戰並施放技能，打完一場即可查看戰利品。",
             "steps": [],
             "after": []
           },
           "encounter": {
             "enabled": false,
             "name": "戰鬥練習",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": [
               {
-                "monsterId": "map0_mob0",
+                "monsterId": "moss-slime",
                 "count": 2
               }
             ],
@@ -455,7 +464,7 @@
           "id": "helper",
           "name": "招募牧師",
           "speaker": "女神",
-          "description": "到背包 → 特殊，點選「夥伴招募券 - 艾琳」並使用，讓牧師艾琳加入隊伍。",
+          "description": "到背包的「特殊」分類使用「夥伴招募券 - 艾琳」，邀請牧師艾琳入隊。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -476,16 +485,16 @@
           "prologue": {
             "scene": 1,
             "action": "recruitHelper",
-            "hint": "到背包 → 特殊，點選「夥伴招募券 - 艾琳」並使用，讓牧師艾琳加入隊伍。",
+            "hint": "到背包的「特殊」分類使用「夥伴招募券 - 艾琳」，邀請牧師艾琳入隊。",
             "steps": [],
             "after": []
           }
         },
         {
           "id": "departure",
-          "name": "完成教學",
+          "name": "踏上旅途",
           "speaker": "女神",
-          "description": "基本教學完成，可自由探索。",
+          "description": "行前準備都妥當了，接下來就自由探索艾斯蘭吧。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -504,7 +513,7 @@
           "prologue": {
             "scene": 1,
             "action": "enterWorld",
-            "hint": "穿過出口，前往艾斯蘭。",
+            "hint": "穿過微光，踏入艾斯蘭的無名密林。",
             "steps": [],
             "after": []
           }
@@ -523,17 +532,17 @@
           {
             "id": 1,
             "name": "角色建立",
-            "description": "命名與選擇初始職業。"
+            "description": "替自己取個名字，並挑選初始職業。"
           }
         ]
       }
     },
     {
       "id": "chapter1",
-      "name": "商隊事件",
+      "name": "商隊遇襲",
       "type": "main",
-      "npc": "旁白",
-      "description": "無名密林中的商隊遭到魔物襲擊。可自行開始，延後不影響探索。",
+      "npc": "洛恩",
+      "description": "無名密林的林道上傳來急促呼喊，一支商隊正被野狼群圍困。可隨時前往救援。",
       "enabled": true,
       "hidden": true,
       "unlock": {
@@ -553,26 +562,31 @@
       "stages": [
         {
           "id": "ambush",
-          "name": "突如其來的襲擊",
+          "name": "林道呼救",
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
-          "speaker": "護衛",
-          "description": "商隊遭到襲擊，你決定如何回應。",
+          "speaker": "洛恩",
+          "description": "一輛商隊馬車卡在泥濘的林道裡，護衛洛恩正孤身擋在車前與野狼對峙。",
           "dialogue": [
             {
               "kind": "narrator",
               "speaker": "旁白",
-              "text": "林間的商隊遭到魔物襲擊，護衛洛恩正掩護商人與旅行牧師艾琳。"
+              "text": "走進無名密林沒多久，前頭的林道忽然傳來木箱翻倒的悶響，夾雜著野獸低沉的嘶吼。"
+            },
+            {
+              "kind": "narrator",
+              "speaker": "旁白",
+              "text": "一輛商隊馬車卡在泥濘裡，滿臉鬍碴的護衛舉著布滿刮痕的長劍擋在車前，幾頭林間野狼正一步步壓近。"
             },
             {
               "kind": "npc",
               "speaker": "洛恩",
-              "text": "有人嗎？幫我們擊退這些魔物！"
+              "text": "喂，那邊路過的朋友！馬車陷住動不了，能過來搭把手嗎？"
             }
           ],
           "conditions": {
@@ -590,7 +604,7 @@
           "choices": [
             {
               "id": "help",
-              "text": "「我來幫忙！」",
+              "text": "「別硬撐，我來幫你！」",
               "conditions": {
                 "mode": "all",
                 "conditions": []
@@ -601,7 +615,7 @@
             },
             {
               "id": "ask",
-              "text": "「發生什麼事了？」",
+              "text": "「這些野狼怎麼敢靠得這麼近？」",
               "conditions": {
                 "mode": "all",
                 "conditions": []
@@ -612,7 +626,7 @@
             },
             {
               "id": "what",
-              "text": "「需要我做什麼？」",
+              "text": "「我從哪邊切入比較好？」",
               "conditions": {
                 "mode": "all",
                 "conditions": []
@@ -626,21 +640,21 @@
         },
         {
           "id": "ambush_help",
-          "name": "突如其來的襲擊",
+          "name": "並肩迎敵",
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
-          "speaker": "護衛",
-          "description": "護衛要你加入戰鬥。",
+          "speaker": "洛恩",
+          "description": "洛恩朝你點了點頭，穩住陣腳準備迎戰。",
           "dialogue": [
             {
-              "speaker": "護衛",
+              "speaker": "洛恩",
               "kind": "npc",
-              "text": "好！注意別被牠們包圍！"
+              "text": "謝了！盯緊側翼，別讓這群畜生繞到馬車後頭去！"
             }
           ],
           "conditions": {
@@ -660,21 +674,21 @@
         },
         {
           "id": "ambush_ask",
-          "name": "突如其來的襲擊",
+          "name": "倉促交鋒",
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
-          "speaker": "護衛",
-          "description": "護衛要你加入戰鬥。",
+          "speaker": "洛恩",
+          "description": "狼群已經撲上來了，洛恩顧不得細說，舉劍迎向前去。",
           "dialogue": [
             {
-              "speaker": "護衛",
+              "speaker": "洛恩",
               "kind": "npc",
-              "text": "魔物襲擊！還能是什麼？先解決牠們再說！"
+              "text": "這陣子林子裡的野獸都跟發了瘋似的！閒話等打完再說，先一起把牠們趕跑！"
             }
           ],
           "conditions": {
@@ -694,21 +708,21 @@
         },
         {
           "id": "ambush_what",
-          "name": "突如其來的襲擊",
+          "name": "左右夾擊",
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
-          "speaker": "護衛",
-          "description": "護衛要你加入戰鬥。",
+          "speaker": "洛恩",
+          "description": "洛恩立刻分出防線，示意你守住左側。",
           "dialogue": [
             {
-              "speaker": "護衛",
+              "speaker": "洛恩",
               "kind": "npc",
-              "text": "幫我守住左邊！別讓牠們靠近馬車！"
+              "text": "正前方交給我頂著，你幫我截住左邊那幾頭，別讓牠們撲上馬車！"
             }
           ],
           "conditions": {
@@ -728,21 +742,21 @@
         },
         {
           "id": "ambush_fight",
-          "name": "擊退魔物",
+          "name": "擊退狼群",
           "encounter": {
             "enabled": true,
-            "name": "商隊遇襲",
-            "mapIndex": 0,
+            "name": "林道護衛戰",
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": [
               {
-                "monsterId": "map0_mob1",
+                "monsterId": "forest-wolf",
                 "count": 3
               }
             ]
           },
-          "speaker": "牧師",
-          "description": "擊退襲擊商隊的魔物。",
+          "speaker": "洛恩",
+          "description": "擊退圍攻商隊馬車的林間野狼。",
           "dialogue": [],
           "conditions": {
             "mode": "all",
@@ -771,21 +785,31 @@
         },
         {
           "id": "village",
-          "name": "抵達村莊",
+          "name": "平安回村",
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
           "speaker": "商人",
-          "description": "商隊平安抵達村莊，商人送上謝禮：金幣 ×100。",
+          "description": "護送商隊平安回到村莊，商人準備了一百枚金幣作為謝禮。",
           "dialogue": [
+            {
+              "kind": "narrator",
+              "speaker": "旁白",
+              "text": "狼群退入林影深處後，眾人合力把車輪撬出泥坑，一路順利回到林邊村莊。"
+            },
             {
               "kind": "npc",
               "speaker": "商人",
-              "text": "多虧你擊退魔物，商隊才能平安抵達。請收下金幣 100，作為我們的謝禮。"
+              "text": "呼……總算把這批貨全須全尾運回來了！剛才要不是你剛好路過，我這一車家當怕是全得交代在林子裡。"
+            },
+            {
+              "kind": "npc",
+              "speaker": "商人",
+              "text": "這一百枚金幣不成敬意，請你務必收下。以後經過我攤子前，儘管進來挑挑看。"
             }
           ],
           "conditions": {
@@ -809,22 +833,27 @@
           "encounter": {
             "enabled": false,
             "name": "任務關卡",
-            "mapIndex": 0,
+            "mapId": "map-nameless-forest",
             "repeatable": false,
             "enemies": []
           },
-          "speaker": "旁白",
-          "description": "商隊平安抵達，戰士洛恩決定與你同行。",
+          "speaker": "洛恩",
+          "description": "護衛洛恩欣賞你的身手，決定留下來與你一同探索。",
           "dialogue": [
+            {
+              "kind": "narrator",
+              "speaker": "旁白",
+              "text": "過了一會兒，你在村莊路邊又碰見了剛忙完的洛恩。"
+            },
             {
               "kind": "npc",
               "speaker": "洛恩",
-              "text": "你在危急時願意出手，我想與你一起走接下來的路。"
+              "text": "今天多虧有你出手，不然這趟護送可沒這麼順利！商隊已經安頓好了，看你這麼靠譜，我接下來也沒接別的委託，不如一起上路吧？"
             },
             {
               "kind": "narrator",
               "speaker": "旁白",
-              "text": "完成後會取得「夥伴招募券 - 洛恩」，到背包 → 特殊使用，洛恩就會加入隊伍。"
+              "text": "完成後會取得「夥伴招募券 - 洛恩」，前往背包的「特殊」分類使用即可邀請他入隊。"
             }
           ],
           "conditions": {
@@ -856,7 +885,7 @@
     {
       "id": "initiation_charm",
       "name": "啟程護符",
-      "formId": "job4-slot3-form0",
+      "formId": "journey-charm",
       "skillId": "tutorial_echo",
       "socketCount": 2,
       "level": 1,

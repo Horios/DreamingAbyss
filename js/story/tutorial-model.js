@@ -43,7 +43,7 @@
  // Lessons the prologue already teaches (its fixed system actions). A step can be left out for players who did them.
  const LESSONS={equipLesson:'穿戴裝備',skillLesson:'裝入技能',recruitHelper:'加入隊友'};
  // Events the game reports to a waiting step. They come from the game's own handlers, after they succeed.
- const EVENTS={explorationStarted:'開始探索',gearSelected:'在背包點選裝備',wearOpened:'按下背包的「穿戴」',gearEquipped:'完成穿戴',skillSlotOpened:'開啟技能槽',skillSlotted:'裝入技能',catalogOpened:'開啟技能圖鑑',socketsOpened:'開啟裝備的鑲嵌孔',itemsOpened:'開啟背包的道具分類',itemDetailsOpened:'開啟道具詳細資料',ticketUsed:'使用夥伴招募券',socketSelected:'點選鑲嵌孔',gemSocketed:'鑲嵌或拆除寶石'};
+ const EVENTS={explorationStarted:'開始探索',gearSelected:'在背包點選裝備',wearOpened:'按下背包的「穿戴」',gearEquipped:'完成穿戴',skillSlotOpened:'開啟技能槽',skillSlotted:'裝入技能',catalogOpened:'開啟技能圖鑑',socketsOpened:'開啟裝備的鑲嵌孔',enhanceOpened:'開啟強化視窗',itemsOpened:'開啟背包的道具分類',itemDetailsOpened:'開啟道具詳細資料',ticketUsed:'使用夥伴招募券',socketSelected:'點選鑲嵌孔',gemSocketed:'鑲嵌或拆除寶石',enhanceClosed:'關閉強化視窗',explorePageOpened:'進入探索頁',blessingOpened:'開啟女神恩賜分頁',blessingApplied:'完成女神恩賜升階'};
  const ADVANCE={next:'按「下一步」',click:'點擊高亮目標',event:'等待遊戲事件',condition:'等待狀態成立',page:'進入指定頁面'};
  const TRIGGERS={pageEnter:'首次進入頁面時開始',unlock:'條件成立時立即提示',manual:'只能從教學回顧開始'};
  const PLACEMENTS={auto:'自動',top:'目標上方',bottom:'目標下方',left:'目標左側',right:'目標右側',center:'畫面中央'};
@@ -90,6 +90,14 @@
   'worn.tokens':{label:'夥伴信物',page:'worn'},
   'worn.socketButton':{label:'有鑲嵌孔裝備的「詳情」',page:'worn'},
   'gear.socketSlot':{label:'裝備視窗鑲嵌的第一孔',page:'worn'},
+  'worn.socketOpen':{label:'有鑲嵌孔裝備的「強化」',page:'worn'},
+  'enhance.socketTab':{label:'強化視窗的「寶石鑲嵌」分頁',page:'worn'},
+  'enhance.socketSlot':{label:'強化視窗鑲嵌的第一孔',page:'worn'},
+  'enhance.gemChoice':{label:'強化視窗可鑲嵌的寶石',page:'worn'},
+  'enhance.close':{label:'強化視窗的關閉按鈕',page:'worn'},
+  'nav.explore':{label:'上方選單的「探索」'},
+  'enhance.blessingTab':{label:'強化視窗的「女神恩賜」分頁',page:'worn'},
+  'enhance.blessingPanel':{label:'強化視窗的女神恩賜說明區',page:'worn'},
   'gear.gemChoice':{label:'裝備視窗鑲嵌可放入的寶石',page:'worn'},
   'worn.socketSlot':{label:'第一個鑲嵌孔',page:'worn'},
   'worn.gemChoices':{label:'可鑲嵌的寶石',page:'worn'},
@@ -104,7 +112,7 @@
   'bag.storyGear':{label:'尚未穿戴的任務裝備（啟程護符）',page:'equipment'},
   'skills.firstProcSlot':{label:'第一個觸發槽',page:'skills'},
   'skills.echoChoice':{label:'技能槽視窗中的「追擊」',page:'skills'},
-  'story.begin':{label:'商隊事件的「閱讀劇情」',page:'story'},
+  'story.begin':{label:'商隊遇襲的「閱讀劇情」',page:'story'},
   'lake.panel':{label:'許願湖說明',page:'wishingLake'},
   'lake.offerings':{label:'許願湖投入物品',page:'wishingLake'},
   'lake.confirm':{label:'許願湖「投入」',page:'wishingLake'},
@@ -118,7 +126,7 @@
 
  // v0.176: only the key systems (exploring, wearing gear, the party) keep the spotlight. The other guides are a popup that
  // lists their steps, never takes focus and has one 「關閉」 button.
- const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics'];
+ const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics','goddess_blessing'];
  const asNotice=m=>NOTICE_GUIDES.includes(m.id)?{...m,type:'notice',steps:m.steps.map(x=>({...x,advance:{type:'next'},optional:false,onReplay:'same'}))}:m;
  function defaults(){return {version:VERSION,modules:[
   makeModule({id:'explore_basics',title:'探索',category:'battle',description:'選擇探索地圖、開始自動探索，以及看懂自動戰鬥的狀態。基礎引導已透過首次實戰介紹，可在此回顧。',
@@ -174,11 +182,16 @@
    step('slot','觸發技能槽','裝備附帶的技能要裝進技能槽才會使用。點選第一個觸發槽。',{page:'skills',target:'skills.firstProcSlot',advance:{type:'event',key:'skillSlotOpened'}}),
    step('echo','裝入追擊','點選「追擊」的「裝入」。觸發技能會在普攻時依觸發率發動。',{page:'skills',target:'skills.echoChoice',advance:{type:'event',key:'skillSlotted'}})
   ]}),
-  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在裝備視窗把赤焰石鑲進啟程護符的第一孔，完成後再得到一顆赤焰石。',
+  makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在強化視窗的寶石鑲嵌把赤焰石鑲進啟程護符的第一孔；完成後告知已獲贈第二顆赤焰石，引導關閉強化視窗並前往探索。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueStage','gem')]),skippable:false,steps:[
-   step('move','裝備詳情','女神另外給了一顆赤焰石。按護符的「詳情」打開裝備視窗。',{page:'worn',target:'worn.socketButton',advance:{type:'event',key:'socketsOpened'}}),
-   step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'gear.socketSlot',advance:{type:'event',key:'socketSelected'}}),
-   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高，拆除與替換都免費。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'gear.gemChoice',advance:{type:'event',key:'gemSocketed'}})
+   // v0.316.01: the worn slot only has 「強化」; the lesson opens the window, then the 寶石鑲嵌 tab.
+   step('move','打開強化','女神另外給了一顆赤焰石。按護符的「強化」打開強化視窗。',{page:'worn',target:'worn.socketOpen',advance:{type:'event',key:'enhanceOpened'}}),
+   step('tab','寶石鑲嵌','點選視窗上方的「寶石鑲嵌」。',{page:'worn',target:'enhance.socketTab',advance:{type:'event',key:'socketsOpened'}}),
+   step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'enhance.socketSlot',advance:{type:'event',key:'socketSelected'}}),
+   step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'enhance.gemChoice',advance:{type:'event',key:'gemSocketed'}}),
+   step('gift','第二顆赤焰石','女神又送你一顆赤焰石，已放進背包。之後可以鑲進其他裝備的孔位。',{page:'worn',target:'',advance:{type:'next'}}),
+   step('close','關閉強化視窗','按視窗右上角的關閉，回到穿戴頁。',{page:'worn',target:'enhance.close',advance:{type:'event',key:'enhanceClosed'}}),
+   step('explore','前往探索','點選上方選單的「探索」，準備第一場戰鬥。',{page:'worn',target:'nav.explore',advance:{type:'event',key:'explorePageOpened'}})
   ]}),
   makeModule({id:'onboarding_practice',title:'首次探索戰鬥',category:'battle',description:'新手引導：開始探索並完成第一場戰鬥。',
    trigger:{type:'pageEnter',page:'battle'},prerequisites:group([condition('prologueStage','practice')]),skippable:false,steps:[
@@ -195,13 +208,13 @@
    step('use','使用招募券','艾琳是牧師，專注隊伍治療，技能有治癒禱言、復活與神聖庇護。按「使用招募券」，艾琳就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
   ]}),
   // v0.226: right after the priest joins, the caravan story (which hands out 洛恩's ticket) is started from the quest page.
-  makeModule({id:'caravan_quest',title:'商隊事件',category:'quests',description:'新手引導結束後，到任務頁開始主線「商隊事件」。完成後可以取得「夥伴招募券 - 洛恩」。',
+  makeModule({id:'caravan_quest',title:'商隊遇襲',category:'quests',description:'新手引導結束後，到任務頁開始主線「商隊遇襲」。完成後可取得「夥伴招募券 - 洛恩」。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueDone'),condition('tutorialDone','onboarding_helper'),condition('questOffered','chapter1')]),steps:[
-   step('card','主線任務','林間的商隊正被魔物襲擊，戰士洛恩在護衛商隊。主線任務「商隊事件」已經可以開始。',{page:'story',target:'story.card'}),
-   step('begin','閱讀劇情','按「閱讀劇情」前往救援。完成後會取得「夥伴招募券 - 洛恩」。',{page:'story',target:'story.begin',advance:{type:'condition',condition:condition('questStarted','chapter1')}})
+   step('card','主線任務','無名密林的林道上有商隊被狼群圍困，護衛洛恩正孤身擋在車前。主線任務「商隊遇襲」已經可以開始。',{page:'story',target:'story.card'}),
+   step('begin','閱讀劇情','按「閱讀劇情」前往救援，完成後可獲得「夥伴招募券 - 洛恩」。',{page:'story',target:'story.begin',advance:{type:'condition',condition:condition('questStarted','chapter1')}})
   ]}),
-  makeModule({id:'recruit_lorne',title:'招募戰士',category:'companions',description:'完成商隊事件後取得「夥伴招募券 - 洛恩」，在背包使用讓戰士洛恩加入隊伍。',
-   trigger:{type:'pageEnter',page:'equipment',notify:true,notifyText:'取得「夥伴招募券 - 洛恩」，到背包 → 特殊使用。'},prerequisites:group([condition('prologueDone'),condition('companionTicket','10')]),steps:[
+  makeModule({id:'recruit_lorne',title:'招募戰士',category:'companions',description:'完成主線「商隊遇襲」後取得「夥伴招募券 - 洛恩」，在背包使用即可邀請戰士洛恩入隊。',
+   trigger:{type:'pageEnter',page:'equipment',notify:true,notifyText:'取得「夥伴招募券 - 洛恩」，到背包 → 特殊使用。'},prerequisites:group([condition('prologueDone'),condition('companionTicket','lorne')]),steps:[
    step('items','特殊分類','按「特殊」切換到特殊道具。夥伴招募券放在這個分類。',{page:'equipment',target:'bag.itemsCategory',advance:{type:'event',key:'itemsOpened'}}),
    step('ticket','夥伴招募券','點選「夥伴招募券 - 洛恩」查看詳細資料。',{page:'equipment',target:'bag.companionTicket',advance:{type:'event',key:'itemDetailsOpened'}}),
    step('use','使用招募券','洛恩是戰士，專注劍術輸出，技能有嘲諷、攻擊強化與破甲怒吼。按「使用招募券」，洛恩就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
@@ -238,8 +251,8 @@
   makeModule({id:'socket_basics',title:'寶石鑲嵌',category:'equipment',description:'在裝備的鑲嵌孔放入寶石。第一次穿著有鑲嵌孔的裝備進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone'),condition('socketGearWorn')]),steps:[
    step('badge','鑲嵌孔','裝備名稱旁的圓圈是鑲嵌孔。空心是空孔，有顏色的圓圈代表已放入的寶石。',{page:'worn',target:'worn.socketBadge'}),
-   step('move','裝備詳情鑲嵌','按裝備的「詳情」打開裝備視窗，鑲嵌在視窗裡進行。',{page:'worn',target:'worn.socketButton'}),
-   step('gem','放入寶石','在裝備視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。拆除與替換都免費；出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketButton'})
+   step('move','打開鑲嵌','按裝備的「強化」打開強化視窗，再點選「寶石鑲嵌」。',{page:'worn',target:'worn.socketOpen'}),
+   step('gem','放入寶石','在強化視窗點選孔位，再點一顆持有的寶石放入，提供屬性加成。出售或分解裝備時寶石會退回庫存。',{page:'worn',target:'worn.socketOpen'})
   ]}),
   makeModule({id:'boss_basics',title:'BOSS 製作',category:'equipment',description:'用首領材料製作職業專屬裝備。第一次進入 BOSS 製作時開始。',
    trigger:{type:'pageEnter',page:'crafting'},prerequisites:group([condition('prologueDone')]),steps:[
@@ -258,6 +271,12 @@
    step('offerings','選擇物品','背包裡有可投入的物品時，這裡會列出來，選擇要投入的物品與數量。',{page:'wishingLake',target:'lake.offerings'}),
    step('confirm','投入','確認後物品會沉入湖底，湖泊的回贈結果顯示在這個視窗。每天的次數有限。',{page:'wishingLake',target:'lake.confirm'})
   ]}),
+  makeModule({id:'goddess_blessing',title:'女神恩賜',category:'equipment',description:'消耗素材製作女神恩賜，可提升低一階地圖的怪物專屬裝備數值。',
+   trigger:{type:'manual'},prerequisites:group([condition('prologueDone')]),steps:[
+   step('craft','合成恩賜素材','在城鎮「素材製作」消耗怪物素材製作女神恩賜。',{target:'enhance.blessingTab'}),
+   step('scope','適用裝備範圍','僅限低一階地圖的技能裝備與 BOSS 製作裝備。怪物掉落的普通裝備、新手裝、劇情裝與商店裝不能使用。',{target:'enhance.blessingPanel'}),
+   step('apply','施予恩賜升階','在強化工坊「女神恩賜」分頁放入低一階地圖的技能裝備或 BOSS 製作裝備，消耗女神恩賜與金幣提升基底數值。強化等級、詞綴、寶石與裝備技能都會保留。怪物掉落的普通裝備不能使用。',{target:'enhance.blessingPanel'})
+  ]}),
  ].map(asNotice)};}
 
  function conditionIssues(c,where,ctx,ids,add){
@@ -271,7 +290,7 @@
   if(def.key==='lesson'&&!Object.hasOwn(LESSONS,c.key))add(where+'：序幕操作必須為 equipLesson、skillLesson 或 recruitHelper');
   if(def.key==='slotType'&&!Object.hasOwn(SLOT_TYPES,c.key))add(where+'：技能槽類型必須為 active、proc 或 support');
   if(def.key==='text'&&!filled(c.key,80))add(where+'：必須填寫解鎖鍵');
-  if(def.key==='companion'&&!/^\d{1,9}$/.test(String(c.key)))add(where+'：必須指定夥伴 ID');
+  if(def.key==='companion'&&!/^[a-z0-9-]{1,60}$/.test(String(c.key)))add(where+'：必須指定夥伴 ID');
   if(def.key==='quest'&&(!filled(c.key,80)||Array.isArray(ctx.quests)&&!ctx.quests.some(q=>q?.id===c.key)))add(where+'：任務不存在：'+c.key);
   if(def.key==='item'){if(!['item','material'].includes(c.itemType))add(where+'：物品類型必須為 item 或 material');if(!filled(c.key,80))add(where+'：必須指定物品');else if(c.itemType==='item'&&Array.isArray(ctx.items)&&!ctx.items.some(i=>i?.id===c.key))add(where+'：道具不存在：'+c.key);}
  }

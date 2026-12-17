@@ -5,7 +5,7 @@
      (form, level, quality, stats, affixes, sockets, skills); identification only removes the flag, keeps the instance id
      and never rolls anything. Unidentified gear shows only its slot and level and cannot be worn, enhanced, rerolled,
      socketed, sold or salvaged.
-   - Gem upgrade with dust replaces the dust gem craft: one gem of the chosen stack goes up one tier.
+   - Gem craft with dust: make gems of a chosen kind and tier from lower-tier gems and gem dust.
    Loaded late (after the reward, inventory and forge wrappers) so these wrappers are the outermost ones. */
 (()=>{
   'use strict';
@@ -41,7 +41,7 @@
   function formName(key){const r=D.parseForm(key),f=r&&(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[])[r.job]?.[r.slot]?.[r.index];return f?.name||key;}
   globalThis.dropRulePoolLabel=function(rule){
     if(rule?.type==='monsterGear')return (rule.pool||[]).map(p=>formName(p.key)).join('／')+'（未鑑定）';
-    if(rule?.type==='gemPool'){const total=(rule.pool||[]).reduce((n,p)=>n+p.weight,0);return (rule.pool||[]).map(p=>GEMS[Number(p.key)]?.name+(rule.pool.length>1?' '+Math.round(p.weight/total*100)+'%':'')).join('／');}
+    if(rule?.type==='gemPool'){const total=(rule.pool||[]).reduce((n,p)=>n+p.weight,0);return (rule.pool||[]).map(p=>GEMS[gemIndex(p.key)]?.name+(rule.pool.length>1?' '+Math.round(p.weight/total*100)+'%':'')).join('／');}
     return rule?.name||'';
   };
 
@@ -74,7 +74,7 @@
   for(const name of ['equipmentTotalSummaryHTML','equipmentAttributeDetailsHTML']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(g,...args){return hidden(g)?'':base.call(this,g,...args);};}
   function unidentifiedDetail(g){
     const u=g.unidentified;
-    return `<div class="gear-unidentified-detail" data-unidentified-gear="${esc(g.id)}"><p><b>${esc(unidentifiedName(g))}</b> · <span class="tag">未鑑定</span></p><p>部位：${esc(SLOT_NAMES[u.slot]||'—')} · 裝等 ${esc(u.level??'—')}</p><p class="small">鑑定後才會顯示名稱、品質、能力、詞條、孔位與技能。鑑定免費，必定成功，不會改變裝備內容。</p><div class="actions"><button type="button" class="primary" onclick="identifyGear('${esc(g.id)}')">鑑定</button></div></div>`;
+    return `<div class="gear-unidentified-detail" data-unidentified-gear="${esc(g.id)}"><p><b>${esc(unidentifiedName(g))}</b> · <span class="tag">未鑑定</span></p><p>部位：${esc(SLOT_NAMES[u.slot]||'—')} · 裝等 ${esc(u.level??'—')}</p><p class="small">鑑定後才會顯示名稱、品質、能力、詞條、孔位與技能。鑑定必定成功，不會改變裝備內容。</p><div class="actions"><button type="button" class="primary" onclick="identifyGear('${esc(g.id)}')">鑑定</button></div></div>`;
   }
   globalThis.unidentifiedGearDetailHTML=unidentifiedDetail;
   if(typeof inventoryGearDetail==='function'){const base=inventoryGearDetail;inventoryGearDetail=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
@@ -126,15 +126,8 @@
   };
   globalThis.__EMBERWILD_IDENTIFY={identify,summary,hidden,name:unidentifiedName};
 
-  /* ---------- gem upgrade with dust (replaces the dust gem craft) ---------- */
+  /* ---------- gem craft with dust ---------- */
   const upgradeSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustUpgrade;
-  function gemUpgradeQuote(i){
-    const g=GEMS[i];if(!g)return null;
-    if(g.tier>=3)return {gem:i,max:true};
-    const target=i+GEM_KINDS,cost=D.gemUpgradeCost(upgradeSettings(),g.tier+1);
-    return {gem:i,target,cost,have:materialCount('寶石粉塵'),count:state.gems[i]||0,max:false,ok:cost!==null&&(state.gems[i]||0)>0&&materialCount('寶石粉塵')>=cost};
-  }
-  globalThis.gemUpgradeQuote=gemUpgradeQuote;
   /* ---------- gem salvage (v0.213): gems in the bag become gem dust; all or nothing, rolled back on a failed save ---------- */
   const salvageSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustSalvage;
   function gemSalvageQuote(counts){
@@ -167,29 +160,18 @@
     const q=gemSalvageQuote(p.counts);if(JSON.stringify(q)!==p.signature){toast('寶石數量已變更，請重新確認');return openGemSalvage(p.counts);}
     return salvageGems(p.counts);
   };
-  globalThis.upgradeGemWithDust=function(i){
-    i=Number(i);const q=gemUpgradeQuote(i);if(!q)return false;
-    if(q.max){toast('已是最高等級的寶石');return false;}
-    if(!q.ok){toast(q.count<1?'沒有這種寶石':'需要 '+q.cost+' 寶石粉塵');return false;}
-    // All or nothing: one gem of the stack and the dust leave together, then the higher-tier gem joins its own stack.
+  /* Gem craft: n gems of one kind at tier 2 or 3; lower gems and dust leave together, missing tier-2 gems are made from tier-1 on the way. */
+  const gemTierHave=kind=>[0,1,2].map(t=>state.gems[kind+t*GEM_KINDS]||0);
+  globalThis.gemCraftQuote=function(kind,tier,n){kind=Number(kind);tier=Number(tier);if(!(kind>=0&&kind<GEM_KINDS))return null;const have=gemTierHave(kind),dust=materialCount('寶石粉塵');return {...D.gemCraftPlan(upgradeSettings(),have,tier,Number(n),dust),kind,have,dustHave:dust,max:D.gemCraftMax(upgradeSettings(),have,tier,dust),each:D.gemUpgradeCost(upgradeSettings(),tier),eachLow:D.gemUpgradeCost(upgradeSettings(),2)};};
+  globalThis.craftGem=function(kind,tier,n){
+    const q=gemCraftQuote(kind,tier,n);if(!q){toast('寶石種類無效');return false;}
+    if(!q.ok){toast(q.reason==='寶石粉塵不足'?'需要 '+q.dust+' 寶石粉塵':q.reason);return false;}
+    const k=q.kind,target=k+(tier-1)*GEM_KINDS,cost={'material:寶石粉塵':q.dust};
+    if(q.use[0])cost['gem:'+k]=q.use[0];if(q.use[1])cost['gem:'+(k+GEM_KINDS)]=q.use[1];
     const items=globalThis.EmberwildItems;
-    if(!items.removeMany({['gem:'+i]:1,'material:寶石粉塵':q.cost})){toast('材料不足');return false;}
-    items.add('gem:'+q.target,1);
-    if(save()===false){items.remove('gem:'+q.target,1);items.add('gem:'+i,1);items.add('material:寶石粉塵',q.cost);toast('無法儲存，升級未完成');return false;}
-    closeModal();render();toast(`${GEMS[i].name} 升級為 ${GEMS[q.target].name}（消耗 ${q.cost} 寶石粉塵）`);return true;
+    if(!items.removeMany(cost)){toast('材料不足');return false;}
+    items.add('gem:'+target,q.n);
+    if(save()===false){items.remove('gem:'+target,q.n);for(const [id,v] of Object.entries(cost))items.add(id,v);toast('無法儲存，製作未完成');return false;}
+    render();toast(`製作 ${GEMS[target].name} ×${q.n}（消耗 ${q.dust} 寶石粉塵）`);return true;
   };
-  globalThis.openGemUpgrade=function(i){
-    i=Number(i);const q=gemUpgradeQuote(i);if(!q)return false;
-    const g=GEMS[i],next=q.max?null:GEMS[q.target];
-    $('modal').innerHTML=`<h2>寶石粉塵升級 · ${esc(g.name)}</h2>${q.max?'<p>已是最高等級，無法再升級。</p>':`<table class="gem-upgrade-table"><tbody><tr><th>等級</th><td>${g.tier} 階 → ${next.tier} 階</td></tr><tr><th>效果</th><td>${esc(g.desc)} → ${esc(next.desc)}</td></tr><tr><th>所需寶石粉塵</th><td>${q.cost}</td></tr><tr><th>目前持有寶石粉塵</th><td>${q.have}</td></tr><tr><th>持有此寶石</th><td>${q.count}</td></tr></tbody></table><p class="small">每次只升級 1 顆寶石；升級後的寶石放入對應等級的堆疊。</p>`}<div class="actions">${q.max?'':`<button class="primary" onclick="upgradeGemWithDust(${i})" ${q.ok?'':'disabled'}>升級</button>`}<button onclick="closeModal()">取消</button></div>`;
-    if(!$('modal').open)$('modal').showModal();return true;
-  };
-  if(typeof accountGemsView==='function'){
-    const base=accountGemsView;
-    accountGemsView=function(...args){
-      const html=base.apply(this,args);
-      const rows=GEMS.map((g,i)=>({g,i})).filter(({i})=>(state.gems[i]||0)>0).map(({g,i})=>{const q=gemUpgradeQuote(i);return `<li data-gem-upgrade="${i}"><span>${esc(g.name)} ×${state.gems[i]}</span>${q.max?'<span class="small">最高等級</span>':`<button type="button" onclick="openGemUpgrade(${i})">粉塵升級 · ${q.cost} 寶石粉塵</button>`}</li>`;}).join('');
-      return html+`<section class="panel gem-dust-upgrade"><h3>寶石粉塵升級</h3><p class="small">消耗寶石粉塵，將 1 顆寶石直接提升一個等級。</p><ul class="gem-upgrade-list">${rows||'<li class="empty">目前沒有可升級的寶石。</li>'}</ul></section>`;
-    };
-  }
 })();

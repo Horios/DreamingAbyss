@@ -46,6 +46,19 @@
   for(const u of foes)for(const [kind,v] of Object.entries(control(u)))if(v&&(v.turns===undefined||v.turns>0))add(u.id+':'+kind,u.id,kind==='rage'?'buff':'debuff',v,kind);
   return rows;
  }
+ // A status that newly appears plays its own visual on the affected unit.
+ function statusType(row){
+  const k=row.kind||row.ref?.kind;
+  if(k==='skillTaunt'||k==='rage'&&Number.isInteger(row.ref?.tauntHeroJob))return 'tauntRage';
+  if(['polymorph','freeze','frost','fear','rage'].includes(k))return k;
+  if(k==='regen')return null;
+  return row.polarity==='debuff'?'debuff':'buff';
+ }
+ function statusApplied(row,ctx){
+  const type=statusType(row);if(!type||row.target==null)return;
+  const ref=row.ref||{},label=ref.name||ref.definition?.name||({tauntRage:'嘲諷',polymorph:'變形',freeze:'冰凍',frost:'結霜',fear:'恐懼',rage:'狂暴'}[type])||'';
+  enqueue(type,row.target,{label,weight:'skill',element:ctx.element||null,job:Number.isInteger(ctx.job)?ctx.job:null});
+ }
  function units(){return [...heroes(),...foes];}
  function sample(){return new Map(units().map(u=>[u,{hp:u.hp,shield:shields(u)}]));}
  function enqueue(type,target,extra={}){
@@ -96,7 +109,9 @@
    // A shield-only attack has an impact on the shield, never a red HP hit.
 
   }
-  frame.statuses=statuses();
+  const next=statuses();
+  if(ctx.mode!=='settlement')for(const [key,row] of next)if(!frame.statuses.has(key))statusApplied(row,ctx);
+  frame.statuses=next;
  }
  function scope(context,fn){
   if(!frame)return fn();
@@ -147,7 +162,7 @@
   markedNodes.clear();
   if(!keepFrame){owner=null;encounter=null;encounterMap=null;encounterBoss=false;}
  }
- const palette=T?.CATEGORY_PALETTES||{damage:{color:'#ff796f',rgb:'255,121,111'},buff:{color:'#f4d58b',rgb:'244,213,139'},shield:{color:'#f2f5ff',rgb:'242,245,255'},recovery:{color:'#87efad',rgb:'135,239,173'},debuff:{color:'#c495f0',rgb:'196,149,240'}};
+ const palette=T?.CATEGORY_PALETTES||{damage:{color:'#ff796f',rgb:'255,121,111'},buff:{color:'#f4d58b',rgb:'244,213,139'},shield:{color:'#8fbaff',rgb:'143,186,255'},recovery:{color:'#87efad',rgb:'135,239,173'},debuff:{color:'#c3d34f',rgb:'195,211,79'}};
  function eventCategory(type){
   if(['shield','absorb','break','dissolve','shield-impact','evade','resist'].includes(type))return 'shield';
   if(['heal','regen','potion','drain'].includes(type))return 'recovery';
@@ -192,7 +207,10 @@
   if(visual.glyph&&mode()==='full'&&weight!=='passive')element.style.setProperty('--fx-glyph',visual.glyph);
   element.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+visual.svg+'</svg>';
   const label=weight==='passive'?'':(event.label||({critical:'暴擊',evade:'閃避',resist:'抵抗',skip:'無法行動',absorb:'格擋',heal:'治療',shield:'護盾',buff:'增益',debuff:'減益',dot:'持續傷害'}[type])||(event.critical?'暴擊':''));
-  if(label){const text=document.createElement('b');text.textContent=label;element.append(text);}
+  // A cast's skill name shows in the slot above the portrait (seconds-battle.js), not over the portrait.
+  const castSlot=type==='cast'&&label?node.closest?.('.seconds-unit')?.querySelector('.seconds-cast-slot'):null;
+  if(castSlot){castSlot.querySelector('.seconds-cast-pop')?.remove();const pop=document.createElement('b');pop.className='seconds-cast-pop';pop.setAttribute('aria-hidden','true');pop.textContent=label;castSlot.append(pop);later(()=>pop.remove(),duration+80);}
+  else if(label){const text=document.createElement('b');text.textContent=label;element.append(text);}
   const hasProjectile=weight!=='passive'&&(visual.projectile&&visual.projectile!=='none'||['fire','ice','lightning','wind','light','shadow','magic','ranged'].includes(type));
   if(mode()==='full'&&sourceNode&&sourceNode!==node&&hasProjectile&&type!=='cast'&&type!=='attack'){
    const a=sourceNode.getBoundingClientRect(),b=node.getBoundingClientRect(),dx=a.x-b.x,dy=a.y-b.y,length=Math.hypot(dx,dy)||1;
@@ -205,6 +223,7 @@
   row.timer=later(remove,duration+80);entries.set(eventKey,row);element.addEventListener('animationend',e=>{if(e.target===element)remove();});
  }
  // One centered number surface per combat individual, sized against the whole card.
+ const AMOUNT_FORMAT=new Intl.NumberFormat('en-US',{maximumFractionDigits:8});
  function playNumber(node,event){
   const simple=mode()==='simple',limit=smallScreen.matches||simple?32:64,perTarget=simple?3:4;
   const weight=event.weight||(event.periodic||event.kind==='dot'?'passive':'skill');
@@ -220,31 +239,39 @@
   const key=++sequence,element=document.createElement('b'),lane=slot===0?0:slot===1?-1:1;
   element.className='battle-number';element.dataset.kind=event.kind;element.dataset.critical=String(event.critical);element.dataset.detail=simple?'simple':'full';element.dataset.target=event.target;element.dataset.weight=weight;
   if(event.amount!==null)element.dataset.amount=String(event.amount);
-  const value=event.amount===null?'':event.amount.toLocaleString('en-US',{maximumFractionDigits:8});
+  const value=event.amount===null?'':AMOUNT_FORMAT.format(event.amount);
   element.textContent=event.label||(['heal','shield'].includes(event.kind)?'+'+value:value);
   element.dataset.caption=event.kind==='absorb'?'吸收':event.kind==='shield'?'護盾':'';
   const duration=simple?1250:weight==='passive'?1500:event.critical?1850:1650;
   element.style.setProperty('--number-time',duration+'ms');element.style.setProperty('--number-lane',lane);
   // The number drifts slowly upwards so players can read each damage and heal value comfortably.
-  element.style.setProperty('--number-rise',Math.max(20,Math.round((node.offsetHeight||64)*(weight==='passive'?.46:.58)))+'px');
   layer.append(element);
   // Measure the rendered text and size it against the card. Ordinary numbers are about 30% smaller than a critical hit, which keeps the large size.
   element.style.fontSize='100px';
-  const width=element.offsetWidth||100;
+  const row={event,slot,timer:null,remove:()=>{if(!entries.has(key))return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(key);if(!entries.size){numberNodes.delete(node);layer.remove();}}};
+  entries.set(key,row);row.timer=later(row.remove,duration+80);element.addEventListener('animationend',e=>{if(e.target===element)row.remove();});
+  // Sizing is split into a read phase and a write phase. A batch of numbers inserts every element first, reads all
+  // sizes after one layout, then writes: measuring each number right after inserting it forced a layout per number.
+  return ()=>{
+  if(!element.isConnected)return ()=>{};
+  const nodeHeight=node.offsetHeight,nodeWidth=node.offsetWidth,width=element.offsetWidth||100,layerHeight=layer.clientHeight;
+  return ()=>{
+  element.style.setProperty('--number-rise',Math.max(20,Math.round((nodeHeight||64)*(weight==='passive'?.46:.58)))+'px');
   const ratio=event.critical?.64:weight==='passive'?.31:event.kind==='dot'?.31:.39;
   // Include the card's reserved scrollbar gutter in its visible width.
   // v0.160: capped by the player's number size (Settings → 傷害數字大小), so wide desktop cards do not draw numbers several times the card text.
-  const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,baseCap=event.critical?cap[1]:weight==='passive'?Math.round(cap[0]*.78):cap[0],size=Math.min(baseCap,100*node.offsetWidth*ratio/width);
+  const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,baseCap=event.critical?cap[1]:weight==='passive'?Math.round(cap[0]*.78):cap[0],size=Math.min(baseCap,100*nodeWidth*ratio/width);
   element.style.fontSize=size+'px';
-  const renderedWidth=width*size/100,maxShift=Math.max(0,Math.floor((node.offsetWidth-renderedWidth)/2)-4),rawShift=slot===0?0:slot===1?-14:14;
+  const renderedWidth=width*size/100,maxShift=Math.max(0,Math.floor((nodeWidth-renderedWidth)/2)-4),rawShift=slot===0?0:slot===1?-14:14;
   element.style.setProperty('--number-offset-x',Math.max(-maxShift,Math.min(maxShift,rawShift))+'px');
   // Keep large single digits inside short cards without narrowing their width.
-  const height=size*.9,compression=Math.min(1,Math.max(1,layer.clientHeight-36)/height);
+  const height=size*.9,compression=Math.min(1,Math.max(1,layerHeight-36)/height);
   element.style.setProperty('--number-compression',compression);
-  element.style.setProperty('--number-lane-step',Math.max(0,Math.min(28,Math.floor((layer.clientHeight-height*compression)/2-8)))+'px');
-  const row={event,slot,timer:null,remove:()=>{if(!entries.has(key))return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(key);if(!entries.size){numberNodes.delete(node);layer.remove();}}};
-  entries.set(key,row);row.timer=later(row.remove,duration+80);element.addEventListener('animationend',e=>{if(e.target===element)row.remove();});
+  element.style.setProperty('--number-lane-step',Math.max(0,Math.min(28,Math.floor((layerHeight-height*compression)/2-8)))+'px');
+  };};
  }
+ // Inserts a group of numbers, then measures them together and sizes them together (one layout for the group).
+ function playNumbers(list){const measures=[];for(const [node,event] of list){const m=playNumber(node,event);if(m)measures.push(m);}const writes=measures.map(m=>m());for(const w of writes)w();}
  function collectSurfaces(){
   const nodes=new Map();document.querySelectorAll('#battleAllyIcons .unit [data-hero-id],#battleEnemyIcons .unit [data-enemy-id]').forEach(node=>nodes.set(node.dataset.heroId||node.dataset.enemyId,node));
   const healthNodes=new Map();document.querySelectorAll('.squad-field .unit[data-combat-id]').forEach(node=>healthNodes.set(node.dataset.combatId,node));
@@ -291,7 +318,7 @@
     const fireUnit=(key,event,sourceKey)=>{for(const surfaces of [targetSurfaces.nodes,targetSurfaces.healthNodes]){const node=surfaces.get(key);if(node)play(node,event,surfaces.get(sourceKey));}};
     if(isPrimary&&!batch.impacted){batch.impacted=true;if(staged===batch)EmberwildBattleSummary.sync({animate:false});}
     for(const event of gRow.events)if(!['cast','zero'].includes(event.type)&&byId.has(event.target))fireUnit(event.target,event,event.source);
-    for(const event of gRow.numbers){const node=targetSurfaces.healthNodes.get(event.target);if(node&&byId.has(event.target))playNumber(node,event);}
+    playNumbers(gRow.numbers.map(event=>[targetSurfaces.healthNodes.get(event.target),event]).filter(([node,event])=>node&&byId.has(event.target)));
    };
    const hasCast=gRow.events.some(e=>e.type==='cast');
    const castDelay=hasCast?(battleRate===2?130:190):0;
@@ -374,15 +401,16 @@
    card.classList.toggle('fallen',hp<=0);
    const icon=card.querySelector('.battle-enemy-icon');icon?.classList.toggle('is-dead',hp<=0);
    const second=card.querySelector('.unit-numbers > span:nth-child(2) b');if(second)second.textContent=Math.round(shield);
-   const title=card.querySelector('.unit-title > span');if(title){const kind=row.unit.job!==undefined?'出戰':row.unit.kind==='elite'?'菁英':['boss','final'].includes(row.unit.kind)?'首領':'普通';title.textContent=(hp<=0?(row.unit.job!==undefined?'倒下':'已擊敗'):kind);}
+   const title=card.querySelector('.unit-title > span');if(title){const kind=row.unit.job!==undefined?(CLASSES[row.unit.job]?.name||''):row.unit.kind==='elite'?'菁英':row.unit.kind==='boss'?'首領':'普通';title.textContent=(hp<=0?(row.unit.job!==undefined?'倒下':'已擊敗'):kind);}
   }
  }
 
- function skillScope(h,kind,i){
-  const def=globalThis.__EMBERWILD_SKILLS?.byPosition?.(h?.job,kind,i)||null;
-  const raw=kind==='core'?CLASSES[h?.job]?.skills?.[i]:SUPPORT[h?.job]?.[i];
+ // ref：核心技能為技能 id，輔助技能為技能池位置。
+ function skillScope(h,kind,ref){
+  const id=kind==='core'?ref:skillIdAt(h?.job,kind,ref),def=globalThis.__EMBERWILD_SKILLS?.byId?.(id)||null;
+  const raw=kind==='core'?coreSkillById(h?.job,id):SUPPORT[h?.job]?.[ref];
   const effect=def?.effect||def?.kind||(kind==='core'?raw?.[5]:raw?.kind)||'';
-  const element=kind==='core'?coreSkillElement(h.job,i):(def?.element||raw?.element||null);
+  const element=kind==='core'?coreSkillElement(h.job,id):(def?.element||raw?.element||null);
   const targetMode=def?.target||def?.meta?.target||(kind==='support'?raw?.target:'')||'';
   return {
    source:h,job:h?.job,actionKind:kind==='core'?'skill':'support',skill:def||raw,
@@ -405,7 +433,7 @@
  wrap('refillParty',()=>({mode:'settlement'}));
  wrap('applyPureShield',()=>({mode:'shield'}));
  // Cast glows are derived only from successful casts, never attempted cooldowns.
- for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?CLASSES[source.job]?.skills?.[args[1]]:name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);if(!['shield','buff','debuff'].includes(category)&&ctx.effect!=='regen'){const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='魔爆'||sk?.name==='魔爆')});}}return out;};}
+ for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?coreSkillById(source.job,args[1]):name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);{const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='火球術'||sk?.name==='火球術')});}}return out;};}
  for(const name of ['resetEncounter','resetSession','loadParty','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
  // The seconds timeline spawns the next group and may cast an instant skill in the same step.
  // A frame that has not recorded anything yet belongs to the new encounter: rebind it and take

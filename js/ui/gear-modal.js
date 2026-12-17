@@ -46,20 +46,22 @@
     } else if (token) {
       const companions = party.members.slice(1);
       if (wearer) {
-        actions.push(`<button type="button" onclick="unifiedGearAction(()=>unequipCompanionToken(${memberKey(wearer)}))">從 ${esc(characterName(wearer))} 卸下</button>`);
+        actions.push(`<button type="button" onclick="unifiedGearAction(()=>unequipCompanionToken(${keyArg(wearer)}))">從 ${esc(characterName(wearer))} 卸下</button>`);
       } else if (companions.length) {
         const firstComp = companions[0];
-        actions.push(`<button type="button" class="primary" onclick="unifiedGearAction(()=>equipCompanionToken('${esc(g.id)}',${memberKey(firstComp)}))">穿戴給 ${esc(characterName(firstComp))}</button>`);
+        actions.push(`<button type="button" class="primary" onclick="unifiedGearAction(()=>equipCompanionToken('${esc(g.id)}',${keyArg(firstComp)}))">穿戴給 ${esc(characterName(firstComp))}</button>`);
       }
     } else {
       if (wearer) {
         actions.push(`<button type="button" onclick="unifiedGearAction(()=>unequipSharedGear('${esc(g.id)}'))">卸下裝備</button>`);
       } else if (eligibleWearers(g).includes(h)) {
-        actions.push(`<button type="button" class="primary" onclick="unifiedGearWear('${esc(g.id)}')">穿戴裝備</button>`);
+        actions.push(`<button type="button" class="primary" onclick="unifiedGearWear('${esc(g.id)}')">穿戴</button>`);
+      }
+      if (g.canEnhance !== false && typeof globalThis.openEnhanceWindow === 'function') {
+        actions.push(`<button type="button" onclick="unifiedGearEnhance('${esc(g.id)}')" title="開啟強化工坊並直接指定此裝備為強化目標">放入強化工坊</button>`);
       }
     }
 
-    // Enhancing opens from the bag toolbar's 強化 button (enhance-window.js), not from item details.
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
 
     const canDispose = !wearer && !g.locked && !g.lock && !globalThis.__EMBERWILD_STORY?.protectedGear?.(g);
@@ -97,7 +99,7 @@
     return `<section class="gear-modal-skill-box">
       <div class="gear-modal-skill-box-head">
         <b>怪物專屬技能：${esc(sk.name)}（${esc(kindLabel)}）</b>
-        <span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">${extracted ? '已萃取至夥伴信物' : '未萃取'}</span>
+        ${extracted ? '' : '<span class="gear-extract-badge is-unextracted">未萃取</span>'}
       </div>
       <p class="small" style="margin:6px 0">${esc(sk.description || '')}</p>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -107,7 +109,13 @@
     </section>`;
   }
 
-  function reforgeDrawerHTML(g) {
+  // The enhancement window's 光輝碎塊 checkbox: the next 洗鍊 keeps the affix rarity (see reroll in core-game.js).
+  function radiantShardHTML(curAffix) {
+    const n = globalThis.radiantShardCount?.() || 0, on = !!globalThis.rerollKeepsRank?.() && n > 0;
+    const rank = curAffix ? (AFFIX_RANK[curAffix.rank ?? 0] || '普通') : '';
+    return `<label class="reforge-radiant"><input type="checkbox" ${on ? 'checked' : ''} ${n > 0 && curAffix ? '' : 'disabled'} onchange="setRerollKeepRank(this.checked)">使用光輝碎塊（持有 ${n}）：下次洗鍊稀有度不低於目前${rank ? '的「' + esc(rank) + '」' : ''}</label>`;
+  }
+  function reforgeDrawerHTML(g, bare) {
     if (g.unidentified || isToken(g)) return '';
     const unlocked = stageUnlocked('reforge');
     const key = typeof affixDraftKey === 'function' ? affixDraftKey(g) : ('shared:' + g.id);
@@ -126,7 +134,7 @@
     if (!unlocked) {
       body = `<p class="small">${lockBadge('reforge')}</p>`;
     } else {
-      body = `<p class="small">目前單條附加能力：<b>${esc(curLabel)}</b></p>`;
+      body = `<p class="small">目前附加能力：<b>${esc(curLabel)}</b></p>`;
       if (draft && draft[0]) {
         const nextLabel = `[${AFFIX_RANK[draft[0].rank ?? 0] || '普通'}] ${affixLabel(draft[0], g)}`;
         body += `<div class="gear-modal-reforge-compare">
@@ -138,17 +146,19 @@
         </div>`;
       } else {
         body += `<p class="small">每次洗鍊消耗：金幣 ${cost.gold.toLocaleString()} ◈ ＋ 粉塵 ${cost.dust.toLocaleString()}（持有：金幣 ${(h?.gold || 0).toLocaleString()}、粉塵 ${(h?.dust || 0).toLocaleString()}）</p>
-          <div><button type="button" class="${canAfford ? 'primary' : ''}" onclick="unifiedGearAction(()=>reroll('${esc(g.id)}'))" ${canAfford ? '' : 'disabled'}>單條洗鍊</button></div>`;
+          ${bare ? radiantShardHTML(curAffix) : ''}
+          <div><button type="button" class="${canAfford ? 'primary' : ''}" onclick="unifiedGearAction(()=>reroll('${esc(g.id)}'))" ${canAfford ? '' : 'disabled'}>洗鍊</button></div>`;
       }
     }
 
+    if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="reforge" ${draft ? 'open' : ''}>
-      <summary><span>單條屬性洗鍊</span><span class="gear-op-status">${esc(statusText)}</span></summary>
+      <summary><span>洗鍊</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
     </details>`;
   }
 
-  function socketDrawerHTML(g) {
+  function socketDrawerHTML(g, bare) {
     if (g.unidentified || isToken(g)) return '';
     const sock = g.skillSockets;
     if (!sock || !sock.count) return '';
@@ -174,20 +184,21 @@
         `<button type="button" onclick="unifiedGearAction(()=>socketEquipmentGem('${esc(g.id)}',${activeSocketIndex},${idx}))" ${currentGemId === idx ? 'disabled' : ''}>${esc(gem.name)} ×${count}</button>`
       ).join('') || '<span class="small">目前背包沒有可鑲嵌的寶石。</span>';
       const removeBtn = currentGemId !== null && currentGemId !== undefined
-        ? `<button type="button" onclick="unifiedGearAction(()=>socketEquipmentGem('${esc(g.id)}',${activeSocketIndex},-1))">免費拆除第 ${activeSocketIndex + 1} 孔寶石</button>`
+        ? `<button type="button" onclick="unifiedGearAction(()=>socketEquipmentGem('${esc(g.id)}',${activeSocketIndex},-1))">拆除第 ${activeSocketIndex + 1} 孔寶石</button>`
         : '';
       body = `<div class="gear-modal-socket-row">${slotBtns}</div>
         <div class="gear-modal-socket-row">${gemChoices}</div>
         ${removeBtn ? `<div>${removeBtn}</div>` : ''}`;
     }
 
+    if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="socket" ${ready && ownedGems.length > 0 && filledCount < sock.count ? 'open' : ''}>
       <summary><span>寶石鑲嵌（${filledCount} / ${sock.count}）</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
     </details>`;
   }
 
-  function extractDrawerHTML(g) {
+  function extractDrawerHTML(g, bare) {
     if (g.unidentified) return '';
     const token = isToken(g);
     const sk = skillOfGear(g);
@@ -228,9 +239,10 @@
                 <button type="button" class="primary" onclick="unifiedGearExtract('${esc(g.id)}','${esc(t.id)}')">萃取給此信物</button>
               </div>`;
             }).join('')
-          : '<p class="small">尚未持有夥伴信物，招募或獲得信物後即可在此萃取。</p>');
+          : '<p class="small">尚未持有夥伴信物，取得信物後可在此萃取。</p>');
     }
 
+    if (bare) return body;
     return `<details class="gear-op-drawer ${cls}" data-gear-drawer="extract">
       <summary><span>夥伴信物萃取（跨職業）</span><span class="gear-op-status">${esc(statusText)}</span></summary>
       <div class="gear-op-body">${body}</div>
@@ -247,7 +259,9 @@
       ? '<p class="small">尚未鑑定，鑑定後可檢視完整屬性、附加能力與專屬技能。</p>'
       : (token
         ? (globalThis.__EMBERWILD_TOKEN_INVENTORY?.detail?.(g) || `<p class="small">${esc(equipmentDisplayName(g))}</p>`)
-        : `<p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g) || ''}</p>${globalThis.equipmentAttributeDetailsHTML?.(g) || ''}`);
+        : `<p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g) || ''}</p>${globalThis.equipmentAttributeDetailsHTML?.(g) || ''}`)
+        // The monster-skill box above already describes the skill; drop the repeat inside the attribute details.
+        .replace(sk ? /<section class="equipment-skill-description">[\s\S]*?<\/section>/ : /$^/, '');
 
     const iconHTML = g.unidentified
       ? ''
@@ -261,9 +275,9 @@
         <div class="gear-modal-title-group">
           ${iconHTML ? `<span style="flex:0 0 auto">${iconHTML}</span>` : ''}
           <div>
-            <h2>${g.unidentified ? '未鑑定裝備' : equipmentNameHTML(g)}</h2>
+            <h2>${g.unidentified ? '未鑑定裝備' : (globalThis.equipmentPlainNameHTML || equipmentNameHTML)(g)}</h2>
             <div class="gear-modal-meta">
-              <span>${token ? '夥伴信物' : `${esc(gearWearableJobsText(g))} · 裝等 ${gearRequiredLevel(g)}`}</span>
+              <span>${token ? '夥伴信物' : `${g.unidentified ? '' : `<b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b> · `}${esc(gearWearableJobsText(g))} · 裝等 ${gearRequiredLevel(g)}`}</span>
               ${wearer ? `<span class="gold">· ${esc(characterName(wearer))}穿戴中</span>` : ''}
               ${g.locked ? '<span>· 已鎖定</span>' : ''}
             </div>
@@ -273,19 +287,15 @@
       </div>
       ${unique || sk ? `<div class="gear-modal-badges">
         <span class="gear-unique-badge">怪物專屬裝備（預設保護）</span>
-        ${sk ? `<span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">${extracted ? '已萃取至夥伴信物' : '未萃取'}</span>` : ''}
+        ${sk && !extracted ? `<span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">未萃取</span>` : ''}
       </div>` : ''}
-      ${primaryActionsHTML(g)}
+      ${isToken(g) ? '' : primaryActionsHTML(g)}
       ${gearSkillBlockHTML(g)}
       <section class="gear-modal-section">
         <h3>裝備屬性與能力</h3>
         ${summaryHTML}
       </section>
-      ${[
-        { html: reforgeDrawerHTML(g), locked: !stageUnlocked('reforge') },
-        { html: socketDrawerHTML(g), locked: !stageUnlocked('socket') },
-        { html: extractDrawerHTML(g), locked: !stageUnlocked('tokenExtraction') }
-      ].filter(d => d.html).sort((a, b) => Number(a.locked) - Number(b.locked)).map(d => d.html).join('')}`;
+      ${/* v0.306.01: the details window has no enhancement actions; 強化、洗鍊、鑲嵌、萃取 are done in the enhancement window. */''}`;
   }
 
   function refreshModal() {
@@ -324,8 +334,12 @@
     return true;
   };
 
+  // v0.278: the enhancement window shows these bodies as its own tabs.
+  globalThis.__EMBERWILD_GEAR_OPS = { reforge: g => reforgeDrawerHTML(g, true), socket: g => socketDrawerHTML(g, true), extract: g => extractDrawerHTML(g, true) };
+
   globalThis.unifiedGearSelectSocket = function (idx) {
     activeSocketIndex = Number(idx) || 0;
+    globalThis.enhanceWindowRefresh?.();
     lastRenderedHTML = '';
     refreshModal();
   };
@@ -334,23 +348,44 @@
     try { fn(); } catch (e) { console.warn(e); }
     lastRenderedHTML = '';
     refreshModal();
+    globalThis.enhanceWindowRefresh?.();
+  };
+
+  globalThis.unifiedGearEnhance = function (gearId) {
+    const g = findGear(gearId);
+    if (!g || g.unidentified || typeof globalThis.openEnhanceWindow !== 'function') return false;
+    closeModal();
+    return globalThis.openEnhanceWindow(g.id, 'enhance');
   };
 
   globalThis.unifiedGearWear = function (gearId) {
     const h = playerHero();
-    if (!h) return;
+    if (!h) return false;
     const g = findGear(gearId);
-    if (!g) return;
-    const positions = gearEquipPositions(g);
-    const hasEmpty = positions.some(p => !h.equipped[p]);
-    if (hasEmpty) {
-      equipSharedGear(gearId, memberKey(h));
-      lastRenderedHTML = '';
-      refreshModal();
-    } else {
-      closeModal();
-      previewEquip(gearId, memberKey(h));
+    if (!g || !eligibleWearers(g).includes(h)) return false;
+    if (inlineAffixDrafts.has(affixDraftKey(g))) {
+      toast('此裝備有待確認詞綴，請先完成洗鍊');
+      return false;
     }
+    const key = memberKey(h);
+    const positions = gearEquipPositions(g);
+    while (h.equipped.length < 5) h.equipped.push(null);
+    const emptyPos = positions.find(p => !h.equipped[p]);
+    if (g.slot === 3 && emptyPos === undefined && positions.length > 1 && positions.every(p => h.equipped[p] && h.equipped[p] !== g.id)) {
+      closeModal();
+      const modal = $('modal');
+      modal.innerHTML = `<h2>${esc(characterName(h))} · 選擇飾品欄位</h2><p>兩個飾品欄位都已裝備物品，請選擇要直接替換哪一格。</p><div class="actions">${positions.map(p => {
+        const current = h.bag.find(x => x.id === h.equipped[p]);
+        return `<button type="button" class="primary" onclick="confirmEquipComparison('${esc(g.id)}',${keyLiteral(key)},${p})">替換 ${esc(EQUIP_POSITION_NAMES[p])}${current ? ' · ' + esc(equipmentDisplayName(current)) : ''}</button>`;
+      }).join('')}<button type="button" onclick="closeModal()">取消</button></div>`;
+      if (!modal.open) modal.showModal();
+      return true;
+    }
+    const target = emptyPos !== undefined ? emptyPos : positions[0];
+    closeModal();
+    equipSharedGear(g.id, key, target);
+    if (gearWearer(g.id) === h) toast(`已穿戴 ${equipmentDisplayName(g)}`);
+    return true;
   };
 
   globalThis.unifiedGearDispose = function (kind, gearId) {
@@ -367,6 +402,7 @@
       return false;
     }
     const ok = extractSkillToToken(gearId, tokenId);
+    if (ok) globalThis.enhanceWindowExtracted?.(gearId, tokenId);
     if (ok && findGear(activeGearId)) {
       lastRenderedHTML = '';
       refreshModal();
@@ -390,7 +426,7 @@
       const sk = skillOfGear(g);
       if (sk) {
         const extracted = isExtracted(sk.id);
-        const badge = `<p style="margin:6px 0"><span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">${extracted ? '已萃取至夥伴信物' : '未萃取'}</span></p>`;
+        const badge = extracted ? '' : `<p style="margin:6px 0"><span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">未萃取</span></p>`;
         html = html.replace(/(<div class="inventory-detail-heading">[\s\S]*?<\/div>)/, '$1' + badge);
       }
       if (!html.includes('openUnifiedGearModal')) {

@@ -51,8 +51,12 @@
   for(const r of data.heroes){
    const h=members.find(h=>memberKey(h)===r.key),c=r.config;
    if(!h||!c||Object.keys(c).some(k=>!fields.includes(k))||!Array.isArray(r.gear)||r.gear.length>5||!Array.isArray(r.learned)||new Set(r.learned).size!==r.learned.length||r.learned.some(id=>!S.byId(id)?.jobs.includes(h.job)))throw Error('戰鬥配置角色無效');
-   for(const f of ['skills','supportLevels'])if(!Array.isArray(c[f])||c[f].length>64||c[f].some(n=>!Number.isInteger(n)||n<0||n>5))throw Error('戰鬥配置技能無效');
-   for(const [f,defs] of [['active',CLASSES[h.job].skills],['procSlots',CLASSES[h.job].skills],['supportSlots',SUPPORT[h.job]]])if(!Array.isArray(c[f])||c[f].length>64||c[f].some(i=>i!==null&&(!Number.isInteger(i)||i<0||!defs[i])))throw Error('戰鬥配置技能槽無效');
+   // v0.334: skills／supportLevels 存 {技能id: 等級}；舊快照仍可能是陣列。
+   const badLevel=n=>!Number.isInteger(n)||n<0||n>5;
+   for(const [f,kind] of [['skills','core'],['supportLevels','support']]){const box=c[f];
+    if(Array.isArray(box)){if(box.length>64||box.some(badLevel))throw Error('戰鬥配置技能無效');} // index-ok: 舊版陣列快照
+    else if(!box||typeof box!=='object'||Object.keys(box).length>64||Object.entries(box).some(([id,n])=>skillIndexOf(h.job,kind,id)<0||badLevel(n)))throw Error('戰鬥配置技能無效');}
+   for(const [f,kind] of [['active','core'],['procSlots','core'],['supportSlots','support']])if(!Array.isArray(c[f])||c[f].length>64||c[f].some(id=>id!==null&&(typeof id!=='string'||skillIndexOf(h.job,kind,id)<0)))throw Error('戰鬥配置技能槽無效');
    if(!Array.isArray(c.equipped)||c.equipped.length!==5||c.equipped.some(id=>id!==null&&typeof id!=='string')||c.tokenId!=null&&typeof c.tokenId!=='string'||!c.passiveEnabled||typeof c.passiveEnabled!=='object'||Array.isArray(c.passiveEnabled)||Object.entries(c.passiveEnabled).some(([id,v])=>S.byId(id)?.type!=='passive'||typeof v!=='boolean'))throw Error('戰鬥配置啟用資料無效');
    if(h.companionId===undefined&&(!c.skillLoadout||['active','proc','support'].some(k=>!Array.isArray(c.skillLoadout[k])||c.skillLoadout[k].some(id=>id!==null&&!r.learned.includes(id)))))throw Error('戰鬥配置技能引用無效');
    for(const g of r.gear){if(!g||typeof g.id!=='string'||!Number.isInteger(g.slot)||g.slot<0||g.slot>4||!Array.isArray(g.affix))throw Error('戰鬥配置裝備無效');EmberwildSkillSystem.gear(g,{legacy:true,system:S.system()});}

@@ -5,7 +5,8 @@ var salvage,tick,useSupply,accountMaterialsView,activeSupply,armorProfile,autoRe
 // Legacy browser balance caches never override a published build implicitly.
 function balanceSourceText(){
   if(globalThis.__EMBERWILD_BALANCE_SOURCE)return JSON.stringify(globalThis.__EMBERWILD_BALANCE_SOURCE);
-  return localStorage.getItem(BALANCE_KEY); // test harness / old offline HTML only
+  const raw=localStorage.getItem(BALANCE_KEY); // test harness / old offline HTML only
+  if(!raw)return raw;try{return JSON.stringify((globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(raw)));}catch{return raw;}
 }
 
 function GS(path,fallback){
@@ -39,7 +40,7 @@ function gearRequiredLevel(g){return Number.isInteger(g?.equipmentLevel)?g.equip
 
 
 function gemCompatible(id,job,skill){
- const sk=CLASSES[job]?.skills?.[skill];if(!sk||!Number.isInteger(id)||id<0||id>=GEMS.length)return false;
+ const sk=coreSkillById(job,skill);if(!sk||!Number.isInteger(id)||id<0||id>=GEMS.length)return false;
  return id%GEM_KINDS===0?Number(sk[4])>0:id%GEM_KINDS===1?sk[1]==='active':id%GEM_KINDS===2?sk[1]==='proc':['active','proc'].includes(sk[1]);
 }
 
@@ -51,23 +52,8 @@ const IS_PREVIEW=/(?:^|\/)preview(?:\/|$)/.test(location.pathname);
 // Preview path or the deployment banner injected into /preview/index.html.
 function isPreviewBuild(){return IS_PREVIEW||!!document.getElementById('preview-build-banner');}
 const environmentStorageKey=key=>IS_PREVIEW?key.replace(/^emberwild-/,'emberwild-preview-'):key;
-if(IS_PREVIEW){
- try{
-  const marker=environmentStorageKey('emberwild-storage-initialized-v1');
-  if(!localStorage.getItem(marker)){
-   const keys=['emberwild-balance-test-v1'];
-   for(const slot of [1,2,3]){
-    const suffix=slot===1?'':'-slot-'+slot;
-    keys.push('emberwild-save-v1'+suffix,'emberwild-save-v1'+suffix+'-backup','emberwild-battle-statistics-v1'+suffix,'emberwild-play-time-v1-slot-'+slot);
-   }
-   const written=[];
-   try{
-    for(const key of keys){const value=localStorage.getItem(key),target=environmentStorageKey(key);if(value!==null&&localStorage.getItem(target)===null){localStorage.setItem(target,value);written.push(target);}}
-    localStorage.setItem(marker,'1');
-   }catch(e){for(const key of written)localStorage.removeItem(key);throw e;}
-  }
- }catch(e){console.warn('無法建立獨立的預覽版存檔；正式版原始存檔保留',e);}
-}
+// v0.304: the preview no longer copies production saves on its own. 選項 → 存檔 → 從正式版複製存檔 does it on request
+// (js/ui/options.js), one slot at a time.
 const SAVE_SLOT_SESSION_KEY=environmentStorageKey('emberwild-selected-slot-v1'),SAVE_SLOT_INTENT_KEY=environmentStorageKey('emberwild-slot-intent-v1');
 const ACTIVE_SAVE_SLOT=(()=>{try{const slot=Number(sessionStorage.getItem(SAVE_SLOT_SESSION_KEY));return [1,2,3].includes(slot)?slot:1;}catch{return 1;}})();
 const saveKeyForSlot=slot=>environmentStorageKey('emberwild-save-v1'+(slot===1?'':'-slot-'+slot));
@@ -82,7 +68,7 @@ let saveReady=false;
 let migrateWorldSave=data=>data;
 const $=x=>x==='modal'&&globalThis.__EMBERWILD_SIMULATION_MODAL?globalThis.__EMBERWILD_SIMULATION_MODAL:document.getElementById(x);const rand=n=>Math.floor(Math.random()*n);let uidSerial=0;const uid=()=>{let id;do{id=Date.now().toString(36)+'-'+(++uidSerial).toString(36)+'-'+Math.random().toString(36).slice(2,8);}while(party?.members.some(h=>h.bag.some(g=>g.id===id)));return id;};
 
-function initial(job){return migrate({version:1,job,lv:1,xp:0,gold:150,ore:12,dust:0,hp:CLASSES[job].hp,shield:0,map:0,advanced:false,skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:[null,null,null,null,null,null],bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:5,discovered:[],created:Date.now()});}
+function initial(job){return migrate({version:1,job,lv:1,xp:0,gold:150,ore:12,dust:0,hp:CLASSES[job].hp,shield:0,map:0,advanced:false,skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:{},bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:5,discovered:[],created:Date.now()});}
 function equipment(s=state){return s.companionId!==undefined?s.bag.filter(g=>EmberwildTokens.isToken(g)&&g.id===s.tokenId):s.equipped.map(id=>s.bag.find(g=>g.id===id&&!EmberwildTokens.isToken(g))).filter(Boolean);}
 
 function note(t){logs.unshift(t);logs=logs.slice(0,65);}function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2800);}function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -132,7 +118,7 @@ function save(show=false){if(!state)return;try{localStorage.setItem(KEY,JSON.str
 
 
 
-function equipSkill(i,slot){if(!Number.isInteger(i)||!CLASSES[state.job].skills[i]||CLASSES[state.job].skills[i][1]!=='active'||![0,1].includes(slot)||!state.skills[i])return;let other=1-slot;if(state.active[other]===i)state.active[other]=null;state.active[slot]=i;save();render();}var socket;
+function equipSkill(id,slot){if(coreSkillById(state.job,id)?.[1]!=='active'||![0,1].includes(slot)||!skillLevel(state,'core',id))return;let other=1-slot;if(state.active[other]===id)state.active[other]=null;state.active[slot]=id;save();render();}var socket;
 (function installEquipmentAttributePresentation(){
   if(globalThis.equipmentAttributeDetailsHTML)return;
   const style=document.createElement('style');
@@ -160,7 +146,7 @@ function claimQuest(id){let q=QUESTS.find(q=>q.id===id);if(!q||state.claimed.inc
 
 var toggleBattle;function potion(quiet=false){if(state.potions<1)return;let v=stats();if(state.hp>=v.hp)return;state.potions--;state.hp=Math.min(v.hp,state.hp+v.hp*.45);note('使用治療藥水，恢復 45% 生命。');if(!quiet){save();render();}}function buyPotion(){if(state.gold<75)return toast('金幣不足');state.gold-=75;state.potions+=5;save();render();}
 function damage(amount,critical=false){let d=Math.max(1,Math.round(amount-enemy.def*.65));if(critical)d=Math.round(d*1.5);enemy.hp=Math.max(0,enemy.hp-d);return d;}
-function cast(i,v){let sk=CLASSES[state.job].skills[i],power=v.atk*skillPower(i),effect=sk[5];if(effect==='heal'){let h=Math.min(v.hp-state.hp,Math.round(power));state.hp+=h;note(`${sk[0]} · 回復 ${h} 生命`);}else if(effect==='shield'){const shieldResult=applyPureShield(state,power);note(shieldResult.upgraded?`${sk[0]} · 獲得護盾 ${shieldResult.generated}，目前護盾 ${Math.round(shieldResult.current)}`:`${sk[0]} · 產生護盾 ${shieldResult.generated}，現有護盾 ${Math.round(shieldResult.previous)} 較高，維持不變`);}else{let d=damage(power,Math.random()<v.crit);if(effect==='drain')state.hp=Math.min(v.hp,state.hp+d);note(`${sk[0]} · ${d} 傷害${effect==='drain'?'並吸取生命':''}`);}}
+function cast(id,v){let sk=coreSkillById(state.job,id),power=v.atk*skillPower(id),effect=sk[5];if(effect==='heal'){let h=Math.min(v.hp-state.hp,Math.round(power));state.hp+=h;note(`${sk[0]} · 回復 ${h} 生命`);}else if(effect==='shield'){const shieldResult=applyPureShield(state,power);note(shieldResult.upgraded?`${sk[0]} · 獲得護盾 ${shieldResult.generated}，目前護盾 ${Math.round(shieldResult.current)}`:`${sk[0]} · 產生護盾 ${shieldResult.generated}，現有護盾 ${Math.round(shieldResult.previous)} 較高，維持不變`);}else{let d=damage(power,Math.random()<v.crit);if(effect==='drain')state.hp=Math.min(v.hp,state.hp+d);note(`${sk[0]} · ${d} 傷害${effect==='drain'?'並吸取生命':''}`);}}
 var addGear;
 function exportSave(){if(!state)return toast('請先建立角色');save();let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dreaming-abyss-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已匯出角色 JSON');}
 
@@ -177,13 +163,13 @@ const originalNote=note,originalCast=cast,originalGuide=guideView;
 function balanceQualityKeys(){return ['normal','fine','rare','legendary'];}
 function balanceQualityKey(rank){return balanceQualityKeys()[Math.max(0,Math.min(3,Number(rank)||0))];}
 function rankRoll(){const q=GAME_BALANCE.affixes.qualityChance,r=Math.random();let acc=0;for(let i=0;i<4;i++){acc+=Number(q[balanceQualityKeys()[i]])||0;if(r<acc)return i;}return 3;}
-function affixLabel(a,g){let sk=CLASSES[g.job??state.job].skills[a.skill??0];return a.type<4?`${AFFIX[a.type]} +${a.value}${a.type===3?'%':''}`:a.type===4?`${sk[0]} 效果 +${a.value}%`:`${sk[0]} ${sk[1]==='active'?`冷卻 ${globalThis.EmberwildSecondsCombat?.cooldownReductionText?.('affixSkill',a.value)??'−'+a.value+' 回合'}`:`觸發率 +${a.value*GAME_BALANCE.affixes.procChancePerPointPercent}%`}`;}
+function affixLabel(a,g){let sk=CLASSES[g.job??state.job].skills[a.skill??0];return a.type<4?`${AFFIX[a.type]} +${a.value}${a.type===3?'%':''}`:a.type===4?`${sk[0]} 效果 +${a.value}%`:`${sk[0]} ${sk[1]==='active'?`冷卻 ${globalThis.DreamingAbyssSecondsCombat?.cooldownReductionText?.('affixSkill',a.value)??'−'+a.value+' 回合'}`:`觸發率 +${a.value*GAME_BALANCE.affixes.procChancePerPointPercent}%`}`;}
 function affixHTML(a,g){return `<span class="affix effect-quality-${a.rank??0}">[${AFFIX_RANK[a.rank??0]}] ${affixLabel(a,g)}</span>`;}
-function bonusFor(i,type,s=state){return equipment(s).filter(g=>g.job===s.job).flatMap(g=>g.affix).filter(a=>a.type===type&&a.skill===i).reduce((n,a)=>n+a.value,0);}
+function bonusFor(id,type,s=state){return equipment(s).filter(g=>g.job===s.job).flatMap(g=>g.affix.map(a=>[g,a])).filter(([g,a])=>a.type===type&&affixSkillId(g,a)===id).reduce((n,[,a])=>n+a.value,0);}
 var learn;;
 
 note=function(t){originalNote(t);currentEvents.push(t);};
-cast=function(i,v){motion.skill=true;if(['heal','drain'].includes(CLASSES[state.job].skills[i][5]))motion.heal=true;originalCast(i,v);};
+cast=function(id,v){motion.skill=true;if(['heal','drain'].includes(coreSkillById(state.job,id)?.[5]))motion.heal=true;originalCast(id,v);};
 
 var buildBoard;
 function refreshBoard(){ensureBoard();let cost=boardRefreshCost();if(state.gold<cost)return toast(`需要 ${cost} 金幣`);$('modal').innerHTML=`<h2>刷新委託？</h2><p>消耗 ${cost} 金幣，取代目前三張委託，依目前地圖生成新委託。已持有的材料不受影響。</p><div class="actions"><button class="primary" onclick="confirmRefresh()">支付並刷新</button><button onclick="closeModal()">取消</button></div>`;$('modal').showModal();}
@@ -203,7 +189,7 @@ let lastDefeatedEnemy=null;
 function monsterPixel(index,mini=false,element='physical'){return '';}
 
 const monsterArtByMaterial=new Map();
-MAPS.forEach((m,mi)=>{m.mobs.concat([m.boss]).forEach((mob,j)=>{let index=mi===6?24:mi*4+j;monsterArtByMaterial.set(mob[2],index);mob[1]=monsterPixel(index,true);});});
+MAPS.forEach((m,mi)=>{m.mobs.concat([m.boss]).forEach((mob,j)=>{let index=mi*4+j;monsterArtByMaterial.set(mob[2],index);mob[1]=monsterPixel(index,true);});});
 enemyArt=function(e){let shown=e||lastDefeatedEnemy;if(!shown)return '<span class="waiting-art">尚未開始探索</span>';let index=monsterArtByMaterial.get(shown.mat);return monsterPixel(index??24,false,shown.element||species.get(shown.mat)?.element||'physical');};
 CLASSES.forEach((c,i)=>{c.icon=pixel(i,'mini-portrait');});
 GEMS.forEach((g,i)=>{g.icon='';});
@@ -226,22 +212,18 @@ function chooseForge(id){forgeSelection=id;render();}
 
 
 
-function regionFamily(mi){return MAPS[mi].family??(mi>6?mi-7:Math.min(mi,5));}
-// Maps open by exploration: a map opens once the boss of the map before it (same side of the progression gate) is
-// defeated. The gate map needs the last boss before it; maps past the gate also need the gate cleared (won).
-// mapAccess keeps maps an old save could already enter when character levels were removed.
+function regionFamily(mi){return MAPS[mi].family??0;}
+// Maps open by exploration: a map opens once the boss of the previous map with monsters is defeated.
 // Early fallbacks for renders that run before the character level, world and level-removal modules load (cold boot of a
 // save). Those modules replace these globals with the real rules.
 function characterXp(){return 0;}function characterLevel(){return 1;}
 function legacySkillLevel(){const own=party?.legacySkillLevel;if(Number.isSafeInteger(own)&&own>0)return own;return Math.max(0,...(party?.members||[]).map(h=>Number.isSafeInteger(h.legacyLevel)?h.legacyLevel:0));}
 function levelRequirementMet(h,level){const need=Math.max(0,Math.floor(Number(level)||0));return need<=1||characterLevel(h)>=need||legacySkillLevel()>=need;}function mapRecommendedGearLevel(i){return Math.max(1,Math.round(MAPS[i]?.max||1));}function heroGearLevel(){return 0;}
-function mapBossDefeated(j,s=state){if(j<0)return true;const m=MAPS[j];return !!m&&((s?.kills?.[m.boss?.[2]]||0)>0||s===party?.members?.[0]&&(party?.achievements?.bossKills?.[j]||0)>0);}
-function mapUnlockPrevious(mi,{isFinal=i=>i===6,gate=6}={}){const after=mi>gate;for(let i=mi-1;i>=0;i--){if(after?i<=gate:i>=gate)continue;if(!isFinal(i)&&MAPS[i]?.mobs?.length)return i;}return -1;}
-function mapUnlocked(mi,s=state,world={}){if(!s||!Number.isInteger(mi)||!MAPS[mi])return false;const gate=world.gate??6;
+function mapBossDefeated(j,s=state){if(j<0)return true;const m=MAPS[j],id=GAMEPLAY_SETTINGS?.maps?.catalog?.[j]?.id;return !!m&&((s?.kills?.[m.boss?.[2]]||0)>0||s===party?.members?.[0]&&((party?.achievements?.bossKills?.[j]||0)>0||(id&&party?.mapClears?.[id]===true)));}
+function mapUnlockPrevious(mi){for(let i=mi-1;i>=0;i--)if(MAPS[i]?.mobs?.length)return i;return -1;}
+function mapUnlocked(mi,s=state){if(!s||!Number.isInteger(mi)||!MAPS[mi])return false;
  // Companions follow the protagonist's exploration.
- if(s.companionId!==undefined&&party?.members?.[0]&&party.members[0]!==s)s=party.members[0];if(Array.isArray(s.mapAccess)&&s.mapAccess.includes(mi))return true;if(mi>gate&&!s.won)return false;return mapBossDefeated(mapUnlockPrevious(mi,world),s);}
-// The maps the removed character level allowed (old rule: map level up to LV+5; gate at LV30; past the gate only after the clear).
-function legacyLevelMapAccess(lv,won,gate=typeof worldProgressionGateIndex==='function'?worldProgressionGateIndex():6){const level=Number(lv)||1,out=[];MAPS.forEach((m,i)=>{if(!m)return;const ok=i===gate?level>=30:i>gate?won&&m.min<=level+5:m.min<=level+5;if(ok)out.push(i);});return out;}
+ if(s.companionId!==undefined&&party?.members?.[0]&&party.members[0]!==s)s=party.members[0];return mapBossDefeated(mapUnlockPrevious(mi),s);}
 function canVisit(mi,s=state){return mapUnlocked(mi,s);}
 function bossMaterial(mi,mode=state.difficulty||0){return (mode?'【'+MODES[mode].name+'】':'')+MAPS[mi].boss[2];}
 
@@ -253,8 +235,8 @@ function gearName(g){return (g.difficulty?'【'+MODES[g.difficulty].name+'】':'
 
 const progressionBattleView=battleView;battleView=function(){let d=MODES[state.difficulty||0];return modePicker()+progressionBattleView().replace('專屬素材：普通怪 65%、菁英與首領 100%。一般裝備 22% 起、屬性寶石 4% 起；地圖 BOSS 專屬裝備 25%，或以 5 份素材保底製作。',`目前模式：普通怪素材 ${Math.round((GAMEPLAY_SETTINGS.difficulty.materialChance[state.difficulty||0]??0)*100)}%、裝備 ${Math.round(d.equip[0]*100)}%、寶石 ${Math.round(d.gem[0]*100)}%。菁英與首領素材必掉，地圖 BOSS 專屬裝備 ${d.boss*100}%；${Math.round(GS('equipment.boss.craftMaterialCount',5))} 份對應難度素材可保底製作。`);};
 
-function victory(){let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,mult=[1,1.7,3][kindIndex],firstClear=e.kind==='final'&&!state.won;state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);let gold=Math.round((12+e.lv*4)*mult*d.xp);state.gold+=gold;state.ore+=Math.ceil(tier*(kindIndex===0?1:3)*d.ore);if(Math.random()<[.65,.8,.95][mode]||kindIndex>0){let mat=e.kind==='boss'?bossMaterial(mi,mode):e.mat;state.materials[mat]=(state.materials[mat]||0)+1;note('獲得 '+mat+' ×1');}if(Math.random()<d.equip[kindIndex]){let g=gear(rand(4),Math.random()<.18?2:Math.random()<.45?1:0);modeAffixes(g,mode);addGear(g);}if(Math.random()<d.rare){let g=gear(rand(4),3);modeAffixes(g,mode);addGear(g);}if(e.kind==='boss'&&mi!==6&&Math.random()<d.boss)addGear(bossGear(mi,state.job,mode));if(Math.random()<d.gem[kindIndex]){let i=rand(GEM_KINDS);state.gems[i]++;note('獲得 '+GEMS[i].name);}awardEther(e);if(Math.random()<.08)state.potions++;if(Math.random()<radiantDropChance(e.kind)){state.materials['光輝碎塊']=(state.materials['光輝碎塊']||0)+1;note('獲得極稀有道具：光輝碎塊 ×1');}if(e.kind==='final'){state.won=true;state.modeClears[mode]++;state.materials['日蝕王冠']=1;running=false;}state.hp=Math.min(stats().hp,state.hp+stats().hp*.12);state.shield=0;note(`擊敗 ${e.name}（${d.name}）· ${gold} 金幣`);enemy=null;if(e.kind==='final'){$('modal').innerHTML=`<h1>${firstClear?'等級界限已突破':'再次戰勝噬日者'}</h1><p>${d.name}模式通關。${firstClear?'等級上限提升至 LV60，開放 LV31～60 的六張覺醒地圖。':'可繼續探索覺醒地圖，或挑戰更高難度。'}</p><p>角色每次升級仍獲得 3 能力點。高階裝備依區域掉落。</p><button class="primary" onclick="closeModal()">繼續旅程</button>`;$('modal').showModal();}save();};
-const progressionGuide=guideView;guideView=function(){return `<section class="panel"><h2>難度與界限突破</h2><p>到達 LV30 並擊敗任一難度的噬日者後，等級上限解鎖至 LV60。既有已通關存檔會直接解鎖；不會自動贈送等級。未通關時仍停在 LV30。</p><table class="mode-table"><thead><tr><th>模式</th><th>生命／攻擊／防禦</th><th>普通怪裝備／寶石</th><th>BOSS 專屬</th></tr></thead><tbody>${MODES.map(d=>`<tr><td>${d.name}</td><td>×${d.hp}／×${d.atk}／×${d.def}</td><td>${d.equip[0]*100}%／${d.gem[0]*100}%</td><td>${d.boss*100}%</td></tr>`).join('')}</tbody></table><p>困難普通／精良裝備有 65% 機會直接附帶詞條，地獄為 90%；已有詞條的掉落也會重新套用難度詞條，其中至少一條為稀有以上，可能強化職業技能。洗鍊的機率與費用維持原設定。</p><p>困難 BOSS 裝備：基礎能力 ×1.25、固定技能效果 +40%。地獄 BOSS 裝備：基礎能力 ×1.55、傳說品質、固定技能效果 +55%。以相同品質比較倍率，品質加成另計。素材與裝備會標示難度；切換模式不影響已獲得裝備。</p><p>覺醒地圖覆蓋 31–35、36–40、41–45、46–50、51–55、56–60 級。每區三種普通怪與一隻 BOSS，沿用對應物種圖像，掉落新素材及階級 7–12 裝備；一般遇敵仍限制不高於玩家 5 級。</p></section>`+progressionGuide().replace('LV30 仍為上限','未通關上限為 LV30；通關後為 LV60').replace('等級的終點是 30','等級的終點是 60');};
+function victory(){let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,mult=[1,1.7,3][kindIndex];state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);let gold=Math.round((12+e.lv*4)*mult*d.xp);state.gold+=gold;state.ore+=Math.ceil(tier*(kindIndex===0?1:3)*d.ore);if(Math.random()<[.65,.8,.95][mode]||kindIndex>0){let mat=e.kind==='boss'?bossMaterial(mi,mode):e.mat;state.materials[mat]=(state.materials[mat]||0)+1;note('獲得 '+mat+' ×1');}if(Math.random()<d.equip[kindIndex]){let g=gear(rand(4),Math.random()<.18?2:Math.random()<.45?1:0);modeAffixes(g,mode);addGear(g);}if(Math.random()<d.rare){let g=gear(rand(4),3);modeAffixes(g,mode);addGear(g);}if(e.kind==='boss'&&Math.random()<d.boss)addGear(bossGear(mi,state.job,mode));if(Math.random()<d.gem[kindIndex]){let i=rand(GEM_KINDS);state.gems[i]++;note('獲得 '+GEMS[i].name);}awardEther(e);if(Math.random()<.08)state.potions++;if(Math.random()<radiantDropChance(e.kind)){state.materials['光輝碎塊']=(state.materials['光輝碎塊']||0)+1;note('獲得極稀有道具：光輝碎塊 ×1');}state.hp=Math.min(stats().hp,state.hp+stats().hp*.12);state.shield=0;note(`擊敗 ${e.name}（${d.name}）· ${gold} 金幣`);enemy=null;save();};
+const progressionGuide=guideView;guideView=function(){return `<section class="panel"><h2>難度</h2><table class="mode-table"><thead><tr><th>模式</th><th>生命／攻擊／防禦</th><th>普通怪裝備／寶石</th><th>BOSS 專屬</th></tr></thead><tbody>${MODES.map(d=>`<tr><td>${d.name}</td><td>×${d.hp}／×${d.atk}／×${d.def}</td><td>${d.equip[0]*100}%／${d.gem[0]*100}%</td><td>${d.boss*100}%</td></tr>`).join('')}</tbody></table><p>困難普通／精良裝備有 65% 機會直接附帶詞條，地獄為 90%；已有詞條的掉落也會重新套用難度詞條，其中至少一條為稀有以上，可能強化職業技能。洗鍊的機率與費用維持原設定。</p><p>困難 BOSS 裝備：基礎能力 ×1.25、固定技能效果 +40%。地獄 BOSS 裝備：基礎能力 ×1.55、傳說品質、固定技能效果 +55%。以相同品質比較倍率，品質加成另計。素材與裝備會標示難度；切換模式不影響已獲得裝備。</p><p>覺醒地圖覆蓋 31–35、36–40、41–45、46–50、51–55、56–60 級。每區三種普通怪與一隻 BOSS，沿用對應物種圖像，掉落新素材及階級 7–12 裝備；一般遇敵仍限制不高於玩家 5 級。</p></section>`+progressionGuide().replace('LV30 仍為上限','未通關上限為 LV30；通關後為 LV60').replace('等級的終點是 30','等級的終點是 60');};
 
 function gear(slot=rand(4),rar=0,job=null) {
   const owner=job??(state?(Math.random()<.75?state.job:rand(4)):0);
@@ -264,7 +246,7 @@ function gear(slot=rand(4),rar=0,job=null) {
   return g;
 }
 // Shared rules: rewards, UI and validation use the same limits and region mapping.
-const RULES = Object.freeze({get bagCapacity(){return Math.max(1,Math.floor(GS('equipment.bagCapacity',720)));},get maxLevel(){return Math.max(1,Math.floor(GS('equipment.maxLevel',60)));},get skillMax(){return Math.max(1,Math.floor(GS('skills.core.maxLevel',10)));},get enhanceMax(){return Math.max(0,Math.floor(GS('equipment.enhance.maxLevel',10)));},affixMax:10000});
+const RULES = Object.freeze({get bagCapacity(){const base=Math.max(1,Math.floor(GS('equipment.bagCapacity',720)));/* bought equipment + token slots raise the gear limit */try{const M=EmberwildInventory,s=M.normalizeSettings(GS('inventory',null)),e=M.normalizeExpansions(party?.bagExpansions);return Math.max(base,['equipment','token'].reduce((n,k)=>n+M.expandedCapacity(s.capacities[k],e[k],s.maxCapacities[k]),0));}catch{return base;}},get maxLevel(){return Math.max(1,Math.floor(GS('equipment.maxLevel',60)));},get skillMax(){return Math.max(1,Math.floor(GS('skills.core.maxLevel',10)));},get enhanceMax(){return Math.max(0,Math.floor(GS('equipment.enhance.maxLevel',10)));},affixMax:10000});
 function clampVitals() {
   const v=stats();
   // Companion/token sources are installed after bootstrap save validation.
@@ -472,7 +454,11 @@ function playerHero(){return party?.members[0]||state;}
 
 // Party keys identify people; job remains the class used by skills and equipment.
 function memberKey(h){return h?.companionId??h?.playerId??h?.job;}
-function partyMember(key){return party?.members.find(h=>memberKey(h)===key);}
+// 成員 key：主角是數字，夥伴是字串 id。parseMemberKey 把表單與 data 屬性的字串轉回 key，keyArg 產生可放進 HTML 事件的字面值。
+function parseMemberKey(v){return typeof v==='number'?v:/^-?\d+$/.test(String(v))?Number(v):String(v??'');}
+function keyLiteral(k){return typeof k==='number'?String(k):"'"+String(k).replace(/[^a-zA-Z0-9_-]/g,'')+"'";}
+function keyArg(h){return keyLiteral(memberKey(h));}
+function partyMember(key){key=parseMemberKey(key);return party?.members.find(h=>memberKey(h)===key);}
 const solo={render,initial,save,validateSave,resetEncounter,stats,canVisit,victory,skillsView,guideView,start,exportSave};
 
 
@@ -482,13 +468,43 @@ const solo={render,initial,save,validateSave,resetEncounter,stats,canVisit,victo
 
 
 
-function initHero(h){h.name??='';const priorSupportLength=Array.isArray(h.supportLevels)?h.supportLevels.length:0;h.supportLevels??=[1,0,0];while(h.supportLevels.length<SUPPORT[h.job].length)h.supportLevels.push(0);if(h.job===3&&priorSupportLength<4&&SUPPORT[3]?.[3]?.statusId==='pain-spread')h.supportLevels[3]=1;h.supportSlots??=[0,null];return h;}
+function initHero(h){h.name??='';h.supportLevels??={};h.supportSlots??=[null,null];return h;}
 function createParty(hero){hero.playerId??=hero.job;return {version:3,members:[initHero(hero)],active:[memberKey(hero)],selected:memberKey(hero),map:hero.map,difficulty:hero.difficulty||0,encounterMode:'group',etherBossClaims:[],cleared:hero.won,playTimeMs:0};}
 function heroes(){return party?party.active.map(partyMember).filter(Boolean):state?[state]:[];}
 function living(){return heroes().filter(h=>h.hp>0);}
 function withHero(hero,fn){const previous=state;state=hero;try{return fn();}finally{state=previous;}}
-function syncParty(){if(!party)return;for(const h of party.members){h.map=party.map;h.difficulty=party.difficulty;if(party.cleared)h.won=true;}}
+function syncParty(){if(!party)return;if(!DIFFICULTY_OPEN.includes(party.difficulty||0))party.difficulty=0;for(const h of party.members){h.map=party.map;h.difficulty=party.difficulty;if(party.cleared)h.won=true;}}
 function packParty(){syncParty();return party;}
+// 存檔以技能 id 為 key：執行期陣列位置只在 skillSaveTables 對應。
+// 執行期技能池（CLASSES[job].skills、SUPPORT[job]）仍是陣列；位置與技能 id 只在這兩個函式對照。
+// skillIdAt 回傳技能定義 id（共用技能各職業同一個 id，同職業內唯一）；skillIndexOf 反查執行期位置。
+function skillIdAt(job,kind,i){const sk=kind==='support'?SUPPORT[job]?.[i]:CLASSES[job]?.skills?.[i];return kind==='support'?sk?.id:(sk?.[6]?.id||sk?.[6]?.sharedId);} // index-ok: 執行期位置轉技能 id
+function skillIndexOf(job,kind,id){const list=kind==='support'?SUPPORT[job]:CLASSES[job]?.skills;return (list||[]).findIndex((_,i)=>skillIdAt(job,kind,i)===id);} // index-ok: 技能 id 轉執行期位置
+// 技能等級以 id 讀取。initialSkillLevel 讀職業規則裡第一個初始技能（新手教學用）。
+function skillLevelById(h,id){if(!h||!id)return 0;const i=CLASSES[h.job]?.skills?.findIndex((_,k)=>skillIdAt(h.job,'core',k)===id);return i>=0?Number(levelAt(h,'core',i))||0:0;} // index-ok: 執行期技能池位置
+function initialSkillLevel(h=state){const id=globalThis.__EMBERWILD_SKILLS?.system?.()?.classRules?.find(r=>r.job===h?.job)?.initial?.[0]?.skillId;return skillLevelById(h,id);}
+// 角色技能狀態：skills、supportLevels 是 {技能id: 等級}；active、procSlots、supportSlots 存技能 id。
+// 技能池陣列只決定顯示順序，levelAt／setLevelAt 以池中位置換成 id 後讀寫狀態。
+function levelField(kind){return kind==='support'?'supportLevels':'skills';}
+function skillLevel(h,kind,id){const box=h?.[levelField(kind)];if(!box||id==null)return 0;return Array.isArray(box)?Number(box[skillIndexOf(h.job,kind,id)])||0:Number(box[id])||0;} // index-ok: 過渡期陣列格式
+function setSkillLevel(h,kind,id,n){if(!h||id==null)return;const f=levelField(kind);if(Array.isArray(h[f])){const i=skillIndexOf(h.job,kind,id);if(i>=0)h[f][i]=n;return;}h[f]??={};if(n>0)h[f][id]=n;else delete h[f][id];} // index-ok: 過渡期陣列格式
+// 平衡檔技能列 id（共用技能帶職業尾碼）對應的執行期技能。
+function coreRowFor(job,rowId){return (CLASSES[job]?.skills||[]).find(sk=>sk?.[6]?.sharedId===rowId||sk?.[6]?.id===rowId)||null;}
+function supportRowFor(job,rowId){return (SUPPORT[job]||[]).find(sk=>sk?.id===rowId)||null;}
+function coreSkillById(job,id){return CLASSES[job]?.skills?.[skillIndexOf(job,'core',id)];} // index-ok: 技能 id 查技能池
+function supportSkillById(job,id){return SUPPORT[job]?.[skillIndexOf(job,'support',id)];} // index-ok: 技能 id 查技能池
+// 技能列本身的 id；裝備詞綴的技能欄位（新存 skillId，舊存檔為技能池位置）轉成技能 id。
+function coreSkillId(sk){return sk?.[6]?.id||sk?.[6]?.sharedId||null;}
+function affixSkillId(g,a){if(typeof a?.skillId==='string')return a.skillId;return Number.isInteger(a?.skill)?skillIdAt(g?.job??state?.job,'core',a.skill)??null:null;}
+function slotIdAt(job,kind,i){return i===null||i===undefined?null:skillIdAt(job,kind,i)??null;}
+function levelAt(h,kind,i){return skillLevel(h,kind,skillIdAt(h?.job,kind,i));}
+function setLevelAt(h,kind,i,n){setSkillLevel(h,kind,skillIdAt(h?.job,kind,i),n);}
+function learnedIds(h,kind){const box=h?.[levelField(kind)];if(!box)return [];return Array.isArray(box)?box.map((v,i)=>v>0?skillIdAt(h.job,kind,i):null).filter(Boolean):Object.keys(box).filter(id=>box[id]>0);} // index-ok: 過渡期陣列格式
+// 地圖引用：資料可寫地圖 id（map-nameless-forest），舊資料與舊存檔可能是位置數字；回傳目前位置，找不到為 -1。
+function mapRef(k){if(Number.isInteger(k))return k;if(typeof k==='string'){if(/^-?\d+$/.test(k))return Number(k);return (globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog||[]).findIndex(m=>m?.id===k);}return -1;} // index-ok: 地圖 id 轉執行期位置
+function saveMapIds(){const c=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog;return Array.isArray(c)&&c.length===MAPS.length?c.map(m=>m?.id):null;}
+function skillSaveTables(){return {maps:saveMapIds(),jobs:CLASSES.map(c=>c.id),forms:typeof ITEM_FORMS!=='undefined'?ITEM_FORMS.map(g=>g.map(s=>s.map(f=>f?.id))):null,core:CLASSES.map((c,job)=>c.skills.map((_,i)=>skillIdAt(job,'core',i))),support:SUPPORT.map((list,job)=>list.map((_,i)=>skillIdAt(job,'support',i)))};}
+function serializeParty(space,replacer){return JSON.stringify(EmberwildSaveIds.encodeSave(packParty(),skillSaveTables()),replacer,space);}
 // v0.173: the reason of the last refused save, so a failed action can say why it was not kept.
 globalThis.__EMBERWILD_SAVE_ERROR='';
 globalThis.saveFailureText=function(){const r=globalThis.__EMBERWILD_SAVE_ERROR;return '無法儲存'+(r?'（'+r+'）':'');};
@@ -501,7 +517,7 @@ save=function(show=false){
  if(!party)party=createParty(state);
  let payload,previous=null;
  try{
-  payload=JSON.stringify(packParty(),(key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))throw Error('存檔包含非有限數值：'+key);return value;});
+  payload=serializeParty(undefined,(key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))throw Error('存檔包含非有限數值：'+key);return value;});
   previous=localStorage.getItem(KEY);
   // On the first save after backup recovery, the previous primary is known bad.
   // Never replace the only verified backup with those unreadable bytes.
@@ -527,34 +543,8 @@ save=function(show=false){
   return false;
  }
 };
-function migrateLegacyGemSave(data){
- if(!data||typeof data!=='object')return data;
- const rows=data.version===3?data.members:[data];
- if(!Array.isArray(rows)||!rows.some(h=>Array.isArray(h?.gems)&&h.gems.length===3))return data;
- const copy=JSON.parse(JSON.stringify(data)),heroes=copy.version===3?copy.members:[copy];
- const convert=(type,job,i)=>{
-  if(type===null)return null;
-  const skill=CLASSES[job]?.skills?.[i];
-  if(type===1&&skill?.[1]==='proc')return 2;
-  if(type===2&&skill?.[1]==='active')return 3;
-  return type;
- };
- for(const h of heroes){
-  if(!Array.isArray(h.gems)||h.gems.length!==3)continue;
-  h.gems=[...h.gems,...Array(GEMS.length-3).fill(0)];
-  if(Array.isArray(h.sockets))h.sockets=h.sockets.map((type,i)=>convert(type,h.job,i));
- }
- const permanent=copy.buildSystem?.permanent;
- if(permanent?.gemInstances&&Array.isArray(copy.buildSystem.plans)){
-  const old={...permanent.gemInstances};
-  for(const plan of copy.buildSystem.plans)for(const [i,id] of (plan.sockets||[]).entries()){
-   if(id&&Object.hasOwn(old,id))permanent.gemInstances[id]=convert(old[id],plan.job,i);
-  }
- }
- return copy;
-}
 function validateParty(data){
- data=migrateLegacyGemSave(data);
+ data=EmberwildSaveIds.decodeSave(data,skillSaveTables());
  data=EmberwildGearInventory.prepareSave(data);
  data=EmberwildTimedBoosts.prepareSave(data);
  EmberwildCompanionSkills.validateUnlockProgress(data?.companionUnlocks);
@@ -566,12 +556,12 @@ function validateParty(data){
  if(data?.version!==3){const h=initHero(solo.validateSave(data));return createParty(h);}
  if(!Array.isArray(data.members)||data.members.length<1||data.members.length>513||!Array.isArray(data.active)||data.active.length<1||data.active.length>3||new Set(data.active).size!==data.active.length||!['single','group'].includes(data.encounterMode)||!Number.isInteger(data.map)||!MAPS[data.map]||![0,1,2].includes(data.difficulty)||typeof data.cleared!=='boolean')throw Error('隊伍資料無效');
  const playTimeMs=Number.isSafeInteger(data.playTimeMs)&&data.playTimeMs>=0?data.playTimeMs:0;
- const result={numberReminders:EmberwildAchievements.validateNumberReminders(data.numberReminders),mailbox:EmberwildAchievements.validateMailbox(data.mailbox),achievements:EmberwildAchievements.validateState(data.achievements),companionUnlocks:EmberwildCompanionSkills.validateUnlockProgress(data.companionUnlocks),companionEquipmentVersion:EmberwildTokens.VERSION,version:3,enlisted:data.enlisted,members:[],active:[...data.active],selected:data.selected,map:data.map,difficulty:data.difficulty,encounterMode:'group',cleared:data.cleared,playTimeMs,companionNames:data.companionNames,companionProfiles:data.companionProfiles,...EmberwildTimedBoosts.validateState(data)};
+ const result={bagExpansions:EmberwildInventory.normalizeExpansions(data.bagExpansions),numberReminders:EmberwildAchievements.validateNumberReminders(data.numberReminders),mailbox:EmberwildAchievements.validateMailbox(data.mailbox),achievements:EmberwildAchievements.validateState(data.achievements),companionUnlocks:EmberwildCompanionSkills.validateUnlockProgress(data.companionUnlocks),companionEquipmentVersion:EmberwildTokens.VERSION,version:3,enlisted:data.enlisted,members:[],active:[...data.active],selected:data.selected,map:data.map,difficulty:data.difficulty,encounterMode:'group',cleared:data.cleared,playTimeMs,companionNames:data.companionNames,companionProfiles:data.companionProfiles,...EmberwildTimedBoosts.validateState(data)};
  for(const raw of data.members){
   // Reserves may be below the expedition level; validate their personal data at home.
   const companion=result.members.length>0,h=solo.validateSave({...raw,map:0},{companion});initHero(h);
-  if(h.companionId!==undefined&&(!Number.isInteger(h.companionId)||h.companionId<10||h.companionId>1000000000||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.job!==h.job&&data.companionProfiles?.[h.companionId]?.job!==h.job))throw Error('夥伴識別無效');
-  if(!Array.isArray(h.supportLevels)||h.supportLevels.length<SUPPORT[h.job].length||h.supportLevels.length>64||h.supportLevels.some((n,i)=>!Number.isInteger(n)||n<0||n>Math.max(1,Math.floor(GS('skills.support.maxLevel',5))))||!Array.isArray(h.supportSlots)||h.supportSlots.length!==((h.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(h).support??2:2)||h.supportSlots.some(i=>i!==null&&(!Number.isInteger(i)||i<0||i>=h.supportLevels.length||h.supportLevels[i]<1))||new Set(h.supportSlots.filter(i=>i!==null)).size!==h.supportSlots.filter(i=>i!==null).length)throw Error('輔助技能資料無效');
+  if(h.companionId!==undefined&&(!(typeof h.companionId==='string'&&/^[a-z0-9-]{1,60}$/.test(h.companionId))||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.job!==h.job&&data.companionProfiles?.[h.companionId]?.job!==h.job))throw Error('夥伴識別無效');
+  if(!h.supportLevels||typeof h.supportLevels!=='object'||Array.isArray(h.supportLevels)||Object.entries(h.supportLevels).some(([id,n])=>skillIndexOf(h.job,'support',id)<0||!Number.isInteger(n)||n<1||n>Math.max(1,Math.floor(GS('skills.support.maxLevel',5))))||!Array.isArray(h.supportSlots)||h.supportSlots.length!==((h.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(h).support??2:2)||h.supportSlots.some(id=>id!==null&&skillLevel(h,'support',id)<1)||new Set(h.supportSlots.filter(i=>i!==null)).size!==h.supportSlots.filter(i=>i!==null).length)throw Error('輔助技能資料無效');
   if(result.members.length===0)h.playerId=raw.playerId??h.job;
   result.members.push(h);
  }
@@ -588,18 +578,24 @@ function recruitHero(job){if(!party||party.members.some(h=>h.job===job)||!CLASSE
 function toggleMember(key){const h=partyMember(key);if(!h)return;const present=party.active.includes(key);if(present&&party.active.length===1)return toast('至少需要一名出戰角色');if(!present&&party.active.length>=3)return toast('最多三名出戰角色，請先將一人移至候補');if(!present&&!solo.canVisit(party.map,h))return toast('此角色未達目前地圖門檻，請先切換較低級地圖');const deferRoster=!!globalThis.EmberwildBattleConfiguration?.pending();if(!deferRoster)resetEncounter();else EmberwildBattleConfiguration.notify();if(present)party.active=party.active.filter(j=>j!==key);else party.active.push(key);save();render();}
 // The protagonist's exploration opens maps for the whole party.
 chooseMap=function(mi){if(!canVisit(mi))return;resetEncounter();party.map=mi;syncParty();save();render();};
-changeDifficulty=function(value){const mode=Number(value);if(![0,1,2].includes(mode))return;resetEncounter();party.difficulty=mode;syncParty();save();render();};
+changeDifficulty=function(value){const mode=Number(value);if(!DIFFICULTY_OPEN.includes(mode))return;resetEncounter();party.difficulty=mode;syncParty();save();render();};
 function setEncounterMode(mode){if(mode!=='group')return;resetEncounter();party.encounterMode='group';save();render();}
+// v0.327 法師詛咒：受詛咒的敵人；法師的普攻與技能主目標優先選它。
+function cursedEnemy(e){return !!e&&effects.some(x=>x.curse&&x.target===e.id&&x.until>partyClock);}
+// 詛咒的受傷加成倍率；resolveHit 已透過 damageAmp 計入，輔助追打用這個補上；持續傷害（中毒、狀態跳傷）不吃。
+function curseDamageTakenMultiplier(e){return 1+(e?effects.filter(x=>x.curse&&x.kind==='damageAmp'&&x.target===e.id&&x.until>partyClock).reduce((n,x)=>n+x.value,0):0);}
+function preferCursed(list,h){if(!h||h.job!==1||!Object.hasOwn(h,'job'))return list;const c=list.filter(cursedEnemy);return c.length?[...c,...list.filter(e=>!cursedEnemy(e))]:list;}
 function effectTotal(target,kind){return effects.filter(e=>e.target===target&&e.kind===kind&&e.until>partyClock).reduce((sum,e)=>sum+e.value,0);}
 function heroKey(h){return 'hero-'+memberKey(h);}
 function healingAmount(h,amount){return globalThis.scaleHeroHealing?.(h,amount)??amount;}
 function battleStats(h){const v=solo.stats(h),key=heroKey(h);v.atk=Math.round(v.atk*(1+effectTotal(key,'attack')));v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit+effectTotal(key,'critical'));return v;}
-function learnSupport(i){const sk=SUPPORT[state.job][i];if(!sk||state.supportLevels[i]>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))||!skillPrerequisitesMet(sk,state))return;state.supportLevels[i]++;save();render();}
-function slotSupport(i,slot){if(![0,1].includes(slot)||i!==null&&(!Number.isInteger(i)||!state.supportLevels[i]||typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(state,SUPPORT[state.job]?.[i])))return;if(i!==null&&state.supportSlots[1-slot]===i)state.supportSlots[1-slot]=null;state.supportSlots[slot]=i;save();render();}
+function learnSupport(i){const sk=SUPPORT[state.job][i];if(!sk||levelAt(state,'support',i)>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))||!skillPrerequisitesMet(sk,state))return;setLevelAt(state,'support',i,levelAt(state,'support',i)+1);save();render();}
+function slotSupport(i,slot){if(![0,1].includes(slot)||i!==null&&(!Number.isInteger(i)||!levelAt(state,'support',i)||typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(state,SUPPORT[state.job]?.[i])))return;const sid=slotIdAt(state.job,'support',i);if(sid!==null&&state.supportSlots[1-slot]===sid)state.supportSlots[1-slot]=null;state.supportSlots[slot]=sid;save();render();}
 toggleBattle=function(){if(!living().length)return toast('請先戰後恢復');running=!running;if(running&&!foes.length)spawnGroup();render();};
 var castPartySkill;
 var partyPicker;
-render=function(){solo.render();if(state&&party){const main=$('app');main.innerHTML=partyPicker()+main.innerHTML;}};
+// Insert the picker's nodes in front instead of re-serializing the whole app (it is usually empty).
+render=function(){solo.render();if(state&&party){const html=partyPicker();if(html)$('app').insertAdjacentHTML('afterbegin',html);}};
 function combatStatusDetail(e){
  const pct=Number((Math.max(0,Number(e?.value)||0)*100).toFixed(1));
  const detail={
@@ -625,18 +621,20 @@ function combatStatusBadge(name,turns,detail,labelExtra=''){
 }
 function effectBadges(key){return effects.filter(e=>e.target===key&&e.until>partyClock).map(e=>combatStatusBadge(e.name,e.until-partyClock,combatStatusDetail(e))).join('');}
 battleView=function(){const m=MAPS[party.map];
-const skillLine=(h,slots,list,cds)=>slots.map(i=>{if(i===null||!list[i])return '未配置';const left=Math.max(0,Math.floor(cds[memberKey(h)+'-'+i]||0));return esc(Array.isArray(list[i])?list[i][0]:list[i].name)+' <em>'+(left?left+' 回合':'就緒')+'</em>';}).join(' ／ ');
-return heading('EXPEDITION / 遠征手札',m.name,`<span class="tag">${running?'探索中':foes.length?'已暫停':'整備中'} · 第 ${partyClock} 秒</span>`)+`<div class="expedition-progress">${playerProgressView('exploration')}</div>`+modePicker()+`<div class="text-battle-layout"><section class="panel party-combat"><div class="actions"><span class="tag">群怪 · 3～6 隻</span><button class="primary" onclick="toggleBattle()">${running?'暫停戰鬥':'開始探索'}</button></div><p class="small combat-rule">1倍速每回合至少 6 秒 · 技能冷卻按各單位回合 · 集火首位存活敵人 · 戰後全隊回滿生命</p><div class="squad-field"><section class="squad-allies"><h3>出戰隊員 <small>${heroes().length} / 3</small></h3>${heroes().map(h=>{const v=solo.stats(h);return `<article data-combat-id="${heroKey(h)}" class="unit ${h.hp<=0?'fallen':''}" ${actionVisualStyle(heroKey(h))}><div class="unit-title"><b>${esc(characterName(h))}</b><span>${h.hp<=0?'倒下':'出戰'}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(h.hp)} / ${v.hp}</b></span><span>護盾 <b>${Math.round(h.shield)}</b> · ${ELEMENTS[weaponElement(h)]}普攻 · 速度 ${EmberwildActionSpeed.formatPct(Number(battleStats(h).speedPct)||0)}</span></div>${battleHealthMeter(h.hp,v.hp,battleShieldValue(h))}<div class="unit-skills"><div>主動｜${skillLine(h,h.active,CLASSES[h.job].skills,actorCooldowns)}</div><div>輔助｜${skillLine(h,h.supportSlots,SUPPORT[h.job],supportCooldowns)}</div></div><div class="unit-effects">${effectBadges(heroKey(h))}<span class="small supply-countdown" data-job="${memberKey(h)}">${supplyStatus(h)}</span></div></article>`;}).join('')}</section><section class="squad-enemies"><h3>遭遇敵人 <small>${foes.filter(e=>e.hp>0).length} / ${foes.length}</small></h3>${foes.length?foes.map((e,i)=>`<article data-combat-id="${e.id}" class="unit ${e.hp<=0?'fallen':''}" ${actionVisualStyle(e.id)}><div class="unit-title"><b>${esc(enemyDisplayName(e))}</b><span>LV ${e.lv} · ${e.hp<=0?'已擊敗':e.kind==='boss'||e.kind==='final'?'首領':e.kind==='elite'?'菁英':'普通'}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(e.hp)} / ${e.maxhp}</b></span><span class="element-${e.element}">${ELEMENTS[e.element]} · ${RACES[e.race]} · 攻擊 ${e.atk} / 防禦 ${e.def} · 速度 ${combatSpeed(e)}</span></div>${battleHealthMeter(e.hp,e.maxhp,battleShieldValue(e))}<div class="unit-effects enemy-status-effects">${effectBadges(e.id)}</div><div class="enemy-action-status">${typeof enemySharedSkillStatus==='function'?enemySharedSkillStatus(e):''}</div></article>`).join(''):'<p class="empty">尚無遭遇<br>開始探索，遭遇3～6隻敵人。</p>'}</section></div></section></div>${battleBuffPanel()}<section class="panel expedition-tools"><div class="compact-supplies"><b>補給 · ${esc(characterName(state))}</b><button onclick="setTab('shop')">商店</button><button onclick="potion()" ${state.potions<1?'disabled':''}>喝藥 (${state.potions})</button><button onclick="buyPotion()" ${state.gold<75?'disabled':''}>藥水 +5／75 金幣</button><label class="auto-potion"><input type="checkbox" ${state.autoPotion?'checked':''} onchange="state.autoPotion=this.checked;save()">生命低於 35% 自動喝藥</label></div><div class="map-list-heading"><h2>探索地圖</h2><button onclick="showRegionBestiary()">圖鑑</button><span class="small">目前：${m.name} · 出戰全員須符合門檻</span></div><div class="compact-map-list" aria-label="探索地圖">${MAPS.map((area,i)=>`<button class="map-list-row ${party.map===i?'selected':''}" ${canVisit(i)?'':'disabled'} onclick="chooseMap(${i})"><span class="map-level">推薦等級 ${mapRecommendedGearLevel(i)}</span><b>${area.name}</b><span class="map-access">${party.map===i?'目前區域':canVisit(i)?'前往':'未解鎖'}</span></button>`).join('')}</div><details><summary>區域圖鑑與掉落</summary>${m.mobs.concat([m.boss]).map(x=>`<p><b>${x[0]}</b> · ${ELEMENTS[species.get(x[2])?.element||'physical']}／${RACES[species.get(x[2])?.race||'beast']}<br>專屬掉落：${x[2]}</p>`).join('')}</details></section>`;};
-skillsView=function(){return `<section class="panel"><h2>輔助技能 · 額外兩槽</h2><p>不占原本兩個主動槽。每回合檢查冷卻，自動施放；最高 5 級。每級增加基礎效果 20%，持續時間與冷卻不變。同來源同技能刷新時間，不重複疊加；不同來源可相加。此類技能暫不鑲嵌寶石。</p><div class="actions">${state.supportSlots.map((id,i)=>`<span>槽 ${i+1}：${id===null?'空':esc(SUPPORT[state.job][id].name)+skillTypeBadges(state.job,id,'support')}<button onclick="slotSupport(null,${i})">清空</button></span>`).join('')}</div><div class="cards">${SUPPORT[state.job].map((sk,i)=>`<article class="card"><h3>${sk.name} [${ELEMENTS[sk.element]}] Lv.${state.supportLevels[i]}/${Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))}</h3>${skillTypeBadges(state.job,i,'support')}${skillMechanicsDetails(state.job,i,'support')}<p>${TARGET_NAMES[sk.target]} · ${EFFECT_NAMES[sk.kind]} ${+(sk.value*(1+Math.max(0,state.supportLevels[i]-1)*GS('skills.support.effectPerExtraLevel',.2))*100).toFixed(1)}%<br>持續 ${sk.duration} 戰鬥回合 / 冷卻 ${sk.cooldown} 回合<br>需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}</p><button onclick="learnSupport(${i})" ${state.supportLevels[i]>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))?'disabled':''}>${state.supportLevels[i]?'升級1點':'學習'}</button>${[0,1].map(slot=>`<button onclick="slotSupport(${i},${slot})" ${state.supportLevels[i]?'':'disabled'}>設定槽 ${slot+1}</button>`).join('')}</article>`).join('')}</div></section>`+solo.skillsView();};
-guideView=function(){return `<section class="panel"><h2>3.0 · 小隊遠征</h2><p>建立一位自由培養的玩家角色，再從五位固定走向夥伴中招募；最多三人出戰。角色操作頁可獨立切換對象；金幣、材料、寶石、消耗品與背包由帳號共用，角色保有各自的穿戴及技能，任務由帳號共用。夥伴加入時依出戰最低等級配置固定技能，並帶來五件普通白板裝備；升級後自動成長。</p><p>固定群怪模式，每場3～6隻。終焉王座群怪模式為噬日者及最多五隻星隕護衛。每隻怪物只結算一次戰利品，隨機交給一位出戰角色；經驗由出戰成員平分，倒下成員也分得經驗，候補不分得。治療技能自動支援生命比例最低的存活隊員，吸血僅回復本人且不計溢出傷害。</p><p>每人有兩個主動槽、兩個輔助槽，以及已配置的普攻觸發技。輔助技能不消耗主要行動；輔助處理後，每名角色在自己的回合最多只會施放 1 個可用主動技能，若沒有可用主動技能才進行普攻與觸發判定。主動技能或普攻執行後即結束該角色回合。速度縮短行動間隔，最多每秒普攻 1.5 次；不縮短技能冷卻。BUFF／DEBUFF 以戰鬥回合計時，暫停和對話框不會推進；換圖、換出戰成員會清除遭遇及效果。全隊戰後回滿生命，倒下隊員可在戰後恢復。</p><p>多來源減傷最高 75%、破甲最高 75%、敵方攻擊降低最高 70%、戰鬥暴擊率最高 85%。存檔保存全隊養成、未確認洗鍊與消耗品剩餘回合；不保存當前敵人與戰鬥技能效果。</p></section>`+solo.guideView();};
-exportSave=function(){if(!state)return toast('請先建立角色');save();const blob=new Blob([JSON.stringify(packParty(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dreaming-abyss-party.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+const skillLine=(h,slots,list,cds)=>slots.map(id=>{const i=id===null?-1:skillIndexOf(h.job,list===SUPPORT[h.job]?'support':'core',id);if(i<0||!list[i])return '未配置';const left=Math.max(0,Math.floor(cds[memberKey(h)+':'+id]||0));return esc(Array.isArray(list[i])?list[i][0]:list[i].name)+' <em>'+(left?left+' 回合':'就緒')+'</em>';}).join(' ／ ');
+return heading('EXPEDITION / 遠征手札',m.name,`<span class="tag">${running?'探索中':foes.length?'已暫停':'整備中'} · 第 ${partyClock} 秒</span>`)+`<div class="expedition-progress">${playerProgressView('exploration')}</div>`+modePicker()+`<div class="text-battle-layout"><section class="panel party-combat"><div class="actions"><span class="tag">群怪 · 3～6 隻</span><button class="primary" onclick="toggleBattle()">${running?'暫停戰鬥':'開始探索'}</button></div><p class="small combat-rule">1倍速每回合至少 6 秒 · 技能冷卻按各單位回合 · 集火首位存活敵人 · 戰後全隊回滿生命</p><div class="squad-field"><section class="squad-allies"><h3>出戰隊員 <small>${heroes().length} / 3</small></h3>${heroes().map(h=>{const v=solo.stats(h);return `<article data-combat-id="${heroKey(h)}" class="unit ${h.hp<=0?'fallen':''}" ${actionVisualStyle(heroKey(h))}><div class="unit-title"><b>${esc(characterName(h))}</b><span>${h.hp<=0?'倒下':esc(CLASSES[h.job]?.name||'')}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(h.hp)} / ${v.hp}</b></span><span>護盾 <b>${Math.round(h.shield)}</b> · ${ELEMENTS[weaponElement(h)]}普攻 · 速度 ${EmberwildActionSpeed.formatPct(Number(battleStats(h).speedPct)||0)}</span></div>${battleHealthMeter(h.hp,v.hp,battleShieldValue(h))}<div class="unit-skills"><div>主動｜${skillLine(h,h.active,CLASSES[h.job].skills,actorCooldowns)}</div><div>輔助｜${skillLine(h,h.supportSlots,SUPPORT[h.job],supportCooldowns)}</div></div><div class="unit-effects">${effectBadges(heroKey(h))}<span class="small supply-countdown" data-job="${memberKey(h)}">${supplyStatus(h)}</span></div></article>`;}).join('')}</section><section class="squad-enemies"><h3>遭遇敵人 <small>${foes.filter(e=>e.hp>0).length} / ${foes.length}</small></h3>${foes.length?foes.map((e,i)=>`<article data-combat-id="${e.id}" class="unit ${e.hp<=0?'fallen':''}" ${actionVisualStyle(e.id)}><div class="unit-title"><b>${esc(enemyDisplayName(e))}</b><span>LV ${e.lv} · ${e.hp<=0?'已擊敗':e.kind==='boss'?'首領':e.kind==='elite'?'菁英':'普通'}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(e.hp)} / ${e.maxhp}</b></span><span class="element-${e.element}">${ELEMENTS[e.element]} · ${RACES[e.race]} · 攻擊 ${e.atk} / 防禦 ${e.def} · 速度 ${combatSpeed(e)}</span></div>${battleHealthMeter(e.hp,e.maxhp,battleShieldValue(e))}<div class="unit-effects enemy-status-effects">${effectBadges(e.id)}</div><div class="enemy-action-status">${typeof enemySharedSkillStatus==='function'?enemySharedSkillStatus(e):''}</div></article>`).join(''):'<p class="empty">尚無遭遇<br>開始探索，遭遇3～6隻敵人。</p>'}</section></div></section></div>${battleBuffPanel()}<section class="panel expedition-tools"><div class="compact-supplies"><b>補給 · ${esc(characterName(state))}</b><button onclick="setTab('shop')">商店</button><button onclick="potion()" ${state.potions<1?'disabled':''}>喝藥 (${state.potions})</button><button onclick="buyPotion()" ${state.gold<75?'disabled':''}>藥水 +5／75 金幣</button><label class="auto-potion"><input type="checkbox" ${state.autoPotion?'checked':''} onchange="state.autoPotion=this.checked;save()">生命低於 35% 自動喝藥</label></div><div class="map-list-heading"><h2>探索地圖</h2><button onclick="showRegionBestiary()">圖鑑</button><span class="small">目前：${m.name} · 出戰全員須符合門檻</span></div><div class="compact-map-list" aria-label="探索地圖">${MAPS.map((area,i)=>`<button class="map-list-row ${party.map===i?'selected':''}" ${canVisit(i)?'':'disabled'} onclick="chooseMap(${i})"><span class="map-level">推薦等級 ${mapRecommendedGearLevel(i)}</span><b>${area.name}</b><span class="map-access">${party.map===i?'目前區域':canVisit(i)?'前往':'未解鎖'}</span></button>`).join('')}</div><details><summary>區域圖鑑與掉落</summary>${m.mobs.concat([m.boss]).map(x=>`<p><b>${x[0]}</b> · ${ELEMENTS[species.get(x[2])?.element||'physical']}／${RACES[species.get(x[2])?.race||'beast']}<br>專屬掉落：${x[2]}</p>`).join('')}</details></section>`;};
+skillsView=function(){return `<section class="panel"><h2>輔助技能 · 額外兩槽</h2><p>不占原本兩個主動槽。每回合檢查冷卻，自動施放；最高 5 級。每級增加基礎效果 20%，持續時間與冷卻不變。同來源同技能刷新時間，不重複疊加；不同來源可相加。此類技能暫不鑲嵌寶石。</p><div class="actions">${state.supportSlots.map((id,i)=>`<span>槽 ${i+1}：${id===null?'空':esc(supportSkillById(state.job,id)?.name||'')+skillTypeBadges(state.job,skillIndexOf(state.job,'support',id),'support')}<button onclick="slotSupport(null,${i})">清空</button></span>`).join('')}</div><div class="cards">${SUPPORT[state.job].map((sk,i)=>`<article class="card"><h3>${sk.name} [${ELEMENTS[sk.element]}] Lv.${levelAt(state,'support',i)}/${Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))}</h3>${skillTypeBadges(state.job,i,'support')}${skillMechanicsDetails(state.job,i,'support')}<p>${TARGET_NAMES[sk.target]} · ${EFFECT_NAMES[sk.kind]} ${+(sk.value*(1+Math.max(0,levelAt(state,'support',i)-1)*GS('skills.support.effectPerExtraLevel',.2))*100).toFixed(1)}%<br>持續 ${sk.duration} 戰鬥回合 / 冷卻 ${sk.cooldown} 回合<br>需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}</p><button onclick="learnSupport(${i})" ${levelAt(state,'support',i)>=Math.max(1,Math.floor(GS('skills.support.maxLevel',5)))?'disabled':''}>${levelAt(state,'support',i)?'升級1點':'學習'}</button>${[0,1].map(slot=>`<button onclick="slotSupport(${i},${slot})" ${levelAt(state,'support',i)?'':'disabled'}>設定槽 ${slot+1}</button>`).join('')}</article>`).join('')}</div></section>`+solo.skillsView();};
+guideView=function(){return `<section class="panel"><h2>3.0 · 小隊遠征</h2><p>建立一位自由培養的玩家角色，再從五位固定走向夥伴中招募；最多三人出戰。角色操作頁可獨立切換對象；金幣、材料、寶石、消耗品與背包由帳號共用，角色保有各自的穿戴及技能，任務由帳號共用。夥伴加入時依出戰最低等級配置固定技能，並帶來五件普通白板裝備；升級後自動成長。</p><p>固定群怪模式，每場3～6隻。每隻怪物只結算一次戰利品，隨機交給一位出戰角色；經驗由出戰成員平分，倒下成員也分得經驗，候補不分得。治療技能自動支援生命比例最低的存活隊員，吸血僅回復本人且不計溢出傷害。</p><p>每人有兩個主動槽、兩個輔助槽，以及已配置的普攻觸發技。輔助技能不消耗主要行動；輔助處理後，每名角色在自己的回合最多只會施放 1 個可用主動技能，若沒有可用主動技能才進行普攻與觸發判定。主動技能或普攻執行後即結束該角色回合。速度縮短行動間隔，最多每秒普攻 1.5 次；不縮短技能冷卻。BUFF／DEBUFF 以戰鬥回合計時，暫停和對話框不會推進；換圖、換出戰成員會清除遭遇及效果。全隊戰後回滿生命，倒下隊員可在戰後恢復。</p><p>多來源減傷最高 75%、破甲最高 75%、敵方攻擊降低最高 70%、戰鬥暴擊率最高 85%。存檔保存全隊養成、未確認洗鍊與消耗品剩餘回合；不保存當前敵人與戰鬥技能效果。</p></section>`+solo.guideView();};
+// Android browsers ignore a click on a detached link and give no feedback: the link joins the page for the click,
+// the object URL lives long enough for slow downloads, and a toast reports the result either way.
+exportSave=function(){if(!state)return toast('請先建立角色');save();try{const blob=new Blob([serializeParty(2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dreaming-abyss-party-${new Date().toISOString().slice(0,10)}.json`;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('已匯出存檔，請到瀏覽器的下載項目查看');}catch(error){toast('匯出失敗：'+(error?.message||error));}};
 importSave=async function(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;try{if(f.size>8e6)throw Error('存檔過大');const migrated=migrateWorldSave(JSON.parse(await f.text())),preview=validateParty(migrated);pendingImport=migrated;running=false;$('modal').innerHTML=`<h2>載入隊伍？</h2><p>${preview.members.map(h=>esc(characterName(h))).join('、')}</p><p>確認後取代目前全隊進度。</p><button onclick="acceptImport()">確認載入</button><button onclick="closeModal();pendingImport=null">取消</button>`;$('modal').showModal();}catch(e){pendingImport=null;console.warn('手動匯入存檔失敗',e);toast('匯入失敗：'+e.message);}};
 acceptImport=function(){if(!pendingImport)return;const data=pendingImport;try{loadParty(data);closeModal();const stored=save();pendingImport=null;render();toast(stored===false?'存檔已載入，但瀏覽器無法寫入；請先匯出 JSON 備份':'存檔已匯入');}catch(e){pendingImport=null;console.warn('套用匯入存檔失敗',e);toast('匯入失敗：'+e.message);}};
 newGame=function(){resetSession();party=null;state=null;delete globalThis.__EMBERWILD_RECOVERED_BACKUP_SESSION;delete globalThis.__EMBERWILD_UNREADABLE_PRIMARY_RAW;try{localStorage.removeItem(KEY);localStorage.removeItem(BACKUP_KEY);localStorage.removeItem(VERIFIED_KEY);}catch{}closeModal();$('wallet').textContent='';render();};
 
 
 const partyGearDetail=showGearDetail;
-showGearDetail=function(id){partyGearDetail(id);const g=findGear(id);if(!g||state.equipped.includes(id))return;const recipient=party.members.find(h=>h.job===g.job&&h!==state);if(recipient)$('modal').innerHTML+=`<div class="actions"><button onclick="transferGear('${g.id}',${memberKey(recipient)})">交給${esc(characterName(recipient))}</button></div>`;};
+showGearDetail=function(id){partyGearDetail(id);const g=findGear(id);if(!g||state.equipped.includes(id))return;const recipient=party.members.find(h=>h.job===g.job&&h!==state);if(recipient)$('modal').innerHTML+=`<div class="actions"><button onclick="transferGear('${g.id}',${keyArg(recipient)})">交給${esc(characterName(recipient))}</button></div>`;};
 function transferGear(id,job){const item=findGear(id),target=partyMember(job);if(!item||!target||target===state||state.equipped.includes(id)||item.job!==target.job)return;if(target.bag.length>=RULES.bagCapacity)return toast('對方背包已滿');state.bag=state.bag.filter(g=>g.id!==id);target.bag.push(item);closeModal();save();render();toast('裝備已交給'+CLASSES[target.job].name);}
 
 
@@ -679,9 +677,9 @@ const RACES={beast:'野獸',plant:'植物',undead:'不死',construct:'構裝',de
 
 
 
-SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>sk.element=SUPPORT_ELEMENTS[job][i]));
+SUPPORT.forEach(list=>list.forEach(sk=>{sk.element??='physical';}));
 const species=new Map();
-MAPS.forEach((map,mi)=>{const family=regionFamily(mi);map.mobs.concat([map.boss]).forEach((m,i)=>species.set(m[2],{element:mi===6?'shadow':REGION_ELEMENTS[family],race:mi===6?'demon':ORIGINAL_RACES[family][i]||'demon'}));});
+MAPS.forEach(map=>{map.mobs.concat([map.boss]).forEach((m,i)=>species.set(m[2],{element:map.element||'physical',race:map.races?.[i]||'beast'}));});
 
 
 
@@ -756,8 +754,9 @@ function legacyProcRates(settings=null){
  const p=settings?.skills?.proc,per=Math.max(0,Number.isFinite(Number(p?.perSkillLevel))?Number(p.perSkillLevel):GS('skills.proc.perSkillLevel',.025)),pre=Math.max(0,Number.isFinite(Number(p?.baseChance))?Number(p.baseChance):GS('skills.proc.baseChance',.22));
  return {base:Math.min(1,pre+per),per:Math.min(1,per)};
 }
-function ensureProcSkillMeta(job,i,settings=null){
- const sk=CLASSES[job]?.skills?.[i];if(!sk||sk[1]!=='proc')return null;
+function ensureProcSkillMeta(job,id,settings=null){return ensureProcSkillMetaOf(coreSkillById(job,id),settings);}
+function ensureProcSkillMetaOf(sk,settings=null){
+if(!sk||sk[1]!=='proc')return null;
  if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};
  const d=legacyProcRates(settings);
  if(!Number.isFinite(sk[6].procBaseChance))sk[6].procBaseChance=d.base;
@@ -766,23 +765,23 @@ function ensureProcSkillMeta(job,i,settings=null){
  sk[6].procChancePerLevel=Math.max(0,Math.min(1,Number(sk[6].procChancePerLevel)));
  return sk[6];
 }
-function ensureAllProcSkillMeta(settings=null){for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++)ensureProcSkillMeta(job,i,settings);}
-function validProcIndex(h,i){return Number.isInteger(i)&&i>=0&&i<CLASSES[h.job].skills.length&&CLASSES[h.job].skills[i][1]==='proc'&&h.skills[i]>0;}
+function ensureAllProcSkillMeta(settings=null){for(let job=0;job<CLASSES.length;job++)for(const sk of CLASSES[job].skills)ensureProcSkillMetaOf(sk,settings);}
+function validProcSkill(h,id){return id!=null&&coreSkillById(h?.job,id)?.[1]==='proc'&&skillLevel(h,'core',id)>0;}
 function ensureProcSlots(h){
  if(!h)return h;
  if(globalThis.__EMBERWILD_SKILLS&&h.skillLoadout)return globalThis.__EMBERWILD_SKILLS.projectHero(h);
  const had=Array.isArray(h.procSlots);let slots=had?h.procSlots.slice(0,PROC_SLOT_COUNT):[];
- if(!had){const learned=[];for(let i=0;i<CLASSES[h.job].skills.length;i++)if(validProcIndex(h,i))learned.push(i);slots=learned.slice(0,PROC_SLOT_COUNT);}
+ if(!had){const learned=[];for(const sk of CLASSES[h.job].skills){const id=coreSkillId(sk);if(validProcSkill(h,id))learned.push(id);}slots=learned.slice(0,PROC_SLOT_COUNT);}
  while(slots.length<PROC_SLOT_COUNT)slots.push(null);
- slots=slots.map(i=>i===null||validProcIndex(h,i)?i:null);
+ slots=slots.map(id=>id===null||validProcSkill(h,id)?id:null);
  if(slots[0]!==null&&slots[0]===slots[1])slots[1]=null;
  h.procSlots=slots;return h;
 }
-function slotProcSkill(i,slot){
+function slotProcSkill(id,slot){
  ensureProcSlots(state);if(!Number.isInteger(slot)||slot<0||slot>=PROC_SLOT_COUNT)return;
- if(i!==null&&!validProcIndex(state,i))return;
- if(i!==null)for(let s=0;s<PROC_SLOT_COUNT;s++)if(s!==slot&&state.procSlots[s]===i)state.procSlots[s]=null;
- state.procSlots[slot]=i;save();render();
+ if(id!==null&&!validProcSkill(state,id))return;
+ const sid=id??null;if(sid!==null)for(let s=0;s<PROC_SLOT_COUNT;s++)if(s!==slot&&state.procSlots[s]===sid)state.procSlots[s]=null;
+ state.procSlots[slot]=sid;save();render();
 }
 function clearProcSkill(slot){ensureProcSlots(state);if(!Number.isInteger(slot)||slot<0||slot>=PROC_SLOT_COUNT)return;state.procSlots[slot]=null;save();render();}
 ensureAllProcSkillMeta();
@@ -805,9 +804,9 @@ function buySupply(id){const item=SHOP.find(x=>x.id===id);if(!item||state.gold<i
 
 const expansionCharacterView=characterView,expansionGuide=guideView;
 characterView=function(){const v=stats();return expansionCharacterView()+`<section class="panel"><h2>進階能力</h2><div class="stat-grid"><span>暴擊傷害 ${Math.round(v.critDamage*100)}%</span><span>防禦穿透 ${Number((v.pierce||0).toFixed(1))}</span><span>防禦無視 ${Math.round((v.defenseIgnore||0)*100)}%</span><span>生命竊取 ${Math.round(v.lifesteal*100)}%</span><span>閃避 ${Math.round(v.evasion*100)}%</span><span>武器屬性 ${ELEMENTS[weaponElement(state)]}</span><span>全屬性增傷 ${Math.round(v.elementBonus*100)}%</span></div><p>${Object.entries(v.elementDamage).map(([k,n])=>ELEMENTS[k]+'傷害 +'+Math.round(n*100)+'%').join(' / ')}</p><p>${Object.entries(v.raceDamage).map(([k,n])=>'對'+RACES[k]+' +'+Math.round(n*100)+'%').join(' / ')}</p><p>${Object.entries(v.resist).map(([k,n])=>ELEMENTS[k]+'抗性 '+Math.round(n*100)+'%').join(' / ')}</p></section>`;};
-guideView=function(){return `<section class="panel"><h2>元素遠征</h2><p>每次遭遇結束（勝利或全隊戰敗）後，全隊含候補回滿生命。暫停、換圖、換人、切換模式不視為戰鬥結束，不會回復。戰敗仍扣 5% 金幣並停止探索，恢復後可重新開始。</p><p>主動技能只受冷卻時間限制；冷卻完成後即可施放。觸發技能依普攻觸發率判定，輔助技能使用各自冷卻。</p><p>火剋風、風剋冰、冰剋火：傷害 ×1.3；逆向 ×0.85；同屬性 ×0.8。光暗互剋 ×1.3；無屬性不參與剋制。附魔只改普攻，技能使用標示屬性。種族增傷與屬性增傷相乘。抗性最高 75%、穿透最高 65%、閃避最高 45%、裝備吸血最高 25%。</p><p>新增 12 個同級區域，各有四種一般怪物及專屬首領；每 5 級有兩個地區可選。怪物有各自素材、種族和屬性。裝備以文字顯示職業、部位與變體。</p></section>`+expansionGuide();};
+guideView=function(){return `<section class="panel"><h2>元素遠征</h2><p>每次遭遇結束（勝利或全隊戰敗）後，全隊含候補回滿生命。暫停、換圖、換人、切換模式不視為戰鬥結束，不會回復。戰敗仍扣 5% 金幣並停止探索，恢復後可重新開始。</p><p>主動技能只受冷卻時間限制；冷卻完成後施放。觸發技能依普攻觸發率判定，輔助技能使用各自冷卻。</p><p>火剋風、風剋冰、冰剋火：傷害 ×1.3；逆向 ×0.85；同屬性 ×0.8。光暗互剋 ×1.3；無屬性不參與剋制。附魔只改普攻，技能使用標示屬性。種族增傷與屬性增傷相乘。抗性最高 75%、穿透最高 65%、閃避最高 45%、裝備吸血最高 25%。</p><p>新增 12 個同級區域，各有四種一般怪物及專屬首領；每 5 級有兩個地區可選。怪物有各自素材、種族和屬性。裝備以文字顯示職業、部位與變體。</p></section>`+expansionGuide();};
 const expansionValidateParty=validateParty;
-validateParty=function(data){const p=expansionValidateParty(data);for(const h of p.members){if(!h.consumables||Array.isArray(h.consumables)||typeof h.consumables!=='object'||Object.entries(h.consumables).some(([id,n])=>id!=='mana'&&!SHOP.some(x=>x.id===id)||!Number.isInteger(n)||n<0||n>1e6))throw Error('道具資料無效');delete h.consumables.mana;for(const key of ['imbue','ward','elementTonic']){const api=EmberwildTimedBoosts,real=api.ELEMENTAL_TYPES.includes(key),rows=real?api.buffRows(h[key]):h[key]===null?[]:[h[key]],sources=new Set();if(rows.length>200)throw Error('附魔資料無效');const migrated=[];for(const b of rows){if(!b||!Object.keys(ELEMENTS).includes(b.element)||b.element==='physical'||!Number.isFinite(b.until)||b.until<0||b.until>8.64e15)throw Error('附魔資料無效');if(real){const out=api.migrateElementalBuff(b,key,{item:SHOP.find(x=>x.id===b.itemId)||SHOP.find(x=>x.type===key&&x.element===b.element),settings:GAMEPLAY_SETTINGS});if(out){const source=api.sourceKey(out);if(sources.has(source))throw Error('同名增益來源重複');sources.add(source);migrated.push(out);}}}if(real)h[key]=api.compactBuffs(migrated);}for(const g of h.bag){if(g.boss===undefined&&g.formJob!==undefined&&(!Number.isInteger(g.formJob)||g.formJob<0||g.formJob>=ITEM_FORMS.length))throw Error('裝備來源類別無效');if(g.boss===undefined&&g.form!==undefined&&(!Number.isInteger(g.form)||!itemForm(g)))throw Error(`裝備類型無效：${g.name||g.id||'未知裝備'}（來源 ${g.formJob??g.job}／部位 ${g.slot}／類型 ${g.form}）`);}}return p;};
+validateParty=function(data){const p=expansionValidateParty(data);for(const h of p.members){/* v0.280: renamed potions (heal_standard → heal_small_vip) */const renamed=globalThis.EmberwildHealingPotions?.RENAMED||{};if(h.consumables&&typeof h.consumables==='object'&&!Array.isArray(h.consumables))for(const [old,id] of Object.entries(renamed))if(Object.hasOwn(h.consumables,old)){const n=h.consumables[old];if(Number.isInteger(n)&&n>0)h.consumables[id]=(Number(h.consumables[id])||0)+n;delete h.consumables[old];}if(!h.consumables||Array.isArray(h.consumables)||typeof h.consumables!=='object'||Object.entries(h.consumables).some(([id,n])=>id!=='mana'&&!SHOP.some(x=>x.id===id)||!Number.isInteger(n)||n<0||n>1e6))throw Error('道具資料無效');delete h.consumables.mana;for(const key of ['imbue','ward','elementTonic']){const api=EmberwildTimedBoosts,real=api.ELEMENTAL_TYPES.includes(key),rows=real?api.buffRows(h[key]):h[key]===null?[]:[h[key]],sources=new Set();if(rows.length>200)throw Error('附魔資料無效');const migrated=[];for(const b of rows){if(!b||!Object.keys(ELEMENTS).includes(b.element)||b.element==='physical'||!Number.isFinite(b.until)||b.until<0||b.until>8.64e15)throw Error('附魔資料無效');if(real){const out=api.migrateElementalBuff(b,key,{item:SHOP.find(x=>x.id===b.itemId)||SHOP.find(x=>x.type===key&&x.element===b.element),settings:GAMEPLAY_SETTINGS});if(out){const source=api.sourceKey(out);if(sources.has(source))throw Error('同名增益來源重複');sources.add(source);migrated.push(out);}}}if(real)h[key]=api.compactBuffs(migrated);}for(const g of h.bag){if(g.boss===undefined&&g.formJob!==undefined&&(!Number.isInteger(g.formJob)||g.formJob<0||g.formJob>=ITEM_FORMS.length))throw Error('裝備來源類別無效');if(g.boss===undefined&&g.form!==undefined&&(!Number.isInteger(g.form)||!itemForm(g)))throw Error(`裝備類型無效：${g.name||g.id||'未知裝備'}（來源 ${g.formJob??g.job}／部位 ${g.slot}／類型 ${g.form}）`);}}return p;};
 
 
 const expansionClampVitals=clampVitals;
@@ -831,7 +830,7 @@ function battleBuffPanel(){return `<section class="panel battle-buffs"><div clas
 function refreshSupplyStatus(){
   if(!state||!party)return;
   const label=$('supply-status');if(label)label.textContent=supplyStatus(state)||'目前沒有道具增益';
-  if(document.querySelectorAll)for(const el of document.querySelectorAll('.supply-countdown')){const hero=partyMember(Number(el.dataset.job));if(hero)el.textContent=supplyStatus(hero);}
+  if(document.querySelectorAll)for(const el of document.querySelectorAll('.supply-countdown')){const hero=partyMember(parseMemberKey(el.dataset.job));if(hero)el.textContent=supplyStatus(hero);}
 }
 
 // Keep each generated control bound to its owner without changing global selection.
@@ -849,7 +848,7 @@ const singleOwnerInventoryView=equipmentView;
 const individualSkillsView=skillsView;
 function memberMenuTitle(h){return `${esc(characterName(h))} · ${party.active.includes(memberKey(h))?'出戰':'候補'}`;}
 skillsView=function(){return heading('PARTY SKILLS / 全隊技能','隊伍技能')+`<p class="small">直接操作各隊員的技能、主動／輔助槽與寶石。技能點、寶石及材料仍由各角色分別持有。</p><div class="team-menus team-skills">${party.members.map(h=>withHero(h,()=>`<details class="team-member" open><summary><b>${memberMenuTitle(h)}</b><span>技能點 ${h.sp} · 寶石粉塵 ${h.dust}</span></summary><div class="member-skill-content">${ownerControls(individualSkillsView(),memberKey(h))}</div></details>`)).join('')}</div>`;};
-equipmentView=function(){return heading('PARTY INVENTORY / 全隊背包','隊伍裝備')+`<section class="panel team-inventory-filters">${gearFilters()}<p class="small">篩選套用到全隊；「本職業」依各背包主人的職業判定。點開裝備可穿戴、分解、轉交或前往強化。</p></section><div class="team-menus team-equipment">${party.members.map(h=>withHero(h,()=>{const items=filteredGear();return `<details class="team-member" open><summary><b>${memberMenuTitle(h)}</b><span>${items.length}／${h.bag.length} 件 · ${h.gold.toLocaleString()} 金幣</span></summary><div class="member-equipment-content"><div class="equipped-summary">${[0,1,2,3,4].map(position=>{const g=findGear(h.equipped[position]);return `<span>${EQUIP_POSITION_NAMES[position]}：${g?`<button onclick="heroMenuAction(${memberKey(h)},()=>showGearDetail('${g.id}'))">${equipmentNameHTML(g)}</button>`:'未穿戴'}</span>`;}).join('')}</div><div class="member-inventory-toolbar"><span class="small">鍛鐵 ${h.ore} · 粉塵 ${h.dust}</span><button onclick="heroMenuAction(${memberKey(h)},()=>salvageAll())">分解本角色未養成普通裝備</button></div><div class="inventory-table" aria-label="${esc(characterName(h))}背包">${items.map(g=>`<button class="inventory-row rarity-row-${g.rar}" onclick="heroMenuAction(${memberKey(h)},()=>showGearDetail('${g.id}'))"><span class="inventory-name"><b>${equipmentNameHTML(g)}</b><small>${gearWearableJobsText(g)} · ${CLASS_GEAR[g.job][g.slot]} · 裝等 ${gearRequiredLevel(g)}</small></span><span class="inventory-quality"><span class="rank-${g.rar}">${RARITY[g.rar]}</span>${g.boss!==undefined?'<small>BOSS 專屬</small>':''}</span><span class="inventory-summary">${gearDesc(g)}</span><span class="inventory-state">${h.equipped.includes(g.id)?'已穿戴':'查看詳情'}</span></button>`).join('')||'<p class="empty">沒有符合篩選的裝備。</p>'}</div>${materialView()}</div></details>`;})).join('')}</div>`;};
+equipmentView=function(){return heading('PARTY INVENTORY / 全隊背包','隊伍裝備')+`<section class="panel team-inventory-filters">${gearFilters()}<p class="small">篩選套用到全隊；「本職業」依各背包主人的職業判定。點開裝備可穿戴、分解、轉交或前往強化。</p></section><div class="team-menus team-equipment">${party.members.map(h=>withHero(h,()=>{const items=filteredGear();return `<details class="team-member" open><summary><b>${memberMenuTitle(h)}</b><span>${items.length}／${h.bag.length} 件 · ${h.gold.toLocaleString()} 金幣</span></summary><div class="member-equipment-content"><div class="equipped-summary">${[0,1,2,3,4].map(position=>{const g=findGear(h.equipped[position]);return `<span>${EQUIP_POSITION_NAMES[position]}：${g?`<button onclick="heroMenuAction(${keyArg(h)},()=>showGearDetail('${g.id}'))">${equipmentNameHTML(g)}</button>`:'未穿戴'}</span>`;}).join('')}</div><div class="member-inventory-toolbar"><span class="small">鍛鐵 ${h.ore} · 粉塵 ${h.dust}</span><button onclick="heroMenuAction(${keyArg(h)},()=>salvageAll())">分解本角色未養成普通裝備</button></div><div class="inventory-table" aria-label="${esc(characterName(h))}背包">${items.map(g=>`<button class="inventory-row rarity-row-${g.rar}" onclick="heroMenuAction(${keyArg(h)},()=>showGearDetail('${g.id}'))"><span class="inventory-name"><b>${equipmentNameHTML(g)}</b><small>${gearWearableJobsText(g)} · ${CLASS_GEAR[g.job][g.slot]} · 裝等 ${gearRequiredLevel(g)}</small></span><span class="inventory-quality"><span class="rank-${g.rar}">${RARITY[g.rar]}</span>${g.boss!==undefined?'<small>BOSS 專屬</small>':''}</span><span class="inventory-summary">${gearDesc(g)}</span><span class="inventory-state">${h.equipped.includes(g.id)?'已穿戴':'查看詳情'}</span></button>`).join('')||'<p class="empty">沒有符合篩選的裝備。</p>'}</div>${materialView()}</div></details>`;})).join('')}</div>`;};
 
 const teamForgeSelection=new Map();
 const originalOpenForge=openForge,originalChooseForge=chooseForge;
@@ -867,7 +866,7 @@ characterView=function(){return unifiedMemberPage('全隊角色能力',memberCha
 questView=function(){return unifiedMemberPage('全隊委託',memberQuestView,'quests');};
 shopView=function(){return unifiedMemberPage('商店',memberShopView,'shop');};
 const beforeSharedSupplies=battleView;
-battleView=function(){return beforeSharedSupplies().replace(/<div class="compact-supplies">[\s\S]*?<div class="map-list-heading">/,`<div class="team-battle-supplies"><button onclick="setTab('shop')">商店</button>${party.members.map(h=>`<div class="compact-supplies"><b>${esc(characterName(h))}</b><button onclick="heroMenuAction(${memberKey(h)},()=>potion())" ${h.potions<1?'disabled':''}>喝藥 (${h.potions})</button><button onclick="heroMenuAction(${memberKey(h)},()=>buyPotion())" ${h.gold<GS('quests.potion.buyCost',75)?'disabled':''}>+${Math.round(GS('quests.potion.buyQuantity',5))} 瓶／${Math.round(GS('quests.potion.buyCost',75))} 金幣</button><label class="auto-potion"><input type="checkbox" ${h.autoPotion?'checked':''} onchange="heroMenuAction(${memberKey(h)},()=>{state.autoPotion=this.checked;save()})">低於${Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100}%自動喝藥</label></div>`).join('')}</div><div class="map-list-heading">`);};
+battleView=function(){return beforeSharedSupplies().replace(/<div class="compact-supplies">[\s\S]*?<div class="map-list-heading">/,`<div class="team-battle-supplies"><button onclick="setTab('shop')">商店</button>${party.members.map(h=>`<div class="compact-supplies"><b>${esc(characterName(h))}</b><button onclick="heroMenuAction(${keyArg(h)},()=>potion())" ${h.potions<1?'disabled':''}>喝藥 (${h.potions})</button><button onclick="heroMenuAction(${keyArg(h)},()=>buyPotion())" ${h.gold<GS('quests.potion.buyCost',75)?'disabled':''}>+${Math.round(GS('quests.potion.buyQuantity',5))} 瓶／${Math.round(GS('quests.potion.buyCost',75))} 金幣</button><label class="auto-potion"><input type="checkbox" ${h.autoPotion?'checked':''} onchange="heroMenuAction(${keyArg(h)},()=>{state.autoPotion=this.checked;save()})">低於${Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100}%自動喝藥</label></div>`).join('')}</div><div class="map-list-heading">`);};
 // Actions always retain their owner, including modal follow-up actions.
 const allTeamRender=render;
 render=function(){allTeamRender();if(party&&state){const wallet=$('wallet');if(wallet)wallet.textContent='金幣 '+party.members[0].gold.toLocaleString();}};
@@ -894,7 +893,7 @@ function memberIdentityTags(h,{includeLevel=true,includeStatus=true}={}){
  const player=h===party?.members[0],rating=player?null:typeof partnerRating==='function'?partnerRating(h):'D';
  return `<span class="member-tags"><span class="member-tag member-job" aria-label="職業">${esc(CLASSES[h.job].name)}</span>${player?'<span class="member-tag member-player">玩家</span>':memberRatingTag(rating)}${includeStatus?memberStatusTag(h):''}</span>`;
 }
-function pageSelector(page){return `<div class="page-hero-tabs" aria-label="本頁操作角色">${(typeof sortedEnlistedHeroes==='function'?sortedEnlistedHeroes():party.members).map(h=>`<button class="member-selector ${pageHero(page)===h?'primary':''}" onclick="selectPageHero('${page}',${memberKey(h)})"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</button>`).join('')}</div>`;}
+function pageSelector(page){return `<div class="page-hero-tabs" aria-label="本頁操作角色">${(typeof sortedEnlistedHeroes==='function'?sortedEnlistedHeroes():party.members).map(h=>`<button class="member-selector ${pageHero(page)===h?'primary':''}" onclick="selectPageHero('${page}',${keyArg(h)})"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</button>`).join('')}</div>`;}
 function singlePagePanel(page,title,view){const h=pageHero(page);return heading('PARTY / 隊員操作',title)+pageSelector(page)+`<section class="panel page-owner-panel"><div class="page-owner-summary"><div class="member-identity"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</div><span>金幣 ${h.gold}</span></div><div class="page-owner-content">${withHero(h,()=>{const prior=forgeSelection;if(page==='forge')forgeSelection=teamForgeSelection.get(memberKey(h))||null;let html;try{html=view();if(page==='forge')teamForgeSelection.set(memberKey(h),forgeSelection);}finally{forgeSelection=prior;}return ownerControls(html,memberKey(h));})}</div></section>`;}
 characterView=function(){return singlePagePanel('character','角色能力',memberCharacterView);};
 skillsView=function(){return singlePagePanel('skills','主動技能、普攻觸發技能',individualSkillsView);};
@@ -926,8 +925,8 @@ const beforeSpeedStats=stats;
 stats=function(h=state){const v=beforeSpeedStats(h);delete v.speed;v.speedPct??=0;return v;};
 solo.stats=stats;
 // v0.264: a hero's or companion's own base and minimum action interval (combat.seconds.classes, or a companion override).
-function heroActionTiming(h){const own=globalThis.EmberwildSecondsCombat?.actorTiming?.(h);if(own?.baseIntervalSeconds)return own;const sec=GAMEPLAY_SETTINGS.combat?.seconds,row=sec?.classes?.find(c=>c.job===h.job);return {baseIntervalSeconds:row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[h.job]??2,minIntervalSeconds:row?.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};}
-function heroSpeedSummary(h){const sec=globalThis.EmberwildSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds,t=heroActionTiming(h);return EmberwildActionSpeed.summary(t.baseIntervalSeconds,Number(battleStats(h).speedPct)||0,t.minIntervalSeconds,sec?.speedRule);}
+function heroActionTiming(h){const own=globalThis.DreamingAbyssSecondsCombat?.actorTiming?.(h);if(own?.baseIntervalSeconds)return own;const sec=GAMEPLAY_SETTINGS.combat?.seconds,row=sec?.classes?.find(c=>c.job===h.job);return {baseIntervalSeconds:row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[h.job]??2,minIntervalSeconds:row?.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};}
+function heroSpeedSummary(h){const sec=globalThis.DreamingAbyssSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds,t=heroActionTiming(h);return EmberwildActionSpeed.summary(t.baseIntervalSeconds,Number(battleStats(h).speedPct)||0,t.minIntervalSeconds,sec?.speedRule);}
 // Legacy round order only: a hero's place follows its basic attack frequency, on the enemies' speed scale.
 function speedPanelHTML(h){const a=heroSpeedSummary(h);return `<span>速度 <b class="gold">${EmberwildActionSpeed.formatPct(a.bonusPct)}</b></span><span>行動間隔 <b class="gold">${a.intervalSeconds.toFixed(3)} 秒</b></span><span>行動頻率 <b class="gold">${a.actionsPerSecond.toFixed(3)} 次／秒</b>${a.capped?' <small>已達上限</small>':''}</span><span>最小行動間隔 <b class="gold">${a.minIntervalSeconds.toFixed(3)} 秒</b></span>`;}
 function recordAction(id,name,type){lastActionOrder.push({id,name,type});actionVisualTime=Date.now();}
@@ -953,13 +952,13 @@ const speedReset=resetEncounter;resetEncounter=function(){speedReset();lastActio
 
 let battleRate=1,nextActionAt=0;
 const beforePaceReset=resetEncounter;resetEncounter=function(){nextActionAt=0;beforePaceReset();};
-const beforePaceBattle=battleView;battleView=function(){return beforePaceBattle().replace('<div class="text-battle-layout">',`<div class="panel pace-controls"><button onclick="setTab('guide')">戰鬥說明</button></div><div class="text-battle-layout">`);};
+const beforePaceBattle=battleView;battleView=function(){return beforePaceBattle().replace('<div class="text-battle-layout">',`<div class="text-battle-layout">`);};
 
 
 
 guideView=function(){return heading('FIELD NOTES / 冒險指南','冒險指南')+`<section class="guide-scroll panel">
-${uiHelp('成長與隊伍','每職業可招募一人，最多三人出戰。戰力主要來自裝備與人物等級；每擊敗 1 隻怪物，上陣主角與夥伴皆獲得固定經驗，提升人物等級解鎖技能與裝備技能格。擊敗地圖首領開放下一張地圖，擊敗噬日者後開放覺醒地圖。背包、金幣、材料與道具共用，技能與穿戴各自配置。')}
-${uiHelp('戰鬥與速度','每個單位有自己的行動間隔讀條。行動間隔＝基礎間隔 ÷（1＋速度%），不低於該單位的最小行動間隔（速度上限）。基礎間隔：戰士 2.00、法師 2.65、弓箭手 1.40、牧師 2.65 秒，最小行動間隔皆為 2/3 秒。讀條結束時只做一個動作：條件型救援技能（復活、隊友受傷時的治療）優先；其次是冷卻完成的主動技能，冷卻較長者優先；都沒有時普攻。技能冷卻在背景各自倒數，不受速度影響。速度來自裝備、寶石、信物與技能，全部加算。')}
+${uiHelp('成長與隊伍','每職業可招募一人，最多三人出戰。戰力主要來自裝備與人物等級；每擊敗 1 隻怪物，上陣主角與夥伴皆獲得固定經驗，提升人物等級解鎖技能與裝備技能格。擊敗地圖首領開放下一張地圖。背包、金幣、材料與道具共用，技能與穿戴各自配置。')}
+${uiHelp('戰鬥與速度','每個單位有自己的行動間隔讀條。行動間隔＝基礎間隔 ÷（1＋速度%），不低於該單位的最小行動間隔（速度上限）。基礎間隔：戰士 2.00、法師 2.40、弓箭手 1.40、牧師 2.65 秒，最小行動間隔皆為 2/3 秒。讀條結束時只做一個動作：條件型救援技能（復活、隊友受傷時的治療）優先；其次是冷卻完成的主動技能，冷卻較長者優先；都沒有時普攻。技能冷卻在背景各自倒數，不受速度影響。速度來自裝備、寶石、信物與技能，全部加算。')}
 ${uiHelp('恢復與計時','遭遇結束後全隊回滿生命。戰敗扣除 5% 金幣並停止探索。暫停不會回復；換圖、換人或切換難度會放棄遭遇。BUFF／DEBUFF 持續時間使用戰鬥回合；消耗品只在角色出戰的戰鬥回合扣減。暫停與對話框都不會消耗回合。')}
 ${uiHelp('技能與寶石','主動技能、普攻觸發技能、輔助技能各自使用獨立槽位；普攻觸發技能只有配置於觸發槽時才會生效。主動技能耗魔，不足時暫緩施放。主動與觸發技能可鑲嵌寶石，替換時退還原寶石；輔助技能不鑲嵌寶石。效果、冷卻與需求請見技能頁。')}
 ${uiHelp('元素與能力上限','火剋風、風剋冰、冰剋火：×1.3；逆向 ×0.85；同屬性 ×0.8。光暗互剋 ×1.3，無屬性不參與剋制。附魔只改普攻。抗性、減傷與破甲上限 75%，穿透 65%，閃避 45%，裝備吸血 25%，敵方攻擊降低 70%，戰鬥暴擊率 85%。')}
@@ -972,7 +971,7 @@ ${uiHelp('測試工具','<button onclick="showBalanceToolsAccess()">測試設定
 const beforeMapColumnBattle=battleView;
 battleView=function(){let html=beforeMapColumnBattle();const start=html.indexOf('<section class="panel expedition-tools">');if(start<0)return html;const tail=html.slice(start),headingStart=tail.indexOf('<div class="map-list-heading">'),detailsStart=tail.indexOf('<details>');if(headingStart<0||detailsStart<0)return html;const maps=`<section class="panel battle-map-column">${tail.slice(headingStart,detailsStart)}</section>`;html=html.slice(0,start);const marker='</div><section class="panel battle-buffs">';return html.replace(marker,maps+marker);};
 const beforeAutoPotionShop=shopView;
-shopView=function(){const h=pageHero('shop');return beforeAutoPotionShop().replace('<div class="shared-shop-grid">',`<section class="panel auto-potion-settings"><b>自動喝藥 · ${esc(characterName(h))}</b><label><input type="checkbox" ${h.autoPotion?'checked':''} onchange="heroMenuAction(${memberKey(h)},()=>{state.autoPotion=this.checked;save()})">生命低於 35% 時使用共用治療藥水</label></section><div class="shared-shop-grid">`);};
+shopView=function(){const h=pageHero('shop');return beforeAutoPotionShop().replace('<div class="shared-shop-grid">',`<section class="panel auto-potion-settings"><b>自動喝藥 · ${esc(characterName(h))}</b><label><input type="checkbox" ${h.autoPotion?'checked':''} onchange="heroMenuAction(${keyArg(h)},()=>{state.autoPotion=this.checked;save()})">生命低於 35% 時使用共用治療藥水</label></section><div class="shared-shop-grid">`);};
 
 function equipmentDisplayName(g){if(!Array.isArray(g.affix)&&g.slot===undefined)return g.name;return '+'+(g.plus||0)+' '+(g.name||gearName(g));}
 var equipmentNameClass;
@@ -981,17 +980,27 @@ var equipmentNameHTML;
 const inlineAffixDrafts=new Map();
 const autoRerollMeta=new Map();
 var affixDraftKey;
+// 光輝碎塊 (v0.306): with the enhancement window's checkbox on, one shard keeps the next 洗鍊 at or above the current
+// affix rarity (a 傳說 affix rolls again from the 傳說 pool). The checkbox state is per session, not saved.
+const RADIANT_SHARD='光輝碎塊';let rerollKeepRank=false;
+globalThis.radiantShardCount=()=>Math.max(0,Math.floor(Number(state?.materials?.[RADIANT_SHARD])||0));
+globalThis.rerollKeepsRank=()=>rerollKeepRank;
+globalThis.setRerollKeepRank=function(on){rerollKeepRank=!!on&&radiantShardCount()>0;if(typeof render==='function')render();return rerollKeepRank;};
 reroll=function(id){
  const g=findGear(id);if(!g)return;const key=affixDraftKey(g);
  if(inlineAffixDrafts.has(key))return toast('請先採用或保留這件裝備的詞條');
  const cost=rerollCostFor(g);if(state.gold<cost.gold||state.dust<cost.dust)return toast('金幣或粉塵不足');
+ const current=Array.isArray(g.affix)&&g.affix[0]?Number(g.affix[0].rank)||0:null;
+ const useShard=rerollKeepRank&&current!==null;
+ if(useShard&&radiantShardCount()<1){rerollKeepRank=false;render();return toast('光輝碎塊不足');}
  const oldRerolled=g.rerolled,oldLock=g.affixLock;
  if(g.affixLock!==undefined)delete g.affixLock;
- const draft=rollAffixes(g);
+ const draft=rollAffixes(g,useShard?{minRank:current}:undefined);
  autoRerollMeta.delete(key);
- state.gold-=cost.gold;state.dust-=cost.dust;
+ state.gold-=cost.gold;state.dust-=cost.dust;if(useShard)state.materials[RADIANT_SHARD]-=1;
  inlineAffixDrafts.set(key,draft);g.rerolled=true;
- if(!save()){state.gold+=cost.gold;state.dust+=cost.dust;inlineAffixDrafts.delete(key);if(oldRerolled===undefined)delete g.rerolled;else g.rerolled=oldRerolled;if(oldLock!==undefined)g.affixLock=oldLock;}
+ if(!save()){state.gold+=cost.gold;state.dust+=cost.dust;if(useShard)state.materials[RADIANT_SHARD]+=1;inlineAffixDrafts.delete(key);if(oldRerolled===undefined)delete g.rerolled;else g.rerolled=oldRerolled;if(oldLock!==undefined)g.affixLock=oldLock;}
+ else if(useShard&&radiantShardCount()<1)rerollKeepRank=false;
  render();
 };
 function resolveInlineAffix(id,accept){const g=findGear(id);if(!g)return;const key=affixDraftKey(g),draft=inlineAffixDrafts.get(key);if(!draft)return;const old=g.affix;const vitals=party.members.map(h=>[h,h.hp,h.shield]);if(accept)g.affix=draft;inlineAffixDrafts.delete(key);autoRerollMeta.delete(key);for(const h of party.members)withHero(h,clampVitals);if(!save()){g.affix=old;inlineAffixDrafts.set(key,draft);for(const [h,hp,shield] of vitals)Object.assign(h,{hp,shield});}render();}
@@ -1009,7 +1018,7 @@ packParty=function(){ensureSharedGear();const data=sharedGearPack();const equipp
 const sharedGearRender=render;render=function(){ensureSharedGear();sharedGearRender();};
 affixDraftKey=function(g){return 'shared:'+g.id;};
 transferGear=function(){toast('裝備已由全隊共用，不需要轉交');};
-equipmentView=function(){ensureSharedGear();if(filters.job==='own')filters.job='all';const h=pageHero('equipment');return heading('SHARED INVENTORY / 全隊共用','裝備背包',`<span class="tag">${h.bag.length} / ${RULES.bagCapacity} 件</span>`)+`<div class="shared-maintenance"><label>強化／洗鍊付款與分解材料歸屬 <select onchange="selectPageHero('equipment',Number(this.value))">${(typeof enlistedHeroes==='function'?enlistedHeroes():party.members).map(x=>`<option value="${memberKey(x)}" ${x===h?'selected':''}>${esc(characterName(x))}</option>`).join('')}</select></label><span class="small">前往夥伴裝備頁選擇角色與裝備欄位。</span></div><section class="panel page-owner-panel"><div class="page-owner-content">${withHero(h,()=>ownerControls(inlineInventoryView(),memberKey(h)))}</div></section>`;};
+equipmentView=function(){ensureSharedGear();if(filters.job==='own')filters.job='all';const h=pageHero('equipment');return heading('SHARED INVENTORY / 全隊共用','裝備背包',`<span class="tag">${h.bag.length} / ${RULES.bagCapacity} 件</span>`)+`<div class="shared-maintenance"><label>強化／洗鍊付款與分解材料歸屬 <select onchange="selectPageHero('equipment',parseMemberKey(this.value))">${(typeof enlistedHeroes==='function'?enlistedHeroes():party.members).map(x=>`<option value="${memberKey(x)}" ${x===h?'selected':''}>${esc(characterName(x))}</option>`).join('')}</select></label><span class="small">前往夥伴裝備頁選擇角色與裝備欄位。</span></div><section class="panel page-owner-panel"><div class="page-owner-content">${withHero(h,()=>ownerControls(inlineInventoryView(),memberKey(h)))}</div></section>`;};
 
 function ensureAccountResources(){if(!party)return;if(!party.accountResources)Object.defineProperty(party,'accountResources',{value:{gold:0,ore:0,dust:0,gems:Array(GEMS.length).fill(0),materials:{},linked:new Set()},enumerable:false});const r=party.accountResources;for(const h of party.members){if(r.linked.has(h))continue;for(const k of ['gold','ore','dust'])r[k]+=h[k]||0;h.gems.forEach((n,i)=>{if(i<GEMS.length)r.gems[i]=(r.gems[i]||0)+n;});for(const [k,n] of Object.entries(h.materials))r.materials[k]=(r.materials[k]||0)+n;for(const k of ['gold','ore','dust','gems','materials'])Object.defineProperty(h,k,{enumerable:true,configurable:true,get:()=>r[k],set:v=>{r[k]=v;}});r.linked.add(h);}}
 const beforeAccountPack=packParty;packParty=function(){ensureAccountResources();const data=beforeAccountPack();return {...data,members:data.members.map((h,i)=>({...h,gold:i===0?h.gold:0,ore:i===0?h.ore:0,dust:i===0?h.dust:0,gems:i===0?[...h.gems]:Array(GEMS.length).fill(0),materials:i===0?{...h.materials}:{}}))};};
@@ -1028,12 +1037,12 @@ function selectWornSlot(key,position){const h=partyMember(key);if(!h||h.companio
 function wornEquipmentView(){
  const selected=party.members[0],key=memberKey(selected),members=party.members.slice(0,1);
  const selectedPosition=wornSlotSelection?.key===key?wornSlotSelection.position:null;
- const characters=members.map(h=>`<button type="button" class="worn-character-item ${h===selected?'selected':''}" data-member-key="${memberKey(h)}" aria-pressed="${h===selected}" aria-controls="worn-equipment-detail" onclick="selectPageHero('worn',${memberKey(h)})"><span class="worn-character-heading"><b>${esc(characterName(h))}</b>${memberStatusTag(h)}</span><span class="worn-character-meta">${memberIdentityTags(h,{includeStatus:false})}</span></button>`).join('');
+ const characters=members.map(h=>`<button type="button" class="worn-character-item ${h===selected?'selected':''}" data-member-key="${memberKey(h)}" aria-pressed="${h===selected}" aria-controls="worn-equipment-detail" onclick="selectPageHero('worn',${keyArg(h)})"><span class="worn-character-heading"><b>${esc(characterName(h))}</b>${memberStatusTag(h)}</span><span class="worn-character-meta">${memberIdentityTags(h,{includeStatus:false})}</span></button>`).join('');
  const slots=EQUIP_POSITION_NAMES.map((name,position)=>{
   const g=selected.bag.find(x=>x.id===selected.equipped[position]);
-  return `<article class="worn-slot ${position===selectedPosition?'selected-slot':''}"><button class="worn-slot-choice" onclick="selectWornSlot(${key},${position})" data-equip-position="${position}" aria-pressed="${position===selectedPosition}"><span class="slot-label">${esc(name)}</span>${g?gearSlotHTML(g,{contentOnly:true}):'<span>未穿戴</span>'}</button>${g?`<div class="actions"><button onclick="unequipSharedGear('${g.id}')">卸下</button><button type="button" onclick="showWornEquipmentDetail('${g.id}')">詳情</button></div>`:''}</article>`;
+  return `<article class="worn-slot ${position===selectedPosition?'selected-slot':''}"><button class="worn-slot-choice" onclick="selectWornSlot(${keyLiteral(key)},${position})" data-equip-position="${position}" aria-pressed="${position===selectedPosition}"><span class="slot-label">${esc(name)}</span>${g?gearSlotHTML(g,{contentOnly:true}):'<span>未穿戴</span>'}</button>${g?`<div class="actions"><button onclick="unequipSharedGear('${g.id}')">卸下</button><button type="button" onclick="showWornEquipmentDetail('${g.id}')">詳情</button>${!g.unidentified&&!EmberwildTokens.isToken(g)?`<button type="button" class="worn-enhance-open" onclick="openEnhanceWindow('${g.id}','enhance')">強化</button>`:''}</div>`:''}</article>`;
  }).join('');
- const candidates=selectedPosition===null?[]:selected.bag.filter(g=>!gearWearer(g.id)&&eligibleWearers(g).includes(selected)&&gearEquipPositions(g).includes(selectedPosition)&&!inlineAffixDrafts.has(affixDraftKey(g)));
+ const candidates=selectedPosition===null?[]:selected.bag.map((g,index)=>({g,index})).filter(({g})=>!gearWearer(g.id)&&eligibleWearers(g).includes(selected)&&gearEquipPositions(g).includes(selectedPosition)&&!inlineAffixDrafts.has(affixDraftKey(g))).sort((a,b)=>(gearQualityRank(b.g)||0)-(gearQualityRank(a.g)||0)||(b.g.plus||0)-(a.g.plus||0)||a.index-b.index).map(({g})=>g);
  const candidatePane=`<section class="worn-candidate-pane" aria-label="背包候選裝備"><h3>${selectedPosition===null?'選擇裝備欄位':esc(EQUIP_POSITION_NAMES[selectedPosition])+' · 可用裝備 '+candidates.length+' 件'}</h3><p class="small">${selectedPosition===null?'點選左側部位，查看符合職業與部位限制的背包裝備。':'選擇裝備查看換裝比較。'}</p><div class="worn-candidate-list">${candidates.map(g=>gearSlotHTML(g,{className:'worn-candidate',onclick:`previewEquip('${g.id}',${key},${selectedPosition})`})).join('')|| (selectedPosition===null?'':'<p class="empty">背包沒有符合此欄位的可用裝備。</p>')}</div></section>`;
  return heading('EQUIPMENT / 主角裝備','主角裝備')+`<div class="worn-overview"><section class="panel worn-character-pane" aria-label="人物列表"><h2>玩家角色</h2><div class="worn-character-list">${characters}</div></section><section id="worn-equipment-detail" class="panel worn-member worn-detail-pane" aria-label="所選人物的穿戴詳細"><div class="row"><h2>${esc(characterName(selected))}</h2>${memberIdentityTags(selected)}</div><div class="worn-loadout-grid"><div>${slots}</div>${candidatePane}</div></section></div>`;
 }
@@ -1056,7 +1065,7 @@ validateParty=function(data){
  for(const [field,limit] of [['materials',1e9],['consumables',1e6]]){const totals=new Map();for(const h of result.members)for(const [k,n] of Object.entries(h[field]))totals.set(k,(totals.get(k)||0)+n);if([...totals.values()].some(n=>n>limit))throw Error('帳號物品超出可保存範圍');}
  const pending=data.pendingAffixes??{};if(!pending||typeof pending!=='object'||Array.isArray(pending)||Object.keys(pending).length>RULES.bagCapacity)throw Error('待確認洗鍊資料無效');
  result.pendingAffixes={};for(const [id,list] of Object.entries(pending)){if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)||['__proto__','constructor','prototype'].includes(id))throw Error('待確認裝備 ID 無效');const affixes=validateAffixList(list);if(ids.has(id)){if(result.members.some(h=>h.bag.some(g=>g.id===id&&g.affixLock!==undefined)))throw Error('待確認裝備不能另設潛能鎖定');result.pendingAffixes[id]=affixes;}}
- return result;
+ return globalThis.retireSkillAffixes?globalThis.retireSkillAffixes(result):result;
 };
 const auditPackParty=packParty;
 packParty=function(){const data=auditPackParty(),ids=new Set(party.sharedGear.items.map(g=>g.id));const pendingAffixes={};for(const [key,list] of inlineAffixDrafts){const id=key.slice(7);if(ids.has(id))pendingAffixes[id]=list;}return {...data,pendingAffixes};};
@@ -1144,9 +1153,9 @@ const questAccountRender=render;render=function(){ensureAccountQuests();questAcc
 questView=function(){ensureAccountQuests();ensureBoard();const remaining=Math.max(1,Math.ceil((state.board.next-Date.now())/60000)),mat=MAPS[questRegion()].mobs[0][2];return heading('QUESTS / 帳號共用','任務')+`<section class="panel shared-quests"><div class="row"><span>${remaining} 分鐘內刷新 · 已完成募集 ${state.repeat} 次</span><button onclick="refreshBoard()">刷新委託 · ${boardRefreshCost()} 金幣</button></div>${uiHelp('委託規則','每 20 分鐘刷新 3 張，依當前地圖產生。刷新會替換未交付委託，材料保留。')}<div class="quest-list">${state.board.tasks.map(q=>`<article class="quest-list-row"><div><b>${esc(q.mat)}募集 · ${MAPS[q.map].name}</b><p>${state.materials[q.mat]||0}/${q.n} 份 · ${q.kind==='gear'?RARITY[q.rar]+' '+(q.job===undefined?'隨機職業':CLASSES[q.job].name)+' '+SLOTS[q.slot]+' ×1':GEMS[q.gem].name+' ×2'}</p><p>另獲 ${regionTier(q.map)*180} 金幣、${regionTier(q.map)*8} 鍛鐵</p></div><button onclick="claimBoard('${q.id}')" ${q.done||(state.materials[q.mat]||0)<q.n?'disabled':''}>${q.done?'已交付':'交付'}</button></article>`).join('')}</div><h3>支線</h3>${QUESTS.map(q=>`<article class="quest-list-row"><div><b>${q.title}</b><p>${q.desc} · ${q.mat} ${state.materials[q.mat]||0}/${q.n}</p><p>${q.gold} 金幣／${q.ore} 鍛鐵／隨機寶石 ×1</p></div><button onclick="claimQuest('${q.id}')" ${state.claimed.includes(q.id)||(state.materials[q.mat]||0)<q.n?'disabled':''}>${state.claimed.includes(q.id)?'已完成':'交付'}</button></article>`).join('')}<h3>重複募集</h3><article class="quest-list-row"><div><b>${esc(mat)} ${state.materials[mat]||0}/8</b><p>${regionTier(questRegion())*150} 金幣、15 鍛鐵、3 粉塵、隨機寶石 ×1</p></div><button onclick="claimRepeat()" ${(state.materials[mat]||0)<8?'disabled':''}>交付</button></article></section>`;};
 let MARKET_REFRESH_COST=100;
 function refreshMarket(){ensureMarket();if(state.gold<MARKET_REFRESH_COST)return toast('刷新需要100金幣');const old=party.market;state.gold-=MARKET_REFRESH_COST;party.market=generateMarket();if(!save()){party.market=old;state.gold+=MARKET_REFRESH_COST;return;}render();toast('素材商品已刷新');}
-function buyMarketOffer(id){const o=party.market?.offers.find(x=>x.id===id);if(!o||o.sold)return;if(state.gold<o.price)return toast('金幣不足');const prior={gold:state.gold,ore:state.ore,dust:state.dust,gems:[...state.gems],materials:{...state.materials}};state.gold-=o.price;if(o.kind==='ore'||o.kind==='dust')state[o.kind]+=o.qty;else if(o.kind==='gem')state.gems[Number(o.key)]+=o.qty;else state.materials[o.key]=(state.materials[o.key]||0)+o.qty;if(state.ore>1e12||state.dust>1e12||state.gems.some(n=>n>1e9)||Object.values(state.materials).some(n=>n>1e9)){Object.assign(state,prior);return toast('庫存已達上限');}o.sold=true;if(!save()){o.sold=false;Object.assign(state,prior);return;}render();toast('已購買 '+marketOfferName(o)+' ×'+o.qty);}
+function buyMarketOffer(id){const o=party.market?.offers.find(x=>x.id===id);if(!o||o.sold)return;if(state.gold<o.price)return toast('金幣不足');const prior={gold:state.gold,ore:state.ore,dust:state.dust,gems:[...state.gems],materials:{...state.materials}};state.gold-=o.price;if(o.kind==='ore'||o.kind==='dust')state[o.kind]+=o.qty;else if(o.kind==='gem')state.gems[gemIndex(o.key)]+=o.qty;else state.materials[o.key]=(state.materials[o.key]||0)+o.qty;if(state.ore>1e12||state.dust>1e12||state.gems.some(n=>n>1e9)||Object.values(state.materials).some(n=>n>1e9)){Object.assign(state,prior);return toast('庫存已達上限');}o.sold=true;if(!save()){o.sold=false;Object.assign(state,prior);return;}render();toast('已購買 '+marketOfferName(o)+' ×'+o.qty);}
 const materialShopView=shopView;shopView=function(){ensureMarket();return materialShopView().replace('<div class="shared-shop-grid">',`<div class="actions market-refresh"><span>素材商品 · 第 ${party.market.serial} 批</span><button onclick="refreshMarket()">刷新商店 · ${MARKET_REFRESH_COST} 金幣</button></div><div class="shared-shop-grid">${marketCards()}`);};
-const update08ValidateParty=validateParty;validateParty=function(data){const p=update08ValidateParty(data);const tasks=p.members.flatMap(h=>h.board.tasks);if(new Set(tasks.map(q=>q.id)).size>12)throw Error('共用委託超過遷移容量');for(const q of tasks)if(q.job!==undefined&&(!Number.isInteger(q.job)||q.job<0||q.job>3))throw Error('委託裝備職業無效');const m=data.market;if(m!==undefined){const validMaterialKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!/[<>]/.test(key)&&!['__proto__','constructor','prototype'].includes(key);if(!m||!Number.isSafeInteger(m.serial)||m.serial<1||!Array.isArray(m.offers)||m.offers.length>100)throw Error('商店資料無效');const ids=new Set();for(const o of m.offers){if(!o||typeof o.id!=='string'||!/^\d+-\d+$/.test(o.id)||ids.has(o.id)||!['ore','dust','gem','material','item'].includes(o.kind)||!Number.isInteger(o.qty)||o.qty<1||o.qty>10000||!Number.isInteger(o.price)||o.price<0||o.price>1e9||typeof o.sold!=='boolean'||typeof o.key!=='string'||o.kind==='item'&&!/^[A-Za-z0-9_-]{1,100}$/.test(o.key)||o.kind==='gem'&&!(Number.isInteger(Number(o.key))&&Number(o.key)>=0&&Number(o.key)<GEM_KINDS)||o.kind==='material'&&!validMaterialKey(o.key)||['ore','dust'].includes(o.kind)&&o.key!=='')throw Error('素材商品無效');ids.add(o.id);}p.market=JSON.parse(JSON.stringify(m));}return p;};
+const update08ValidateParty=validateParty;validateParty=function(data){const p=update08ValidateParty(data);const tasks=p.members.flatMap(h=>h.board.tasks);if(new Set(tasks.map(q=>q.id)).size>12)throw Error('共用委託超過遷移容量');for(const q of tasks)if(q.job!==undefined&&(!Number.isInteger(q.job)||q.job<0||q.job>3))throw Error('委託裝備職業無效');const m=data.market;if(m!==undefined){const validMaterialKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!/[<>]/.test(key)&&!['__proto__','constructor','prototype'].includes(key);if(!m||!Number.isSafeInteger(m.serial)||m.serial<1||!Array.isArray(m.offers)||m.offers.length>100)throw Error('商店資料無效');const ids=new Set();for(const o of m.offers){if(!o||typeof o.id!=='string'||!/^\d+-\d+$/.test(o.id)||ids.has(o.id)||!['ore','dust','gem','material','item'].includes(o.kind)||!Number.isInteger(o.qty)||o.qty<1||o.qty>10000||!Number.isInteger(o.price)||o.price<0||o.price>1e9||typeof o.sold!=='boolean'||typeof o.key!=='string'||o.kind==='item'&&!/^[A-Za-z0-9_-]{1,100}$/.test(o.key)||o.kind==='gem'&&!(Number.isInteger(gemIndex(o.key))&&gemIndex(o.key)>=0&&gemIndex(o.key)<GEM_KINDS)||o.kind==='material'&&!validMaterialKey(o.key)||['ore','dust'].includes(o.kind)&&o.key!=='')throw Error('素材商品無效');ids.add(o.id);}p.market=JSON.parse(JSON.stringify(m));}return p;};
 
 // Combat-only counters are per open session; purchases and spending cannot alter totals.
 let expeditionLoot={kills:0,items:new Map()};
@@ -1258,7 +1267,7 @@ function normalizeRuntimeBalance(input){
   if(out.affixes.rerollCost.gold<0||out.affixes.rerollCost.dustPerRoll<0)throw Error('rerollCost 不可為負數');
   return out;
 }
-const BASE_BALANCE_SNAPSHOT={classes:JSON.parse(JSON.stringify(CLASSES)),skillElements:JSON.parse(JSON.stringify(SKILL_ELEMENTS)),support:JSON.parse(JSON.stringify(SUPPORT)),itemForms:JSON.parse(JSON.stringify(ITEM_FORMS))};
+const BASE_BALANCE_SNAPSHOT={classes:JSON.parse(JSON.stringify(CLASSES)),support:JSON.parse(JSON.stringify(SUPPORT)),itemForms:JSON.parse(JSON.stringify(ITEM_FORMS))};
 function replaceArray(target,source){target.splice(0,target.length,...JSON.parse(JSON.stringify(source)));}
 // v0.168: the second class was removed; no skill waits for it.
 function skillRequiresAdvanced(){return false;}
@@ -1267,7 +1276,7 @@ function skillPrerequisites(sk){
   return rows.slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:Number(req?.skill),level:Number.isInteger(req?.level)&&req.level>0?req.level:1})).filter(req=>Number.isInteger(req.skill));
 }
 function skillPrerequisiteLevel(req,s=state){
-  return req?.type==='support'?(s.supportLevels?.[req.skill]||0):(s.skills?.[req.skill]||0);
+  return req?.type==='support'?(levelAt(s,'support',req.skill)||0):(levelAt(s,'core',req.skill)||0);
 }
 function skillPrerequisitesMet(sk,s=state){
   return skillPrerequisites(sk).every(req=>{
@@ -1275,17 +1284,17 @@ function skillPrerequisitesMet(sk,s=state){
     return req.skill>=0&&req.skill<(list?.length||0)&&skillPrerequisiteLevel(req,s)>=req.level;
   });
 }
-function syncHeroSkillArrays(h){initHero(h);const supportCount=SUPPORT[h.job].length;if(h.supportLevels.length>supportCount)h.supportLevels.length=supportCount;h.supportSlots=h.supportSlots.map(i=>i!==null&&(!SUPPORT[h.job][i]||!h.supportLevels[i])?null:i);const n=CLASSES[h.job].skills.length;while(h.skills.length<n)h.skills.push(0);while(h.sockets.length<n)h.sockets.push(null);if(h.skills.length>n)h.skills.length=n;if(h.sockets.length>n)h.sockets.length=n;h.active=h.active.map(i=>Number.isInteger(i)&&i<n?i:null);ensureProcSlots(h);}
+function syncHeroSkillArrays(h){initHero(h);const supportCount=SUPPORT[h.job].length;for(const id of Object.keys(h.supportLevels))if(skillIndexOf(h.job,'support',id)<0)delete h.supportLevels[id];h.supportSlots=h.supportSlots.map(id=>id!==null&&!skillLevel(h,'support',id)?null:id);const n=CLASSES[h.job].skills.length;h.skills??={};for(const id of Object.keys(h.skills))if(skillIndexOf(h.job,'core',id)<0)delete h.skills[id];h.active=h.active.map(id=>typeof id==='string'&&skillIndexOf(h.job,'core',id)>=0?id:null);ensureProcSlots(h);}
 function syncAllHeroSkillArrays(){if(party)party.members.forEach(syncHeroSkillArrays);else if(state)syncHeroSkillArrays(state);}
 function shuffleCopy(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
-function coreSkillTargets(sk){const alive=foes.filter(e=>e.hp>0),m=sk[6]||{},requested=m.target==='enemies'?alive.length:Math.max(1,Math.floor(Number(m.maxTargets)||1));if(m.target==='enemies'||requested>1)return requested>=alive.length?alive:shuffleCopy(alive).slice(0,requested);const eligible=alive.filter(enemyAvailableForSingleTarget);return eligible.length?shuffleCopy(eligible).slice(0,1):[];}
-function coreSkillElement(job,i){return SKILL_ELEMENTS[job]?.[i]||'physical';}
+function coreSkillTargets(sk,h){const alive=foes.filter(e=>e.hp>0),m=sk[6]||{},requested=m.target==='enemies'?alive.length:Math.max(1,Math.floor(Number(m.maxTargets)||1));if(m.target==='enemies'||requested>1)return preferCursed(requested>=alive.length?alive:preferCursed(shuffleCopy(alive),h).slice(0,requested),h);const eligible=alive.filter(enemyAvailableForSingleTarget);return eligible.length?preferCursed(shuffleCopy(eligible),h).slice(0,1):[];}
+function coreSkillElement(job,id){return coreSkillById(job,id)?.[6]?.element||'physical';}
 
 // Core attacks now honor maxTargets. When fewer monsters exist, all are hit; otherwise targets are chosen randomly without replacement.
-performHeroBasic=function(h){ensureProcSlots(h);const v=battleStats(h),target=foes.find(enemyAvailableForSingleTarget);if(!target)return;const d=resolveHit(target,v.atk,h,weaponElement(h),Math.random()<v.crit);note(characterName(h)+' 普攻 → '+combatEnemyName(target)+' '+d+' 傷害','playerDamage');for(const i of h.procSlots){if(!foes.some(e=>e.hp>0))break;if(i!==null&&validProcIndex(h,i)&&Math.random()<procChance(i,h))castPartySkill(h,i,v);}};
-socket=function(i,value){let g=Number(value);if(!Number.isInteger(i)||i<0||i>=CLASSES[state.job].skills.length||!state.skills[i]||!Number.isInteger(g)||g< -1||g>=GEMS.length||g>=0&&!gemCompatible(g,state.job,i))return;let old=state.sockets[i]??null;if(g===old)return;if(g>=0&&state.gems[g]<1)return;if(old!==null)state.gems[old]++;state.sockets[i]=g<0?null:g;if(g>=0)state.gems[g]--;save();render();};
+performHeroBasic=function(h){ensureProcSlots(h);const v=battleStats(h),target=preferCursed(foes.filter(enemyAvailableForSingleTarget),h)[0];if(!target)return;const crit=Math.random()<v.crit,d=resolveHit(target,v.atk,h,weaponElement(h),crit);note(characterName(h)+' 普攻 → '+combatEnemyName(target)+' '+combatHitText(target,d,crit),'playerDamage');for(const id of h.procSlots){if(!foes.some(e=>e.hp>0))break;if(validProcSkill(h,id)&&Math.random()<procChance(id,h))castPartySkill(h,id,v);}};
+socket=function(id,value){let g=Number(value);if(!coreSkillById(state.job,id)||!skillLevel(state,'core',id)||!Number.isInteger(g)||g< -1||g>=GEMS.length||g>=0&&!gemCompatible(g,state.job,id))return;let old=state.sockets[id]??null;if(g===old)return;if(g>=0&&state.gems[g]<1)return;if(old!==null)state.gems[old]++;if(g<0)delete state.sockets[id];else state.sockets[id]=g;if(g>=0)state.gems[g]--;save();render();};
 
-function exportableBalance(){return {schema:BALANCE_SCHEMA,_reference:balanceReference(),notes:['核心技能支援 active/proc。','maxTargets > 1 時，從存活敵人隨機抽取且不重複；target=enemies 表示全部存活敵人。','可直接在 skills 或 equipmentForms 陣列新增資料；新增技能會自動建立技能等級與寶石插槽。','balance 內的數值會實際影響遊戲；_reference 僅為中文對照說明，不參與計算。','proc 技能使用 2 個觸發槽；只有配置技能會在普攻後判定。','procBaseChance 為 Lv1 基礎觸發率，procChancePerLevel 為每次升級增加率。','核心技能 powerPerLevel 為每次升級直接加到基礎倍率的數值；基礎倍率即 Lv1 倍率，實際倍率 = 基礎倍率 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','輔助技能 effectPerLevel 為每次升級直接加到基礎效果的數值；基礎效果即 Lv1 效果，實際效果 = 基礎效果 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','核心與輔助技能皆可設定最多 3 個前置技能，前置可來自主動、觸發或輔助技能，且必須同時滿足各自需求等級才可學習／升級。'],balance:cloneBalance(GAME_BALANCE),classes:CLASSES.map((c,job)=>({id:job,name:c.name,advanced:c.advanced,hp:c.hp,atk:c.atk,def:c.def,main:c.main,skills:c.skills.map((sk,i)=>({id:`job${job}-skill${i}`,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:sk[3],power:sk[4],powerPerLevel:Number.isFinite(sk[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.18),effect:sk[5],element:coreSkillElement(job,i),maxTargets:sk[6]?.target==='enemies'?99:(sk[6]?.maxTargets||1),requiresAdvanced:skillRequiresAdvanced(sk,i),...Object.fromEntries((sk[6]?.commonEffectKeys||[]).map(k=>[k,sk[6][k]])),prerequisites:skillPrerequisites(sk),...(sk[1]==='proc'?{procBaseChance:ensureProcSkillMeta(job,i).procBaseChance,procChancePerLevel:ensureProcSkillMeta(job,i).procChancePerLevel}:{})}))})),supportSkills:SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,prerequisites:skillPrerequisites(sk)}))),equipmentForms:ITEM_FORMS.map((jobs,job)=>jobs.map((slots,slot)=>slots.map((form,i)=>({id:`job${job}-slot${slot}-form${i}`,...form}))))};}
+function exportableBalance(){return {schema:BALANCE_SCHEMA,_reference:balanceReference(),notes:['核心技能支援 active/proc。','maxTargets > 1 時，從存活敵人隨機抽取且不重複；target=enemies 表示全部存活敵人。','可直接在 skills 或 equipmentForms 陣列新增資料；新增技能會自動建立技能等級與寶石插槽。','balance 內的數值會實際影響遊戲；_reference 僅為中文對照說明，不參與計算。','proc 技能使用 2 個觸發槽；只有配置技能會在普攻後判定。','procBaseChance 為 Lv1 基礎觸發率，procChancePerLevel 為每次升級增加率。','核心技能 powerPerLevel 為每次升級直接加到基礎倍率的數值；基礎倍率即 Lv1 倍率，實際倍率 = 基礎倍率 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','輔助技能 effectPerLevel 為每次升級直接加到基礎效果的數值；基礎效果即 Lv1 效果，實際效果 = 基礎效果 + (技能等級 - 1) × 每級倍率；缺少時沿用舊版全域 effectPerExtraLevel。','核心與輔助技能皆可設定最多 3 個前置技能，前置可來自主動、觸發或輔助技能，且必須同時滿足各自需求等級才可學習／升級。'],balance:cloneBalance(GAME_BALANCE),classes:CLASSES.map((c,job)=>({id:c.id,name:c.name,advanced:c.advanced,hp:c.hp,atk:c.atk,def:c.def,main:c.main,skills:c.skills.map((sk,i)=>({id:`job${job}-skill${i}`,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:sk[3],power:sk[4],powerPerLevel:Number.isFinite(sk[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.18),effect:sk[5],element:sk[6]?.element||'physical',maxTargets:sk[6]?.target==='enemies'?99:(sk[6]?.maxTargets||1),requiresAdvanced:skillRequiresAdvanced(sk,i),...Object.fromEntries((sk[6]?.commonEffectKeys||[]).map(k=>[k,sk[6][k]])),prerequisites:skillPrerequisites(sk),...(sk[1]==='proc'?{procBaseChance:ensureProcSkillMetaOf(sk).procBaseChance,procChancePerLevel:ensureProcSkillMetaOf(sk).procChancePerLevel}:{})}))})),supportSkills:SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,prerequisites:skillPrerequisites(sk)}))),equipmentForms:ITEM_FORMS.map((jobs,job)=>jobs.map((slots,slot)=>slots.map((form,i)=>({id:`job${job}-slot${slot}-form${i}`,...form}))))};}
 function balanceConfigPrerequisites(sk){return Array.isArray(sk?.prerequisites)?sk.prerequisites:(Number.isInteger(sk?.prerequisiteSkill)?[{skill:sk.prerequisiteSkill,level:sk.prerequisiteLevel}]:[]);}
 function validateBalanceConfigCore(input){const data=JSON.parse(JSON.stringify(input));if(data&&Array.isArray(data.equipmentForms))normalizeEquipmentFormsArray(data.equipmentForms);if(!data||data.schema!==BALANCE_SCHEMA||!Array.isArray(data.classes)||data.classes.length!==CLASSES.length||!Array.isArray(data.equipmentForms)||data.equipmentForms.length!==ITEM_FORMS.length)throw Error('測試設定格式或版本不符');data.balance=normalizeRuntimeBalance(data.balance);const effects=new Set(['revive','damage','heal','shield','drain','applyStatus','polymorph','freeze','frost','summonMorphTrap','summonFreezeTrap','fear','tauntRage','summonAllies','resetBasic']),acts=new Set(['active','proc']),elements=new Set(Object.keys(ELEMENTS)),exclusiveKeys=new Set(['gearAtkPct','gearHpPct','gearDefPct','attackPct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus']),legacyNumeric=new Set(['atk','hp','def','mp','mpRegen','crit','critDamage','pierce','lifesteal','evasion','elementBonus']);const legacyProc=legacyProcRates(data.balanceSettings);data.classes.forEach((c,job)=>{if(!c||!Number.isFinite(c.hp)||c.hp<=0||!Number.isFinite(c.atk)||c.atk<=0||!Number.isFinite(c.def)||c.def<0||!Array.isArray(c.skills)||!c.skills.length)throw Error('職業資料無效：'+job);c.skills.forEach((sk,i)=>{if(sk&&!Number.isFinite(sk.powerPerLevel))sk.powerPerLevel=Number(data.balanceSettings?.skills?.core?.effectPerExtraLevel??.18);if(sk&&sk.powerPerLevel<0)throw Error(`技能每級倍率無效：${job}-${i}`);if(sk?.activation==='proc'){if(!Number.isFinite(sk.procBaseChance))sk.procBaseChance=legacyProc.base;if(!Number.isFinite(sk.procChancePerLevel))sk.procChancePerLevel=legacyProc.per;if(sk.procBaseChance<0||sk.procBaseChance>1||sk.procChancePerLevel<0||sk.procChancePerLevel>1)throw Error(`普攻觸發率設定無效：${job}-${i}`);}if(!sk||typeof sk.name!=='string'||!acts.has(sk.activation)||!Number.isInteger(sk.requiredLevel)||sk.requiredLevel<0||!Number.isFinite(sk.cooldown)||sk.cooldown<0||!Number.isFinite(sk.power)||sk.power<0||!effects.has(sk.effect)||!elements.has(sk.element)||!Number.isFinite(sk.maxTargets)||sk.maxTargets<1)throw Error(`技能資料無效：${job}-${i}`);});});
 for(let job=0;job<data.classes.length;job++){
@@ -1315,15 +1324,15 @@ for(let job=0;job<data.classes.length;job++){
   };
   for(const owner of owners)visit(owner.type+':'+owner.index,new Set());
 }
-data.equipmentForms.forEach((jobs,job)=>{if(!Array.isArray(jobs)||jobs.length!==4)throw Error('裝備部位資料無效：'+job);jobs.forEach((forms,slot)=>{if(!Array.isArray(forms))throw Error(`裝備類型不可為空：${job}-${slot}`);forms.forEach((f,i)=>{if(!f||typeof f.name!=='string')throw Error(`裝備資料無效：${job}-${slot}-${i}`);if(f.element!==undefined&&!elements.has(f.element))throw Error('裝備元素無效');if(f.wearableJobs!==undefined&&(!Array.isArray(f.wearableJobs)||!f.wearableJobs.length||f.wearableJobs.some(j=>!Number.isInteger(j)||j<0||j>=CLASSES.length)))throw Error(`裝備可穿戴職業無效：${job}-${slot}-${i}`);for(const [k,v] of Object.entries(f)){if(['id','name','element','wearableJobs','exclusive','fixedEffects','textStyleId'].includes(k))continue;if(k==='baseStat'){if(v!=='defense'||slot!==2)throw Error(`裝備基礎數值類型無效：${job}-${slot}-${i}`);continue;}if(!legacyNumeric.has(k)||!Number.isFinite(v))throw Error(`未知或無效裝備欄位：${job}-${slot}-${i}-${k}`);}if(f.exclusive!==undefined){if(!f.exclusive||typeof f.exclusive!=='object'||Array.isArray(f.exclusive))throw Error(`裝備專屬屬性無效：${job}-${slot}-${i}`);for(const [k,v] of Object.entries(f.exclusive))if(!exclusiveKeys.has(k)||!Number.isFinite(v)||v<-100||v>500)throw Error(`裝備專屬屬性無效：${job}-${slot}-${i}-${k}`);}});});});
+data.equipmentForms.forEach((jobs,job)=>{if(!Array.isArray(jobs)||jobs.length!==4)throw Error('裝備部位資料無效：'+job);jobs.forEach((forms,slot)=>{if(!Array.isArray(forms))throw Error(`裝備類型不可為空：${job}-${slot}`);forms.forEach((f,i)=>{if(!f||typeof f.name!=='string')throw Error(`裝備資料無效：${job}-${slot}-${i}`);if(f.element!==undefined&&!elements.has(f.element))throw Error('裝備元素無效');if(f.wearableJobs!==undefined&&(!Array.isArray(f.wearableJobs)||!f.wearableJobs.length||f.wearableJobs.some(j=>!Number.isInteger(j)||j<0||j>=CLASSES.length)))throw Error(`裝備可穿戴職業無效：${job}-${slot}-${i}`);for(const [k,v] of Object.entries(f)){if(['id','name','element','wearableJobs','exclusive','fixedEffects','textStyleId'].includes(k))continue;if(k==='weaponType'){if(typeof v!=='string'||!/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(v))throw Error(`裝備武器類型無效：${job}-${slot}-${i}`);continue;}if(k==='baseStat'){if(v!=='defense'||slot!==2)throw Error(`裝備基礎數值類型無效：${job}-${slot}-${i}`);continue;}if(!legacyNumeric.has(k)||!Number.isFinite(v))throw Error(`未知或無效裝備欄位：${job}-${slot}-${i}-${k}`);}if(f.exclusive!==undefined){if(!f.exclusive||typeof f.exclusive!=='object'||Array.isArray(f.exclusive))throw Error(`裝備專屬屬性無效：${job}-${slot}-${i}`);for(const [k,v] of Object.entries(f.exclusive))if(!exclusiveKeys.has(k)||!Number.isFinite(v)||v<-100||v>500)throw Error(`裝備專屬屬性無效：${job}-${slot}-${i}-${k}`);}});});});
  /* v0.215: a class group may leave a slot empty (armor is one shared template); every class still needs a template it can wear in each slot. */
  for(let job=0;job<CLASSES.length;job++)for(let slot=0;slot<4;slot++)if(!data.equipmentForms.slice(0,CLASSES.length).some((slots,group)=>(slots[slot]||[]).some(f=>(Array.isArray(f.wearableJobs)?f.wearableJobs:(slot===1?CLASSES.map((_,i)=>i):[group])).includes(job))))throw Error(`裝備類型不可為空：${job}-${slot}`);
  return data;}
 function validateBalanceConfig(data){return validateBalanceConfigCore(data);}
-function applyBalanceConfig(data,{persist=true}={}){data=validateBalanceConfig(JSON.parse(JSON.stringify(data)));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);SKILL_ELEMENTS[job]=c.skills.map(sk=>sk.element);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
+function applyBalanceConfig(data,{persist=true}={}){data=validateBalanceConfig((globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(data))));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];if(typeof c.id==='string'&&/^[a-z][a-z0-9-]{0,59}$/.test(c.id))target.id=c.id;for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{element:sk.element||'physical',commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
 function exportBalanceJSON(){const blob=new Blob([JSON.stringify(exportableBalance(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='emberwild-balance-test.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已匯出測試設定 JSON');}
 async function importBalanceJSON(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return false;try{if(f.size>4e6)throw Error('檔案過大');const data=JSON.parse(await f.text());if(applyBalanceConfig(data)===false){toast('測試設定未套用：隊伍正在探索或戰鬥中，請先停止後再匯入');return false;}toast('測試設定已套用；重新開啟仍會保留');return true;}catch(e){toast('測試設定匯入失敗：'+e.message);return false;}}
-function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);replaceArray(CLASSES,BASE_BALANCE_SNAPSHOT.classes);replaceArray(SKILL_ELEMENTS,BASE_BALANCE_SNAPSHOT.skillElements);replaceArray(SUPPORT,BASE_BALANCE_SNAPSHOT.support);replaceArray(ITEM_FORMS,BASE_BALANCE_SNAPSHOT.itemForms);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(state)render();toast('已恢復 HTML 內建預設設定');}
+function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);replaceArray(CLASSES,BASE_BALANCE_SNAPSHOT.classes);replaceArray(SUPPORT,BASE_BALANCE_SNAPSHOT.support);replaceArray(ITEM_FORMS,BASE_BALANCE_SNAPSHOT.itemForms);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(state)render();toast('已恢復 HTML 內建預設設定');}
 function showBalanceToolsAccess(){const modal=$('modal');modal.innerHTML=`<h2>測試設定 JSON</h2><p class="small">請輸入密碼後開啟測試設定工具。</p><label>密碼 <input id="balance-tools-password" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')unlockBalanceTools()"></label><div class="actions"><button class="primary" onclick="unlockBalanceTools()">確認</button><button onclick="closeModal()">取消</button></div>`;modal.showModal();setTimeout(()=>$('balance-tools-password')?.focus(),0);}
 function unlockBalanceTools(){const input=$('balance-tools-password');if(!input||input.value!=='781206')return toast('密碼錯誤');$('modal').innerHTML=`<h2>測試設定 JSON</h2><p class="small">可匯出／匯入測試平衡設定，或恢復 HTML 內建預設值。</p><div class="actions"><button onclick="exportBalanceJSON()">匯出測試設定</button><label class="button">匯入測試設定<input type="file" accept=".json" onchange="importBalanceJSON(event)" hidden></label><button onclick="resetBalanceJSON()">恢復預設設定</button><button onclick="closeModal()">關閉</button></div>`;}
 
@@ -1442,8 +1451,10 @@ refreshGlobalJournal=function(){
  const position=canKeep?captureBattleLogScroll(oldLive):null;
  stableBattleLogRefreshGlobalJournal();
  const fresh=$('liveLog');
- if(canKeep&&fresh){if(fresh!==oldLive)fresh.replaceWith(oldLive);syncBattleLogHeader(oldLive);restoreBattleLogScroll(position);}
- else if(fresh){markBattleLogGeneration(fresh);scrollBattleLogToBottom(fresh);}
+ // A caller that changes more of the page first can hold the scroll restore (it reads the layout) until its own writes are done.
+ const settle=()=>{if(canKeep&&fresh){if(fresh!==oldLive)fresh.replaceWith(oldLive);syncBattleLogHeader(oldLive);restoreBattleLogScroll(position);}
+ else if(fresh){markBattleLogGeneration(fresh);scrollBattleLogToBottom(fresh);}};
+ if(Array.isArray(globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL))globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL.push(settle);else settle();
 };
 
 
@@ -1469,14 +1480,14 @@ function ensureDescriptionMeta(){
 function defaultShopDescription(item){return globalThis.EmberwildInventoryIcons?.descriptionDefaults['item:'+item.id]??'';}
 ensureDescriptionMeta();
 
-function coreSkillFlavor(job,i){return CLASSES[job]?.skills?.[i]?.[6]?.description||'';}
+function coreSkillFlavor(job,id){return coreSkillById(job,id)?.[6]?.description||'';}
 function coreSkillTargetText(sk){const meta=sk?.[6]||{};if(sk?.[5]==='heal')return '生命比例最低的存活隊員';if(sk?.[5]==='shield')return '自己';if(meta.target==='enemies'||Number(meta.maxTargets)>=99)return '全部存活敵人';const n=Math.max(1,Math.floor(Number(meta.maxTargets)||1));return n===1?'1 名敵人':`隨機 ${n} 名敵人`;}
 // Keep legacy callers useful, but return only the hand-written description.
-skillDescription=function(i){return esc(coreSkillFlavor(state.job,i));};
+skillDescription=function(id){return esc(coreSkillFlavor(state.job,id));};
 
 
 const update11DefaultItemShape=SHOP.filter(item=>!EmberwildTimedBoosts.isItem(item)).map(item=>({id:item.id,type:item.type,element:item.element??null}));
-function normalizeDescriptionBalance(input){const data=JSON.parse(JSON.stringify(input));if(Array.isArray(data.items))data.items=data.items.filter(item=>item?.id!=='mana'&&item?.type!=='mana');if(Array.isArray(data.classes))data.classes.forEach((c,job)=>{if(Array.isArray(c?.skills))c.skills.forEach((sk,i)=>{if(typeof sk.description!=='string')sk.description=coreSkillFlavor(job,i)||'';});});if(Array.isArray(data.supportSkills))data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))list.forEach((sk,i)=>{if(typeof sk.description!=='string')sk.description=SUPPORT[job]?.[i]?.description||SUPPORT_SKILL_DEFAULT_DESCRIPTIONS[job]?.[i]||'';});});if(!Array.isArray(data.items))data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return EmberwildHealingPotions.migrate(EmberwildTimedBoosts.migrateConfig(data));}
+function normalizeDescriptionBalance(input){const data=JSON.parse(JSON.stringify(input));if(Array.isArray(data.items))data.items=data.items.filter(item=>item?.id!=='mana'&&item?.type!=='mana').map(item=>item&&typeof item==='object'&&typeof item.description!=='string'?{...item,description:typeof item.desc==='string'?item.desc:defaultShopDescription(item)}:item);if(Array.isArray(data.classes))data.classes.forEach((c,job)=>{if(Array.isArray(c?.skills))c.skills.forEach((sk,i)=>{if(typeof sk.description!=='string')sk.description=coreRowFor(job,sk.id)?.[6]?.description||'';});});if(Array.isArray(data.supportSkills))data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))list.forEach((sk,i)=>{if(typeof sk.description!=='string')sk.description=SUPPORT[job]?.[i]?.description||SUPPORT_SKILL_DEFAULT_DESCRIPTIONS[job]?.[i]||'';});});if(!Array.isArray(data.items))data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return EmberwildHealingPotions.migrate(EmberwildTimedBoosts.migrateConfig(data));}
 function validateDescriptionItems(items){
  if(!Array.isArray(items))throw Error('道具資料無效');
  // 治療藥水屬於可由平衡編輯器新增的動態品項。這段驗證會在後續
@@ -1502,7 +1513,7 @@ function validateDescriptionItems(items){
  return items;
 }
 const update11ExportableBalance=exportableBalance;
-exportableBalance=function(){ensureDescriptionMeta();const data=update11ExportableBalance();data.notes=[...(data.notes||[]),'description 為完全手寫的顯示文字，不參與技能或道具效果計算。','技能的倍率、目標數、冷卻、觸發率等「詳細」文字由結構化參數自動產生，不要把這些數值重複寫進 description。','items 為商店消耗道具；description 可自由改寫，實際效果仍依 type / element / duration 等欄位與既有機制執行。'];data.classes.forEach((c,job)=>c.skills.forEach((sk,i)=>sk.description=coreSkillFlavor(job,i)));data.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,description:sk.description||''})));data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return data;};
+exportableBalance=function(){ensureDescriptionMeta();const data=update11ExportableBalance();data.notes=[...(data.notes||[]),'description 為完全手寫的顯示文字，不參與技能或道具效果計算。','技能的倍率、目標數、冷卻、觸發率等「詳細」文字由結構化參數自動產生，不要把這些數值重複寫進 description。','items 為商店消耗道具；description 可自由改寫，實際效果仍依 type / element / duration 等欄位與既有機制執行。'];data.classes.forEach((c,job)=>c.skills.forEach(sk=>sk.description=coreRowFor(job,sk.id)?.[6]?.description||''));data.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,description:sk.description||''})));data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return data;};
 const update11ApplyBalanceConfig=applyBalanceConfig;
 applyBalanceConfig=function(input,{persist=true}={}){const data=normalizeDescriptionBalance(input);validateDescriptionItems(data.items);update11ApplyBalanceConfig(data,{persist:false});data.classes.forEach((c,job)=>c.skills.forEach((source,i)=>{const sk=CLASSES[job]?.skills?.[i];if(!sk)return;if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};sk[6].description=source.description||'';}));SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>{sk.description=data.supportSkills?.[job]?.[i]?.description||'';}));replaceArray(SHOP,data.items.map(item=>{const copy={...item};copy.desc=copy.description||'';return copy;}));if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state)render();};
 const UPDATE11_DEFAULT_BALANCE=JSON.parse(JSON.stringify(exportableBalance()));
@@ -1558,7 +1569,7 @@ const update12ExportableBalance=exportableBalance;
 exportableBalance=function(){const data=update12ExportableBalance();data.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);data.notes=[...(data.notes||[]),'balanceSettings 為原先寫死在 HTML 的遊戲平衡數值；缺少欄位時使用 HTML 內建預設值。'];return data;};
 const update12ApplyBalanceConfig=applyBalanceConfig;
 applyBalanceConfig=function(input,{persist=true}={}){
-  const copy=JSON.parse(JSON.stringify(input));copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);
+  const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}
   const result=update12ApplyBalanceConfig(copy,{persist:false});
   GAMEPLAY_SETTINGS=cloneGameplaySettings(copy.balanceSettings);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
   if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
@@ -1622,9 +1633,16 @@ try{
 render();window.emberwildBootComplete=true;timer=setInterval(()=>{if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)tick();},50);setInterval(()=>{if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)save();},5000);window.addEventListener('beforeunload',()=>{if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)save();});
 
 /* Unified equipment quality: equipment itself has no rarity; quality comes from highest affix rank. */
+// v0.306 display tier: the colour and the rarity shown for a piece of gear come from its highest affix rarity
+// (普通 white, 精良 green, 稀有 blue, 傳說 gold); gear without an affix is grey ('none', 無詞綴). Tokens keep their rarity.
+// gearQualityRank stays the economy rank (sell price, salvage), which also counts BOSS gear as 稀有 or better.
+function gearAffixTier(g){if(!g)return -1;if(globalThis.EmberwildTokens?.isToken?.(g))return Math.max(0,Math.min(3,Number(g.rar)||0));return Array.isArray(g.affix)&&g.affix.some(Boolean)?Math.max(...g.affix.filter(Boolean).map(a=>Math.max(0,Math.min(3,Number(a.rank)||0)))):-1;}
+function gearTierKey(g){const t=gearAffixTier(g);return t<0?'none':String(t);}
+function gearTierName(g){const t=gearAffixTier(g);return t<0?'無詞綴':AFFIX_RANK[t];}
 function gearQualityRank(g){return Array.isArray(g.affix)&&g.affix.length?Math.max(...g.affix.map(a=>Math.max(0,Math.min(3,Number(a.rank)||0)))):0;}
-equipmentNameClass=function(g){const rank=gearQualityRank(g);return rank===3&&(g.plus||0)>=RULES.enhanceMax?'effect-rainbow':'effect-quality-'+rank;};
-equipmentNameHTML=function(g){const rank=gearQualityRank(g);return `<span class="enhanced-name ${equipmentNameClass(g)}" title="最高詞條：${AFFIX_RANK[rank]}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;};
+// 傳說詞綴：強化 +10 以上為彩色，強化滿級（未達 +10）為金色。
+equipmentNameClass=function(g){const rank=gearAffixTier(g),plus=g.plus||0;return rank===3&&plus>=10?'effect-rainbow':rank===3&&plus>=RULES.enhanceMax?'effect-quality-3 effect-max-gold':'effect-quality-'+gearTierKey(g);};
+equipmentNameHTML=function(g){const rank=gearQualityRank(g);return `<span class="enhanced-name ${equipmentNameClass(g)}" title="附加能力：${gearTierName(g)}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;};
 
 // Legacy rar is retained only for save compatibility. It no longer changes equipment power or presentation.
 
@@ -1639,7 +1657,7 @@ filters={slot:normalizedSlot,job:normalizedJob,boss:'all',effectRank:normalizedE
 filteredGear=function(){const members=party?.members?.length?party.members:[state],equippedIds=filters.hideEquipped?new Set(members.flatMap(h=>Array.isArray(h.equipped)?h.equipped.filter(Boolean):[])):null;return state.bag.filter(g=>(typeof isPartnerEnlisted!=='function'||!gearWearer(g.id)||isPartnerEnlisted(gearWearer(g.id)))&&(filters.slot==='all'||g.slot===Number(filters.slot))&&(filters.job==='all'||gearWearableJobs(g).includes(Number(filters.job)))&&(filters.boss==='all'||(filters.boss==='boss')===(g.boss!==undefined))&&(filters.effectRank==='all'||gearQualityRank(g)===Number(filters.effectRank))&&(!equippedIds||!equippedIds.has(g.id))).sort((a,b)=>Number(!!gearWearer(b.id))-Number(!!gearWearer(a.id))||gearQualityRank(b)-gearQualityRank(a));};
 gearFilters=function(){return `<div class="filters"><label>部位<select onchange="setFilter('slot',this.value)">${[['all','全部部位'],[0,'武器'],[1,'護甲'],[2,'副手'],[3,'飾品']].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.slot)?'selected':''}>${n}</option>`).join('')}</select></label><label>職業<select onchange="setFilter('job',this.value)">${[['all','全部職業'],...CLASSES.map((c,i)=>[i,c.name])].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.job)?'selected':''}>${n}</option>`).join('')}</select></label><label>BOSS裝<select onchange="setFilter('boss',this.value)">${[['all','全部'],['normal','非 BOSS 裝'],['boss','BOSS 專屬裝']].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.boss)?'selected':''}>${n}</option>`).join('')}</select></label><label>最高詞條<select onchange="setFilter('effectRank',this.value)">${[['all','全部'],...AFFIX_RANK.map((n,i)=>[i,n])].map(([v,n])=>`<option value="${v}" ${String(v)===String(filters.effectRank)?'selected':''}>${n}</option>`).join('')}</select></label></div>`;};
 
-function qualityTag(g){return `${AFFIX_RANK[gearQualityRank(g)]}${g.boss!==undefined?' · BOSS 專屬':''}`;}
+function qualityTag(g){return `${gearTierName(g)}${g.boss!==undefined?' · BOSS 專屬':''}`;}
 
 
 forgeEquipmentOptions=function(selectedId){const worn=[],spare=[];for(const g of state.bag)(gearWearer(g.id)?worn:spare).push(g);worn.sort((a,b)=>gearWearer(a.id).job-gearWearer(b.id).job||a.slot-b.slot);const option=g=>{const wearer=gearWearer(g.id);return `<option value="${g.id}" ${g.id===selectedId?'selected':''}>${wearer?'【'+esc(characterName(wearer))+'穿戴】':'【'+gearWearableJobsText(g)+'】'} ${esc(equipmentDisplayName(g))} · ${AFFIX_RANK[gearQualityRank(g)]}${g.boss!==undefined?' · BOSS':''}</option>`;};return (worn.length?`<optgroup label="全隊已穿戴（${worn.length}）">${worn.map(option).join('')}</optgroup>`:'')+(spare.length?`<optgroup label="未穿戴（${spare.length}）">${spare.map(option).join('')}</optgroup>`:'');};

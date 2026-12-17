@@ -14,8 +14,12 @@ const staticOptions = {
   dotfiles: 'ignore',
   etag: false,
   lastModified: false,
-  setHeaders(res) {
-    res.setHeader('Cache-Control', 'no-store');
+  setHeaders(res, filePath) {
+    if (/[\\/]data[\\/]art[\\/].+\.(?:webp|png|jpe?g|svg)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+    } else {
+      res.setHeader('Cache-Control', 'no-store');
+    }
   },
 };
 

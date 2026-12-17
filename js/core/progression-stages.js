@@ -60,7 +60,7 @@
   function hasClearedMap1(p = getParty()) {
     if (!p) return false;
     const clears = p.mapClears || {};
-    const firstMapId = getSettings()?.maps?.catalog?.[0]?.id || 'map0';
+    const firstMapId = getSettings()?.maps?.catalog?.[0]?.id || 'map-nameless-forest';
     if (clears[firstMapId] || clears.map0) return true;
     const maxMap = Math.max(
       Number(p.map) || 0,
@@ -115,11 +115,6 @@
       title: '夥伴信物萃取',
       requirement: '獲得第一件怪物專屬裝備或累積滿 1 次 BOSS 挑戰進度解鎖'
     },
-    enhance: {
-      stage: 3,
-      title: '裝備強化（上限 +5）',
-      requirement: '通關地圖一 BOSS 或開啟第二張地圖後解鎖'
-    },
     bossCraft: {
       stage: 3,
       title: 'BOSS 素材鍛造',
@@ -132,7 +127,7 @@
     },
     reforge: {
       stage: 4,
-      title: '單條屬性洗鍊',
+      title: '洗鍊',
       requirement: '進入地圖二且人物達 Lv.10，或獲得第一顆寶石後解鎖'
     },
     socket: {

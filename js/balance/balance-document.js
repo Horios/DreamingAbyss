@@ -25,6 +25,8 @@
  function inspect(d,{complete=true,scope=null,report=null}={}){
   const errors=[],add=(p,r,o)=>errors.push(issue(p,r,o));
   if(!d||typeof d!=='object'||Array.isArray(d))return [issue('$','必須為 JSON 物件')];
+  // 資料以職業 id 引用職業；各系統驗證檢查的是遊戲載入後的內容（職業位置）。
+  {const R=root.EmberwildClassRefs||(typeof require==='function'?require('../character/class-refs.js'):null);if(R)d=R.toRuntime(structuredClone(d));}
   const ran=[],run=(name,fn)=>{if(scope&&!scope.touches(READS[name]))return;ran.push(name);fn();};
   run('preflight',()=>{
   if(d.schema!==SCHEMA)add('schema','不支援的 schema');
@@ -111,7 +113,7 @@
   for(const [job,c] of array(d.classes).entries())for(const [i,skill] of array(c?.skills).entries()){
    const u=skill.unlockConditions;if(!u)continue;
    for(const id of array(u.quests))if(!questIds.has(id))add('classes.'+job+'.skills.'+i+'.unlockConditions.quests','引用不存在的任務：'+id,skill);
-   for(const key of ['bossKills','eliteKills','bossEquipment'])for(const row of array(u[key]))if(Number.isInteger(mapCount)&&(row.mapIndex<-1||row.mapIndex>=mapCount))add('classes.'+job+'.skills.'+i+'.unlockConditions.'+key,'引用不存在的地圖',skill);
+   for(const key of ['bossKills','eliteKills','bossEquipment'])for(const row of array(u[key]))if(row?.mapId!=null&&!array(d.balanceSettings?.maps?.catalog).some(m=>m?.id===row.mapId))add('classes.'+job+'.skills.'+i+'.unlockConditions.'+key,'引用不存在的地圖',skill);
   }
   });
   run('wishingLake',()=>{if(d.wishingLake!==undefined&&root.EmberwildWishingLake)for(const reason of root.EmberwildWishingLake.issues(d.wishingLake,d))errors.push(issue('wishingLake',reason));});
@@ -131,7 +133,7 @@
  }
  function validate(input,domainValidate,defaults){const d=migrate(input,defaults);
   const typeErrors=[];
-  function types(v,b,p){if(b===null||b===undefined||v===undefined)return;if(v===null){if(['partnerId','unitPrice','control','durationSeconds'].includes(p.split('.').at(-1)))return;typeErrors.push(issue(p,'此欄位不可為 null'));return;}if(Array.isArray(b)){if(!Array.isArray(v)){typeErrors.push(issue(p,'必須為陣列'));return;}for(let i=0;i<v.length;i++)types(v[i],b[i]??b[0],p+'.'+i);return;}if(typeof b==='object'){if(!v||typeof v!=='object'||Array.isArray(v)){typeErrors.push(issue(p,'必須為物件'));return;}for(const k of Object.keys(v))types(v[k],b[k],p+'.'+k);return;}if(!/\.(key|value)$/.test(p)&&typeof v!==typeof b)typeErrors.push(issue(p,'型別必須為 '+typeof b));}
+  function types(v,b,p){if(b===null||b===undefined||v===undefined)return;if(v===null){const parts=p.split('.');if(['partnerId','unitPrice','control','durationSeconds'].includes(parts.at(-1))||parts.at(-2)==='affixes')return;/* 詞綴欄位允許空位 */typeErrors.push(issue(p,'此欄位不可為 null'));return;}if(Array.isArray(b)){if(!Array.isArray(v)){typeErrors.push(issue(p,'必須為陣列'));return;}for(let i=0;i<v.length;i++)types(v[i],b[i]??b[0],p+'.'+i);return;}if(typeof b==='object'){if(!v||typeof v!=='object'||Array.isArray(v)){typeErrors.push(issue(p,'必須為物件'));return;}for(const k of Object.keys(v))types(v[k],b[k],p+'.'+k);return;}if(!/\.(key|value)$/.test(p)&&typeof v!==typeof b)typeErrors.push(issue(p,'型別必須為 '+typeof b));}
   if(defaults)types(d,defaults,'$');if(typeErrors.length)throw Object.assign(Error(typeErrors.map(x=>x.system+' '+x.object+' '+x.field+'：'+x.reason).join('\n')),{issues:typeErrors});
 if(domainValidate){try{domainValidate(copy(d));}catch(e){throw Object.assign(Error(e.message),{issues:e.issues||[issue('domain',e.message)]});}}return d;}
  const api={READS,balanceModulesVersion:1,tutorialsVersion:1,textOverridesVersion:1,combatTimingVersion:1,independentActionsVersion:1,continuousExplorationVersion:1,wishingLakeVersion:1,healingPotionVersion:1,attributeGemsVersion:1,storyEquipmentLessonsVersion:1,skillSystemVersion:1,questEncountersVersion:1,consumableClockVersion:1,equipmentAcquisitionVersion:1,storyVersion:1,starterMailVersion:1,monsterDesignVersion:1,iconColorTemplatesVersion:1,inventoryIconsVersion:2,VERSION,SCHEMA,REQUIRED,copy,inspect,migrate,validate,itemDetailsVersion:2,craftingVersion:1};root.EmberwildBalanceDocument=api;if(typeof module==='object'&&module.exports)module.exports=api;

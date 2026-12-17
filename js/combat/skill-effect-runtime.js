@@ -18,9 +18,10 @@
     if(mode==='allies')return members(caster);
     if(mode==='weakest')return members(caster).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b)).slice(0,1);
     const opponents=isHero(caster)?foes.filter(e=>e.hp>0):living();
-    if(mode==='enemies'||sk.maxTargets>=99)return meta.targetLimit?opponents.slice(0,sk.maxTargets||1):opponents;
+    if(mode==='enemies'||sk.maxTargets>=99)return preferCursed(meta.targetLimit?opponents.slice(0,sk.maxTargets||1):opponents,caster);
     const n=Math.max(1,Math.floor(sk.maxTargets||1)),pool=isHero(caster)&&n===1?opponents.filter(enemyAvailableForSingleTarget):opponents;
-    return shuffleCopy(pool).slice(0,n);
+    // 第一個目標為主目標（法師優先選受詛咒的敵人）。
+    return preferCursed(shuffleCopy(pool),isHero(caster)?caster:null).slice(0,n);
   }
   function healing(caster,target,amount){
     const before=target.hp,value=Math.max(0,Math.round(isHero(caster)?healingAmount(caster,amount):amount));
@@ -38,7 +39,7 @@
         if(isHero(caster))recordCombatContribution(caster,'healing',target.hp);
         note(name(caster)+'・'+sk.name+' → '+name(target)+' 復活，生命 '+target.hp);continue;
       }
-      const raw=v.atk*power;
+      const raw=v.atk*power*(target!==xs[0]&&Number(meta.secondaryPowerRatio)>0?Number(meta.secondaryPowerRatio):1);
       if(effect==='heal'){
         const amount=healing(caster,target,raw);
         note(name(caster)+'・'+sk.name+' → '+name(target)+' 恢復 '+amount+' 生命');continue;
@@ -47,28 +48,31 @@
         if(isHero(target))applyPureShield(target,raw);else target.shield=Math.max(Number(target.shield)||0,Math.max(0,Math.round(raw)));
         note(name(caster)+'・'+sk.name+' → '+name(target)+' 護盾 '+Math.round(target.shield));continue;
       }
-      let dealt=0;
+      let dealt=0,crits=0,evades=0;
       for(let n=0;n<(meta.hitCount??1)&&target.hp>0;n++){
-        dealt+=isHero(caster)?resolveHit(target,raw,caster,sk.element,Math.random()<profile.critChance,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore}):sharedEnemySkillDamage(caster,target,raw,sk.element,sk);
+        const crit=isHero(caster)&&Math.random()<profile.critChance;if(crit)crits++;
+        const part=isHero(caster)?resolveHit(target,raw,caster,sk.element,crit,{critDamage:profile.critDamage,defensePenetration:profile.defensePenetration,defenseIgnore:profile.defenseIgnore}):sharedEnemySkillDamage(caster,target,raw,sk.element,sk);
+        if(isHero(caster)&&!part&&globalThis.__EMBERWILD_LAST_EVADED===target)evades++;dealt+=part;
       }
+      const hits=meta.hitCount??1,tags=[];if(crits)tags.push(hits>1?'暴擊 '+crits+' 次':'暴擊');if(evades&&dealt>0)tags.push('閃避 '+evades+' 次');
       total+=dealt;
-      note(name(caster)+'・'+sk.name+' → '+name(target)+' '+dealt+' 傷害'+((meta.hitCount??1)>1?'（'+meta.hitCount+' 段）':''),isHero(caster)?'playerDamage':'enemyDamage');
+      note(name(caster)+'・'+sk.name+' → '+name(target)+' '+(evades&&!dealt?'閃避':dealt+' 傷害')+(hits>1?'（'+hits+' 段）':'')+(tags.length?'（'+tags.join('，')+'）':''),isHero(caster)?'playerDamage':'enemyDamage');
     }
     if(effect==='drain')healing(caster,caster,total);
     return true;
   }
   const baseCast=castPartySkill;
-  castPartySkill=function(h,i,v){
-    const runtime=CLASSES[h?.job]?.skills?.[i],meta=runtime?.[6]||{},sk=runtime?{name:runtime[0],activation:runtime[1],effect:runtime[5],element:coreSkillElement(h.job,i),maxTargets:meta.maxTargets}:null;
-    if(!configured({...meta,effect:sk?.effect}))return baseCast(h,i,v);
-    if(!h||h.hp<=0||!h.skills?.[i]||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;
+  castPartySkill=function(h,id,v){
+    const runtime=coreSkillById(h?.job,id),meta=runtime?.[6]||{},sk=runtime?{name:runtime[0],activation:runtime[1],effect:runtime[5],element:coreSkillElement(h.job,id),maxTargets:meta.maxTargets}:null;
+    if(!configured({...meta,effect:sk?.effect}))return baseCast(h,id,v);
+    if(!h||h.hp<=0||!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;
     v=v||battleStats(h);
-    const tracker=status();tracker?.beginSkillCast?.(h,i);let ok=false;
+    const tracker=status();tracker?.beginSkillCast?.(h,id);let ok=false;
     try{
-      const power=skillPower(i,h)*(1+effectTotal(heroKey(h),'power'));ok=cast(h,sk,options(meta),v,power,skillCombatProfile(h,i,v));
+      const power=skillPower(id,h)*(1+effectTotal(heroKey(h),'power'));ok=cast(h,sk,options(meta),v,power,skillCombatProfile(h,id,v));
       
       return ok;
-    }finally{tracker?.endSkillCast?.(h,i,ok);}
+    }finally{tracker?.endSkillCast?.(h,id,ok);}
   };
   globalThis.EmberwildSkillEffectRuntime={configured,castEnemy(e,sk){const v=enemyBattleStats(e),power=sk.power*(1+effectTotal(e.id,'power'))*(1-Math.min(GAMEPLAY_SETTINGS.combat.caps.weaken,effectTotal(e.id,'weaken')));return cast(e,sk,options(sk.meta||{}),v,power,null);}};
   const validateBase=validateBalanceConfig;
@@ -95,13 +99,13 @@
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return out;
   };
   const detailBase=coreSkillDetail;
-  coreSkillDetail=function(job,i,h=state){
-    const sk=CLASSES[job]?.skills?.[i],m=sk?.[6]||{};let text=detailBase(job,i,h);
+  coreSkillDetail=function(job,id,h=state){
+    const sk=coreSkillById(job,id),m=sk?.[6]||{};let text=detailBase(job,id,h);
     if(!configured({...m,effect:sk?.[5]}))return text;
     const targets={self:'自己',weakest:'最低生命隊友',allies:'我方全體',enemy:'敵人',enemies:'敵方全體',fallen:'陣亡隊友',fallenAllies:'全體陣亡隊友'};
     const damage=['damage','drain'].includes(sk[5]),mode=m.commonEffectKeys?.includes('target')?m.target:schema.defaults(sk[5]).target;
     text=text.replace(/ · 目標 [^·]*/g,'');
-    if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(i,h)+' 回合':'普攻觸發率 '+Math.round(procChance(i,h)*100)+'% · 冷卻 無')+' · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
+    if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(id,h)+' 回合':'普攻觸發率 '+Math.round(procChance(id,h)*100)+'% · 冷卻 無')+' · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
     text+=' · 目標 '+(mode==='enemy'?(m.maxTargets>=99?'敵方全體':'敵人（最多 '+(m.maxTargets||1)+' 個）'):targets[mode]);
     if(damage&&(m.hitCount??1)>1)text+=' · 每目標 '+m.hitCount+' 段（每段完整倍率）';
     if(sk[5]==='revive')text+=' · 恢復最大生命 '+Math.round((m.reviveHpRatio??.25)*100)+'%';

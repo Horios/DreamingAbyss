@@ -1,6 +1,6 @@
 [
   {
-    "id": "partner10-passive1",
+    "id": "lorne-attack-boost",
     "name": "攻擊強化",
     "description": "達到解鎖的人物等級且啟用時常駐生效，不占技能槽。",
     "kind": "buff",
@@ -12,33 +12,7 @@
       }
     ],
     "requiredLevel": 8,
-    "partnerId": 10,
-    "timing": {
-      "cooldownSeconds": 0,
-      "mpCost": 0,
-      "castSeconds": 0,
-      "actionCostSeconds": 0,
-      "priority": 2,
-      "durationSeconds": 0,
-      "bossDurationSeconds": 0,
-      "tickIntervalSeconds": 6,
-      "condition": "always"
-    }
-  },
-  {
-    "id": "gel-recovery",
-    "name": "凝膠復原",
-    "description": "穿戴或由信物賦予時常駐生效：每秒恢復 1 點生命，戰鬥內外都生效。",
-    "kind": "buff",
-    "target": "self",
-    "effects": [
-      {
-        "key": "regenPerSecond",
-        "value": 1
-      }
-    ],
-    "requiredLevel": 1,
-    "partnerId": null,
+    "partnerId": "lorne",
     "timing": {
       "cooldownSeconds": 0,
       "mpCost": 0,
@@ -67,6 +41,62 @@
     "partnerId": null,
     "timing": {
       "cooldownSeconds": 60,
+      "mpCost": 0,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always"
+    }
+  },
+  {
+    "id": "pickpocket",
+    "name": "順手牽羊",
+    "description": "穿戴或由信物賦予時常駐生效：擊殺怪物時有 30% 機率額外獲得 1 金幣、10% 機率額外獲得 1 個該怪物的掉落素材（對 BOSS 不生效）。",
+    "kind": "buff",
+    "target": "self",
+    "effects": [
+      {
+        "key": "killBonusGoldChance",
+        "value": 30
+      },
+      {
+        "key": "killBonusMaterialChance",
+        "value": 10
+      }
+    ],
+    "requiredLevel": 1,
+    "partnerId": null,
+    "timing": {
+      "cooldownSeconds": 0,
+      "mpCost": 0,
+      "castSeconds": 0,
+      "actionCostSeconds": 0,
+      "priority": 2,
+      "durationSeconds": 0,
+      "bossDurationSeconds": 0,
+      "tickIntervalSeconds": 6,
+      "condition": "always"
+    }
+  },
+  {
+    "id": "gel-mending",
+    "name": "修復凝膠",
+    "description": "穿戴或由信物賦予時常駐生效：自身使用治療藥水(小)與精製治療藥水(小)時恢復量增加 100%。",
+    "kind": "buff",
+    "target": "self",
+    "effects": [
+      {
+        "key": "smallPotionHealPct",
+        "value": 100
+      }
+    ],
+    "requiredLevel": 1,
+    "partnerId": null,
+    "timing": {
+      "cooldownSeconds": 0,
       "mpCost": 0,
       "castSeconds": 0,
       "actionCostSeconds": 0,

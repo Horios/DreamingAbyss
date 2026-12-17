@@ -307,39 +307,59 @@
     ],
     "bindings": [
       {
-        "equipment": "form:4:0:0",
+        "equipment": "form:vine-staff",
         "material": "活性樹芯",
-        "monster": "map0_mob2"
+        "monster": "lost-treant"
       },
       {
-        "equipment": "form:4:1:0",
-        "material": "黏稠凝膠",
-        "monster": "map0_mob0"
-      },
-      {
-        "equipment": "form:4:2:0",
+        "equipment": "form:living-core-talisman",
         "material": "活性樹芯",
-        "monster": "map0_mob2"
+        "monster": "lost-treant"
       },
       {
-        "equipment": "form:4:2:1",
+        "equipment": "form:ancient-heart-bracer",
         "material": "古木年輪",
-        "monster": "map0_boss"
+        "monster": "ancient-warden"
       },
       {
-        "equipment": "form:4:3:1",
+        "equipment": "form:wolf-fang-pendant",
         "material": "完整狼牙",
-        "monster": "map0_mob1"
+        "monster": "forest-wolf"
       },
       {
-        "equipment": "form:4:3:2",
+        "equipment": "form:gel-charm",
         "material": "黏稠凝膠",
-        "monster": "map0_mob0"
+        "monster": "moss-slime"
       },
       {
-        "equipment": "boss:0",
+        "equipment": "boss:ancient-oath",
         "material": "古木年輪",
-        "monster": "map0_boss"
+        "monster": "ancient-warden"
+      },
+      {
+        "equipment": "form:eagle-feather-sword",
+        "material": "裹沙之羽",
+        "monster": "sand-vulture"
+      },
+      {
+        "equipment": "form:venom-quiver",
+        "material": "毒蛇之牙",
+        "monster": "desert-viper"
+      },
+      {
+        "equipment": "form:thief-gloves",
+        "material": "劫匪銅幣",
+        "monster": "road-bandit"
+      },
+      {
+        "equipment": "form:stone-heart",
+        "material": "魔力石塊",
+        "monster": "ruin-golem"
+      },
+      {
+        "equipment": "boss:dusk-hex",
+        "material": "魔力石塊",
+        "monster": "ruin-golem"
       }
     ]
   },

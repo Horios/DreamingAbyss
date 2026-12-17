@@ -53,7 +53,7 @@
  // A change limited to other fields stays inside the record's own module.
  const RECORDS={
   'balanceSettings.maps.catalog':{id:'id',label:'地圖',position:true,keys:['id','name','mapType','min','max','family','enabled']},
-  'balanceSettings.monsters.catalog':{id:'id',label:'怪物',keys:['id','name','mapIndex','kind','material','enabled','bossStageCount','timing']},
+  'balanceSettings.monsters.catalog':{id:'id',label:'怪物',keys:['id','name','mapId','kind','material','enabled','bossStageCount','timing']},
   'balanceSettings.drops.entries':{id:'id',label:'掉落規則',keys:['id','name','type','key','sources','kinds','enabled']},
   'balanceSettings.quests.design.side':{id:'id',label:'支線',keys:['id']},
   'balanceSettings.quests.side':{id:'id',label:'支線',keys:['id']},
@@ -196,10 +196,10 @@
  const REFERENCES=[
   {id:'drop-source',from:'world/drops',to:'world/monsters',kind:'monster',label:'掉落來源怪物',each(d,add){(get(d,'balanceSettings.drops.entries')||[]).forEach((r,i)=>(Array.isArray(r?.sources)?r.sources:[]).forEach((id,j)=>add(id,'balanceSettings.drops.entries.'+i+'.sources.'+j,r)));}},
   {id:'drop-item',from:'world/drops',to:'items/items',kind:'item',label:'掉落道具',each(d,add){(get(d,'balanceSettings.drops.entries')||[]).forEach((r,i)=>{if(r?.type==='item')add(r.key,'balanceSettings.drops.entries.'+i+'.key',r);});}},
-  {id:'monster-map',from:'world/monsters',to:'world/maps',kind:'map',label:'怪物所在地圖',each(d,add){(get(d,'balanceSettings.monsters.catalog')||[]).forEach((r,i)=>add(r?.mapIndex,'balanceSettings.monsters.catalog.'+i+'.mapIndex',r));}},
+  {id:'monster-map',from:'world/monsters',to:'world/maps',kind:'mapId',label:'怪物所在地圖',each(d,add){(get(d,'balanceSettings.monsters.catalog')||[]).forEach((r,i)=>add(r?.mapId,'balanceSettings.monsters.catalog.'+i+'.mapId',r));}},
   {id:'monster-skill',from:'world/monsters',to:'combat/skills',kind:'skill',label:'怪物技能',each(d,add){(get(d,'balanceSettings.monsters.catalog')||[]).forEach((r,i)=>(Array.isArray(r?.skillAssignments)?r.skillAssignments:[]).forEach((a,j)=>{if(a?.skillId)add(a.skillId,'balanceSettings.monsters.catalog.'+i+'.skillAssignments.'+j+'.skillId',r);}));}},
   {id:'class-skill-quest',from:'characters/classes',to:'systems/quests',kind:'quest',label:'技能解鎖任務',each(d,add){(get(d,'classes')||[]).forEach((c,job)=>(Array.isArray(c?.skills)?c.skills:[]).forEach((s,i)=>(Array.isArray(s?.unlockConditions?.quests)?s.unlockConditions.quests:[]).forEach((q,j)=>add(q,'classes.'+job+'.skills.'+i+'.unlockConditions.quests.'+j,s))));}},
-  {id:'class-skill-map',from:'characters/classes',to:'world/maps',kind:'map',label:'技能解鎖地圖',each(d,add){(get(d,'classes')||[]).forEach((c,job)=>(Array.isArray(c?.skills)?c.skills:[]).forEach((s,i)=>{for(const key of ['bossKills','eliteKills','bossEquipment'])(Array.isArray(s?.unlockConditions?.[key])?s.unlockConditions[key]:[]).forEach((row,j)=>{if(row?.mapIndex!==-1)add(row?.mapIndex,'classes.'+job+'.skills.'+i+'.unlockConditions.'+key+'.'+j+'.mapIndex',s);});}));}},
+  {id:'class-skill-map',from:'characters/classes',to:'world/maps',kind:'mapId',label:'技能解鎖地圖',each(d,add){(get(d,'classes')||[]).forEach((c,job)=>(Array.isArray(c?.skills)?c.skills:[]).forEach((s,i)=>{for(const key of ['bossKills','eliteKills','bossEquipment'])(Array.isArray(s?.unlockConditions?.[key])?s.unlockConditions[key]:[]).forEach((row,j)=>{if(row?.mapId!=null)add(row.mapId,'classes.'+job+'.skills.'+i+'.unlockConditions.'+key+'.'+j+'.mapId',s);});}));}},
   {id:'skill-class',from:'combat/skills',to:'characters/classes',kind:'class',label:'技能職業',each(d,add){(get(d,'skillSystem.definitions')||[]).forEach((s,i)=>(Array.isArray(s?.jobs)?s.jobs:[]).forEach((job,j)=>add(job,'skillSystem.definitions.'+i+'.jobs.'+j,s)));}},
   {id:'skill-companion',from:'combat/skills',to:'characters/companions',kind:'companion',label:'技能所屬夥伴',each(d,add){(get(d,'skillSystem.definitions')||[]).forEach((s,i)=>{if(s?.partnerId!=null)add(s.partnerId,'skillSystem.definitions.'+i+'.partnerId',s);});}},
   {id:'shop-item',from:'systems/shop',to:'items/items',kind:'item',label:'商店道具',each(d,add){for(const pool of ['randomOffers','fixedOffers'])(get(d,'shopSettings.'+pool+'.entries')||[]).forEach((r,i)=>{if(r?.type==='item')add(r.key,'shopSettings.'+pool+'.entries.'+i+'.key',r);});}},
@@ -212,7 +212,7 @@
   map:d=>{const n=(get(d,'balanceSettings.maps.catalog')||[]).length;return {has:v=>Number.isInteger(v)&&v>=0&&v<n};},
   mapId:d=>new Set((get(d,'balanceSettings.maps.catalog')||[]).map(r=>r?.id)),
   skill:d=>new Set((get(d,'skillSystem.definitions')||[]).filter(s=>!s?.deleted).map(r=>r?.id)),
-  class:d=>{const n=(get(d,'classes')||[]).length;return {has:v=>Number.isInteger(v)&&v>=0&&v<n};},
+  class:d=>new Set((get(d,'classes')||[]).map(r=>r?.id)),
   companion:d=>new Set((get(d,'companions')||[]).map(r=>r?.id)),
   quest:d=>new Set(['tutorial',...(get(d,'balanceSettings.quests.design.side')||get(d,'balanceSettings.quests.side')||[]).map(r=>r?.id)])
  };
@@ -257,7 +257,7 @@
   });
   return {schema:SCHEMA,formatVersion:FORMAT_VERSION,documentSchema:DOCUMENT_SCHEMA,dataRevision:(previous?.dataRevision||0)+(changed||!previous?1:0),
    integrated:{file:INTEGRATED_FILE,sha256:integrated.sha256,bytes:integrated.bytes},layout,
-   compatibility:{loader:'data/balance.json',positionalReferences:['balanceSettings.monsters.catalog[].mapIndex','classes[] (job index)','skillSystem.definitions[].jobs'],note:'data/balance.json 由模組自動產生，請勿直接修改。'},
+   compatibility:{loader:'data/balance.json',positionalReferences:['classes[] (job index)','skillSystem.definitions[].jobs'],note:'data/balance.json 由模組自動產生，請勿直接修改。'},
    modules};
  }
  function checkManifest(manifest){

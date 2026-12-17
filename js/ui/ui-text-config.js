@@ -1,6 +1,6 @@
 
 /* Update 17: editable main-screen/interface copy. */
-const UI_TEXT_DEFAULTS={"browserTitle":"夢淵 · Dreaming Abyss","gameTitle":"夢淵","gameSubtitle":"DREAMING ABYSS","chapterTitle":"","chapterSubtitle":"","homeEyebrow":"DREAMING ABYSS · 選擇你的遠征者","homeTitle":"","homeDescription":"一場沒有主線束縛的遠征。探索、收集、雕琢你的技能。\n擊敗各地首領開放新地圖，挑戰 {{finalBossLevel}} 級噬日者後解鎖覺醒地圖。","homeFooter":"自動存檔 · 無離線戰鬥"};
+const UI_TEXT_DEFAULTS={"browserTitle":"夢淵 · Dreaming Abyss","gameTitle":"夢淵","gameSubtitle":"DREAMING ABYSS","chapterTitle":"","chapterSubtitle":"","homeEyebrow":"DREAMING ABYSS · 選擇你的遠征者","homeTitle":"","homeDescription":"一場沒有主線束縛的遠征。探索、收集、雕琢你的技能。\n擊敗各地首領開放新地圖。","homeFooter":"自動存檔 · 無離線戰鬥"};
 let UI_TEXT=structuredClone(UI_TEXT_DEFAULTS);
 function normalizeUIText(input){
   const src=input&&typeof input==='object'&&!Array.isArray(input)?input:{};
@@ -17,9 +17,8 @@ function resolveUIText(value){
   const g=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS||GAMEPLAY_SETTINGS||{};
   const values={
     afterClearLevel:g.equipment?.maxLevel??60,
-    finalBossLevel:g.monsters?.finalBoss?.level??40
   };
-  return String(value??'').replace(/\{\{\s*(afterClearLevel|finalBossLevel)\s*\}\}/g,(_,key)=>String(values[key]));
+  return String(value??'').replace(/\{\{\s*(afterClearLevel)\s*\}\}/g,(_,key)=>String(values[key]));
 }
 function applyUITextDOM(){
   document.title=resolveUIText(UI_TEXT.browserTitle);
@@ -137,7 +136,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // Shared by the legacy round cursor and the seconds timeline: an ordinary
   // (non-quest, non-final) wipe keeps exploring after the existing refill.
   function autoRetryAfterWipe(){
-    if(party&&!party.questChallenge&&!globalThis.isFinalMap?.(party.map)&&!running&&!foes.length&&!enemy&&living().length){
+    if(party&&!party.questChallenge&&!running&&!foes.length&&!enemy&&living().length){
       if(party.bossChallenge?.active){
         const action=party.bossDefeatAction==='retry'?'retry':'explore';
         if(action==='retry'){
@@ -212,7 +211,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   claimTutorial=function(){
     const t=GAMEPLAY_SETTINGS.quests.tutorial;
     if(state.tutorial===0&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取新手護甲');
-    const ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),state.skills[0]>=t.skillLevelRequirement][state.tutorial];
+    const ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),initialSkillLevel(state)>=t.skillLevelRequirement][state.tutorial];
     if(!ok)return;
     state.tutorial++;state.gold+=Math.round(t.rewardGold);state.ore+=Math.round(t.rewardOre);
     let armor=null;

@@ -8,7 +8,7 @@
   const T=()=>globalThis.__EMBERWILD_TEAM_EQUIPMENT;
   const fields=()=>globalThis.equipmentNumericFields().filter(f=>!/^skill(?:EffectPct|CooldownReduction|ProcChance):/.test(f.key));
   const affixTypes=[[0,'攻擊'],[1,'生命'],[2,'防禦'],[3,'暴擊率'],[4,'技能效果'],[5,'技能冷卻／觸發率'],[6,'暴擊傷害'],[7,'防禦穿透'],[8,'生命竊取'],[9,'閃避率'],[12,'屬性增傷'],[13,'種族增傷'],[14,'屬性抗性'],[15,'攻擊加成'],[16,'全技能冷卻'],[17,'掉落率'],[18,'防禦無視']];
-  function matchingAffixes(g){return (g.affix||[]).filter(a=>String(a.type)===filter.affixType&&(!filter.affixRank||String(a.rank??0)===filter.affixRank)&&(!filter.affixElement||a.element===filter.affixElement)&&(!filter.affixRace||a.race===filter.affixRace)&&(!filter.affixSkill||g.job+':'+(a.skill??0)===filter.affixSkill));}
+  function matchingAffixes(g){return (g.affix||[]).filter(a=>String(a.type)===filter.affixType&&(!filter.affixRank||String(a.rank??0)===filter.affixRank)&&(!filter.affixElement||a.element===filter.affixElement)&&(!filter.affixRace||a.race===filter.affixRace)&&(!filter.affixSkill||g.job+':'+affixSkillId(g,a)===filter.affixSkill));}
   const compare=(n,v,op)=>({gt:n>v,gte:n>=v,eq:n===v,lte:n<=v,lt:n<v})[op]===true;
   const numeric=(g)=>globalThis.equipmentAbilitySummary(g).numeric;
   function inputLimits(key){
@@ -58,7 +58,7 @@
       const am=a.value===null||a.value===undefined,bm=b.value===null||b.value===undefined;
       if(am!==bm)return am?1:-1;
       const d=am?0:a.value-b.value;
-      return (d?(direction==='asc'?d:-d):0)||a.index-b.index||String(a.g.id).localeCompare(String(b.g.id));
+      return (d?(direction==='asc'?d:-d):0)||(sort==='quality'?(b.g.plus||0)-(a.g.plus||0):0)||a.index-b.index||String(a.g.id).localeCompare(String(b.g.id));
     });
     return result;
   }
@@ -94,7 +94,7 @@
   };
   function affixControls(){
     const type=Number(filter.affixType),all=[['','不限']];
-    const skills=[...new Set((state?.bag||[]).flatMap(g=>(g.affix||[]).filter(a=>a.type===type&&[4,5].includes(a.type)).map(a=>g.job+':'+(a.skill??0))))].map(key=>{const [j,i]=key.split(':').map(Number);return [key,CLASSES[j].name+' · '+CLASSES[j].skills[i]?.[0]];});
+    const skills=[...new Set((state?.bag||[]).flatMap(g=>(g.affix||[]).filter(a=>a.type===type&&[4,5].includes(a.type)).map(a=>g.job+':'+affixSkillId(g,a))))].map(key=>{const at=key.indexOf(':'),j=Number(key.slice(0,at)),id=key.slice(at+1);return [key,CLASSES[j].name+' · '+(coreSkillById(j,id)?.[0]??'')];});
     return `<h3>詞綴篩選</h3><p class="small">只檢查隨機詞綴；數值條件套用於同一條詞綴，不計基底、強化或寶石。</p><div class="gear-numeric-filters">${choose('affixType','詞綴效果',[['','不限制'],...affixTypes])}${filter.affixType?choose('affixRank','詞綴品質',[...all,...AFFIX_RANK.map((name,n)=>[n,name])]):''}${[4,5].includes(type)&&filter.affixType?choose('affixSkill','詞綴技能',[...all,...skills]):''}${[12,14].includes(type)?choose('affixElement','詞綴屬性',[...all,...Object.entries(ELEMENTS)]):''}${type===13?choose('affixRace','詞綴種族',[...all,...Object.entries(RACES)]):''}${choose('affixOp','詞綴比較',[['gt','大於'],['gte','大於等於'],['eq','等於'],['lte','小於等於'],['lt','小於']])}${input('affixValue','詞綴數值')}</div>`;
   }
   function filterControls(){
@@ -111,13 +111,13 @@
   globalThis.setGearInventoryAdvanced=value=>{advanced=!!value;};
   function item(row){
     const g=row.g,worn=gearWearer(g.id),can=actionable(g),stats=Object.entries(row.stats).filter(([key,n])=>['atk','def','hp','speedPct'].includes(key)&&n).map(([key,n])=>key==='speedPct'?'速度 +'+n+'%':({atk:'攻',def:'防',hp:'生命'}[key])+' '+n).join(' · ');
-    return `<article class="gear-management-row" data-gear-id="${g.id}">${multi?`<label class="gear-selection"><input type="checkbox" aria-label="選取 ${esc(equipmentDisplayName(g))}" ${selected.has(g.id)?'checked':''} ${can?'':'disabled'} onchange="toggleGearInventorySelected('${g.id}',this.checked)"></label>`:''}<div class="gear-management-item">${gearSlotHTML(g,{selected:g.id===inventorySelectedGearId,className:'inventory-list-item',onclick:`selectInventoryGear('${g.id}')`})}<div class="gear-management-meta">${g.unidentified?`未鑑定 · ${esc(['武器','護甲','副手','飾品'][g.unidentified.slot]||'裝備')} · 裝等 ${esc(g.unidentified.level??'—')}`:`<span class="effect-quality-${gearQualityRank(g)}">${esc(AFFIX_RANK[gearQualityRank(g)])}</span> · 裝等 ${gearRequiredLevel(g)} · ${esc(gearWearableJobsText(g))}${worn?' · '+esc(characterName(worn))+'已裝備':''}<br>${esc(stats||'無面板屬性')}`}</div></div><button class="gear-lock" onclick="toggleGearLock('${g.id}')" aria-pressed="${!!g.locked}" aria-label="${g.locked?'解除鎖定':'鎖定'} ${esc(equipmentDisplayName(g))}">${g.locked?'已鎖定':'鎖定'}</button></article>`;
+    return `<article class="gear-management-row" data-gear-id="${g.id}">${multi?`<label class="gear-selection"><input type="checkbox" aria-label="選取 ${esc(equipmentDisplayName(g))}" ${selected.has(g.id)?'checked':''} ${can?'':'disabled'} onchange="toggleGearInventorySelected('${g.id}',this.checked)"></label>`:''}<div class="gear-management-item">${gearSlotHTML(g,{selected:g.id===inventorySelectedGearId,className:'inventory-list-item',onclick:`selectInventoryGear('${g.id}')`})}<div class="gear-management-meta">${g.unidentified?`未鑑定 · ${esc(['武器','護甲','副手','飾品'][g.unidentified.slot]||'裝備')} · 裝等 ${esc(g.unidentified.level??'—')}`:`<span class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</span> · 裝等 ${gearRequiredLevel(g)} · ${esc(gearWearableJobsText(g))}${worn?' · '+esc(characterName(worn))+'已裝備':''}<br>${esc(stats||'無面板屬性')}`}</div></div><button class="gear-lock" onclick="toggleGearLock('${g.id}')" aria-pressed="${!!g.locked}" aria-label="${g.locked?'解除鎖定':'鎖定'} ${esc(equipmentDisplayName(g))}">${g.locked?'已鎖定':'鎖定'}</button></article>`;
   }
   function quote(items,mode){
     if(mode==='sell'){const gold=items.reduce((n,g)=>n+equipmentSellPrice(g),0);return {count:items.length,gold,text:'保證獲得 '+gold.toLocaleString()+' 金幣'};}
     const totals=new Map();for(const g of items)for(const p of salvageRewardPlan(g,true)){const key=p.type+'/'+(p.key??'');if(!totals.has(key))totals.set(key,{...p,quantity:0});totals.get(key).quantity+=p.quantity;}
     const names={ore:'鍛鐵',dust:'粉塵',potion:'治療藥水'};
-    const rewards=[...totals.values()].filter(p=>p.quantity>0),text=rewards.map(p=>{const name=names[p.type]||(p.type==='gem'?(p.key==='random'?'隨機種類寶石':GEMS[Number(p.key)]?.name||'寶石'):p.type==='item'?SHOP.find(i=>i.id===p.key)?.name||p.key:p.key);return name+' ×'+p.quantity+(p.type==='gem'&&p.key==='random'?'（總數保證，種類隨機）':'（保證）');}).join('、');
+    const rewards=[...totals.values()].filter(p=>p.quantity>0),text=rewards.map(p=>{const name=names[p.type]||(p.type==='gem'?(p.key==='random'?'隨機種類寶石':GEMS[gemIndex(p.key)]?.name||'寶石'):p.type==='item'?SHOP.find(i=>i.id===p.key)?.name||p.key:p.key);return name+' ×'+p.quantity+(p.type==='gem'&&p.key==='random'?'（總數保證，種類隨機）':'（保證）');}).join('、');
     return {count:items.length,rewards,text:text||'無材料產出'};
   }
   function makeReview(mode){const items=visibleSelection(mode),q=quote(items,mode);return {mode,ids:items.map(g=>g.id),quote:q,signature:JSON.stringify([items.map(g=>g.id),q])};}
@@ -143,19 +143,23 @@
   globalThis.openInventoryWear=function(id){
     const g=findGear(id),h=party?.members[0];if(!g||!h||EmberwildTokens.isToken(g))return false;
     wearTarget={owner:party,id};const positions=gearEquipPositions(g),position=positions.find(p=>h.equipped[p]===id)??positions.find(p=>!h.equipped[p])??positions[0];
-    wornSlotSelection={key:memberKey(h),position};pageHeroSelection.set('worn',memberKey(h));closeModal();setTab('worn');
-    if(!gearWearer(g.id)&&eligibleWearers(g).includes(h)&&!inlineAffixDrafts.has(affixDraftKey(g)))previewEquip(g.id,memberKey(h));
+    wornSlotSelection={key:memberKey(h),position};pageHeroSelection.set('worn',memberKey(h));closeModal();
+    if(gearWearer(g.id))return true;
+    if(!eligibleWearers(g).includes(h)){toast('此裝備不符合目前職業需求');return false;}
+    if(inlineAffixDrafts.has(affixDraftKey(g))){toast('此裝備有待確認詞綴，請先完成洗鍊');return false;}
+    if(typeof globalThis.unifiedGearWear==='function')return !!globalThis.unifiedGearWear(g.id);
+    equipSharedGear(g.id,memberKey(h),position);
     return true;
   };
   globalThis.openWornWearHelp=function(){
     const modal=$('modal');
-    modal.innerHTML=`<h2>穿戴流程說明</h2><ol class="inventory-wear-help-steps"><li>先點選要穿戴的部位，再從右側背包選擇裝備；也可以在背包點裝備直接操作穿戴。</li><li>裝備必須符合角色職業；飾品有兩個欄位，請選擇要使用的欄位。</li><li>換裝時先查看能力、詞綴比較，再按「確認穿戴」；原本是空欄位時會直接穿戴。</li><li>若裝備附帶技能，穿戴後可在單一裝備視窗或上方「技能」分頁切換裝備技能格。</li><li>點已穿戴裝備的「詳情」即可在統一裝備視窗完成強化、單條洗鍊、鑲嵌與夥伴信物萃取。</li></ol><div class="actions"><button type="button" onclick="closeModal()">關閉說明</button></div>`;
+    modal.innerHTML=`<h2>穿戴流程說明</h2><ol class="inventory-wear-help-steps"><li>先點選要穿戴的部位，再從右側背包選擇裝備；也可以在背包點裝備穿戴。</li><li>裝備必須符合角色職業；飾品有兩個欄位，請選擇要使用的欄位。</li><li>換裝時先查看能力、詞綴比較，再按「確認穿戴」；原本是空欄位時會直接穿戴。</li><li>若裝備附帶技能，穿戴後可在單一裝備視窗或上方「技能」分頁切換裝備技能格。</li><li>點已穿戴裝備的「詳情」可在裝備視窗完成強化、洗鍊、鑲嵌與夥伴信物萃取。</li></ol><div class="actions"><button type="button" onclick="closeModal()">關閉說明</button></div>`;
     if(!modal.open)modal.showModal();return true;
   };
   const wornBase=wornEquipmentView;
   wornEquipmentView=function(){
     const h=party.members[0],g=wearTarget?.owner===party?findGear(wearTarget.id):null,wearer=g&&gearWearer(g.id),valid=g&&eligibleWearers(g).includes(h)&&!inlineAffixDrafts.has(affixDraftKey(g));
-    const selected=g?`<div class="inventory-wear-target"><b>${wearer?'已穿戴：':'準備穿戴：'}${equipmentNameHTML(g)}</b>${wearer?'<p>目前由 '+esc(characterName(wearer))+' 穿戴。</p>':!valid?'<p>此裝備不符合目前職業或有待確認詞綴。</p>':gearEquipPositions(g).map(p=>`<button type="button" onclick="previewEquip('${g.id}',${memberKey(h)},${p})">穿戴至${esc(EQUIP_POSITION_NAMES[p])}</button>`).join('')}</div>`:'';
+    const selected=g?`<div class="inventory-wear-target"><b>${wearer?'已穿戴：':'準備穿戴：'}${equipmentNameHTML(g)}</b>${wearer?'<p>目前由 '+esc(characterName(wearer))+' 穿戴。</p>':!valid?'<p>此裝備不符合目前職業或有待確認詞綴。</p>':gearEquipPositions(g).map(p=>`<button type="button" onclick="previewEquip('${g.id}',${keyArg(h)},${p})">穿戴至${esc(EQUIP_POSITION_NAMES[p])}</button>`).join('')}</div>`:'';
     const guide=`<div class="inventory-wear-toolbar"><button type="button" class="inventory-wear-help" aria-label="穿戴流程說明" title="穿戴流程說明" onclick="openWornWearHelp()">?</button></div>${selected}`;
     return guide+wornBase();
   };

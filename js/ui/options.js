@@ -1,60 +1,51 @@
 /* Account actions live in Options.
-   Options are grouped into 一般 (appearance), 教學回顧 (js/story/tutorial-runtime.js), 存檔 (save, export, import, title) and 其他 (codes, test data). */
+   Options are grouped into 一般, 視覺 (appearance), 存檔 (save, export, import, title) and 其他 (codes, test data). */
 (function(){
-  const menuPositionKey='emberwild-menu-position';
-  const menuPositions=[
-    {id:'left',name:'左側',description:'功能列垂直固定於畫面左側（預設）。'},
-    {id:'top',name:'上方',description:'功能列橫向顯示於遊戲區域上方。'},
-    {id:'bottom',name:'下方',description:'功能列橫向顯示於遊戲區域下方。'}
-  ];
-  const validMenuPosition=id=>menuPositions.some(pos=>pos.id===id);
-  let menuPosition='left';
-  try{const saved=localStorage.getItem(menuPositionKey);if(validMenuPosition(saved))menuPosition=saved;}catch{}
-  document.documentElement.dataset.menuPosition=menuPosition;
-  function refreshMenuPositionChoices(){
-    document.querySelectorAll('[data-menu-position-choice]').forEach(button=>{
-      const active=button.dataset.menuPositionChoice===menuPosition;
-      button.setAttribute('aria-pressed',String(active));
-      const label=button.querySelector('.menu-position-choice-state');if(label)label.textContent=active?'使用中':'選擇位置';
-    });
-  }
-  globalThis.getMenuPosition=()=>menuPosition;
-  globalThis.setMenuPosition=function(id){
-    if(!validMenuPosition(id))return false;
-    menuPosition=id;
-    document.documentElement.dataset.menuPosition=id;
-    refreshMenuPositionChoices();
-    try{localStorage.setItem(menuPositionKey,id);}catch{globalThis.toast?.('功能列位置已套用，但瀏覽器無法保存，下次開啟需重新選擇。');}
-    try{if(typeof Event==='function'&&typeof dispatchEvent==='function')dispatchEvent(new Event('resize'));}catch{}
-    return true;
-  };
-  globalThis.menuPositionOptionsView=function(){
-    const preview=id=>id==='bottom'?'<i></i><i class="bar"></i>':'<i class="bar"></i><i></i>';
-    return `<section class="panel menu-position-options"><h2>功能列位置</h2><p class="small">切換遊戲選單功能列的擺放位置，並記住此瀏覽器的選擇。</p><div class="menu-position-choices" role="group" aria-label="功能列位置">${menuPositions.map(pos=>`<button type="button" class="menu-position-choice" data-menu-position-choice="${pos.id}" aria-pressed="${menuPosition===pos.id}" onclick="setMenuPosition('${pos.id}')"><span class="menu-position-preview pos-${pos.id}" aria-hidden="true">${preview(pos.id)}</span><strong>${pos.name}</strong><span>${pos.description}</span><span class="menu-position-choice-state">${menuPosition===pos.id?'使用中':'選擇位置'}</span></button>`).join('')}</div></section>`;
-  };
-  addEventListener('storage',event=>{
-    if(event.key!==menuPositionKey&&event.key!==null)return;
-    menuPosition=validMenuPosition(event.newValue)?event.newValue:'left';
-    document.documentElement.dataset.menuPosition=menuPosition;
-    refreshMenuPositionChoices();
-  });
+  /* v0.283: the game menu is a fixed bar along the bottom of the screen; the old left/top/bottom choice is gone.
+     A previously saved choice is ignored and removed. */
+  try{localStorage.removeItem('emberwild-menu-position');}catch{}
+  document.documentElement.dataset.menuPosition='desktop-bottom';
+  globalThis.getMenuPosition=()=>'bottom';
+  globalThis.setMenuPosition=id=>id==='bottom';
 
-  const tabs=[['general','一般'],['tutorials','教學回顧'],['save','存檔'],['other','其他']];
+  const tabs=[['general','一般'],['visual','視覺'],['save','存檔'],['other','其他']];
   let current='general';
   globalThis.setOptionsTab=function(id){if(!tabs.some(([key])=>key===id))return false;current=id;render();return true;};
   const row=(title,text,action)=>`<section class="panel option-row"><div><h2>${title}</h2><p class="small">${text}</p></div>${action}</section>`;
-  function general(){return `${globalThis.uiThemeOptionsView?.()||''}${globalThis.menuPositionOptionsView?.()||''}${globalThis.itemDisplayOptionsView?.()||''}${globalThis.numberReminderOptionsView?.()||''}${globalThis.battleEffectsOptionsView?.()||''}${globalThis.storyTextOptionsView?.()||''}`;}
+  function general(){return `${globalThis.numberReminderOptionsView?.()||''}${globalThis.storyTextOptionsView?.()||''}`;}
+  function visual(){return `${globalThis.uiThemeOptionsView?.()||''}${globalThis.itemDisplayOptionsView?.()||''}${globalThis.artStyleOptionsView?.()||''}${globalThis.battleEffectsOptionsView?.()||''}`;}
   function saves(){
-    return row('匯出存檔 JSON','下載目前進度的 JSON 備份檔。','<button onclick="exportSave()">匯出存檔 JSON</button>')
-      +row('匯入存檔','從 JSON 備份檔讀入進度；目前進度會被取代，建議先匯出備份。','<label class="button">匯入存檔<input id="options-save-import" type="file" accept=".json,application/json" onchange="importSave(event)" hidden></label>')
+    const help=`<section class="panel option-row option-save-help"><div><h2>什麼時候要匯出或匯入？</h2><p class="small">平常進度會自動保存，不需要操作。只有兩種情況要用：<br>・<b>搬移存檔</b>：換電腦、換瀏覽器，或在正式版與測試版之間移動。先在原本的地方「匯出存檔」，再到新的地方「匯入存檔」。<br>・<b>遊戲無法載入</b>：回到標題畫面點該存檔欄位，依提示先匯出備份，再匯入可用的 JSON 備份。</p></div></section>`;
+    const copy=IS_PREVIEW?row('從正式版複製存檔',`把正式版欄位 ${ACTIVE_SAVE_SLOT} 的存檔複製到測試版欄位 ${ACTIVE_SAVE_SLOT}，取代目前的測試版進度。正式版存檔不會改變。`,'<button onclick="copyProductionSave()">從正式版複製存檔</button>'):'';
+    return help
+      +row('匯出存檔','下載目前進度的 JSON 檔，可用來備份或搬到其他地方。','<button onclick="exportSave()">匯出存檔</button>')
+      +row('匯入存檔','讀入之前匯出的 JSON 檔，會取代目前欄位的進度；建議先匯出一份備份。','<label class="button">匯入存檔<input id="options-save-import" type="file" accept=".json,application/json" onchange="importSave(event)" hidden></label>')
+      +copy
       +row('返回標題','儲存目前進度、暫停探索，返回存檔選擇畫面。','<button onclick="returnToTitle()">返回標題</button>');
   }
+  // Preview only: copy the production save of this slot into the preview slot and reload it.
+  globalThis.copyProductionSave=function(){
+    if(!IS_PREVIEW)return false;
+    const suffix=ACTIVE_SAVE_SLOT===1?'':'-slot-'+ACTIVE_SAVE_SLOT,base='emberwild-save-v1'+suffix;
+    let raw=null;try{raw=localStorage.getItem(base)||localStorage.getItem(base+'-backup');}catch{}
+    if(!raw){toast(`正式版欄位 ${ACTIVE_SAVE_SLOT} 沒有存檔`);return false;}
+    try{validateParty(migrateWorldSave(JSON.parse(raw)));}catch(e){toast('正式版存檔無法讀取：'+e.message);return false;}
+    if(!confirm(`正式版欄位 ${ACTIVE_SAVE_SLOT} 的存檔會取代目前的測試版進度。\n確定複製？`))return false;
+    running=false;
+    try{localStorage.setItem(KEY,raw);localStorage.setItem(BACKUP_KEY,raw);localStorage.removeItem(VERIFIED_KEY);
+      const stats='emberwild-battle-statistics-v1'+suffix,v=localStorage.getItem(stats);if(v!==null)localStorage.setItem(environmentStorageKey(stats),v);}
+    catch(e){toast('複製失敗：'+e.message);return false;}
+    /* Nothing may save the old preview party over the copy while the page reloads. */
+    try{clearInterval(timer);}catch{}party=null;state=null;
+    sessionStorage.setItem(SAVE_SLOT_SESSION_KEY,String(ACTIVE_SAVE_SLOT));sessionStorage.setItem(SAVE_SLOT_INTENT_KEY,'open:'+ACTIVE_SAVE_SLOT);
+    location.reload();return true;
+  };
   function other(){
     // Balance JSON imports belong to the balance designer's developer mode, not to player settings.
     return row('兌換碼','輸入兌換碼並領取獎勵。','<button onclick="showTestCodes()">兌換碼</button>');
   }
   globalThis.optionsView=function(){
-    const body={general,tutorials:()=>globalThis.tutorialReviewView?.()||'',save:saves,other}[current]();
+    const body={general,visual,save:saves,other}[current]();
     return heading('OPTIONS / 選項','選項')+`<div class="options-tabs" role="tablist" aria-label="設定分類">${tabs.map(([key,label])=>`<button type="button" role="tab" data-options-tab="${key}" aria-selected="${key===current}" class="${key===current?'primary':''}" onclick="setOptionsTab('${key}')">${label}</button>`).join('')}</div><div class="options-list" role="tabpanel" data-options-panel="${current}">${body}</div>`;
   };
 })();

@@ -40,8 +40,11 @@
   globalThis.companionPendingMail=function(id){syncUnlocks();return party?.mailbox?.messages.some(m=>!m.claimed&&m.attachments.some(x=>x.companionId===id))||false;};
   globalThis.companionUnlocked=function(id){syncUnlocks();return !!party?.companionUnlocks?.unlocked.includes(id);};
   globalThis.companionTicketCount=function(id){syncUnlocks();return party?.achievements?.tickets[id]||0;};
+  // v0.336: v0.333–v0.335 prologues still handed out tickets under the old numeric ids; move them to the companions' string ids.
+  const LEGACY_TICKETS={10:'lorne',13:'irene'};
   const baseValidate=validateParty;
-  validateParty=function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
+  validateParty=function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);
+    for(const [old,id] of Object.entries(LEGACY_TICKETS))if(Object.hasOwn(achievements.tickets,old)){achievements.tickets[id]=Math.min(999,(achievements.tickets[id]||0)+achievements.tickets[old]);delete achievements.tickets[old];}out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
     for(const m of out.mailbox.messages)for(const item of m.attachments)if(item.type==='gear'){
       globalThis.migrateSlimEquipmentForms?.([item.gear]);
       solo.validateSave({...copy(out.members[0]),bag:[copy(item.gear)],equipped:Array(5).fill(null)},{companion:true});
@@ -62,8 +65,8 @@
     if(!e||e.rewarded||!party)return baseReward(e);
     syncUnlocks();const a=party.achievements,before=a.completed.length,beforeMail=party.mailbox.serial,region=e.region??party.map;
     if(Number.isInteger(region)&&MAPS[region]){
-      if(e.kind==='elite'){a.eliteKills[region]=Math.min(1e12,(a.eliteKills[region]||0)+1);party.companionUnlocks.eliteKills[region]=a.eliteKills[region];}
-      if(['boss','final'].includes(e.kind))a.bossKills[region]=Math.min(1e12,(a.bossKills[region]||0)+1);
+      if(e.kind==='elite'){a.eliteKills[region]=Math.min(1e12,(a.eliteKills[region]||0)+1);party.companionUnlocks.eliteKills[region]=a.eliteKills[region];} // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
+      if(e.kind==='boss')a.bossKills[region]=Math.min(1e12,(a.bossKills[region]||0)+1); // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
     }
     const out=baseReward(e);syncUnlocks();globalThis.__EMBERWILD_TEAMS?.refreshUnlocks?.();if(a.completed.length>before||party.mailbox.serial>beforeMail)save();return out;
   };
@@ -92,7 +95,7 @@
   const baseGenerate=generateMarket;
   generateMarket=function(){const market=baseGenerate();for(const p of candidates()){if(market.offers.length>=100)break;const c=p.unlockCondition;if(Math.random()<c.chance)market.offers.push({id:`${market.serial}-${market.offers.length}`,kind:'material',key:`夥伴招募券-${p.id}`,qty:1,price:c.price,sold:false,ruleId:`companion-recruit-${p.id}`});}return market;};
   // An offer left in a saved market from before v0.179 is no longer shown or sold.
-  function ticketPlan(o){return EXTRA_TICKET_SOURCES&&o?.ruleId?.startsWith('companion-recruit-')?plans().find(p=>p.id===Number(o.ruleId.slice(18))&&p.availability==='visible'&&p.unlockCondition.type==='ticket'&&o.kind==='material'&&o.key===`夥伴招募券-${p.id}`&&o.qty===1&&o.price===p.unlockCondition.price):null;}
+  function ticketPlan(o){return EXTRA_TICKET_SOURCES&&o?.ruleId?.startsWith('companion-recruit-')?plans().find(p=>p.id===o.ruleId.slice(18)&&p.availability==='visible'&&p.unlockCondition.type==='ticket'&&o.kind==='material'&&o.key===`夥伴招募券-${p.id}`&&o.qty===1&&o.price===p.unlockCondition.price):null;}
   const baseCards=marketCards;
   marketCards=function(){const extra=(party.market?.offers||[]).map(o=>{const p=ticketPlan(o);if(!p)return '';const done=o.sold||companionUnlocked(p.id)||companionTicketCount(p.id)||companionPendingMail(p.id);return `<article class="shop-product-row icon-product random-shop-row">${itemSlotHTML('item','companion-ticket-'+p.id,{count:1,context:'shop',detailLabel:'商品數量',price:globalThis.shopPayablePrice?.(o.price)??o.price,shopType:'market',shopId:o.id,sold:done,soldLabel:'已取得'})}</article>`;}).join('');const base=baseCards();return (extra&&base.includes('本批沒有隨機商品')?'':base)+extra;};
   const baseBuy=buyMarketOffer;
@@ -123,7 +126,7 @@
       const g=createCompanionToken(row.key);if(!g)throw Error('新手禮包信物引用無效');
       return {type:'gear',gear:g,name:g.name,quantity:row.quantity};
     }
-    if(row.kind==='item'&&row.key.startsWith('companion-ticket-'))return {type:'companionTicket',companionId:Number(row.key.slice(17)),quantity:row.quantity,name:row.name};
+    if(row.kind==='item'&&row.key.startsWith('companion-ticket-'))return {type:'companionTicket',companionId:row.key.slice(17),quantity:row.quantity,name:row.name};
     return copy(row);
   }
 
@@ -142,7 +145,7 @@
         else if(item.type==='gear'){
           if(bag.length+item.quantity>RULES.bagCapacity)throw Error('背包空間不足，請整理後再領取附件');
           for(let i=0;i<item.quantity;i++)bag.push({...copy(item.gear),id:uid()});
-        }else if(item.kind==='gem')add(gems,Number(item.key),item.quantity);
+        }else if(item.kind==='gem')add(gems,gemIndex(item.key),item.quantity);
         else if(item.kind==='material'){
           if(item.key==='鍛鐵'){ore+=item.quantity;if(ore>1e12)throw Error('鍛鐵庫存已達上限');}
           else if(item.key==='粉塵'){dust+=item.quantity;if(dust>1e12)throw Error('粉塵庫存已達上限');}

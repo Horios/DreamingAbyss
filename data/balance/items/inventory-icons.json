@@ -1,163 +1,157 @@
 [
   {
     "kind": "equipment",
-    "key": "form:0:0:0",
+    "key": "form:long-sword",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:0:1",
+    "key": "form:great-axe",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:1:0",
+    "key": "form:iron-armor",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:2:0",
+    "key": "form:leather-shield",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:0:3:0",
+    "key": "form:wooden-bracer",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:0:0",
+    "key": "form:wooden-staff",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:0:1",
+    "key": "form:crystal-orb",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:1:0",
+    "key": "form:cloth-robe",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:2:0",
+    "key": "form:spellbook",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:1:3:0",
+    "key": "form:hardwood-sigil",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:0:0",
+    "key": "form:longbow",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:0:1",
+    "key": "form:hand-crossbow",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:1:0",
+    "key": "form:leather-vest",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:2:0",
+    "key": "form:leather-quiver",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:2:3:0",
+    "key": "form:wooden-ring",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:0:0",
+    "key": "form:scepter",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:2:0",
+    "key": "form:holy-emblem",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:3:3:0",
+    "key": "form:bracelet",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:0",
+    "key": "form:journey-charm",
     "iconType": "auto",
     "description": "新手教學取得的通用飾品，四個職業皆可穿戴。"
   },
   {
     "kind": "equipment",
-    "key": "form:4:1:0",
+    "key": "form:living-core-talisman",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:2:0",
+    "key": "form:ancient-heart-bracer",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:2:1",
+    "key": "form:wolf-fang-pendant",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:1",
+    "key": "boss:map-nameless-forest:warrior",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "boss:0:0",
+    "key": "boss:map-nameless-forest:mage",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "boss:0:1",
+    "key": "boss:map-nameless-forest:archer",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "boss:0:2",
-    "iconType": "auto",
-    "description": ""
-  },
-  {
-    "kind": "equipment",
-    "key": "boss:0:3",
+    "key": "boss:map-nameless-forest:priest",
     "iconType": "auto",
     "description": ""
   },
@@ -267,25 +261,37 @@
     "kind": "item",
     "key": "heal_small",
     "iconType": "auto",
-    "description": "恢復少量固定生命值，供戰鬥中緊急補血使用。"
+    "description": "恢復少量固定生命值。戰鬥中使用會占用一次行動。"
   },
   {
     "kind": "item",
-    "key": "heal_standard",
+    "key": "heal_small_vip",
     "iconType": "auto",
-    "description": "恢復固定生命值，可作為戰鬥中的備用補給。"
+    "description": "精製配方的小瓶治療藥水，恢復的固定生命值比一般小瓶多。"
   },
   {
     "kind": "item",
     "key": "heal_greater",
     "iconType": "auto",
-    "description": "恢復較多固定生命值，適合生命偏低時救急。"
+    "description": "恢復較多固定生命值。戰鬥中使用會占用一次行動。"
+  },
+  {
+    "kind": "item",
+    "key": "heal_greater_vip",
+    "iconType": "auto",
+    "description": "精製配方的中瓶治療藥水，恢復的固定生命值比一般中瓶多。"
   },
   {
     "kind": "item",
     "key": "heal_supreme",
     "iconType": "auto",
-    "description": "提供大量固定生命值恢復，供危急戰況使用。"
+    "description": "恢復大量固定生命值。戰鬥中使用會占用一次行動。"
+  },
+  {
+    "kind": "item",
+    "key": "heal_supreme_vip",
+    "iconType": "auto",
+    "description": "精製配方的大瓶治療藥水，恢復的固定生命值比一般大瓶多。"
   },
   {
     "kind": "item",
@@ -294,16 +300,16 @@
     "description": "提升全隊共用等級 1 級，後備與名冊夥伴同步成長。"
   },
   {
-    "id": "item:companion-ticket-10",
+    "id": "item:companion-ticket-lorne",
     "kind": "item",
-    "key": "companion-ticket-10",
+    "key": "companion-ticket-lorne",
     "iconType": "auto",
     "description": "讓指定夥伴加入隊伍的招募券。"
   },
   {
-    "id": "item:companion-ticket-13",
+    "id": "item:companion-ticket-irene",
     "kind": "item",
-    "key": "companion-ticket-13",
+    "key": "companion-ticket-irene",
     "iconType": "auto",
     "description": "讓指定夥伴加入隊伍的招募券。"
   },
@@ -316,6 +322,7 @@
   {
     "kind": "material",
     "key": "粉塵",
+    "maxStack": 9999,
     "iconType": "auto",
     "description": "基礎裝備強化與以太鍛鐵製作材料，不可販售。",
     "saleEnabled": false
@@ -330,7 +337,7 @@
     "kind": "material",
     "key": "光輝碎塊",
     "iconType": "auto",
-    "description": "洗鍊時用於保留指定詞條。"
+    "description": "在強化視窗勾選「使用光輝碎塊」後，下次洗鍊的詞條稀有度不會低於目前稀有度（例如傳說只在傳說詞條內抽取）。每次洗鍊消耗 1 個。"
   },
   {
     "kind": "material",
@@ -358,7 +365,7 @@
   },
   {
     "kind": "gem",
-    "key": "0",
+    "key": "gem-attack-1",
     "iconType": "auto",
     "description": "攻擊 +2",
     "color": "#EF5D5D",
@@ -366,7 +373,7 @@
   },
   {
     "kind": "gem",
-    "key": "1",
+    "key": "gem-speed-1",
     "iconType": "auto",
     "description": "速度 +1%",
     "color": "#49B976",
@@ -374,7 +381,7 @@
   },
   {
     "kind": "gem",
-    "key": "2",
+    "key": "gem-crit-1",
     "iconType": "auto",
     "description": "暴擊率 +1%",
     "color": "#AE83EC",
@@ -454,7 +461,7 @@
   },
   {
     "kind": "gem",
-    "key": "3",
+    "key": "gem-life-1",
     "iconType": "auto",
     "description": "生命 +10",
     "color": "#E8EDF7",
@@ -462,7 +469,7 @@
   },
   {
     "kind": "gem",
-    "key": "4",
+    "key": "gem-guard-1",
     "iconType": "auto",
     "description": "防禦 +1",
     "color": "#64AAF0",
@@ -470,7 +477,7 @@
   },
   {
     "kind": "gem",
-    "key": "5",
+    "key": "gem-attack-2",
     "iconType": "auto",
     "description": "攻擊 +4",
     "color": "#EF5D5D",
@@ -478,7 +485,7 @@
   },
   {
     "kind": "gem",
-    "key": "6",
+    "key": "gem-speed-2",
     "iconType": "auto",
     "description": "速度 +2%",
     "color": "#49B976",
@@ -486,7 +493,7 @@
   },
   {
     "kind": "gem",
-    "key": "7",
+    "key": "gem-crit-2",
     "iconType": "auto",
     "description": "暴擊率 +2%",
     "color": "#AE83EC",
@@ -494,7 +501,7 @@
   },
   {
     "kind": "gem",
-    "key": "8",
+    "key": "gem-life-2",
     "iconType": "auto",
     "description": "生命 +20",
     "color": "#E8EDF7",
@@ -502,7 +509,7 @@
   },
   {
     "kind": "gem",
-    "key": "9",
+    "key": "gem-guard-2",
     "iconType": "auto",
     "description": "防禦 +2",
     "color": "#64AAF0",
@@ -510,7 +517,7 @@
   },
   {
     "kind": "gem",
-    "key": "10",
+    "key": "gem-attack-3",
     "iconType": "auto",
     "description": "攻擊 +6",
     "color": "#EF5D5D",
@@ -518,7 +525,7 @@
   },
   {
     "kind": "gem",
-    "key": "11",
+    "key": "gem-speed-3",
     "iconType": "auto",
     "description": "速度 +3%",
     "color": "#49B976",
@@ -526,7 +533,7 @@
   },
   {
     "kind": "gem",
-    "key": "12",
+    "key": "gem-crit-3",
     "iconType": "auto",
     "description": "暴擊率 +3%",
     "color": "#AE83EC",
@@ -534,7 +541,7 @@
   },
   {
     "kind": "gem",
-    "key": "13",
+    "key": "gem-life-3",
     "iconType": "auto",
     "description": "生命 +30",
     "color": "#E8EDF7",
@@ -542,7 +549,7 @@
   },
   {
     "kind": "gem",
-    "key": "14",
+    "key": "gem-guard-3",
     "iconType": "auto",
     "description": "防禦 +3",
     "color": "#64AAF0",
@@ -550,21 +557,223 @@
   },
   {
     "kind": "equipment",
-    "key": "form:4:0:0",
+    "key": "form:vine-staff",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "equipment",
-    "key": "form:4:3:2",
+    "key": "form:gel-charm",
     "iconType": "auto",
     "description": ""
   },
   {
     "kind": "material",
     "key": "寶石粉塵",
+    "maxStack": 9999,
     "iconType": "lucide:gem",
-    "description": "分解寶石取得，專供寶石升級；與裝備強化粉塵分開計算。",
+    "description": "分解寶石取得，專供寶石製作；與裝備強化粉塵分開計算。",
     "saleEnabled": true
+  },
+  {
+    "kind": "equipment",
+    "key": "form:eagle-feather-sword",
+    "iconType": "auto",
+    "description": "喚沙禿鷹掉落的戰士專屬武器，劍鍔繫有荒野禿鷹的羽飾，附帶主動技能「喚沙」。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:venom-quiver",
+    "iconType": "auto",
+    "description": "荒漠毒蛇掉落的弓箭手專用副手，箭囊內滲有蛇毒，附帶主動技能「毒箭」。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:thief-gloves",
+    "iconType": "auto",
+    "description": "商道劫匪掉落的通用飾品，輕便靈巧，附帶被動技能「順手牽羊」。"
+  },
+  {
+    "kind": "material",
+    "key": "毒蛇之牙",
+    "iconType": "auto",
+    "description": "荒漠毒蛇掉落的彎曲毒牙，可用於強化對應專屬裝備。",
+    "saleEnabled": true
+  },
+  {
+    "kind": "material",
+    "key": "劫匪銅幣",
+    "iconType": "auto",
+    "description": "商道劫匪身上搜出的古舊銅幣，可用於強化對應專屬裝備。",
+    "saleEnabled": true
+  },
+  {
+    "kind": "material",
+    "key": "裹沙之羽",
+    "iconType": "auto",
+    "description": "喚沙禿鷹沾滿荒野沙塵的硬羽，可用於強化對應專屬裝備。",
+    "saleEnabled": true
+  },
+  {
+    "kind": "material",
+    "key": "魔力石塊",
+    "iconType": "auto",
+    "description": "廢墟石像掉落的蘊魔石塊，可用於製作城外荒野 BOSS 專屬副手與強化專屬裝備。"
+  },
+  {
+    "kind": "material",
+    "key": "【困難】魔力石塊",
+    "iconType": "auto",
+    "description": "困難模式廢墟石像掉落的蘊魔石塊，可用於製作對應難度的 BOSS 專屬副手。"
+  },
+  {
+    "kind": "material",
+    "key": "【地獄】魔力石塊",
+    "iconType": "auto",
+    "description": "地獄模式廢墟石像掉落的蘊魔石塊，可用於製作對應難度的 BOSS 專屬副手。"
+  },
+  {
+    "kind": "material",
+    "key": "女神恩賜－荒野",
+    "iconType": "auto",
+    "description": "以城外荒野怪物素材與魔力石塊凝聚的女神恩賜。於強化工坊搭配 50,000 金幣使用，可將無名密林（第一張地圖）的技能裝備與 BOSS 製作裝備之數值升級至 Lv.10。怪物掉落的普通裝備不適用。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:stone-heart",
+    "iconType": "auto",
+    "description": "廢墟石像掉落的通用飾品，蘊含穩定魔力，附帶主動技能「石心庇護」，可為全隊附加護盾。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:map-outer-wilds:warrior",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:map-outer-wilds:mage",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:map-outer-wilds:archer",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "boss:map-outer-wilds:priest",
+    "iconType": "auto",
+    "description": "以魔力石塊鍛造的城外荒野首領專屬副手。"
+  },
+  {
+    "kind": "equipment",
+    "key": "form:wild-steel-sword",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:rockbreaker-axe",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:wasteland-heavy-armor",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:cast-steel-shield",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:forged-iron-bracer",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:sandcrystal-staff",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:rune-orb",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:sandwalker-robe",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:wild-grimoire",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:crystal-sand-sigil",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:windhunter-bow",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:rapid-crossbow",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:windrunner-armor",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:reinforced-quiver",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:forged-copper-ring",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:holy-silver-scepter",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:silver-emblem",
+    "iconType": "auto",
+    "description": ""
+  },
+  {
+    "kind": "equipment",
+    "key": "form:spirit-stone-bracelet",
+    "iconType": "auto",
+    "description": ""
   }
 ]

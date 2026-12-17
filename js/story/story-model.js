@@ -27,7 +27,7 @@
   }
   if(q.id!=='prologue'||q.type!=='main')add('任務 ID 必須是 prologue，類型為主線');
   if(!p||p.version!==1||!Array.isArray(p.scenes)||p.scenes.length!==PROLOGUE_SCENES||p.scenes.some((s,i)=>!s||s.id!==i+1||!text(s.name,60)||!s.name.trim()||!text(s.description)))add('需要 '+PROLOGUE_SCENES+' 個場景（id 1～'+PROLOGUE_SCENES+'，含名稱與說明）');
-  if(!p||!p.helper||!text(p.helper.name,20)||!p.helper.name.trim()||!text(p.helper.title,40)||!text(p.helper.description)||!Array.isArray(p.helper.templates)||p.helper.templates.length!==4||p.helper.templates.some(id=>!Number.isInteger(id)))add('臨時隊友設定無效（名稱、說明與四個職業的範本夥伴）');
+  if(!p||!p.helper||!text(p.helper.name,20)||!p.helper.name.trim()||!text(p.helper.title,40)||!text(p.helper.description)||!Array.isArray(p.helper.templates)||p.helper.templates.length!==4||p.helper.templates.some(id=>!cid(id)))add('臨時隊友設定無效（名稱、說明與四個職業的範本夥伴）');
   if(!p||!p.training||!text(p.training.name,20)||!p.training.name.trim())add('訓練對象名稱無效');
   if(!p||!p.chapter||!text(p.chapter.title,60)||!p.chapter.title.trim()||!Array.isArray(p.chapter.lines)||p.chapter.lines.some(x=>!line(x)))add('章節標題或轉場文字無效');
   if(!p||!p.ui||typeof p.ui!=='object'||Object.values(p.ui).some(v=>!text(v,120)))add('介面文字無效');
@@ -40,7 +40,7 @@
    if((s.dialogue||[]).some(l=>!line(l)))add(label+'對話來源標記無效');
    if(s.choices?.length||s.branches?.length)add(label+'序章不使用任務選項或條件分歧');
    if(x.action)seen.push(x.action);
-   if(x.action==='chooseClass'){const o=x.options;if(!Array.isArray(o)||o.length!==(ctx.classes?.length||4)||o.some((c,i)=>!c||c.job!==i||!text(c.text,40)||!c.text.trim()||!text(c.description,200)))add(label+'職業選項必須依序對應全部初始職業');}
+   if(x.action==='chooseClass'){const o=x.options;if(!Array.isArray(o)||o.length!==(ctx.classes?.length||4)||o.some((c,i)=>!c||c.job!==i&&c.job!==ctx.classes?.[i]?.id||!text(c.text,40)||!c.text.trim()||!text(c.description,200)))add(label+'職業選項必須依序對應全部初始職業');}
    if(s.encounter?.enabled&&(s.encounter.training!==true||s.encounter.repeatable))add(label+'序章戰鬥必須是不可重複的訓練戰（training）');
   }
   if(seen.join()!==PROLOGUE_ORDER.join())add('系統事件必須各出現一次並依序排列：'+PROLOGUE_ORDER.map(k=>PROLOGUE_ACTIONS[k]).join(' → ')+'（目前：'+(seen.map(k=>PROLOGUE_ACTIONS[k]).join(' → ')||'無')+'）');
@@ -62,7 +62,8 @@
  }
  /* Chapters (v0.153): quests with a `chapter` field are played by the chapter runtime. Their numbers are ids the
     runtime looks up (scenes, temporary allies, the companion template), so a text or empty value is refused here. */
- const CHAPTER_ACTIONS=['','allies','talk','recruit'],CHAPTER_ALLY_IDS=[900000002,900000003,900000004];
+ const cid=v=>typeof v==='string'&&/^[a-z0-9-]{1,60}$/.test(v);
+ const CHAPTER_ACTIONS=['','allies','talk','recruit'],CHAPTER_ALLY_IDS=['story-ally-1','story-ally-2','story-ally-3'];
  function chapterIssues(q,ctx={}){
   const out=[],add=m=>out.push(q.id+'：章節：'+m),c=q.chapter,int=v=>Number.isSafeInteger(v),text=(v,max=400)=>typeof v==='string'&&v.length<=max,line=x=>x&&['npc','player','narrator'].includes(x.kind)&&text(x.speaker,40)&&text(x.text,2000);
   if(!c||typeof c!=='object'||Array.isArray(c))return [q.id+'：章節設定無效'];
@@ -73,18 +74,18 @@
   if(!scenes||!scenes.length||scenes.some((x,i)=>!x||x.id!==i+1||!text(x.name,60)||!x.name.trim()||!text(x.place,60)))add('場景必須依序編號（1 起）並有名稱與地點');
   if(!Array.isArray(c.openPages)||c.openPages.some(x=>!text(x,40)||!x))add('開放頁面清單無效');
   const allies=Array.isArray(c.allies)?c.allies:null;
-  if(!allies||allies.length>CHAPTER_ALLY_IDS.length||allies.some(a=>!a||!CHAPTER_ALLY_IDS.includes(a.id)||!int(a.template)||a.template<0||!text(a.name,20)||!a.name.trim())||new Set((allies||[]).map(a=>a?.id)).size!==(allies||[]).length)add('臨時隊友必須使用保留 ID（'+CHAPTER_ALLY_IDS.join('、')+'）、整數範本與名稱');
-  if(c.companion!==undefined&&(!int(c.companion)||c.companion<0))add('加入的夥伴範本必須是整數');
+  if(!allies||allies.length>CHAPTER_ALLY_IDS.length||allies.some(a=>!a||!CHAPTER_ALLY_IDS.includes(a.id)||!cid(a.template)||!text(a.name,20)||!a.name.trim())||new Set((allies||[]).map(a=>a?.id)).size!==(allies||[]).length)add('臨時隊友必須使用保留 ID（'+CHAPTER_ALLY_IDS.join('、')+'）、夥伴 id 範本與名稱');
+  if(c.companion!==undefined&&!cid(c.companion))add('加入的夥伴範本必須是夥伴 id');
   if(Array.isArray(ctx.companions)){
    const exists=id=>ctx.companions.some(a=>a?.id===id);
-   if(c.companion!==undefined&&int(c.companion)&&!exists(c.companion))add('加入的夥伴範本不存在');
-   for(const a of allies||[])if(a&&int(a.template)&&!exists(a.template))add('臨時隊友範本不存在：'+a.template);
+   if(c.companion!==undefined&&cid(c.companion)&&!exists(c.companion))add('加入的夥伴範本不存在');
+   for(const a of allies||[])if(a&&cid(a.template)&&!exists(a.template))add('臨時隊友範本不存在：'+a.template);
   }
   if(!c.ui||typeof c.ui!=='object'||Object.values(c.ui).some(v=>!text(v,120)))add('介面文字無效');
   if(c.ending!==undefined&&(!c.ending||!text(c.ending.title,60)||!text(c.ending.button,20)||!Array.isArray(c.ending.lines)||c.ending.lines.some(l=>!line(l))))add('結尾卡片無效');
   for(const s of Array.isArray(q.stages)?q.stages:[]){const x=s?.chapter,label='階段 '+s?.id+'：';
    if(!x||!int(x.scene)||!scenes?.some(y=>y?.id===x.scene)||!CHAPTER_ACTIONS.includes(x.action)||!text(x.hint)||x.actionLabel!==undefined&&!text(x.actionLabel,40))add(label+'場景、動作或提示無效');
-   else if(x.action==='recruit'&&!int(c.companion))add(label+'招募動作需要設定加入的夥伴');
+   else if(x.action==='recruit'&&!cid(c.companion))add(label+'招募動作需要設定加入的夥伴');
    else if(x.action==='allies'&&!allies?.length)add(label+'臨時隊友動作需要設定隊友');
   }
   return out;
@@ -99,7 +100,7 @@
    for(const c of g.conditions){if(!c||!Object.hasOwn(TYPES,c.type)||!key(c.key)||!num(c.count)||c.count<1||!['lifetime','stage'].includes(c.mode)||!['material','item'].includes(c.itemType)){add(label+'條件無效');continue;}
     if(['gearWorn','gearBaseGem'].includes(c.type)&&(!gear.has(c.key)||c.mode!=='lifetime'||c.count!==1||c.type==='gearBaseGem'&&(!num(c.slot)||c.slot>2)))add(label+'裝備條件引用或孔位無效');
     if(c.type==='skillSlotted'&&(c.mode!=='lifetime'||c.count!==1||ctx.skills&&!ctx.skills.some(s=>s.id===c.key)))add(label+'配置技能引用無效');
-    if(['region','visit','explore','boss'].includes(c.type)&&(!/^\d+$/.test(c.key)||ctx.maps&& !ctx.maps[Number(c.key)]))add(label+'不存在的地區 '+c.key);
+    if(['region','visit','explore','boss'].includes(c.type)&&(/^\d+$/.test(c.key)?ctx.maps&&!ctx.maps[Number(c.key)]:!/^[a-z][a-z0-9-]{0,59}$/.test(c.key)||ctx.maps&&!ctx.maps.some(m=>m?.id===c.key)))add(label+'不存在的地區 '+c.key);
     if(c.type==='kill'&&ctx.monsters&&!ctx.monsters.some(m=>m.id===c.key))add(label+'不存在的怪物 '+c.key);
     if(c.type==='quest'&&!qs.has(c.key))add(label+'不存在的任務 '+c.key);
     if(c.type==='encounter'){const [q,s]=c.key.split('/');if(!qs.get(q)?.stages?.some(x=>x.id===s&&x.encounter?.enabled))add(label+'不存在的任務關卡 '+c.key);}
@@ -107,14 +108,14 @@
     if(['stock','acquired'].includes(c.type)&&(!c.key||c.itemType==='item'&&ctx.items&&!ctx.items.some(x=>x.id===c.key)))add(label+'道具引用無效 '+c.key);
    }
   }
-  function rewards(r,label){if(!r||!num(r.gold)||!num(r.ore)||!Array.isArray(r.items)){add(label+'獎勵無效');return;}for(const x of r.items){if(!x||!['material','item','gear','gem','skill'].includes(x.type)||!key(x.key)||!x.key||!num(x.quantity)||x.quantity<1||x.job!==undefined&&(!num(x.job)||x.job>3)){add(label+'獎勵道具無效');continue;}if(x.type==='item'&&ctx.items&&!ctx.items.some(i=>i.id===x.key)||x.type==='gear'&&(!gear.has(x.key)||x.quantity!==1)||x.type==='gem'&&(!/^\d+$/.test(x.key)||Number(x.key)>14))add(label+'獎勵引用無效');if(x.type==='skill'&&(x.quantity!==1||ctx.skills&&!ctx.skills.some(s=>s.id===x.key&&s.type==='support'&&s.sources.some(t=>t.type==='quest')&&(!('job'in x)||s.jobs.includes(x.job))&&!s.requiresAdvanced&&!s.sources.some(t=>t.type==='advanced'))))add(label+'任務輔助技能獎勵無效');}}
+  function rewards(r,label){if(!r||!num(r.gold)||!num(r.ore)||!Array.isArray(r.items)){add(label+'獎勵無效');return;}for(const x of r.items){if(!x||!['material','item','gear','gem','skill'].includes(x.type)||!key(x.key)||!x.key||!num(x.quantity)||x.quantity<1||x.job!==undefined&&(!num(x.job)||x.job>3)){add(label+'獎勵道具無效');continue;}if(x.type==='item'&&ctx.items&&!ctx.items.some(i=>i.id===x.key)||x.type==='gear'&&(!gear.has(x.key)||x.quantity!==1)||x.type==='gem'&&(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(x.key)<0)add(label+'獎勵引用無效');if(x.type==='skill'&&(x.quantity!==1||ctx.skills&&!ctx.skills.some(s=>s.id===x.key&&s.type==='support'&&s.sources.some(t=>t.type==='quest')&&(!('job'in x)||s.jobs.includes(x.job))&&!s.requiresAdvanced&&!s.sources.some(t=>t.type==='advanced'))))add(label+'任務輔助技能獎勵無效');}}
   function effects(list,label){if(!Array.isArray(list)){add(label+'效果無效');return;}for(const e of list)if(!e||!['flag','unlock','vip'].includes(e.type)||!key(e.key)||e.type!=='vip'&&!e.key||e.type==='vip'&&e.value!==1||e.type!=='vip'&&typeof e.value!=='boolean')add(label+'效果無效');}
   const edges=new Map();
   function refs(list,label){if(!Array.isArray(list)){add(label+'後續任務無效');return [];}return list.map(x=>{if(!x||!qs.has(x.questId))add(label+'不存在的後續任務');conditions(x?.conditions,label);return x?.questId;});}
   function acyclic(graph,label){const visiting=new Set(),done=new Set();function visit(n){if(visiting.has(n)){add(label+'存在循環：'+n);return;}if(done.has(n))return;visiting.add(n);for(const v of graph.get(n)||[])if(graph.has(v))visit(v);visiting.delete(n);done.add(n);}for(const n of graph.keys())visit(n);}
   for(const q of d.quests){if(!q||!qs.has(q.id))continue;const label=q.id+'：';
    if(typeof q.name!=='string'||typeof q.npc!=='string'||typeof q.description!=='string'||!['main','side','npc'].includes(q.type)||typeof q.enabled!=='boolean'||typeof q.hidden!=='boolean')add(label+'基本欄位無效');
-   if(q.recovery){const r=q.recovery;if(!num(r.limit)||r.limit>5||!gear.has(r.gearKey)||!q.stages?.some(s=>s.id===r.afterStage&&s.rewards.items.some(x=>x.type==='gear'&&x.key===r.gearKey))||!/^\d+$/.test(r.gemKey)||Number(r.gemKey)>14||!num(r.gemQuantity)||r.gemQuantity>3)add(label+'補發設定無效');}
+   if(q.recovery){const r=q.recovery;if(!num(r.limit)||r.limit>5||!gear.has(r.gearKey)||!q.stages?.some(s=>s.id===r.afterStage&&s.rewards.items.some(x=>x.type==='gear'&&x.key===r.gearKey))||(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(r.gemKey)<0||!num(r.gemQuantity)||r.gemQuantity>3)add(label+'補發設定無效');}
    if(q.completionGuides&&(!Array.isArray(q.completionGuides)||q.completionGuides.some(g=>!Object.hasOwn(GUIDES,g))))add(label+'完成導引無效');
    conditions(q.unlock,label);rewards(q.rewards,label);effects(q.effects,label);
    const links=refs(q.nextQuests,label);edges.set(q.id,links);
@@ -124,8 +125,8 @@
    if(!graph.has(q.entry))add(label+'開始階段不存在');
    for(const s of q.stages){if(!s||!graph.has(s.id))continue;const sl=label+s.id+'：';
     if(s.encounter!==undefined){const e=s.encounter;
-     if(!e||typeof e.enabled!=='boolean'||typeof e.name!=='string'||typeof e.repeatable!=='boolean'||!Number.isInteger(e.mapIndex)||e.mapIndex<0||ctx.maps&&!ctx.maps[e.mapIndex]||!Array.isArray(e.enemies))add(sl+'任務關卡設定無效');
-     else if(e.enabled){if(!e.name.trim()||ctx.maps?.[e.mapIndex]?.mapType==='final'||!e.enemies.length||e.enemies.reduce((n,x)=>n+x.count,0)>20)add(sl+'任務關卡需一般地區與 1～20 隻敵人');for(const x of e.enemies){const m=ctx.monsters?.find(m=>m.id===x.monsterId);if(!x||typeof x.monsterId!=='string'||!Number.isInteger(x.count)||x.count<1||x.count>20||ctx.monsters&&(!m||m.mapIndex!==e.mapIndex||m.kind==='final'))add(sl+'任務關卡敵人引用無效');}}
+     if(!e||typeof e.enabled!=='boolean'||typeof e.name!=='string'||typeof e.repeatable!=='boolean'||typeof e.mapId!=='string'||'mapIndex' in e||ctx.maps&&!ctx.maps.some(m=>m.id===e.mapId)||!Array.isArray(e.enemies))add(sl+'任務關卡設定無效');
+     else if(e.enabled){if(!e.name.trim()||!e.enemies.length||e.enemies.reduce((n,x)=>n+x.count,0)>20)add(sl+'任務關卡需一般地區與 1～20 隻敵人');for(const x of e.enemies){const m=ctx.monsters?.find(m=>m.id===x.monsterId);if(!x||typeof x.monsterId!=='string'||!Number.isInteger(x.count)||x.count<1||x.count>20||ctx.monsters&&(!m||m.mapId!==e.mapId))add(sl+'任務關卡敵人引用無效');}}
     }
     conditions(s.conditions,sl);rewards(s.rewards,sl);effects(s.effects,sl);
     if(typeof s.name!=='string'||typeof s.speaker!=='string'||typeof s.description!=='string'||!Array.isArray(s.dialogue)||s.dialogue.some(x=>!x||!['npc','player','narrator'].includes(x.kind)||typeof x.speaker!=='string'||typeof x.text!=='string'))add(sl+'劇情文字無效');

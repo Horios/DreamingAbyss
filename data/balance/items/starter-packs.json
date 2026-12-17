@@ -1,15 +1,16 @@
-[
-  [
+{
+  "warrior": [
     {
-      "group": 0,
-      "slot": 0,
-      "form": 0,
+      "formId": "long-sword",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -19,17 +20,18 @@
       }
     }
   ],
-  [
+  "mage": [
     {
-      "group": 1,
-      "slot": 0,
-      "form": 0,
+      "formId": "wooden-staff",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -39,17 +41,18 @@
       }
     }
   ],
-  [
+  "archer": [
     {
-      "group": 2,
-      "slot": 0,
-      "form": 0,
+      "formId": "longbow",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -59,17 +62,18 @@
       }
     }
   ],
-  [
+  "priest": [
     {
-      "group": 3,
-      "slot": 0,
-      "form": 0,
+      "formId": "scepter",
       "baseAttack": 4,
-      "plus": 0,
+      "plus": 5,
       "fixedEffects": null,
       "affixes": [
-        null,
-        null
+        {
+          "type": 0,
+          "rank": 2,
+          "value": 2
+        }
       ],
       "growth": {
         "enabled": false,
@@ -79,4 +83,4 @@
       }
     }
   ]
-]
+}

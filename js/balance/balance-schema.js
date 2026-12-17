@@ -6,7 +6,7 @@ const update16ValidateGameplayBase=validateGameplaySettings;
 validateGameplaySettings=function(cfg){
   cfg=update16ValidateGameplayBase(cfg);
   const byId=new Map(cfg.monsters.catalog.map(m=>[m.id,m]));
-  for(const m of cfg.monsters.catalog){const expected=(cfg.maps?.catalog?.[m.mapIndex]?.mapType==='final'||(!cfg.maps?.catalog&&m.mapIndex===6))?'final':'boss';if(!['normal','elite'].includes(m.kind)&&m.kind!==expected)throw Error('怪物類型與地圖不相容：'+m.id);}
+  for(const m of cfg.monsters.catalog){if(!['normal','elite','boss'].includes(m.kind))throw Error('怪物類型與地圖不相容：'+m.id);}
   for(const d of cfg.drops.entries){const kinds=new Set(d.kinds);for(const id of d.sources){const m=byId.get(id),compatible=m.kind==='normal'?['normal','elite']:[m.kind];if(!compatible.some(k=>kinds.has(k)))throw Error('掉落規則來源與遭遇種類不相容：'+d.id+' → '+id);}}
   return cfg;
 };

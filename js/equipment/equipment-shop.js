@@ -7,7 +7,7 @@
   function migrateClears(p,inferLegacy=false){
     const out={};
     for(const [i,m] of GAMEPLAY_SETTINGS.maps.catalog.entries()){
-      if(p.mapClears?.[m.id]===true||inferLegacy&&(Number(p.achievements?.bossKills?.[i])>0||(p.etherBossClaims||[]).some(key=>String(key).startsWith(i+':'))||(m.mapType==='final'&&p.cleared)))out[m.id]=true;
+      if(p.mapClears?.[m.id]===true||inferLegacy&&(Number(p.achievements?.bossKills?.[i])>0||(p.etherBossClaims||[]).some(key=>String(key).startsWith(i+':'))))out[m.id]=true;
     }
     // Retain clears if the designer temporarily removes a map from the catalog.
     for(const [id,clear] of Object.entries(p.mapClears||{}))if(clear===true)out[id]=true;
@@ -21,7 +21,9 @@
     // Do not infer new clears from per-enemy kill/ether counters: a stage may have
     // several bosses. Legacy counters are consumed only during save migration.
     party.mapClears??={};if(party.mapClears[mapId(index)])return false;
-    const old=new Set(party.equipmentShopUnlocked||[]);party.mapClears[mapId(index)]=true;migrateClears(party);
+    const old=new Set(party.equipmentShopUnlocked||[]),id=mapId(index);party.mapClears[id]=true;migrateClears(party);
+    if(id==='map-nameless-forest')note('全隊角色等級上限提升至 Lv.15','item');
+    else if(id==='map-outer-wilds')note('全隊角色等級上限提升至 Lv.20','item');
     for(const s of stages())if(!old.has(s.id)&&party.equipmentShopUnlocked.includes(s.id))note('裝備商店永久解鎖 · '+s.name,'item');
     return true;
   };
@@ -42,7 +44,8 @@
     const found=offer(key);if(!found||!Number.isSafeInteger(quantity)||quantity<1||quantity>100)return false;
     const {stage:s,entry:e}=found,qty=e.quantity*quantity,price=e.unitPrice*qty;
     if(!Number.isSafeInteger(price)||price>1e12||qty>RULES.bagCapacity)return false;
-    return globalThis.purchaseShopOffer({kind:'equipment',stageId:s.id,entryId:e.id,qty,price},s.name);
+    const name=globalThis.createEquipmentShopGear(s.id,e.id,{preview:true})?.name||s.name;
+    return globalThis.purchaseShopOffer({kind:'equipment',stageId:s.id,entryId:e.id,qty,price},name);
   };
   globalThis.setEquipmentShopFold=function(id,open){if(!stages().some(s=>s.id===id))return;folded.set(id,!open);if(state)render();};
   globalThis.equipmentShopView=function(){
@@ -50,10 +53,12 @@
     if(viewOwner!==party){viewOwner=party;folded=new Map();latest=null;}
     if(newest!==latest){for(const s of rows)folded.set(s.id,s.id!==newest);latest=newest;}
     return '<section class="shop-section equipment-shop"><h2>裝備商店</h2><p class="small">固定白值基底，初始無隨機詞綴。購買後可在背包查看、強化及洗鍊；首次通關地區 BOSS 可永久解鎖新階段。</p>'+rows.map(s=>{
-      const open=!folded.get(s.id),content=open?s.entries.map(e=>{
-        const g=createEquipmentShopGear(s.id,e.id,{preview:true});if(!g)return '';
+      const canWear=g=>typeof gearWearableJobs!=='function'||gearWearableJobs(g).includes(Number(state?.job));
+      const items=s.entries.map(e=>({e,g:createEquipmentShopGear(s.id,e.id,{preview:true})})).filter(x=>x.g).map(x=>({...x,wearable:canWear(x.g)}));
+      items.sort((a,b)=>b.wearable-a.wearable);
+      const open=!folded.get(s.id),content=open?items.map(({e,g,wearable})=>{
         const key=s.id+'/'+e.id,price=globalThis.shopPayablePrice?.(e.unitPrice*e.quantity)??e.unitPrice*e.quantity;
-        return '<article class="shop-product-row icon-product fixed-shop-row">'+gearSlotHTML(g,{preview:g,count:e.quantity,context:'shop',shopType:'equipment',shopId:key,price,detailLabel:'每份件數'})+'<small class="shop-product-label">'+esc(typeof gearWearableJobsText==='function'?gearWearableJobsText(g):CLASSES[e.job].name)+' · '+esc(SLOTS[g.slot])+' · '+price.toLocaleString()+' 金幣</small></article>';
+        return '<article class="shop-product-row icon-product fixed-shop-row'+(wearable?'':' is-unwearable" title="目前職業無法穿戴，仍可購買')+'">'+gearSlotHTML(g,{preview:g,count:e.quantity,context:'shop',shopType:'equipment',shopId:key,price,detailLabel:'每份件數'})+'<small class="shop-product-label">'+esc(typeof gearWearableJobsText==='function'?gearWearableJobsText(g):CLASSES[e.job].name)+' · '+esc(SLOTS[g.slot])+' · '+price.toLocaleString()+' 金幣</small></article>';
       }).join(''):'';
       return '<section class="equipment-shop-stage" data-equipment-stage="'+esc(s.id)+'"><button type="button" class="equipment-stage-toggle" aria-expanded="'+open+'" onclick="setEquipmentShopFold(\''+s.id+'\','+!open+')">'+(open?'▼ ':'▶ ')+esc(s.name)+' · LV '+s.level+'</button>'+(open?'<div class="shop-product-grid">'+content+'</div>':'')+'</section>';
     }).join('')+'</section>';

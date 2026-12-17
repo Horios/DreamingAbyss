@@ -84,6 +84,8 @@ jobs:
           cp preview-source/index.html _site/preview/index.html
           cp -R production/css production/js production/data _site/
           cp -R preview-source/css preview-source/js preview-source/data _site/preview/
+          if [ -d production/assets ]; then cp -R production/assets _site/; fi
+          if [ -d preview-source/assets ]; then cp -R preview-source/assets _site/preview/; fi
           PRODUCTION_COMMIT=$(git -C production rev-parse HEAD)
           PREVIEW_COMMIT=$(git -C preview-source rev-parse HEAD)
           PRODUCTION_BALANCE=$(git -C production rev-parse HEAD:data/balance.json)

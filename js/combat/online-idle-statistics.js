@@ -49,8 +49,8 @@
  const RULES={version:1,get sampleMs(){return voucherSettings().sampleMinutes*60000;},get ticketMs(){return voucherSettings().ticketMinutes*60000;},get maxGapMs(){return voucherSettings().maxGapMinutes*60000;},get averageMs(){return (voucherSettings().averageMinutes||AVERAGE_DEFAULT_MINUTES)*60000;},maxKeys:400};
  const HOUR=3600000,COUNTS=['kills','monsters','enemies','items','consumed','gear'],NUMBERS=['ms','battles','wipes','deaths','xp','gold','goldLost'];
  let rewarding=null;
- const challenge=()=>!!party.questChallenge||!!party.bossChallenge?.active||typeof isFinalMap==='function'&&isFinalMap(party.map);
- const regionKey=()=>party.map+':'+(party.difficulty||0);
+ const challenge=()=>!!party.questChallenge||!!party.bossChallenge?.active;
+ const regionKey=()=>party.map+':'+(party.difficulty||0); // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
  const add=(map,k,n)=>{if(n)map[k]=(map[k]||0)+n;};
  function empty(){return {ms:0,battles:0,wipes:0,deaths:0,xp:0,gold:0,goldLost:0,kills:{},monsters:{},enemies:{},items:{},consumed:{},gear:{}};}
  function hash(text){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(36);}
@@ -115,7 +115,7 @@
  };
  // v0.161: no character XP; a sample is better when it earns more gold per unit of time.
  const better=(a,b)=>!b||a.gold*b.ms>b.gold*a.ms;
- function region(data,key,at){return data.regions[key]??={map:Number(key.split(':')[0]),difficulty:Number(key.split(':')[1]),first:at,last:0,total:empty(),snapshot:null};}
+ function region(data,key,at){return data.regions[key]??={map:Number(key.split(':')[0]),difficulty:Number(key.split(':')[1]),first:at,last:0,total:empty(),snapshot:null};} // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
  function sample(e,cycle){
   const p=P();
   if(e.mode==='average')return average(e,cycle);
@@ -168,20 +168,20 @@
   out.progress=progressOf(raw.progress);
   for(const [key,r] of Object.entries(raw.regions).slice(0,200)){
    const m=/^(\d+):([012])$/.exec(key);if(!m||!r||typeof r!=='object'||Number(m[1])>=MAPS.length)continue;
-   out.regions[key]={map:Number(m[1]),difficulty:Number(m[2]),first:num(r.first),last:num(r.last),total:aggregate(r.total),snapshot:snapshotOf(r.snapshot)};
+   out.regions[key]={map:Number(m[1]),difficulty:Number(m[2]),first:num(r.first),last:num(r.last),total:aggregate(r.total),snapshot:snapshotOf(r.snapshot)}; // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
   }
   return out;
  }
  const perHour=(a)=>{const per=v=>a.ms?v*HOUR/a.ms:0,scale=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,per(v)]));return {battles:per(a.battles),xp:per(a.xp),gold:per(a.gold),goldLost:per(a.goldLost),wipes:per(a.wipes),deaths:per(a.deaths),kills:scale(a.kills),monsters:scale(a.monsters),items:scale(a.items),consumed:scale(a.consumed),gear:scale(a.gear)};};
  // A region's snapshot scaled to one ticket's duration (rewards.regionVouchers.ticketMinutes), plus whether it is calibrated for the current configuration.
  function snapshot(map=party?.map,difficulty=party?.difficulty||0){
-  const r=party?.idleStatistics?.regions?.[map+':'+difficulty],s=r?.snapshot;if(!s)return null;
+  const r=party?.idleStatistics?.regions?.[map+':'+difficulty],s=r?.snapshot;if(!s)return null; // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
   const scale=RULES.ticketMs/s.ms,round=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v*scale]));
   return {id:s.id,map,difficulty,source:s.source,at:s.at,levelMin:s.levelMin,levelMax:s.levelMax,config:s.config,currentConfiguration:!!party&&party.map===map&&(party.difficulty||0)===difficulty&&configuration()===s.config,
    sustainable:!Object.keys(s.consumed).length&&!s.boosts.length,boosts:[...s.boosts],sampleMs:s.ms,
    perTicket:{ms:RULES.ticketMs,battles:s.battles*scale,xp:s.xp*scale,gold:s.gold*scale,kills:round(s.kills),monsters:round(s.monsters),enemies:round(s.enemies),items:round(s.items),consumed:round(s.consumed),gear:round(s.gear)},perHour:perHour(s)};
  }
- function totals(map=party?.map,difficulty=party?.difficulty||0){const r=party?.idleStatistics?.regions?.[map+':'+difficulty];return r?{map,difficulty,first:r.first,last:r.last,...JSON.parse(JSON.stringify(r.total)),perHour:perHour(r.total)}:null;}
+ function totals(map=party?.map,difficulty=party?.difficulty||0){const r=party?.idleStatistics?.regions?.[map+':'+difficulty];return r?{map,difficulty,first:r.first,last:r.last,...JSON.parse(JSON.stringify(r.total)),perHour:perHour(r.total)}:null;} // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
 
  let loading=false;
  // An offline average keeps its run: wipes, recoveries and setup changes are part of that average.

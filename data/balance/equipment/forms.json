@@ -1,11 +1,11 @@
-[
-  [
+{
+  "warrior": [
     [
       {
-        "id": "job0-slot0-form0",
+        "id": "long-sword",
         "name": "長劍",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -16,10 +16,10 @@
         "weaponType": "sword"
       },
       {
-        "id": "job0-slot0-form2",
+        "id": "great-axe",
         "name": "巨斧",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -32,14 +32,50 @@
           }
         ],
         "weaponType": "axe"
+      },
+      {
+        "id": "wild-steel-sword",
+        "name": "荒野鋼劍",
+        "wearableJobs": [
+          "warrior"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 4
+          }
+        ],
+        "weaponType": "sword"
+      },
+      {
+        "id": "rockbreaker-axe",
+        "name": "破岩戰斧",
+        "wearableJobs": [
+          "warrior"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 5
+          },
+          {
+            "key": "gearAtkPct",
+            "value": 10
+          },
+          {
+            "key": "speedPct",
+            "value": -8
+          }
+        ],
+        "weaponType": "axe"
       }
     ],
     [
       {
-        "id": "job0-slot1-form0",
+        "id": "iron-armor",
         "name": "鐵甲",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -47,14 +83,31 @@
             "value": 0
           }
         ]
+      },
+      {
+        "id": "wasteland-heavy-armor",
+        "name": "荒原重甲",
+        "wearableJobs": [
+          "warrior"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatHp",
+            "value": 14
+          },
+          {
+            "key": "flatDefense",
+            "value": 3
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job0-slot2-form0",
+        "id": "leather-shield",
         "name": "皮盾",
         "wearableJobs": [
-          0
+          "warrior"
         ],
         "fixedEffects": [
           {
@@ -63,17 +116,51 @@
           }
         ],
         "baseStat": "defense"
+      },
+      {
+        "id": "cast-steel-shield",
+        "name": "鋼鑄圓盾",
+        "wearableJobs": [
+          "warrior"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatDefense",
+            "value": 3
+          },
+          {
+            "key": "flatHp",
+            "value": 6
+          }
+        ],
+        "baseStat": "defense"
       }
     ],
     [
       {
-        "id": "job0-slot3-form0",
+        "id": "wooden-bracer",
         "name": "木腕甲",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "forged-iron-bracer",
+        "name": "鐵鍛護腕",
+        "wearableJobs": [
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -84,10 +171,10 @@
       }
     ]
   ],
-  [
+  "mage": [
     [
       {
-        "id": "job1-slot0-form0",
+        "id": "wooden-staff",
         "name": "木杖",
         "fixedEffects": [
           {
@@ -96,12 +183,12 @@
           }
         ],
         "wearableJobs": [
-          1
+          "mage"
         ],
         "weaponType": "staff"
       },
       {
-        "id": "job1-slot0-form2",
+        "id": "crystal-orb",
         "name": "水晶球",
         "fixedEffects": [
           {
@@ -110,18 +197,54 @@
           }
         ],
         "wearableJobs": [
-          1
+          "mage"
+        ],
+        "weaponType": "grimoire"
+      },
+      {
+        "id": "sandcrystal-staff",
+        "name": "砂晶法杖",
+        "wearableJobs": [
+          "mage"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 4
+          },
+          {
+            "key": "skillDamagePct",
+            "value": 8
+          }
+        ],
+        "weaponType": "staff"
+      },
+      {
+        "id": "rune-orb",
+        "name": "秘紋法球",
+        "wearableJobs": [
+          "mage"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 4
+          },
+          {
+            "key": "cooldownPct",
+            "value": 8
+          }
         ],
         "weaponType": "grimoire"
       }
     ],
     [
       {
-        "id": "job1-slot1-form0",
+        "id": "cloth-robe",
         "name": "布袍",
         "wearableJobs": [
-          1,
-          3
+          "mage",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -129,14 +252,32 @@
             "value": -20
           }
         ]
+      },
+      {
+        "id": "sandwalker-robe",
+        "name": "行沙法袍",
+        "wearableJobs": [
+          "mage",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatHp",
+            "value": 10
+          },
+          {
+            "key": "flatDefense",
+            "value": 2
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job1-slot2-form0",
+        "id": "spellbook",
         "name": "法書",
         "wearableJobs": [
-          1
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -144,17 +285,50 @@
             "value": 0
           }
         ]
+      },
+      {
+        "id": "wild-grimoire",
+        "name": "荒野魔典",
+        "wearableJobs": [
+          "mage"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 4
+          },
+          {
+            "key": "flatHp",
+            "value": 4
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job1-slot3-form0",
+        "id": "hardwood-sigil",
         "name": "硬木符印",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "crystal-sand-sigil",
+        "name": "晶砂符印",
+        "wearableJobs": [
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -165,13 +339,13 @@
       }
     ]
   ],
-  [
+  "archer": [
     [
       {
-        "id": "job2-slot0-form0",
+        "id": "longbow",
         "name": "長弓",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -186,10 +360,10 @@
         "weaponType": "bow"
       },
       {
-        "id": "job2-slot0-form1",
+        "id": "hand-crossbow",
         "name": "手弩",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -198,14 +372,54 @@
           }
         ],
         "weaponType": "crossbow"
+      },
+      {
+        "id": "windhunter-bow",
+        "name": "獵風長弓",
+        "wearableJobs": [
+          "archer"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 5
+          },
+          {
+            "key": "gearAtkPct",
+            "value": 10
+          },
+          {
+            "key": "speedPct",
+            "value": -8
+          }
+        ],
+        "weaponType": "bow"
+      },
+      {
+        "id": "rapid-crossbow",
+        "name": "疾射連弩",
+        "wearableJobs": [
+          "archer"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 4
+          },
+          {
+            "key": "speedPct",
+            "value": 12
+          }
+        ],
+        "weaponType": "crossbow"
       }
     ],
     [
       {
-        "id": "job2-slot1-form0",
+        "id": "leather-vest",
         "name": "皮衣",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -213,14 +427,35 @@
             "value": -10
           }
         ]
+      },
+      {
+        "id": "windrunner-armor",
+        "name": "風行輕甲",
+        "wearableJobs": [
+          "archer"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatHp",
+            "value": 11
+          },
+          {
+            "key": "flatDefense",
+            "value": 2
+          },
+          {
+            "key": "speedPct",
+            "value": 3
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job2-slot2-form0",
+        "id": "leather-quiver",
         "name": "皮箭袋",
         "wearableJobs": [
-          2
+          "archer"
         ],
         "fixedEffects": [
           {
@@ -228,17 +463,50 @@
             "value": 0
           }
         ]
+      },
+      {
+        "id": "reinforced-quiver",
+        "name": "強化箭囊",
+        "wearableJobs": [
+          "archer"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 3
+          },
+          {
+            "key": "speedPct",
+            "value": 6
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job2-slot3-form0",
+        "id": "wooden-ring",
         "name": "木戒指",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "forged-copper-ring",
+        "name": "銅鍛指環",
+        "wearableJobs": [
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -249,10 +517,10 @@
       }
     ]
   ],
-  [
+  "priest": [
     [
       {
-        "id": "job3-slot0-form0",
+        "id": "scepter",
         "name": "權杖",
         "fixedEffects": [
           {
@@ -261,7 +529,25 @@
           }
         ],
         "wearableJobs": [
-          3
+          "priest"
+        ],
+        "weaponType": "holyStaff"
+      },
+      {
+        "id": "holy-silver-scepter",
+        "name": "聖銀權杖",
+        "wearableJobs": [
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 4
+          },
+          {
+            "key": "defensePct",
+            "value": 8
+          }
         ],
         "weaponType": "holyStaff"
       }
@@ -269,10 +555,10 @@
     [],
     [
       {
-        "id": "job3-slot2-form0",
+        "id": "holy-emblem",
         "name": "聖徽",
         "wearableJobs": [
-          3
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -280,17 +566,50 @@
             "value": 0
           }
         ]
+      },
+      {
+        "id": "silver-emblem",
+        "name": "銀紋聖徽",
+        "wearableJobs": [
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatHp",
+            "value": 10
+          },
+          {
+            "key": "flatDefense",
+            "value": 2
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job3-slot3-form0",
+        "id": "bracelet",
         "name": "手鍊",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatAttack",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "spirit-stone-bracelet",
+        "name": "靈石手鍊",
+        "wearableJobs": [
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -301,16 +620,13 @@
       }
     ]
   ],
-  [
+  "shared": [
     [
       {
         "id": "vine-staff",
         "name": "纏藤法杖",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "mage"
         ],
         "fixedEffects": [
           {
@@ -319,35 +635,32 @@
           }
         ],
         "weaponType": "staff"
-      }
-    ],
-    [
+      },
       {
-        "id": "gel-armor",
-        "name": "凝膠護甲",
+        "id": "eagle-feather-sword",
+        "name": "鷹羽飾劍",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior"
         ],
         "fixedEffects": [
           {
-            "key": "gearDefPct",
-            "value": 15
+            "key": "gearAtkPct",
+            "value": 12
           }
-        ]
+        ],
+        "weaponType": "sword"
       }
     ],
+    [],
     [
       {
         "id": "living-core-talisman",
         "name": "活芯護符",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -360,10 +673,10 @@
         "id": "ancient-heart-bracer",
         "name": "古木之心護腕",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -371,17 +684,30 @@
             "value": 50
           }
         ]
+      },
+      {
+        "id": "venom-quiver",
+        "name": "淬毒箭袋",
+        "wearableJobs": [
+          "archer"
+        ],
+        "fixedEffects": [
+          {
+            "key": "attackPct",
+            "value": 4
+          }
+        ]
       }
     ],
     [
       {
-        "id": "job4-slot3-form0",
+        "id": "journey-charm",
         "name": "啟程護符",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -394,10 +720,10 @@
         "id": "wolf-fang-pendant",
         "name": "狼牙綴飾",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -410,10 +736,10 @@
         "id": "gel-charm",
         "name": "凝膠護符",
         "wearableJobs": [
-          0,
-          1,
-          2,
-          3
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
         ],
         "fixedEffects": [
           {
@@ -421,7 +747,43 @@
             "value": 5
           }
         ]
+      },
+      {
+        "id": "thief-gloves",
+        "name": "竊盜手套",
+        "wearableJobs": [
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "speedPct",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "id": "stone-heart",
+        "name": "石之心",
+        "wearableJobs": [
+          "warrior",
+          "mage",
+          "archer",
+          "priest"
+        ],
+        "fixedEffects": [
+          {
+            "key": "flatHp",
+            "value": 12
+          },
+          {
+            "key": "flatDefense",
+            "value": 2
+          }
+        ]
       }
     ]
   ]
-]
+}

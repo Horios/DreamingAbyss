@@ -6,6 +6,8 @@
 
   let townSubMode = ''; // '' = hub cards, 'materials' = crafting materials, 'boss' = boss crafting, 'shop' = shop
 
+  globalThis.currentTownSubMode = () => townSubMode;
+
   globalThis.openTownHub = function (mode = '') {
     townSubMode = mode || '';
     if (mode === 'boss' && globalThis.EmberwildStages && !EmberwildStages.isUnlocked('bossCraft')) {
@@ -33,17 +35,28 @@
     const bossUnlocked = stages ? stages.isUnlocked('bossCraft') : true;
     const lakeUnlocked = stages ? stages.isUnlocked('wishingLake') : !!party?.wishingLake?.unlocked;
     const lakeRem = globalThis.__EMBERWILD_WISHING_LAKE?.remaining?.() ?? 0;
-    const mailUnread = (party?.mailbox?.messages || []).filter(m => !m.read || !m.claimed).length;
     const dust = typeof materialCount === 'function' ? materialCount('粉塵') : Number(h?.dust || 0);
     const ore = typeof materialCount === 'function' ? materialCount('鍛鐵') : Number(h?.ore || 0);
     const ether = typeof materialCount === 'function' ? materialCount('以太鍛鐵') : 0;
 
+    const enhanceUnlocked = stages ? stages.isUnlocked('enhance') : true;
     const cards = [
+      {
+        id: 'enhance',
+        icon: 'hammer',
+        title: '強化工坊',
+        desc: '裝備強化、洗鍊、寶石鑲嵌、信物萃取與女神恩賜都在同一個視窗完成。',
+        meta: enhanceUnlocked ? '點擊中央裝備格選擇要改造的道具' : '可先進行洗鍊、鑲嵌、萃取與女神恩賜',
+        locked: false,
+        lockFeature: null,
+        action: `openEnhanceWindow()`,
+        btnLabel: '開啟強化工坊'
+      },
       {
         id: 'materials',
         icon: 'anvil',
         title: '素材製作',
-        desc: '零體力被動累積，隨時將戰鬥與探索獲得的粉塵、鍛鐵凝聚為進階鍛造材料。',
+        desc: '將戰鬥與探索獲得的粉塵、鍛鐵與荒野素材製成進階鍛造材料與女神恩賜。',
         meta: `持有：粉塵 ${dust.toLocaleString()} · 鍛鐵 ${ore.toLocaleString()} · 以太鍛鐵 ${ether.toLocaleString()}`,
         locked: false,
         lockFeature: null,
@@ -54,7 +67,7 @@
         id: 'boss',
         icon: 'hammer',
         title: 'BOSS 素材鍛造',
-        desc: '確定性保底兌換：使用累積的區域 BOSS 素材直接鍛造指定怪物專屬裝備，不耗體力。',
+        desc: '使用區域 BOSS 素材鍛造指定的怪物專屬裝備。',
         meta: bossUnlocked ? '已解鎖 · 保底打造 BOSS 專屬裝備' : '',
         locked: !bossUnlocked,
         lockFeature: 'bossCraft',
@@ -65,8 +78,8 @@
         id: 'wishingLake',
         icon: 'waves',
         title: '許願湖',
-        desc: '每日免費投入多餘素材與道具的確定性保底水池，穩定轉換為金幣、資源或裝備。',
-        meta: lakeUnlocked ? `今日剩餘 ${lakeRem} 次免費投入` : '',
+        desc: '每日投入多餘素材與道具，轉換為金幣、資源或裝備。',
+        meta: lakeUnlocked ? `今日剩餘 ${lakeRem} 次投入` : '',
         locked: !lakeUnlocked,
         lockFeature: 'wishingLake',
         action: `openWishingLake()`,
@@ -76,38 +89,25 @@
         id: 'shop',
         icon: 'store',
         title: '城鎮商店',
-        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請直接在背包點擊裝備操作。',
-        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()} ◈`,
+        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
+        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()}`,
         locked: false,
         lockFeature: null,
         action: `openTownHub('shop')`,
         btnLabel: '進入商店'
-      },
-      {
-        id: 'mailbox',
-        icon: 'mail',
-        title: '冒險信箱',
-        desc: '領取系統獎勵、首通賀禮與保護中的溢出專屬裝備。',
-        meta: mailUnread > 0 ? `尚有 ${mailUnread} 封未領取／未讀信件` : '目前沒有未領取信件',
-        locked: false,
-        lockFeature: null,
-        action: `openUtilityPanel('mailbox')`,
-        btnLabel: mailUnread > 0 ? `開啟信箱（${mailUnread}）` : '開啟信箱'
       }
     ];
+    const lakeReady = lakeUnlocked ? Math.max(0, Number(globalThis.wishingLakeReminder?.()?.ready) || 0) : 0;
+    const cardBadge = card => card.id === 'wishingLake' && !card.locked && lakeReady ? `<span class="number-badge town-card-badge" aria-label="許願湖提醒 ${lakeReady}">${lakeReady}</span>` : '';
     // Place unlocked features first and not-yet-unlocked features at the end.
     cards.sort((a, b) => Number(a.locked) - Number(b.locked));
 
-    const stageInfo = stages ? stages.status() : { currentStage: 1 };
-    const stageNames = ['', '階段一・開局掛機期', '階段二・首次構築期', '階段三・鍛造過渡期', '階段四・深度微調期'];
-
-    return heading('TOWN / 城鎮', '城鎮', `<span class="tag">${esc(stageNames[stageInfo.currentStage] || '')}</span>`) +
-      `<p class="small">所有副系統皆為零體力、單向收斂至裝備與角色成長。裝備強化、洗鍊、鑲嵌與夥伴信物萃取請直接在背包或已穿戴清單點擊裝備操作。</p>` +
+    return heading('TOWN / 城鎮', '城鎮') +
       `<section class="town-hub-grid" aria-label="城鎮入口">${cards.map(card => `
         <article class="town-hub-card ${card.locked ? 'is-stage-locked' : ''}" data-town-card="${card.id}">
           <div>
             <div class="town-hub-card-head">
-              <h2 class="town-hub-card-title">${svg(card.icon, 18)}${esc(card.title)}</h2>
+              <h2 class="town-hub-card-title">${svg(card.icon, 18)}${esc(card.title)}${cardBadge(card)}</h2>
             </div>
             <p class="town-hub-card-desc">${esc(card.desc)}</p>
           </div>
@@ -142,9 +142,10 @@
 
   function buildBattleStatisticsModalHTML() {
     const statsPart = typeof globalThis.statisticsView === 'function' ? globalThis.statisticsView() : '';
-    const contribPart = typeof globalThis.combatContributionPanel === 'function' ? globalThis.combatContributionPanel() : '';
+    // The 戰鬥數據 section of statisticsView already lists damage / taken / healing / mitigation per member, so the
+    // contribution meter is no longer repeated above it (v0.305.01).
     return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()" aria-label="關閉戰鬥統計">關閉</button></div>` +
-      `<div class="battle-stats-modal-stack">${contribPart}${statsPart}</div>`;
+      `<div class="battle-stats-modal-stack">${statsPart}</div>`;
   }
 
   function refreshBattleStatisticsModal() {

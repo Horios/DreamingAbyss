@@ -1,0 +1,40 @@
+/* v0.309 天賦樹: a lit root node with the protagonist portrait, then three straight branches downward. */
+#app .talent-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:12px;align-items:start}
+#app .talent-tree{display:flex;flex-direction:column;align-items:center;gap:0;overflow-x:auto}
+#app .talent-root{display:flex;align-items:center;gap:12px;padding:10px 18px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 35%,transparent)}
+#app .talent-root>div:last-child{display:flex;flex-direction:column}
+#app .talent-avatar{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;display:grid;place-items:center;flex:none}
+#app .talent-avatar svg,#app .talent-avatar img{width:60px;height:60px}
+#app .talent-fork{position:relative;width:calc(100% - 33.33%);max-width:640px;height:26px}
+#app .talent-fork::before{content:'';position:absolute;left:50%;top:0;height:13px;border-left:3px solid var(--gold)}
+#app .talent-fork::after{content:'';position:absolute;left:0;right:0;top:13px;height:13px;border:3px solid var(--gold);border-bottom:0}
+#app .talent-branches{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:12px;width:100%;max-width:960px}
+#app .talent-branch{display:flex;flex-direction:column;gap:6px;min-width:0}
+#app .talent-branch>header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;text-align:center}
+#app .talent-branch>header b{font-size:16px}
+#app .talent-count{font-variant-numeric:tabular-nums;color:var(--muted)}
+#app .talent-buttons{display:flex;gap:4px}
+#app .talent-buttons button{min-width:34px}
+#app .talent-line{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#app .talent-node{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:6px;min-height:44px}
+#app .talent-node::before{content:'';position:absolute;left:20px;top:0;bottom:0;border-left:3px solid var(--line)}
+#app .talent-node:first-child::before{top:-6px}
+#app .talent-node:last-child::before{bottom:50%}
+#app .talent-node.lit::before{border-left-color:var(--gold)}
+#app .talent-dot{position:relative;z-index:1;justify-self:center;display:grid;place-items:center;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--muted);font-size:12px;line-height:1;cursor:pointer}
+#app .talent-minor .talent-dot,#app .talent-major .talent-dot{width:34px;height:34px;font-size:15px}
+#app .talent-major .talent-dot{width:38px;height:38px}
+#app .talent-node.lit .talent-dot{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 28%,var(--panel));color:var(--gold)}
+#app .talent-node.lit.talent-minor .talent-dot,#app .talent-node.lit.talent-major .talent-dot{box-shadow:0 0 10px color-mix(in srgb,var(--gold) 55%,transparent)}
+#app .talent-node.selected .talent-dot{outline:2px solid var(--green);outline-offset:2px}
+#app .talent-node-text{display:flex;flex-direction:column;min-width:0;font-size:12px;line-height:1.35}
+#app .talent-node-text small{color:var(--muted);font-size:12px}
+#app .talent-node.lit .talent-node-text small{color:inherit}
+#app .talent-layer-note{text-align:center;opacity:.7}
+#app .talent-actions{margin-top:10px;justify-content:center;align-items:center}
+#app .talent-side{display:flex;flex-direction:column;gap:12px}
+#app .talent-summary{margin:0;padding-left:18px;font-size:13px}
+#app .talent-token-row{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+#app .talent-token-row select{max-width:100%}
+@media (max-width:900px){#app .talent-page{grid-template-columns:1fr}}
+@media (max-width:620px){#app .talent-branches{grid-template-columns:repeat(3,minmax(150px,1fr))}#app .talent-node-text{font-size:11px}}

@@ -1,18 +1,18 @@
 /* Shared player/monster core-skill pool.
-   Monsters keep only skillId references; definitions remain in CLASSES / SKILL_ELEMENTS. */
+   Monsters keep only skillId references; definitions remain in CLASSES. */
 (()=>{
   let enemySharedCooldowns=Object.create(null);
   globalThis.EmberwildEnemyCombatState={pack:()=>enemySharedCooldowns,restore:v=>{enemySharedCooldowns=v||Object.create(null);}};
 
   const BASIC_EFFECTS=new Set(['revive','damage','heal','shield','drain','applyStatus','summonAllies','resetBasic']);
-  const idFor=(job,index)=>CLASSES[job]?.skills?.[index]?.[6]?.sharedId||`job${job}-core${index}`;
+  const idFor=(job,index)=>CLASSES[job]?.skills?.[index]?.[6]?.sharedId||`job${job}-core${index}`; // index-ok: 共用技能池以位置列舉，取 sharedId
   function sharedCoreSkillPool(){
     const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;if(cache?.sharedSkillPool)return cache.sharedSkillPool;
     const out=[];
-    for(let job=0;job<CLASSES.length;job++)for(let index=0;index<(CLASSES[job]?.skills?.length||0);index++){
-      const sk=CLASSES[job].skills[index],meta=sk?.[6]&&typeof sk[6]==='object'?sk[6]:{};
+    for(let job=0;job<CLASSES.length;job++)for(const [index,sk] of (CLASSES[job]?.skills||[]).entries()){
+      const meta=sk?.[6]&&typeof sk[6]==='object'?sk[6]:{};
       const usageScope=['character','monster','elite','boss','shared'].includes(meta.usageScope)?meta.usageScope:'character';
-      out.push({id:idFor(job,index),job,index,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:Math.max(0,Math.round(Number(sk[3])||0)),power:Math.max(0,Number(sk[4])||0),effect:sk[5],element:SKILL_ELEMENTS[job]?.[index]||'physical',maxTargets:Math.max(1,Math.floor(Number(meta.maxTargets)||1)),usageScope,meta});
+      out.push({id:idFor(job,index),job,index,name:sk[0],activation:sk[1],requiredLevel:sk[2],cooldown:Math.max(0,Math.round(Number(sk[3])||0)),power:Math.max(0,Number(sk[4])||0),effect:sk[5],element:meta.element||'physical',maxTargets:Math.max(1,Math.floor(Number(meta.maxTargets)||1)),usageScope,meta});
     }
     if(cache)cache.sharedSkillPool=out;return out;
   }
@@ -20,7 +20,7 @@
   function sharedSkillById(id){return sharedCoreSkillPool().find(x=>x.id===id)||null;}
   globalThis.sharedSkillById=sharedSkillById;
   function monsterRow(e){return (GAMEPLAY_SETTINGS?.monsters?.catalog||[]).find(m=>m.id===e?.monsterId)||null;}
-  function scopeAllowsEnemy(scope,kind){if(scope==='shared')return true;if(scope==='monster')return kind==='normal';if(scope==='elite')return kind==='elite';if(scope==='boss')return kind==='boss'||kind==='final';return false;}
+  function scopeAllowsEnemy(scope,kind){if(scope==='shared')return true;if(scope==='monster')return kind==='normal';if(scope==='elite')return kind==='elite';if(scope==='boss')return kind==='boss';return false;}
   function scopeAllowsHero(scope){return scope==='character'||scope==='shared';}
   globalThis.sharedSkillScopeAllowsEnemy=scopeAllowsEnemy;
   globalThis.sharedSkillScopeAllowsHero=scopeAllowsHero;
@@ -48,9 +48,10 @@
   }
   function damageHero(e,h,amount,element,sk){
     const ev=enemyBattleStats(e),hv=battleStats(h),profile=enemySkillProfile(e,sk),c=GAMEPLAY_SETTINGS.combat,formula=c.damageFormula||{},atkCoef=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defCoef=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:(c.defenseEffectiveness??.55),min=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
-    if(Math.random()<hv.evasion){globalThis.EmberwildBattleEffects?.result('evade',h,e);note(characterName(h)+'閃避了'+combatEnemyName(e)+'的「'+sk.name+'」');return 0;}
+    if(Math.random()<hv.evasion){globalThis.EmberwildBattleEffects?.result('evade',h,e);note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(h)+' 閃避','enemyDamage');return 0;}
     const ignore=Math.min(.95,profile.defenseIgnore),effectiveDef=Math.max(0,hv.def*(1-ignore)-profile.pierce);
     let hit=Math.max(min,amount*atkCoef-effectiveDef*defCoef);
+    hit=globalThis.EmberwildDamageVariance?Math.max(min,hit*EmberwildDamageVariance.factor()):hit;
     const crit=Math.random()<profile.critChance;if(crit)hit*=profile.critDamage;
     hit*=1+(ev.elementDamage?.[element]||0)+(element==='physical'?0:(ev.elementBonus||0));
     hit*=1-Math.min(c.caps?.guard??.75,effectTotal(heroKey(h),'guard'));
@@ -85,19 +86,19 @@
     const kind=d.summonKind==='normal'?'normal':'elite',mi=Number.isInteger(e.region)&&MAPS[e.region]?e.region:party.map,map=MAPS[mi],mode=e.difficulty??party.difficulty??0;
     // Fallen summons of this caster leave the field first, so the encounter stays within its foe limit.
     foes=foes.filter(f=>f.hp>0||f.summonedBy!==e.id);
-    const cap=Math.max(1,Number(globalThis.EmberwildSecondsCombat?.maxEncounterSize)||5),n=Math.max(0,Math.min(Math.max(1,Math.floor(d.summonCount||1)),cap-foes.length));if(!n)return false;
+    const cap=Math.max(1,Number(globalThis.DreamingAbyssSecondsCombat?.maxEncounterSize)||5),n=Math.max(0,Math.min(Math.max(1,Math.floor(d.summonCount||1)),cap-foes.length));if(!n)return false;
     const names=[];
     for(let i=0;i<n;i++){
      const lv=map.min+Math.floor(Math.random()*Math.max(1,map.max-map.min+1)),v=EmberwildProgression.monsterStats(GAMEPLAY_SETTINGS,lv,kind,mode,row);
      const m={id:'foe-'+uid(),monsterId:row.id,name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,...v,maxhp:v.hp,kind,turn:0,rewarded:true,summonedBy:e.id,element:row.element,race:row.race,maxDrops:row.maxDrops,difficulty:mode,region:mi};
      foes.push(m);cdBox(m);names.push(m.name);
     }
-    globalThis.EmberwildSecondsCombat?.rosterChanged?.();
+    globalThis.DreamingAbyssSecondsCombat?.rosterChanged?.();
     note(combatEnemyName(e)+'・'+sk.name+' → 召喚 '+names.join('、'));return true;
   }
   function resetHeroBasic(e,sk){
     const t=heroTargets({...sk,maxTargets:1,meta:{...sk.meta,target:'enemy'}})[0];if(!t)return false;
-    globalThis.EmberwildSecondsCombat?.resetActionBar?.(heroKey(t));
+    globalThis.DreamingAbyssSecondsCombat?.resetActionBar?.(heroKey(t));
     note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(t)+' 的行動讀條重新計時');return true;
   }
   function castEnemySharedSkillEffect(e,sk){
@@ -168,7 +169,7 @@
         if(typeof id!=='string'||!id.trim())throw Error('怪物技能引用缺少 skillId：'+(row?.id||'未知怪物'));
         if(seen.has(id))throw Error('怪物技能引用重複：'+(row?.id||'未知怪物')+' → '+id);seen.add(id);
         const sk=skillById.get(id);if(!sk)throw Error('怪物引用不存在的核心技能：'+(row?.id||'未知怪物')+' → '+id);
-        const kind=row?.kind,allowed=sk.usage==='shared'||((kind==='normal'||kind==='elite')&&(sk.usage==='elite'||kind==='normal'&&sk.usage==='monster'))||((kind==='boss'||kind==='final')&&sk.usage==='boss');
+        const kind=row?.kind,allowed=sk.usage==='shared'||((kind==='normal'||kind==='elite')&&(sk.usage==='elite'||kind==='normal'&&sk.usage==='monster'))||((kind==='boss')&&sk.usage==='boss');
         if(!allowed)throw Error('怪物技能用途分類不相容：'+(row?.id||'未知怪物')+' → '+sk.name);
         if(!BASIC_EFFECTS.has(sk.effect))throw Error('此核心技能效果目前不支援怪物施放：'+sk.name);
       }
@@ -189,24 +190,24 @@
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
   };
-  for(let job=0;job<CLASSES.length;job++)for(let i=0;i<CLASSES[job].skills.length;i++){CLASSES[job].skills[i][6]??={};CLASSES[job].skills[i][6].sharedId??=`job${job}-core${i}`;CLASSES[job].skills[i][6].usageScope??='character';}
+  for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}
 
-  globalThis.coreSkillUsageScope=function(job,index){return sharedCoreSkillPool().find(x=>x.job===job&&x.index===index)?.usageScope||'character';};
-  globalThis.coreSkillAvailableToHero=function(job,index,h=state){return scopeAllowsHero(coreSkillUsageScope(job,index))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,CLASSES[job]?.skills?.[index]?.[6]));};
+  globalThis.coreSkillUsageScope=function(job,id){const meta=coreSkillById(job,id)?.[6];return ['character','monster','elite','boss','shared'].includes(meta?.usageScope)?meta.usageScope:'character';};
+  globalThis.coreSkillAvailableToHero=function(job,id,h=state){return scopeAllowsHero(coreSkillUsageScope(job,id))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,coreSkillById(job,id)?.[6]));};
   function cleanHeroSkillSlots(h){
     if(!h)return;
-    if(Array.isArray(h.active))h.active=h.active.map(i=>i===null||coreSkillAvailableToHero(h.job,i,h)?i:null);
-    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(i=>i===null||coreSkillAvailableToHero(h.job,i,h)?i:null);
+    if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
+    if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
   }
-  if(typeof learn==='function'){const base=learn;learn=function(i){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物學習');return base(i);};}
-  if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(i,slot){if(!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}
-  if(typeof slotProcSkill==='function'){const base=slotProcSkill;slotProcSkill=function(i,slot){if(i!==null&&!coreSkillAvailableToHero(state.job,i))return toast('此技能分類不提供人物使用');return base(i,slot);};}
-  if(typeof validProcIndex==='function'){const base=validProcIndex;validProcIndex=function(h,i){return coreSkillAvailableToHero(h.job,i,h)&&base(h,i);};}
-  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,i,v){if(!h?.skills?.[i]||!coreSkillAvailableToHero(h.job,i,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,i,true).length)return false;return base(h,i,v);};}
+  if(typeof learn==='function'){const base=learn;learn=function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);};}
+  if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(id,slot){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物使用');return base(id,slot);};}
+  if(typeof slotProcSkill==='function'){const base=slotProcSkill;slotProcSkill=function(id,slot){if(id!==null&&!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物使用');return base(id,slot);};}
+  if(typeof validProcSkill==='function'){const base=validProcSkill;validProcSkill=function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);};}
+  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
 
   if(typeof exportableBalance==='function'){
     const base=exportableBalance;
-    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(let i=0;i<(out.classes[job]?.skills||[]).length;i++){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.index===i);if(def){out.classes[job].skills[i].id=def.id;out.classes[job].skills[i].usageScope=def.usageScope;}}return out;};
+    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;};
   }
 
   // Startup imports persisted balance before this late module exists. Reapply once after

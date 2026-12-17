@@ -10,16 +10,17 @@
   const LEGACY_REROLL_TYPE='gearTierReroll',LEGACY_REROLL_ID='power_tier_reroll';
   const legacyReroll=x=>x?.id===LEGACY_REROLL_ID||x?.type===LEGACY_REROLL_TYPE||x?.key===LEGACY_REROLL_ID;
   const VALID_ELEMENTS=new Set(['physical','fire','ice','wind','light','shadow']);
-  const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','speedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
+  const REGULAR_EFFECT_KEYS=new Set(['basicElement','basicAttackSpeedStack','speedPct','flatHp','gearHpPct','hpPct','flatDefense','gearDefPct','defensePct','attackPct','crit','restHp','restMp','critDamage','pierce','defenseIgnore','lifesteal','evasion','elementBonus','allCooldownReduction','dropRateBonus']);
   const BOSS_EFFECT_KEYS=new Set([...REGULAR_EFFECT_KEYS,'gearAtkPct','gearHpPct','gearDefPct','bossDamagePct']);
   const EFFECT_LABELS={
     flatAttack:'此裝備攻擊力',flatHp:'此裝備最大生命',flatDefense:'此裝備防禦',basicElement:'此武器攻擊屬性',basicAttackSpeedStack:'普攻後疾行',gearAtkPct:'此裝備基底攻擊力',gearHpPct:'此裝備基底生命',gearDefPct:'此裝備基底防禦',hpPct:'角色最大生命',defensePct:'角色總防禦',
-    attackPct:'角色總攻擊力',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',speedPct:'速度',
+    attackPct:'角色總攻擊力',restHp:'戰鬥外回血',restMp:'戰鬥外回魔',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',speedPct:'速度',
     allCooldownReduction:'全主動技能冷卻',dropRateBonus:'掉寶率',elementDamagePct:'屬性傷害',elementResistPct:'屬性抗性',raceDamagePct:'種族增傷',skillEffectPct:'核心技能效果',skillCooldownReduction:'核心技能冷卻／觸發',skillDamagePct:'技能傷害',cooldownPct:'技能冷卻'
   };
   // v0.239: only the first map ships, and its BOSS gear (region 0, family 0, low tier) reads legacy_low_0.
   const DEFAULT_BOSS_AFFIXES=[
-    {id:'legacy_low_0',group:'legacy',family:0,high:false,name:'古木誓約',effects:[{key:'gearAtkPct',value:10},{key:'lifesteal',value:4},{key:'bossDamagePct',value:8}]}
+    {id:'legacy_low_0',group:'legacy',family:0,high:false,name:'古木誓約',effects:[{key:'gearAtkPct',value:10},{key:'lifesteal',value:4},{key:'bossDamagePct',value:8}]},
+    {id:'legacy_low_2',group:'legacy',family:2,high:false,name:'遺跡魔石',effects:[{key:'gearHpPct',value:15},{key:'flatDefense',value:4},{key:'bossDamagePct',value:10}]}
   ];
   const DEFAULT_POWER={schemaVersion:5,bossAffixes:DEFAULT_BOSS_AFFIXES};
 
@@ -180,9 +181,13 @@
     if(EmberwildTokens.isToken(g))return EmberwildTokens.effectsFor(g);
     ensureGearIdentityMeta(g);
     // BOSS exclusive percent effects apply once to the fixed base, never to enhancement gains.
-    if(g.boss!==undefined)return (bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'}));
-    return baseEffectEntries(g);
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    const list=g.boss!==undefined?(bossProfileForGear(g)?.effects||[]).map(e=>({...e,source:'boss'})):[...baseEffectEntries(g).filter(e=>!(acc&&e.key==='flatAttack'&&!e.value)),...(acc?.effects||[]).map(e=>({...e,source:'base'}))];
+    // 天賦樹 怪物裝備強化: numeric effects of monster gear worn by the protagonist are scaled.
+    const scale=Number(globalThis.__EMBERWILD_TALENT_GEAR_EFFECT_SCALE?.(g))||1;
+    return scale===1?list:list.map(e=>typeof e.value==='number'?{...e,value:e.value*scale}:e);
   }
+  globalThis.restRecoveryBonus=h=>({hp:effectNumberForHero(h,'restHp'),mp:effectNumberForHero(h,'restMp')});
   function identityEffectsForHero(h){return equipment(h).flatMap(identityEffectEntriesForGear);}
   function effectNumberForHero(h,key){return identityEffectsForHero(h).filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);}
 
@@ -192,6 +197,7 @@
     if(key==='basicElement')return '此武器攻擊屬性：'+(ELEMENTS[value]||value);
     if(key==='basicAttackSpeedStack'){const r=basicStackRule();return '普攻後獲得「疾行」，每層速度 +'+Number(value)+'%，持續 '+r.durationSeconds+' 秒，最多 '+r.maxStacks+' 層';}
     if(key==='allCooldownReduction'||key==='skillCooldownReduction')return (key==='skillCooldownReduction'?'核心技能 '+((effect.skill??0)+1)+' ':'')+label+' '+cdText(key==='skillCooldownReduction'?'fixedSkill':'fixedAll',Number(value));
+    if(key==='restHp'||key==='restMp')return label+' +'+Number(value);
     if(['flatAttack','flatHp','flatDefense','pierce'].includes(key))return label+' '+(Number(value)>=0?'+':'')+Number(value);
     if(key==='elementDamagePct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
     if(key==='elementResistPct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
@@ -206,9 +212,9 @@
   globalThis.equipmentIdentityEffectText=effectText;
   // Seconds combat reads the fixed equipment/token cooldown reduction points per hero (and per core skill).
   globalThis.equipmentIdentityEffectNumber=(h,key,skill)=>skill===undefined?effectNumberForHero(h,key):fixedSkillEffectNumber(h,key,skill);
-  const cdText=(source,n)=>globalThis.EmberwildSecondsCombat?.cooldownReductionText?.(source,n)??'−'+n+' 回合';
+  const cdText=(source,n)=>globalThis.DreamingAbyssSecondsCombat?.cooldownReductionText?.(source,n)??'−'+n+' 回合';
   // Fixed and random-affix cooldown points may follow different rules (percent or seconds); convert each, then combine.
-  const cdSummary=(points,total)=>globalThis.EmberwildSecondsCombat?.cooldownReductionSummary?.(points)??'−'+total+' 回合';
+  const cdSummary=(points,total)=>globalThis.DreamingAbyssSecondsCombat?.cooldownReductionSummary?.(points)??'−'+total+' 回合';
   const identityAffixLabelBase=affixLabel;
   affixLabel=function(a,g){return a.type===15?'角色總攻擊力 +'+a.value+'%':identityAffixLabelBase(a,g);};
 
@@ -231,22 +237,77 @@
   const identityModeAffixesBase=modeAffixes;
   modeAffixes=function(g,mode){const out=identityModeAffixesBase(g,mode);if(g){g.difficulty=Math.max(0,Math.min(2,Number(mode)||0));ensureGearIdentityMeta(g);g.name=gearName(g);}return out;};
   const identityBossGearBase=bossGear;
-  bossGear=function(mi,job=state.job,mode=state.difficulty||0){const g=identityBossGearBase(mi,job,mode);ensureGearIdentityMeta(g);g.affix=rollAffixes(g);delete g.affixLock;g.name=gearName(g);gearStatBreakdown(g);return g;};
+  bossGear=function(mi,job=state.job,mode=state.difficulty||0){const g=identityBossGearBase(mi,job,mode);if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);ensureGearIdentityMeta(g);g.affix=rollAffixes(g);delete g.affixLock;g.name=gearName(g);gearStatBreakdown(g);return g;};
 
   const identityQualityBase=gearQualityRank;
   gearQualityRank=function(g){if(g?.boss!==undefined)return Math.max(2,Math.min(3,Number(g.bossQualityRank??GS('equipment.boss.affixRankByDifficulty',[2,2,3])[g.difficulty||0])||2));return identityQualityBase(g);};
   const tokenQualityBase=gearQualityRank;
   gearQualityRank=function(g){return EmberwildTokens.isToken(g)?g.rar:tokenQualityBase(g);};
 
+  const WILDERNESS_BLESSING={
+    id:'wilderness',
+    name:'女神恩賜－荒野',
+    targetLevel:10,
+    upgradeGold:50000,
+    upgradeMaterialQty:1,
+    recipe:[
+      {material:'毒蛇之牙',qty:200},
+      {material:'劫匪銅幣',qty:200},
+      {material:'裹沙之羽',qty:200},
+      {material:'魔力石塊',qty:3}
+    ]
+  };
+  const MAP0_EXCLUSIVE_FORM_IDS=new Set(['vine-staff','living-core-talisman','ancient-heart-bracer','wolf-fang-pendant','gel-charm']);
+  function isMap0BlessingEligibleBase(g){
+    if(!g||g.unidentified||EmberwildTokens.isToken(g))return false;
+    if(g.starterPack||g.storyRewardKey||g.equipmentSource==='shop')return false;
+    ensureGearIdentityMeta(g);
+    if(g.boss!==undefined){
+      const region=g.region;
+      return region===0||(region===undefined&&g.boss===0);
+    }
+    const fj=equipmentFormGroup(g),form=baseFormForGear(g);
+    if(!form||form.id==='journey-charm')return false;
+    // 只接受技能裝備（怪物專屬）與 BOSS 製作裝備，普通掉落裝備不能施予恩賜。
+    return fj===4&&MAP0_EXCLUSIVE_FORM_IDS.has(form.id);
+  }
+  function wildernessSlotBonus(g){
+    if(g.slot===0)return {atk:4,hp:0,def:0};
+    if(g.slot===1)return {atk:0,hp:14,def:3};
+    if(g.slot===2){
+      if(g.boss===undefined&&baseFormForGear(g)?.baseStat==='defense')return {atk:0,hp:6,def:3};
+      return {atk:3,hp:6,def:0};
+    }
+    return {atk:2,hp:8,def:1};
+  }
+  function canSelectForWildernessBlessing(g){
+    if(!isMap0BlessingEligibleBase(g))return false;
+    if(g.goddessBlessing==='wilderness')return true;
+    const lv=typeof gearRequiredLevel==='function'?gearRequiredLevel(g):(g.equipmentLevel||1);
+    return lv<WILDERNESS_BLESSING.targetLevel;
+  }
+  function canApplyWildernessBlessing(g){
+    if(!isMap0BlessingEligibleBase(g))return false;
+    if(g.goddessBlessing==='wilderness')return false;
+    const lv=typeof gearRequiredLevel==='function'?gearRequiredLevel(g):(g.equipmentLevel||1);
+    return lv<WILDERNESS_BLESSING.targetLevel;
+  }
+
   // v0.266: every piece of gear has the same fixed white base for its slot. A defense off-hand template (皮盾) has
   // defense only. Starter pack weapons keep their configured attack.
   function rawTierStats(g){
     const B=k=>Math.max(0,Number(GS('equipment.baseStats.'+k,0))||0);
-    if(g.slot===0)return {atk:Number.isFinite(g.starterPack?.baseAttack)?g.starterPack.baseAttack:B('weaponAttack'),hp:0,def:0};
-    if(g.slot===1)return {atk:0,hp:B('armorHp'),def:B('armorDefense')};
-    if(g.slot===2&&g.boss===undefined&&baseFormForGear(g)?.baseStat==='defense')return {atk:0,hp:0,def:B('offhandDefense')};
-    if(g.slot===2)return {atk:B('offhandAttack'),hp:B('offhandHp'),def:0};
-    return {atk:B('accessoryAttack'),hp:B('accessoryHp'),def:0};
+    let out;
+    if(g.slot===0)out={atk:Number.isFinite(g.starterPack?.baseAttack)?g.starterPack.baseAttack:B('weaponAttack'),hp:0,def:0};
+    else if(g.slot===1)out={atk:0,hp:B('armorHp'),def:B('armorDefense')};
+    else if(g.slot===2&&g.boss===undefined&&baseFormForGear(g)?.baseStat==='defense')out={atk:0,hp:0,def:B('offhandDefense')};
+    else if(g.slot===2)out={atk:B('offhandAttack'),hp:B('offhandHp'),def:0};
+    else out={atk:B('accessoryAttack'),hp:B('accessoryHp'),def:0};
+    if(g.goddessBlessing==='wilderness'){
+      const add=wildernessSlotBonus(g);
+      out.atk+=add.atk;out.hp+=add.hp;out.def+=add.def;
+    }
+    return out;
   }
   function baseStatPct(g,key){
     const effects=identityEffectEntriesForGear(g);
@@ -254,17 +315,113 @@
   }
   function gearStatBreakdown(g){
     const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE,rows=cache?(cache.gearStats??=new WeakMap()):null,hit=rows?.get(g);
-    if(hit&&hit.plus===g.plus)return hit.value;
+    const blessing=g?.goddessBlessing||'';
+    if(hit&&hit.plus===g.plus&&hit.blessing===blessing)return hit.value;
     if(EmberwildTokens.isToken(g)){const zero={atk:0,hp:0,def:0};return {raw:{...zero},body:{...zero},enhance:{...zero},total:{...zero},bossProfile:null};}
     ensureGearIdentityMeta(g);
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    if(acc){
+      let raw={...acc.raw},body={...acc.body},total={...acc.total};
+      if(blessing==='wilderness'){
+        const add=wildernessSlotBonus(g);
+        raw={atk:raw.atk+add.atk,hp:raw.hp+add.hp,def:raw.def+add.def};
+        body={atk:body.atk+add.atk,hp:body.hp+add.hp,def:body.def+add.def};
+        total={atk:total.atk+add.atk,hp:total.hp+add.hp,def:total.def+add.def};
+      }
+      const value={raw,body,enhance:acc.enhance,total,bossProfile:null};
+      rows?.set(g,{plus:g.plus,blessing,value});return value;
+    }
     const raw=rawTierStats(g),pct={atk:baseStatPct(g,'gearAtkPct'),hp:baseStatPct(g,'gearHpPct'),def:baseStatPct(g,'gearDefPct')};
     const P=EmberwildProgression;
     const s=P.gearStats(raw,pct,g.plus||0,P.enhanceProfile(g.slot,raw),GAMEPLAY_SETTINGS.equipment.enhance.levels);
     const value={...s,bossProfile:bossProfileForGear(g)};
-    rows?.set(g,{plus:g.plus,value});return value;
+    rows?.set(g,{plus:g.plus,blessing,value});return value;
   }
   globalThis.gearStatBreakdown=gearStatBreakdown;
   gearBaseStats=function(g){return gearStatBreakdown(g).total;};
+
+  function previewWildernessBlessing(g){
+    const h=typeof playerHero==='function'?playerHero():state;
+    const haveMat=typeof materialCount==='function'?materialCount(WILDERNESS_BLESSING.name):Number(h?.materials?.[WILDERNESS_BLESSING.name])||0;
+    const haveGold=Number(h?.gold)||0;
+    const beforeLevel=g?(typeof gearRequiredLevel==='function'?gearRequiredLevel(g):(g.equipmentLevel||1)):1;
+    const alreadyBlessed=!!g&&g.goddessBlessing==='wilderness';
+    const eligible=!!g&&canApplyWildernessBlessing(g);
+    const labels={atk:'攻擊',hp:'生命',def:'防禦'};
+    let delta=[];
+    if(g&&eligible){
+      const cur=gearStatBreakdown(g).total;
+      const next=gearStatBreakdown({...g,equipmentLevel:WILDERNESS_BLESSING.targetLevel,goddessBlessing:'wilderness'}).total;
+      delta=['atk','hp','def'].filter(k=>(next[k]||0)!==(cur[k]||0)).map(k=>({key:k,label:labels[k],before:cur[k]||0,after:next[k]||0,diff:(next[k]||0)-(cur[k]||0)}));
+    }
+    const ready=eligible&&haveMat>=WILDERNESS_BLESSING.upgradeMaterialQty&&haveGold>=WILDERNESS_BLESSING.upgradeGold;
+    return {
+      recipe:WILDERNESS_BLESSING,
+      eligible,
+      alreadyBlessed,
+      beforeLevel,
+      afterLevel:WILDERNESS_BLESSING.targetLevel,
+      delta,
+      haveMaterial:haveMat,
+      needMaterial:WILDERNESS_BLESSING.upgradeMaterialQty,
+      haveGold,
+      needGold:WILDERNESS_BLESSING.upgradeGold,
+      ready
+    };
+  }
+  function applyWildernessBlessing(gearId){
+    if(!party||!state)return false;
+    const g=typeof findGear==='function'?findGear(gearId):null;
+    if(!g){toast('找不到指定裝備');return false;}
+    if(g.goddessBlessing==='wilderness'){toast('這件裝備已經受過女神恩賜－荒野');return false;}
+    if(!canApplyWildernessBlessing(g)){toast('僅限低一階地圖的技能裝備與 BOSS 製作裝備');return false;}
+    const h=typeof playerHero==='function'?playerHero():state;
+    const haveMat=typeof materialCount==='function'?materialCount(WILDERNESS_BLESSING.name):Number(h?.materials?.[WILDERNESS_BLESSING.name])||0;
+    const haveGold=Number(h?.gold)||0;
+    if(haveMat<WILDERNESS_BLESSING.upgradeMaterialQty){toast(`需要 ${WILDERNESS_BLESSING.name} ×${WILDERNESS_BLESSING.upgradeMaterialQty}`);return false;}
+    if(haveGold<WILDERNESS_BLESSING.upgradeGold){toast(`金幣不足，需要 ${WILDERNESS_BLESSING.upgradeGold.toLocaleString()} 金幣`);return false;}
+    const prev={
+      gold:h.gold,
+      materials:{...h.materials},
+      inventory:globalThis.EmberwildItems?.snapshot?.(),
+      equipmentLevel:g.equipmentLevel,
+      goddessBlessing:g.goddessBlessing
+    };
+    try{
+      h.materials[WILDERNESS_BLESSING.name]=Math.max(0,(h.materials[WILDERNESS_BLESSING.name]||0)-WILDERNESS_BLESSING.upgradeMaterialQty);
+      h.gold-=WILDERNESS_BLESSING.upgradeGold;
+      g.equipmentLevel=WILDERNESS_BLESSING.targetLevel;
+      g.goddessBlessing='wilderness';
+      gearStatBreakdown(g);
+      for(const m of party.members||[state])if(typeof withHero==='function'&&typeof clampVitals==='function')withHero(m,clampVitals);
+      if(typeof save==='function'&&save()===false)throw Error('無法儲存，女神恩賜已還原');
+    }catch(e){
+      if(prev.inventory&&globalThis.EmberwildItems)EmberwildItems.restore(prev.inventory);
+      h.gold=prev.gold;
+      for(const k of Object.keys(h.materials))delete h.materials[k];
+      Object.assign(h.materials,prev.materials);
+      if(prev.equipmentLevel===undefined)delete g.equipmentLevel;else g.equipmentLevel=prev.equipmentLevel;
+      if(prev.goddessBlessing===undefined)delete g.goddessBlessing;else g.goddessBlessing=prev.goddessBlessing;
+      gearStatBreakdown(g);
+      toast(e.message||'施予女神恩賜失敗');
+      return false;
+    }
+    note(`對 ${equipmentDisplayName(g)} 施予「${WILDERNESS_BLESSING.name}」，裝備數值升至 Lv.${WILDERNESS_BLESSING.targetLevel}（消耗 ${WILDERNESS_BLESSING.upgradeGold.toLocaleString()} 金幣）`,'item');
+    globalThis.__EMBERWILD_TUTORIAL?.notify?.('blessingApplied');
+    if(typeof render==='function')render();
+    toast(`${equipmentDisplayName(g)} 已獲得女神恩賜，數值升至 Lv.${WILDERNESS_BLESSING.targetLevel}！`);
+    return true;
+  }
+  globalThis.applyGoddessBlessingWilderness=applyWildernessBlessing;
+  globalThis.__EMBERWILD_GODDESS_BLESSING=Object.freeze({
+    WILDERNESS:WILDERNESS_BLESSING,
+    isMap0EligibleBase:isMap0BlessingEligibleBase,
+    canSelectInWorkshop:canSelectForWildernessBlessing,
+    canApplyWilderness:canApplyWildernessBlessing,
+    slotBonus:wildernessSlotBonus,
+    previewWilderness:previewWildernessBlessing,
+    applyWilderness:applyWildernessBlessing
+  });
 
   function applyIdentityStatEffect(v,e,attackBox){
     const n=Number(e.value)||0;
@@ -341,7 +498,7 @@
   };
   // v0.196 疾行: each hero basic attack adds one stack (attack speed +value% per stack) for durationSeconds, up to maxStacks;
   // another basic attack refreshes the duration. Several items with the effect do not add up: the largest value is used.
-  function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.EmberwildSecondsCombat?.config?.().speedRule?.basicStack||{})};}
+  function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.DreamingAbyssSecondsCombat?.config?.().speedRule?.basicStack||{})};}
   function basicStackPct(h){return Math.max(0,...identityEffectsForHero(h).filter(e=>e.key==='basicAttackSpeedStack').map(e=>Number(e.value)||0));}
   const BASIC_STACK_SKILL='traveler-basic-stack',BASIC_STACK_NAME='疾行';
   const identityPerformHeroBasicBase=performHeroBasic;
@@ -355,11 +512,13 @@
     return out;
   };
 
-  function fixedSkillEffectNumber(h,key,i){return identityEffectsForHero(h).filter(e=>e.key===key&&Number(e.skill)===Number(i)).reduce((n,e)=>n+(Number(e.value)||0),0);}
+  // 固定詞效果的技能欄位：新資料存 skillId；舊資料是持有者職業的技能池位置。
+  function effectSkillId(h,e){if(typeof e?.skillId==='string')return e.skillId;const n=Number(e?.skill);return Number.isInteger(n)?skillIdAt(h?.job,'core',n)??null:null;}
+  function fixedSkillEffectNumber(h,key,id){return identityEffectsForHero(h).filter(e=>e.key===key&&effectSkillId(h,e)===id).reduce((n,e)=>n+(Number(e.value)||0),0);}
   const identitySkillPowerBase=skillPower;
-  skillPower=function(i,h=state){return identitySkillPowerBase(i,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',i)/100);};
+  skillPower=function(id,h=state){return identitySkillPowerBase(id,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',id)/100);};
   const identityProcChanceBase=procChance;
-  procChance=function(i,h=state){const base=identityProcChanceBase(i,h),sk=CLASSES[h.job]?.skills?.[i],n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',i));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
+  procChance=function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
 
   heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
   partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
@@ -387,8 +546,9 @@
       if(effect)effectRows.push(row);
       return row;
     };
-    Object.assign(add('基底數值').stats,b.raw);
-    const effects=g.boss===undefined?baseEffectEntries(g):identityEffectEntriesForGear(g);
+    Object.assign(add(g.goddessBlessing==='wilderness'?'基底數值（女神恩賜・Lv.10）':'基底數值').stats,b.raw);
+    const acc=g.boss===undefined?EmberwildProgression.accessoryStats?.(baseFormForGear(g)?.id,g.plus):null;
+    const effects=g.boss===undefined?[...baseEffectEntries(g).filter(e=>!(acc&&e.key==='flatAttack'&&!e.value)),...(acc?.effects||[]).map(e=>({...e,source:'base'}))]:identityEffectEntriesForGear(g);
     const baseCount=growth?growth.baseCount:effects.length;
     if(!baseCount)add('基底效果');
     effects.slice(0,baseCount).forEach((e,i)=>add((g.boss===undefined?'基底效果 ':'BOSS 專屬加成 ')+(i+1),effectText(e),e));
@@ -409,7 +569,7 @@
 
     // Allocate integer rounding in source order. The displayed contribution is
     // the change at this step, so rows sum exactly even for small/negative rules.
-    const raw=rawTierStats(g),pct={atk:0,hp:0,def:0},body={...b.raw},current={...emptyPanel(),...b.total};
+    const raw=b.raw,pct={atk:0,hp:0,def:0},body={...b.raw},current={...emptyPanel(),...b.total};
     for(const row of effectRows){
       const e=row.effect,n=Number(e.value)||0,k=PCT_PANEL_KEYS[e.key];
       if(k){
@@ -473,7 +633,7 @@
     const form=weaponBaseForm(g);if(!form)return [];
     const effects=baseEffectEntries(g),sum=key=>effects.filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);
     const job=(form.wearableJobs||[])[0]??Number(g.job)??0;
-    const sec=globalThis.EmberwildSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds;
+    const sec=globalThis.DreamingAbyssSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds;
     const row=sec?.classes?.find(c=>c.job===job),base=row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[job]??2;
     const rate=EmberwildActionSpeed.actionsPerSecond(base,sum('speedPct'),row?.minIntervalSeconds,sec?.speedRule);
     const lines=['攻擊力：'+globalThis.equipmentStatContributions(g).total.atk,'速度：'+Number(rate.toFixed(3))+' 次／秒'];
@@ -578,7 +738,7 @@
   if(typeof update12BossMemberView==='function'){
     update12BossMemberView=function(job=state.job){
       const mode=state.difficulty||0,b=GAMEPLAY_SETTINGS.equipment.boss,needMat=Math.max(0,Math.round(b.craftMaterialCount));
-      return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{if(typeof worldIsFinalMap==='function'?worldIsFinalMap(i):i===6)return '';const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
+      return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,equipmentLevel:i>=1&&typeof mapRecommendedGearLevel==='function'?mapRecommendedGearLevel(i):1,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
     };
   }
 

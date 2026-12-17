@@ -2,12 +2,12 @@
 (function(root){
  'use strict';
  const copy=x=>JSON.parse(JSON.stringify(x)),types=['gold','item','equipment'];
- const DEFAULTS={version:1,enabled:true,unlock:{source:'mapClears',mapId:'map0'},dailyLimit:1,reset:{timezone:'Asia/Taipei',hour:0},allowEquipment:false,allowTokens:false,allowSpecial:false,
+ const DEFAULTS={version:1,enabled:true,unlock:{source:'mapClears',mapId:'map-nameless-forest'},dailyLimit:1,reset:{timezone:'Asia/Taipei',hour:0},allowEquipment:false,allowTokens:false,allowSpecial:false,
   typeWeights:{gold:50,item:30,equipment:20},
   gold:{min:500,max:20000,bands:[{min:500,max:1999,weight:50},{min:2000,max:4999,weight:30},{min:5000,max:9999,weight:15},{min:10000,max:20000,weight:5}]},
   equipment:{progressSource:'mapClears',rangeSource:'regionTier',aheadChance:.1,aheadLevels:5,qualitySource:'normalDrops'},
-  inputs:[['gel','黏稠凝膠',50],['fang','完整狼牙',50]].map(([id,key,n])=>({id,kind:'material',key,enabled:true,quantityMode:'fixed',min:n,max:n,poolId:'daily',specialTrigger:''})),
-  pools:[{id:'daily',name:'每日湖泊回贈',rewards:[{id:'gold',type:'gold',enabled:true,weight:1,minMapId:'map0',allowAhead:false},{id:'heal',type:'item',kind:'item',key:'heal_small',min:2,max:5,enabled:true,weight:50,minMapId:'map0',allowAhead:false},{id:'iron',type:'item',kind:'material',key:'鍛鐵',min:5,max:12,enabled:true,weight:30,minMapId:'map0',allowAhead:false},{id:'gear',type:'equipment',enabled:true,weight:1,minMapId:'map0',allowAhead:true}]}],
+  inputs:[['gel','黏稠凝膠',50],['fang','完整狼牙',50]].map(([id,key,n])=>({id,kind:'material',key,mapId:'map-nameless-forest',enabled:true,quantityMode:'fixed',min:n,max:n,poolId:'daily',specialTrigger:''})),
+  pools:[{id:'daily',name:'每日湖泊回贈',rewards:[{id:'gold',type:'gold',enabled:true,weight:1,minMapId:'map-nameless-forest',allowAhead:false},{id:'heal',type:'item',kind:'item',key:'heal_small',min:2,max:5,enabled:true,weight:50,minMapId:'map-nameless-forest',allowAhead:false},{id:'iron',type:'item',kind:'material',key:'鍛鐵',min:5,max:12,enabled:true,weight:30,minMapId:'map-nameless-forest',allowAhead:false},{id:'gear',type:'equipment',enabled:true,weight:1,minMapId:'map-nameless-forest',allowAhead:true}]}],
   future:{fairyEvents:[],companionQuests:[],festivals:[],stateFields:{festivalClaims:'object',fairyEvents:'object',companionTriggers:'object',questCompletions:'object'}}};
  const maps=d=>d.balanceSettings?.maps?.catalog||[];
  function catalog(d){return root.EmberwildInventoryIcons.entries(d);}
@@ -58,6 +58,8 @@
    if(['material','item'].includes(r.kind)&&!safe(d,r.kind,r.key,rows()))fail(r.id+' 不可投入特殊或任務關鍵道具');
    if(typeof r.enabled!=='boolean'||!['fixed','range'].includes(r.quantityMode)||!int(r.min,1,1e6)||!int(r.max,r.min,1e6)||r.quantityMode==='fixed'&&r.min!==r.max||['equipment','token'].includes(r.kind)&&r.max!==1||!poolIds.has(r.poolId)||typeof r.specialTrigger!=='string')fail(r.id+' 投入數量／回贈池無效');
    if(r.enabled&&(r.specialTrigger||triggers.has(r.key)))fail(r.id+' 尚未實作的特殊觸發道具不可啟用');
+   // Optional map grouping for the offering menu.
+   if(r.mapId!==undefined&&!map(r.mapId))fail(r.id+' 所屬地區引用不存在');
   }
   if(!obj(c.future)||!obj(c.future.stateFields))fail('缺少未來事件與存檔欄位定義');
   else for(const k of ['fairyEvents','companionQuests','festivals'])for(const r of unique(c.future[k],k)){
@@ -72,7 +74,7 @@
  function eligible(c,d,poolId,clears){
   const highest=region(d,clears);if(!highest)return [];
   if(c.pools.find(p=>p.id===poolId)?.enabled===false)return [];
-  return (c.pools.find(p=>p.id===poolId)?.rewards||[]).filter(r=>r.enabled&&r.weight>0&&(clears?.[r.minMapId]||maps(d).find(m=>m.id===r.minMapId)?.max<=highest.max)&&!(r.type==='item'&&!r.allowAhead&&r.kind==='material'&&(d.balanceSettings.monsters.catalog||[]).some(m=>m.material===r.key&&maps(d)[m.mapIndex]?.min>highest.max)));
+  return (c.pools.find(p=>p.id===poolId)?.rewards||[]).filter(r=>r.enabled&&r.weight>0&&(clears?.[r.minMapId]||maps(d).find(m=>m.id===r.minMapId)?.max<=highest.max)&&!(r.type==='item'&&!r.allowAhead&&r.kind==='material'&&(d.balanceSettings.monsters.catalog||[]).some(m=>m.material===r.key&&(m.mapId!==undefined?maps(d).find(x=>x.id===m.mapId):maps(d)[m.mapIndex])?.min>highest.max)));
  }
  function pick(rows,rng){const total=rows.reduce((n,r)=>n+r.weight,0);if(!(total>0))throw Error('沒有可用回贈');let n=rng()*total;for(const r of rows)if((n-=r.weight)<0)return r;return rows.at(-1);}
  const integer=(a,b,rng)=>a+Math.min(b-a,Math.floor(rng()*(b-a+1)));

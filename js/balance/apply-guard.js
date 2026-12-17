@@ -19,4 +19,21 @@
   if(out===false&&running)base(running,{persist:false});
   return out;
  };
+ /* v0.302: every module in the applyBalanceConfig chain validates the document again before passing it on, so one apply
+    validated the full document about 14 times. During one apply, a document returned by validation is passed back
+    unchanged instead of being validated again. Each apply starts with an empty record, and a document a module copies
+    or changes is a new object, so it is still validated.*/
+ let seen=null;
+ const validateOnce=validateBalanceConfig;
+ validateBalanceConfig=function(input,...rest){
+  if(seen&&input&&typeof input==='object'&&seen.has(input))return input;
+  const out=validateOnce(input,...rest);
+  if(seen&&out&&typeof out==='object')seen.add(out);
+  return out;
+ };
+ const applyOnce=applyBalanceConfig;
+ applyBalanceConfig=function(...args){
+  const outer=!seen;if(outer)seen=new WeakSet();
+  try{return applyOnce.apply(this,args);}finally{if(outer)seen=null;}
+ };
 })();

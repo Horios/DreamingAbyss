@@ -7,7 +7,7 @@
   },
   "baseCrit": {
     "default": 0.07,
-    "archer": 0.17
+    "archer": 0.12
   },
   "regionTierLevels": 5,
   "characterLevel": {
@@ -18,31 +18,31 @@
     "eliteKillXp": 3,
     "bossKillXp": 10,
     "maxLevel": 10,
-    "classBonus": [
-      {
+    "classBonus": {
+      "warrior": {
         "hp": 6,
         "atk": 1.2,
         "def": 1.2,
         "crit": 0
       },
-      {
-        "hp": 4,
+      "mage": {
+        "hp": 6,
         "atk": 1.8,
         "def": 0.5,
         "crit": 0
       },
-      {
+      "archer": {
         "hp": 4.5,
         "atk": 1.5,
         "def": 0.8,
         "crit": 0
       },
-      {
+      "priest": {
         "hp": 7,
         "atk": 1,
         "def": 0.9,
         "crit": 0
       }
-    ]
+    }
   }
 }

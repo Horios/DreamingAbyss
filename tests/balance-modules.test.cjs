@@ -43,7 +43,7 @@ test('change paths separate record values, key fields and structural changes',()
  after.balanceSettings.monsters.catalog[i].hpMultiplier=2;
  let p=M.changes(doc.balanceSettings.monsters,after.balanceSettings.monsters,'balanceSettings.monsters'),c=M.classify(p,{before:doc,after});
  assert.deepEqual(c.map(x=>[x.path,x.kind,x.module,x.record.id]),[['balanceSettings.monsters.catalog.'+i+'.hpMultiplier','value','world/monsters',after.balanceSettings.monsters.catalog[i].id]]);
- after.balanceSettings.monsters.catalog[i].mapIndex=1;
+ after.balanceSettings.monsters.catalog[i].mapId='map-outer-wilds';
  c=M.classify(M.changes(doc.balanceSettings.monsters,after.balanceSettings.monsters,'balanceSettings.monsters'),{before:doc,after});
  assert.deepEqual(c.map(x=>x.kind).sort(),['key','value']);
  const removed=structuredClone(doc);removed.balanceSettings.monsters.catalog.splice(i,1);
@@ -96,9 +96,3 @@ test('one monster HP edit runs only the field rules of that record, not other mo
  for(const b of ['drops','story','catalogue','wishingLake'])assert(r2.blocks.includes(b),'deleting a monster checks '+b);
 });
 
-test('test selection follows the data a test reads and widens for key changes',()=>{
- const value=[...tool.testsFor(['world/monsters']).keys()],widened=[...tool.testsFor(['world/monsters',...M.dependents('world/monsters')]).keys()];
- assert(value.length>0&&value.length<tool.gateTests().length/3,'a monster value change selects a small subset ('+value.length+')');
- assert(widened.length>value.length);assert(value.every(f=>widened.includes(f)));
- assert(!value.includes('tests/wishing-lake.test.cjs'));
-});

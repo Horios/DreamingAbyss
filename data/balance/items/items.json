@@ -233,35 +233,35 @@
   {
     "id": "heal_small",
     "type": "healPotion",
-    "cost": 15,
+    "cost": 20,
     "sellPrice": 2,
     "duration": 0,
-    "cooldown": 2,
-    "name": "簡易治療藥水",
+    "cooldown": 0,
+    "name": "治療藥水(小)",
     "shopEnabled": true,
     "healAmount": 20,
     "shopAvailable": true,
     "requiredVip": 0,
     "timing": {
-      "cooldownSeconds": 6,
+      "cooldownSeconds": 0,
       "durationSeconds": 0
     },
     "statEffects": {}
   },
   {
-    "id": "heal_standard",
+    "id": "heal_small_vip",
     "type": "healPotion",
-    "cost": 200,
-    "sellPrice": 4,
+    "cost": 20,
+    "sellPrice": 2,
     "duration": 0,
-    "cooldown": 3,
-    "name": "治療藥水",
+    "cooldown": 0,
+    "name": "精製治療藥水(小)",
     "shopEnabled": true,
-    "healAmount": 50,
+    "healAmount": 30,
     "shopAvailable": true,
     "requiredVip": 1,
     "timing": {
-      "cooldownSeconds": 9,
+      "cooldownSeconds": 0,
       "durationSeconds": 0
     },
     "statEffects": {}
@@ -269,17 +269,35 @@
   {
     "id": "heal_greater",
     "type": "healPotion",
-    "cost": 500,
+    "cost": 200,
     "sellPrice": 7,
     "duration": 0,
-    "cooldown": 4,
-    "name": "強效治療藥水",
+    "cooldown": 0,
+    "name": "治療藥水(中)",
     "shopEnabled": true,
     "healAmount": 200,
-    "shopAvailable": false,
+    "shopAvailable": true,
     "requiredVip": 0,
     "timing": {
-      "cooldownSeconds": 12,
+      "cooldownSeconds": 0,
+      "durationSeconds": 0
+    },
+    "statEffects": {}
+  },
+  {
+    "id": "heal_greater_vip",
+    "type": "healPotion",
+    "cost": 200,
+    "sellPrice": 7,
+    "duration": 0,
+    "cooldown": 0,
+    "name": "精製治療藥水(中)",
+    "shopEnabled": true,
+    "healAmount": 250,
+    "shopAvailable": false,
+    "requiredVip": 2,
+    "timing": {
+      "cooldownSeconds": 0,
       "durationSeconds": 0
     },
     "statEffects": {}
@@ -287,17 +305,35 @@
   {
     "id": "heal_supreme",
     "type": "healPotion",
-    "cost": 2000,
+    "cost": 500,
     "sellPrice": 12,
     "duration": 0,
-    "cooldown": 5,
-    "name": "特級治療藥水",
+    "cooldown": 0,
+    "name": "治療藥水(大)",
     "shopEnabled": true,
     "healAmount": 500,
-    "shopAvailable": false,
+    "shopAvailable": true,
     "requiredVip": 0,
     "timing": {
-      "cooldownSeconds": 15,
+      "cooldownSeconds": 0,
+      "durationSeconds": 0
+    },
+    "statEffects": {}
+  },
+  {
+    "id": "heal_supreme_vip",
+    "type": "healPotion",
+    "cost": 500,
+    "sellPrice": 12,
+    "duration": 0,
+    "cooldown": 0,
+    "name": "精製治療藥水(大)",
+    "shopEnabled": true,
+    "healAmount": 600,
+    "shopAvailable": false,
+    "requiredVip": 3,
+    "timing": {
+      "cooldownSeconds": 0,
       "durationSeconds": 0
     },
     "statEffects": {}

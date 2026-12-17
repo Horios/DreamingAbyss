@@ -31,6 +31,15 @@
 5. 不得直接將未測試的 `chatgpt-dev` 內容發布至 `main`。
 6. 不使用 reset、force push、rebase 或刪除既有歷史來整理分支差異。
 
+## Preview 版號規則
+
+`data/preview-version.json` 的版號格式為 `v0.NNN`（一般改版）或 `v0.NNN.PP`（小改動，PP 為 01–99）。每個提交都要升一步，`scripts/check-preview-version.cjs` 只接受下列兩種：
+
+- 一般改版：主號加 1、尾碼歸零。`v0.291` 或 `v0.291.02` → `v0.292`。
+- 小改動：尾碼加 1。`v0.291` → `v0.291.01` → `v0.291.02`。尾碼到 `.99` 後只能進主號。
+
+主號或尾碼由當下改版的 AI 判斷，依遊戲行為有沒有變來決定，不看改動的檔案在哪裡。改變數值、公式、技能效果、規則或介面操作，用主號。只改名稱、圖示、id、文字、排版、測試、文件，遊戲行為不變的，用尾碼，就算檔案在 `data/balance/` 底下也一樣。
+
 ## GitHub Pages 與 Preview
 
 - GitHub Pages 的 publishing source 應設定為 **GitHub Actions**，避免舊的 branch-source Pages build 與自訂 workflow 同時部署。
@@ -2256,3 +2265,1097 @@ v0.274 曾把主欄改成隨視窗變寬，已撤回。固定寬度是刻意的�
 - `css/enhance-window.css`、`js/ui/enhance-window.js`、`js/ui/inventory-grid.js`、`css/mobile-layout.css`：強化視窗分頁在手機改為全寬一列；強化入口移到背包工具列（`b9b165e`）。
 - `js/ui/ui-text-config.js`、`js/core/core-game.js` 等：移除舊的裝備強化頁面渲染程式（`8ee9f07`）。
 - 相關測試同步更新斷言。
+
+## v0.279 合併戰報按鈕移到冒險配置旁
+
+合併 `claude/awesome-edison-42yk3r` 的 `660a094`（戰報展開按鈕移到冒險配置旁，預設收合並加入一次性提示）。
+
+- `js/ui/responsive-shell.js`：戰報欄在所有桌面寬度預設收合，收合時整欄隱藏；工具列「展開戰報／收合戰報」按鈕與一次性提示（`dreamingAbyss.journalTipSeen`）。
+- `js/ui/seconds-battle.js`：按鈕放在「冒險配置」旁。
+- `css/responsive.css`：移除左側直條樣式；提示氣泡樣式；901–1100px 戰報展開時按鈕只顯示圖示；手機版不顯示。
+- 測試：`tests/runtime.cjs` 預設以戰報展開啟動（`journalFolded` 選項可關閉）；`responsive-shell`、`battle-summary` 更新斷言並新增預設收合與提示測試。
+
+## v0.280 脫戰休息、藥水無冷卻並占用行動、治療藥水品項調整
+
+合併 `claude/laughing-ptolemy-cukypt` 的 `d199c12`、`dcf727d`（壓縮為單一提交）。
+
+- `js/combat/seconds-runtime.js`：
+  - 脫戰後保留行動條。每次輪到角色行動時，若低於尋怪門檻：HP 低於戰鬥外喝藥門檻就喝藥，到達後改為休息（每次恢復 HP／MP 各 5%）。全隊都達到尋怪門檻才開始尋怪。
+  - 移除脫戰每秒回血。
+  - 戰鬥中 HP 低於戰鬥中喝藥門檻時，該次行動改為喝藥，原本要用的技能保留冷卻。
+  - 匯入平衡檔時先轉換舊藥水 ID。
+- `js/items/healing-potions.js`：
+  - 藥水無冷卻，喝藥訊息註明占用行動。
+  - 每名角色新增戰鬥外喝藥門檻 `recoveryPotionThresholdPct`（預設 50%），與戰鬥中門檻 `autoPotionThresholdPct` 分開設定。
+  - 設定視窗、商店、說明文字同步更新。
+- `js/items/healing-potion-model.js`：
+  - 藥水改為六種：`heal_small` 治療藥水(小)、`heal_small_vip` 精製治療藥水(小)（VIP1）、`heal_greater` 治療藥水(中)、`heal_greater_vip` 精製治療藥水(中)（VIP2，尚未開放）、`heal_supreme` 治療藥水(大)、`heal_supreme_vip` 精製治療藥水(大)（VIP3，尚未開放）。
+  - `heal_standard` 改名為 `heal_small_vip`。平衡檔的道具、商店、掉落、圖示引用，以及存檔的庫存、指定藥水、備用順序都會自動轉換。
+- `js/core/core-game.js`：存檔 `consumables` 中的舊藥水 ID 同步轉換。
+- `js/combat/seconds-schema.js`：
+  - 新增 `recovery.restHpFraction`、`restMpFraction`（預設 0.05）。
+  - 刪除 `recovery.hpFractionPerSecond`。匯入舊檔時自動移除。
+- `js/ui/seconds-battle.js`：設定區標題改為「尋怪門檻」，說明改寫，移除脫戰回血的 HP 預測。
+- `js/world/region-vouchers.js`、`js/items/shop-inventory.js`、`js/equipment/economy-salvage.js`：原本指向 `heal_standard` 的預設改為 `heal_small`。
+- `js/ui/inventory-icon-model.js`、`data/balance/`：藥水資料、商店上架、圖示說明更新。`combat/rules.json` 刪除 `hpFractionPerSecond`，加入休息恢復比例。
+- 測試：
+  - `healing-potions` 改測新品項與無冷卻，加入舊 ID 轉換測試。
+  - `recovery-healer`、`recovery-progress` 改測休息行動。
+  - `seconds-runtime` 移除藥水冷卻斷言。
+
+## v0.283 移除舊版平衡編輯器的相關設定與測試
+
+平衡器 repository 已刪除舊版編輯器（`balance-editor.html`、`balance-editor-v2.html`）和線上發布服務，只保留單檔版即時平衡器。遊戲端對應清理：
+
+- 刪除測試平衡器發布服務與目錄查找的測試：`balance-github-app`、`balance-release-promote`、`balance-release-restore`、`balance-release-security`、`balance-release-service`、`balance-root`。
+- 刪除同步到舊版編輯器的工具 `tools/sync-icon-resources.cjs`、`tools/sync-team-schema.cjs`。
+- `tests/runtime.cjs`：移除 `balanceRoot()`。
+- `scripts/full-test.cjs`：平衡器改以 `live-editor/live-editor.js` 偵測，只跑單檔版測試與 HTML 建置。
+- `balance-published-source.browser`：v0.280 刪除 `hpFractionPerSecond` 後，舊正式版會先在秒數戰鬥設定拒絕載入，斷言接受這個原因。
+- `tests/README.md`、`merge-ai-studio` 技能與 `js/ui/skill-icon-library.js` 註解移除舊版說明。
+
+完整測試全部通過。
+
+## v0.282 刪除測試舊版平衡編輯器的部分，修正其餘失敗測試
+
+平衡編輯器改以單檔版 `dreaming-abyss-live-editor.html` 為準，舊版 `balance-editor.html` 不再維護。遊戲測試中操作舊版編輯器的部分一併刪除。
+
+- 整檔刪除（只測舊版）：`balance-roundtrip.browser`、`balance-publisher.browser`、`companion-skill-toggles.browser`、`companion-token-contract`、`icon-canvas-tools.browser`、`material-prices`、`prologue-editor.browser`、`quest-design.browser`、`skill-effects-editor`、`skill-effects.browser`、`skill-icons.browser`。
+- 部分刪除：`achievements`、`balance-roundtrip`、`companion-passives`、`companion-skill-ownership`、`companion-skill-toggles`、`companion-tokens.browser`、`companion-unlocks`、`companions-roster`、`healing-potions`、`mailbox`、`named-companions`、`quest-design`、`shop-options`、`skill-icons`、`story-system`、`team-builds.browser`、`timed-boosts-journal`、`balance-github-app`。遊戲本身的測試保留。
+- `element-potions-runtime`：改為直接修改遊戲匯出的設定，不再經過舊版編輯器。
+- `material-economy`：舊規則改讀 `tests/fixtures/material-economy-d9fe925.json`，淺層 clone 也能執行。
+- `global-item-catalogue`：道具數 89 改為 91（v0.280 新增精製治療藥水(中)、(大)）。
+- `tests/runtime.cjs`：移除只供舊版使用的 `openEditorSection`、`importBalanceFile`；`package.json` 移除已刪除的測試檔。
+
+完整測試 1026 項全部通過。
+
+## v0.281 修正 v0.280 遺漏的測試與精製藥水說明
+
+v0.280 推送後跑完整測試，找到 10 項因藥水改版而過時的斷言。與 v0.279 逐檔比對，修正後剩下的失敗項目和 v0.279 相同。
+
+- `data/balance/items/inventory-icons.json`、`js/ui/inventory-icon-model.js`：精製藥水說明加入「固定生命值」，與一般藥水一致。
+- `continuous-exploration`：藥水冷卻斷言改為 0；角色無法行動時不喝藥；魔力藥水無冷卻。
+- `equipment-skill-system`：關閉自動喝藥，避免喝藥占掉測試要觀察的技能行動。
+- `inventory-runtime`：堆疊測試改用 `heal_small_vip`。
+- `offline-receipts`、`item-descriptions`、`shop-rule-price-name`：藥水名稱改為「治療藥水(小)」。
+- `gear-inventory-controls`：治療藥水說明列數改為 6。
+- `realtime-combat`：冒險配置標題改為「尋怪門檻」。
+## v0.283 桌面版功能列固定底部、側邊停靠欄、探索頁壓縮
+
+- `js/ui/options.js`：移除設定中的「功能列位置」選項。桌面版（≥901px）功能列固定在畫面底部並延伸全寬，舊的 `emberwild-menu-position` 存檔設定會被清除。平板與橫向手機維持原本的左側直條，直立手機維持底部列。
+- `css/side-docks.css`、`js/ui/side-docks.js`：寬螢幕左右有空間時，開啟「裝備／背包」放進左側欄，「任務／委託／商店」放進右側欄，中央頁面（通常是探索）不切換。空間不足（視窗變窄、戰報欄展開占位、教學進行中）時照舊在中央開啟。側欄可切換頁面、移回中央或關閉。側欄是放在真正 `<main>` 之後的第二個 `<main class="side-dock">`，頁面樣式可以直接套用。
+- `js/ui/town-hub.js`：新增 `currentTownSubMode()` 供側欄判斷中央是否已是商店。
+- `css/compact-battle.css`：探索頁縮小工具列、目的地列、戰鬥卡片頭像與間距，1366×768 不需捲動；高螢幕時戰場延伸填滿高度，多出的空間平均分到敵我兩側。寬度維持 1040px。
+- `js/ui/battle-summary.js`：刪除只隱藏戰鬥紀錄、保留怪物狀態的「收合戰報」按鈕（`toggleDetails()` 保留為無作用）。
+- `js/ui/responsive-shell.js`、`css/side-docks.css`：戰報欄的收合按鈕改為金色外框的「收合戰報 ›」。
+- 測試：`menu-position-options` 改為檢查固定底部；新增 `side-docks.browser.test.cjs`；`mobile-layout`、`responsive-shell`、`battle-summary`、`ui-layout` 更新桌面斷言；`tools/override-baseline.json` 的 `render` 包裝數 33 → 34（側欄）。
+- 合併進 `chatgpt-dev` 時版本已到 v0.282，本次改為 v0.283；新樣式表放在 `visual-standard.css` 之前，保持它是最後一個樣式表。戰場只延伸不收縮，矮螢幕不會互相重疊。
+
+## v0.284 修正 v0.283 部署檢查
+
+- `data/preview-version.json`：`2bbb7aa` 沿用了 v0.283，版本檢查要求每個 commit 加 1，改為 v0.284。
+- `.github/workflows/test-skill-gems.yml`：回歸測試清單移除已刪除的 `tests/forge-quality-performance.test.cjs`（找不到檔案導致整個工作失敗、部署被跳過）。
+- `package.json`：`test:skill-effects` 移除早已刪除的 `skill-induction` 兩個測試檔。
+
+## v0.285 固定左欄（總覽）、物品追蹤、戰報只留一個開關
+
+- `js/ui/side-docks.js`、`css/side-docks.css`：右側欄取消，改為桌面版固定左欄（360px）。預設頁「總覽」顯示人物名稱與等級經驗、金幣、追蹤物品、背包空間；分頁還有裝備、背包、任務、委託、商店。從功能列開這些頁面會顯示在左欄，中央不動。「⇱ 擴大」把頁面移到中央，探索暫時讓出中央，頂端出現「← 返回探索」，左欄回到總覽；已擴大的頁面切換子頁時留在中央。左欄不會消失或改變寬度；中央在左欄旁延伸填滿，戰報收合時再往右延伸。寬度不足（中央少於 760px）、教學進行中或手機平板時不顯示左欄。
+- 物品追蹤：背包中有堆疊數量的物品，詳情視窗新增「☆ 追蹤／★ 取消追蹤」，最多 8 種（`trackedItemsMax()`），存於 `party.trackedItems`（`validateParty` 包裝驗證並截斷）。總覽列出目前數量，可直接取消。
+- `js/ui/responsive-shell.js`、`css/side-docks.css`：移除工具列的「展開戰報」按鈕與提示，戰報只由欄位本身的按鈕開關（展開時在欄頂、收合時在畫面右緣的金色分頁），預設收合不變。
+- `js/ui/inventory-grid.js`：堆疊物品詳情加入追蹤按鈕。
+- 測試：`side-docks.browser.test.cjs` 改寫為左欄與追蹤；`responsive-shell` 改用戰報欄按鈕並允許中央延伸；`tools/override-baseline.json` 的 `validateParty` 25 → 26。
+
+## v0.286 金幣圖示、賣出確認、欄寬拖拉
+
+- 追蹤物品列加大間距。
+- 背包道具詳情：關閉改為 ✕；移除「全部賣出」，數量欄旁加「最小／最大」；賣出前跳出確認視窗，顯示數量與金額。
+- 所有金幣顯示（含劇情、售價）改為金幣圖示（`js/ui/gold-icon.js`）。
+- 刪除道具的「此格數量／堆疊上限」說明。
+- 左欄道具詳情改為浮動視窗，可超出左欄寬度完整顯示。
+- 左欄與戰報欄邊緣可拖拉調整寬度（雙擊重設、方向鍵微調），寬度存在瀏覽器；中央探索區不小於 760px。內容依欄寬重排，字級不變。
+- 戰鬥卡片移除「行動 →」字樣，直接顯示行動名稱。
+
+## v0.287 版號補正
+
+- 移除誤提交的截圖檔，補上版號。
+
+## v0.288 測試修正：艾琳戰鬥外治療
+
+- `recovery-healing` 模擬時間由 4 秒改為 8 秒；MP 消耗改以過程中最低 MP 判定，避免回魔蓋過消耗造成偶發失敗。
+
+## v0.289 左欄常駐
+
+- 新手引導進行中時左欄不再隱藏；引導指向的頁面（背包、商店等）仍在中央開啟。
+
+## v0.290 提示訊息避開底部選單
+
+- `css/side-docks.css`：桌面版底部選單模式下 `#toast` 移到選單上方 16px，z-index 提高到 60，避免提示被選單遮住。
+
+## v0.291 合併 claude/brave-sagan-wq0ojh 脫戰休息標示與選單點擊
+
+合併 `claude/brave-sagan-wq0ojh` 的 `d77b2b7`（脫戰恢復時行動條顯示休息／喝藥；戰鬥重繪時選單點擊不再遺失）。
+
+- `js/combat/seconds-runtime.js`：脫戰恢復且無存活敵人時，`previewNextAction` 對我方回傳 `rest`／`potion`／`idle`，不再回傳普攻。
+- `js/ui/seconds-battle.js`：行動條標籤顯示「休息」「喝藥」「待命」。
+- `js/ui/navigation-tree.js`：按下選單或子分頁按鈕後若畫面重繪換掉按鈕，放開時在同一項目上補觸發點擊。
+
+## v0.292 戰鬥勝利後復活與讀條卡頓
+
+合併 `claude/festive-bell-hb9hs5`。
+
+- `js/combat/seconds-runtime.js`：一般遭遇勝利後，倒下角色以 25% 最大生命復活（`combat.victoryReviveHpRatio`），再進入脫戰恢復。
+- `js/ui/core-battle-journal.js`：同一輪事件的戰鬥紀錄只在批次開始讀一次捲動狀態，結束時捲動一次。
+- `js/ui/battle-effects.js`：傷害數字先插入再一次量測與寫入。
+- `js/ui/seconds-battle.js`、`css/seconds-battle.css`：讀條改用 transform 縮放，文字變動才寫入；數字格式器共用。
+
+## v0.293 部署版號補正
+
+v0.292 之後的兩個修正 commit 沒有遞增版號，Pages 檢查擋下部署；此版只遞增版號。內容同 v0.292（整頁重繪合併已撤回；戰鬥紀錄行立即寫入，只合併捲動處理）。
+
+## v0.294 重新觸發部署
+
+v0.293 檢查通過，但 GitHub Pages 部署步驟兩次無法取得部署檔案（Found 2／Found 0）；此版只遞增版號以重新觸發完整部署，內容同 v0.293。
+
+## v0.295 更新快取版本參數
+
+v0.292 修改的檔案沒有更新 `index.html` 的 `?v=` 參數，瀏覽器沿用快取的舊 `seconds-battle.css`（沒有 `transform-origin:left`），讀條從中間向兩邊伸長。
+
+- `index.html`：`seconds-battle.css`、`seconds-battle.js`、`seconds-runtime.js`、`core-battle-journal.js`、`battle-effects.js`、`battle-summary.js` 版本參數改為 `20261210-v0295`。
+
+## v0.295.01 合併 Preview 版號小改動尾碼規則
+
+合併 `claude/affectionate-ptolemy-wmg1ro` 的 `7975d56`。該分支原本以 v0.294 提交，測試版已先用掉 v0.294、v0.295；依本規則「合併撞號」用尾碼，改為 v0.295.01。
+
+- `scripts/check-preview-version.cjs`：版號可為 `v0.NNN` 或 `v0.NNN.PP`；每個提交只能尾碼加 1，或主號加 1 並歸零尾碼。
+- `js/ui/preview-version.js`：測試版標示與頁面標題接受三段版號。
+- `tests/preview-version.test.cjs`：新增三段版號的標示測試，以及版號遞增規則的合法與不合法案例。
+- `.github/workflows/test-skill-gems.yml`：版號檢查工作名稱更新。
+- `.claude/skills/merge-ai-studio/SKILL.md`、本文件：新增「Preview 版號規則」，主號或尾碼由當下改版的 AI 判斷。
+
+## v0.296 戰鬥畫面頓感改善
+
+角色每次行動都會整頁重繪 `render()`，在無頭瀏覽器實測每次 53–92ms，傷害數字與讀條在動作當下停頓。
+
+- `core-game.js`：`partyPicker()` 固定回傳空字串，原本仍執行 `main.innerHTML=partyPicker()+main.innerHTML`，每次重繪都把整個畫面序列化再解析一次。改為有內容才插入。
+- `battle-summary.js`：新增 `refreshBattleStage()`。戰鬥分頁的行動只更新戰場（`.squad-field`）與戰報；戰場以外的頁面內容（標題計時除外）有任何變化時，仍走完整 `render()`。擊殺（經驗變化）、遭遇切換、暫停等都會回到完整重繪。卡片沿用原本保留頭像與特效節點的 `adoptField()`。
+- `offline-exploration.js`：戰鬥分頁發布行動時先試 `refreshBattleStage()`，不適用才 `render()`。
+- `core-game.js`、`core-battle-journal.js`：戰報捲動位置的還原可由呼叫端延後，局部更新在戰場寫入完成後才一次讀版面；捕捉與還原各只解析一次捲動容器。
+- `seconds-battle.js`：讀條與冷卻條改由 `requestAnimationFrame` 每幀更新寬度；50ms 的 tick 只記錄終點與文字。原本讀條以 20fps 一格一格前進。
+- `side-docks.js`：日誌欄寬改用 `ResizeObserver` 快取，不在每次重繪時量測。快取只在量測時的視窗寬度等於目前寬度、且值不為 0 時使用；否則當場重新量測。觀察器要到下一次排版後才回報，視窗從手機寬放大後立即重繪時曾讀到隱藏日誌欄的寬度 0，誤判側欄空間（`equipment-details` 的背包格子測試因此逾時）。
+- `index.html`：上述六個腳本的快取參數改為 `20261210-v0296-perf`。
+
+此頁面單次排版約 6ms（3600 條樣式規則、約 1300 個節點），局部更新仍需約兩次排版（戰報捲動、特效定位）。
+
+測試：`npm test` 1021 項中 1020 項通過。`ui-layout.browser` 的「Shared layout」在整輪測試中失敗一次（讀到已被重繪換掉的 `main`，`display` 為空字串）；改動版與基準版各重跑 7 次（含 6 份並行）皆未重現。
+
+## v0.297 嘲諷改為行動次數、戰鬥特效置中
+
+合併 `claude/busy-turing-1ze5e7`。
+
+- `control-status-summon.js`：戰士嘲諷（`tauntRage`）的狂暴改為固定 2 次行動，一般敵人與首領相同，不再換算秒數；敵人每完成一次行動（被冰凍、變形跳過不算）扣 1 次，歸零解除。說明、狀態欄與紀錄改顯示「次行動」。
+- `skill-system-runtime.js`：`systemEffect: taunt` 的嘲諷效果改帶 `actionsLeft: 2`，不設到期時間。
+- `seconds-runtime.js`：帶 `actionsLeft` 的效果不建立到期計時器；嘲諷狂暴不排入控制計時。
+- `battle-summary.js`：嘲諷狀態顯示「剩 N 次行動」。
+- `battle-effects.css`：同一事件原本同時播在頭像與整張卡片右上角，改為隱藏頭像上的圖示與彈道，卡片圖示移到中央並放大為 96px（手機 72px），標籤置中。
+- `index.html`：上述五個檔案的快取參數改為 `20261210-v0297-taunt`。
+
+測試：`battle-effects`、`battle-effects.browser`、`battle-summary.browser`、`skill-system-runtime`、`skill-system-combat`、`skill-board`、`companion-tokens`、`visual-standard` 通過。
+
+## v0.298 戰鬥特效圖樣簡化與配色調整
+
+合併 `claude/adoring-lovelace-eeezff`。
+
+- `battle-effect-templates.js`：所有圖樣改為單色主體，移除第二色的裝飾線、火花與虛線圈，並依實際範圍對準 64×64 中心。各色盤的第二色改為同色系的深色，護盾主色改淡藍。
+- 元素與牧師普攻改為三個縮小、方向各異的同款圖樣，爆發維持單一大圖；暗影普攻只用弦月。
+- 吸收改為內旋漩渦，閃避改為 `>>>`，抵抗改為被抵抗的狀態圖樣加紅叉（變形、冰凍、嘲諷）；破盾刪去下方碎片。
+- 新增 `taunt` 模板：嘲諷改用發怒符號，六角爆裂形保留給重擊與暴擊。
+- 控制類（陷阱、冰凍、變形）改用粉紅 `CONTROL_PALETTE`，減益改黃綠，與暗系紫色區分。
+- 技能對應：法師「火焰箭」等元素法術改走元素模板；名稱含「重擊」一律用重擊模板；「追擊」改用輕量變體。
+- `battle-effects.css`：元素動畫只套用於元素模板，揮砍、箭矢、聖光維持各自動畫。
+- `control-status-summon.js`：抵抗事件帶上狀態種類。
+- `index.html`：上述四個檔案的快取參數改為 `20261210-v0298-fx`。
+
+測試：`battle-effects`、`battle-effects.browser`、`skill-effects` 41 項通過（`battle-effects.browser` 的護盾、減益與抵抗配色斷言已依新配色更新）。
+
+## v0.299 施法與控制狀態特效、冰凍／變形計時、狀態圖示角標
+
+合併 `claude/loving-rubin-1rm233` 的 `be9bdd3`（施法與控制狀態特效正常播放；冰凍暫停行動條、變形改按行動次數；狀態圖示改版並加上剩餘行動數／秒數角標）與 `130cdfb`（更新狀態特效測試）。
+
+- `battle-effects.js`：施法特效不再略過護盾、增益、減益與控制類技能。檢查點比對前後狀態清單，新掛上的狀態在目標身上播放對應特效（嘲諷、冰凍、變形、結霜、恐懼、狂暴、增益、減益）；狀態到期不播放。
+- `seconds-timeline.js`：狀態新增 `pausesBar`。掛上時記錄行動條剩餘時間，移除或到期時從剩餘時間續跑；`actor()` 的剩餘時間在暫停期間顯示暫停值。快照可還原。
+- `seconds-runtime.js`：冰凍的控制計時帶 `pausesBar`。變形不再建立秒數計時，改由 `beforeAction` 每次行動扣 1 次，行動條照常累積，次數用完解除。`cleanTimers` 改用 `removeStatus`，讓被移除的冰凍恢復行動條。
+- `control-status-summon.js`：變形的說明與戰鬥紀錄改為「次行動」，冰凍說明加註行動條暫停。
+- `battle-summary.js`：狀態圖示改為嘲諷擴音器、變形兔子、冰凍雪花、結霜溫度計、恐懼幽靈、狂暴火焰；嘲諷狂暴與一般狂暴分開。狀態群組帶上剩餘行動數（嘲諷、嘲諷狂暴、變形）或剩餘秒數。
+- `seconds-battle.js`、`seconds-battle.css`：圖示右下角標顯示剩餘量，橘色為行動數、藍色為秒數；多項數量角標移到左下。標籤模式與提示文字加上剩餘量。
+- `index.html`：上述七個檔案的快取參數改為 `20261210-v0299-control`。
+
+測試：新增冰凍暫停行動條、變形按次數、控制狀態特效的測試；`battle-effects`、`battle-effects.browser`、`inventory-wear-inspector` 中依舊行為寫的斷言已更新。完整套件 1023 項通過，唯一失敗的舊斷言已修正並單獨通過。
+
+## v0.300 總覽每日委託、裝備詳情強化入口、整備選單、技能名稱位置
+
+合併 `claude/wizardly-hopper-ldj3c3` 的 `7947f4c`。
+
+- `daily-commissions.js`、`side-docks.js`、`side-docks.css`：左側欄「總覽」在背包空間下方加入精簡的每日委託清單（標題、狀態、進度、獎勵、開始或交付按鈕）。
+- `gear-modal.js`：裝備詳情操作列加回「強化」，關閉詳情後開啟強化視窗。怪物專屬裝備已有技能框時，屬性區不再重複顯示裝備技能說明。
+- `navigation-tree.js`：分類按鈕跳過目前顯示在左側欄的頁面，避免「整備」在左側開著裝備或背包時只把該頁開回左側欄而中央沒有變化。
+- `seconds-battle.js`、`battle-effects.js`、`seconds-battle.css`：施放字樣從卡片底部與頭像內移除，改在頭像上方顯示；詠唱中顯示施放計時，技能發動時跳出技能名稱。
+- `index.html`：上述檔案的快取參數改為 `20261210-v0300-dock`。
+
+## v0.302 強化工坊：強化視窗整合洗鍊、鑲嵌、萃取
+
+- `enhance-window.js`、`enhance-window.css`：單條洗鍊、寶石鑲嵌、信物萃取改為強化視窗內的分頁，不再跳回裝備詳情。玩家屬性與裝備欄縮圖移除，改在中央顯示當前道具的數值屬性。下拉選單移除，點中央裝備格開啟選擇彈窗（背包／裝備欄）。星星列移除，只保留「+N ››› +N+1」。裝備名稱不再重複顯示強化等級。
+- `gear-modal.js`：洗鍊、鑲嵌、萃取內容輸出給強化視窗使用，操作後同步更新強化視窗。
+- `town-hub.js`：城鎮新增「強化工坊」卡片開啟強化視窗。
+- `index.html`：上述檔案的快取參數改為 `20261211-v0302-workshop`。
+
+### v0.302 測試整理
+
+- 刪除已標記跳過、不再相容舊存檔的測試：`legacy-save-corpus`、`legacy-progression.browser` 整檔，以及 `initial-clearing-skills`、`level-removal`、`skill-gems`、`skill-system-runtime`、`team-save-compatibility` 中的舊存檔項目；連同只被它們使用的 `fixtures/saves/` 與 `legacy-skills-job0~2.json`。
+- 刪除模組拆分時期的位置檢查：`core-catalog-split`、`core-journal-split`、`core-services-split`、`core-ui-split`。
+- 刪除測試已移除功能（成就與商店發放夥伴招募券，v0.179 起遊戲關閉，只靠測試開關重新打開）的項目：`achievements` 3 項、`companion-unlocks` 2 項、`mailbox` 1 項。
+
+### v0.302 設定載入加速
+
+- `apply-guard.js`：一次 `applyBalanceConfig` 內，驗證過的文件不再重複驗證（原本整份文件驗證約 14 次）。
+- 曾試過讓各模組共用同一份文件省去複製，但部分模組會刪改自己的複製品（文字覆寫、秒數戰鬥設定），已撤回。
+- Node 測試環境量測：套用一次設定約 1.6 秒降到 0.9 秒。
+
+## v0.303 強化工坊：寶石圖示鑲嵌、信物萃取選取、提示
+
+- `enhance-window.js`、`enhance-window.css`：中央裝備格下方加入「點擊中央裝備格可更換裝備」。選擇裝備彈窗的格子掛上道具介紹（滑鼠移上顯示）。裝備屬性顯示鑲嵌孔數與已鑲寶石加成。寶石鑲嵌改為點選孔位再點寶石圖示；寶石圖示有屬性顏色、左上階次（I、II、III、IV）、右下持有數量，滑鼠移上顯示加成。信物萃取改為點選目標格開啟同樣的選擇彈窗（背包／裝備欄），選好後按「萃取」。
+- 修正選擇格中「裝備技能」星星被放大蓋住圖示（啟程護符等）。
+- `index.html`：快取參數改為 `20261211-v0303-workshop`；`data/preview-version.json` 改為 v0.303。
+
+## 測試調整：預設只跑底層測試（2026-12-11）
+
+- `npm test` 改為只跑 14 個底層測試檔（107 項，約 1 秒），不載入完整遊戲、不開瀏覽器。`test:unit` 改為同一組的別名。原本的全部測試改名為 `npm run test:all`。規範見 `docs/TESTING_POLICY.md`。
+- 刪除一直被跳過的 24 項測試：23 項舊存檔相容測試（舊存檔已不再相容），以及 1 項需要正式版 checkout 才會執行的比對測試。`legacy-save-corpus.test.cjs`、`legacy-progression.browser.test.cjs` 整檔刪除，CI 清單同步移除；只被這些測試使用的存檔樣本（`tests/fixtures/saves/`、`legacy-skills-job0~2.json`、`player-before-tokens.json`）一併刪除。
+- 驗證：`npm test` 107 項通過；被修改的 6 個測試檔共 36 項通過。
+
+## 測試調整：刪除高階測試、CI 只跑底層測試（2026-12-11）
+
+- 刪除全部瀏覽器測試（`*.browser.test.cjs`）與載入完整遊戲的整合測試，共 158 個測試檔。其中 21 個檔有不需載入遊戲的測試案例，抽出後以原檔名保留（共 39 項）；依賴版面文字、CSS 或寫死內容數量的案例沒有保留。
+- 刪除跨倉庫完整流程 `scripts/full-test.cjs` 與 `docs/FULL_TEST_FLOW.md`、長時間模擬 `offline-fast-validation.cjs`／`realtime-combat-validation.cjs`、只被高階測試使用的輔助檔與 `tests/fixtures/`。
+- `npm test` 改為 `node --test tests/*.test.cjs`（35 檔、145 項，約 2 秒）；移除 `test:all` 與各分組 `test:*` 指令；`lint` 只檢查 `server.js` 語法。
+- CI：`test-skill-gems.yml` 只保留平衡模組檢查、`npm test` 與預覽版號檢查（部署前檢查沿用此流程）；刪除 `regression-nightly.yml`、`seconds-consistency.yml`。`scripts/balance-modules.cjs` 的測試選擇改為列出 `tests/*.test.cjs`，刪除對應的 CI 選擇測試。
+
+### v0.303.02 合併測試精簡
+
+- 合併 `claude/peaceful-feynman-ezap9b`（刪除高階測試、CI 只跑底層測試）；本分支修改過的高階測試檔依該分支刪除。
+
+## v0.304 存檔匯出匯入整理
+
+- `title-screen.js`、`title-screen.css`：每個存檔欄位右側改為「匯入／匯出／刪除存檔」。匯入會先檢查檔案再寫入該欄位並開啟（已有存檔時先確認）。讀取失敗、刪除、覆寫的視窗原本最多 6 個下載按鈕（主／備份／開機驗證 × JSON／原始文字），改為一個「匯出存檔」，自動選最新可讀的一份；讀取失敗視窗的「匯入存檔 JSON」原本找不到檔案欄位而沒有作用，已修正。標題頁加上「存檔匯出與匯入」說明：只有遊戲無法載入或搬移存檔時才需要。
+- `options.js`：選項 → 存檔 加上同樣的說明；測試版加入「從正式版複製存檔」（複製目前欄位，正式版不變）。
+- `core-game.js`：測試版不再於第一次開啟時自動複製正式版存檔，改由上述按鈕手動複製。
+- `index.html`：相關快取參數改為 `20261211-v0304-save`；`data/preview-version.json` 改為 v0.304。
+
+### v0.304.01 合併城鎮頁精簡
+
+- 合併 `claude/confident-maxwell-tmyfh8`（v0.303.03：城鎮頁移除副系統說明與階段標記）。
+
+## v0.307 角色與怪物圖片
+
+- 新增 `assets/portraits/`：守衛、秘法師、遊俠、療癒者各有男女版，另有旅人、老兵，共 10 組頭像與完整立繪。`assets/monsters/`：苔原史萊姆、林間野狼、迷路樹精各有普通與菁英版，以及古木守望者。
+- `character-avatars.js`：保留原本 6 個線條圖示，新增 `guardian-f`、`mage-f`、`ranger-f`、`healer-f`、`veteran` 五個選項（簡單圖示模式下沿用同職業線條圖示）。預設圖示依職業；夥伴依 companionId 單雙數分男女版。夥伴名冊展開內容與角色能力頁顯示完整立繪。
+- 選項 → 一般 新增「角色與怪物圖示」：角色圖片／簡單圖示，存於 localStorage `emberwild-art-style`，預設角色圖片。
+- `battle-summary.js`：角色圖片模式下怪物以 monsterId 對應圖片，菁英用菁英版。
+- `save-validation.js`：接受新的 avatarId。
+
+### v0.307.01 介面文字精簡
+
+- 去除冗詞：沒有花費就不寫「免費」（寶石拆除替換、鑑定、許願湖投入、重置本隊技能）；遊戲沒有體力系統，刪除「零體力」「不耗體力」；「即可」「直接」「完全」等在不改意思時刪除。教學文字同步改 `data/balance/systems/tutorials.json` 並重建 `data/balance.json`。
+- `data/preview-version.json` 改回單行、檔尾無換行。
+
+### v0.307.02 主角圖示移到角色能力頁、艾琳與洛恩專屬圖
+
+- `character-avatars.js`：隊伍與探索的頭像改為不可點的顯示用圖示；主角的「更換代表圖示」移到角色能力頁（立繪下方，簡單圖示模式放在頁首），探索畫面同步顯示同一張。只有主角能換圖示。
+- 角色圖片模式：女療癒者圖固定為艾琳（companionId 13）、大鬍子戰士固定為洛恩（companionId 10，原「老兵」），主角的選單不列出這兩張；主角預設圖（戰士為年輕騎士、牧師為男療癒者）與兩人不同。其他牧師夥伴不再預設成女療癒者。簡單圖示模式沒有這些限制。
+- 簡單圖示模式下角色能力頁與夥伴名冊不顯示立繪區塊，版面回到單欄。
+- `seconds-battle.js`、`battle-summary.js`：剝除頭像外層的正規式同時接受 `span`。
+
+### v0.307.03 艾琳換成專屬形象
+
+- 艾琳（companionId 13）改用綁辮子、戴圍巾的圖（原「旅人」圖，檔案改名為 `assets/portraits/erin*.webp`，avatarId `erin`）。角色圖片模式下只給艾琳。
+- 女療癒者改回一般選項，主角可選，其他牧師夥伴依 companionId 單雙數預設男或女療癒者。
+- 「旅人」只剩線條圖示。`save-validation.js` 接受 `erin`。
+
+### v0.307.04 主角牧師新形象
+
+- `assets/portraits/healer*`：換成新的主角牧師設定（黑髮男牧師、綁辮子女牧師，兩人戴同款星形墜飾）。原本的男療癒者圖刪除。
+- 艾琳改用原本的白頭巾女療癒者圖（`erin*.webp`），簡單圖示模式下艾琳沿用療癒者線條圖示。
+
+### v0.307.05 修正部署缺少圖片、女牧師完整立繪
+
+- `deploy-preview.yml`：部署原本只複製 `css`、`js`、`data`，`assets/` 沒有上傳，所有角色與怪物圖片 404。改為一併複製 `assets/`（正式版與測試版各自有該資料夾時才複製）。
+- `assets/portraits/healer-f-full.webp` 換成未裁切的女牧師全身圖。
+
+### v0.307.06 探索頭像框加大、詳情顯示完整頭像
+
+- `character-avatars.css`：角色圖片模式下，探索頁人物與怪物卡片的頭像框由 44px 加大為 88px（窄螢幕 64px），圖片改為完整顯示不裁圓；簡單圖示維持原尺寸。
+- 點人物或怪物開啟的戰鬥詳細資訊，右上頭像改為 160px 方框完整顯示（窄螢幕 112px）。
+
+### v0.307.07 實際頭像去除框線與背景
+
+- `character-avatars.css`：角色圖片模式下，探索卡片的人物與怪物頭像、戰鬥詳細資訊的頭像，去除外框、底色與陰影，圖片直接放在卡片／視窗背景上。菁英與行動中狀態也不加框（行動中的 ▼ 標記保留）。戰鬥特效動畫的暫時外框不變。
+
+### v0.307.08 實際頭像的特效也不加框
+
+- `character-avatars.css`：角色圖片模式下，頭像上的戰鬥特效圖層（`.battle-fx` 與其前後偽元素）去除外框、底色、光暈與外框線；特效符號與傷害數字照常顯示。
+
+### v0.307.09 特效對齊頭像並疊在頭像上方
+
+- 卡片層級的受擊／施法特效原本以卡片正中央定位，角色圖片模式的頭像位在卡片偏上，特效看起來偏下。`character-avatars.js` 在特效出現時把特效圖示的中心對齊頭像中心。
+- `character-avatars.css`：有實際頭像時，卡片與頭像上的特效圖層 z-index 提高到頭像之上。
+
+### v0.307.10 圖片移到 data/art 修正測試版 404
+
+- 測試版部署由 `main` 分支的 `deploy-preview.yml` 執行（`gh workflow run --ref main`），v0.307.05 在 `chatgpt-dev` 改的部署流程不會生效，`assets/` 一直沒上傳。圖片改放 `data/art/portraits`、`data/art/monsters`，部署本來就會複製 `data/`。`character-avatars.js`、`battle-summary.js` 路徑同步修改。
+- `chatgpt-dev` 上的 `deploy-preview.yml` 仍保留複製 `assets/` 的兩行（目前無作用，資料夾已不存在時會略過）。
+
+### v0.307.11 經驗券、收益合併同一封信、信箱回到上方功能表
+
+- 新增道具「經驗券（100 經驗）」，存在 `party.regionVouchers.xpTickets`。使用收益券時每張依「上陣人數 × 一名人物的預估擊殺經驗」計算（鎖定的敵人分布 × 目前的擊殺經驗設定），整批加總後每 100 經驗發一張，不足 100 的部分捨去。
+- 使用經驗券時列出主角與所有夥伴（上陣與未上陣），顯示使用後等級預覽與經驗溢出警告。主角只增加目前職業的經驗，預覽時會提示。限時經驗加成不套用。
+- 收益券的收益（金幣、經驗券、道具、裝備）改為一封 `voucher-reward-` 信件，不再拆成多封；舊的 `voucher-gold-`、`voucher-items-` 信件照常可領。
+- 信箱入口從城鎮移回上方功能表，城鎮選單的紅點不再計入信箱。
+
+### v0.307.12 強化視窗修正、強化一開始就解鎖
+
+- 強化視窗切換分頁時，若目前道具不能做該操作（例如信物切到洗鍊），格子清成空白，不再自動換成主角的武器。
+- 信物萃取：上方格子只能放有技能的裝備，下方只能放夥伴信物，兩個選擇視窗各自只列出對應道具。萃取後上方格子清空。
+- 移除 `progression-stages.js` 的 `enhance` 解鎖規則，遊戲開始就能強化（上限 +5 不變）。
+
+### v0.307.13 裝備商店標示不可穿戴裝備
+
+- 裝備商店中目前職業（`state.job`）不能穿戴的裝備改為灰色半透明（`.is-unwearable`），滑鼠移上時提示「目前職業無法穿戴，仍可購買」。購買流程不變。
+
+### v0.307.14 裝備商店排序與購買提示
+
+- 不可穿戴裝備的灰色加深（灰階、亮度 0.6、透明度 0.4）。
+- 每個階段內目前職業可穿戴的裝備排在前面，其餘維持原順序。
+- 購買後提示改為實際裝備名稱（例如「已購買 長劍 ×1」），不再顯示階段名稱。
+
+### v0.307.15 強化視窗顯示持有素材
+
+- 強化視窗「使用材料」下方列出每種所需素材的「持有 / 需要」數量，不足時顯示紅字。
+
+### v0.307.16 怪物圖鑑圖片縮小
+
+- 圖鑑的怪物圖片（`img.monster-img`）原本沒有尺寸限制，會以原圖大小溢出卡片。改為限制在 `.bestiary-art` 格子內（64px，手機 52px）並等比縮放。
+
+### v0.307.17 圖鑑移除萃取狀態
+
+- 怪物專屬裝備會重複掉落，圖鑑不再顯示「已萃取至夥伴信物／未萃取」標籤，也不再查詢萃取紀錄。
+
+### v0.307.18 許願湖顯示最近五次回贈
+
+- 選擇投入物品後，確認區塊下方列出該投入項目（依 `inputs` 的 id）最近五次的回贈，新的在前；沒有紀錄時顯示「無」。
+- 存檔新增 `party.wishingLake.history`：`{ [inputId]: [{type, day, amount | kind,key,quantity | name}] }`，每項最多 5 筆。舊存檔沒有此欄位時補成空物件，所以本版之前的投入不會出現在列表中。
+
+### v0.308 暫時關閉困難、地獄難度（含 v0.307.14～v0.307.18 合併上測試版）
+
+- `game-catalog.js` 新增 `DIFFICULTY_OPEN=[0]`，目前只開放普通。`MODES` 與 `GAMEPLAY_SETTINGS.difficulty` 的困難、地獄數值不動。
+- `changeDifficulty`、`setMapDifficulty` 拒絕未開放的難度；難度選單與按鈕顯示「（暫未開放）」並停用。
+- `syncParty` 遇到未開放的難度會改回普通，所以停在困難、地獄的舊存檔讀取後回到普通。要重新開放時把難度加回 `DIFFICULTY_OPEN` 即可。
+
+## v0.311 合併 ai-studio 桌遊紙質配色與手繪圖示
+
+合併 `ai-studio` 的 `b618560`（refactor: add Tabletop Paper theme and update layout styles）。該提交在解衝突時蓋掉了部分既有改動，這次補回。
+
+- `css/tabletop-paper.css`：新增桌遊紙質主題，配色只保留胡桃夜盤（`night`，預設暗系）與羊皮紙桌盤（`paper`，亮系）。
+- `js/ui/themes.js`：配色選項改為上述兩種，儲存鍵改為 `emberwild-ui-theme-v3`。
+- `js/ui/item-art.js`、`js/ui/skill-art.js`：新增道具與技能手繪圖示登錄，掛在既有圖示函式上；`data/art/items`、`data/art/skills`、`data/art/backgrounds`、`data/art/ui` 及 `public/assets/aistudio` 的圖片全數保留。
+- `js/ui/seconds-battle.js`：地圖 0 戰場背景（一般與首領）。
+- `js/ui/character-avatars.js`、`js/ui/battle-summary.js`：立繪與怪物圖加上版本參數與載入失敗重試。
+- `js/ui/inventory-grid.js`、`js/ui/skill-system-ui.js`、`js/ui/skill-page.js`、`css/inventory-grid.css`、`css/visual-standard.css`：鑲嵌孔圖示、技能卡圖示、物品對話框關閉鈕位置。
+- `server.js`：`data/art` 圖片快取一小時。
+- 補回被蓋掉的部分：
+  - `index.html`：ai-studio 提交沒有載入新檔，補上 `tabletop-paper.css`、`item-art.js`、`skill-art.js`，並更新改動檔的快取參數。
+  - `js/ui/seconds-battle.js`：恢復 v0.308「只開放一種難度時隱藏難度選擇」；移除 v0.310 已刪掉、又被帶回的隊伍生命與戰鬥時間列。
+
+## v0.312 探索區塊不需捲動、冰凍陷阱召喚物小卡
+
+- `css/tabletop-paper.css`：桌遊紙質主題加了戰場背景後，探索區塊在 1536×864 比 v0.310 高約 150px。只收縮卡片上下內距、卡片內各區塊間距、名稱列高度、陣列標題與底部狀態列內距，頭像大小與版面配置不變。兩種配色在 1536×864 戰鬥中量測最大高度回到 644px，與 v0.310 相同，不需上下捲動。
+- `js/ui/seconds-battle.js`：我方隊伍列尾端顯示召喚物小卡（名稱、生命、觸發效果說明），不參與行動讀條；召喚物生命變動或消失時即時更新。
+- `js/combat/control-status-summon.js`：我方戰場上限為 5 格。英雄上陣上限維持 3 名，其餘格子給召喚物；召喚物滿格時替換最舊的一個。
+- `index.html`：更新上述檔案的快取參數。
+
+## v0.312.01 主卡讀條文字不再壓到讀條
+
+- `css/tabletop-paper.css`：主卡「普攻／技能名」那一行的讀條是貼底的絕對定位軌道（6px），底部留白由 3px 改為 10px，文字與讀條之間至少留 2px；主卡區塊間距由 2px 改為 1px 抵銷增加的高度。兩種配色在 1536×864 戰鬥中最大高度仍為 644px。
+- `index.html`：更新 `tabletop-paper.css` 快取參數。
+
+## v0.313 召喚物卡改為人物卡尺寸、結霜與冰凍詳細說明
+
+- `js/ui/seconds-battle.js`：召喚物卡改用與人物卡相同的卡牌結構與尺寸（名稱、圖像、HP 與護盾、血條、行動條、狀態欄），之後的召喚物共用這張卡；新種類只要在 `SUMMON_KINDS` 補上圖像、狀態圖示與說明。目前的召喚物不行動，行動條固定顯示「不行動」。冰凍陷阱的狀態欄放「冰凍」圖示，點開列出觸發條件、結霜與冰凍的完整效果（`showSummonStatus`）。召喚物卡直接放在我方隊伍列內，生命變動或消失時即時更新。
+- `js/combat/control-status-summon.js`：新增 `EmberwildControlText`，集中結霜、冰凍、冰凍陷阱的說明文字。
+- `js/ui/battle-summary.js`：敵人身上的結霜與冰凍，點開狀態詳情時改顯示完整效果說明。
+- `css/tabletop-paper.css`：移除 v0.312 的召喚物小卡樣式，召喚物卡改用人物卡樣式並以冰藍色區分。
+- `index.html`：更新上述檔案的快取參數。
+
+## v0.313.01 召喚物行動條接上戰鬥計時
+
+- `js/ui/seconds-battle.js`：召喚物卡的行動條改依戰鬥秒數讀條，從召喚當下開始，每輪長度為行動基準秒數（`actionReferenceSeconds`），顯示剩餘秒數；探索暫停或開啟詳情時跟著停。冰凍陷阱讀滿時不行動，直接重新讀條，標籤由「不行動」改為「待命」。
+- `js/combat/control-status-summon.js`：召喚物記錄召喚時的戰鬥秒數 `summonedAt`。
+- `js/ui/battle-summary.js`：修正頭像同步把召喚物卡的圖像當成多餘節點移除，導致陷阱受擊重繪後圖片消失。
+- `index.html`：更新上述檔案的快取參數。
+
+## v0.313.02 移除舊配色樣式
+
+- `css/themes.css`：刪除已選不到的「苔林暮色」（`forest`）配色變數；「餘燼夜色」（`ember`）的選擇器移除，原本的變數保留為 `:root` 預設值，供胡桃夜盤的基礎色使用。
+- `css/tabletop-paper.css`：更新註解，只列出胡桃夜盤與羊皮紙桌盤。
+- `index.html`：更新 `themes.css` 快取參數。
+
+## v0.313.03 刪除未使用的圖片資料夾
+
+- 刪除 `src/assets/images/`（11 張道具與技能圖示原始拼圖，約 6.8MB）與 `public/assets/aistudio/`（9 張開發參考截圖，約 1.2MB）。程式碼沒有引用這兩個資料夾，遊戲使用的是 `data/art` 下切好的圖。
+
+## v0.313.04 戰報標示暴擊與閃避；纏藤法杖限法師
+
+上一個提交（纏藤法杖職業限制）漏了升版號，併入本版記錄。
+
+- `data/balance/equipment/forms.json`：纏藤法杖 `wearableJobs` 改為只有法師（1）。
+- `js/balance/numeric-compression-formula.js`：新增 `combatHitText`，被閃避時顯示「閃避」，暴擊時在傷害後加「（暴擊）」；`resolveHit` 不再另外寫一行「閃避了」，改由呼叫端顯示在同一行。
+- `js/core/core-game.js`、`js/character/talent-tree.js`、`js/items/companion-tokens.js`、`js/combat/event-trigger-runtime.js`：普攻、天賦追擊、信物追擊、事件觸發技能改用 `combatHitText`。
+- `js/combat/skill-effect-runtime.js`：技能傷害行標示暴擊與閃避，多段攻擊顯示次數。
+- `js/combat/control-status-summon.js`、`js/combat/shared-skill-runtime.js`：敵方普攻標示暴擊；英雄閃避改為「怪物 → 角色 閃避」格式。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.05 尋怪門檻新增「等待隊友時繼續休息」
+
+合併 `claude/affectionate-mendel-9hkew9` 的 `37d741a`（新增「等待隊友時繼續休息」尋怪設定）。
+
+- `js/combat/seconds-runtime.js`：新增 `restWhileWaiting` 判斷，設定開啟時，已達尋怪門檻但 HP／MP 未滿的角色在隊友未達門檻期間繼續休息（不喝藥）；新增 `setRestWhileWaiting()`；`setRecoveryThresholds` 保留既有欄位；存檔驗證 `restWhileWaiting` 須為布林值。
+- `js/ui/seconds-battle.js`：尋怪門檻面板加入勾選框與說明。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.06 每日委託不需接取
+
+- `js/world/daily-commissions.js`：新抽出的每日委託直接是進行中，舊存檔中未開始的委託載入時也改為進行中；達成條件即可交付，移除「開始任務」按鈕、「未開始」標籤與 NEW! 提示；擊殺、分解與強化進度從委託刷新後開始累計。`startDailyCommission` 保留以相容舊呼叫。
+- `index.html`：更新快取參數。
+
+## v0.313.07 強化工坊顯示夥伴信物、信物說明移除洗鍊行
+
+合併 `claude/stoic-franklin-r16hyf`（強化工坊選擇裝備的裝備欄顯示出戰與候補夥伴的信物；信物說明移除尚未洗鍊一行）。
+
+- `js/ui/enhance-window.js`：選擇裝備的「裝備欄」分頁依序列出主角裝備、出戰夥伴信物、候補夥伴信物，各組之間空一行，只列當前操作可用的道具；「背包」分頁不再列出夥伴穿戴中的信物。
+- `css/enhance-window.css`：新增 `.enhance-pick-break` 分組空行。
+- `js/ui/item-presentation.js`：信物說明不再顯示「尚未洗鍊／無隨機詞綴」與品質行。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.08 信物說明改為三行
+
+合併 `claude/stoic-franklin-r16hyf` 的 `2e23d8d`（信物說明改為基礎屬性、特殊屬性、穿戴者三行）。
+
+- `js/ui/item-presentation.js`：信物的懸停說明與詳情只顯示「基礎屬性」、「特殊屬性」與「通用：某某已裝備／未裝備」三行，移除信物描述、總覽「—」與詳細數值來源。
+- `index.html`：更新快取參數。
+
+## v0.313.09 信物強化改用固定白值、名稱加上稀有度
+
+合併 `claude/stoic-franklin-r16hyf` 的 `a8d7e34`（信物強化改用固定白值、數值取整，名稱加上稀有度）。
+
+- `js/equipment/enhancement-rules.js`：信物屬性為基礎值 × 品質倍率後四捨五入取整；強化不再用 `tokenBonus` 比例加成，改與角色裝備相同，在信物原本就有的攻擊、生命加上 attackHp 欄位的固定白值，防禦加上 defense 欄位的固定白值，其他屬性與特殊能力不強化。強化面板改顯示每級增加的白值。
+- `js/ui/enhance-window.js`：強化工坊的信物屬性與下一級增量改列實際數值。
+- `js/items/companion-tokens.js`：信物名稱加上稀有度（普通／精良／稀有／傳說），例如「+0 稀有 魔導信物」。
+- `js/ui/inventory-icons-runtime.js`：信物名稱交給信物模組處理，保留稀有度與萃取前綴。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.10 裝備技能獨立說明、信物顯示萃取技能
+
+合併 `claude/stoic-franklin-r16hyf` 的 `b90896e`（裝備技能獨立顯示類型與冷卻、信物顯示萃取技能、通用標籤不換行、信物依稀有度排序）。
+
+- `js/ui/skill-system-ui.js`：新增 `equipmentSkillEntryHTML`，裝備技能列出類型、冷卻、MP、首次施放時間與效果；描述開頭的「開場 N 秒後施放：」移到首次施放欄。
+- `js/items/companion-tokens.js`：萃取技能改用同一格式，並公開 `companionTokenExtractedSkillHTML`。
+- `js/ui/item-presentation.js`：信物懸停說明顯示萃取技能；信物格子的職業標籤與穿戴者移到名稱下一行。
+- `js/ui/enhance-window.js`：選擇信物時依稀有度、種類、強化等級排序，信物排在一般裝備之後。
+- `css/companion-tokens.css`、`css/skill-system.css`：標籤不換行與技能欄位樣式。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.11 主角卡改用職業色
+
+主角卡原本在紙卡與夜間主題各有一組固定金色樣式，蓋過職業色，戰士主角顯示成牧師般的金色。改為沿用職業色（戰士紅、法師紫、弓箭手綠、牧師金），只保留較粗的內框作為主角辨識。
+
+- `css/tabletop-paper.css`：紙卡與夜間的主角規則移除 `--card-accent` 與底色覆蓋，外框與內框改由職業色混色。
+- `css/visual-standard.css`、`css/seconds-battle.css`：主角邊框由固定金色改為職業色。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.12 隊員卡外框改用職業色
+
+v0.313.11 後主角卡外框仍是職業色混金（偏橘金），一般隊員卡外框是統一棕色，職業色只在細內框，同職業的兩張卡看起來不同。戰鬥中洛恩的紅框與艾琳的綠框是受擊與治療特效，不是職業色。
+
+- `css/tabletop-paper.css`：紙卡與夜間主題的隊員卡（未倒下）外框改由職業色混色；主角卡移除自己的外框色，只保留較粗的職業色內框。
+- `index.html`：更新 `tabletop-paper.css` 快取參數。
+
+## v0.313.13 裝備技能說明單行顯示、信物「技」標籤
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `3039fe2`（技能說明每項單行、信物技能標籤改為「技」、移除已萃取徽章）。
+
+- `js/ui/skill-system-ui.js`、`css/skill-system.css`：裝備技能的類型、冷卻、MP、首次施放改為每項一行（「類型：主動」）。
+- `js/items/companion-tokens.js`：信物萃取技能說明改為「穿戴的夥伴可不受職業限制使用此技能」。
+- `js/ui/gear-modal.js`：移除裝備詳情的「已萃取至夥伴信物」徽章，未萃取徽章保留。
+- `js/ui/inventory-grid.js`：背包格的標籤由被萃取裝備上的「萃」改為擁有萃取技能的夥伴信物上的「技」。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.14 信物探索中可穿戴卸下、「技」標籤、詳情按鈕整併
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `a772085`（信物：探索中可卸下與穿戴、信物格加「技」標籤、詳情移除上排按鈕）。
+
+- `js/ui/team-builds.js`：探索中不再停用信物的穿戴與卸下按鈕（執行層原本就允許，改動於下一場戰鬥生效）。
+- `js/items/companion-tokens.js`：信物面板說明改為「探索中更換或卸下信物，下一場戰鬥生效」；信物詳情的名稱列加「技」標籤。
+- `js/ui/item-presentation.js`、`css/companion-tokens.css`：擁有萃取技能的信物格在職業標籤旁加「技」標籤。
+- `js/ui/gear-modal.js`：夥伴信物詳情移除上排操作按鈕，只保留下排。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.313.15 更換信物視窗不重複列出已穿戴信物
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `7dc4254`（更換信物視窗不再重複列出已穿戴的信物）。
+
+- `js/items/companion-tokens.js`：信物管理視窗的候選清單排除該夥伴目前穿戴的信物（上方已顯示），空清單提示改為「背包目前沒有其他可穿戴的信物。」
+- `index.html`：更新 `companion-tokens.js` 快取參數。
+
+## v0.314 寶石升級與分解移到素材製作
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `887fa68`（寶石升級與分解移到素材製作，可自由填數量；物品欄改為跳轉）。
+
+- `js/items/crafting.js`：素材製作頁新增「寶石升級與分解」區塊，每種持有的寶石可填入升級與分解數量，各有「最大」按鈕；分解沿用確認視窗。
+- `js/world/drop-rework.js`：`upgradeGemWithDust(i,n)` 支援一次升級 n 顆，新增 `gemUpgradeMax`；移除單顆升級視窗與寶石頁的粉塵升級清單。
+- `js/ui/inventory-grid.js`：寶石詳情移除升級、分解 1 顆、全部分解按鈕，改為「前往素材製作」；寶石分頁的「批次分解」改為跳轉到素材製作的「寶石升級／分解」。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.314.01 寶石升級與分解分成兩個區塊
+
+合併 `claude/nifty-thompson-xwsk5m` 的 `2b555d1`（寶石升級與分解分成兩個區塊，先從選擇視窗挑寶石再填數量）。
+
+- `js/items/crafting.js`：素材製作的寶石區改為「寶石升級」與「寶石分解」兩個區塊，版面與以太鍛鐵相同；先按「選擇寶石」從背包樣式視窗挑寶石，再填數量或按最大數量。
+- `css/inventory-identify.css`：寶石選擇視窗與已選寶石格的樣式。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.314.02 修正重新整理時閃現舊配色
+
+合併 `claude/serene-cerf-wvb5n0` 的 `45d5234`（樣式表全部移到開頭載入）。
+
+- `index.html`：58 個樣式表原本夾在兩百多個腳本之間，瀏覽器等腳本時先用前段樣式畫面，配色樣式（`themes.css`、`visual-standard.css`、`tabletop-paper.css`）還沒到，造成閃現舊配色。全部移到 `themes.js` 之後，彼此順序不變。
+
+## v0.315 合併 ai-studio 裝備排序與信物操作、飾品與副手專屬數值
+
+合併 `ai-studio` 的 `b3dfeb9`（refactor(inventory): improve gear sorting and companion token UX）。
+
+- `js/equipment/gear-inventory.js`：品質排序同品質時強化值高者在前；從背包穿戴改走統一穿戴流程，不符職業或有待確認詞綴時提示。
+- `js/items/companion-tokens.js`：新增 `wearInventoryToken`、`openTokenEnhanceWorkshop`，信物可從背包直接穿戴與強化。
+- `js/ui/gear-modal.js`、`js/ui/enhance-window.js`、`js/core/core-game.js`、`js/ui/battle-effects.js`、`js/ui/seconds-battle.js`：對應的介面調整。
+- `index.html`：更新上列檔案的快取參數。
+
+合併 `claude/funny-hypatia-bsoiio` 的 `e73c340`、`1e58b4a`（飾品與副手專屬數值）。
+
+- `js/balance/progression-model.js`：新增 `accessoryStats`，依裝備型態給專屬白值、強化成長與固定效果：手鍊暴擊率 +1%（每強化 +1 攻擊 +1，每 +2 暴擊率 +1%）、木戒指攻擊 +3（每 +1 攻擊 +1）、聖徽戰鬥外回血 +1（每 +1 再 +0.5）、硬木符印戰鬥外回魔 +1（每 +1 再 +0.5）、木腕甲生命 +6（每 +1 生命 +2）、法書攻擊 +3（每 +1 攻擊 +1）、皮箭袋速度 +5%（每 +1 攻擊 +1，每 +2 速度 +1%）。皮盾與 BOSS 裝備不變。
+- `js/equipment/equipment-identity.js`：上列裝備改用 `accessoryStats` 計算面板與固定效果；新增效果「戰鬥外回血」「戰鬥外回魔」與 `restRecoveryBonus`。
+- `js/combat/seconds-runtime.js`：脫戰休息每次額外回復上述固定值。
+- `js/ui/item-presentation.js`：裝備詳細顯示部位；移除「固定商店基底」字樣。
+- `tests/progression-model.test.cjs`：新增上列數值的底層測試。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.315.01 修正背包與整備頁打不開
+
+- `js/equipment/equipment-identity.js`：v0.315 的飾品白值程式碼誤插進 `equipmentStatContributions`，在那裡 `rows` 是陣列，`rows.set` 拋錯，背包排序與裝備能力摘要因此中斷。移除誤插的兩行，該函式的基礎白值改讀 `gearStatBreakdown` 的 `raw`，飾品與副手的專屬白值也能正確顯示。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.315.02 陷阱召喚物受擊機率提高
+
+- `js/combat/control-status-summon.js`：敵方普攻在無嘲諷、狂暴指定時改為加權隨機選目標，陷阱類召喚物（冰凍陷阱、變形陷阱）權重 1.3，其他目標 1；戰鬥說明同步更新。
+- `js/ui/seconds-battle.js`：兩種陷阱的狀態詳情新增「誘敵：此單位受到攻擊機率增加 30%」。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.315.03 陷阱受擊機率改為兩倍、BOSS 倒下即勝利
+
+- `js/combat/control-status-summon.js`：陷阱類召喚物的受擊權重由 1.3 改為 2（其他目標的兩倍）；戰鬥說明同步更新。
+- `js/ui/seconds-battle.js`：陷阱「誘敵」說明改為受到攻擊機率增加 100%。
+- `js/combat/seconds-runtime.js`：遭遇中的地圖 BOSS（如古木守望者）全數倒下時，其餘小怪撤退並直接判定勝利；撤退的小怪不給獎勵。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.316 合併 ai-studio 任務介面樣式與任務文字更新
+
+合併 `ai-studio` 的 `3a13484`（feat(quests): enhance quest UI styles and update quest text content）。
+
+- `css/quest-design.css`：新增任務介面樣式。
+- `data/balance/systems/quests.json`、`story.json`、`tutorials.json`、`data/balance.json`、`data/balance/manifest.json`、`data/balance/meta/document.json`：更新任務、劇情與教學文字。
+- `js/world/quest-design-model.js`、`js/world/daily-commissions.js`：配合任務資料調整。
+- `js/story/prologue-runtime.js`、`js/story/tutorial-model.js`、`js/core/game-catalog.js`：同步文字與資料欄位。
+- `index.html`：更新快取參數。
+- `package-lock.json`：依賴鎖檔更新。
+
+## v0.316.01 教學提示移到畫面中央、鑲嵌教學改用「強化」按鈕
+
+- `css/tutorial.css`：教學說明視窗由右下角改為置中顯示。
+- `js/story/tutorial-model.js`、`data/balance/systems/tutorials.json`：已穿戴欄位只剩「強化」按鈕，新手鑲嵌教學改為先按護符的「強化」打開強化視窗，再點選「寶石鑲嵌」分頁；寶石鑲嵌說明文字同步改寫。新增事件 `enhanceOpened` 與目標 `enhance.socketTab`。
+- `js/story/tutorial-runtime.js`：`worn.socketOpen` 改指向該裝備的「強化」按鈕；新增「寶石鑲嵌」分頁的目標。
+- `js/ui/enhance-window.js`：開啟強化視窗時送出 `enhanceOpened`，切到寶石鑲嵌分頁時送出 `socketsOpened`。
+- `js/ui/adventure-guide.js`：冒險指南的鑲嵌說明改成「強化」按鈕。
+- `data/balance.json`、`index.html`：重建平衡資料並更新快取參數。
+
+## v0.316.02 移除逐步教學卡片的殘留程式碼
+
+教學自 v0.310 起都改成一次列出全部步驟的說明視窗，逐步教學卡片只剩開發用的 `test()` 模式會用到，平衡編輯器也沒有呼叫。
+
+- `js/story/tutorial-runtime.js`：刪除逐步教學的流程狀態（`session`、`enter`、`advance`、`finish`、換頁暫停、點擊推進）、卡片繪製與定位、高亮光圈、自動捲動、`tutorialControl`、`__EMBERWILD_TUTORIAL.test()`／`control()` 與 `status().active`。`begin` 只保留開啟說明視窗。
+- `js/story/quest-lesson-runtime.js`：任務提示不再檢查已刪除的 `status().active`。
+- `css/tutorial.css`、`css/tabletop-paper.css`：刪除 `#tutorial-card`、`#tutorial-spotlight`、`.tutorial-ring` 等卡片樣式。
+- `tests/tutorial-system.test.cjs`：刪除未使用的 `active`／`step` 輔助函式。
+- `index.html`：更新上列檔案的快取參數。
+
+## v0.316.03 舊版頁面快取造成教學驗證失敗
+
+新開網頁時瀏覽器可能沿用快取中的舊 index.html，載入舊版 `tutorial-model.js`，但平衡資料一律抓最新版，於是出現「遊戲不支援這個事件：enhanceOpened」「引導目標不存在：enhance.socketTab」。手動重新載入會重新驗證 HTML 所以正常。
+
+- `js/balance/published-loader.js`：啟動時以 `cache:'reload'` 取得最新 index.html，腳本清單和目前頁面不同就重新載入一次（以 sessionStorage 記錄版本避免無限重載）。
+- `index.html`：更新載入器快取參數。
+
+## v0.317 多區塊頁面折疊、許願湖提醒、孔數篩選、支線排版
+
+合併 `claude/wonderful-fermat-jknlg0` 的 `b26bcf3`（介面：多區塊頁面改為可折疊、許願湖提醒圓點、批次選取孔數篩選、修正支線排版）。
+
+- `js/ui/collapsible-sections.js`、`css/collapsible-sections.css`：頁面有兩個以上以 h2 開頭的 `.panel` 時，點標題可折疊；區塊取消內部捲軸，改由整頁捲動。折疊狀態依頁面與標題記在本次執行期間。
+- `js/ui/town-hub.js`：許願湖卡片標題顯示可投入次數的提醒數字。
+- `js/ui/inventory-grid.js`：裝備批次選取新增「鑲嵌孔數 < N」篩選。
+- `css/responsive.css`：支線卡片的委託人、NPC 對話與條件提示指定排版位置，修正標題被擠成直排與文字重疊。
+- `index.html`：載入新檔案。
+
+## v0.317.01 BOSS 製作卡片排版、戰鬥標題列人物等級、每日委託完成顯示
+
+合併 `claude/wonderful-fermat-jknlg0` 的 `a5db6cc`、`974350b`。
+
+- `css/item-slots.css`：BOSS 製作卡片固定排序為「裝備格＋地區標籤 → 職業與推薦等級 → 材料格、持有數與金幣 → 製作按鈕」，修正地區標籤疊在裝備格上與材料格被拉長。
+- `css/item-slots.css`：戰鬥標題列的「名字 · 人物等級」不再被截成「人物等…」，改由經驗條縮短。
+- `js/world/daily-commissions.js`：左側總覽在每日委託四項完成後，隱藏所有任務區塊，只顯示「今日任務已完成」。
+- `index.html`：更新快取參數。
+
+## v0.318 合併 ai-studio 城外荒野地圖背景與新技能
+
+合併 `ai-studio` 的 `b39efe4`（feat(battle): add map1 backgrounds and new skills）。
+
+- `data/art/`：新增城外荒野與 BOSS 戰場背景、地圖 2 怪物、裝備、材料與技能圖。
+- `data/balance.json`、`data/balance/`：新增地圖 2 城外荒野的怪物、掉落、專屬裝備型態、商店 Lv.10 套裝、技能（毒箭等）、被動、教學與經濟設定。
+- `css/tabletop-paper.css`、`css/visual-standard.css`：地圖 1 與 BOSS 戰場背景樣式。
+- `css/enhance-window.css`、`js/ui/enhance-window.js`：手機版強化選單排版調整。
+- `js/combat/`、`js/skills/gear-skills.js`、`js/equipment/equipment-identity.js`、`js/items/crafting.js` 等：支援中毒、致盲、順手牽羊、大地震顫、石心庇護與 BOSS 副手製作。
+- `tests/map1-wasteland.test.cjs`：依測試規範只保留資料契約測試，刪除載入完整遊戲的七個高階測試。
+
+## v0.319 女神恩賜說明與適用範圍調整
+
+- `js/equipment/equipment-identity.js`：女神恩賜只接受技能裝備（怪物專屬裝備）與 BOSS 製作裝備，怪物掉落的普通裝備不能再施予恩賜。
+- `js/ui/enhance-window.js`、`js/story/tutorial-model.js`、`data/balance/systems/tutorials.json`：教學改為「消耗素材製作女神恩賜，可提升低一階地圖的怪物專屬裝備數值」，不寫具體地圖與素材名稱。
+- `js/items/crafting.js`、`js/equipment/equipment-stat-source.js`、`data/balance/items/inventory-icons.json`：說明文字的適用範圍同步改為技能裝備與 BOSS 製作裝備。
+
+## v0.320 寶石升級改為寶石製作
+
+- `js/world/drop-rework-model.js`：新增 `gemCraftPlan`、`gemCraftMax`，計算指定階次與數量所需的下級寶石與寶石粉塵；製作 3 階時先用 2 階，不足的部分以 1 階加粉塵補做。每顆材料消耗不變。
+- `js/world/drop-rework.js`：移除 `upgradeGemWithDust`、`gemUpgradeQuote`、`gemUpgradeMax`，改為 `gemCraftQuote` 與 `craftGem`，材料一次扣除，存檔失敗時全數還原。
+- `js/items/crafting.js`：寶石升級面板改為寶石製作，可選種類、階次（2／3 階）與數量，顯示總消耗、自動補做數量與不足原因。
+- `js/ui/inventory-grid.js`、`js/ui/inventory-icon-model.js`、`data/balance/items/inventory-icons.json`：文字改為「寶石製作」。
+- `tests/drop-rework.test.cjs`：新增寶石製作計算的底層測試。
+
+## v0.321 許願湖依地圖分區、新增樹芯與荒野素材
+
+- `data/balance/systems/wishing-lake.json`：投入物品新增活性樹芯（無名密林）與毒蛇之牙、劫匪銅幣、裹沙之羽（城外荒野），每筆加上 `mapId`，全部固定投入 50 個。無名密林回贈的治療藥水(小)改為 160～200，金幣不變。新增「荒野湖泊回贈」池：藥水 170～220、鍛鐵 7～15，另有女神恩賜－荒野 ×1（約 2.09%）。
+- `js/world/wishing-lake-model.js`：投入規則可選填 `mapId`，填寫時必須引用正式地區。
+- `js/world/wishing-lake.js`、`css/wishing-lake.css`：投入選單依地圖分區，分區標題可摺疊，物品格縮小並排成一行。
+
+## v0.322 凝膠護符技能改為修復凝膠
+
+- `data/balance/combat/skills.json`、`data/balance/characters/passives.json`：新增被動技能「修復凝膠」（`gel-mending`）：自身使用治療藥水(小)與精製治療藥水(小)時恢復量增加 100%（效果鍵 `smallPotionHealPct`）。
+- `data/balance/combat/skill-system.json`：凝膠護符（`gel-charm`）改帶修復凝膠；凝膠護甲維持凝膠復原。
+- `js/skills/gear-skills.js`：新增 `smallPotionHealPct` 計算；舊存檔中帶凝膠復原的凝膠護符載入時改為修復凝膠。
+- `js/items/healing-potions.js`：喝治療藥水(小)與精製治療藥水(小)時套用加成。
+- `js/skills/passive-model.js`、`js/ui/battle-summary.js`、`js/character/companions.js`、`js/ui/skill-art.js`：新效果鍵的文字、非屬性效果過濾與圖示。
+
+## v0.323 刪除凝膠護甲與凝膠復原
+
+- `data/balance/equipment/forms.json`、`data/balance/combat/skill-system.json`、`data/balance/items/inventory-icons.json`、`data/balance/equipment/settings.json`：移除凝膠護甲（`gel-armor`，`form:4:1:0`）的樣板、技能綁定、圖鑑說明與專屬強化素材。
+- `data/balance/combat/skills.json`、`data/balance/characters/passives.json`：移除凝膠復原（`gel-recovery`），其餘裝備被動的 adapter 索引隨之調整。
+- `js/core/save-validation.js`：舊存檔中的凝膠護甲載入時改為穿戴者職業的預設護甲。
+- `js/skills/gear-skills.js`：舊裝備上的凝膠復原／凝膠緩衝，凝膠護符改為修復凝膠，其他裝備移除技能；抽出這兩個技能的信物改為修復凝膠。
+- `js/ui/item-art.js`、`js/ui/skill-art.js`、`js/ui/skill-system-ui.js`、`js/equipment/equipment-identity.js`：移除對應圖示與名單；修復凝膠圖示改名為 `sk_gel_mending.webp`。
+
+## v0.324 修正舊存檔因凝膠復原刪除而無法載入
+
+- `js/skills/skill-system-model.js`：存檔驗證裝備技能前，先把舊的凝膠緩衝／凝膠復原轉換：凝膠護符改為修復凝膠，其他裝備移除技能。原本驗證會先擋下，出現「裝備技能不存在：gel-recovery」。
+- `tests/skill-system-model.test.cjs`：新增這項轉換的底層測試。
+
+## v0.324.01 許願湖顯示完整名稱、裝備摘要精簡
+
+- `css/wishing-lake.css`：許願湖選項卡改為依內容寬度並自動換行，名稱與每次數量完整顯示。
+- `js/ui/item-presentation.js`：裝備簡單摘要移除「尚未洗鍊／無隨機詞綴」與「詳細數值來源」，詳細視窗保留。
+
+## v0.324.02 飾品能力顯示修正與 10 級飾品規則
+
+- `js/equipment/equipment-identity.js`：裝備能力摘要與數值來源改為納入飾品專屬效果。手鍊的暴擊率、硬木符印的戰鬥外回魔原本只在戰鬥中生效，摘要顯示為「—」。
+- `js/balance/progression-model.js`：新增 10 級飾品規則，白值為 1 級版本 ×2、強化成長相同：靈石手鍊暴擊率 +2%（每強化 +1 攻擊 +1，每 +2 暴擊率 +1%）、晶砂符印戰鬥外回魔 +2（每級 +0.5）、銅鍛指環攻擊 +6（每級 +1）、鐵鍛護腕生命 +12（每級 +2）。
+- `data/balance/equipment/forms.json`：移除上述四件 10 級飾品的舊固定能力。
+
+## v0.324.03 自動喝水藥水選單顯示完整名稱
+
+- `css/healing-potions.css`：v0.310.01 的規則指向第 3 個標籤（戰鬥外喝到），實際藥水選單在第 4 個標籤，選單被壓窄。改以含選單的標籤為準，最小寬度 13em。
+
+## v0.324.04 製作頁保留捲動位置、寶石說明位置、夥伴行動速度測試
+
+- `js/items/crafting.js`：素材製作與寶石製作中選擇寶石、階次或數量後重繪，改為保留頁面捲動位置，不再跳回頂端。
+- `js/ui/item-presentation.js`：寶石製作區的物品說明改顯示在圖示下方（空間不足時在上方），不再蓋住「選擇寶石」按鈕。
+- `data/balance/characters/companions.json`：測試用，夥伴（洛恩、艾琳）基礎行動間隔改為 1/0.7 秒（約 1.429 秒，0.7 次／秒）；主角不變。
+
+## v0.324.05 弓箭手基礎行動間隔 1.8 秒、夥伴行動間隔還原
+
+- `data/balance/combat/rules.json`：弓箭手基礎行動間隔 1.4 → 1.8 秒（約 0.556 次／秒）；其他職業不變。
+- `js/combat/action-speed.js`：內建預設職業間隔同步改為 1.8 秒。
+- `data/balance/characters/companions.json`：還原 v0.324.04 的測試，洛恩 2 秒、艾琳 2.65 秒。
+
+## v0.324.06 粉塵、寶石粉塵堆疊上限 9999
+
+- 物品目錄為「粉塵」「寶石粉塵」加上個別堆疊上限 maxStack 9999，其他素材維持 999。
+
+## v0.324.07 背包紅點來源標示
+
+- 背包入口紅點的來源是「洗鍊結果尚未確認」的裝備。物品欄裝備格新增左下紅色「!」標記，滑鼠停在紅點上會顯示說明。
+
+## v0.325 背包格子金幣擴充
+
+合併 `claude/jolly-brown-2ew28y`。背包六個分頁各自用金幣擴充格子，每次 10 格為一階，每個分頁最多 1000 格。
+
+- `js/items/inventory-model.js`：新增 `EXPANSION`、`expansionBlockCost`、`expansionCost`、`normalizeExpansions`、`expandedCapacity`。第 k 階（101～110 格為第 1 階）約 12,210·k 金幣，由四捨五入的累計總額相減而得，每個分頁 100 → 1000 格總價剛好 50,000,000，每階都比前一階貴。
+- `js/items/inventory-runtime.js`：`slots()` 的開放格數加上已購買格數；新增 `expansionQuote(tab,count)` 與 `expand(tab,count)`，一次扣款。
+- `js/core/core-game.js`：存檔新增 `bagExpansions`（各分頁已購買格數）；`RULES.bagCapacity` 取平衡設定與「裝備＋信物分頁開放格數」的較大值，裝備保存上限隨擴充提高。
+- `js/ui/inventory-grid.js`：格數旁新增「擴充格子」按鈕，對話框可直接輸入格數（10 的倍數），即時顯示擴充後格數與總價。
+- `tests/inventory-model.test.cjs`：擴充價格、存檔整理與上限的底層測試。
+
+## v0.326 弓箭手箭雨傷害下修
+
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：`archer-arrow-rain`（箭雨）傷害倍率 130% → 85%（power 1.3 → 0.85），說明文字同步。重建 `data/balance.json`，dataRevision 160。
+
+## v0.326.01 修正擴充格子輸入數字亂跳
+
+- `js/ui/inventory-grid.js`：擴充格子對話框輸入時原本每打一個字就重建整個對話框，輸入框被換掉造成數字與游標亂跳。改成只更新總價與「支付並擴充」按鈕；清空時提示「請輸入擴充格數」。
+- `index.html`：`inventory-grid.js` 快取參數更新。
+
+## v0.327 戰鬥與職業平衡調整
+
+- 戰鬥：嘲諷在任一存活隊友（含自己）的嘲諷仍有效時不施放。敵人普攻選目標權重改為陷阱 2、戰士 2、其他 1。新增傷害波動 ±10%（`js/combat/damage-variance.js`），我方與敵方的普攻、技能都在扣完防禦後套用，最低傷害保底不變。
+- 法師：行動間隔 2.65 → 2.4 秒。魔爆主目標 200%、其他目標 170%（`secondaryPowerRatio: 0.85`）。Lv3 技能「變形」改為「詛咒」（`systemEffect: curse`）：攻擊力最高的敵人受到傷害 +20%、造成傷害 −20%，固定 10 秒，冷卻 24 秒。法師普攻與技能的主目標優先選受詛咒的敵人。隕星墜落 260% → 300%，冷卻 18 → 15 秒。
+- 法師天賦：第 4 點改為「詛咒強化」（被詛咒的敵人死亡時對全體敵人造成 55% 火屬性傷害）；第 7 點法力湧動改為每次普攻後技能冷卻 −1 秒。
+- 弓箭手：初始暴擊率 17% → 12%，箭雨 85% → 70%，弱點看破 ×1.3 → ×1.15。
+- 牧師：聖光 250% → 280%，神聖光牢至少 2 名敵人才施放（`timing.minTargets: 2`）。
+- 寶石：攻擊寶石改為 +3%／+5%／+8% 攻擊。
+
+## v0.327.01 詛咒受傷加成涵蓋所有傷害來源
+
+- 詛咒的「受到傷害 +20%」原本只作用在走 `resolveHit` 的命中。新增 `curseDamageTakenMultiplier`（`js/core/core-game.js`），補上輔助追打（`support-debuff.js`）。
+
+## v0.327.02 持續傷害不吃詛咒加成
+
+- 移除 v0.327.01 加在中毒跳傷與狀態扣血的詛咒加成，只保留輔助追打。
+
+## v0.328 合併 ai-studio 隕星墜落改為灼熱射線
+
+合併 `ai-studio` 的 `bb6caa0`（refactor(skills): replace meteor skill with thermal ray）。
+
+- `data/balance.json`、`data/balance/combat/skills.json`、`data/balance/characters/classes.json`、`data/balance/manifest.json`：技能「隕星墜落」改為「灼熱射線」。
+- `data/art/skills/`：移除 `sk_meteor_fall.webp`，新增 `sk_scorching_ray.webp`。
+- `js/core/game-catalog.js`、`js/ui/skill-art.js`、`js/ui/skill-ui.js`、`js/ui/skill-system-ui.js`、`js/ui/battle-effect-templates.js`：對應的技能 id 與圖示。
+- `index.html`：更新腳本快取參數。
+
+
+## v0.328.01 修正 Preview 版號判斷標準
+
+- 本文件「Preview 版號規則」：主號或尾碼改依遊戲行為有沒有變來判斷。只改名稱、圖示、id 的改動用尾碼，即使檔案在 `data/balance/` 底下。
+
+
+## v0.329 法師生命成長與灼熱射線倍率調整
+
+- `data/balance/characters/progression.json`：法師每級生命成長 4 → 6。
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：灼熱射線倍率 3 → 2.65。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 163。
+
+## v0.330 法師天賦「詛咒強化」改為「詛咒加深」
+
+- `js/character/talent-model.js`、`js/character/talent-tree.js`：法師第 4 點天賦改為「詛咒加深」。未受詛咒的敵人損失生命時，其他存活且受詛咒的敵人額外損失該數值 30% 的生命。轉移傷害直接扣血，不經過 `resolveHit`，不受暴擊、屬性、詛咒受傷加成、天賦或任何增減幅影響，也不會再觸發轉移。移除原本死亡時的 55% 火屬性爆炸。天賦 id 維持 `curseBurst`，舊存檔的天賦配置不用遷移。
+
+## v0.331 法師技能初始冷卻調整
+
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：法師技能初始冷卻。詛咒 6 → 2 秒，魔爆 4 → 3 秒，灼熱射線 4 → 6 秒。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 164。
+
+## v0.332 合併 ai-studio 魔爆改名火球術
+
+合併 `ai-studio` 的 `c4db1f2`（refactor(skills): rename Magic Blast skill to Fireball）。
+
+- `data/balance/combat/skills.json`、`data/balance/characters/classes.json`：法師技能「魔爆」改名「火球術」，描述改為投擲爆裂火球。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 165。
+- `js/skills/skill-system-model.js`、`js/ui/skill-system-ui.js`、`js/ui/battle-effects.js`：技能名稱與重要施法判斷改用「火球術」。
+- `js/ui/skill-art.js`：圖示對應改為 `sk_fireball`，快取版本 v0325。
+- `index.html`：快取參數更新。
+
+## v0.333 清除舊資料與改用 id 引用
+
+依「夢淵舊資料清除與 id 寫法規則測試方案」執行，合併 `claude/elegant-ritchie-kz8jfk` 的提交。不保留舊存檔相容，舊存檔載入失敗屬預期。
+
+- 規則：`CLAUDE.md` 加入「新寫法規則（id 引用）」R1～R8，新增內容相同的 `AGENTS.md`。
+- 測試：新增 `tests/id-contract.test.cjs`（T1～T8、T13）、`tests/id-save-shape.test.cjs`（T9～T11）與 `scripts/check-no-index-refs.cjs`（尚未接進 `npm test`，目前 77 處違規）。
+- 技能 id：16 個含陣列位置的 id 改名（例如 `warrior-taunt`、`lorne-provoke`）。洛恩的嘲諷改名「挑釁」，艾琳的治癒禱言改名「慈光禱言」。
+- 存檔：新增 `js/core/save-id-codec.js`。技能等級、主動與觸發槽、寶石插槽、輔助技能、永久解鎖、夥伴模板改以技能 id 為 key，讀取時轉回執行期陣列。
+- 刪除清單 A：移除 38 筆退役職業技能、16 筆輔助技能、55 筆技能定義與凝膠緩衝，設計保存在 `data/archive/skills-archive.json`（不載入）。
+- 刪除清單 B、F：`CONTROL_SKILLS` 只留嘲諷與冰凍陷阱；冰凍陷阱說明改為實際行為。
+- 刪除清單 D：刪除 `js/world/final-map.js`、`js/world/custom-final-stage.js` 與所有最終關卡資料和分支。一般地圖仍在用的規則移到 `js/world/map-runtime.js`。等級上限目前沒有解鎖途徑，日後另外設計。
+- 刪除清單 C：移除第 6 張地圖的寫死判斷與 `REGION_ELEMENTS`、`ORIGINAL_RACES`；地圖條目加上 `element`、`races`。地圖 id 改為 `map-nameless-forest`、`map-outer-wilds`。地圖開放規則改為前一張有怪物的地圖首領被擊敗即開放。
+- 刪除清單 E：移除退役技能冷卻清理、凝膠技能遷移、牧師技能屬性遷移與 `mapAccess`。
+- 夥伴：id 改為 `lorne`、`irene`，技能引用改存技能 id；劇情臨時隊友 id 改為字串。HTML 事件中的成員 key 改用 `keyArg`、`keyLiteral`。
+- 怪物：`mapIndex` 改為 `mapId`，執行期正規化時換算；新增 `js/balance/export-finalize.js` 讓匯出只留 `mapId`。
+- `index.html`：新增與刪除對應的載入標籤，改動模組的快取參數更新為 v0333。
+- `data/balance.json`、`data/balance/manifest.json`：重建，dataRevision 176。
+
+## v0.334 執行期技能狀態改以技能 id 存放
+
+合併 `claude/elegant-ritchie-kz8jfk` 的執行期改寫第 1～4 批與 5a。共用技能的存檔 key 由 `技能id-job職業` 改為技能定義 id，v0.333 的存檔可能無法載入。
+
+- 角色與隊伍方案的 `skills`、`supportLevels` 改為 `{技能id: 等級}`，`sockets` 改為 `{技能id: 寶石}`，`active`、`procSlots`、`supportSlots` 改存技能 id；存檔直接保存這些格式。
+- `js/core/core-game.js`：新增 `skillIdAt`、`skillIndexOf`、`skillLevel`、`setSkillLevel`、`levelAt`、`setLevelAt`、`learnedIds`、`coreSkillById`、`supportSkillById`、`coreRowFor`、`supportRowFor`、`initialSkillLevel`。
+- 移除 `byPosition`、`SKILL_ELEMENTS`、`SUPPORT_ELEMENTS`、`CORE_PLAN`、`SUPPORT_PLAN`、`migrateLegacyGemSave` 與寫死技能位置的解鎖條件預設值；技能屬性存在技能本身。
+- 平衡檔與執行期技能池改以技能 id 配對（狀態技能、夥伴歸屬、人物等級設定、共用技能匯出）。
+- 修正：新手教學原本判斷第 0 格技能，改讀職業初始技能；天賦「庇佑」原本讀牧師第 1 格技能，改用治癒禱言 id。
+- `index.html`：改動模組的快取參數更新為 v0334。
+
+## v0.335 技能函式改收技能 id（5b）
+
+合併 `claude/skill-id-5b` 的三批。程式不再以技能池位置取核心技能，`scripts/check-no-index-refs.cjs` 為 0 處。
+
+- 技能查詢與施放（`cast`、`skillPower`、`procChance`、`skillCooldown`、`castPartySkill` 等）與介面操作（`learn`、`equipSkill`、`slotProcSkill`、`socket`、`unlockTeamSkill`、`selectTeamSkill`）改收技能 id，技能頁與隊伍技能頁的按鈕改傳 id。
+- 永久解鎖鍵：核心技能改為 `職業:core:技能id`，輔助技能仍為 `職業:support:位置`。舊存檔的數字核心鍵在載入與存檔時換成 id（`save-id-codec.js` 的 `coreUnlockId`）。
+- 戰鬥冷卻鍵改為 `成員:技能id`；舊離線戰鬥快照仍可讀舊的 `成員-位置`。
+- 夥伴主動與觸發槽由方案位置換成技能 id 後檢查。
+- 修正：`companion-tokens.js` 的 `castPartySkill` 包裝仍以位置查技能，信物的治療加成類效果不會觸發。
+- 仍以位置記錄（下一輪與平衡器一起改）：裝備「技能加成」詞綴的 `skill`、夥伴方案、詞綴池、新手禮包、前置技能、`skills.json` 的 `adapter.index`。
+- 新版存檔舊版程式無法讀取。
+- `index.html`：改動模組的快取參數更新為 v0335。
+
+## v0.336 修正第一張夥伴招募券不能用
+
+v0.333 把夥伴 id 改成字串（`lorne`、`irene`），但序章、主線與招募券按鈕仍用舊的數字 id。新遊戲序章發的是編號 13 的招募券，沒有對應夥伴，使用時不會有反應。
+
+- `prologue-runtime.js`、`story-runtime.js`：序章發 `irene` 的招募券，商隊主線發 `lorne` 的招募券。
+- `item-presentation.js`：「使用招募券」與「賣出 1 張」按鈕改傳字串 id（原本用 `Number()` 轉成 NaN）。
+- `inventory-runtime.js`：招募券物品 id 改接受字串夥伴 id。
+- `tutorial-model.js`、`tutorial-runtime.js`、`tutorials.json`：「持有指定夥伴的招募券」條件改用字串 id，招募戰士教學的條件改為 `lorne`。
+- `companion-unlocks.js`：載入存檔時把舊編號的招募券（10、13）換成 `lorne`、`irene`，已經拿到但不能用的招募券在既有存檔中可以直接使用。
+- `index.html`：改動模組的快取參數更新為 v0336。
+
+## v0.336.01 修復夥伴頭像消失並更換艾琳頭像
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `c2ba85b`（修復夥伴艾琳與洛恩頭像消失，更換艾琳頭像）。
+
+- `js/ui/character-avatars.js`：v0.333 夥伴 id 改為字串後，頭像元件只接受整數 key，艾琳與洛恩的頭像不顯示；改為也接受字串 key，選擇器與設定頭像不再把 key 轉成數字；`ART_VER` 更新。
+- `data/art/portraits/erin.webp`：換成新的艾琳頭像。
+
+## v0.336.02 修復夥伴名冊與隊伍編成的頭像、立繪
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `1ad606c`（修復夥伴名冊與隊伍編成的頭像、立繪消失）。
+
+- `js/ui/character-avatars.js`：隊伍編成與夥伴名冊用正則找 `data-member-key="數字"` 插入頭像與完整立繪，夥伴 key 改為字串 id 後對不到；改為接受任意 key，並直接交給 `partyMember` 解析。
+
+## v0.336.03 修復夥伴信物對不到夥伴
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `9d1524e`（修復夥伴信物穿戴與隊伍配置對不到字串夥伴 id）。
+
+- `js/items/companion-tokens.js`：信物詳情選擇穿戴對象時把成員 key 轉成數字，夥伴 key 為字串 id 時找不到人，會改穿到第一個可穿戴的成員；改為直接用 `partyMember` 解析。
+- `js/character/team-runtime.js`：套用隊伍配置時同樣把信物的成員 key 轉成數字，夥伴的信物會被判定無法穿戴而清空；改為直接用 `partyMember` 解析。
+
+## v0.336.04 修復平衡模組載入失敗
+
+合併 `claude/sharp-brahmagupta-ahqlb0` 的 `008d21f`（修復平衡模組載入失敗並更新快取參數）。啟動時有 9 個模組載入失敗並退回預設值，v0.336 之前就存在，與前三次頭像、信物修正無關。
+
+- `js/core/core-game.js`：道具資料沒有 `description` 欄位，驗證失敗（`道具資料無效：imbue_fire`），連帶 7 個模組失敗；正規化時為缺少描述的道具補上預設描述。裝備驗證允許 b39efe4 新增的 `weaponType` 字串欄位。
+- `js/equipment/equipment-stat-source.js`：同樣允許 `weaponType`（`未知裝備欄位：weaponType`）。
+- `js/equipment/economy-salvage.js`：合併設定時把掉落條目套用第一筆的形狀，怪物裝備掉落的 `pool` 被丟掉（`怪物一般裝備池需要 1～2 種裝備`）；掉落條目改為整筆複製，與掉落表、動態世界模組相同。
+- `js/items/companion-token-model.js`：信物沒有 `description` 欄位，驗證失敗（`信物定義無效`）；改為允許省略並補成空字串。
+- `index.html`：v0.336.01～v0.336.04 改過的 7 個 JS 檔快取參數更新為 `20261216-v0336-04`。
+- 驗證：瀏覽器載入沒有模組警告；新建角色、重新整理後可讀回存檔；v0.336 建立的存檔可讀。v0.333 之前的存檔仍無法讀取，屬 v0.333 宣告的預期行為。
+
+## v0.336.05 修復戰鬥中存檔讀不回來
+
+v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combatSession` 內的 battleConfiguration）的驗證仍要求 `skills`、`supportLevels` 是陣列。遭遇進行中寫入的主要存檔都會驗證失敗（`戰鬥配置技能無效`），每次開機都退回備份。
+
+- `js/combat/battle-configuration.js`：快照驗證接受 id 物件，檢查技能 id 屬於該職業、等級 0～5；舊陣列快照照舊接受。
+- `index.html`：該檔快取參數更新為 `20261216-v0336-05`。
+- 驗證：新建角色開始探索後，存檔可通過 `validateParty`；戰鬥中重新整理兩次都讀取主要存檔，無載入警告。
+
+## v0.336.06 修復夥伴模板讀檔被清空
+
+- `js/character/companions.js`：`companionId` 已是字串，清理存檔夥伴模板時仍用 `Number(id)` 比對，已招募夥伴的模板每次讀檔都被刪除；名冊排序用 `a.id-b.id` 得到 NaN，改照資料表順序。
+- 粉塵掉落 id 由 `base_dust_map0_*` 改為 `base_dust_<地圖id>_*`。新增 `tests/string-id-compare.test.cjs`。
+## v0.337 怪物、任務關卡與存檔地圖改用 id 引用
+
+陣列改 id 後的檢查（接續 v0.336.05 之後的修正提交）。
+
+- 怪物 id 去掉地圖位置：`map0_mob0` → `moss-slime`、`map0_mob1` → `forest-wolf`、`map0_mob2` → `lost-treant`、`map0_boss` → `ancient-warden`、`map1_mob0` → `desert-viper`、`map1_mob1` → `road-bandit`、`map1_mob2` → `sand-vulture`、`map1_boss` → `ruin-golem`。由怪物 id 組成的掉落 id（`*_material_*`、`gear_pool_*`）一起改名；怪物圖檔改名。
+- 任務關卡（`story.json` 的 `encounter`）以 `mapId` 指向地圖，不再用 `mapIndex`。
+- 存檔的地圖引用改存地圖 id（`mapSaveFormat: 1`）：隊伍與成員的 `map`、物資委託的 `map`、裝備的 `region`、地區券的 `map`。讀檔時換回目前位置；不存在的地圖 id 交給世界遷移改回可用地圖。
+- 舊存檔：讀檔時舊怪物 id 與舊掉落 id 自動改名，數字地圖照舊讀取（`EmberwildSaveIds.prepareLegacy`）。
+- 戰鬥統計存放時以地圖 id 為 key；死亡紀錄接受字串夥伴 id（原本只接受 10～999 的數字，字串夥伴都被記成職業）。
+- `tests/id-contract.test.cjs` 的位置型 id 規則補上 `map0_` 開頭。新增 `tests/id-save-maps.test.cjs`。
+- 驗證：瀏覽器新建角色、存檔、重新整理可讀回，存檔內地圖為 id；把存檔改成舊格式（數字地圖、舊怪物 id）可讀取並改寫成新格式。
+
+尚未改成 id 的位置引用：夥伴解鎖條件與技能解鎖條件的 `mapIndex`、成就 id（`region-0-boss-1000`）與成就進度的地區位置。
+
+## v0.338 解鎖條件與成就改用地圖 id
+
+- 成就 id 由地圖位置改為地圖 id：`region-0-boss-1000` → `region-map-nameless-forest-boss-1000`。`EmberwildAchievements.parse` 回傳 `mapId`，`catalog` 的每列同時帶 `mapId` 與執行期 `mapIndex`。
+- 技能解鎖條件（`unlockConditions.bossKills`／`eliteKills`／`bossEquipment`）改用 `mapId`，`null` 表示任意地區（原本的 `mapIndex: -1`）。
+- 夥伴解鎖條件（`type: region`／`elite`）改用 `mapId`。
+- 存檔：成就擊殺數、夥伴解鎖的地區與菁英數、以太首殺紀錄（`地圖:難度`）存成地圖 id，讀檔時換回位置；已不存在的地圖那筆移除。舊存檔的成就 id 讀檔時自動改名。
+- 驗證：底層測試新增 `tests/achievement-id.test.cjs` 與 `id-save-maps` 的成就案例；瀏覽器把存檔改成舊格式（舊成就 id、數字 key）可讀取，擊殺數與首殺紀錄保留並改寫成地圖 id。
+
+## v0.338.01 地區券信件 key 改用地圖 id，新增手動點查清單
+
+- 地區券信件附件的顯示 key 由 `region-voucher-mail:<地圖位置>:…` 改為 `region-voucher-mail:<地圖id>:…`；只用於畫面顯示，不寫入存檔。
+- 新增 `docs/MANUAL_CHECKLIST_ID_REFS.md`：id 改版後的人工點查清單，已用瀏覽器代點的項目已標註。
+
+## v0.338.02 修復舊存檔讀取失敗（永久解鎖紀錄）
+
+使用者 v0.336 的存檔在 v0.338.01 讀不進來，v0.336.05 也一樣，原因是 v0.335 的技能 id 化。
+
+- `js/core/save-id-codec.js`：永久解鎖紀錄的核心技能 key 若已是 id，原樣保留（不再要求一定在職業技能表裡）；對不到的輔助技能 id 移除該筆。舊存檔裡已刪除地圖的成就（`region-3-open` 等）移除，避免成就驗證失敗。
+- `js/character/team-model.js`：存檔裡的 `1:core:tutorial_echo-job1` 這類帶職業尾碼的 key 改回職業技能表的 id（`1:core:tutorial_echo`），付款紀錄一起改；對不到職業技能的紀錄移除，不再讓整份存檔驗證失敗。
+- 測試：`tests/team-unlock-keys.test.cjs`；`id-save-shape` T10 改為驗證寬鬆處理；`id-save-maps` 新增已刪除地圖成就案例。
+- 驗證：使用者提供的存檔在瀏覽器可讀，解鎖紀錄保留。
+
+## v0.338.03 測試工具整理、預設地圖補 id
+
+- 刪除 `tests/headless-runtime.cjs` 與 `scripts/audit-seconds-migration.cjs`：後者是秒制遷移前的一次性稽核，讀取已移除的 `combat.speed.heroBase`，無法執行；前者因此沒有使用者，且屬於載入完整遊戲的高階工具。`docs/TESTING_POLICY.md`、`tests/README.md` 同步。
+- `scripts/check-no-index-refs.cjs` 新增規則：字串 id 轉數字比對、以減法排序 id、位置型怪物 id、位置型成就 id、以地圖位置組 id。
+- `js/core/game-catalog.js` 內建地圖補上 `id: 'map-nameless-forest'`；`js/world/dynamic-world.js` 不再以 `'map'+位置` 補 id（缺 id 改為報錯）；平衡資料驗證失敗退回預設值時，略過預設資料裡地圖不存在的怪物。原本退回預設值的路徑會因怪物 `mapId` 對不到地圖而再次失敗，遊戲無法開啟。
+- `js/combat/manual-boss.js`：`mapKey` 不再以位置補 id。
+- 平衡編輯器測試改用技能 id 查找，不再讀 `adapter.job`、`adapter.index`、`deleted`。
+
+## v0.339 寶石改用 id 引用
+
+- 寶石 id：`gem-<種類>-<階級>`，種類為 `attack`、`speed`、`crit`、`life`、`guard`（例：`gem-life-2`）。新增純函式模組 `js/items/gem-ids.js`（`EmberwildGemIds`），`GEMS` 每筆帶 `id`，全域 `gemIndex()` 同時接受 id 與舊的數字。
+- 資料：寶石掉落池、劇情寶石獎勵、任務 `gemCounts`（改為 `{寶石id: 數量}`）、技能系統寶石種類（`kind: 'attack'`）改用 id；寶石掉落規則 id 由 `gem_map0_*` 改為 `gem_<地圖id>_*`。
+- 程式：`GEMS[Number(key)]`、`gems[Number(key)]` 一律改為 `gemIndex(key)`；劇情、掉落、任務、信件的寶石驗證接受 id。
+- 存檔（`gemSaveFormat: 1`）：成員寶石數量存成 `{寶石id: 數量}`；寶石實例、裝備插槽、物資委託寶石、信件附件與 `gem:位置` 字串改存 id，讀檔時換回位置。舊存檔照舊讀取。
+- 測試：`tests/id-save-gems.test.cjs`；`drop-rework`、`onboarding-lessons` 的寶石斷言改為 id。
+- 驗證：使用者提供的舊存檔在瀏覽器可讀，再存檔後寶石為 id，重新整理後讀回。
+
+## v0.339.01 物品目錄的寶石改用 id
+
+- `inventoryIcons` 的寶石列 key 由 `"0"`～`"14"` 改為寶石 id；`js/ui/inventory-icon-model.js` 目錄內的寶石列以 id 為 key；`js/ui/inventory-icons-runtime.js` 以 `GEMS[i].id` 查顯示名稱與描述。
+- `tests/inventory-icons.test.cjs` 斷言改為寶石 id。平衡編輯器的寶石分類改以寶石 id 找列。
+
+## v0.340 職業 id 與存檔職業改用 id
+
+- 職業 id：`warrior`、`mage`、`archer`、`priest`。`classes[].id` 由位置數字改為字串；內建 `CLASSES` 帶 `id`，載入平衡資料時沿用資料的 id，匯出時輸出 id。
+- 存檔（`jobSaveFormat: 1`）：所有 `job`、`formJob`（角色、隊伍、裝備、委託、夥伴模板、戰鬥統計）、永久解鎖 key 的職業前綴（`mage:core:mage-fireball`）、職業成長紀錄的 key 改存職業 id；讀檔時換回位置。玩家識別 `playerId` 不是職業引用，維持原值。戰鬥統計的獨立存放也改存職業 id。
+- 測試：`tests/id-save-jobs.test.cjs`（含職業順序改變後讀檔）。
+- 驗證：使用者提供的舊存檔、新建角色在瀏覽器可讀，再存檔後職業為 id。資料內其他以位置指定職業的欄位（夥伴、商店、技能規則等）在下一版處理。
+
+## v0.340.01 資料內的職業引用改用職業 id
+
+- 新增純函式模組 `js/character/class-refs.js`（`EmberwildClassRefs`）：`toRuntime` 把資料的職業 id 轉成執行期位置，`toData` 轉回。涵蓋夥伴 `job`、商店裝備 `job`、技能系統 `classRules.job`／`adapter.job`／`adapters[].job`／`jobs`、秒數戰鬥職業 `job`、序章職業選項 `job`、裝備外型 `wearableJobs`。
+- 載入：發布資料、本機平衡資料、`applyBalanceConfig`、`balanceSourceText` 都先轉成位置；`EmberwildBalanceDocument.inspect` 在系統驗證前轉換（不修改傳入的資料）。匯出：`export-finalize.js` 最後轉回職業 id。
+- `balance-modules` 的職業引用檢查改以職業 id 比對；序章職業選項驗證接受職業 id。
+- 測試：驗證純模型的測試改用 `tests/balance-runtime-doc.cjs`（遊戲載入後的資料）；直接檢查資料的斷言改為職業 id。
+- 驗證：瀏覽器開機、新建角色、讀使用者存檔、各分頁無錯誤；`exportableBalance()` 輸出職業 id，執行期為位置；平衡編輯器測試 23 項通過。
+- 尚未處理：技能 `adapter.index`（職業技能表內的位置）與裝備外型 `form:<職業>:<部位>:<序號>` 仍以位置引用。
+
+## v0.341 裝備外型改用 id 引用
+
+- 外型 id 去掉位置：`job0-slot0-form0` → `long-sword` 等 37 個（對照見本節下方），既有的具名 id（`vine-staff` 等）不變。裝備圖檔由 `eq_form_<職業>_<部位>_<序號>.webp` 改名為 `eq_<外型id>.webp`。
+- 一般裝備引用由 `form:<職業>:<部位>:<序號>` 改為 `form:<外型id>`：掉落池、裝備掉落、專屬強化對應、物品目錄、新手禮包、預設資料。`EmberwildDropRework.parseForm` 同時接受兩種寫法並新增 `formKey`、`formRefById`；`EmberwildMonsterDesign.equipmentRef` 接受外型 id。
+- 存檔（`formSaveFormat: 1`）：裝備存 `formId`，不存外型序號 `form`；讀檔時依目前的外型表換回序號，外型被刪除時改用該部位第一個外型。舊存檔照舊讀取。
+- 測試：`tests/id-save-forms.test.cjs`（含外型順序改變、外型刪除）、`tests/form-id-refs.test.cjs`（發布資料的外型引用都能解析）。
+- 驗證：瀏覽器開機、新建角色、讀使用者存檔、各分頁無錯誤；存檔內裝備為外型 id。
+- 對照：長劍 long-sword、巨斧 great-axe、荒野鋼劍 wild-steel-sword、破岩戰斧 rockbreaker-axe、鐵甲 iron-armor、荒原重甲 wasteland-heavy-armor、皮盾 leather-shield、鋼鑄圓盾 cast-steel-shield、木腕甲 wooden-bracer、鐵鍛護腕 forged-iron-bracer、木杖 wooden-staff、水晶球 crystal-orb、砂晶法杖 sandcrystal-staff、秘紋法球 rune-orb、布袍 cloth-robe、行沙法袍 sandwalker-robe、法書 spellbook、荒野魔典 wild-grimoire、硬木符印 hardwood-sigil、晶砂符印 crystal-sand-sigil、長弓 longbow、手弩 hand-crossbow、獵風長弓 windhunter-bow、疾射連弩 rapid-crossbow、皮衣 leather-vest、風行輕甲 windrunner-armor、皮箭袋 leather-quiver、強化箭囊 reinforced-quiver、木戒指 wooden-ring、銅鍛指環 forged-copper-ring、權杖 scepter、聖銀權杖 holy-silver-scepter、聖徽 holy-emblem、銀紋聖徽 silver-emblem、手鍊 bracelet、靈石手鍊 spirit-stone-bracelet、啟程護符 journey-charm。
+- 尚未處理：BOSS 裝備 key `boss:<地圖位置>:<職業位置>`、技能 `adapter.index`。
+
+## v0.341.01 平衡編輯器驗證時轉換職業引用
+
+- `js/balance/export-finalize.js`：`validateBalanceConfig` 先把職業 id 轉成執行期位置再驗證。平衡編輯器直接以匯出格式（職業 id）呼叫驗證，v0.340.01 起會被秒數戰鬥設定等驗證拒絕。
+
+## v0.341.02 補職業引用轉換的測試
+
+- 新增 `tests/class-refs.test.cjs`：發布資料轉成執行期再轉回完全相同；執行期職業引用都是位置且重複轉換不變；資料用職業 id；發布資料載入各系統模型後 `EmberwildBalanceDocument.inspect` 無錯誤且不修改傳入資料；不存在的職業 id 會被擋下。
+
+## v0.342 BOSS 裝備改用 id 引用
+
+- BOSS 裝備物品 key 由 `boss:<地圖位置>:<職業位置>` 改為 `boss:<地圖id>:<職業id>`（物品目錄、顯示、`equipmentRef`）。
+- BOSS 裝備家族加上 id：`ancient-oath`（古木誓約）、`vein-resonance`（礦脈共鳴）、`dusk-hex`（暮沼咒印）、`frost-vow`（永凍之誓）、`molten-will`（熔核意志）、`star-legacy`（隕星遺產）。新增純函式模組 `js/equipment/boss-families.js`，`BOSS_GEAR` 名稱由此產生。
+- 資料：地圖 `family`、專屬強化對應 `boss:<家族>`、BOSS 詞綴設定 id 的家族尾碼（`legacy_low_ancient-oath`）改用家族 id；載入時轉成位置，匯出時轉回（併入 `EmberwildClassRefs` 的轉換邊界）。
+- 存檔（`bossSaveFormat: 1`）：裝備的 `boss` 存家族 id。
+- 測試：`id-save-forms` 新增 BOSS 家族存檔案例；`class-refs` 新增家族轉換案例。驗證：瀏覽器取得 BOSS 裝備後存檔、重新整理讀回。
+
+## v0.342.01 技能 adapter 不再存職業技能表位置
+
+- 技能系統 `adapter`／`adapters[]` 的核心與輔助技能不再存 `index`（在職業技能表內的位置）。載入時 `EmberwildClassRefs.toRuntime` 依技能 id（含共用技能的 `-job<N>` 形式）在 `classes[職業].skills`、`supportSkills[職業]` 找回位置；匯出時移除。執行期的技能系統與改版前相同（已逐項比對）。
+- 被動技能的 `index` 是技能自身的槽位編號，不指向任何表，保留。
+- 測試：`class-refs` 新增 adapter 案例（資料不含核心／輔助 index、執行期每個 adapter 指回同 id 的技能）。驗證：瀏覽器執行期每個技能都有位置，`exportableBalance()` 不含核心／輔助 index。
+
+## v0.342.02 刪除內建預設資料裡凝膠護甲的殘留
+
+- `js/balance/gameplay-defaults.js`：移除專屬強化對應 `form:4:1:0`（v0.323 已刪除的凝膠護甲），該外型已不存在，對應不會生效。
+
+## v0.342.03 內建預設資料補齊專屬強化對應
+
+- `js/balance/gameplay-defaults.js`：補上鷹羽飾劍（裹沙之羽／喚沙禿鷹）、淬毒箭袋（毒蛇之牙／荒漠毒蛇）、竊盜手套（劫匪銅幣／商道劫匪）、石之心（魔力石塊／廢墟石像）、暮沼咒印 BOSS 裝備（魔力石塊／廢墟石像）五筆，與發布資料一致（11 筆）。
+- `tests/form-id-refs.test.cjs`：新增預設資料與發布資料的專屬強化對應一致的檢查。
+
+## v0.342.04 修正預設資料一致性測試
+
+- `tests/form-id-refs.test.cjs`：v0.342.03 新增的檢查在 `vm` 沙箱取得的陣列與一般陣列做嚴格比對而失敗（內容相同、原型不同）；改為先轉成一般陣列再比對。v0.342.03 提交時這項測試是失敗的。
+
+## v0.342.05 新手禮包與 BOSS 詞綴設定改用 id
+
+- 新手禮包（`starterPacks`）的裝備由 `group`／`slot`／`form`（外型在裝備表內的位置）改為 `formId`；載入時 `EmberwildClassRefs.toRuntime` 補回位置，匯出時轉回。物品目錄的初始裝備來源優先讀 `formId`。
+- BOSS 詞綴設定（`equipmentPowerSystem.bossAffixes`）的 `family` 改用家族 id（v0.342 只改了 id 尾碼，漏了此欄位）。
+- 執行期內容與改版前相同（已比對）。`starterPacks` 外層仍依職業順序排列。
+- 測試：`class-refs` 新增新手禮包與 BOSS 詞綴設定案例。驗證：瀏覽器新建戰士取得新手禮包長劍，無錯誤。
+
+## v0.343 依職業分組的表改以職業 id 為 key
+
+- `supportSkills`、`starterPacks`、`starterPackItems` 由依職業順序排列的陣列改為 `{職業id: 內容}`；`equipmentForms` 改為 `{warrior, mage, archer, priest, shared}`（`shared` 為共用裝備群組）。
+- 載入時 `EmberwildClassRefs.toRuntime` 依 `classes` 順序轉回陣列（共用群組排在最後），執行期程式不變；匯出時轉回物件。調整職業順序時，各職業仍對應到自己的表。
+- `EmberwildClassRefs.runtimeView(doc)`：拿到匯出格式時回傳執行期格式的副本（不快取，平衡編輯器會原地修改草稿）。物品目錄模型與 `equipmentRef` 讀取前先轉換；物品目錄的欄位路徑改用職業 id（例：`equipmentForms.shared.3.0`）。
+- 測試：`class-refs` 新增依職業分組表的案例（含職業順序反轉）；直接讀資料的測試改用物件 key 或執行期資料。
+- 驗證：瀏覽器開機、新建角色取得新手禮包、讀使用者存檔、各分頁無錯誤；`exportableBalance()` 輸出以職業 id 為 key 的表。
+
+## v0.343.01 職業等級加成改以職業 id 為 key
+
+- `balanceSettings.progression.characterLevel.classBonus` 由依職業順序的陣列改為 `{職業id: {hp, atk, def, crit}}`；載入時轉回陣列，匯出時轉回物件（`EmberwildClassRefs` 新增巢狀依職業表的處理）。
+- 測試：`class-refs` 新增 classBonus 案例（含職業順序反轉）。驗證：瀏覽器執行期為陣列、匯出為職業 id 物件，無錯誤。
+
+## v0.343.02 修復洛恩任務無法開戰、寶石教學順序、新手引導外框、新手武器與滿強化傳說裝備顏色
+
+- 洛恩任務（商隊遇襲）無法開始戰鬥：v0.337 任務關卡改用 `mapId` 後，`questEncounterRows` 判斷可否前往仍讀 `e.mapIndex`（已不存在），所有任務關卡都被判為未開放，顯示「任務進度尚未開放此關卡，或關卡已完成」。改以 `mapId` 換算的位置判斷。
+- 鑲嵌寶石教學：鑲完第一顆後，序章不再自動切到探索頁（原本會在強化視窗開著時跳出探索教學）。教學新增三步：告知已獲贈第二顆赤焰石 → 關閉強化視窗（新事件 `enhanceClosed`，目標 `enhance.close`）→ 點上方選單「探索」（新事件 `explorePageOpened`，目標 `nav.explore`）；進入探索頁後才開始首次探索教學。
+- 新手引導框（`.prologue-task`）加上沿外框流動的光線；完成後與減少動態設定時停用。全域 `animation:none!important` 下以較高優先權啟用。
+- 新手禮包武器：四個職業的武器改為 +5，附稀有攻擊力詞綴（數值 2，取詞綴池上限）。型別檢查允許 `affixes` 陣列中的空位。新增 `tests/starter-weapon.test.cjs`。
+- 傳說詞綴且強化滿級（+5）的裝備名稱由彩色漸層改為金色（`effect-quality-3 effect-max-gold`）。
+
+## v0.343.03 傳說裝備彩色名稱保留給 +10
+
+- `equipmentNameClass`：傳說詞綴且強化 +10 以上為彩色（`effect-rainbow`）；強化滿級但未達 +10 為金色。目前強化上限為 +5，因此現階段都顯示金色；之後開放 +10 時彩色自動出現。強化上限未變更。
+
+## v0.343.04 委託目標與劇情條件的地區改用地圖 id
+
+- 新增 `mapRef(key)`（`js/core/core-game.js`）：地圖 id、位置數字或數字字串都換成目前的地圖位置，找不到回傳 -1。
+- 委託目標 `region`／`bossKill`／`eliteKill` 的 `key`、委託 `mapIndices`，以及劇情條件 `region`／`visit`／`explore`／`boss` 的 `key` 改為可寫地圖 id；讀取與顯示都經由 `mapRef`。存檔中已有的委託若存位置數字，照樣讀取。
+- 驗證：委託目標與 `mapIndices` 接受地圖 id（以 `mapIds` 檢查存在）；劇情地區條件接受地圖 id 或位置數字。
+- 資料：支線兩個目標（菁英擊殺、BOSS 擊殺）由 `0` 改為 `map-nameless-forest`；內建預設委託同步。
+- 測試：`tests/map-ref-conditions.test.cjs`。
+
+## v0.343.05 技能說明不再重複顯示
+
+- `js/ui/skill-system-ui.js`：技能詳細資料的「效果」區先顯示技能說明，再列出 `detail()` 拆出的段落；被動技能的 `detail()` 已包含整段說明，因此重複。與說明相同或互相包含的段落不再列出。
+- 檢查：以瀏覽器逐一開啟全部技能的詳細資料、裝備技能區塊，以及技能、隊伍編成、穿戴、背包頁，尋找重複的長句。修正前只有技能詳細資料重複（修復凝膠、古木之心、順手牽羊），修正後無重複。
+
+## v0.343.07 存檔補上漏轉的地圖 key、共用技能 id 不再帶職業位置
+
+- `js/core/save-id-codec.js`：劇情永久統計（`progressStats.visits`、`explore`）、掛機統計（`idleStatistics.regions` 與進行中取樣的 `region`）、收益券時間餘數（`regionVouchers.remainders`）原本以地圖位置為 key 寫進存檔，地圖重新排序後會對到別張地圖。現在寫入時轉成地圖 id，讀取時轉回位置，已刪除的地圖移除該筆。
+- 共用技能在各職業的複本 id 從「技能id-job職業位置」（`tutorial_echo-job1`）改為「技能id-job-職業id」（`tutorial_echo-job-mage`）。舊存檔讀取時自動改名。
+- `js/story/story-runtime.js`：任務條件標籤改用 `mapRef` 取地圖名稱，條件 key 為地圖 id 時不再顯示原始 id。
+- `js/ui/visual-colors.js`：職業卡片顏色以職業 id 為 key。
+- 檢查：新增 `tests/id-save-map-keys.test.cjs`（存檔不得有純數字 key、地圖與職業換序後讀檔一致）；`id-contract` 禁止 `-job數字` 結尾的 id；`check-no-index-refs` 新增三條規則：以地圖位置寫入存檔容器、`'-job'+` 組 id、`MAPS[Number(x.key)]`。

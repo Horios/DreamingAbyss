@@ -1,1 +1,13 @@
 .quest-objectives{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}.quest-objectives li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line,#3a3942);font-size:13px}.quest-objectives li span:first-child{overflow-wrap:anywhere}.quest-objectives .quest-met{color:#91c7a6}.quest-design-card h2,.quest-design-card p{overflow-wrap:anywhere}.quest-filter{margin:14px 0 20px;flex-wrap:wrap}.quest-design-card .gold{font-size:13px;line-height:1.9}.quest-design-card button{margin-top:8px}
+.quest-npc{margin:2px 0 6px;opacity:.85}
+.quest-dialogue-log{display:grid;gap:8px;margin:10px 0 12px}
+.quest-dialogue{margin:10px 0 12px;padding:8px 12px;border-left:3px solid var(--gold,#c6a46b);background:color-mix(in srgb,var(--gold,#c6a46b) 8%,transparent);border-radius:0 6px 6px 0;font-size:13px;line-height:1.75;overflow-wrap:anywhere}
+.quest-dialogue-log .quest-dialogue{margin:0}
+.quest-dialogue.is-complete{border-left-color:var(--green,#67aa83);background:color-mix(in srgb,var(--green,#67aa83) 8%,transparent)}
+.quest-dialogue-tag{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid var(--line,#3a3942);border-radius:4px;font-size:11px;vertical-align:1px;opacity:.88}
+#modal.side-quest-dialogue-modal{max-width:460px;width:min(460px,calc(100vw - 32px));padding:22px 24px}
+.side-quest-dialog-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.side-quest-speaker{margin:0 0 10px;font-size:17px}
+.side-quest-line{margin:0 0 14px;line-height:1.85;font-size:14px}
+.side-quest-reward{margin:0 0 14px;font-size:13px;line-height:1.7}
+.side-quest-dialog-actions{justify-content:flex-end;margin-top:4px}

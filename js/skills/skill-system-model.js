@@ -17,13 +17,13 @@
     });
     for(const [index,sk] of (d.passiveDefinitions||[]).entries()){const j=d.companions.find(p=>p.id===sk.partnerId)?.job??0;definitions.push({...copy(sk),id:sk.id,type:'passive',jobs:sk.partnerId!=null?[j]:[0,1,2,3],adapter:{job:j,index,kind:'passive'},sources:[{type:sk.partnerId!=null?'companion':'quest',...(sk.partnerId!=null?{companionId:sk.partnerId}:{})}]});}
     const classRules=d.classes.map((_,job)=>({job,description:['堅守前線，以嘲諷與減傷保護隊伍。','以群體魔法清理敵群，兼具控制能力。','專注單體射擊，以連射與狙擊擊倒目標。','以聖光攻擊，透過治療與持續恢復支援隊伍。'][job],initial:[],advanced:[],slots:{first:{active:3,proc:1,support:1},advanced:{active:3,proc:2,support:2}}}));
-    const names=[['嘲諷','減傷','重擊'],['魔爆','變形','火球'],['連射','狙擊','繩索陷阱'],['聖光','治療','癒合']];
-    const descriptions=[['使敵人優先攻擊自己。','降低自身承受的傷害。','對單一敵人造成強力傷害。'],['以魔力爆發攻擊敵方群體。','使單一敵人變形，暫時無法行動；首領免疫。','以高倍率火球攻擊敵方群體，冷卻較長。'],['連續射擊同一敵人，穩定造成傷害。','瞄準單一敵人，造成高倍率爆發傷害。','布設繩索陷阱，降低敵方行動速度。'],['以聖光對單一敵人造成傷害。','恢復生命比例最低的一名存活隊友。','使全隊持續恢復生命。']];
+    const names=[['嘲諷','減傷','重擊'],['火球術','詛咒','火球'],['連射','狙擊','繩索陷阱'],['聖光','治療','癒合']];
+    const descriptions=[['使敵人優先攻擊自己。','降低自身承受的傷害。','對單一敵人造成強力傷害。'],['投擲爆裂火球攻擊最多 3 名敵人：主目標 200%，其他目標 170%。','詛咒攻擊力最高的敵人 10 秒：受到傷害 +20%、造成傷害 −20%。','以高倍率火球攻擊敵方群體，冷卻較長。'],['連續射擊同一敵人，穩定造成傷害。','瞄準單一敵人，造成高倍率爆發傷害。','布設繩索陷阱，降低敵方行動速度。'],['以聖光對單一敵人造成傷害。','恢復生命比例最低的一名存活隊友。','使全隊持續恢復生命。']];
     const templates=[
       [{effect:'tauntRage',systemEffect:'taunt',power:0,cooldown:6,duration:3,target:'enemies',maxTargets:99},{effect:'shield',systemEffect:'guard',power:.3,cooldown:6,duration:3,target:'self'},{effect:'damage',power:2.4,cooldown:3,target:'enemy'}],
-      [{effect:'damage',power:1.8,cooldown:3,target:'enemies',maxTargets:3},{effect:'polymorph',power:1,cooldown:7,duration:2,target:'enemy'},{effect:'damage',power:3.8,cooldown:7,target:'enemies',maxTargets:3}],
+      [{effect:'damage',power:2,secondaryPowerRatio:.85,cooldown:3,target:'enemies',maxTargets:3},{effect:'damage',systemEffect:'curse',power:.2,cooldown:7,duration:10,target:'enemy'},{effect:'damage',power:3.8,cooldown:7,target:'enemies',maxTargets:3}],
       [{effect:'damage',power:1.2,cooldown:3,hitCount:2,target:'enemy'},{effect:'damage',power:4,cooldown:7,target:'enemy'},{effect:'damage',systemEffect:'slow',power:.25,cooldown:7,duration:3,target:'enemies',maxTargets:3}],
-      [{effect:'damage',power:2.5,cooldown:3,target:'enemy'},{effect:'heal',power:1.8,cooldown:4,target:'weakest'},{effect:'heal',systemEffect:'regen',power:.025,cooldown:8,duration:4,target:'allies'}]
+      [{effect:'damage',power:2.8,cooldown:3,target:'enemy'},{effect:'heal',power:1.8,cooldown:4,target:'weakest'},{effect:'heal',systemEffect:'regen',power:.025,cooldown:8,duration:4,target:'allies'}]
     ];
     for(let job=0;job<4;job++)for(let n=0;n<3;n++){
       const id=`class${job}-initial${n}`,index=d.classes[job].skills.length+n,t=templates[job][n];
@@ -32,7 +32,7 @@
       definitions.push(sk);classRules[job].initial.push({skillId:id,level:sk.requiredLevel});
     }
     for(const sk of definitions)if(sk.sources.some(s=>s.type==='advanced'))classRules[sk.jobs[0]].advanced.push({skillId:sk.id,level:Math.max(15,sk.requiredLevel??sk.level??1)});
-    const gems=[['atk','flat',[2,4,6]],['speedPct','percent',[1,2,3]],['crit','ratio',[.01,.02,.03]],['hp','flat',[10,20,30]],['def','flat',[1,2,3]]].map(([stat,unit,values],kind)=>({kind,base:{stat,unit,values}}));
+    const gems=[['atk','ratio',[.03,.05,.08]],['speedPct','percent',[1,2,3]],['crit','ratio',[.01,.02,.03]],['hp','flat',[10,20,30]],['def','flat',[1,2,3]]].map(([stat,unit,values],kind)=>({kind:(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).KIND_IDS[kind],base:{stat,unit,values}})); // index-ok: 依種類順序建立預設
     return addClearingSkills({version:VERSION,definitions,classRules,equipment:{formRules:[],socketBands:[{minLevel:1,maxLevel:10,weights:[.7,.3,0,0]},{minLevel:11,maxLevel:20,weights:[.35,.5,.15,0]},{minLevel:21,maxLevel:999,weights:[.1,.35,.35,.2]}],sourceRules:[{source:'starter',weights:[1,0,0,0]},{source:'boss',weights:[0,.3,.4,.3]}]},gems},d);
   }
   function clearingStatus(){return {"id":"holy-prison-mark","name":"神聖光牢","tags":[],"polarity":"debuff","duration":99,"permanent":true,"durationClock":"target","stackable":true,"uses":1,"removeOnTrigger":true,"modifiers":[],"triggers":[{"event":"targetTurnEnd","effect":"damage","power":0.5,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1},{"event":"targetDeath","effect":"damage","power":0.3,"target":"enemies","element":"light","allowDeathChain":true,"chainMultiplier":1}]};}
@@ -66,7 +66,7 @@
       if(sk.type==='support'&&a.kind!=='support'||['active','proc'].includes(sk.type)&&a.kind!=='core')fail('技能類型與引擎對照不符：'+sk.id);
       for(const key of ['power','cooldown','duration','requiredLevel','procBaseChance','baseCritRate','defenseIgnore'])if(sk[key]!==undefined&&!finite(sk[key],0,key.includes('Chance')||['baseCritRate','defenseIgnore'].includes(key)?1:1e9))fail('技能數值無效：'+sk.id+' '+key);
       if(sk.eventPassive){const e=sk.eventPassive;if(sk.type!=='passive'||!['kill','enemyDeath'].includes(e.event)||e.event==='kill'&&(!finite(e.power,0,100)||!integer(e.maxAttacks,1,99))||e.event==='enemyDeath'&&(!integer(e.reduction,0,99)||!integer(e.cooldown,0,99)))fail('事件型被動設定無效：'+sk.id);}
-      if(sk.systemEffect!==undefined&&!['taunt','guard','slow','regen','haste','bind'].includes(sk.systemEffect))fail('未知特殊效果：'+sk.id);
+      if(sk.systemEffect!==undefined&&!['taunt','guard','slow','regen','haste','bind','poison','blind','partyShield','curse'].includes(sk.systemEffect))fail('未知特殊效果：'+sk.id);
       if(sk.systemEffect&&(!integer(sk.duration,1,999)||!finite(sk.power,0,1)))fail('特殊效果持續時間或倍率無效：'+sk.id);
       // v0.196: 'haste' grants attack speed percent points (18 = +18%); power is not read for it.
       if(sk.systemEffect==='haste'&&(typeof sk.speedPct!=='number'||!Number.isFinite(sk.speedPct)||sk.speedPct<=0||sk.speedPct>1000))fail('速度加成必須是 0～1000 的百分點：'+sk.id);
@@ -102,7 +102,7 @@
     let end=0;for(const row of e.socketBands){if(!integer(row.minLevel,1,999)||row.minLevel!==end+1||!integer(row.maxLevel,row.minLevel,999)||!weights(row))fail('孔數等級區間必須連續且機率總和為 1');end=row.maxLevel;}if(end!==999)fail('孔數分布需涵蓋 LV1～999');
     for(const row of e.sourceRules)if(!['starter','boss','drop','shop','craft','legacy'].includes(row.source)||!weights(row))fail('來源孔數機率無效');
     if(!Array.isArray(s.gems)||s.gems.length!==5||new Set(s.gems.map(g=>g.kind)).size!==5)fail('寶石定義無效');
-    for(const g of s.gems)if(!integer(g.kind,0,4)||!['atk','hp','def','speedPct','crit'].includes(g.base?.stat)||!(g.base.stat==='speedPct'?['percent']:['flat','ratio']).includes(g.base?.unit)||!Array.isArray(g.base.values)||g.base.values.length!==3||g.base.values.some(v=>!finite(v,0,1e6))||Object.hasOwn(g,'skill')||Object.hasOwn(g,'cap'))fail('屬性寶石數值或階級無效');
+    for(const g of s.gems)if(!(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).KIND_IDS.includes(g.kind)||!['atk','hp','def','speedPct','crit'].includes(g.base?.stat)||!(g.base.stat==='speedPct'?['percent']:['flat','ratio']).includes(g.base?.unit)||!Array.isArray(g.base.values)||g.base.values.length!==3||g.base.values.some(v=>!finite(v,0,1e6))||Object.hasOwn(g,'skill')||Object.hasOwn(g,'cap'))fail('屬性寶石數值或階級無效');
     return s;
   }
   function project(d){
@@ -119,7 +119,7 @@
     for(const sk of s.definitions){
       for(const adapter of adapters(sk)){
       const {adapters:unused,adapter:primary,type,jobs,sources,disabled,...row}=copy(sk),{job,index,kind}=adapter;
-      if(sk.adapters)row.id=sk.id+'-job'+job;
+      if(sk.adapters)row.id=sk.id+'-job-'+d.classes[job].id;
       if(kind==='passive'){d.passiveDefinitions[index]=row;continue;}
       const list=kind==='core'?d.classes[job].skills:d.supportSkills[job];
       if(index>list.length)throw Error('技能引擎對照不可跳號：'+sk.id);
@@ -165,6 +165,7 @@
   // once: the gem keeps its values as percent points (+1/+2/+3 -> +1%/+2%/+3%) and haste becomes the attack speed with the
   // same frequency, rounded to a whole percent (0.15 -> 1/0.85-1 = 17.6% -> 18). Other shapes are left to validation.
   function migrateAttackSpeed(s){
+    for(const g of s?.gems||[])if(Number.isInteger(g?.kind))g.kind=(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).KIND_IDS[g.kind]??g.kind; // index-ok: 舊資料的寶石種類位置轉 id
     for(const g of s?.gems||[])if(g?.base?.stat==='speed'&&g.base.unit==='flat'){g.base.stat='speedPct';g.base.unit='percent';}
     // v0.264: the attack speed gem and haste field (attackSpeedPct) are now speed (speedPct) with the same values.
     for(const g of s?.gems||[])if(g?.base?.stat==='attackSpeedPct')g.base.stat='speedPct';
@@ -193,8 +194,8 @@
     const first=d.skillSystemVersion!==VERSION;
     if(first){
       const instances=b?.permanent?.gemInstances||{};
-      if(b){for(const type of Object.values(instances)){if(!integer(type,0,14))throw Error('舊寶石實例無效');h.gems[type]=(h.gems[type]||0)+1;}b.permanent.gemInstances={};for(const p of b.plans||[])p.sockets=p.sockets?.map(()=>null)||[];}
-      members.forEach((member,n)=>{if(!b||n>0)for(const type of member.sockets||[])if(type!==null){if(!integer(type,0,14))throw Error('舊技能寶石無效');h.gems[type]=(h.gems[type]||0)+1;}member.sockets=member.skills?.map(()=>null)||[];delete member.disabledCompanionSkills;});
+      if(b){for(const type of Object.values(instances)){if(!integer(type,0,14))throw Error('舊寶石實例無效');h.gems[type]=(h.gems[type]||0)+1;}b.permanent.gemInstances={};for(const p of b.plans||[])p.sockets={};}
+      members.forEach((member,n)=>{if(!b||n>0)for(const type of Object.values(member.sockets||{}))if(type!==null){if(!integer(type,0,14))throw Error('舊技能寶石無效');h.gems[type]=(h.gems[type]||0)+1;}member.sockets={};delete member.disabledCompanionSkills;});
     }
     const ids=new Set();for(const member of members)for(const g of member.bag||[]){if(ids.has(g.id))throw Error('重複裝備 ID：'+g.id);ids.add(g.id);gear(g,{legacy:true,source:'legacy',system});}
     d.skillSystemVersion=VERSION;return d;

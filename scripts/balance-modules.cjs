@@ -8,7 +8,7 @@
    node scripts/balance-modules.cjs resync                re-split after a legacy publisher wrote data/balance.json only
    node scripts/balance-modules.cjs affected --base REF   changed modules, change kinds and the tests they need
    node scripts/balance-modules.cjs validate --base REF   incremental validation of the changes (or --full)
-   node scripts/balance-modules.cjs refs monster map0_mob0 which records reference an id
+   node scripts/balance-modules.cjs refs monster moss-slime which records reference an id
    node scripts/balance-modules.cjs bench                 incremental vs full timings for one monster HP edit */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
@@ -94,10 +94,9 @@ const PATTERNS={
  'items/items':/\.items\b|healPotion/,'items/inventory-icons':/inventoryIcons/,'items/starter-packs':/starterPack/,
  'systems/economy':/balanceSettings\.economy|materialPrices/,'systems/rewards':/balanceSettings\.rewards|regionVouchers/,'systems/quests':/balanceSettings\.quests|quests\.design/,'systems/story':/\.story\b|EmberwildStory/,'systems/shop':/shopSettings/,'systems/crafting':/crafting/,'systems/wishing-lake':/wishingLake/
 };
-// Tests the regression gate runs (headless vs browser), parsed from the workflow so the two lists cannot drift.
+// Tests the regression gate runs: every tests/*.test.cjs (the gate runs npm test, see docs/TESTING_POLICY.md).
 function gateTests(){
- const yml=['test-skill-gems.yml','regression-nightly.yml'].map(f=>fs.readFileSync(path.join(root,'.github/workflows',f),'utf8')).join('\n'),all=new Set(yml.match(/tests\/[\w.-]+\.test\.cjs/g)||[]);
- return [...all].filter(f=>fs.existsSync(path.join(root,f))).sort();
+ return fs.readdirSync(path.join(root,'tests')).filter(f=>f.endsWith('.test.cjs')).map(f=>'tests/'+f).sort();
 }
 const isBrowser=file=>/\.browser\.test\.cjs$/.test(file)||/require\(['"]\.\/runtime\.cjs['"]\)|openRuntime\(/.test(fs.readFileSync(path.join(root,file),'utf8'));
 function testsFor(modules){

@@ -90,3 +90,13 @@ body.story-window-open .story-dialogue{display:none}
 .prologue-goddess{cursor:pointer}.prologue-goddess .goddess-line{margin:0 0 12px;line-height:1.7;min-height:1.7em}.prologue-goddess .goddess-line:last-child{margin-bottom:6px}
 .goddess-skip{opacity:.7;margin:4px 0 0}
 .prologue-goddess .goddess-line.pending{display:none}
+/* v0.343.02 新手引導框：沿外框流動的光線，提示玩家目前的引導。完成後與減少動態時停用。 */
+@property --prologue-flow-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+.prologue-task{position:relative}
+.prologue-task::after{content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--prologue-flow-angle),transparent 0deg 250deg,rgba(255,214,120,.15) 280deg,rgba(255,236,170,.95) 320deg,rgba(255,214,120,.15) 345deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:prologue-flow 3.2s linear infinite!important}
+@keyframes prologue-flow{to{--prologue-flow-angle:360deg}}
+.prologue-task-done::after{display:none}
+@media (prefers-reduced-motion:reduce){.prologue-task::after{animation:none!important;opacity:.55}}

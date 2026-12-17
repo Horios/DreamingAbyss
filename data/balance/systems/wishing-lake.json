@@ -3,7 +3,7 @@
   "enabled": true,
   "unlock": {
     "source": "mapClears",
-    "mapId": "map0"
+    "mapId": "map-nameless-forest"
   },
   "dailyLimit": 1,
   "reset": {
@@ -56,6 +56,7 @@
       "id": "gel",
       "kind": "material",
       "key": "黏稠凝膠",
+      "mapId": "map-nameless-forest",
       "enabled": true,
       "quantityMode": "fixed",
       "min": 50,
@@ -67,11 +68,60 @@
       "id": "fang",
       "kind": "material",
       "key": "完整狼牙",
+      "mapId": "map-nameless-forest",
       "enabled": true,
       "quantityMode": "fixed",
       "min": 50,
       "max": 50,
       "poolId": "daily",
+      "specialTrigger": ""
+    },
+    {
+      "id": "heartwood",
+      "kind": "material",
+      "key": "活性樹芯",
+      "mapId": "map-nameless-forest",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "daily",
+      "specialTrigger": ""
+    },
+    {
+      "id": "viperFang",
+      "kind": "material",
+      "key": "毒蛇之牙",
+      "mapId": "map-outer-wilds",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "wasteland",
+      "specialTrigger": ""
+    },
+    {
+      "id": "banditCoin",
+      "kind": "material",
+      "key": "劫匪銅幣",
+      "mapId": "map-outer-wilds",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "wasteland",
+      "specialTrigger": ""
+    },
+    {
+      "id": "sandFeather",
+      "kind": "material",
+      "key": "裹沙之羽",
+      "mapId": "map-outer-wilds",
+      "enabled": true,
+      "quantityMode": "fixed",
+      "min": 50,
+      "max": 50,
+      "poolId": "wasteland",
       "specialTrigger": ""
     }
   ],
@@ -85,7 +135,7 @@
           "type": "gold",
           "enabled": true,
           "weight": 1,
-          "minMapId": "map0",
+          "minMapId": "map-nameless-forest",
           "allowAhead": false
         },
         {
@@ -93,11 +143,11 @@
           "type": "item",
           "kind": "item",
           "key": "heal_small",
-          "min": 2,
-          "max": 5,
+          "min": 160,
+          "max": 200,
           "enabled": true,
           "weight": 50,
-          "minMapId": "map0",
+          "minMapId": "map-nameless-forest",
           "allowAhead": false
         },
         {
@@ -109,7 +159,7 @@
           "max": 12,
           "enabled": true,
           "weight": 30,
-          "minMapId": "map0",
+          "minMapId": "map-nameless-forest",
           "allowAhead": false
         },
         {
@@ -117,7 +167,65 @@
           "type": "equipment",
           "enabled": true,
           "weight": 1,
-          "minMapId": "map0",
+          "minMapId": "map-nameless-forest",
+          "allowAhead": true
+        }
+      ]
+    },
+    {
+      "id": "wasteland",
+      "name": "荒野湖泊回贈",
+      "rewards": [
+        {
+          "id": "gold",
+          "type": "gold",
+          "weight": 1,
+          "enabled": true,
+          "minMapId": "map-nameless-forest",
+          "allowAhead": false
+        },
+        {
+          "id": "heal",
+          "type": "item",
+          "weight": 50,
+          "enabled": true,
+          "minMapId": "map-nameless-forest",
+          "allowAhead": false,
+          "kind": "item",
+          "key": "heal_small",
+          "min": 170,
+          "max": 220
+        },
+        {
+          "id": "iron",
+          "type": "item",
+          "weight": 30,
+          "enabled": true,
+          "minMapId": "map-nameless-forest",
+          "allowAhead": false,
+          "kind": "material",
+          "key": "鍛鐵",
+          "min": 7,
+          "max": 15
+        },
+        {
+          "id": "blessing",
+          "type": "item",
+          "weight": 6,
+          "enabled": true,
+          "minMapId": "map-nameless-forest",
+          "allowAhead": false,
+          "kind": "material",
+          "key": "女神恩賜－荒野",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "gear",
+          "type": "equipment",
+          "weight": 1,
+          "enabled": true,
+          "minMapId": "map-nameless-forest",
           "allowAhead": true
         }
       ]
