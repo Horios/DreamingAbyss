@@ -3359,3 +3359,10 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `js/story/story-runtime.js`：任務條件標籤改用 `mapRef` 取地圖名稱，條件 key 為地圖 id 時不再顯示原始 id。
 - `js/ui/visual-colors.js`：職業卡片顏色以職業 id 為 key。
 - 檢查：新增 `tests/id-save-map-keys.test.cjs`（存檔不得有純數字 key、地圖與職業換序後讀檔一致）；`id-contract` 禁止 `-job數字` 結尾的 id；`check-no-index-refs` 新增三條規則：以地圖位置寫入存檔容器、`'-job'+` 組 id、`MAPS[Number(x.key)]`。
+
+## v0.343.08 冷卻縮減詞墜只留傳說、改為 −0.5 秒
+
+- `data/balance/equipment/affix-pools.json`：四種裝備的稀有詞墜池移除「全主動技能冷卻縮減」（原機率 6.01%，按比例分給同池其他詞墜）；傳說池保留，數值固定 1 點。`cooldownReduction`、`extendedValues.allCooldownReduction` 改為只有傳說 1 點。
+- `data/balance/combat/rules.json`：隨機詞墜的冷卻換算 `affixAll`、`affixSkill` 從每點 3 秒改為 0.5 秒。
+- `js/equipment/affix-pool.js`、`js/balance/game-balance-defaults.js`、`js/combat/action-turn-cooldown.js`、`js/combat/seconds-schema.js`：預設值同步。
+- 舊裝備已擲出的冷卻詞墜保留，依新換算顯示。
