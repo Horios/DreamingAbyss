@@ -3240,3 +3240,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 存檔（`gemSaveFormat: 1`）：成員寶石數量存成 `{寶石id: 數量}`；寶石實例、裝備插槽、物資委託寶石、信件附件與 `gem:位置` 字串改存 id，讀檔時換回位置。舊存檔照舊讀取。
 - 測試：`tests/id-save-gems.test.cjs`；`drop-rework`、`onboarding-lessons` 的寶石斷言改為 id。
 - 驗證：使用者提供的舊存檔在瀏覽器可讀，再存檔後寶石為 id，重新整理後讀回。
+
+## v0.339.01 物品目錄的寶石改用 id
+
+- `inventoryIcons` 的寶石列 key 由 `"0"`～`"14"` 改為寶石 id；`js/ui/inventory-icon-model.js` 目錄內的寶石列以 id 為 key；`js/ui/inventory-icons-runtime.js` 以 `GEMS[i].id` 查顯示名稱與描述。
+- `tests/inventory-icons.test.cjs` 斷言改為寶石 id。平衡編輯器的寶石分類改以寶石 id 找列。

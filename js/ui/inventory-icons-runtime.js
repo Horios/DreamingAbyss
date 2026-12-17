@@ -2,7 +2,7 @@
 (()=>{
   const M=EmberwildInventoryIcons,baseExport=exportableBalance,baseValidate=validateBalanceConfig,baseApply=applyBalanceConfig;
   const defaultGemLabels=GEMS.map(g=>({name:g.name,desc:g.desc}));
-  function applyGemLabels(){for(const [i,g]of GEMS.entries()){g.name=lookup.get('gem:'+i)?.displayName||defaultGemLabels[i].name;g.desc=lookup.get('gem:'+i)?.description??defaultGemLabels[i].desc;}}
+  function applyGemLabels(){for(const [i,g]of GEMS.entries()){g.name=lookup.get('gem:'+GEMS[i].id)?.displayName||defaultGemLabels[i].name;g.desc=lookup.get('gem:'+GEMS[i].id)?.description??defaultGemLabels[i].desc;}}
   let templates,definitions=M.migrateDescriptions(baseExport()).inventoryIcons,customIcons=baseExport().skillIcons||[],lookup=new Map(definitions.map(r=>[r.kind+':'+r.key,r]));
   const saved=balanceSourceText();if(saved){templates=EmberwildIconColors.validate(JSON.parse(saved));EmberwildIconColors.use(templates);definitions=M.validate(M.migrateDescriptions(JSON.parse(saved)),__EMBERWILD_SKILL_ICONS);lookup=new Map((definitions||[]).map(r=>[r.kind+':'+r.key,r]));}
   exportableBalance=()=>{const out=baseExport();if(templates!==undefined)out.iconColorTemplates=structuredClone(templates);if(definitions!==undefined)out.inventoryIcons=structuredClone(definitions);return M.migrateDescriptions(out);};
@@ -27,7 +27,7 @@
   const baseGearName=gearName,baseGearDisplay=equipmentDisplayName;
   gearName=function(g){const out=baseGearName(g),id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g);return globalThis.__EMBERWILD_ITEM_NAME(id.kind,id.key,out);};
   equipmentDisplayName=function(g){if(globalThis.EmberwildTokens?.isToken?.(g))return baseGearDisplay(g);const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g),name=lookup.get(id.kind+':'+id.key)?.displayName;return name?'+'+(g.plus||0)+' '+name:baseGearDisplay(g);};
-  globalThis.inventoryGemSellPrice=i=>lookup.get('gem:'+String(i))?.sellPrice??0;
+  globalThis.inventoryGemSellPrice=i=>lookup.get('gem:'+(GEMS[gemIndex(i)]?.id??i))?.sellPrice??0;
   globalThis.sellCatalogueGem=function(i,quantity=1){
     if(!party||!state||!Number.isInteger(i)||i<0||i>=GEMS.length||!globalThis.__EMBERWILD_CAN_SELL('gem',i))return false;
     const n=Number(quantity),gold=state.gold,held=state.gems[i],price=inventoryGemSellPrice(i);
@@ -36,7 +36,7 @@
     if(save()!==true){state.gems[i]=held;state.gold=gold;return false;}render();return true;
   };
   const baseGemsView=accountGemsView;
-  accountGemsView=function(){let html=baseGemsView();for(const [i,g]of GEMS.entries()){if(state.gems[i]<1)continue;const r=lookup.get('gem:'+i),name=r?.displayName||g.name,desc=r?.description??g.desc,price=inventoryGemSellPrice(i),sell=globalThis.__EMBERWILD_CAN_SELL('gem',i);html=html.replace('<b>'+esc(g.name)+' ×'+state.gems[i]+'</b>','<b>'+esc(name)+' ×'+state.gems[i]+'</b>').replace('<span>'+esc(g.desc)+'</span>','<span>'+esc(desc)+' · 售價 '+price+' 金幣／個'+(sell?'':' · 不可販售')+'</span>'+ (sell?'<button onclick="sellCatalogueGem('+i+',1)">賣出 1 個</button><button onclick="sellCatalogueGem('+i+',state.gems['+i+'])">全部賣出</button>':''));}return html;};
+  accountGemsView=function(){let html=baseGemsView();for(const [i,g]of GEMS.entries()){if(state.gems[i]<1)continue;const r=lookup.get('gem:'+GEMS[i].id),name=r?.displayName||g.name,desc=r?.description??g.desc,price=inventoryGemSellPrice(i),sell=globalThis.__EMBERWILD_CAN_SELL('gem',i);html=html.replace('<b>'+esc(g.name)+' ×'+state.gems[i]+'</b>','<b>'+esc(name)+' ×'+state.gems[i]+'</b>').replace('<span>'+esc(g.desc)+'</span>','<span>'+esc(desc)+' · 售價 '+price+' 金幣／個'+(sell?'':' · 不可販售')+'</span>'+ (sell?'<button onclick="sellCatalogueGem('+i+',1)">賣出 1 個</button><button onclick="sellCatalogueGem('+i+',state.gems['+i+'])">全部賣出</button>':''));}return html;};
   globalThis.sellCatalogueRecruitTicket=function(id,quantity=1){
     if(!party||!state||!globalThis.__EMBERWILD_CAN_SELL('item','companion-ticket-'+id))return false;
     const held=companionTicketCount(id),n=Number(quantity),gold=state.gold,price=lookup.get('item:companion-ticket-'+id)?.sellPrice??0;

@@ -10835,7 +10835,7 @@
     },
     {
       "kind": "gem",
-      "key": "0",
+      "key": "gem-attack-1",
       "iconType": "auto",
       "description": "攻擊 +2",
       "color": "#EF5D5D",
@@ -10843,7 +10843,7 @@
     },
     {
       "kind": "gem",
-      "key": "1",
+      "key": "gem-speed-1",
       "iconType": "auto",
       "description": "速度 +1%",
       "color": "#49B976",
@@ -10851,7 +10851,7 @@
     },
     {
       "kind": "gem",
-      "key": "2",
+      "key": "gem-crit-1",
       "iconType": "auto",
       "description": "暴擊率 +1%",
       "color": "#AE83EC",
@@ -10931,7 +10931,7 @@
     },
     {
       "kind": "gem",
-      "key": "3",
+      "key": "gem-life-1",
       "iconType": "auto",
       "description": "生命 +10",
       "color": "#E8EDF7",
@@ -10939,7 +10939,7 @@
     },
     {
       "kind": "gem",
-      "key": "4",
+      "key": "gem-guard-1",
       "iconType": "auto",
       "description": "防禦 +1",
       "color": "#64AAF0",
@@ -10947,7 +10947,7 @@
     },
     {
       "kind": "gem",
-      "key": "5",
+      "key": "gem-attack-2",
       "iconType": "auto",
       "description": "攻擊 +4",
       "color": "#EF5D5D",
@@ -10955,7 +10955,7 @@
     },
     {
       "kind": "gem",
-      "key": "6",
+      "key": "gem-speed-2",
       "iconType": "auto",
       "description": "速度 +2%",
       "color": "#49B976",
@@ -10963,7 +10963,7 @@
     },
     {
       "kind": "gem",
-      "key": "7",
+      "key": "gem-crit-2",
       "iconType": "auto",
       "description": "暴擊率 +2%",
       "color": "#AE83EC",
@@ -10971,7 +10971,7 @@
     },
     {
       "kind": "gem",
-      "key": "8",
+      "key": "gem-life-2",
       "iconType": "auto",
       "description": "生命 +20",
       "color": "#E8EDF7",
@@ -10979,7 +10979,7 @@
     },
     {
       "kind": "gem",
-      "key": "9",
+      "key": "gem-guard-2",
       "iconType": "auto",
       "description": "防禦 +2",
       "color": "#64AAF0",
@@ -10987,7 +10987,7 @@
     },
     {
       "kind": "gem",
-      "key": "10",
+      "key": "gem-attack-3",
       "iconType": "auto",
       "description": "攻擊 +6",
       "color": "#EF5D5D",
@@ -10995,7 +10995,7 @@
     },
     {
       "kind": "gem",
-      "key": "11",
+      "key": "gem-speed-3",
       "iconType": "auto",
       "description": "速度 +3%",
       "color": "#49B976",
@@ -11003,7 +11003,7 @@
     },
     {
       "kind": "gem",
-      "key": "12",
+      "key": "gem-crit-3",
       "iconType": "auto",
       "description": "暴擊率 +3%",
       "color": "#AE83EC",
@@ -11011,7 +11011,7 @@
     },
     {
       "kind": "gem",
-      "key": "13",
+      "key": "gem-life-3",
       "iconType": "auto",
       "description": "生命 +30",
       "color": "#E8EDF7",
@@ -11019,7 +11019,7 @@
     },
     {
       "kind": "gem",
-      "key": "14",
+      "key": "gem-guard-3",
       "iconType": "auto",
       "description": "防禦 +3",
       "color": "#64AAF0",
