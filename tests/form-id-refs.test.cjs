@@ -27,7 +27,7 @@ test('內建預設資料的專屬強化對應與發布資料一致', () => {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/balance/gameplay-defaults.js'), 'utf8') + ';this.D=GAMEPLAY_SETTINGS_DEFAULTS', ctx);
   const key = b => b.equipment + '|' + b.material + '|' + b.monster;
-  const defaults = ctx.D.equipment.exclusiveEnhance.bindings.map(key).sort();
+  const defaults = Array.from(ctx.D.equipment.exclusiveEnhance.bindings, key).sort();
   assert.deepEqual(defaults, doc.balanceSettings.equipment.exclusiveEnhance.bindings.map(key).sort());
-  assert.deepEqual(D.exclusiveIssues(ctx.D.equipment.exclusiveEnhance), []);
+  assert.equal(D.exclusiveIssues(ctx.D.equipment.exclusiveEnhance).length, 0);
 });
