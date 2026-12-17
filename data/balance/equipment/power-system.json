@@ -4,7 +4,7 @@
     {
       "id": "legacy_low_ancient-oath",
       "group": "legacy",
-      "family": 0,
+      "family": "ancient-oath",
       "high": false,
       "name": "古木誓約",
       "effects": [
@@ -26,7 +26,7 @@
     {
       "id": "legacy_low_dusk-hex",
       "group": "legacy",
-      "family": 2,
+      "family": "dusk-hex",
       "high": false,
       "name": "遺跡魔石",
       "effects": [

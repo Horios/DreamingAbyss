@@ -42,7 +42,18 @@
       else if(!Number.isInteger(a.index)&&i>=0)a.index=i;
     }
   }
+  // 新手禮包的裝備：資料存外型 id（formId）；執行期補上外型在裝備表內的群組、部位、序號（group／slot／form）。
+  function convertStarterPacks(doc,toId){
+    const forms=arr(doc?.equipmentForms);
+    for(const pack of arr(doc?.starterPacks))for(const e of arr(pack)){
+      if(!e||typeof e!=='object')continue;
+      if(toId){const id=forms[e.group]?.[e.slot]?.[e.form]?.id;if(id&&Number.isInteger(e.group)&&Number.isInteger(e.slot)&&Number.isInteger(e.form)){const rest={...e};delete rest.group;delete rest.slot;delete rest.form;delete rest.formId;for(const k of Object.keys(e))delete e[k];Object.assign(e,{formId:id},rest);}} // index-ok: 外型位置轉 id
+      else if(typeof e.formId==='string'&&!Number.isInteger(e.form)){
+        for(const [group,slots] of forms.entries())for(const [slot,list] of arr(slots).entries()){const form=arr(list).findIndex(f=>f?.id===e.formId);if(form>=0&&!Number.isInteger(e.form))Object.assign(e,{group,slot,form});}
+      }
+    }
+  }
   // 同一個載入／匯出邊界也轉換 BOSS 裝備家族。
   const families=()=>typeof globalThis.EmberwildBossFamilies==='object'?globalThis.EmberwildBossFamilies:(typeof require==='function'?require('../equipment/boss-families.js'):null);
-  return {toRuntime:doc=>{convert(doc,false);convertAdapters(doc,false);families()?.toRuntime(doc);return doc;},toData:doc=>{convertAdapters(doc,true);convert(doc,true);families()?.toData(doc);return doc;},classIds};
+  return {toRuntime:doc=>{convert(doc,false);convertAdapters(doc,false);convertStarterPacks(doc,false);families()?.toRuntime(doc);return doc;},toData:doc=>{convertAdapters(doc,true);convertStarterPacks(doc,true);convert(doc,true);families()?.toData(doc);return doc;},classIds};
 });

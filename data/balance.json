@@ -8584,7 +8584,7 @@
       {
         "id": "legacy_low_ancient-oath",
         "group": "legacy",
-        "family": 0,
+        "family": "ancient-oath",
         "high": false,
         "name": "古木誓約",
         "effects": [
@@ -8606,7 +8606,7 @@
       {
         "id": "legacy_low_dusk-hex",
         "group": "legacy",
-        "family": 2,
+        "family": "dusk-hex",
         "high": false,
         "name": "遺跡魔石",
         "effects": [
@@ -8747,9 +8747,7 @@
   "starterPacks": [
     [
       {
-        "group": 0,
-        "slot": 0,
-        "form": 0,
+        "formId": "long-sword",
         "baseAttack": 4,
         "plus": 0,
         "fixedEffects": null,
@@ -8767,9 +8765,7 @@
     ],
     [
       {
-        "group": 1,
-        "slot": 0,
-        "form": 0,
+        "formId": "wooden-staff",
         "baseAttack": 4,
         "plus": 0,
         "fixedEffects": null,
@@ -8787,9 +8783,7 @@
     ],
     [
       {
-        "group": 2,
-        "slot": 0,
-        "form": 0,
+        "formId": "longbow",
         "baseAttack": 4,
         "plus": 0,
         "fixedEffects": null,
@@ -8807,9 +8801,7 @@
     ],
     [
       {
-        "group": 3,
-        "slot": 0,
-        "form": 0,
+        "formId": "scepter",
         "baseAttack": 4,
         "plus": 0,
         "fixedEffects": null,

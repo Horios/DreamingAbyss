@@ -55,3 +55,14 @@ test('技能 adapter：核心與輔助技能的位置不存在資料裡，載入
     assert.ok(row && (row.id === s.id || row.id === s.id + '-job' + a.job || row.sharedId === s.id), s.id + ' ' + a.kind + ' ' + a.job + ':' + a.index);
   }
 });
+test('新手禮包與 BOSS 詞綴設定：資料用 id，執行期補回位置', () => {
+  const d = published(), run = R.toRuntime(structuredClone(d));
+  for (const [job, pack] of d.starterPacks.entries()) for (const [i, e] of pack.entries()) {
+    assert.equal(typeof e.formId, 'string');
+    assert.ok(!('group' in e) && !('form' in e) && !('slot' in e));
+    const r = run.starterPacks[job][i];
+    assert.equal(run.equipmentForms[r.group][r.slot][r.form].id, e.formId);
+  }
+  assert.ok(d.equipmentPowerSystem.bossAffixes.every(p => typeof p.family === 'string'));
+  assert.ok(run.equipmentPowerSystem.bossAffixes.every(p => Number.isInteger(p.family) && p.id.endsWith('_' + p.family)));
+});

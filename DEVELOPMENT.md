@@ -3306,3 +3306,10 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 ## v0.342.04 修正預設資料一致性測試
 
 - `tests/form-id-refs.test.cjs`：v0.342.03 新增的檢查在 `vm` 沙箱取得的陣列與一般陣列做嚴格比對而失敗（內容相同、原型不同）；改為先轉成一般陣列再比對。v0.342.03 提交時這項測試是失敗的。
+
+## v0.342.05 新手禮包與 BOSS 詞綴設定改用 id
+
+- 新手禮包（`starterPacks`）的裝備由 `group`／`slot`／`form`（外型在裝備表內的位置）改為 `formId`；載入時 `EmberwildClassRefs.toRuntime` 補回位置，匯出時轉回。物品目錄的初始裝備來源優先讀 `formId`。
+- BOSS 詞綴設定（`equipmentPowerSystem.bossAffixes`）的 `family` 改用家族 id（v0.342 只改了 id 尾碼，漏了此欄位）。
+- 執行期內容與改版前相同（已比對）。`starterPacks` 外層仍依職業順序排列。
+- 測試：`class-refs` 新增新手禮包與 BOSS 詞綴設定案例。驗證：瀏覽器新建戰士取得新手禮包長劍，無錯誤。
