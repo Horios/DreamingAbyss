@@ -3370,3 +3370,9 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 ## v0.343.09 修正挑釁效果讓存檔無法讀取
 
 - `js/combat/offline-exploration.js`：離線戰鬥快照驗證要求每個效果的 `value` 是數字，但挑釁（`skillTaunt`）的 `value` 存施放者 key（夥伴為字串，如 `lorne`）。存檔時若有挑釁效果，下次開機主要存檔與備份都會被拒，退回開機驗證存檔。改為 `skillTaunt` 允許字串 `value`。
+
+## v0.343.10 洛恩被動改為老兵喘息、標題畫面存檔欄位顯示修正
+
+- 洛恩被動 `lorne-attack-boost`（攻擊強化）改為 `lorne-veteran-respite`（老兵喘息）：新增被動效果 `restHpPct`，值 100，戰鬥外休息時自身恢復生命加倍（`js/combat/seconds-runtime.js`）。
+- 老兵喘息使用專屬圖示 `data/art/skills/sk_veteran_respite.webp`。
+- `js/ui/title-screen.js`：存檔改存職業 id（`warrior`）後，標題畫面仍要求 `job` 為整數，欄位顯示「存檔資料無法判讀」但實際可讀取。改為先把職業 id 轉回職業位置再判讀。
