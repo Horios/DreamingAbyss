@@ -3399,3 +3399,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 全遊戲護盾規則改為疊加，上限為自身最大生命 80%（`js/core/core-game.js` 的 `applyPureShield`）。
 - 舊存檔：移除的信物依定位轉為守護或狂戰，保留品質、強化、鎖定與萃取技能（`EmberwildTokens.prepareSave`）。v1 信物設定載入時換成 v2 預設。
 - 新增 `tests/companion-token-model.test.cjs`。
+
+## v0.344.01 狂戰信物在中毒等持續傷害擊殺時也會觸發
+
+- `js/items/companion-tokens.js`：新增 `EmberwildTokenRuntime.scanDeaths`，每隻敵人死亡只觸發一次狂戰，不論死因。
+- `js/combat/seconds-runtime.js`：中毒結算擊殺時與每次時鐘推進時掃描敵人死亡。

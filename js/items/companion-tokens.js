@@ -47,13 +47,14 @@
     if(!companion(h)||before<=0)return;if(after<=0){clear(h);return;}if(after>=before)return;
     ensureBattle(h);triggerBuff(h,'receivedHit');shieldProc(h);
   }
-  function enemyDied(){for(const h of party.members.filter(x=>companion(x)&&x.hp>0))triggerBuff(h,'enemyDeath');}
-  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:()=>false,expireEffect};
+  // 狂戰 reacts to every enemy death, whatever caused it (hits, poison and other damage over time); each foe counts once.
+  function scanDeaths(){if(!party)return;for(const e of foes)if(e.hp<=0&&!e.__tokenDeathSeen){e.__tokenDeathSeen=true;for(const h of party.members.filter(x=>companion(x)&&x.hp>0))triggerBuff(h,'enemyDeath');}}
+  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:()=>false,expireEffect,scanDeaths};
   const baseResolve=resolveHit;
   resolveHit=function(e,amount,h,element,crit,options={}){
     if(!e||!h)return 0;ensureBattle(h);const before=e.hp;
     const dealt=baseResolve(e,amount,h,element,crit,options);
-    if(before>0&&e.hp<=0&&foes.includes(e))enemyDied();
+    if(before>0&&e.hp<=0)scanDeaths();
     return dealt;
   };
   const vitals=()=>living().map(x=>({x,hp:x.hp,shield:Math.max(0,Number(x.shield)||0)}));
