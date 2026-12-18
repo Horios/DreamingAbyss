@@ -84,16 +84,19 @@
     const e={name:m.name,monsterId:m.id,mat:m.material||m.mat,element:m.element,race:m.race,kind:m.kind};
     const art=globalThis.EmberwildBattleSummary?.artwork?.(e)||'';
     const trait=globalThis.EmberwildMonsterTraits?.[m.id];
-    const traitHTML=trait?`<p class="bestiary-drop bestiary-trait"><b>怪物特性</b>${esc(trait.title)}：${esc(trait.summary)}</p>`:'';
+    const EL=typeof ELEMENTS==='object'?ELEMENTS:{},RC=typeof RACES==='object'?RACES:{};
+    const idHTML=`<p class="bestiary-identity"><span class="tag bestiary-elem bestiary-elem-${esc(m.element||'physical')}">${esc(EL[m.element]||'無屬性')}</span><span class="tag bestiary-race">${esc(RC[m.race]||m.race||'未知')}</span></p>`;
+    // 每張卡片欄位順序固定：屬性/種族、怪物特性（沒有寫「無」）、專屬裝備、掉落。
+    const traitHTML=`<p class="bestiary-drop bestiary-trait"><b>怪物特性</b>${trait?`${esc(trait.title)}：${esc(trait.summary)}`:'無'}</p>`;
     if(isBossKind(m.kind)){
       const dropKind='boss';
       const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,[dropKind]));
-      return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${traitHTML}${guide}${dropHTML(drops(m,dropKind))}</div></article>`;
+      return `<article class="bestiary-card bestiary-boss"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}<span class="tag">BOSS</span></h3>${idHTML}${traitHTML}${guide}${dropHTML(drops(m,dropKind))}</div></article>`;
     }
     const normal=drops(m,'normal'),elite=drops(m,'elite'),known=new Set(Object.values(normal).flat()),extra={};
     for(const [k,v] of Object.entries(elite)){const more=v.filter(x=>!known.has(x));if(more.length)extra[k]=more;}
     const guide=uniqueGearGuideHTML(uniqueGearGuideEntries(m,['normal','elite']));
-    return `<article class="bestiary-card"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}</h3>${traitHTML}${guide}${dropHTML(normal)}<p class="bestiary-elite-note">${Object.keys(extra).length?'菁英另外可能掉落':'菁英：掉落相同，機率較高。'}</p>${Object.keys(extra).length?dropHTML(extra):''}</div></article>`;
+    return `<article class="bestiary-card"><div class="bestiary-art">${art}</div><div class="bestiary-body"><h3>${esc(m.name)}</h3>${idHTML}${traitHTML}${guide}${dropHTML(normal)}<p class="bestiary-elite-note">${Object.keys(extra).length?'菁英另外可能掉落':'菁英：掉落相同，機率較高。'}</p>${Object.keys(extra).length?dropHTML(extra):''}</div></article>`;
   }
   function mapSectionHTML(x,isOpen){
     const list=monsters(x.index);
@@ -124,6 +127,15 @@
       <div class="bestiary-map-body">${groupsHTML.join('')||'<p class="small">這個地區沒有怪物資料。</p>'}</div>
     </details>`;
   }
+  // 屬性相剋說明，只在頁面最上方列一次。
+  function elementChartHTML(){
+    const mult=(typeof GAME_BALANCE==='object'?GAME_BALANCE:null)?.combat?.elementMultipliers||{};
+    const chart=typeof ELEMENT_STRENGTHS==='object'?ELEMENT_STRENGTHS:{};
+    if(!Object.keys(chart).length)return '';
+    const pct=v=>Math.round((Number(v)||1)*100)+'%';
+    const rows=Object.entries(chart).map(([a,d])=>`<span class="tag bestiary-elem bestiary-elem-${a}">${esc(ELEMENTS[a])}</span> 剋 <span class="tag bestiary-elem bestiary-elem-${d}">${esc(ELEMENTS[d])}</span>`);
+    return `<div class="bestiary-element-chart"><p class="small"><b>屬性相剋</b>${rows.join('　')}</p><p class="small">剋制 ${pct(mult.strong)}、被剋制 ${pct(mult.weak)}、同屬性 ${pct(mult.same)}、無屬性一律 ${pct(mult.neutral)}。種族增傷詞條對標示的種族生效。</p></div>`;
+  }
   function view(){
     const rows=regions(),openSet=ensureExpanded(rows),mode=MODES[party.difficulty||0]?.name||'普通';
     return heading('BESTIARY / 怪物圖鑑','怪物圖鑑')+`<section class="panel bestiary-page">
@@ -134,6 +146,7 @@
           <button type="button" onclick="setAllBestiaryMaps(false)">全部收合</button>
         </div>
       </div>
+      ${elementChartHTML()}
       <div class="bestiary-accordions">${rows.map(x=>mapSectionHTML(x,openSet.has(x.index))).join('')||'<p>目前沒有已開放的地圖。</p>'}</div>
     </section>`;
   }

@@ -789,11 +789,13 @@ function slotProcSkill(id,slot){
 function clearProcSkill(slot){ensureProcSlots(state);if(!Number.isInteger(slot)||slot<0||slot>=PROC_SLOT_COUNT)return;state.procSlots[slot]=null;save();render();}
 ensureAllProcSkillMeta();
 initHero=function(h){oldHeroInit(h);h.consumables??={};h.imbue??=null;h.ward??=null;h.elementTonic??=null;ensureProcSlots(h);return h;};
+// 攻擊屬性 → 被它剋制的屬性；圖鑑也讀這張表。
+const ELEMENT_STRENGTHS={fire:'wind',wind:'ice',ice:'fire',light:'shadow',shadow:'light'};
 function elementFactor(attack,defend){
  const m=GAME_BALANCE.combat.elementMultipliers;
  if(attack==='physical'||defend==='physical')return m.neutral;
  if(attack===defend)return m.same;
- const strengths={fire:'wind',wind:'ice',ice:'fire',light:'shadow',shadow:'light'};
+ const strengths=ELEMENT_STRENGTHS;
  if(strengths[attack]===defend)return m.strong;
  if(strengths[defend]===attack)return m.weak;
  return m.neutral;

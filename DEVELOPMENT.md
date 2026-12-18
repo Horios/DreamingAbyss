@@ -3410,3 +3410,10 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 信物掉落機率一律等於該怪物至少掉一件裝備的機率，`companionTokens.drop.chanceByDifficulty` 從未被讀取，從資料、預設值與驗證中刪除。
 - 已存的平衡設定若仍有此欄位，載入時自動移除（`EmberwildTokens.normalize`）。
 - `js/ui/inventory-icon-model.js`：信物來源說明不再附帶此欄位。
+
+## v0.344.03 圖鑑標示屬性與種族；戰鬥數據修正夥伴記錄
+
+- `js/ui/bestiary.js`：每隻怪物卡片顯示屬性與種族；頁面最上方列一次屬性相剋與倍率（讀 `ELEMENT_STRENGTHS` 與 `combat.elementMultipliers`）。卡片欄位順序固定，沒有怪物特性的寫「無」。
+- `js/core/core-game.js`：相剋表抽成 `ELEMENT_STRENGTHS`，`elementFactor` 與圖鑑共用。
+- `js/combat/combat-contribution.js`：夥伴 key 改為字串 id 後，記錄與隊伍簽章只接受整數，夥伴的傷害、承傷、治療都被丟掉。改為數字與字串 key 都接受。
+- 新增 `tests/combat-contribution-keys.test.cjs`。

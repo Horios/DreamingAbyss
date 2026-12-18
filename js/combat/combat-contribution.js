@@ -11,8 +11,10 @@
   }
   function activeSignature(){
     if(!party?.active)return '';
-    return [...party.active].filter(Number.isInteger).sort((a,b)=>a-b).join(',');
+    // 主角 key 是數字，夥伴 key 是字串 id；兩種都要算進隊伍簽章。
+    return [...party.active].filter(validKey).map(String).sort().join(',');
   }
+  const validKey=k=>Number.isInteger(k)||(typeof k==='string'&&k.length>0);
   // v0.114: taken = damage that reached the member (shield absorption + HP lost). Older stored rows start it at 0.
   const METRICS=['damage','taken','healing','mitigation'];
   function blankRow(){return {damage:0,taken:0,healing:0,mitigation:0};}
@@ -58,7 +60,7 @@
   globalThis.recordCombatContribution=function(hero,key,amount){
     if(!party||!METRICS.includes(key))return;
     const memberId=typeof hero==='number'?hero:memberKey(hero),n=Number(amount);
-    if(!Number.isInteger(memberId)||!party.active.includes(memberId)||!Number.isFinite(n)||n<=0)return;
+    if(!validKey(memberId)||!party.active.includes(memberId)||!Number.isFinite(n)||n<=0)return;
     const stats=ensure(),row=stats.byJob[memberId]||(stats.byJob[memberId]=blankRow());
     row[key]=Math.min(1e15,(Number(row[key])||0)+n);
   };
