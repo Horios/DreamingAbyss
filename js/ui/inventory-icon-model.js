@@ -10,7 +10,7 @@
   const GemIds=root.EmberwildGemIds||(typeof require==='function'?require('../items/gem-ids.js'):null),gemKey=k=>{const id=GemIds.idOf(GemIds.index(typeof k==='number'?k:String(k)));return id||k;}; // 目錄裡的寶石以 id 為 key
   function monsterRows(doc){const maps=doc?.balanceSettings?.maps?.catalog||[];return (doc?.balanceSettings?.monsters?.catalog||[]).map(m=>m&&typeof m.mapId==='string'&&m.mapIndex===undefined?{...m,mapIndex:maps.findIndex(x=>x.id===m.mapId)}:m);} // 怪物以 mapId 指向地圖，換算地圖位置供查找
   const materialGlyphs={'鍛鐵':'anvil','粉塵':'sparkles','寶石粉塵':'gem','以太鍛鐵':'anvil','光輝碎塊':'sparkles','升級卷軸':'scroll-text'};
-  const tokenGlyphs={berserk:'swords',guardian:'shield',pursuit:'crosshair',arcane:'wand-sparkles',echo:'audio-lines',hunt:'bow-arrow',prayer:'hand-heart',revival:'heart-pulse',plunder:'droplets',endurance:'hourglass'};
+  const tokenGlyphs={berserk:'swords',guardian:'shield',prayer:'hand-heart'};
   function fallback(kind,key,item){
     if(kind==='material')return 'lucide:'+(materialGlyphs[key]||(/牙|骨/.test(key)?'bone':/翼|羽/.test(key)?'feather':/晶|石/.test(key)?'gem':/齒輪/.test(key)?'cog':'package'));
     if(kind==='equipment')return 'lucide:'+({sword:'sword',axe:'axe',hammer:'hammer',bow:'bow-arrow',crossbow:'crosshair',staff:'wand-sparkles',grimoire:'book-open',prayerBook:'book-heart',holyStaff:'wand-sparkles'}[item?.weaponType]||['sword','shirt','shield','gem'][item?.slot??0]);
@@ -101,7 +101,7 @@
       if(slot===2)return [...path,['戰旗','魔典','箭袋','徽記'][row.job]||'其他'];
       return [...path,/環/.test(name)?'指環':/念珠/.test(name)?'念珠':'印記'];
     }
-    if(row.kind==='token'){const a=doc.companionTokens?.catalog?.find(x=>x.id===key)?.ability?.action;return ['裝備','夥伴信物',['attack','guard','critical','power'].includes(a)?'增益型':['extraDamage','damageBonus'].includes(a)?'傷害型':'治療／護盾型'];}
+    if(row.kind==='token'){const ev=doc.companionTokens?.catalog?.find(x=>x.id===key)?.ability?.event;return ['裝備','夥伴信物',ev==='receivedHit'?'防禦型':ev==='enemyDeath'?'輸出型':'治療／護盾型'];}
     if(row.kind==='gem')return ['素材','技能培養素材','鑲嵌寶石'];
     if(row.kind==='material'){
       if(['鍛鐵','以太鍛鐵'].includes(key))return ['素材','裝備成長素材','強化材料'];

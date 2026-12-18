@@ -88,14 +88,7 @@
   const TOKEN_ART={
     'berserk':'tok_berserk',
     'guardian':'tok_guardian',
-    'pursuit':'tok_pursuit',
-    'arcane':'tok_arcane',
-    'echo':'tok_echo',
-    'hunt':'tok_hunt',
-    'prayer':'tok_prayer',
-    'revival':'tok_revival',
-    'plunder':'tok_plunder',
-    'endurance':'tok_endurance'
+    'prayer':'tok_prayer'
   };
 
   const ITEM_ART={

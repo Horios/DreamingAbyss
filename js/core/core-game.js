@@ -254,15 +254,18 @@ function clampVitals() {
   if(state.companionId===undefined||globalThis.__EMBERWILD_TOKEN_READY)state.hp=Math.max(0,Math.min(state.hp,v.hp));
   state.shield=Number.isFinite(state.shield)?Math.max(0,state.shield):0;
 }
+// v0.344: every shield source stacks; a hero's total shield is capped at SHIELD_CAP_PCT of their max HP.
+const SHIELD_CAP_PCT=.8;
+function shieldCap(target){const hp=Number(stats(target)?.hp);return Number.isFinite(hp)&&hp>0?Math.round(hp*SHIELD_CAP_PCT):Infinity;}
 function applyPureShield(target,amount){
   const generated=Math.max(0,Math.round(Number(amount)||0));
   const previous=Number.isFinite(target.shield)?Math.max(0,target.shield):0;
-  target.shield=Math.max(previous,generated);
-  return {generated,previous,current:target.shield,upgraded:generated>previous};
+  target.shield=Math.max(previous,Math.min(shieldCap(target),previous+generated));
+  return {generated,previous,current:target.shield,upgraded:target.shield>previous};
 }
 function pureShieldCastLog(caster,skillName,result){
   if(result.upgraded)return `${characterName(caster)}・${skillName} → 獲得護盾 ${result.generated}，目前護盾 ${Math.round(result.current)}`;
-  return `${characterName(caster)}・${skillName} → 產生護盾 ${result.generated}，現有護盾 ${Math.round(result.previous)} 較高，維持不變`;
+  return `${characterName(caster)}・${skillName} → 產生護盾 ${result.generated}，護盾已達上限 ${Math.round(result.current)}，維持不變`;
 }
 function resetEncounter() {
   running=false; enemy=null; lastDefeatedEnemy=null; cd={};

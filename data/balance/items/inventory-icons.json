@@ -401,51 +401,9 @@
   },
   {
     "kind": "token",
-    "key": "pursuit",
-    "iconType": "auto",
-    "description": "追擊信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
-    "key": "arcane",
-    "iconType": "auto",
-    "description": "魔導信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
-    "key": "echo",
-    "iconType": "auto",
-    "description": "迴響信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
-    "key": "hunt",
-    "iconType": "auto",
-    "description": "狩獵信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
     "key": "prayer",
     "iconType": "auto",
     "description": "祈禱信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
-    "key": "revival",
-    "iconType": "auto",
-    "description": "復甦信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
-    "key": "plunder",
-    "iconType": "auto",
-    "description": "掠奪信物：所有夥伴通用的單一信物。"
-  },
-  {
-    "kind": "token",
-    "key": "endurance",
-    "iconType": "auto",
-    "description": "持久信物：所有夥伴通用的單一信物。"
   },
   {
     "kind": "material",

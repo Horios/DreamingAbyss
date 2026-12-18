@@ -210,7 +210,7 @@
   const p=event.payload,x=unit(event.actorId);if(!p)return;
   if(event.type==='statusExpire'){
    if(p.kind==='supply')automaticSupplies();else if(p.kind==='control')EmberwildControlState.clear(x,p.control);
-   else if(p.kind==='effect')effects=effects.filter(f=>f.secondsId!==p.id);
+   else if(p.kind==='effect'){globalThis.EmberwildTokenRuntime?.expireEffect?.(effects.find(f=>f.secondsId===p.id),x);effects=effects.filter(f=>f.secondsId!==p.id);}
    else if(p.kind==='statusExpiry')EmberwildStatusCombatState.seconds.replaceInstances(statusList().filter(s=>s.id!==p.id));
    return;
   }
@@ -239,7 +239,7 @@
     }
    }
   }else if(p.kind==='token'){
-   const api=__EMBERWILD_TOKEN_TEST,g=api.item(x);if(g&&g.snapshot.ability.event==='round')api.trigger(x,'round');
+   __EMBERWILD_TOKEN_TEST.makePermanent(x);engine.removeStatus('token:'+key(x));
   }
  }
  function periodic(event){
@@ -350,7 +350,7 @@
    spawnGroup();ended=false;encounterStart=partyClock;syncRoster();startEncounterTimers();
    const before=new Set(effects);
    for(const h of heroes()){
-    __EMBERWILD_TOKEN_TEST.ensureBattle(h);const g=__EMBERWILD_TOKEN_TEST.item(h);if(g?.snapshot.ability.event==='round'){const t=tokenTiming(g);addTimer('token:'+key(h),key(h),null,t.triggerIntervalSeconds,{kind:'token'});const timer=engine.statuses.find(s=>s.id==='token:'+key(h));timer.next=engine.now+Math.round(t.firstTriggerSeconds*1e6);}
+    startTokenTimer(h);
    }
    scheduleEffects(before,null,null);
   }else if(!engine.actors.length||needsRoster){
@@ -358,9 +358,7 @@
    encounterStart=partyClock;syncRoster();if(fresh)startEncounterTimers();
    const before=new Set(effects);
    for(const h of heroes()){
-    __EMBERWILD_TOKEN_TEST.ensureBattle(h);const g=__EMBERWILD_TOKEN_TEST.item(h);if(g?.snapshot.ability.event==='round'){
-     const t=tokenTiming(g);addTimer('token:'+key(h),key(h),null,t.triggerIntervalSeconds,{kind:'token'});engine.statuses.find(s=>s.id==='token:'+key(h)).next=engine.now+Math.round(t.firstTriggerSeconds*1e6);
-    }
+    startTokenTimer(h);
    }
    scheduleEffects(before,null,null);
   }
@@ -381,7 +379,8 @@
   if(finish()){scheduledAt=mono()+config().encounterDelaySeconds;return {delaySeconds:config().encounterDelaySeconds};}
   next=engine.nextEvent();scheduledAt=next?next.at/1e6:mono()+config().actionReferenceSeconds;return {delaySeconds:Math.max(.000001,scheduledAt-mono())};
  }
- function tokenTiming(g){const a=g?.snapshot?.ability;if(a?.timing)return a.timing;return {cooldownSeconds:(a?.cooldown||0)*config().actionReferenceSeconds,durationSeconds:(a?.duration||0)*config().durationReferenceSeconds,triggerIntervalSeconds:config().durationReferenceSeconds,firstTriggerSeconds:(a?.threshold||1)*config().durationReferenceSeconds};}
+ // 狂戰: one timer per companion fires permanentAfterSeconds into the encounter.
+ function startTokenTimer(h){const api=__EMBERWILD_TOKEN_TEST;api.ensureBattle(h);const at=api.battleTimer(h);if(at===null)return;addTimer('token:'+key(h),key(h),null,at,{kind:'token'});const timer=engine.statuses.find(s=>s.id==='token:'+key(h));if(timer)timer.next=engine.now+Math.round(at*1e6);}
  function install(doc){
   source=doc;GAMEPLAY_SETTINGS.combat.seconds=copy(config());
   for(const [j,group] of ITEM_FORMS.entries())for(const [k,slot] of group.entries())for(const [i,form] of slot.entries()){const mana=doc.equipmentForms?.[j]?.[k]?.[i]?.mana;if(mana)form.mana=copy(mana);else delete form.mana;}
@@ -437,7 +436,7 @@
  globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
  globalThis.DreamingAbyssSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // v0.264: the action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
-  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,tokenTiming,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
+  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},
   // v0.215: the encounter size range for the deployed team (seconds-schema encounterByTeamSize).
   encounterRange(){return Schema.encounterRange(config().encounterByTeamSize,heroes().length);},

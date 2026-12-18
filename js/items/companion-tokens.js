@@ -2,55 +2,81 @@
 (()=>{
   'use strict';
   const M=EmberwildTokens,copy=M.copy;
-  let config=M.normalize(),context=null,extraDepth=0,preparingRound=false;
+  let config=M.normalize(),preparingRound=false;
   const combat=new Map();
+  // A buff made permanent stays until the encounter ends (token effects are cleared on resetEncounter).
+  const PERMANENT_SECONDS=86400;
   const companion=h=>!!h&&h.companionId!==undefined;
   const item=h=>companion(h)?h.bag.find(g=>M.isToken(g)&&g.id===h.tokenId&&M.canEquip(g,h)):null;
   function clear(h){if(h){combat.delete(memberKey(h));effects=effects.filter(e=>e.tokenOwner!==memberKey(h));}else{combat.clear();effects=effects.filter(e=>e.tokenOwner===undefined);}}
-  function runtime(h){const key=memberKey(h);if(!combat.has(key))combat.set(key,{round:partyClock,started:false,count:0,used:0,next:0,target:null,hits:0});return combat.get(key);}
+  function runtime(h){const key=memberKey(h);if(!combat.has(key))combat.set(key,{started:false,next:0,shieldNext:0,permanent:false});return combat.get(key);}
   const eventClock=()=>partyClock+(preparingRound?1:0);
-  function ready(h,event){const g=item(h),a=g?.snapshot.ability;if(!a||a.event!==event||h.hp<=0)return null;const r=runtime(h);if(eventClock()<r.next||a.maxTriggers>0&&r.used>=a.maxTriggers)return null;if(a.chance<=0||Math.random()>=a.chance)return null;r.used++;r.next=eventClock()+(DreamingAbyssSecondsCombat.tokenTiming(g).cooldownSeconds);return {g,a,r};}
-  function trigger(h,event,target=null){
-    const hit=ready(h,event);if(!hit)return false;const {g,a}=hit,v=battleStats(h),before=h.hp;
-    if(['attack','guard','critical','power'].includes(a.action)){
-      effects=effects.filter(e=>!(e.tokenOwner===memberKey(h)&&e.tokenId===g.id));
-      const duration=DreamingAbyssSecondsCombat.tokenTiming(g).durationSeconds;
-      effects.push({source:heroKey(h),skill:-1,target:heroKey(h),kind:a.action,value:a.value,until:eventClock()+duration,name:g.snapshot.name,tokenOwner:memberKey(h),tokenId:g.id});
-    }else if(a.action==='heal'){h.hp=Math.min(v.hp,h.hp+Math.round(healingAmount(h,v.hp*a.value)));if(h.hp>before)recordCombatContribution(h,'healing',h.hp-before);}
-    else if(a.action==='shield')applyPureShield(h,v.hp*a.value);
-    else if(a.action==='extraDamage'&&target?.hp>0&&!extraDepth){
-      extraDepth++;try{const dealt=resolveHit(target,v.atk*a.value,h,weaponElement(h),false,{tokenExtra:true});note(g.snapshot.name+'・追擊 → '+combatEnemyName(target)+' '+combatHitText(target,dealt,false),'playerDamage');}finally{extraDepth--;}
-    }
+  const buffActive=(h,g)=>effects.some(e=>e.tokenOwner===memberKey(h)&&e.tokenId===g.id&&e.tokenBuff&&e.until>eventClock());
+  function applyBuffs(h,g,t,seconds){
+    effects=effects.filter(e=>!(e.tokenOwner===memberKey(h)&&e.tokenId===g.id&&e.tokenBuff));
+    for(const b of t.buffs)effects.push({source:heroKey(h),skill:-1,target:heroKey(h),kind:b.kind,value:b.value,until:eventClock()+seconds,name:g.snapshot.name,tokenOwner:memberKey(h),tokenId:g.id,tokenBuff:true});
+  }
+  // Buff tokens (守護 on hits taken, 狂戰 on enemy deaths): cooldown per companion; 狂戰 refreshes its duration during the cooldown.
+  function triggerBuff(h,event){
+    const g=item(h),a=g?.snapshot.ability,t=M.tierOf(g);if(!t?.buffs?.length||a.event!==event||!(h.hp>0))return false;
+    const r=runtime(h);if(r.permanent)return false;
+    if(eventClock()<r.next){if(a.refreshDuringCooldown&&buffActive(h,g)){applyBuffs(h,g,t,t.durationSeconds);return true;}return false;}
+    r.next=eventClock()+(t.cooldownSeconds||0);applyBuffs(h,g,t,t.durationSeconds);
     note(characterName(h)+'・'+g.snapshot.name+' 觸發','playerAction');return true;
   }
-  function ensureBattle(h){if(!companion(h)||h.hp<=0||!foes.some(e=>e.hp>0))return;const r=runtime(h);if(!r.started){r.started=true;r.round=eventClock();trigger(h,'battleStart');}}
+  // 狂戰: from permanentAfterSeconds into the encounter the buff lasts until the encounter ends.
+  function makePermanent(h){
+    const g=item(h),a=g?.snapshot.ability,t=M.tierOf(g);if(!t?.buffs?.length||a.permanentAfterSeconds===undefined||!(h.hp>0))return false;
+    const r=runtime(h);if(r.permanent)return false;r.permanent=true;applyBuffs(h,g,t,PERMANENT_SECONDS);
+    note(characterName(h)+'・'+g.snapshot.name+' 戰鬥持續，效果維持到戰鬥結束','playerAction');return true;
+  }
+  // 守護 shield: rolled on every hit taken, with its own cooldown; the part not yet absorbed is removed when it expires.
+  function shieldProc(h){
+    const g=item(h),p=M.tierOf(g)?.shieldProc;if(!p||!(h.hp>0)||g.snapshot.ability.event!=='receivedHit')return false;
+    const r=runtime(h);if(eventClock()<r.shieldNext||Math.random()>=p.chance)return false;
+    r.shieldNext=eventClock()+p.cooldownSeconds;
+    const res=applyPureShield(h,stats(h).hp*p.hpPct),added=res.current-res.previous;
+    if(added>0)effects.push({source:heroKey(h),skill:-1,target:heroKey(h),kind:'tokenShield',value:0,amount:added,until:eventClock()+p.durationSeconds,name:g.snapshot.name,tokenOwner:memberKey(h),tokenId:g.id});
+    note(characterName(h)+'・'+g.snapshot.name+' → 獲得護盾 '+Math.round(added),'playerAction');return true;
+  }
+  function expireEffect(fx,x){if(fx?.kind==='tokenShield'&&x)x.shield=Math.max(0,(Number(x.shield)||0)-Math.min(Number(x.shield)||0,fx.amount||0));}
+  function ensureBattle(h){if(!companion(h)||h.hp<=0||!foes.some(e=>e.hp>0))return;runtime(h).started=true;}
+  // Seconds after the encounter start at which the token's timer fires (狂戰's permanent buff), or null.
+  function battleTimer(h){const a=item(h)?.snapshot.ability;return a?.permanentAfterSeconds??null;}
   function afterDamage(h,e,before,after){
     if(!companion(h)||before<=0)return;if(after<=0){clear(h);return;}if(after>=before)return;
-    ensureBattle(h);trigger(h,'receivedHit',e);const a=item(h)?.snapshot.ability;if(a?.event==='lowHealth'&&h.hp/stats(h).hp<=a.threshold)trigger(h,'lowHealth',e);
+    ensureBattle(h);triggerBuff(h,'receivedHit');shieldProc(h);
   }
-  // v0.261: system-effect skills (taunt, guard, slow) are resolved by the skill system without reaching castPartySkill below; it reports the cast here.
-  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:h=>{ensureBattle(h);return trigger(h,'skillCast');}};
+  function enemyDied(){for(const h of party.members.filter(x=>companion(x)&&x.hp>0))triggerBuff(h,'enemyDeath');}
+  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:()=>false,expireEffect};
   const baseResolve=resolveHit;
   resolveHit=function(e,amount,h,element,crit,options={}){
-    if(!e||!h)return 0;ensureBattle(h);const before=e.hp,g=item(h),a=g?.snapshot.ability;
-    if(!extraDepth&&a){
-      if(a.event==='sameTarget'&&context?.kind==='basic'&&context.h===h){const r=runtime(h);if(r.target===e.id)r.hits++;else{r.target=e.id;r.hits=1;}if(r.hits>=a.threshold&&ready(h,'sameTarget'))amount*=1+a.value;}
-      if(context?.h===h&&a.action==='damageBonus'&&a.event===(context.kind==='active'?'activeSkill':context.kind==='proc'?'procSkill':'')){if(context.bonus===undefined)context.bonus=!!ready(h,a.event);if(context.bonus)amount*=1+a.value;}
-    }
+    if(!e||!h)return 0;ensureBattle(h);const before=e.hp;
     const dealt=baseResolve(e,amount,h,element,crit,options);
-    if(!extraDepth&&companion(h)&&dealt>0){trigger(h,'damage',e);if(context?.kind==='basic'&&context.h===h)trigger(h,'basicHit',e);if(before>0&&e.hp<=0)trigger(h,'kill',e);}
+    if(before>0&&e.hp<=0&&foes.includes(e))enemyDied();
     return dealt;
   };
-  const baseBasic=performHeroBasic;
-  performHeroBasic=function(h){ensureBattle(h);const previous=context;context={h,kind:'basic'};try{return baseBasic(h);}finally{context=previous;}};
+  const vitals=()=>living().map(x=>({x,hp:x.hp,shield:Math.max(0,Number(x.shield)||0)}));
+  // 祈禱: healing and shield skills (active and proc) gain healingBonus; the legendary tier may echo a share of the
+  // unboosted amount as the other effect to the whole party (heal → shield, shield → heal).
+  function convert(h,g,t,effect,rows){
+    const p=t.convertProc;if(!p||Math.random()>=p.chance)return;
+    const gained=rows.reduce((n,r)=>n+Math.max(0,(effect==='heal'?r.x.hp-r.hp:Math.max(0,Number(r.x.shield)||0)-r.shield)),0);
+    const amount=gained/(1+t.healingBonus)*p.pct;if(!(amount>0))return;
+    for(const x of living()){
+      if(effect==='heal')applyPureShield(x,amount);
+      else{const hp=x.hp;x.hp=Math.min(stats(x).hp,x.hp+amount);if(x.hp>hp)recordCombatContribution(h,'healing',x.hp-hp);}
+    }
+    note(characterName(h)+'・'+g.snapshot.name+' → 全體'+(effect==='heal'?'獲得護盾 ':'回復生命 ')+Math.round(amount),'playerAction');
+  }
   const baseCast=castPartySkill;
   castPartySkill=function(h,id,v){
-    ensureBattle(h);const sk=coreSkillById(h?.job,id),previous=context;context={h,kind:sk?.[1]==='active'?'active':'proc'};
-    try{
-      const a=item(h)?.snapshot.ability,healing=['heal','shield'].includes(sk?.[5]);let reserved=null;
-      if(healing&&a?.action==='healingBonus'&&a.event===(context.kind==='active'?'activeSkill':'procSkill')){const r=runtime(h),before={used:r.used,next:r.next};if(ready(h,a.event)){reserved={r,before};v={...(v||battleStats(h)),atk:(v||battleStats(h)).atk*(1+a.value)};}}
-      const out=baseCast(h,id,v);if(out!==false)trigger(h,'skillCast');else if(reserved)Object.assign(reserved.r,reserved.before);return out;
-    }finally{context=previous;}
+    ensureBattle(h);const sk=coreSkillById(h?.job,id),g=item(h),t=M.tierOf(g),effect=sk?.[5];
+    if(!(['heal','shield'].includes(effect)&&g?.snapshot.ability.event==='healCast'&&t?.healingBonus>0))return baseCast(h,id,v);
+    const base=v||battleStats(h),rows=vitals();
+    const out=baseCast(h,id,{...base,atk:base.atk*(1+t.healingBonus)});
+    if(out!==false)convert(h,g,t,effect,rows);
+    return out;
   };
   globalThis.EmberwildTokenCombatState={pack:()=>[...combat],restore:rows=>{combat.clear();for(const [k,v] of rows||[])combat.set(k,v);}};
   const baseReset=resetEncounter;
@@ -58,14 +84,14 @@
   // Token changes made during an encounter clear that companion's token state when the next encounter spawns.
   const deferredClear=new Set(),baseSpawn=spawnGroup;
   spawnGroup=function(...args){for(const key of deferredClear){const h=partyMember(key);if(h)clear(h);}deferredClear.clear();return baseSpawn.apply(this,args);};
-  function makeToken(id,quality=null){const d=config.catalog.find(x=>x.id===id);if(!d)return null;const q=quality??d.quality;const g={id:uid(),type:M.TYPE,tokenId:d.id,name:d.name,slot:4,job:0,tier:1,rar:q,plus:0,affix:[],locked:false,snapshot:copy(d),qualityMultipliers:copy(config.qualityMultipliers)};M.validateItem(g,RULES.enhanceMax);return g;}
+  function makeToken(id,quality=null){const d=config.catalog.find(x=>x.id===id);if(!d)return null;const q=quality??d.quality;const g={id:uid(),type:M.TYPE,tokenId:d.id,name:d.name,slot:4,job:0,tier:1,rar:q,plus:0,affix:[],locked:false,snapshot:copy(d)};M.validateItem(g,RULES.enhanceMax);return g;}
   function addToken(g){ensureSharedGear();addGear(g);}
   globalThis.createCompanionToken=makeToken;
   // v0.172: the skill a companion's worn token carries after a skill extraction (skill-extraction.js).
   globalThis.__EMBERWILD_TOKEN_SKILL=h=>item(h)?.extractedSkillId||null;
   globalThis.grantConfiguredToken=function(id,rng=Math.random){
     const def=config.catalog.find(t=>t.id===id);if(!def)return null;
-    const quality=def.qualityFixed?def.quality:M.weighted([0,1,2,3],config.drop.qualityWeights,rng),g=makeToken(id,quality);addToken(g);return g;
+    const quality=def.qualityFixed?def.quality:M.weighted([0,1,2,3],M.qualityWeights(config.drop,'normal'),rng),g=makeToken(id,quality);addToken(g);return g;
   };
   function tokenDropChance(e){
     // Match ordinary equipment rules for this monster/kind/difficulty, including
@@ -78,7 +104,7 @@
     const d=config.drop;if(!M.eligible(d,e)||(monsterCatalogEntry(e.monsterId)?.maxDrops??e.maxDrops??99)===0)return [];
     const pool=config.catalog.filter(t=>M.eligible(t.drop,e));if(!pool.length)return [];
     if(rng()>=tokenDropChance(e))return [];
-    const def=M.weighted(pool,pool.map(t=>t.drop.weight),rng),quality=M.weighted([0,1,2,3],d.qualityWeights,rng);if(!def||quality===null)return [];
+    const def=M.weighted(pool,pool.map(t=>t.drop.weight),rng),quality=M.weighted([0,1,2,3],M.qualityWeights(d,e.kind),rng);if(!def||quality===null)return [];
     const g=makeToken(def.id,def.qualityFixed?def.quality:quality);addToken(g);return [g];
   }
   const baseDrops=rollConfiguredDrops;
@@ -87,7 +113,7 @@
   packParty=function(){const d=basePack();d.companionEquipmentVersion=M.VERSION;for(const h of d.members){h.tokenId??=null;if(h.companionId!==undefined)h.equipped=Array(5).fill(null);}return d;};
   const baseLoad=loadParty;
   loadParty=function(data){const out=baseLoad(M.prepareSave(data,RULES.bagCapacity));syncTokens();for(const h of party.members.filter(companion))withHero(h,clampVitals);return out;};
-  function syncTokens(){if(!party)return;for(const g of state.bag.filter(M.isToken)){const d=config.catalog.find(x=>x.id===g.tokenId);if(d){g.snapshot=copy(d);g.name=d.name;g.qualityMultipliers=copy(config.qualityMultipliers);}}for(const h of party.members.filter(companion)){const g=findGear(h.tokenId);if(g&&!M.canEquip(g,h))h.tokenId=null;}}
+  function syncTokens(){if(!party)return;for(const g of state.bag.filter(M.isToken)){const d=config.catalog.find(x=>x.id===g.tokenId);if(d){g.snapshot=copy(d);g.name=d.name;}}for(const h of party.members.filter(companion)){const g=findGear(h.tokenId);if(g&&!M.canEquip(g,h))h.tokenId=null;}}
   const baseValidate=validateBalanceConfig;
   validateBalanceConfig=function(input){const next=M.normalize(input?.companionTokens),out=baseValidate(input);for(const d of [next.drop,...next.catalog.map(x=>x.drop)])if(d.maps.some(i=>!out.balanceSettings.maps.catalog[i])||d.monsters.some(id=>!out.balanceSettings.monsters.catalog.some(m=>m.id===id)))throw Error('信物掉落指定了不存在的地圖或怪物');out.companionTokens=next;return out;};
   const baseExport=exportableBalance;
@@ -121,7 +147,7 @@
   const baseEnhance=enhance;
   enhance=function(id){const h=gearWearer(id),out=baseEnhance(id);if(h)withHero(h,clampVitals);return out;};
   try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companionTokens)config=M.normalize(saved.companionTokens);}catch(e){console.warn('信物設定載入失敗',e);}
-  globalThis.__EMBERWILD_TOKEN_TEST={makeToken,rollTokens,tokenDropChance,trigger,ensureBattle,clear,item,ready,get config(){return copy(config);},get combat(){return combat;}};
+  globalThis.__EMBERWILD_TOKEN_TEST={makeToken,rollTokens,tokenDropChance,triggerBuff,makePermanent,shieldProc,battleTimer,ensureBattle,clear,item,get config(){return copy(config);},get combat(){return combat;}};
   // UI is below so all controls use the same validated mutations above.
   function tokenStatsText(g){
     // Merge identical stat targets after quality and enhancement scaling.
@@ -136,18 +162,22 @@
       .replace(/角色總攻擊力/g,'攻擊力').replace(/角色最大生命/g,'生命上限').replace(/角色總防禦/g,'防禦力')
       .replace(/此武器攻擊屬性/g,'普攻屬性').replace('（固定屬性 basicElement）','')).join(' / ');
   }
+  const pct=n=>Number((n*100).toFixed(2));
+  // The special ability text of the token's own quality.
   function abilityText(g){
-    const a=g.snapshot.ability,t=DreamingAbyssSecondsCombat.tokenTiming(g),percent=Number((a.value*100).toFixed(2)),chance=Number((a.chance*100).toFixed(2));
-    const action={attack:`攻擊力提升 ${percent}%`,guard:`受到的傷害減少 ${percent}%`,critical:`暴擊率提升 ${percent}%`,power:`技能威力提升 ${percent}%`,heal:`回復生命上限 ${percent}% 的生命`,shield:`獲得生命上限 ${percent}% 的護盾`,extraDamage:`追加攻擊力 ${percent}% 的傷害`,damageBonus:`傷害增幅 ${percent}%`,healingBonus:`治療與護盾效果增幅 ${percent}%`}[a.action];
-    const event={battleStart:'戰鬥開始時',kill:'擊殺敵人時',receivedHit:'受到傷害時',basicHit:'普攻命中時',skillCast:'施放技能後',damage:'造成傷害時',sameTarget:`連續普攻同一目標達 ${a.threshold} 次後`,lowHealth:`受到傷害且生命不高於 ${Number((a.threshold*100).toFixed(2))}% 時`,round:t?`戰鬥 ${t.firstTriggerSeconds} 秒起，每 ${t.triggerIntervalSeconds} 秒`:`戰鬥第 ${a.threshold} 回合起，每回合`}[a.event];
-    const skill=a.event==='activeSkill'?'主動技能':a.event==='procSkill'?'觸發技能':null;
-    const text=skill?`${skill}${action}`:`${event}${action}`;
-    const extras=[];
-    if(a.chance<1)extras.push(`觸發機率 ${chance}%`);
-    if(a.duration)extras.push(t?`持續 ${t.durationSeconds} 秒`:`持續 ${a.duration} 回合`);
-    if(a.cooldown||t?.cooldownSeconds)extras.push(t?`冷卻 ${t.cooldownSeconds} 秒`:`冷卻 ${a.cooldown} 回合`);
-    if(a.maxTriggers)extras.push(`每場最多 ${a.maxTriggers} 次`);
-    return [text,...extras].join(' · ');
+    const a=g.snapshot.ability,t=M.tierOf(g);if(!t)return '';
+    const buff=b=>({guard:`受到的傷害減少 ${pct(b.value)}%`,attack:`攻擊力提升 ${pct(b.value)}%`,speedPct:`速度提升 ${Number(b.value.toFixed(2))}%`})[b.kind];
+    const parts=[];
+    if(a.event==='healCast'){
+      parts.push(`施放治療或護盾技能時，治療與護盾效果提升 ${pct(t.healingBonus)}%`);
+      if(t.convertProc)parts.push(`${pct(t.convertProc.chance)}% 機率將本次加成前治療量的 ${pct(t.convertProc.pct)}% 轉為全體護盾（護盾技能則轉為全體回復）`);
+    }else{
+      parts.push(`${a.event==='receivedHit'?'受到傷害時':'有敵人死亡時'}，${t.buffs.map(buff).join('、')}，持續 ${t.durationSeconds} 秒${t.cooldownSeconds?`，冷卻 ${t.cooldownSeconds} 秒`:''}`);
+      if(a.refreshDuringCooldown)parts.push('冷卻中有敵人死亡時刷新持續時間');
+      if(a.permanentAfterSeconds!==undefined)parts.push(`戰鬥 ${a.permanentAfterSeconds} 秒後效果維持到戰鬥結束`);
+      if(t.shieldProc)parts.push(`受到傷害時 ${pct(t.shieldProc.chance)}% 機率獲得生命上限 ${pct(t.shieldProc.hpPct)}% 的護盾，持續 ${t.shieldProc.durationSeconds} 秒，冷卻 ${t.shieldProc.cooldownSeconds} 秒`);
+    }
+    return parts.join(' · ');
   }
   function tokenDescription(g){return (globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('token',g.tokenId)??'').replace(/(?:所有)?夥伴通用的?單一信物[。]?/g,'').replace(/^[^：]*：\s*$/,'').trim();}
   globalThis.companionTokenJobLabel=g=>g.snapshot.job===undefined||g.snapshot.job==='all'?'通用':CLASSES[g.snapshot.job].name;
@@ -155,7 +185,7 @@
   globalThis.companionTokenDescription=tokenDescription;
   globalThis.companionTokenAbilityText=abilityText;
   function tokenIcon(g){
-    const key=({berserk:'swords',guardian:'shield',pursuit:'crosshair',arcane:'wand-sparkles',echo:'audio-lines',hunt:'bow-arrow',prayer:'hand-heart',revival:'heart-pulse',plunder:'droplets',endurance:'hourglass'})[g.tokenId]||'medal';
+    const key=({berserk:'swords',guardian:'shield',prayer:'hand-heart'})[g.tokenId]||'medal';
     return `<span class="inventory-item-icon effect-quality-${g.rar}" aria-hidden="true">${globalThis.__EMBERWILD_INVENTORY_ICON?.('token',g.tokenId,'lucide:'+key,{size:26})||__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+key,[],{size:26})}</span>`;
   }
   function tokenIdentity(g){return `<div class="token-identity">${tokenIcon(g)}<b>${equipmentNameHTML(g)}</b><span class="tag token-job-tag">${esc(companionTokenJobLabel(g))}</span>${g.extractedSkillId?'<span class="tag token-skill-tag" title="擁有萃取技能">技</span>':''}${gearWearer(g.id)?`<span class="small token-wearer">${esc(characterName(gearWearer(g.id)))} · 已裝備</span>`:''}</div>`;}

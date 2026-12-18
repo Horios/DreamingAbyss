@@ -3385,3 +3385,17 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 ## v0.343.12 修正技能改 id 後探索中存檔無法讀取
 
 - `js/combat/battle-configuration.js`：探索中存檔的戰鬥配置快照記錄已學技能與被動啟用狀態。洛恩被動從 `lorne-attack-boost` 改為 `lorne-veteran-respite` 後，快照裡的舊 id 找不到技能，驗證丟出「戰鬥配置角色無效」，主要存檔與備份都被拒。改為驗證前先移除不存在的技能 id。
+
+## v0.344 夥伴信物重製：三種信物、稀有度只影響特殊效果
+
+設計見 `docs/COMPANION_TOKEN_REDESIGN_2026-12-18.md`。
+
+- 信物縮減為守護（坦克）、狂戰（輸出）、祈禱（治療）三種；移除追擊、魔導、迴響、狩獵、復甦、掠奪、持久。
+- 信物設定 `schemaVersion` 升為 2：特殊能力改為 `ability.tiers`，每個品質一筆；移除 `qualityMultipliers`，基礎數值只受強化影響。
+- 掉落品質改為 `drop.qualityWeightsByKind`：小怪普通／精良、菁英精良／稀有、BOSS 稀有／傳說。
+- 守護：受擊減傷；稀有以上受擊時機率獲得護盾（獨立冷卻 10 秒，持續 5 秒）。
+- 狂戰：有敵人死亡時加速度（稀有以上加攻擊），冷卻中刷新持續；戰鬥 20 秒後效果維持到戰鬥結束。
+- 祈禱：治療與護盾技能加成；傳說 5% 機率把加成前量的 10% 轉為全體護盾或全體回復。
+- 全遊戲護盾規則改為疊加，上限為自身最大生命 80%（`js/core/core-game.js` 的 `applyPureShield`）。
+- 舊存檔：移除的信物依定位轉為守護或狂戰，保留品質、強化、鎖定與萃取技能（`EmberwildTokens.prepareSave`）。v1 信物設定載入時換成 v2 預設。
+- 新增 `tests/companion-token-model.test.cjs`。

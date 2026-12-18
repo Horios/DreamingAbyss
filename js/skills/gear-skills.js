@@ -224,8 +224,7 @@
       const scale=Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1;
       const amount=Math.max(8,Math.round((profileV.atk*(Number(sk.power)||0.45)+profileV.hp*0.06)*scale));
       for(const ally of allies){
-        if(typeof applyPureShield==='function')applyPureShield(ally,amount);
-        else ally.shield=Math.max(Number(ally.shield)||0,amount);
+        applyPureShield(ally,amount);
         globalThis.EmberwildBattleEffects?.result?.('shield',ally,h,{amount});
       }
       note(characterName(h)+'・'+sk.name+' → 全隊獲得護盾 '+amount);
