@@ -90,6 +90,7 @@
     if(o.lockedReason)return `<span class="shop-inline-controls"><span class="small">${price.toLocaleString()} 金幣 · ${attr(o.lockedReason)}</span></span>`;
     let action='';
     if(o.shopType==='equipment')action=`<input type="number" min="1" max="100" step="1" value="1" aria-label="購買份數"><button onclick="buyEquipmentShopOffer(${id},Number(this.previousElementSibling.value))" ${off}>購買</button>`;
+    else if(o.shopType==='fixed'&&!o.sold)action=`<input type="number" min="1" max="100" step="1" value="1" aria-label="購買份數"><button onclick="buyFixedShopOffer(${id},Number(this.previousElementSibling.value))" ${off}>購買</button>`;
     else if(['market','fixed'].includes(o.shopType))action=`<button onclick="${o.shopType==='market'?'buyMarketOffer':'buyFixedShopOffer'}(${id})" ${off}>${o.sold?attr(o.soldLabel||'已售完'):'購買'}</button>`;
     return `<span class="shop-inline-controls"><span class="small">${attr(o.detailLabel||'商品數量')} ${attr(o.detailQuantity??o.count??1)} · ${price.toLocaleString()} 金幣${poor?' · <span class="shop-poor">金幣不足</span>':''}</span><span class="shop-inline-actions">${action}</span></span>`;
   }

@@ -139,7 +139,8 @@
   globalThis.purchaseShopOffer=purchase;
   buyMarketOffer=function(id){const raw=party?.market?.offers?.find(x=>x.id===id);if(!raw||raw.sold||!marketOfferIsListed(raw))return;const offer=resolvedOffer(raw);purchase(offer,marketOfferName(raw),value=>{raw.sold=value;});};
   function fixedOffer(rule){return {kind:rule.type,key:rule.key,qty:rule.quantity,price:Math.min(1e9,Math.round(rule.quantity*unitPrice(rule)))};}
-  globalThis.buyFixedShopOffer=function(id){const rule=SHOP_SETTINGS.fixedOffers.entries.find(x=>x.id===id&&x.enabled);if(!rule)return;const offer=fixedOffer(rule);purchase(offer,offerName(offer,rule));};
+  // 固定商品可指定份數（1~100），數量與價格依份數相乘。
+  globalThis.buyFixedShopOffer=function(id,quantity=1){const rule=SHOP_SETTINGS.fixedOffers.entries.find(x=>x.id===id&&x.enabled);if(!rule)return;const n=Math.floor(Number(quantity));if(!Number.isSafeInteger(n)||n<1||n>100)return toast('請輸入 1～100 的購買份數');const offer=fixedOffer(rule),total={...offer,qty:offer.qty*n,price:offer.price*n};if(!Number.isSafeInteger(total.price)||total.price>1e12)return toast('金額過大');purchase(total,offerName(offer,rule));};
   buySupply=function(id){const rule=SHOP_SETTINGS.fixedOffers.entries.find(x=>x.enabled&&x.type==='item'&&x.key===id);if(!rule)return toast('此商品目前未上架');return buyFixedShopOffer(rule.id);};
   buyPotion=function(){return buySupply('heal_small');};
   globalThis.buyHealingPotion=function(id){if(!isHealPotion(SHOP.find(x=>x.id===id)))return;return buySupply(id);};

@@ -3417,3 +3417,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `js/core/core-game.js`：相剋表抽成 `ELEMENT_STRENGTHS`，`elementFactor` 與圖鑑共用。
 - `js/combat/combat-contribution.js`：夥伴 key 改為字串 id 後，記錄與隊伍簽章只接受整數，夥伴的傷害、承傷、治療都被丟掉。改為數字與字串 key 都接受。
 - 新增 `tests/combat-contribution-keys.test.cjs`。
+
+## v0.344.04 固定商品（藥水等）可指定購買份數
+
+- `js/items/shop-inventory.js`：`buyFixedShopOffer(id,份數)` 接受 1～100 份，數量與價格依份數相乘；`buySupply`、`buyPotion` 仍買 1 份。
+- `js/ui/item-presentation.js`：固定商品的購買按鈕前加上份數輸入框，與裝備商店相同。
