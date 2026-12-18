@@ -95,11 +95,6 @@
     "schemaVersion": 2,
     "drop": {
       "enabled": true,
-      "chanceByDifficulty": [
-        0.008,
-        0.012,
-        0.016
-      ],
       "qualityWeightsByKind": {
         "normal": [
           70,

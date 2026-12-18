@@ -11,7 +11,7 @@
   // v2 (2026-12-18): quality changes only the special ability (one tier per quality); base stats scale with enhancement only.
   const guardTier=(value,shield)=>({buffs:[{kind:'guard',value}],durationSeconds:6,cooldownSeconds:8,...(shield?{shieldProc:{chance:shield[0],hpPct:shield[1],durationSeconds:5,cooldownSeconds:10}}:{})});
   const berserkTier=(atk,speed,cooldownSeconds)=>({buffs:[...(atk?[{kind:'attack',value:atk}]:[]),{kind:'speedPct',value:speed}],durationSeconds:5,cooldownSeconds});
-  const defaults={schemaVersion:VERSION,drop:{enabled:true,chanceByDifficulty:[.008,.012,.016],qualityWeightsByKind:{normal:[70,30,0,0],elite:[0,70,30,0],boss:[0,0,80,20]},minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss']},catalog:[
+  const defaults={schemaVersion:VERSION,drop:{enabled:true,qualityWeightsByKind:{normal:[70,30,0,0],elite:[0,70,30,0],boss:[0,0,80,20]},minLevel:1,maxLevel:60,maps:[],monsters:[],kinds:['normal','elite','boss']},catalog:[
     token('guardian','守護信物',[fx('flatHp',10),fx('flatDefense',2),{key:'elementResistPct',value:3,element:'physical'}],{event:'receivedHit',tiers:[guardTier(.10),guardTier(.13),guardTier(.18,[.10,.20]),guardTier(.20,[.20,.25])]}),
     token('berserk','狂戰信物',[fx('flatAttack',2),fx('critDamage',5),fx('flatHp',6)],{event:'enemyDeath',refreshDuringCooldown:true,permanentAfterSeconds:20,tiers:[berserkTier(0,5,5),berserkTier(0,8,4),berserkTier(.05,12,3),berserkTier(.10,15,2)]}),
     token('prayer','祈禱信物',[fx('flatAttack',2),fx('flatHp',8),fx('flatDefense',1)],{event:'healCast',tiers:[{healingBonus:.10},{healingBonus:.15},{healingBonus:.20},{healingBonus:.20,convertProc:{chance:.05,pct:.10}}]})
@@ -56,7 +56,7 @@
   const validWeights=w=>Array.isArray(w)&&w.length===4&&w.every(x=>number(x))&&w.some(x=>x>0);
   function validateDrop(d,global=false){
     assert(d&&typeof d.enabled==='boolean'&&integer(d.minLevel,1,60)&&integer(d.maxLevel,d.minLevel,60)&&Array.isArray(d.maps)&&d.maps.every(x=>integer(x,0,999))&&Array.isArray(d.monsters)&&d.monsters.every(ident)&&Array.isArray(d.kinds)&&d.kinds.every(x=>kinds.includes(x)),'信物掉落條件無效');
-    if(global){assert(Array.isArray(d.chanceByDifficulty)&&d.chanceByDifficulty.length===3&&d.chanceByDifficulty.every(x=>number(x,0,1))&&d.qualityWeights===undefined&&d.qualityWeightsByKind&&kinds.every(k=>validWeights(d.qualityWeightsByKind[k]))&&Object.keys(d.qualityWeightsByKind).every(k=>kinds.includes(k)),'信物掉落機率／品質權重無效');}else assert(number(d.weight),'信物掉落權重無效');
+    if(global){assert(d.chanceByDifficulty===undefined&&d.qualityWeights===undefined&&d.qualityWeightsByKind&&kinds.every(k=>validWeights(d.qualityWeightsByKind[k]))&&Object.keys(d.qualityWeightsByKind).every(k=>kinds.includes(k)),'信物品質權重無效');}else assert(number(d.weight),'信物掉落權重無效');
     return copy(d);
   }
   function validateDefinition(d){assert(d&&ident(d.id)&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=80&&!/[<>]/.test(d.name)&&(d.description===undefined||typeof d.description==='string'&&d.description.length<=2000)&&integer(d.quality,0,3)&&(d.qualityFixed===undefined||typeof d.qualityFixed==='boolean'),'信物定義無效');assert(d.job===undefined||['all','0','1','2','3'].includes(d.job),'信物職業無效');return {...copy(d),description:d.description??'',job:d.job??'all',effects:validateEffects(d.effects),ability:validateAbility(d.ability),drop:validateDrop(d.drop)};}
@@ -64,7 +64,9 @@
   function normalize(raw){
     if(raw===undefined||raw?.schemaVersion===1)return copy(defaults);
     assert(raw&&raw.schemaVersion===VERSION&&Array.isArray(raw.catalog)&&raw.catalog.length<=512&&raw.qualityMultipliers===undefined,'信物設定無效');
-    const out={...copy(raw),catalog:raw.catalog.map(d=>{const c=copy(d);migrateEffectList(c?.effects);return validateDefinition(c);}),drop:validateDrop(raw.drop,true)};
+    // The token drop chance follows the monster's equipment drop rules; the unused global chanceByDifficulty is dropped.
+    const drop=copy(raw.drop);if(drop&&typeof drop==='object')delete drop.chanceByDifficulty;
+    const out={...copy(raw),catalog:raw.catalog.map(d=>{const c=copy(d);migrateEffectList(c?.effects);return validateDefinition(c);}),drop:validateDrop(drop,true)};
     assert(new Set(out.catalog.map(x=>x.id)).size===out.catalog.length,'信物定義 ID 重複');return out;
   }
   const isToken=g=>g?.type===TYPE;

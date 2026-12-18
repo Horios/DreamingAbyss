@@ -3404,3 +3404,9 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/items/companion-tokens.js`：新增 `EmberwildTokenRuntime.scanDeaths`，每隻敵人死亡只觸發一次狂戰，不論死因。
 - `js/combat/seconds-runtime.js`：中毒結算擊殺時與每次時鐘推進時掃描敵人死亡。
+
+## v0.344.02 刪除信物設定中沒有使用的掉落機率欄位
+
+- 信物掉落機率一律等於該怪物至少掉一件裝備的機率，`companionTokens.drop.chanceByDifficulty` 從未被讀取，從資料、預設值與驗證中刪除。
+- 已存的平衡設定若仍有此欄位，載入時自動移除（`EmberwildTokens.normalize`）。
+- `js/ui/inventory-icon-model.js`：信物來源說明不再附帶此欄位。

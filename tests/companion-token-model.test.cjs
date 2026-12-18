@@ -47,6 +47,12 @@ test('invalid abilities are rejected',()=>{
   const shieldOnDeath=M.copy(M.defaults.catalog.find(t=>t.id==='berserk').ability);shieldOnDeath.tiers[0].shieldProc={chance:.1,hpPct:.2,durationSeconds:5,cooldownSeconds:10};assert.throws(()=>M.validateAbility(shieldOnDeath));
 });
 
+test('the unused global chanceByDifficulty is removed from stored catalogs',()=>{
+  assert.equal(published.drop.chanceByDifficulty,undefined);
+  const stored={...M.copy(M.defaults),drop:{...M.copy(M.defaults.drop),chanceByDifficulty:[.008,.012,.016]}};
+  assert.equal(M.normalize(stored).drop.chanceByDifficulty,undefined);
+});
+
 test('a v1 catalog is replaced by the v2 defaults',()=>{
   const out=M.normalize({schemaVersion:1,qualityMultipliers:[1,1.12,1.25,1.4],catalog:[],drop:{}});
   assert.deepEqual(out.catalog.map(t=>t.id).sort(),M.defaults.catalog.map(t=>t.id).sort());

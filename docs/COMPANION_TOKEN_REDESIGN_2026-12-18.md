@@ -112,3 +112,4 @@
 - `tiers`：四個品質各一筆。
 - 每筆可含 `buffs`（`guard`、`attack` 為比例，`speedPct` 為百分點）、`durationSeconds`、`cooldownSeconds`、`healingBonus`、`shieldProc`（`chance`、`hpPct`、`durationSeconds`、`cooldownSeconds`）、`convertProc`（`chance`、`pct`）。
 - 掉落設定 `drop.qualityWeightsByKind` 取代 `drop.qualityWeights`。
+- 信物掉落機率等於該怪物至少掉一件裝備的機率；沒有使用的全域 `drop.chanceByDifficulty` 已刪除（v0.344.02）。
