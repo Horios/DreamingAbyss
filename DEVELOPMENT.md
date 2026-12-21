@@ -3422,3 +3422,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/items/shop-inventory.js`：`buyFixedShopOffer(id,份數)` 接受 1～100 份，數量與價格依份數相乘；`buySupply`、`buyPotion` 仍買 1 份。
 - `js/ui/item-presentation.js`：固定商品的購買按鈕前加上份數輸入框，與裝備商店相同。
+
+## v0.344.05 修正信件附件中的舊版信物讓存檔無法載入
+
+- `js/core/save-validation.js`：信件附件的信物會在主流程 `EmberwildTokens.prepareSave` 之前經過背包驗證，仍帶 `qualityMultipliers` 的 v1 信物被判為「存檔信物無效」，整份存檔無法載入。驗證前先呼叫 `EmberwildTokens.migrateItem` 升級。
+- `js/items/companion-token-model.js`：`validateItem` 失敗時列出信物 id、出錯欄位與值。
