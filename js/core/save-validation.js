@@ -146,7 +146,8 @@ function validateSave(input,{companion=false}={}) {
     // v0.266: equipment has no tier, strength grade or stored base; gear past the +N cap is lowered to it.
     if(object(g)&&g.slot!==4){delete g.tier;delete g.powerTier;delete g.baseSnapshot;delete g.baseRuleVersion;}
     if(object(g)&&Number.isInteger(g.plus)&&g.plus>RULES.enhanceMax)g.plus=RULES.enhanceMax;
-    if(EmberwildTokens.isToken(g)){EmberwildTokens.validateItem(g,RULES.enhanceMax);if(ids.has(g.id))fail('信物 ID 重複');ids.add(g.id);continue;}
+    // v0.344 舊版信物（品質倍率、舊特殊能力）在驗證前升級；信件附件會在主流程的 prepareSave 之前經過這裡。
+    if(EmberwildTokens.isToken(g)){EmberwildTokens.migrateItem(g);EmberwildTokens.validateItem(g,RULES.enhanceMax);if(ids.has(g.id))fail('信物 ID 重複');ids.add(g.id);continue;}
     // Types 16/17/18 are persisted by later gameplay modules, so boot-time validation must accept them before those modules execute.
     if(!object(g)||typeof g.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(g.id)||ids.has(g.id)||typeof g.name!=='string'||g.name.length>80||/[<>]/.test(g.name)||!int(g.slot,0,3)||!int(g.rar,0,3)||!int(g.plus,0,RULES.enhanceMax)||!Array.isArray(g.affix)||g.affix.length>2)fail('裝備資料無效');
     ids.add(g.id);
