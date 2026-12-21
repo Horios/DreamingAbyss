@@ -71,7 +71,17 @@
   }
   const isToken=g=>g?.type===TYPE;
   const canEquip=(g,h)=>isToken(g)&&h?.companionId!==undefined&&(g.snapshot.job===undefined||g.snapshot.job==='all'||g.snapshot.job===String(h.job));
-  function validateItem(g,maxPlus=10){assert(isToken(g)&&ident(g.id)&&ident(g.tokenId)&&g.slot===4&&integer(g.job,0,0)&&integer(g.tier,1,12)&&integer(g.rar,0,3)&&integer(g.plus,0,maxPlus)&&typeof g.name==='string'&&g.name.length<=80&&!/[<>]/.test(g.name)&&Array.isArray(g.affix)&&g.affix.length===0&&(g.locked===undefined||typeof g.locked==='boolean')&&(g.extractedSkillId===undefined||ident(g.extractedSkillId))&&(g.extractedPrefix===undefined||typeof g.extractedPrefix==='string'&&g.extractedPrefix.length<=8&&!/[<>]/.test(g.extractedPrefix))&&(g.extractedSkillId===undefined)===(g.extractedPrefix===undefined)&&g.qualityMultipliers===undefined,'存檔信物無效');validateDefinition(g.snapshot);assert(g.snapshot.id===g.tokenId,'信物快照 ID 不符');return g;}
+  // Each check names its field so a rejected save says what is wrong.
+  function validateItem(g,maxPlus=10){
+    assert(isToken(g),'存檔信物無效：type');
+    const checks=[['id',ident(g.id)],['tokenId',ident(g.tokenId)],['slot',g.slot===4],['job',integer(g.job,0,0)],['tier',integer(g.tier,1,12)],['rar',integer(g.rar,0,3)],['plus',integer(g.plus,0,maxPlus)],
+      ['name',typeof g.name==='string'&&g.name.length<=80&&!/[<>]/.test(g.name)],['affix',Array.isArray(g.affix)&&g.affix.length===0],['locked',g.locked===undefined||typeof g.locked==='boolean'],
+      ['extractedSkillId',g.extractedSkillId===undefined||ident(g.extractedSkillId)],['extractedPrefix',g.extractedPrefix===undefined||typeof g.extractedPrefix==='string'&&g.extractedPrefix.length<=8&&!/[<>]/.test(g.extractedPrefix)],
+      ['extractedSkillId/extractedPrefix',(g.extractedSkillId===undefined)===(g.extractedPrefix===undefined)],['qualityMultipliers',g.qualityMultipliers===undefined]];
+    const bad=checks.filter(c=>!c[1]).map(c=>c[0]);
+    assert(!bad.length,`存檔信物無效（${String(g.id).slice(0,40)}）：${bad.join('、')}=${bad.map(k=>JSON.stringify(k.includes('/')?[g.extractedSkillId,g.extractedPrefix]:g[k])?.slice(0,60)).join('、')}`);
+    validateDefinition(g.snapshot);assert(g.snapshot.id===g.tokenId,'信物快照 ID 不符');return g;
+  }
   // Base stats: enhancement only (+5% per level by default); quality no longer scales them.
   function effectsFor(g,enhance=.05){const factor=1+g.plus*enhance;return g.snapshot.effects.map(e=>({...e,value:['basicElement','allCooldownReduction','skillCooldownReduction'].includes(e.key)?e.value:Number((e.value*factor).toFixed(6)),source:'token'}));}
   // The special ability of the token's own quality.
