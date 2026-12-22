@@ -2369,3 +2369,13 @@ button.item-slot:not(.item-slot-empty):hover,
 :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-summon{--card-accent:#3a7fa8;cursor:default}
 #app .seconds-battlefield .seconds-summon .seconds-charge.is-idle .seconds-next-action{opacity:.7}
 #app .seconds-battlefield .seconds-summon .battle-summon-icon{display:grid;place-items:center}
+
+/* v0.345.10 手機寬度：四隻以上敵人排成一列時縮小卡片內距，名稱不再被切掉；裝備欄的孔位標示移到名稱下方。 */
+@media(max-width:700px){
+  :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons.seconds-enemies:has(>.unit:nth-child(4))>.unit.seconds-unit>.seconds-face-main{padding:4px 2px 2px!important}
+  :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons.seconds-enemies:has(>.unit:nth-child(4))>.unit.seconds-unit .unit-title{width:100%!important;padding:1px 2px!important}
+  :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons.seconds-enemies:has(>.unit:nth-child(4))>.unit.seconds-unit .unit-title b{white-space:normal!important;font-size:11px!important;line-height:1.25!important}
+  #app .worn-slot-choice .item-slot{flex-wrap:wrap}
+  #app .worn-slot-choice .worn-socket-badge{margin-left:auto}
+  #app .worn-slot-choice .item-slot-name{flex:1 0 calc(100% - 46px)}
+}

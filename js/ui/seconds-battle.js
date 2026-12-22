@@ -194,7 +194,7 @@
     const skills=typeof globalThis.equippedRecoveryHealSkills==='function'?globalThis.equippedRecoveryHealSkills(member):[];
     if(!skills.length)return '';
     const mk=memberKey(member);
-    return `<label class="seconds-recovery-healer-row" data-recovery-healer="${esc(mk)}"><input type="checkbox" ${member.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${mk},this.checked)"><span>${esc(characterName(member))}</span><span class="tag">${esc(skills.map(sk=>sk.name).join('、'))}</span></label>`;
+    return `<label class="seconds-recovery-healer-row" data-recovery-healer="${esc(mk)}"><input type="checkbox" ${member.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${keyArg(member)},this.checked)"><span>${esc(characterName(member))}</span><span class="tag">${esc(skills.map(sk=>sk.name).join('、'))}</span></label>`;
   }).filter(Boolean).join('');
   const recoveryHealersBlock=`<div class="seconds-recovery-healers" data-recovery-healers><b>戰鬥外治療技能（加速脫戰恢復）</b>${recoveryHealerRows||'<small>目前上陣隊伍沒有配置可於戰鬥外施放的治療技能。</small>'}${recoveryHealerRows?'<small>啟用後，勝利進入脫戰恢復時會自動施放治療技能（消耗 MP），縮短等待回血時間。</small>':''}</div>`;
   // Threshold inputs mark an out-of-range value while typing, then clamp it on change and say what was used.

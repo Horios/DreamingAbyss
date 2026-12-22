@@ -222,11 +222,12 @@ function regionFamily(mi){return MAPS[mi].family??0;}
 function characterXp(){return 0;}function characterLevel(){return 1;}
 function legacySkillLevel(){const own=party?.legacySkillLevel;if(Number.isSafeInteger(own)&&own>0)return own;return Math.max(0,...(party?.members||[]).map(h=>Number.isSafeInteger(h.legacyLevel)?h.legacyLevel:0));}
 function levelRequirementMet(h,level){const need=Math.max(0,Math.floor(Number(level)||0));return need<=1||characterLevel(h)>=need||legacySkillLevel()>=need;}function mapRecommendedGearLevel(i){return Math.max(1,Math.round(MAPS[i]?.max||1));}function heroGearLevel(){return 0;}
-function mapBossDefeated(j,s=state){if(j<0)return true;const m=MAPS[j],id=GAMEPLAY_SETTINGS?.maps?.catalog?.[j]?.id;return !!m&&((s?.kills?.[m.boss?.[2]]||0)>0||s===party?.members?.[0]&&((party?.achievements?.bossKills?.[j]||0)>0||(id&&party?.mapClears?.[id]===true)));}
+function mapBossDefeated(j,s=state,data=party){if(j<0)return true;const m=MAPS[j],id=GAMEPLAY_SETTINGS?.maps?.catalog?.[j]?.id;return !!m&&((s?.kills?.[m.boss?.[2]]||0)>0||s===data?.members?.[0]&&((data?.achievements?.bossKills?.[j]||0)>0||(id&&data?.mapClears?.[id]===true)));}
 function mapUnlockPrevious(mi){for(let i=mi-1;i>=0;i--)if(MAPS[i]?.mobs?.length)return i;return -1;}
-function mapUnlocked(mi,s=state){if(!s||!Number.isInteger(mi)||!MAPS[mi])return false;
+// data：進度來源，預設為目前隊伍；讀檔檢查時隊伍尚未載入，傳入存檔資料。
+function mapUnlocked(mi,s=state,data=party){if(!s||!Number.isInteger(mi)||!MAPS[mi])return false;
  // Companions follow the protagonist's exploration.
- if(s.companionId!==undefined&&party?.members?.[0]&&party.members[0]!==s)s=party.members[0];return mapBossDefeated(mapUnlockPrevious(mi),s);}
+ if(s.companionId!==undefined&&data?.members?.[0]&&data.members[0]!==s)s=data.members[0];return mapBossDefeated(mapUnlockPrevious(mi),s,data);}
 function canVisit(mi,s=state){return mapUnlocked(mi,s);}
 function bossMaterial(mi,mode=state.difficulty||0){return (mode?'【'+MODES[mode].name+'】':'')+MAPS[mi].boss[2];}
 
@@ -572,7 +573,7 @@ function validateParty(data){
   result.members.push(h);
  }
  if(result.enlisted!==undefined){const keys=result.members.map(memberKey);if(!Array.isArray(result.enlisted)||!result.enlisted.length||new Set(result.enlisted).size!==result.enlisted.length||result.enlisted.some(k=>!keys.includes(k))||result.active.some(k=>!result.enlisted.includes(k)))throw Error('現役夥伴資料無效');if(!result.enlisted.includes(result.selected))result.selected=result.enlisted[0];}
- if(result.members[0].companionId!==undefined||new Set(result.members.map(memberKey)).size!==result.members.length||!result.members.some(h=>memberKey(h)===result.selected)||result.active.some(key=>!result.members.some(h=>memberKey(h)===key))||result.active.some(key=>!solo.canVisit(result.map,result.members.find(h=>memberKey(h)===key))))throw Error('隊伍角色或區域未解鎖');
+ if(result.members[0].companionId!==undefined||new Set(result.members.map(memberKey)).size!==result.members.length||!result.members.some(h=>memberKey(h)===result.selected)||result.active.some(key=>!result.members.some(h=>memberKey(h)===key))||!mapUnlocked(result.map,result.members[0],{members:result.members,achievements:data.achievements,mapClears:data.mapClears}))throw Error('隊伍角色或區域未解鎖');
  const tokenIds=new Set();for(const [i,h] of result.members.entries()){h.tokenId??=null;if(h.tokenId!==null&&(i===0||typeof h.tokenId!=='string'||tokenIds.has(h.tokenId)||!result.members.some(x=>x.bag.some(g=>g.id===h.tokenId&&EmberwildTokens.isToken(g)))))throw Error('信物穿戴關係無效');if(h.tokenId)tokenIds.add(h.tokenId);}
  return result;
 }

@@ -48,7 +48,9 @@
   .difficulty-panel,.pace-controls,.boss-meter-panel,.expedition-tools{display:none!important}
 
   /* Journal: show the useful live log first, move secondary data behind one disclosure. */
-  #app>.layout{grid-template-columns:150px minmax(0,1fr) clamp(235px,20vw,310px)!important}
+  /* 這段樣式排在手機樣式之後，桌面三欄只套用在 901px 以上，手機才會維持單欄。 */
+  @media(min-width:901px){#app>.layout{grid-template-columns:150px minmax(0,1fr) clamp(235px,20vw,310px)!important}}
+  @media(min-width:901px) and (max-width:1100px){#app>.layout{grid-template-columns:116px minmax(0,1fr) 245px!important}}
   .global-battle-journal{grid-template-rows:auto minmax(0,1fr) auto!important;gap:5px!important;padding:7px!important}
   .global-journal-head{max-height:none!important;overflow:visible!important}
   .global-journal-head .journal-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -63,7 +65,6 @@
   .global-battle-journal .journal-loot-list{max-height:145px;overflow:auto;margin-top:5px}
   .global-battle-journal .journal-loot-row{font-size:11px;padding:2px 0}
   @media(max-width:1100px){
-    #app>.layout{grid-template-columns:116px minmax(0,1fr) 245px!important}
     .text-battle-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}
     .battle-map-column.expedition-control-card{grid-column:1;grid-row:2;max-height:none}
   }

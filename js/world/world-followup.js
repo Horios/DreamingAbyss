@@ -18,8 +18,8 @@
     const scrubHero=h=>{if(!h||typeof h!=='object')return;if(Array.isArray(h.bag))h.bag.forEach(scrubGear);scrubBoard(h.board);};
     if(d.version===3){
       if(Array.isArray(d.members))d.members.forEach(scrubHero);
-      const activeRows=Array.isArray(d.active)&&Array.isArray(d.members)?d.active.map(key=>d.members.find(h=>(h?.companionId??h?.job)===key)).filter(Boolean):[];
-      const usable=i=>validMap(i)&&activeRows.length>0&&activeRows.every(h=>{try{return solo.canVisit(i,h);}catch{return false;}});
+      // 地圖開放只看主角的進度，夥伴跟隨主角。隊伍尚未載入，進度取自這份存檔。
+      const hero=Array.isArray(d.members)?d.members[0]:null,usable=i=>validMap(i)&&!!hero&&mapUnlocked(i,hero,d);
       if(!usable(d.map)){const fallback=MAPS.findIndex((_,i)=>usable(i));d.map=fallback>=0?fallback:0;}
       if(Array.isArray(d.members))for(const h of d.members)h.map=d.map;
 
