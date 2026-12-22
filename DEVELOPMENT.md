@@ -3474,3 +3474,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/equipment/equipment-stat-source.js`、`js/character/character-level-core.js`：首領裝備由一般裝備產生後改成首領身分，製作或掉落當下仍帶隨機外型與武器類型，讀檔時才清掉，背包圖示與排序在讀檔前後不同。改為取得時就清除，並套用職業的預設武器類型。
 - 新增 `tests/boss-gear-form.test.cjs`。
+
+## v0.345.05 冷卻詞綴在跨職業飾品上生效
+
+- `js/combat/seconds-runtime.js`：傳說詞綴「全主動技能冷卻」只計入裝備職業與穿戴者相同的裝備或護甲。飾品與共用副手全職業可穿，若以其他職業身分掉落，詞綴有標示但沒有效果。改為穿戴中的裝備一律計入。
+- 新增 `tests/cooldown-affix.test.cjs`。

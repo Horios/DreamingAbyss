@@ -23,7 +23,7 @@
  const cdr=()=>config().cooldownReduction||Schema.defaultCooldownReduction();
  function cdrPoints(h,s){
   const a=adapter(h,s),core=a?.kind==='core',fixed=globalThis.equipmentIdentityEffectNumber;
-  return {affixAll:equipment(h).filter(g=>g.job===h.job||g.slot===1).flatMap(g=>g.affix||[]).filter(a=>a.type===16).reduce((n,a)=>n+(Number(a.value)||0),0),
+  return {affixAll:equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===16).reduce((n,a)=>n+(Number(a.value)||0),0),
    affixSkill:core?bonusFor(s.id,5,h):0,fixedAll:Math.max(0,Math.round(fixed?.(h,'allCooldownReduction')||0)),fixedSkill:core?Math.max(0,Math.round(fixed?.(h,'skillCooldownReduction',s.id)||0)):0,
    // v0.215 weapon base 技能冷卻 −X%: percent points added directly to the percent part (no per-point source rule).
    directPercent:Math.max(0,Number(fixed?.(h,'cooldownPct'))||0)};
