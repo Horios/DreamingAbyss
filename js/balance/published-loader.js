@@ -79,6 +79,10 @@
   }
   try{
     const build=await readJSON('data/build.json?build='+Date.now(),'版本資訊'),runtimeVersion=build.commit==='development'?String(Date.now()):build.commit;
+    // The balance data only needs the build's version: request it now, in parallel with the page and stylesheet checks.
+    // A failure is reported where the data is awaited below.
+    const documents=Promise.all([readJSON('data/balance.json?build='+runtimeVersion,'平衡資料',true),readJSON('data/balance/manifest.json?build='+runtimeVersion,'平衡模組清單',false,true)]);
+    documents.catch(()=>{});
     // A cached index.html can name older plain scripts (e.g. the tutorial contract) than the no-store
     // balance data expects. Compare the script list with a fresh copy and reload once if it changed.
     try{
@@ -92,7 +96,7 @@
     await verifyBattleStyles(runtimeVersion);
     // data/balance.json is generated from data/balance/<module>.json; the manifest lists the modules and the
     // integrated file's hash. A deployment without a manifest is a pre-module build and still loads.
-    const [published,manifest]=await Promise.all([readJSON('data/balance.json?build='+runtimeVersion,'平衡資料',true),readJSON('data/balance/manifest.json?build='+runtimeVersion,'平衡模組清單',false,true)]);
+    const [published,manifest]=await documents;
     if(published.value.schema!=='emberwild-balance-v1'||published.value.schemaVersion!==1)throw Error('不支援的平衡資料版本');
     globalThis.__EMBERWILD_BALANCE_MODULES=await verifyModules(published,manifest);
     const issues=EmberwildBalanceDocument.inspect(published.value);if(issues.length)throw Error(issues.map(x=>x.field+'：'+x.reason).join('；'));

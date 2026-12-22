@@ -242,7 +242,7 @@
   // rejected its extended item list before this module was installed.
   try{
     ensureHealingPotionState();
-    const raw=balanceSourceText();
+    const raw=balanceTextToReapply();
     if(raw){const cfg=JSON.parse(raw);applyBalanceConfig(cfg,{persist:false});}
     ensureHealingPotionState();
     if(state)save();

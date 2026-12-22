@@ -481,7 +481,7 @@ const levelResetBalanceBase=resetBalanceJSON;
 resetBalanceJSON=function(){customSkillIcons=[];const out=levelResetBalanceBase();ensureLevelSettings(GAMEPLAY_SETTINGS);applyDefaultSkillPlan();migrateWeaponCatalog();migrateAllKnownWeapons();if(state)render();return out;};
 
 try{
-  const saved=balanceSourceText();
+  const saved=balanceTextToReapply();
   if(saved)applyBalanceConfig(JSON.parse(saved),{persist:false});
 }catch(e){console.warn('人物等級設定載入失敗，沿用內建設定',e);}
 migrateWeaponCatalog();migrateAllKnownWeapons();

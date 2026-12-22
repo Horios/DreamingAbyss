@@ -425,11 +425,11 @@
   render=function(){syncCompanionLevels();return baseRender();};
   globalThis.__EMBERWILD_COMPANION_TEST_API={get plans(){return copy(plans);},get config(){return copy(config);},get passiveDefinitions(){return copy(passiveDefinitions);},parsePlans,ensureRoster,companionPlan,passivesFor,passiveEffectsFor,applyPlan};
   try{
-    const raw=JSON.parse(balanceSourceText()||'null');
+    const pending=globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING,raw=JSON.parse(balanceTextToReapply()||'null');
     // Later modules have not installed shop, token and team exports yet. Writing
     // here would replace those saved settings with an incomplete document.
     if(raw)applyBalanceConfig(raw,{persist:false});
-    else{const doc=exportableBalance();doc.companions=copy(DEFAULT_PLANS);applyBalanceConfig(doc,{persist:false});}
+    else if(!pending){const doc=exportableBalance();doc.companions=copy(DEFAULT_PLANS);applyBalanceConfig(doc,{persist:false});}
   }catch(e){console.warn('專屬技能載入失敗',e);}
 
   if(state&&party)render();

@@ -9,6 +9,9 @@ function balanceSourceText(){
   if(!raw)return raw;try{return JSON.stringify((globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(raw)));}catch{return raw;}
 }
 
+// 發布版啟動時，全部模組載入後會統一套用一次平衡資料；模組載入當下不必各自再套用整份資料。
+function balanceTextToReapply(){return globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING?null:balanceSourceText();}
+
 function GS(path,fallback){
   let cur=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS;
   if(!cur)return fallback;

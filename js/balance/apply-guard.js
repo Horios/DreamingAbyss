@@ -22,20 +22,27 @@
  /* v0.302: every module in the applyBalanceConfig chain validates the document again before passing it on, so one apply
     validated the full document about 14 times. During one apply, a document returned by validation is passed back
     unchanged instead of being validated again. Each apply starts with an empty record, and a document a module copies
-    or changes is a new object, so it is still validated.*/
- let seen=null;
+    or changes is a new object, so it is still validated.
+    A module that only copies the validated document passes on the same content: compare each top-level block with the
+    documents validation returned during this apply, and accept an equal copy without running the whole chain again. */
+ let seen=null,returned=[];
+ const blocks=doc=>{const out=new Map();for(const k of Object.keys(doc)){const text=JSON.stringify(doc[k]);if(text!==undefined)out.set(k,text);}return out;};
+ const same=(a,b)=>{if(a.size!==b.size)return false;for(const [k,text] of a)if(b.get(k)!==text)return false;return true;};
  // export-finalize.js 之後才載入並複製輸入；它用這個查詢略過已驗證的文件，否則每一層都會重新驗證。
  globalThis.__EMBERWILD_VALIDATED_THIS_APPLY=doc=>!!(seen&&doc&&typeof doc==='object'&&seen.has(doc));
  const validateOnce=validateBalanceConfig;
  validateBalanceConfig=function(input,...rest){
-  if(seen&&input&&typeof input==='object'&&seen.has(input))return input;
+  if(seen&&input&&typeof input==='object'){
+   if(seen.has(input))return input;
+   if(returned.length){const now=blocks(input);if(returned.some(r=>same(r,now))){seen.add(input);return input;}}
+  }
   const out=validateOnce(input,...rest);
-  if(seen&&out&&typeof out==='object')seen.add(out);
+  if(seen&&out&&typeof out==='object'){seen.add(out);returned.push(blocks(out));}
   return out;
  };
  const applyOnce=applyBalanceConfig;
  applyBalanceConfig=function(...args){
   const outer=!seen;if(outer)seen=new WeakSet();
-  try{return applyOnce.apply(this,args);}finally{if(outer)seen=null;}
+  try{return applyOnce.apply(this,args);}finally{if(outer){seen=null;returned=[];}}
  };
 })();

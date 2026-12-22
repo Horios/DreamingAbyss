@@ -256,8 +256,7 @@
 
   // Runtime defaults are migrated through the same importer to avoid separate hidden values.
   try{
-    const migrated=compressDocument(compressionExportBase());
-    applyBalanceConfig(migrated,{persist:false});
+    if(!globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING)applyBalanceConfig(compressDocument(compressionExportBase()),{persist:false});
     if(!state)render();
   }catch(e){console.error('數據壓縮初始化失敗',e);}
 

@@ -743,7 +743,7 @@
   }
 
   try{
-    const raw=balanceSourceText();
+    const raw=balanceTextToReapply();
     if(raw){const saved=JSON.parse(raw);if(saved?.equipmentPowerSystem)applyBalanceConfig(saved,{persist:false});}
   }catch(e){console.warn('裝備強度設定載入失敗，使用內建設定',e);}
 

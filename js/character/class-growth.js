@@ -54,7 +54,7 @@
   globalThis.classInitialStats=classInitial;
   // The early balance loader runs before this module installs its class fields.
   try{
-    const saved=JSON.parse(balanceSourceText()||'null');
+    const saved=JSON.parse(balanceTextToReapply()||'null');
     if(saved?.schema===BALANCE_SCHEMA){
       const checked=validateBalanceConfig(saved);
       checked.classes.forEach((cls,job)=>{for(const field of ['initialStats']){if(cls[field]!==undefined)CLASSES[job][field]=copy(cls[field]);}if(cls.initialStats)for(const key of ['hp','atk','def'])CLASSES[job][key]=cls.initialStats[key];});
