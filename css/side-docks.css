@@ -69,7 +69,6 @@
 .gold-icon svg{width:100%;height:100%}
 #app .item-sell-row,#modal .item-sell-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .item-sell-row input{min-width:0}
-#modal>.bag-item-dialog-top .bag-item-close{width:32px;min-width:32px;padding:0;font-size:16px}
 #item-sell-confirm{height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;margin:auto!important;inset:0!important;min-width:280px;max-width:min(420px,calc(100vw - 24px));padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#111a15);color:var(--text)}
 #item-sell-confirm::backdrop{background:#0008}
 #item-sell-confirm h2{margin:0 0 8px;font-size:var(--fs-lg)}
@@ -130,3 +129,5 @@ dialog#item-sell-confirm{position:fixed!important;inset:0!important;margin:auto!
 #app .dock-fold>summary>h3{justify-content:flex-start;gap:4px}
 #app .dock-fold>summary>h3>.small{margin-left:auto}
 #app .tracked-quest .actions>.tracked-quest-remove{margin-left:auto;width:32px!important;min-width:0!important;flex:0 0 32px!important;padding:0!important;color:var(--muted)}
+/* Rows added above the content after a redraw must not push the page: page-trail.js keeps the position. */
+#app>.layout>main:not(.side-dock){overflow-anchor:none}

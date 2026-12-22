@@ -24,6 +24,8 @@
   function toggle(h){const p=h.parentElement;if(!p?.classList.contains('is-collapsible'))return;const k=keyOf(h);if(folded.has(k))folded.delete(k);else folded.add(k);apply();}
   document.addEventListener('click',e=>{const h=e.target.closest?.('.is-collapsible>h2.collapsible-title');if(h)toggle(h);});
   document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const h=e.target.closest?.('.is-collapsible>h2.collapsible-title');if(h){e.preventDefault();toggle(h);}});
+  // page-trail.js applies this right after a redraw, before it sets the scroll position: the page is only that tall afterwards.
+  globalThis.applyCollapsibleSections=apply;
   let queued=false;
   const schedule=()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;apply();});};
   function start(){const app=document.getElementById('app');if(!app)return;new MutationObserver(schedule).observe(app,{childList:true,subtree:true});apply();}

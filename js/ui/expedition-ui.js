@@ -89,7 +89,7 @@
     const rows=items.length
       ? items.map(it=>`<div class="supply-row"><div class="supply-row-head"><b>${safeEsc(it.name)}</b><span class="small">庫存 ${typeof healPotionCount==='function'?healPotionCount(it.id):0}</span></div></div>`).join('')
       : `<div class="supply-row"><div class="supply-row-head"><b>治療藥水</b><span class="small">庫存 ${state?.potions||0}</span></div></div>`;
-    return `<details><summary>藥水庫存摘要</summary><div class="supply-list">${rows}<p class="small">補充藥水請至「城鎮 → 城鎮商店」購買；自動喝水規則請點上方「自動藥水」設定。</p></div></details>`;
+    return `<details><summary>藥水庫存摘要</summary><div class="supply-list">${rows}<p class="small">補充藥水請至「城鎮 → 商店」購買；自動藥水規則請點上方「自動藥水」設定。</p></div></details>`;
   }
 
   function bossBlock(mi){

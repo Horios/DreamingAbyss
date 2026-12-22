@@ -173,7 +173,7 @@
   const STACK_DIALOG=new Set(['materials','gems']);
   function bagItemDialogHTML(){
     const t=current(),e=STACK_DIALOG.has(t.id)?resolve(t,entries(t)):null;if(!e||e.g)return '';
-    return `<div class="bag-item-dialog-top"><button type="button" class="bag-item-close" onclick="closeModal()" aria-label="關閉道具視窗">✕</button></div>${stackDetail(t,e)}`;
+    return `<div class="bag-item-dialog-top"><button type="button" class="bag-item-close" onclick="closeModal()" aria-label="關閉道具視窗">關閉</button></div>${stackDetail(t,e)}`;
   }
   function openBagItemDialog(){
     const html=bagItemDialogHTML(),m=$('modal');if(!html||!m)return false;

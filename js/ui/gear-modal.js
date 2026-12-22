@@ -392,8 +392,21 @@
     const g = findGear(gearId);
     if (!g) return;
     closeModal();
+    if (globalThis.EmberwildGearInventory?.needsDisposeConfirm({ rank: gearQualityRank(g), plus: g.plus })) return confirmDispose(kind, g);
     if (kind === 'sell') sellGear(gearId);
     else salvage(gearId);
+  };
+  // Same layout as the batch confirmation; 取消 returns to the item's window.
+  function confirmDispose(kind, g) {
+    const verb = kind === 'sell' ? '出售' : '分解', modal = $('modal');
+    modal.innerHTML = `<h2>確認${verb}</h2><p>${gearTierName(g)} · <b class="effect-quality-${gearTierKey(g)}">${esc(equipmentDisplayName(g))}</b></p><p>${esc(globalThis.gearDisposeQuote(g, kind).text)}</p><p class="small">${verb}後無法復原。</p><div class="actions"><button type="button" class="danger" onclick="unifiedGearConfirmDispose('${kind}','${esc(g.id)}')">確認${verb}</button><button type="button" autofocus onclick="openUnifiedGearModal('${esc(g.id)}')">取消</button></div>`;
+    modal.setAttribute('aria-label', `確認${verb}`);
+    if (!modal.open) modal.showModal();
+  }
+  globalThis.unifiedGearConfirmDispose = function (kind, gearId) {
+    closeModal();
+    // Already confirmed here, so the shared disposal does not ask a second time for BOSS gear.
+    globalThis.__EMBERWILD_DISPOSE_GEAR([gearId], kind, true, { reviewed: true });
   };
 
   globalThis.unifiedGearExtract = function (gearId, tokenId) {

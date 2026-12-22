@@ -2396,6 +2396,11 @@ button.item-slot:not(.item-slot-empty):hover,
 
 /* v0.348 主要按鈕：整頁只有一顆填色按鈕。`.main-action` 標記頁面的主要動作；視窗內的 `.primary` 是該視窗的確認動作。
    其餘 `.primary`（清單中重複的按鈕、已選取的切換鈕）只用外框標示。 */
+/* Selected tabs that carry .is-active or aria-pressed look the same as the other selected switches. */
+:root:not(#tabletop-none) #enhance-window .enhance-menu button.is-active,
+:root:not(#tabletop-none) #enhance-picker .enhance-pick-tabs button.is-active,
+:root:not(#tabletop-none) #app .seconds-face-switch>button[aria-pressed="true"],
+:root:not(#tabletop-none) #modal .skill-slot-tab[aria-pressed="true"],
 :root:not(#tabletop-none) button.primary:not(:disabled):not(.bag-tab){
   border-color:var(--gold)!important;
   color:var(--gold)!important;

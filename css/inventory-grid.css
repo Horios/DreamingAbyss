@@ -75,7 +75,6 @@
   #app .bag-field input{min-height:44px}
   #app .bag-compare summary{min-height:44px;display:flex;align-items:center}
   #app .bag-cell-tl,#app .bag-count,#app .bag-usage-note,#app .bag-gold,#app .bag-field{font-size:12px}
-  #app .bag-batch{position:sticky;top:0;z-index:3;padding:6px 0;background:var(--panel)}
   /* Two toolbar rows: 容量、擴充、金幣、強化, then every list control. */
   #app .bag-toolbar{gap:6px 8px}
   #app .bag-meta{flex:1 1 0;min-width:0;align-items:center;gap:4px 8px}
@@ -91,6 +90,8 @@
   /* Batch mode: conditions, then the count and the actions; the capacity row returns on 取消. Protected items are dimmed in the grid. */
   #app .bag-toolbar:has(>.bag-batch)>:is(.bag-meta,.bag-enhance-open),#app .bag-batch-note,#app .bag-long{display:none}
   #app .bag-batch{flex:1 1 100%;min-width:0;gap:6px;padding:0}
+  /* Stays at the top of the page while choosing further down. */
+  #app .bag-toolbar:has(>.bag-batch){position:sticky;top:calc(-1 * var(--page-padding));z-index:5;margin:-4px;padding:4px;background:var(--panel);box-shadow:0 6px 8px -6px rgba(0,0,0,.45)}
   #app .bag-batch-row{display:flex;flex:1 1 100%;align-items:center;gap:4px;min-width:0}
   #app .bag-batch-row button{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:12px;white-space:nowrap}
   #app .bag-batch-row .bag-field{flex:2 1 60px;min-width:0}

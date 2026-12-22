@@ -44,7 +44,7 @@
   const fits={enhance:enhanceable,reforge:g=>identified(g)&&!isToken(g),socket:g=>identified(g)&&!isToken(g)&&g.skillSockets?.count>0,extract:g=>identified(g)&&!isToken(g)&&!!g.skillId,blessing:g=>!!blessingAPI()?.canSelectInWorkshop?.(g)};
   const fit=g=>(fits[op]||enhanceable)(g);
   function sideHTML(){
-    return `<aside class="enhance-side"><div class="enhance-window-title">ENHANCE</div>
+    return `<aside class="enhance-side"><div class="enhance-window-title">強化工坊</div>
       <nav class="enhance-menu" aria-label="裝備改造">${OPS.map(([id,label])=>`<button type="button" class="${id===op?'is-active':''}" ${id===op?'aria-current="page"':''} ${id==='blessing'?'data-tutorial-target="enhance.blessingTab"':''} onclick="enhanceWindowOpenDrawer('${id}')">${label}</button>`).join('')}</nav>
     </aside>`;
   }
@@ -167,7 +167,7 @@
   }
   function mainHTML(g){
     const title=OPS.find(x=>x[0]===op)?.[1]||'裝備強化';
-    const head=`<div class="enhance-window-title"><span>${esc(title)}</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">×</button></div>`;
+    const head=`<div class="enhance-window-title"><span>${esc(title)}</span><button type="button" class="enhance-close" onclick="closeEnhanceWindow()" aria-label="關閉強化視窗">關閉</button></div>`;
     if(!g){
       const emptyNote=op==='blessing'
         ?'背包與裝備欄目前沒有可施予女神恩賜的技能裝備或 BOSS 製作裝備。'
@@ -212,7 +212,7 @@
     const groups=pickFor==='target'?[sharedBag().filter(g=>targetFits(g)&&(pickTab==='worn')===wornAny(g)).sort(tokenOrder)]:pickTab==='worn'?[wornList().filter(fit),...companionTokenGroups().map(l=>l.filter(fit))]:[(state?.bag||[]).filter(g=>fit(g)&&!wornAny(g)).sort(tokenOrder)];
     const cell=x=>{const q=gearTierKey(x);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;};
     const cells=groups.filter(l=>l.length).map(l=>l.map(cell).join('')).join('<span class="enhance-pick-break" aria-hidden="true"></span>');
-    return `<div class="enhance-window-title"><span>${pickFor==='target'?(isToken(findGear(gearId))?'選擇技能裝備':'選擇夥伴信物'):'選擇裝備'}</span><button type="button" class="enhance-close" onclick="enhanceWindowClosePicker()" aria-label="關閉選擇視窗">×</button></div>
+    return `<div class="enhance-window-title"><span>${pickFor==='target'?(isToken(findGear(gearId))?'選擇技能裝備':'選擇夥伴信物'):'選擇裝備'}</span><button type="button" class="enhance-close" onclick="enhanceWindowClosePicker()" aria-label="關閉選擇視窗">關閉</button></div>
       <div class="enhance-pick-tabs" role="tablist">${[['bag','背包'],['worn','裝備欄']].map(([id,l])=>`<button type="button" role="tab" aria-selected="${id===pickTab}" class="${id===pickTab?'is-active':''}" onclick="enhanceWindowPickerTab('${id}')">${l}</button>`).join('')}</div>
       ${cells?`<div class="enhance-pick-grid">${cells}</div>`:'<p class="enhance-note small">沒有可放入的道具。</p>'}`;
   }

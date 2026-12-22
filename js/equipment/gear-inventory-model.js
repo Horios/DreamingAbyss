@@ -20,5 +20,8 @@
     delete data.pendingGearLoot;
     return data;
   }
-  return {SAVE_LIMIT,prepareSave};
+  // One press sells or salvages common gear. 稀有 (rank 2) and above, and anything already enhanced, asks first.
+  const CONFIRM_RANK=2;
+  function needsDisposeConfirm({rank=0,plus=0}={}){return Number(rank)>=CONFIRM_RANK||Number(plus)>0;}
+  return {SAVE_LIMIT,prepareSave,needsDisposeConfirm};
 });

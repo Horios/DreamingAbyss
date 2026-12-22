@@ -1,4 +1,4 @@
-/* v0.349 Browser back button (and the phone's back gesture): closes the top window first, then returns to the previous page
+/* v0.349 Browser back button (and the phone's back gesture), v0.352 also Escape and a press outside a window: closes the top window first, then returns to the previous page
    with its scroll position, then to the exploration page. Pressing it there leaves the game as before.
    The rules are in page-trail-model.js. Every possible step owns one history entry; the entries are matched to the steps
    after an action has settled, because one click may close a window and change the page. */
@@ -7,7 +7,7 @@
   if(!M||typeof history==='undefined'||typeof history.pushState!=='function')return;
   const STATE='dreamingAbyssDepth',main=()=>document.querySelector('#app>.layout>main:not(.side-dock)');
   const playing=()=>typeof state!=='undefined'&&!!state&&!!party&&!globalThis.isEmberwildTitleOpen?.();
-  let trail=[],current=null,restore=null,depth=Math.max(0,Number(history.state?.[STATE])||0),moving=0,queued=false;
+  let trail=[],current=null,restore=null,drawn=null,depth=Math.max(0,Number(history.state?.[STATE])||0),moving=0,queued=false;
 
   function view(){
     const sub=tab==='town'?globalThis.currentTownSubMode?.()||'':tab==='story'?globalThis.currentStoryCategory?.()||'main':'';
@@ -27,10 +27,10 @@
   }
 
   /* ---------- windows above the page ---------- */
-  const dialogs=[];
+  const dialogs=[],openedAt=new WeakMap();
   function syncDialogs(){
     for(let i=dialogs.length-1;i>=0;i--)if(!dialogs[i].open||!dialogs[i].isConnected)dialogs.splice(i,1);
-    for(const d of document.querySelectorAll('dialog[open]'))if(!dialogs.includes(d))dialogs.push(d);
+    for(const d of document.querySelectorAll('dialog[open]'))if(!dialogs.includes(d)){dialogs.push(d);openedAt.set(d,performance.now());}
   }
   const covers=[
     {open:()=>document.querySelector('.mobile-report-open'),close:()=>toggleMobileReport(false)},
@@ -53,6 +53,28 @@
     const cover=covers.find(c=>c.open());if(cover){cover.close();return true;}
     return false;
   }
+  // Escape on #modal follows the game's own closing steps, so no marker of the closed window stays behind.
+  document.getElementById('modal')?.addEventListener('cancel',event=>{
+    if(event.target!==event.currentTarget)return;
+    event.preventDefault();closeModal();
+  });
+  /* A press outside closes a window that only shows something: it has 關閉 and asks for no decision (取消／確認…).
+     The press has to start outside too, and the second tap of a double tap that opened the window does not count. */
+  const label=b=>(b.getAttribute('aria-label')||b.textContent).trim();
+  function viewOnly(d){
+    const buttons=[...d.querySelectorAll('button')];
+    return buttons.some(b=>label(b).startsWith('關閉'))&&!buttons.some(b=>/^取消$|^確認/.test(b.textContent.trim()));
+  }
+  const outside=(d,event)=>{const r=d.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
+  let pressed=null;
+  document.addEventListener('pointerdown',event=>{const d=event.target;pressed=d?.nodeName==='DIALOG'&&outside(d,event)?d:null;},true);
+  document.addEventListener('click',event=>{
+    const d=event.target,from=pressed;pressed=null;
+    if(!d||d!==from||!outside(d,event))return;
+    syncDialogs();
+    if(d!==dialogs[dialogs.length-1]||performance.now()-(openedAt.get(d)||0)<400||!viewOnly(d))return;
+    closeTop();
+  });
   function stepBack(){
     if(!playing()||blocked())return;
     syncDialogs();track();
@@ -104,7 +126,17 @@
   document.addEventListener('click',queue,true);
   if(typeof MutationObserver==='function')new MutationObserver(rows=>{if(rows.some(r=>r.target.nodeName==='DIALOG')){syncDialogs();queue();}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
   const renderBase=render;
-  render=function(...args){const out=renderBase.apply(this,args);track();settleScroll();queue();return out;};
+  // The scroll position is set here, after every other wrapper has added its rows: redrawing a page leaves it where it was,
+  // and another town facility starts at its top.
+  render=function(...args){
+    const before=playing()&&main()?view().key:null,shown=drawn,top=main()?.scrollTop||0;
+    const out=renderBase.apply(this,args);
+    globalThis.applyCollapsibleSections?.();
+    const el=main(),now=playing()&&el?view():null;
+    if(now&&!restore){if(shown===now.key&&before===now.key)el.scrollTop=top;else if(now.tab==='town')el.scrollTop=0;}
+    drawn=now?.key||null;
+    track();settleScroll();queue();return out;
+  };
   globalThis.EmberwildPageTrail=Object.freeze({get pages(){return trail.map(v=>v.key);},get depth(){return depth;}});
   queue();
 })();

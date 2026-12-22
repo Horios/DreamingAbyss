@@ -60,7 +60,7 @@
       {
         id: 'shop',
         icon: 'store',
-        title: '城鎮商店',
+        title: '商店',
         desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
         meta: `目前金幣 ${(h?.gold || 0).toLocaleString()}`,
         locked: false,
@@ -82,7 +82,7 @@
       {
         id: 'boss',
         icon: 'hammer',
-        title: 'BOSS 素材鍛造',
+        title: 'BOSS 鍛造',
         desc: '使用區域 BOSS 素材鍛造指定的怪物專屬裝備。',
         meta: bossUnlocked ? '已解鎖 · 保底打造 BOSS 專屬裝備' : '',
         locked: !bossUnlocked,
@@ -191,14 +191,11 @@
   };
 
   // Hook into render() so tab === 'town' renders townView() and crafting/shop get a return-to-town bar.
-  // shownMode: the facility on screen after the last render. Redrawing it (a purchase, a craft) keeps the scroll position;
-  // opening another one starts at its top.
+  // page-trail.js, the outermost render wrapper, keeps the scroll position while the same facility is redrawn.
   const baseRender = render;
-  let shownMode = null;
   render = function (...args) {
     if (tab === 'town' && state) {
       const prevTab = tab;
-      const top = shownMode === townSubMode ? document.querySelector('#app > .layout > main')?.scrollTop || 0 : 0;
       // Render shell cleanly using existing layout while substituting <main> content
       const out = baseRender(...args);
       const main = document.querySelector('#app > .layout > main');
@@ -206,13 +203,10 @@
         const subtabs = globalThis.gameSubtabsHTML?.(tab) || '';
         const tut = typeof tutorial === 'function' ? tutorial() : '';
         main.innerHTML = subtabs + townTabsHTML(townSubMode || 'town') + tut + townView();
-        main.scrollTop = top;
       }
-      shownMode = townSubMode;
       refreshBattleStatisticsModal();
       return out;
     }
-    shownMode = null;
     const out = baseRender(...args);
     if ((tab === 'crafting' || tab === 'shop') && state) {
       const main = document.querySelector('#app > .layout > main');

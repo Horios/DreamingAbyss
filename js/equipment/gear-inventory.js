@@ -120,6 +120,7 @@
     const rewards=[...totals.values()].filter(p=>p.quantity>0),text=rewards.map(p=>{const name=names[p.type]||(p.type==='gem'?(p.key==='random'?'隨機種類寶石':GEMS[gemIndex(p.key)]?.name||'寶石'):p.type==='item'?SHOP.find(i=>i.id===p.key)?.name||p.key:p.key);return name+' ×'+p.quantity+(p.type==='gem'&&p.key==='random'?'（總數保證，種類隨機）':'（保證）');}).join('、');
     return {count:items.length,rewards,text:text||'無材料產出'};
   }
+  globalThis.gearDisposeQuote=(g,mode)=>quote([g],mode);
   function makeReview(mode){const items=visibleSelection(mode),q=quote(items,mode);return {mode,ids:items.map(g=>g.id),quote:q,signature:JSON.stringify([items.map(g=>g.id),q])};}
   globalThis.requestGearInventoryBatch=function(mode){
     if(!['sell','salvage'].includes(mode)||!multi)return false;
