@@ -17,6 +17,10 @@ SIM.progress = function (c) {
     potions: 0,
   });
   SIM.setXpFrozen(false);
+  // The calendar follows the simulated time (start 20:00 Taipei), so daily drop tiers reset at midnight. T is updated after each
+  // stretch and partyClock restarts with it.
+  const realNow = Date.now;
+  Date.now = () => Math.round(Date.parse('2026-12-22T20:00:00+08:00') + (T + partyClock) * 1000);
   SIM.xpMul = c.xpMul2 || 1;
   if (c.golem)
     Object.assign(
@@ -376,6 +380,7 @@ SIM.progress = function (c) {
     }
   }
   SIM.setXpFrozen(true);
+  Date.now = realNow;
   return {
     T: T / 3600,
     b1: b1T && +(b1T / 3600).toFixed(2),

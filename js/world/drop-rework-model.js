@@ -118,6 +118,6 @@
     if(settings===undefined)return [];const b=settings?.dustByTier;
     return !Array.isArray(b)||b.length!==3||b.some(n=>!Number.isSafeInteger(n)||n<0||n>1e9)?['寶石分解粉塵必須是 3 個非負整數']:[];
   }
-  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,formRefById,formKey,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,pickGem,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
+  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,formRefById,formKey,ruleIssues,CLASS_WEIGHTS,formWearable,classWeightedPool,pick,pickGem,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
   root.EmberwildDropRework=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

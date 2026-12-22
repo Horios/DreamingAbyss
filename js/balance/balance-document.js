@@ -14,7 +14,7 @@
   skillSystem:[{path:'skillSystem'}],
   statuses:[{path:'statusDefinitions'}],
   power:[{path:'equipmentPowerSystem.bossAffixes'}],
-  drops:[{path:'balanceSettings.drops.entries'},{path:'items',keys:true},{path:'balanceSettings.monsters.catalog',keys:true}],
+  drops:[{path:'balanceSettings.drops.entries'},{path:'balanceSettings.drops.pacing'},{path:'items',keys:true},{path:'balanceSettings.monsters.catalog',keys:true}],
   unlocks:[{path:'classes'},{path:'balanceSettings.quests.design.side',keys:true},{path:'balanceSettings.quests.side',keys:true},{path:'balanceSettings.quests.design',shallow:true},{path:'balanceSettings.maps.catalog',shallow:true}],
   wishingLake:[{path:'wishingLake'},{path:'items',keys:true},{path:'inventoryIcons'},{path:'companions',keys:true},{path:'balanceSettings.equipment'},{path:'balanceSettings.monsters.catalog',keys:true},{path:'balanceSettings.progression'},{path:'balanceSettings.maps.catalog',keys:true}],
   builtinItems:[{path:'items'}],
@@ -104,6 +104,7 @@
   }
   });
   run('drops',()=>{
+  const pacing=d.balanceSettings?.drops?.pacing;if(pacing!==undefined&&root.EmberwildDropPacing)for(const reason of root.EmberwildDropPacing.issues(pacing))add('balanceSettings.drops.pacing',reason);
   const monsterIds=new Set(array(d.balanceSettings?.monsters?.catalog).map(x=>x.id)),itemIds=new Set(array(d.items).map(x=>x.id));
   for(const [i,row] of array(d.balanceSettings?.drops?.entries).entries()){
    if(row.type==='item'&&!itemIds.has(row.key))add('balanceSettings.drops.entries.'+i+'.key','引用不存在的道具',row);

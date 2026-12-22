@@ -64,7 +64,7 @@ function resolveMonsterCatalogId(e,mapIndex=e?.region??party?.map??state?.map??0
 }
 
 function partyDropRateBonus(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);}
-function effectiveDropChance(rule,e,bonus=partyDropRateBonus()){const mode=Math.max(0,Math.min(2,Number(e?.difficulty)||0)),base=Math.max(0,Math.min(1,Number(rule?.chanceByDifficulty?.[mode])||0));return Math.min(1,base*(1+Math.max(0,Number(bonus)||0)));}
+function effectiveDropChance(rule,e,bonus=partyDropRateBonus()){const mode=Math.max(0,Math.min(2,Number(e?.difficulty)||0)),base=Math.max(0,Math.min(1,Number(rule?.chanceByDifficulty?.[mode])||0));const pace=globalThis.__EMBERWILD_DROP_PACE?.chance(rule,e)??1;return Math.min(1,base*(1+Math.max(0,Number(bonus)||0))*pace);}
 function configuredDropRules(e){const id=e.monsterId||resolveMonsterCatalogId(e);return (GAMEPLAY_SETTINGS.drops?.entries||[]).filter(r=>r.enabled!==false&&r.sources.includes(id)&&r.kinds.includes(e.kind)&&(r.minLevel===undefined||e.lv>=r.minLevel)&&(!r.maxLevel||e.lv<=r.maxLevel));}
 function configuredDropDescription(row,kind,mapIndex){
   const e={monsterId:row.id,kind,lv:row.lv??row.minLevel??MAPS[mapIndex]?.min??1,region:mapIndex,difficulty:party?.difficulty??state?.difficulty??0},bonus=partyDropRateBonus();
@@ -78,6 +78,12 @@ function configuredDropDescription(row,kind,mapIndex){
   return '掉落表：'+items.join('、')+'；最多 '+Math.max(0,Math.floor(row.maxDrops??99))+' 項';
 }
 function randomQuantity(rule,rng=Math.random){const lo=Math.max(1,Math.floor(rule.quantityMin||1)),hi=Math.max(lo,Math.floor(rule.quantityMax||lo));return lo+Math.floor(rng()*(hi-lo+1));}
+// One piece of general equipment of a monster gear pool: form, required level of the region, weapon type and difficulty affixes.
+function monsterGearItem(ref,rar,mi,mode){
+  const g=gear(ref.slot,rar,ref.job);g.formJob=ref.job;g.form=ref.index;if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);
+  const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;
+  g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);return g;
+}
 function grantConfiguredDrop(rule,e,rng=Math.random){
   const qty=randomQuantity(rule,rng),mode=e.difficulty||0,mi=e.region??state.map,tier=regionTier(mi),r=GAMEPLAY_SETTINGS.rewards;
   if(rule.type==='sourceMaterial'||rule.type==='material'){const key=rule.type==='sourceMaterial'?(e.kind==='boss'?(mode?'【'+['普通','困難','地獄'][mode]+'】':'')+e.mat:e.mat):rule.key;if(key==='粉塵')state.dust+=qty;else if(key==='鍛鐵')state.ore+=qty;else state.materials[key]=(state.materials[key]||0)+qty;note('獲得 '+key+' ×'+qty,'item');return {name:key,count:qty};}
@@ -87,7 +93,7 @@ function grantConfiguredDrop(rule,e,rng=Math.random){
   // v0.206 map-bound gems: one success picks one gem of the rule's pool (map gem for normal/elite, three-gem pool for bosses).
   if(rule.type==='gemPool'){const i=EmberwildDropRework.pickGem(rule.pool,rng);if(!GEMS[i])return null;state.gems[i]+=qty;note('獲得 '+GEMS[i].name+(qty>1?' ×'+qty:''),'item');return {name:GEMS[i].name,count:qty};}
   // v0.206 per-monster general equipment: one success picks one form of this monster's pool (1–2 forms) by weight.
-  if(rule.type==='monsterGear'){for(let q=0;q<qty;q++){const ref=EmberwildDropRework.parseForm(EmberwildDropRework.pick(monsterGearPool(rule),rng).key),rar=rng()<r.equipmentQuality.rareChance?2:rng()<r.equipmentQuality.fineConditionalChance?1:0,g=gear(ref.slot,rar,ref.job);g.formJob=ref.job;g.form=ref.index;if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);{const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);addGear(g);}return {name:rule.name,count:qty};}
+  if(rule.type==='monsterGear'){for(let q=0;q<qty;q++){const ref=EmberwildDropRework.parseForm(EmberwildDropRework.pick(monsterGearPool(rule),rng).key),rare=r.equipmentQuality.rareChance*(globalThis.__EMBERWILD_DROP_PACE?.rareGear()??1),rar=rng()<rare?2:rng()<r.equipmentQuality.fineConditionalChance?1:0;addGear(monsterGearItem(ref,rar,mi,mode));}return {name:rule.name,count:qty};}
   if(rule.type==='bossGear'){for(let q=0;q<qty;q++)addGear(bossGear(mi,state.job,mode));return {name:rule.name,count:qty};}
   return null;
 }
@@ -107,6 +113,7 @@ function rollConfiguredDrops(e,rng=Math.random){
 function rollEnemyItemLoot(e,{voucher=false}={}){
   const mi=e.region??state.map,tier=regionTier(mi);
   // All repeatable material loot uses configured rules; no fixed per-kill material grant.
+  if(voucher)e.voucher=true;
   rollConfiguredDrops(e);
   globalThis.__EMBERWILD_PICKPOCKET_LOOT?.(e);
   const firstBossClaim=e.kind==='boss'&&!(party?.etherBossClaims||[]).includes((e.region??party?.map)+':'+(e.difficulty||0));

@@ -12,6 +12,7 @@
 | `runner.cjs` | 多瀏覽器平行執行 |
 | `matrix.cjs` | 測試矩陣入口 |
 | `progress.cjs` | 進程模擬入口 |
+| `drops.cjs` | 以實測擊殺效率抽取掉落，比較兩個版本的 30 分鐘、2／8／24 小時收穫 |
 
 ## 使用方式
 
@@ -34,6 +35,12 @@ SEEDS=1,2,3 node tools/balance-sim/progress.cjs run 4
 ```
 
 結果寫到 `.audit-results/balance-sim/`，該目錄不進版本控制。
+
+比較兩個版本的掉落（參數是遊戲目錄與輸出檔，`RUNS` 為重複次數，`SCENE` 可只跑部分情境）：
+
+```bash
+RUNS=12 node tools/balance-sim/drops.cjs . .audit-results/balance-sim/drops.json
+```
 
 ## 注意事項
 

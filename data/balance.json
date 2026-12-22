@@ -7117,6 +7117,84 @@
       ]
     },
     "drops": {
+      "pacing": {
+        "enabled": true,
+        "exemptMaterials": [
+          "光輝碎塊"
+        ],
+        "tiers": [
+          {
+            "id": "hunt-bonus",
+            "name": "狩獵加成",
+            "untilKills": 1000,
+            "multiplier": 3,
+            "rareGearMultiplier": 1,
+            "highlight": true
+          },
+          {
+            "id": "standard",
+            "name": "一般",
+            "untilKills": 8000,
+            "multiplier": 1,
+            "rareGearMultiplier": 1,
+            "highlight": false
+          },
+          {
+            "id": "long-hunt",
+            "name": "長時間狩獵",
+            "untilKills": 0,
+            "multiplier": 0.2,
+            "rareGearMultiplier": 2,
+            "highlight": false
+          }
+        ],
+        "starter": [
+          {
+            "id": "starter-first-gear",
+            "kills": 30,
+            "rewards": [
+              {
+                "type": "gear",
+                "minAffixRank": 0
+              }
+            ]
+          },
+          {
+            "id": "starter-gem",
+            "kills": 80,
+            "rewards": [
+              {
+                "type": "gem",
+                "quantity": 1
+              },
+              {
+                "type": "dust",
+                "quantity": 30
+              }
+            ]
+          },
+          {
+            "id": "starter-fine-gear",
+            "kills": 150,
+            "rewards": [
+              {
+                "type": "gear",
+                "minAffixRank": 1
+              }
+            ]
+          },
+          {
+            "id": "starter-rare-gear",
+            "kills": 250,
+            "rewards": [
+              {
+                "type": "gear",
+                "minAffixRank": 2
+              }
+            ]
+          }
+        ]
+      },
       "entries": [
         {
           "id": "moss-slime_material_normal",
@@ -7478,9 +7556,9 @@
             "normal"
           ],
           "chanceByDifficulty": [
-            0.000666667,
-            0.0009,
-            0.00113333
+            0.00133333,
+            0.0018,
+            0.00226666
           ],
           "sources": [
             "moss-slime"
@@ -7508,9 +7586,9 @@
             "elite"
           ],
           "chanceByDifficulty": [
-            0.002,
-            0.00266667,
-            0.00333333
+            0.004,
+            0.00533334,
+            0.00666666
           ],
           "sources": [
             "moss-slime"
@@ -7538,9 +7616,9 @@
             "normal"
           ],
           "chanceByDifficulty": [
-            0.000666667,
-            0.0009,
-            0.00113333
+            0.00133333,
+            0.0018,
+            0.00226666
           ],
           "sources": [
             "forest-wolf"
@@ -7568,9 +7646,9 @@
             "elite"
           ],
           "chanceByDifficulty": [
-            0.002,
-            0.00266667,
-            0.00333333
+            0.004,
+            0.00533334,
+            0.00666666
           ],
           "sources": [
             "forest-wolf"
@@ -7598,9 +7676,9 @@
             "normal"
           ],
           "chanceByDifficulty": [
-            0.000666667,
-            0.0009,
-            0.00113333
+            0.00133333,
+            0.0018,
+            0.00226666
           ],
           "sources": [
             "lost-treant"
@@ -7628,9 +7706,9 @@
             "elite"
           ],
           "chanceByDifficulty": [
-            0.002,
-            0.00266667,
-            0.00333333
+            0.004,
+            0.00533334,
+            0.00666666
           ],
           "sources": [
             "lost-treant"
@@ -8110,9 +8188,9 @@
             "normal"
           ],
           "chanceByDifficulty": [
-            0.000666667,
-            0.0009,
-            0.00113333
+            0.00133333,
+            0.0018,
+            0.00226666
           ],
           "sources": [
             "desert-viper"
@@ -8140,9 +8218,9 @@
             "elite"
           ],
           "chanceByDifficulty": [
-            0.002,
-            0.00266667,
-            0.00333333
+            0.004,
+            0.00533334,
+            0.00666666
           ],
           "sources": [
             "desert-viper"
@@ -8170,9 +8248,9 @@
             "normal"
           ],
           "chanceByDifficulty": [
-            0.000666667,
-            0.0009,
-            0.00113333
+            0.00133333,
+            0.0018,
+            0.00226666
           ],
           "sources": [
             "road-bandit"
@@ -8200,9 +8278,9 @@
             "elite"
           ],
           "chanceByDifficulty": [
-            0.002,
-            0.00266667,
-            0.00333333
+            0.004,
+            0.00533334,
+            0.00666666
           ],
           "sources": [
             "road-bandit"
@@ -8230,9 +8308,9 @@
             "normal"
           ],
           "chanceByDifficulty": [
-            0.000666667,
-            0.0009,
-            0.00113333
+            0.00133333,
+            0.0018,
+            0.00226666
           ],
           "sources": [
             "sand-vulture"
@@ -8260,9 +8338,9 @@
             "elite"
           ],
           "chanceByDifficulty": [
-            0.002,
-            0.00266667,
-            0.00333333
+            0.004,
+            0.00533334,
+            0.00666666
           ],
           "sources": [
             "sand-vulture"

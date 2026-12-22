@@ -252,7 +252,7 @@
   if(!party||globalThis.__EMBERWILD_SAVE_OWNER===false){toast('存檔已由另一分頁使用');return false;}
   if(globalThis.EmberwildOffline?.busy){toast('離線收益結算中，請稍候再使用收益券');return false;}
   const p=plan(requests);if(!p.tickets)return false;
-  const backup={vouchers:copy(ledger()),mailbox:copy(party.mailbox)},l=ledger();
+  const backup={vouchers:copy(ledger()),mailbox:copy(party.mailbox),dropPacing:copy(party.dropPacing)},l=ledger();
   try{
    const loot=rollLoot(p.rolls),regions=p.rows.map(r=>r.name).join('、');
    for(const r of p.rows)l.stacks.find(s=>s.id===r.id).count-=r.count;l.stacks=l.stacks.filter(s=>s.count>0);
@@ -266,7 +266,7 @@
    if(save()!==true)throw Error('無法儲存使用結果');
    return total;
   }catch(error){
-   party.regionVouchers=backup.vouchers;party.mailbox=backup.mailbox;
+   party.regionVouchers=backup.vouchers;party.mailbox=backup.mailbox;party.dropPacing=backup.dropPacing;
    toast('收益券使用失敗，收益券維持原狀：'+(error.message||error));return false;
   }
  }
@@ -306,7 +306,7 @@
   modal.innerHTML=`<h2>使用收益券 · ${fmt(p.tickets)} 張</h2>${p.rows.map(r=>`<p>${esc(r.name)}：${fmt(r.count)} 張</p>`).join('')}
    <h3>預估收益</h3><p>金幣 ${fmt(p.gold)}${p.potionCost?`（已扣除藥水費用 ${fmt(p.potionCost)}）`:''}</p>
    <p>經驗券 ${fmt(p.xpTickets)} 張（上陣 ${p.team} 人 × 每人預估經驗 ${fmt(p.xp/p.team)}，每 100 經驗一張）</p>
-   ${p.full?`<p>裝備 約 ${Math.round(p.gear*10)/10} 件</p><h3>道具（預估）</h3>${itemsHTML(p.items,true)}<p class="small">確認後依地區掉落機率實際抽取道具與裝備。</p>`:'<p class="small">無</p>'}
+   ${p.full?`<p>裝備 約 ${Math.round(p.gear*10)/10} 件</p><h3>道具（預估）</h3>${itemsHTML(p.items,true)}<p class="small">確認後依地區掉落機率實際抽取道具與裝備，擊殺數計入當日的掉率分段。</p>`:'<p class="small">無</p>'}
    <p class="small">全部收益放在同一封信寄到信箱，領取後入帳。</p>
    <div class="actions"><button type="button" class="primary" onclick="confirmRegionVouchers()">確認使用</button><button type="button" onclick="closeModal()">取消</button></div>`;
   if(!modal.open)modal.showModal();return true;

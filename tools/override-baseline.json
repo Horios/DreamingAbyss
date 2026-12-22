@@ -2,9 +2,9 @@
  "note": "Override counts for save/load/loop globals. A new wrapper must be reviewed and this baseline updated in the same commit (node tools/override-map.cjs <name>).",
  "counts": {
   "save": 11,
-  "packParty": 24,
+  "packParty": 25,
   "loadParty": 20,
-  "validateParty": 26,
+  "validateParty": 27,
   "tick": 3,
   "render": 34,
   "stats": 10

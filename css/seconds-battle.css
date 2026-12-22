@@ -170,6 +170,9 @@ body.seconds-cooldowns-hidden #app .seconds-battlefield .seconds-unit .seconds-c
 #app .seconds-destination-bar button{min-height:32px;padding:4px 12px;font-size:13px}
 #app .seconds-destination-bar select{min-width:min(260px,100%);flex:1 1 220px;max-width:360px;min-height:32px}
 #app .seconds-destination-bar select:disabled{opacity:.55;cursor:not-allowed}
+.drop-pacing-status{order:9;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.drop-pacing-status[hidden]{display:none}
+.drop-pacing-status b{color:var(--gold)}
 #app .game-subtabs>.seconds-destination-bar.in-subtabs{margin:0 0 0 auto;flex-wrap:nowrap}
 #app .game-subtabs>.seconds-destination-bar.in-subtabs{align-self:center;gap:6px}
 #app .seconds-destination-bar .seconds-destination-types{flex-wrap:nowrap}

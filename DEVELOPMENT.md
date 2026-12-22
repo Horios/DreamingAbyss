@@ -3536,3 +3536,13 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 新增 `docs/BALANCE_TEST_PLAN_CH2_2026-12-22.md`（測試方案）、`docs/BALANCE_REPORT_CH2_2026-12-22.md`（平衡報告與後續地圖改善計畫）與兩份原始數據 `docs/balance-sim-ch2-matrix.csv`、`docs/balance-sim-ch2-progress.csv`。
 - 新增 `tools/balance-sim/`，用正式戰鬥引擎批次量測配裝、BOSS 門檻與進程時間；需要 Chromium，不屬於 `npm test`。
 - 沒有修改遊戲程式與平衡數值。
+
+## v0.346 每日分段掉率與開局保底
+
+- 新增 `js/world/drop-pacing-model.js`（純函式）與 `js/world/drop-pacing.js`（執行期）。設定在 `data/balance/world/drops.json` 的 `pacing`：當日前 1,000 隻 3 倍、至 8,000 隻 1 倍、之後 0.2 倍且帶詞綴機率 2 倍；台北時間 0 點重置，線上、離線與收益券共用擊殺數。
+- 累積擊殺 30／80／150／250 隻各發一次開局保底（帶詞綴本職裝備、寶石與粉塵、精良詞綴裝備、稀有詞綴裝備）。
+- 普通與菁英怪的一般裝備基礎掉率調為 2 倍。經驗、金幣、BOSS 掉落、怪物專屬裝備、光輝碎塊與以太鍛鐵不變。
+- 存檔新增 `dropPacing: {day, kills, claimed}`，舊存檔讀取時補上預設值。收益券兌換失敗時一併還原擊殺數。
+- 戰鬥頁地圖選單旁顯示目前加成、今日剩餘隻數與下一個保底。
+- 新增 `tests/drop-pacing.test.cjs` 與 `tools/balance-sim/drops.cjs`；進程模擬的日期改為跟著模擬時間前進。
+- 模擬對照見 `docs/DROP_PACING_2026-12-22.md`，介面檢視建議見 `docs/UI_VISUAL_REVIEW_2026-12-22.md`（尚未更動介面）。
