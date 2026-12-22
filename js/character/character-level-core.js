@@ -191,6 +191,8 @@ function migrateAllKnownWeapons(){
 }
 const levelGearBase=gear;
 gear=function(...args){return ensureGearWeaponType(levelGearBase(...args));};
+const levelBossGearBase=bossGear;
+bossGear=function(...args){return ensureGearWeaponType(levelBossGearBase(...args));};
 
 function isCompanionHero(h){return !!h&&(h.companionId!==undefined||!!party?.members?.slice(1).includes(h));}
 function ensureHero(h){

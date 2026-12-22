@@ -3469,3 +3469,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 火球術、神聖光牢的目標由「敵方全體」改為實際的「敵方最多 3 名」，火球術補上其他目標傷害 85%；冰凍陷阱的冰凍時間由「1 秒」改為實際的 3 秒。
 - `js/skills/gear-skills.js`：天賦「怪物裝備強化」（效果 +20%）補上毒箭的傷害與中毒、沙喚的傷害；先前說明有寫但沒有套用。
 - 新增 `tests/map-id-runtime.test.cjs`、`tests/system-effect-text.test.cjs`。
+
+## v0.345.04 首領裝備不再殘留隨機外型
+
+- `js/equipment/equipment-stat-source.js`、`js/character/character-level-core.js`：首領裝備由一般裝備產生後改成首領身分，製作或掉落當下仍帶隨機外型與武器類型，讀檔時才清掉，背包圖示與排序在讀檔前後不同。改為取得時就清除，並套用職業的預設武器類型。
+- 新增 `tests/boss-gear-form.test.cjs`。
