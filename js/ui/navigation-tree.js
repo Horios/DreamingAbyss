@@ -11,12 +11,13 @@
   };
   const RETIRED=new Set(['guide','statistics','forge','crafting','shop','wishingLake']);
   const TOWN_SUBVIEWS=new Set(['town','crafting','shop','wishingLake']);
+  // v0.349: one category per main activity, most used pages first. 背包 stands alone so it always opens in one press.
   const DEFAULTS={version:VERSION,groups:[
     {id:'explore',label:'探索',expanded:false,pages:[['battle','荒野探索']]},
-    {id:'team',label:'整備',expanded:false,pages:[['roster','隊伍編成'],['worn','裝備'],['equipment','背包'],['skills','技能'],['talents','天賦樹'],['character','角色能力'],['partnerRoster','夥伴名冊']]},
+    {id:'bag',label:'背包',expanded:false,pages:[['equipment','背包']]},
+    {id:'team',label:'整備',expanded:false,pages:[['worn','裝備'],['skills','技能'],['talents','天賦樹'],['character','角色能力'],['roster','隊伍編成'],['partnerRoster','夥伴名冊']]},
     {id:'town',label:'城鎮',expanded:false,pages:[['town','城鎮']]},
-    {id:'missions',label:'任務',expanded:false,pages:[['story-main','主線'],['story-side','支線'],['story-npc','NPC 任務'],['quests','委託']]},
-    {id:'codex',label:'圖鑑',expanded:false,pages:[['bestiary','怪物圖鑑']]}
+    {id:'missions',label:'任務',expanded:false,pages:[['story-main','主線'],['quests','委託'],['story-side','支線'],['story-npc','NPC 任務'],['bestiary','怪物圖鑑']]}
   ].map(group=>({...group,pages:group.pages.map(([id,label])=>({id,label}))}))};
   const validText=(value,max)=>typeof value==='string'&&value.trim()===value&&value.length>0&&value.length<=max;
   function normalize(raw){
@@ -38,7 +39,7 @@
       if(moved.length){const at=groups.findIndex(g=>g.id==='town');groups.splice(at<0?groups.length:at+1,0,{id:'missions',label:'任務',expanded:false,pages:moved});}
       for(let i=groups.length-1;i>=0;i--)if(!groups[i].pages.length)groups.splice(i,1);
     }
-    if(!pageIds.has('bestiary')){let g=groups.find(x=>x.id==='codex');if(!g){g={id:'codex',label:'圖鑑',expanded:false,pages:[]};groups.push(g);}g.pages.unshift({id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
+    if(!pageIds.has('bestiary')){const g=groups.find(x=>x.id==='codex')||groups.find(x=>x.id==='missions')||groups[groups.length-1];g.pages.push({id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
     // v0.309 天賦樹 joins 整備 right after 技能.
     if(!pageIds.has('talents')){const g=groups.find(x=>x.pages.some(p=>p.id==='skills'))||groups.find(x=>x.id==='team')||groups[0];const at=g.pages.findIndex(p=>p.id==='skills');g.pages.splice(at<0?g.pages.length:at+1,0,{id:'talents',label:'天賦樹'});pageIds.add('talents');}
     if(!pageIds.has('town')){groups.splice(Math.min(2,groups.length),0,{id:'town',label:'城鎮',expanded:false,pages:[{id:'town',label:'城鎮'}]});pageIds.add('town');}
@@ -72,7 +73,15 @@
   // 城鎮: several houses side by side, drawn in the same 24-unit line style as the Lucide icons.
   const TOWN_ICON='<svg class="town-houses-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20"/><path d="M3 21v-8l4-3.5 4 3.5v8"/><path d="M11 21V8.5l4.5-4.5 4.5 4.5V21"/><path d="M6 21v-3h2v3"/><path d="M14.5 21v-4h2v4"/><path d="M14.5 11h2"/></svg>';
   const groupIcon=group=>group.id==='town'?TOWN_ICON:__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(groupIcons[group.id]||icons[group.pages[0]?.id]||'folder'),[],{size:18});
-  const lastPage=new Map();
+  // Each category reopens on its last visited page, also after a reload (kept for this browser).
+  const Trail=globalThis.EmberwildPageTrailModel,MEMORY_KEY='dreamingAbyss.navLastPages';
+  let memory={};try{memory=Trail.readMemory(localStorage.getItem(MEMORY_KEY));}catch{}
+  const lastPage=new Map(Object.entries(memory));
+  function remember(group,page){
+    if(lastPage.get(group)===page)return;
+    lastPage.set(group,page);
+    try{localStorage.setItem(MEMORY_KEY,JSON.stringify(Object.fromEntries(lastPage)));}catch{}
+  }
   const taskPages=new Set(['story-main','story-side','story-npc','quests','wishingLake']);
   function taskStatus(id){return id.startsWith('story-')?globalThis.storyCategoryReminder?.(id.slice(6)):id==='quests'?globalThis.dailyQuestReminder?.():id==='wishingLake'?globalThis.wishingLakeReminder?.():null;}
   function taskBadge(status){
@@ -105,9 +114,11 @@
     rememberOpenState();
     const items=orderedGroups().map(group=>{
       const pages=group.pages.map(page=>({page,reminder:pageReminder(page)})),activePage=group.pages.find(page=>active(page,current));
-      if(activePage)lastPage.set(group.id,activePage.id);
+      if(activePage)remember(group.id,activePage.id);
       // The category button opens its last visited page in the centre (the left column then returns to 總覽 if it showed it).
-      const target=group.pages.find(page=>page.id===lastPage.get(group.id))||group.pages[0];
+      // Commissions ready to hand in come first when 任務 is opened from another category.
+      const urgent=pages.some(({page,reminder})=>page.id==='quests'&&reminder.count>0)?'quests':'';
+      const targetId=Trail.targetPage(group.pages.map(page=>page.id),{active:activePage?.id,last:lastPage.get(group.id),urgent}),target=group.pages.find(page=>page.id===targetId);
       return `<button type="button" class="game-menu-item ${activePage?'active':''}" data-nav-group="${esc(group.id)}" data-page="${esc(target.id)}" onclick="${action(target)}" ${activePage?'aria-current="page"':''}><span class="game-nav-label">${groupIcon(group)}${esc(group.label)}</span>${groupBadge(pages)}</button>`;
     }).join('');
     return `<span class="game-menu-title">遊戲選單</span>${items}`;
@@ -120,8 +131,8 @@
   // Combat redraws #app many times a second. A press that starts on a menu button which a redraw then replaces
   // loses its click (the button under pointerdown is gone by pointerup). Replay it on the new copy of that button.
   if(typeof document!=='undefined'&&document.addEventListener){
-    const navKey=e=>e?.closest?.('[data-nav-group],.game-subtabs [data-subpage]');
-    const idOf=b=>b?.dataset.navGroup?'g:'+b.dataset.navGroup:b?.dataset.subpage?'p:'+b.dataset.subpage:'';
+    const navKey=e=>e?.closest?.('[data-nav-group],.game-subtabs [data-subpage],.game-subtabs [data-town-tab]');
+    const idOf=b=>b?.dataset.navGroup?'g:'+b.dataset.navGroup:b?.dataset.subpage?'p:'+b.dataset.subpage:b?.dataset.townTab?'t:'+b.dataset.townTab:'';
     let pressed=null;
     document.addEventListener('pointerdown',e=>{const b=navKey(e.target);pressed=b?{button:b,id:idOf(b)}:null;},true);
     document.addEventListener('pointerup',e=>{

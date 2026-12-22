@@ -48,7 +48,7 @@
     if(!compact.matches){lastTabKey='';return;}
     const row=document.querySelector('#app>.layout>main>.game-subtabs'),active=row?.querySelector('button.active');
     if(!row||!active){lastTabKey='';return;}
-    const key=active.dataset.subpage||'';
+    const key=active.dataset.subpage||active.dataset.townTab||'';
     if(row.scrollWidth<=row.clientWidth+1||key===lastTabKey&&row.dataset.placed==='1')return;
     const fresh=row.dataset.placed!=='1',max=row.scrollWidth-row.clientWidth;
     // A redraw replaces the row, so it returns to where the player left it; opening another page centers that page's tab.

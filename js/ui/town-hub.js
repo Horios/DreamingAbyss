@@ -58,6 +58,17 @@
         btnLabel: '開啟強化工坊'
       },
       {
+        id: 'shop',
+        icon: 'store',
+        title: '城鎮商店',
+        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
+        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()}`,
+        locked: false,
+        lockFeature: null,
+        action: `openTownHub('shop')`,
+        btnLabel: '進入商店'
+      },
+      {
         id: 'materials',
         icon: 'anvil',
         title: '素材製作',
@@ -89,17 +100,6 @@
         lockFeature: 'wishingLake',
         action: `openWishingLake()`,
         btnLabel: '前往許願湖'
-      },
-      {
-        id: 'shop',
-        icon: 'store',
-        title: '城鎮商店',
-        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
-        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()}`,
-        locked: false,
-        lockFeature: null,
-        action: `openTownHub('shop')`,
-        btnLabel: '進入商店'
       }
     ];
     const lakeReady = lakeUnlocked ? Math.max(0, Number(globalThis.wishingLakeReminder?.()?.ready) || 0) : 0;
@@ -127,17 +127,30 @@
       `).join('')}</section>`;
   }
 
+  // v0.349: the facilities are tabs, so one opens straight from another. 強化工坊 and 許願湖 are windows and open over the
+  // current page. A locked facility has no tab; its card on the 城鎮 page shows the requirement.
+  function townTabsHTML(current) {
+    const unlocked = feature => globalThis.EmberwildStages ? EmberwildStages.isUnlocked(feature) : true;
+    const tabs = [
+      ['town', 'house', '城鎮', "openTownHub('')"],
+      ['enhance', 'hammer', '強化工坊', 'openEnhanceWindow()'],
+      ['shop', 'store', '商店', "openTownHub('shop')"],
+      ['materials', 'anvil', '素材製作', "openTownHub('materials')"],
+      unlocked('bossCraft') && ['boss', 'skull', 'BOSS 鍛造', "openTownHub('boss')"],
+      unlocked('wishingLake') && ['wishingLake', 'waves', '許願湖', 'openWishingLake()']
+    ].filter(Boolean);
+    return `<nav class="game-subtabs town-tabs" aria-label="城鎮設施">${tabs.map(([id, icon, label, action]) => `<button type="button" data-town-tab="${id}" class="${id === current ? 'active' : ''}" onclick="${action}" ${id === current ? 'aria-current="page"' : ''}><span class="game-nav-label">${svg(icon, 18)}${label}</span>${id === 'wishingLake' ? globalThis.taskReminderHTML?.('wishingLake') || '' : ''}</button>`).join('')}</nav>`;
+  }
+
   globalThis.townView = function () {
     if (!party || !state) return '';
     if (townSubMode === 'materials' || townSubMode === 'boss') {
-      const backBar = `<div class="town-subview-bar"><button type="button" onclick="openTownHub('')">← 返回城鎮</button><span class="small">${townSubMode === 'boss' ? 'BOSS 素材保底鍛造' : '零體力素材製作'}</span></div>`;
       let inner = typeof craftingView === 'function' ? craftingView() : '';
       inner = inner.replace(/<div class="actions" role="group" aria-label="製作分類">[\s\S]*?<\/div>/g, '');
-      return backBar + inner;
+      return inner;
     }
     if (townSubMode === 'shop') {
-      const backBar = `<div class="town-subview-bar"><button type="button" onclick="openTownHub('')">← 返回城鎮</button><span class="small">城鎮補給商店</span></div>`;
-      return backBar + (typeof shopView === 'function' ? shopView() : '');
+      return typeof shopView === 'function' ? shopView() : '';
     }
     return townHubCardsHTML();
   };
@@ -178,26 +191,33 @@
   };
 
   // Hook into render() so tab === 'town' renders townView() and crafting/shop get a return-to-town bar.
+  // shownMode: the facility on screen after the last render. Redrawing it (a purchase, a craft) keeps the scroll position;
+  // opening another one starts at its top.
   const baseRender = render;
+  let shownMode = null;
   render = function (...args) {
     if (tab === 'town' && state) {
       const prevTab = tab;
+      const top = shownMode === townSubMode ? document.querySelector('#app > .layout > main')?.scrollTop || 0 : 0;
       // Render shell cleanly using existing layout while substituting <main> content
       const out = baseRender(...args);
       const main = document.querySelector('#app > .layout > main');
       if (main && prevTab === 'town') {
         const subtabs = globalThis.gameSubtabsHTML?.(tab) || '';
         const tut = typeof tutorial === 'function' ? tutorial() : '';
-        main.innerHTML = subtabs + tut + townView();
+        main.innerHTML = subtabs + townTabsHTML(townSubMode || 'town') + tut + townView();
+        main.scrollTop = top;
       }
+      shownMode = townSubMode;
       refreshBattleStatisticsModal();
       return out;
     }
+    shownMode = null;
     const out = baseRender(...args);
     if ((tab === 'crafting' || tab === 'shop') && state) {
       const main = document.querySelector('#app > .layout > main');
-      if (main && !main.querySelector('.town-subview-bar')) {
-        main.insertAdjacentHTML('afterbegin', `<div class="town-subview-bar"><button type="button" onclick="openTownHub('')">← 返回城鎮</button><span class="small">城鎮</span></div>`);
+      if (main && !main.querySelector('.town-tabs')) {
+        main.insertAdjacentHTML('afterbegin', townTabsHTML(tab === 'shop' ? 'shop' : 'materials'));
       }
     }
     refreshBattleStatisticsModal();

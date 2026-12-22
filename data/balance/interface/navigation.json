@@ -13,21 +13,24 @@
       ]
     },
     {
+      "id": "bag",
+      "label": "背包",
+      "expanded": false,
+      "pages": [
+        {
+          "id": "equipment",
+          "label": "背包"
+        }
+      ]
+    },
+    {
       "id": "team",
       "label": "整備",
       "expanded": false,
       "pages": [
         {
-          "id": "roster",
-          "label": "隊伍編成"
-        },
-        {
           "id": "worn",
           "label": "裝備"
-        },
-        {
-          "id": "equipment",
-          "label": "背包"
         },
         {
           "id": "skills",
@@ -40,6 +43,10 @@
         {
           "id": "character",
           "label": "角色能力"
+        },
+        {
+          "id": "roster",
+          "label": "隊伍編成"
         },
         {
           "id": "partnerRoster",
@@ -68,6 +75,10 @@
           "label": "主線"
         },
         {
+          "id": "quests",
+          "label": "委託"
+        },
+        {
           "id": "story-side",
           "label": "支線"
         },
@@ -75,17 +86,6 @@
           "id": "story-npc",
           "label": "NPC 任務"
         },
-        {
-          "id": "quests",
-          "label": "委託"
-        }
-      ]
-    },
-    {
-      "id": "codex",
-      "label": "圖鑑",
-      "expanded": false,
-      "pages": [
         {
           "id": "bestiary",
           "label": "怪物圖鑑"

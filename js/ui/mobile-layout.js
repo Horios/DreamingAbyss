@@ -1,13 +1,11 @@
 /* Mobile presentation reuses the game's navigation, journal and page data. */
 (()=>{
   const mobile=matchMedia('(max-width:900px)');
-  // One shortcut per top category (探索、整備、城鎮、任務、圖鑑).
-  const primary=['battle','roster','town','story-main','bestiary'];
-  // Top-menu category buttons point at their last visited sub-page, so the four
-  // shortcuts are matched by the category that owns each primary page.
+  // The first five categories are the thumb-accessible shortcuts, in menu order; any further category goes into 更多.
+  const SHORTCUTS=5,shortcuts=()=>(globalThis.EmberwildNavigation?.order||[]).slice(0,SHORTCUTS);
   // The story pages render under the shared tab id 'story'; it belongs to the 任務 category like story-main.
   const groupOf=id=>globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id===(id==='story'?'story-main':id)))?.id;
-  const shortcutIndex=button=>{const group=button.dataset.navGroup;return group?primary.findIndex(id=>groupOf(id)===group):primary.indexOf(button.dataset.page);};
+  const shortcutIndex=button=>shortcuts().indexOf(button.dataset.navGroup);
   // reportOpen (v0.087): on phones the battle journal is not part of the page; a 戰況 button in the header opens it as a full-screen dialog.
   let reportOpen=false,menuOpen=false,journalOpen=false,lootOpen=false,lootScroll=0,menuScroll=0,pendingSkill=null,journalSeen=false;
   function sync(){
@@ -31,14 +29,12 @@
         button.dataset.page=id;
         if(shortcutIndex(button)<0)pages.appendChild(button);
       }
-      // Keep familiar, short labels in the four thumb-accessible shortcuts.
-      for(const [index,id] of primary.entries()){const b=[...nav.querySelectorAll('[data-page]')].find(b=>b.parentElement===nav&&shortcutIndex(b)===index)||nav.querySelector(`[data-page="${id}"]`);if(b)nav.appendChild(b);}
       const more=document.createElement('button');more.type='button';more.className='mobile-more-toggle';more.setAttribute('aria-controls',pages.id);more.onclick=()=>{menuOpen=!menuOpen;sync();};nav.append(more,pages);
     }
     if(nav){
       nav.classList.toggle('mobile-menu-open',menuOpen);
       const more=nav.querySelector('.mobile-more-toggle');
-      if(more){more.setAttribute('aria-expanded',String(menuOpen));const label=menuOpen?'收起':'更多';if(more.dataset.label!==label){more.dataset.label=label;more.innerHTML='<span class="game-nav-label">'+(globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+(menuOpen?'chevron-down':'ellipsis'),[],{size:18})||'')+label+'</span>';}more.classList.toggle('active',!primary.some(id=>id===tab||groupOf(id)&&groupOf(id)===groupOf(tab)));}
+      if(more){more.setAttribute('aria-expanded',String(menuOpen));const label=menuOpen?'收起':'更多';if(more.dataset.label!==label){more.dataset.label=label;more.innerHTML='<span class="game-nav-label">'+(globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+(menuOpen?'chevron-down':'ellipsis'),[],{size:18})||'')+label+'</span>';}more.classList.toggle('active',!shortcuts().includes(groupOf(tab)));}
       // When every page already has a shortcut the 更多 list is empty: the toggle is hidden instead of opening a blank row.
       const extra=nav.querySelector('.mobile-more-pages')?.children.length||0;if(more){more.hidden=!extra;nav.classList.toggle('mobile-more-empty',!extra);if(!extra&&menuOpen){menuOpen=false;nav.classList.remove('mobile-menu-open');more.setAttribute('aria-expanded','false');}}
       for(const b of nav.querySelectorAll('[data-page]')){

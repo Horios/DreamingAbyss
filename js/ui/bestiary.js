@@ -174,10 +174,10 @@
   };
   globalThis.bestiaryView=view;
   // The old 地區圖鑑 dialog opens this page on the current region.
-  globalThis.showRegionBestiary=function(){
+  globalThis.showRegionBestiary=function(region=party?.map){
     if(!party)return false;
-    const openSet=ensureExpanded(regions());
-    openSet.add(party.map);
+    const rows=regions(),openSet=ensureExpanded(rows);
+    openSet.add(rows.some(x=>x.index===region)?region:party.map);
     closeModal?.();
     setTab('bestiary');
     return true;
@@ -187,7 +187,7 @@
     if(!(state&&party&&tab==='bestiary'))return renderBase.apply(this,args);
     tab='battle';renderBase.apply(this,args);tab='bestiary';
     const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(globalThis.gameSubtabsHTML?.('bestiary')||'')+view();
-    // The page borrows the battle layout; the side menu must still mark 圖鑑 as current.
+    // The page borrows the battle layout; the side menu must still mark its category as current.
     const nav=document.querySelector('#app .layout>aside nav');if(nav&&globalThis.gameNavigationHTML)nav.innerHTML=gameNavigationHTML('bestiary');
   };
 })();
