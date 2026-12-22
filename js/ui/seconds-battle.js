@@ -165,7 +165,7 @@
   const x=liveSummons().find(v=>v.id===summonId);if(!x)return false;
   const k=SUMMON_KINDS[x.kind];if(!k)return false;const st=k.status,modal=$('modal');
   modal.classList.remove('battle-unit-dialog');modal.classList.add('battle-status-dialog');
-  modal.innerHTML=`<div class="battle-status-detail"><div class="battle-status-detail-head"><span class="battle-status-detail-icon tone-${esc(st.tone)}" aria-hidden="true">${statusGlyph(st.icon,20)}</span><div><h2>${esc(st.title)}</h2><p class="small">${esc(x.name)} · 我方召喚物</p></div></div><div class="battle-status-detail-list">${k.items(x).map(e=>`<article class="battle-status-detail-item" data-polarity="buff"><div class="battle-status-detail-row"><b>${esc(e.name)}</b><span>說明</span></div><p>${esc(e.detail)}</p><small>${esc(e.time||'')}</small></article>`).join('')}</div><div class="actions"><button type="button" class="primary" onclick="closeModal()">關閉</button></div></div>`;
+  modal.innerHTML=`<div class="battle-status-detail"><div class="battle-status-detail-head"><span class="battle-status-detail-icon tone-${esc(st.tone)}" aria-hidden="true">${statusGlyph(st.icon,20)}</span><div><h2>${esc(st.title)}</h2><p class="small">${esc(x.name)} · 我方召喚物</p></div><button type="button" class="dialog-close" onclick="closeModal()">關閉</button></div><div class="battle-status-detail-list">${k.items(x).map(e=>`<article class="battle-status-detail-item" data-polarity="buff"><div class="battle-status-detail-row"><b>${esc(e.name)}</b><span>說明</span></div><p>${esc(e.detail)}</p><small>${esc(e.time||'')}</small></article>`).join('')}</div></div>`;
   if(!modal.open)modal.showModal();return true;
  }
  function fieldBody(){
@@ -244,7 +244,7 @@
  }
  globalThis.setMapDifficulty=function(i){
   i=Number(i);if(!DIFFICULTY_OPEN.includes(i)||i===(party.difficulty||0))return false;
-  if((running||foes?.some?.(e=>e.hp>0))&&!confirm('切換難度會停止探索並放棄目前遭遇，確定切換為「'+MODES[i].name+'」？'))return false;
+  if((running||foes?.some?.(e=>e.hp>0))&&!askConfirm('切換難度會停止探索並放棄目前遭遇。確定切換為「'+MODES[i].name+'」？',()=>setMapDifficulty(i),{title:'切換難度',ok:'確認切換'}))return false;
   changeDifficulty(i);return (party.difficulty||0)===i;
  };
  function takeSection(html,open){
@@ -364,7 +364,7 @@
  };
  // The full-data dialog repeats the card's portrait; cooldown bars stay on the card only.
  function unitArt(unitId){const x=party?.members.find(h=>heroKey(h)===unitId||String(memberKey(h))===String(unitId))||foes.find(e=>e.id===unitId);if(!x)return '';return hero(x)?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span>').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);}
- const show=EmberwildBattleSummary.showUnit;EmberwildBattleSummary.showUnit=function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace('<div class="battle-unit-inspector"><h2>','<div class="battle-unit-inspector"><div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div><h2>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;};
+ const show=EmberwildBattleSummary.showUnit;EmberwildBattleSummary.showUnit=function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace(/<div class="dialog-head">[\s\S]*?<\/div>/,head=>head+'<div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;};
  globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,fieldBackground,showSummonStatus,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
  applyPreference();
  // v0.081: the 生效效果 panel is removed from the battle page; status icons open click-to-inspect details.

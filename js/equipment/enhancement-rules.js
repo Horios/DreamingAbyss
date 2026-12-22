@@ -89,7 +89,7 @@
     const plus=g.plus||0,MAX=itemMax(g);if(plus>=MAX){toast('已達 +'+MAX+' 強化上限');return false;}
     const target=plus+1,r=row(target),c=costOf(g);
     if(!have(c)){toast('材料不足：'+upgradeCostText(g));return false;}
-    if(r.fail==='destroy'&&!confirm(`強化至 +${target} 的成功率為 ${pct(r.rate)}，失敗時「${equipmentDisplayName(g)}」會損毀並消失，無法復原${gearWearer(g.id)?(isToken(g)?'（穿戴中的信物也會損毀）':'（穿戴中的裝備也會損毀）'):''}。\n確定強化？`))return false;
+    if(r.fail==='destroy'&&!askConfirm(`強化至 +${target} 的成功率為 ${pct(r.rate)}，失敗時「${equipmentDisplayName(g)}」會損毀並消失，無法復原${gearWearer(g.id)?(isToken(g)?'（穿戴中的信物也會損毀）':'（穿戴中的裝備也會損毀）'):''}。\n確定強化？`,()=>enhance(id),{title:'強化失敗會損毀',ok:'確認強化'}))return false;
     const T=globalThis.__EMBERWILD_TEAMS,M=globalThis.EmberwildTeams;T?.capture?.();
     const snap={ore:state.ore,dust:state.dust,ether:state.materials['以太鍛鐵']||0,exclusive:c.exclusive?state.materials[c.exclusive.material]||0:0,plus,bag:state.bag,members:party.members.map(x=>({equipped:[...(x.equipped||[])],tokenId:x.tokenId,hp:x.hp})),build:T&&M?M.copy(T.build()):null,gems:[...(playerHero().gems||[])],progress:party.progressStats?JSON.parse(JSON.stringify(party.progressStats)):null,board:JSON.parse(JSON.stringify(playerHero().board||null))};
     state.dust-=c.dust;state.ore-=c.ore;if(c.ether)state.materials['以太鍛鐵']=snap.ether-c.ether;if(c.exclusive)state.materials[c.exclusive.material]=snap.exclusive-c.exclusive.quantity;

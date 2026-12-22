@@ -315,7 +315,7 @@
   const requests=pendingRequests;pendingRequests=null;if(!requests)return false;
   const t=redeem(requests);if(!t){closeModal();return false;}
   const modal=detachModal();
-  modal.innerHTML=`<h2>收益已寄到信箱</h2><p>使用 ${fmt(t.tickets)} 張收益券，收益已放在同一封信。</p><p>金幣 ${fmt(t.gold)} · 經驗券 ${fmt(t.xpTickets)} 張 · 裝備 ${fmt(t.gear)} 件</p><h3>道具</h3>${itemsHTML(t.items,false)}<div class="actions"><button type="button" class="primary" onclick="openUtilityPanel('mailbox')">前往信箱</button><button type="button" onclick="closeModal()">關閉</button></div>`;
+  modal.innerHTML=`${dialogHead('收益已寄到信箱')}<p>使用 ${fmt(t.tickets)} 張收益券，收益已放在同一封信。</p><p>金幣 ${fmt(t.gold)} · 經驗券 ${fmt(t.xpTickets)} 張 · 裝備 ${fmt(t.gear)} 件</p><h3>道具</h3>${itemsHTML(t.items,false)}<div class="actions"><button type="button" class="primary" onclick="openUtilityPanel('mailbox')">前往信箱</button></div>`;
   if(!modal.open)modal.showModal();render();return true;
  };
  // ---------------------------------------------------------------- XP vouchers
@@ -373,7 +373,7 @@
  globalThis.confirmXpVouchers=function(){
   if(!xpPick)return false;const h=party.members.find(x=>memberKey(x)===xpPick.key),t=useXp(xpPick.key,xpPick.count);xpPick=null;
   if(!t){closeModal();return false;}
-  const modal=detachModal();modal.innerHTML=`<h2>已使用經驗券</h2><p>${esc(characterName(h))}獲得 ${fmt(t.gain)} 經驗：Lv.${t.before} → Lv.${t.level}</p><div class="actions"><button type="button" class="primary" onclick="closeModal()">關閉</button></div>`;
+  const modal=detachModal();modal.innerHTML=`${dialogHead('已使用經驗券')}<p>${esc(characterName(h))}獲得 ${fmt(t.gain)} 經驗：Lv.${t.before} → Lv.${t.level}</p>`;
   if(!modal.open)modal.showModal();render();return true;
  };
   // ---------------------------------------------------------------- save

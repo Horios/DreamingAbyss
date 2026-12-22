@@ -75,6 +75,16 @@
     if(d!==dialogs[dialogs.length-1]||performance.now()-(openedAt.get(d)||0)<400||!viewOnly(d))return;
     closeTop();
   });
+  // The second tap of a double tap must not press a button of the window the first tap opened: same spot, moments after it
+  // opened. A quick press anywhere else in the window still counts. (detail is 0 for keys and scripts.)
+  let lastTap=null;
+  document.addEventListener('click',event=>{
+    if(!event.detail)return;
+    const tap={x:event.clientX,y:event.clientY},from=lastTap,d=event.target.closest?.('dialog');lastTap=tap;
+    if(!d||!from||Math.hypot(tap.x-from.x,tap.y-from.y)>24)return;
+    syncDialogs();
+    if(performance.now()-(openedAt.get(d)??-1e9)<400){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
   function stepBack(){
     if(!playing()||blocked())return;
     syncDialogs();track();

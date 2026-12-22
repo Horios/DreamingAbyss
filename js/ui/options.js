@@ -30,7 +30,7 @@
     let raw=null;try{raw=localStorage.getItem(base)||localStorage.getItem(base+'-backup');}catch{}
     if(!raw){toast(`正式版欄位 ${ACTIVE_SAVE_SLOT} 沒有存檔`);return false;}
     try{validateParty(migrateWorldSave(JSON.parse(raw)));}catch(e){toast('正式版存檔無法讀取：'+e.message);return false;}
-    if(!confirm(`正式版欄位 ${ACTIVE_SAVE_SLOT} 的存檔會取代目前的測試版進度。\n確定複製？`))return false;
+    if(!askConfirm(`正式版欄位 ${ACTIVE_SAVE_SLOT} 的存檔會取代目前的測試版進度。\n確定複製？`,()=>copyProductionSave(),{title:'複製正式版存檔',ok:'確認複製'}))return false;
     running=false;
     try{localStorage.setItem(KEY,raw);localStorage.setItem(BACKUP_KEY,raw);localStorage.removeItem(VERIFIED_KEY);
       const stats='emberwild-battle-statistics-v1'+suffix,v=localStorage.getItem(stats);if(v!==null)localStorage.setItem(environmentStorageKey(stats),v);}

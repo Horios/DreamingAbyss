@@ -231,7 +231,7 @@
     return commit(p=>{t[route]--;p.talents=t;if(route==='companion'&&t.companion<4){const n=refundTokenGems();if(n)toast('夥伴信物上的 '+n+' 顆寶石已退回背包');}});
   };
   globalThis.resetTalents=function(){
-    if(!editable()||!M.spent(plan().talents)||!confirm('重置本隊天賦樹的所有點數？夥伴信物上的寶石會退回背包。'))return false;
+    if(!editable()||!M.spent(plan().talents)||!askConfirm('重置本隊天賦樹的所有點數？\n夥伴信物上的寶石會退回背包。',()=>resetTalents(),{title:'重置天賦',ok:'確認重置'}))return false;
     return commit(p=>{p.talents=M.empty();refundTokenGems();});
   };
   globalThis.socketTalentTokenGem=function(id,type){

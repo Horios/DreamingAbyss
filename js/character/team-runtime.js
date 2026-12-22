@@ -85,26 +85,26 @@
   }
   function activate(j){const c=build().permanent.classes[j]??={activated:false,xp:0,advanced:false};c.activated=true;}
   globalThis.changePlayerClass=function(j){j=Number(j);if(!safe()||!Number.isInteger(j)||!CLASSES[j]||plan().job===j)return false;
-    if(plan().job!==null&&!confirm('轉為'+CLASSES[j].name+'？本隊能力與技能分配將返還，技能槽及寶石配置清空；不符職業的裝備將卸下。永久養成與其他隊伍保留。'))return false;
+    if(plan().job!==null&&!askConfirm('轉為'+CLASSES[j].name+'？\n本隊能力與技能分配將返還，技能槽及寶石配置清空；不符職業的裝備將卸下。永久養成與其他隊伍保留。',()=>changePlayerClass(j),{title:'轉職',ok:'確認轉職'}))return false;
     return transaction(()=>{const p=plan(),gear=copy(p.equipped),members=copy(p.companions),playerActive=p.playerActive,enlisted=copy(p.enlisted),tokens=copy(p.tokens);releaseSockets(p);Object.assign(p,M.blank(p.id,p.name,j,CLASSES[j].skills.length,SUPPORT[j].length));p.companions=members;p.playerActive=playerActive;p.enlisted=enlisted;p.tokens=tokens;p.equipped=gear.map((id,i)=>{const g=findGear(id);return g&&gearWearableJobs(g).includes(j)&&gearEquipPositions(g).includes(i)?id:null;});activate(j);apply(p);refreshUnlocks();});
   };
   globalThis.addTeamPlan=function(){if(!safe()||build().plans.length>=cfg.maxPlans)return false;return transaction(()=>{const b=build(),id='team-'+b.serial++;b.plans.push(M.blank(id,'隊伍 '+id.slice(5)));});};
   globalThis.copyTeamPlan=function(id=build()?.activeId){if(!safe()||build().plans.length>=cfg.maxPlans)return false;return transaction(()=>{const b=build(),source=b.plans.find(p=>p.id===id);if(!source)throw Error('找不到隊伍');const p=copy(source);p.id='team-'+b.serial++;p.name=Array.from(source.name).slice(0,20).join('')+' 複本';b.plans.push(p);});};
-  globalThis.renameTeamPlan=function(id,name){if(!safe())return false;if(name===undefined)name=prompt('隊伍名稱（最多 24 字）',build().plans.find(p=>p.id===id)?.name||'');if(typeof name!=='string'||!name.trim()||Array.from(name.trim()).length>24||/[\u0000-\u001f]/.test(name))return false;return transaction(()=>{const p=build().plans.find(p=>p.id===id);if(!p)throw Error('找不到隊伍');p.name=name.trim();});};
+  globalThis.renameTeamPlan=function(id,name){if(!safe())return false;if(name===undefined){confirmDialog('最多 24 字',value=>{if(!renameTeamPlan(id,String(value||'')))toast('名稱未變更：請輸入 1 至 24 字');},{title:'隊伍名稱',ok:'儲存',danger:false,input:{value:build().plans.find(p=>p.id===id)?.name||'',maxLength:24}});return false;}if(typeof name!=='string'||!name.trim()||Array.from(name.trim()).length>24||/[\u0000-\u001f]/.test(name))return false;return transaction(()=>{const p=build().plans.find(p=>p.id===id);if(!p)throw Error('找不到隊伍');p.name=name.trim();});};
   globalThis.switchTeamPlan=function(id){if(!safe()||id===build().activeId||!build().plans.some(p=>p.id===id))return false;return transaction(()=>{build().activeId=id;apply(plan());refreshUnlocks();});};
   function releaseSockets(p){const ids=Object.values(p.sockets||{});p.sockets={};for(const id of ids)if(!build().plans.some(other=>Object.values(other.sockets||{}).includes(id))){const type=build().permanent.gemInstances[id];player().gems[type]++;delete build().permanent.gemInstances[id];}}
   globalThis.clearTeamPlan=function(id=build()?.activeId){
     if(!safe())return false;const p=build().plans.find(p=>p.id===id);if(!p)return false;
-    if(!confirm('清空「'+p.name+'」的整體配置？主角職業、技能、裝備、寶石及夥伴配置將全部清空，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'))return false;
+    if(!askConfirm('清空「'+p.name+'」的整體配置？\n主角職業、技能、裝備、寶石及夥伴配置將全部清空，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。',()=>clearTeamPlan(id),{title:'清空配置',ok:'確認清空'}))return false;
     return transaction(()=>{releaseSockets(p);Object.assign(p,M.blank(p.id,p.name));if(id===build().activeId)apply(p);});
   };
   globalThis.deleteTeamPlan=function(id){
     if(!safe())return false;const b=build(),index=b.plans.findIndex(p=>p.id===id);if(index<0)return false;
     if(index===0){toast('第一個隊伍方案不可刪除，可使用清空配置');return false;}
-    const p=b.plans[index];if(!confirm('刪除隊伍方案「'+p.name+'」？整個方案及其配置將永久移除，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'+(id===b.activeId?'刪除後切換至第一個方案「'+b.plans[0].name+'」。':'')))return false;
+    const p=b.plans[index];if(!askConfirm('刪除隊伍方案「'+p.name+'」？\n整個方案及其配置將永久移除，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'+(id===b.activeId?'刪除後切換至第一個方案「'+b.plans[0].name+'」。':''),()=>deleteTeamPlan(id),{title:'刪除隊伍方案',ok:'確認刪除'}))return false;
     return transaction(()=>{releaseSockets(p);b.plans.splice(index,1);if(id===b.activeId){b.activeId=b.plans[0].id;apply(plan());}});
   };
-  globalThis.resetSkills=function(){if(state!==player()||!safe()||!confirm('重置本隊所有技能學習與裝配？永久解鎖與人物等級保留。'))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills={};p.supportLevels={};p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
+  globalThis.resetSkills=function(){if(state!==player()||!safe()||!askConfirm('重置本隊所有技能學習與裝配？\n永久解鎖與人物等級保留。',()=>resetSkills(),{title:'重置技能',ok:'確認重置'}))return false;return transaction(()=>{const p=plan();releaseSockets(p);p.skills={};p.supportLevels={};p.active.fill(null);p.procSlots.fill(null);p.supportSlots.fill(null);delete p.skillLoadout;apply(p);});};
   const lv=(h,kind,ref)=>kind==='core'?skillLevel(h,'core',ref):levelAt(h,kind,ref),exists=(j,kind,ref)=>kind==='core'?!!coreSkillById(j,ref):Number.isInteger(ref)&&ref>=0&&ref<SUPPORT[j].length;
   function learnTeam(kind,ref){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,k=M.key(j,kind,ref);if(!exists(j,kind,ref)||lv(player(),kind,ref))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,ref).join('、'));return false;}return transaction(()=>{if(kind==='core')setSkillLevel(player(),'core',ref,1);else setLevelAt(player(),kind,ref,1);});}
   const learnBase=learn,supportBase=learnSupport;

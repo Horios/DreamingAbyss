@@ -97,7 +97,7 @@
     const sel=slotPreview&&S().byId(slotPreview),reasons=sel?U().missing(sel,h):[];
     const detail=sel?`${U().card(sel,h)}${reasons.length?`<p class="small skill-missing">尚缺：${attr(reasons.join('、'))}</p>`:''}`:'<p class="small">沒有可配置的技能。</p>';
     const modal=$('modal');modal.classList.add('skill-system-dialog','skill-slot-dialog');
-    modal.innerHTML=`<h2>技能配置 · ${TYPE[type]}槽 ${n+1}</h2><div class="skill-slot-panes skill-slot-panes-v2"><nav class="skill-slot-tabs" aria-label="技能槽">${tabsHTML}</nav><section class="skill-slot-choices"><div class="skill-slot-toolbar"><label><input type="checkbox" ${slotShowLocked?'checked':''} onchange="toggleSkillSlotLocked('${type}',${n},this.checked)">顯示未學技能</label>${!slotShowLocked&&hidden?`<small>已隱藏 ${hidden} 個未學技能</small>`:''}</div><div class="skill-candidate-list">${rows||(all.length?'<p>目前沒有已學會的此類技能，可勾選「顯示未學技能」查看取得方式。</p>':'<p>目前階段沒有符合此類型的技能。</p>')}</div></section><section class="skill-slot-detail" aria-label="技能資訊">${detail}</section></div><div class="actions"><button type="button" onclick="chooseSkillSlot('${type}',${n},null)">清空此技能槽</button><button type="button" onclick="closeModal()">關閉</button></div>`;
+    modal.innerHTML=`${dialogHead(`技能配置 · ${TYPE[type]}槽 ${n+1}`)}<div class="skill-slot-panes skill-slot-panes-v2"><nav class="skill-slot-tabs" aria-label="技能槽">${tabsHTML}</nav><section class="skill-slot-choices"><div class="skill-slot-toolbar"><label><input type="checkbox" ${slotShowLocked?'checked':''} onchange="toggleSkillSlotLocked('${type}',${n},this.checked)">顯示未學技能</label>${!slotShowLocked&&hidden?`<small>已隱藏 ${hidden} 個未學技能</small>`:''}</div><div class="skill-candidate-list">${rows||(all.length?'<p>目前沒有已學會的此類技能，可勾選「顯示未學技能」查看取得方式。</p>':'<p>目前階段沒有符合此類型的技能。</p>')}</div></section><section class="skill-slot-detail" aria-label="技能資訊">${detail}</section></div><div class="actions"><button type="button" onclick="chooseSkillSlot('${type}',${n},null)">清空此技能槽</button></div>`;
     if(!modal.open)modal.showModal();
     if(fresh.size){const seen=U().markSkillsSeen;const h0=hero();seen&&seen(h0,[...fresh].filter(id=>list.some(sk=>sk.id===id)));}
     return true;
@@ -108,7 +108,7 @@
   globalThis.openPassiveManager=function(){
     const h=hero(),list=U().sortedSkills(S().system().definitions.filter(sk=>sk.type==='passive'&&S().learned(h,sk)),h),modal=$('modal');
     modal.classList.add('skill-system-dialog');
-    modal.innerHTML=`<h2>被動技能管理</h2><p class="small">被動技能不占技能槽；啟用中的被動在戰鬥中常駐生效。</p><div class="passive-manager">${list.map(sk=>{const on=S().passiveEnabled(h,sk.id);return `<div class="passive-manager-row${on?'':' is-off'}" data-passive-id="${attr(sk.id)}"><span class="skill-pick-art">${U().icon(sk)}</span><span class="skill-pick-text"><b>${attr(sk.name)}</b><small class="skill-pick-line">${attr(oneLine(sk))}</small></span><button type="button" onclick="showSkillInformation('${attr(sk.id)}')">詳細</button><button type="button" role="switch" aria-checked="${on}" onclick="togglePassiveFromManager('${attr(sk.id)}',${!on})">${on?'已啟用':'已停用'}</button></div>`;}).join('')||'<p>尚未學會被動技能。</p>'}</div><div class="actions"><button type="button" onclick="closeModal()">關閉</button></div>`;
+    modal.innerHTML=`${dialogHead('被動技能管理')}<p class="small">被動技能不占技能槽；啟用中的被動在戰鬥中常駐生效。</p><div class="passive-manager">${list.map(sk=>{const on=S().passiveEnabled(h,sk.id);return `<div class="passive-manager-row${on?'':' is-off'}" data-passive-id="${attr(sk.id)}"><span class="skill-pick-art">${U().icon(sk)}</span><span class="skill-pick-text"><b>${attr(sk.name)}</b><small class="skill-pick-line">${attr(oneLine(sk))}</small></span><button type="button" onclick="showSkillInformation('${attr(sk.id)}')">詳細</button><button type="button" role="switch" aria-checked="${on}" onclick="togglePassiveFromManager('${attr(sk.id)}',${!on})">${on?'已啟用':'已停用'}</button></div>`;}).join('')||'<p>尚未學會被動技能。</p>'}</div>`;
     if(!modal.open)modal.showModal();return true;
   };
   globalThis.togglePassiveFromManager=function(id,on){const ok=setPassiveSkillEnabled(id,on);openPassiveManager();return ok;};
@@ -149,7 +149,7 @@
   skillsView=function(){
     const h=hero();if(!h||__EMBERWILD_TEAMS?.plan?.()?.job===null)return base();
     return withHero(h,()=>{S().refreshHero(h);const body=page==='catalog'?catalogPage(h):page==='growth'?growthPage(h):loadout(h);
-      return `<section class="panel skill-page" data-skill-page-view="${page}">${header(h)}${tabs()}<div class="skill-page-body">${body}</div></section>`;});
+      return heading('SKILLS / 技能','技能')+`<section class="panel skill-page" data-skill-page-view="${page}">${header(h)}${tabs()}<div class="skill-page-body">${body}</div></section>`;});
   };
   globalThis.skillsView=skillsView;
   const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);page='loadout';catalogSelected=null;catalogFilter={state:'all',type:'all',source:'all'};slotPreview=null;return out;};

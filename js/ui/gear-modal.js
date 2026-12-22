@@ -391,30 +391,28 @@
   globalThis.unifiedGearDispose = function (kind, gearId) {
     const g = findGear(gearId);
     if (!g) return;
+    const plans = globalThis.gearReferenceNames?.(g.id) || [];
+    // The item's window stays open under the question, so 取消 returns to it.
+    if (globalThis.EmberwildGearInventory?.needsDisposeConfirm({ rank: gearQualityRank(g), plus: g.plus }) || g.boss !== undefined || plans.length) return confirmDispose(kind, g, plans);
     closeModal();
-    if (globalThis.EmberwildGearInventory?.needsDisposeConfirm({ rank: gearQualityRank(g), plus: g.plus })) return confirmDispose(kind, g);
     if (kind === 'sell') sellGear(gearId);
     else salvage(gearId);
   };
-  // Same layout as the batch confirmation; 取消 returns to the item's window.
-  function confirmDispose(kind, g) {
-    const verb = kind === 'sell' ? '出售' : '分解', modal = $('modal');
-    modal.innerHTML = `<h2>確認${verb}</h2><p>${gearTierName(g)} · <b class="effect-quality-${gearTierKey(g)}">${esc(equipmentDisplayName(g))}</b></p><p>${esc(globalThis.gearDisposeQuote(g, kind).text)}</p><p class="small">${verb}後無法復原。</p><div class="actions"><button type="button" class="danger" onclick="unifiedGearConfirmDispose('${kind}','${esc(g.id)}')">確認${verb}</button><button type="button" autofocus onclick="openUnifiedGearModal('${esc(g.id)}')">取消</button></div>`;
-    modal.setAttribute('aria-label', `確認${verb}`);
-    if (!modal.open) modal.showModal();
+  // Everything is asked once here, so the shared disposal does not ask again for BOSS gear or gear in other team plans.
+  function confirmDispose(kind, g, plans) {
+    const verb = kind === 'sell' ? '出售' : '分解';
+    return confirmDialog(`<p>${gearTierName(g)} · <b class="effect-quality-${gearTierKey(g)}">${esc(equipmentDisplayName(g))}</b></p><p>${esc(globalThis.gearDisposeQuote(g, kind).text)}</p>${plans.length ? `<p>使用中的隊伍方案：${esc(plans.join('、'))}。${verb}後欄位會清空且不自動補裝。</p>` : ''}<p class="small">${verb}後無法復原。</p>`, () => {
+      closeModal();
+      globalThis.__EMBERWILD_DISPOSE_GEAR([g.id], kind, true, { reviewed: true, referencesReviewed: true });
+    }, { title: `確認${verb}`, ok: `確認${verb}`, html: true });
   }
-  globalThis.unifiedGearConfirmDispose = function (kind, gearId) {
-    closeModal();
-    // Already confirmed here, so the shared disposal does not ask a second time for BOSS gear.
-    globalThis.__EMBERWILD_DISPOSE_GEAR([gearId], kind, true, { reviewed: true });
-  };
 
   globalThis.unifiedGearExtract = function (gearId, tokenId) {
     if (!stageUnlocked('tokenExtraction')) {
       toast(globalThis.EmberwildStages?.requirementText?.('tokenExtraction') || '尚未解鎖信物萃取');
       return false;
     }
-    const ok = extractSkillToToken(gearId, tokenId);
+    const ok = extractSkillToToken(gearId, tokenId, () => unifiedGearExtract(gearId, tokenId));
     if (ok) globalThis.enhanceWindowExtracted?.(gearId, tokenId);
     if (ok && findGear(activeGearId)) {
       lastRenderedHTML = '';

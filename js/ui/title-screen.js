@@ -189,24 +189,31 @@
     const missingTestForm=previewBuild&&String(reason||'').startsWith('裝備類型無效：');
     const help=missingTestForm?'這份存檔使用目前尚未載入的測試裝備類型。原始存檔仍保留，請先匯入建立這份存檔時使用的測試 JSON；匯入成功後會自動重新讀取。':'遊戲無法讀取這個欄位的存檔，原始資料仍保留在瀏覽器裡。<br>1. 先按「匯出存檔」下載一份備份。<br>2. 有可用的 JSON 備份（例如之前匯出的檔案）時，按「匯入存檔 JSON」放回這個欄位。<br>匯出的檔案若是 .txt，代表資料已損壞，無法直接匯入，請保留檔案回報問題。';
     const retry=missingTestForm?'<button class="primary" onclick="closeModal();document.getElementById(\'title-test-json-import\')?.click()">匯入測試 JSON 後重試</button>':importButton(slot);
-    $('modal').innerHTML=`<h2>欄位 ${slot} 存檔讀取失敗</h2><p>${help}</p>${reason?`<p class="small">讀取錯誤：${esc(reason)}</p>`:''}<div class="actions">${snapshot?rawDownloadButtons(slot,snapshot):''}${retry}${snapshot&&hasSave(snapshot)?'<button onclick="closeModal();openCharacterCreation()">在此欄新建角色</button>':''}<button onclick="closeModal()">關閉</button></div>`;
+    $('modal').innerHTML=`${dialogHead(`欄位 ${slot} 存檔讀取失敗`)}<p>${help}</p>${reason?`<p class="small">讀取錯誤：${esc(reason)}</p>`:''}<div class="actions">${snapshot?rawDownloadButtons(slot,snapshot):''}${retry}${snapshot&&hasSave(snapshot)?'<button onclick="closeModal();openCharacterCreation()">在此欄新建角色</button>':''}</div>`;
     $('modal').showModal();
   }
   // Title import: the file is checked first, then written into that slot's save and the slot opens.
   window.importSaveToSlot=async function(ev,slot){
     const f=ev.target.files?.[0];ev.target.value='';if(!f||![1,2,3].includes(slot))return false;closeModal();
+    const failed=e=>{console.warn('標題匯入存檔失敗',e);toast('匯入失敗：'+e.message);return false;};
     try{
       if(f.size>8e6)throw Error('存檔過大');
       const data=migrateWorldSave(JSON.parse(await f.text())),preview=validateParty(structuredClone(data));
       const names=preview.members.map(h=>characterName(h)).join('、'),snapshot=slotSnapshot(slot);
-      if(snapshot&&hasSave(snapshot)&&!confirm(`欄位 ${slot} 已有存檔，匯入「${names}」會取代它。\n確定匯入？`))return false;
-      const raw=JSON.stringify(data);
-      localStorage.setItem(saveKeyForSlot(slot),raw);localStorage.setItem(backupKeyForSlot(slot),raw);localStorage.removeItem(verifiedKeyForSlot(slot));
-      try{localStorage.removeItem(playTimeKey(slot));}catch{}
-      toast(`已匯入到欄位 ${slot}`);
-      if(slot===ACTIVE_SAVE_SLOT){sessionStorage.setItem(SAVE_SLOT_SESSION_KEY,String(slot));sessionStorage.setItem(SAVE_SLOT_INTENT_KEY,'open:'+slot);location.reload();return true;}
-      selectSaveSlot(slot);return true;
-    }catch(e){console.warn('標題匯入存檔失敗',e);toast('匯入失敗：'+e.message);return false;}
+      const store=()=>{
+        const raw=JSON.stringify(data);
+        localStorage.setItem(saveKeyForSlot(slot),raw);localStorage.setItem(backupKeyForSlot(slot),raw);localStorage.removeItem(verifiedKeyForSlot(slot));
+        try{localStorage.removeItem(playTimeKey(slot));}catch{}
+        toast(`已匯入到欄位 ${slot}`);
+        if(slot===ACTIVE_SAVE_SLOT){sessionStorage.setItem(SAVE_SLOT_SESSION_KEY,String(slot));sessionStorage.setItem(SAVE_SLOT_INTENT_KEY,'open:'+slot);location.reload();return true;}
+        selectSaveSlot(slot);return true;
+      };
+      if(snapshot&&hasSave(snapshot)){
+        confirmDialog(`欄位 ${slot} 已有存檔，匯入「${names}」會取代它。\n確定匯入？`,()=>{try{store();}catch(e){failed(e);}},{title:'匯入存檔',ok:'確認匯入'});
+        return false;
+      }
+      return store();
+    }catch(e){return failed(e);}
   };
   window.retryImportFromTitle=function(){closeModal();const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=e=>importSave(e);input.click();};
   window.backToTitle=function(){

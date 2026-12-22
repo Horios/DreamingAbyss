@@ -182,7 +182,7 @@
     ensureHealingPotionState();
     const modal=$('modal');
     modal.dataset.view='healing-settings';
-    modal.innerHTML=`<h2>自動藥水設定</h2><p class="small">設定上陣角色的 HP 門檻與使用藥水；後備成員會保留原設定，重新上陣時沿用。藥水沒有冷卻，喝藥會占用角色當次行動。戰鬥中 HP 低於戰鬥中門檻時喝藥。戰鬥外 HP 低於戰鬥外門檻時連續喝藥，到達後改為休息（每次行動恢復 HP／MP 各 5%），全隊都達到尋怪門檻才繼續探索。</p><div class="heal-settings-modal">${healingSettingsRows()}</div><div class="actions"><button type="button" onclick="closeModal()">關閉</button></div>`;
+    modal.innerHTML=`${dialogHead('自動藥水設定')}<p class="small">設定上陣角色的 HP 門檻與使用藥水；後備成員會保留原設定，重新上陣時沿用。藥水沒有冷卻，喝藥會占用角色當次行動。戰鬥中 HP 低於戰鬥中門檻時喝藥。戰鬥外 HP 低於戰鬥外門檻時連續喝藥，到達後改為休息（每次行動恢復 HP／MP 各 5%），全隊都達到尋怪門檻才繼續探索。</p><div class="heal-settings-modal">${healingSettingsRows()}</div>`;
     if(!modal.open)modal.showModal();
   };
 

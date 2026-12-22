@@ -12,16 +12,16 @@
   function prefixFor(g){const name=String((typeof itemForm==='function'&&itemForm(g)?.name)||g.name||'').trim();return name.slice(0,2);}
   function candidates(){return (state?.bag||[]).filter(g=>gearSkill(g));}
   const kindLabel=sk=>({active:'主動',proc:'觸發',support:'主動',passive:'被動'}[sk.type]||sk.type);
-  function extract(gearId,tokenId){
+  // `again` repeats the caller's own action after the confirmation, so its follow-up steps run too.
+  function extract(gearId,tokenId,again=()=>extract(gearId,tokenId)){
     const g=findGear(gearId),t=findGear(tokenId),sk=gearSkill(g);
     if(!sk){toast('這件裝備沒有可萃取的技能');return false;}
     if(!isToken(t)){toast('請選擇夥伴信物');return false;}
-    if(!confirm(`萃取後「${equipmentDisplayName(g)}」會消失，技能「${sk.name}」會轉移到信物「${equipmentDisplayName(t)}」。\n確定萃取？`))return false;
     const old=t.extractedSkillId&&S().byId(t.extractedSkillId);
-    if(t.extractedSkillId&&!confirm(`信物「${equipmentDisplayName(t)}」已有技能「${old?.name||t.extractedSkillId}」，萃取後會被「${sk.name}」覆蓋。\n確定繼續？`))return false;
+    if(!askConfirm(`萃取後「${equipmentDisplayName(g)}」會消失，技能「${sk.name}」會轉移到信物「${equipmentDisplayName(t)}」。${t.extractedSkillId?`\n信物已有技能「${old?.name||t.extractedSkillId}」，會被覆蓋。`:''}\n確定萃取？`,again,{title:'技能萃取',ok:'確認萃取'}))return false;
     const before={id:t.extractedSkillId,prefix:t.extractedPrefix},prefix=prefixFor(g),wasLocked=!!g.locked;
     g.locked=false;
-    const ok=globalThis.__EMBERWILD_DISPOSE_GEAR([gearId],'extract',false,{reviewed:true,message:`已萃取：「${sk.name}」轉移到 ${prefix} ${t.snapshot.name}`,apply:()=>{t.extractedSkillId=sk.id;t.extractedPrefix=prefix;}});
+    const ok=globalThis.__EMBERWILD_DISPOSE_GEAR([gearId],'extract',false,{reviewed:true,again,message:`已萃取：「${sk.name}」轉移到 ${prefix} ${t.snapshot.name}`,apply:()=>{t.extractedSkillId=sk.id;t.extractedPrefix=prefix;}});
     if(!ok){g.locked=wasLocked;if(before.id===undefined){delete t.extractedSkillId;delete t.extractedPrefix;}else{t.extractedSkillId=before.id;t.extractedPrefix=before.prefix;}return false;}
     globalThis.__EMBERWILD_SKILL_REFRESH?.();closeModal();render();return true;
   }
@@ -29,7 +29,7 @@
   globalThis.openSkillExtraction=function(tokenId){
     const t=findGear(tokenId);if(!isToken(t))return false;
     const rows=candidates(),current=t.extractedSkillId&&S().byId(t.extractedSkillId),modal=$('modal');
-    modal.innerHTML=`<h2>技能萃取</h2><p class="small">選擇一件技能裝備，把它的技能轉移到「${esc(equipmentDisplayName(t))}」。萃取後裝備會消失；夥伴穿戴這件信物可使用該技能，不受職業限制，冷卻與 MP 消耗不變。</p>${current?`<p class="small">目前信物技能：${esc(current.name)}（萃取新技能會覆蓋）</p>`:''}<div class="skill-extraction-list">${rows.map(g=>{const sk=gearSkill(g);return `<article class="skill-extraction-row" data-extract-gear="${esc(g.id)}"><div><b>${equipmentNameHTML(g)}</b><p class="small">${esc(sk.name)}（${kindLabel(sk)}）· ${esc(sk.description||'')}</p></div><button type="button" onclick="extractSkillToToken('${esc(g.id)}','${esc(t.id)}')">萃取</button></article>`;}).join('')||'<p>背包裡沒有技能裝備。</p>'}</div><div class="actions"><button type="button" onclick="closeModal()">關閉</button></div>`;
+    modal.innerHTML=`${dialogHead('技能萃取')}<p class="small">選擇一件技能裝備，把它的技能轉移到「${esc(equipmentDisplayName(t))}」。萃取後裝備會消失；夥伴穿戴這件信物可使用該技能，不受職業限制，冷卻與 MP 消耗不變。</p>${current?`<p class="small">目前信物技能：${esc(current.name)}（萃取新技能會覆蓋）</p>`:''}<div class="skill-extraction-list">${rows.map(g=>{const sk=gearSkill(g);return `<article class="skill-extraction-row" data-extract-gear="${esc(g.id)}"><div><b>${equipmentNameHTML(g)}</b><p class="small">${esc(sk.name)}（${kindLabel(sk)}）· ${esc(sk.description||'')}</p></div><button type="button" onclick="extractSkillToToken('${esc(g.id)}','${esc(t.id)}')">萃取</button></article>`;}).join('')||'<p>背包裡沒有技能裝備。</p>'}</div>`;
     if(!modal.open)modal.showModal();return true;
   };
   /* v0.178: extraction was done on the forge page (裝備強化). Each companion token gets a row with its current skill and a

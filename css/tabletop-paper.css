@@ -211,7 +211,7 @@ dialog,
 #modal,
 #enhance-window,
 #enhance-picker,
-#item-sell-confirm,
+#game-confirm,
 .item-hover-tooltip,
 .seconds-pop[open]>.seconds-pop-body,
 .seconds-adventure-toolbar,
@@ -234,7 +234,7 @@ dialog,
 dialog::backdrop,
 #enhance-window::backdrop,
 #enhance-picker::backdrop,
-#item-sell-confirm::backdrop{
+#game-confirm::backdrop{
   background:var(--backdrop)!important;
   backdrop-filter:blur(2px);
 }
@@ -1729,7 +1729,7 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] #modal,
 :root[data-ui-theme="night"] #enhance-window,
 :root[data-ui-theme="night"] #enhance-picker,
-:root[data-ui-theme="night"] #item-sell-confirm,
+:root[data-ui-theme="night"] #game-confirm,
 :root[data-ui-theme="night"] .item-hover-tooltip,
 :root[data-ui-theme="night"] .seconds-pop[open]>.seconds-pop-body,
 :root[data-ui-theme="night"] .seconds-adventure-toolbar,

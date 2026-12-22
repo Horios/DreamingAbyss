@@ -243,7 +243,7 @@
   globalThis.enhanceWindowExtract=function(){
     const g=findGear(gearId),t=findGear(targetId);if(!g||!t)return false;
     const [src,tok]=isToken(g)?[t,g]:[g,t];
-    const ok=extractSkillToToken(src.id,tok.id);
+    const ok=extractSkillToToken(src.id,tok.id,()=>enhanceWindowExtract());
     if(ok){gearId=null;targetId=null;op='extract';}
     if(!document.getElementById('enhance-window')?.open)dialog().showModal();
     draw();return ok;};

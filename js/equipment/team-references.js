@@ -22,9 +22,10 @@
     const verb=mode==='sell'?'販售':mode==='extract'?'萃取':'分解',activeIds=currentBattleGearIds(),blocked=items.filter(g=>activeIds.has(g.id));
     items=items.filter(g=>!activeIds.has(g.id));
     if(!items.length){toast('目前戰鬥隊伍正在使用的裝備無法'+verb);return false;}
+    const again=options.again||(()=>dispose(ids,mode,includeEnhance,options)),ask={title:'確認'+verb,ok:'確認'+verb};
     const refs=new Map();for(const g of items)for(const p of M.references(T.build(),g.id))refs.set(p.id,p.name);
-    if(refs.size&&!confirm(`此${items.length>1?'批裝備':'裝備'}正在其他隊伍或目前未出戰的配置中使用：${[...refs.values()].join('、')}。\n目前戰鬥隊伍使用中的裝備不會被處理；若繼續${verb}，相關裝備／信物欄位會清空且不自動補裝。確定繼續？`))return false;
-    if(!options.reviewed&&!refs.size&&(items.length>1||items.some(g=>g.boss!==undefined))&&!confirm(`確定${verb} ${items.length} 件裝備？物品實體將失去，無法復原。`))return false;
+    if(refs.size&&!options.referencesReviewed&&!askConfirm(`此${items.length>1?'批裝備':'裝備'}正在其他隊伍或目前未出戰的配置中使用：${[...refs.values()].join('、')}。\n目前戰鬥隊伍使用中的裝備不會被處理；若繼續${verb}，相關裝備／信物欄位會清空且不自動補裝。確定繼續？`,again,ask))return false;
+    if(!options.reviewed&&!refs.size&&(items.length>1||items.some(g=>g.boss!==undefined))&&!askConfirm(`確定${verb} ${items.length} 件裝備？物品實體將失去，無法復原。`,again,ask))return false;
     if(mode==='sell'&&state.gold+items.reduce((n,g)=>n+equipmentSellPrice(g),0)>1e12){toast('金幣已達上限，裝備已保留');return false;}
     const b=copy(T.build()),bag=state.bag,selected=party.selected,hp=party.members.map(h=>h.hp),memberGear=party.members.map(x=>({equipped:copy(x.equipped),tokenId:x.tokenId})),h=T.player(),resource={};
     for(const k of ['gold','ore','dust','gems','materials','potions','consumables'])resource[k]=copy(h[k]);
@@ -44,9 +45,11 @@
     pruneGearSelections();render();toast(mode==='extract'?(options.message||'已萃取'):`已${verb} ${items.length} 件装備${mode==='sell'?'，獲得 '+total+' 金幣':''}${blocked.length?'；略過 '+blocked.length+' 件目前戰鬥隊伍裝備':''}`);return true;
   }
   globalThis.__EMBERWILD_DISPOSE_GEAR=dispose;
-  salvage=id=>dispose([id],'salvage');globalThis.sellGear=id=>dispose([id],'sell');
-  globalThis.sellAllGearByQuality=q=>Number.isInteger(q)&&q>=0&&q<=3&&dispose(state.bag.filter(g=>gearQualityRank(g)===q).map(g=>g.id),'sell',true,{batch:true});
-  salvageAll=()=>dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined).map(g=>g.id),'salvage',false,{batch:true});
+  // Names of the team plans that use an item, for windows that ask before calling dispose.
+  globalThis.gearReferenceNames=id=>{T.capture();return [...new Set(M.references(T.build(),id).map(p=>p.name))];};
+  salvage=id=>dispose([id],'salvage',true,{again:()=>salvage(id)});globalThis.sellGear=id=>dispose([id],'sell',true,{again:()=>sellGear(id)});
+  globalThis.sellAllGearByQuality=q=>Number.isInteger(q)&&q>=0&&q<=3&&dispose(state.bag.filter(g=>gearQualityRank(g)===q).map(g=>g.id),'sell',true,{batch:true,again:()=>sellAllGearByQuality(q)});
+  salvageAll=()=>dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined).map(g=>g.id),'salvage',false,{batch:true,again:()=>salvageAll()});
   const MToken=g=>EmberwildTokens.isToken(g);
 
   // Enhancing or accepting new affixes on an item used by the current encounter

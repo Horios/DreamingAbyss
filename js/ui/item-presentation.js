@@ -179,13 +179,9 @@
     const qty=Math.max(0,Math.min(have,Math.floor(Number(input?.value)||0)));
     if(qty<1){toast('請輸入要販售的數量');return false;}
     const unit=unitPrice(kind,key),total=unit*qty;
-    let d=document.getElementById('item-sell-confirm');
-    if(!d){d=document.createElement('dialog');d.id='item-sell-confirm';document.body.appendChild(d);}
-    d.innerHTML=`<h2>確認賣出</h2><p><b>${esc(name(kind,key))}</b> × ${qty.toLocaleString()}</p><p>單價 ${unit.toLocaleString()} 金幣 · 共獲得 <b class="gold">${total.toLocaleString()} 金幣</b></p><div class="actions"><button type="button" data-sell-cancel>取消</button><button type="button" class="primary" data-sell-ok>確認賣出</button></div>`;
-    d.querySelector('[data-sell-cancel]').onclick=()=>d.close();
-    d.querySelector('[data-sell-ok]').onclick=()=>{d.close();itemDetailsAction(()=>kind==='material'?sellMaterial(key,qty):kind==='gem'?sellCatalogueGem(gemIndex(key),qty):sellInventoryItem(key,qty));};
-    if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
-    return true;
+    return confirmDialog(`<p><b>${esc(name(kind,key))}</b> × ${qty.toLocaleString()}</p><p>單價 ${unit.toLocaleString()} 金幣 · 共獲得 <b class="gold">${total.toLocaleString()} 金幣</b></p>`,
+      ()=>itemDetailsAction(()=>kind==='material'?sellMaterial(key,qty):kind==='gem'?sellCatalogueGem(gemIndex(key),qty):sellInventoryItem(key,qty)),
+      {title:'確認賣出',ok:'確認賣出',html:true,danger:false});
   };
   // v0.211 grid bag: the bag's detail pane reuses the same icon, information and actions as the item dialog.
   globalThis.__EMBERWILD_ITEM_PRESENTATION={icon,info,controls,name};
