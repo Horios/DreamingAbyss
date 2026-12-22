@@ -73,6 +73,16 @@
   #app .bag-compare summary{min-height:44px;display:flex;align-items:center}
   #app .bag-cell-tl,#app .bag-count,#app .bag-usage-note,#app .bag-gold,#app .bag-field{font-size:12px}
   #app .bag-batch{position:sticky;top:0;z-index:3;padding:6px 0;background:var(--panel)}
+  /* Two toolbar rows: 容量、擴充、金幣、強化, then every list control. */
+  #app .bag-toolbar{gap:6px 8px}
+  #app .bag-meta{flex:1 1 0;min-width:0;align-items:center;gap:4px 8px}
+  #app .bag-meta button,#app .bag-enhance-open{padding:4px 10px;font-size:13px}
+  #app .bag-actions{order:1;flex:1 1 100%;min-width:0;flex-wrap:nowrap;gap:4px}
+  #app .bag-actions button{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:12px;white-space:nowrap}
+  #app .bag-actions .bag-field{flex:1 1 78px;min-width:78px}
+  #app .bag-actions .bag-field>span{display:none}
+  #app .bag-actions .bag-field select{width:100%;min-width:0;padding-left:6px;font-size:12px}
+  #app .bag-batch,#app .bag-filters{order:1}
 }
 
 /* v0.276: equipment and tokens open their details in the floating gear window; the grid uses the full width. */

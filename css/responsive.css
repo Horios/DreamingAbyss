@@ -79,7 +79,8 @@
   #app>.layout>main summary{min-height:var(--control-height);display:flex;align-items:center;gap:6px}
   #app>.layout>main summary::before{content:"▸";flex:0 0 auto}
   /* These rows draw their own chevron. */
-  #app>.layout>main summary:is(.bestiary-map-summary,.roster-member-header)::before,#app>.layout>main details[open]>summary:is(.bestiary-map-summary,.roster-member-header)::before{content:none}
+  #app>.layout>main summary:is(.bestiary-map-summary,.roster-member-header,.shop-section-head)::before,#app>.layout>main details[open]>summary:is(.bestiary-map-summary,.roster-member-header,.shop-section-head)::before{content:none}
+  #app .shop-section-head .small{margin-left:0}
   #app>.layout>main details[open]>summary::before{content:"▾"}
   #app>.layout>main summary::-webkit-details-marker{display:none}
 
@@ -246,8 +247,12 @@
   #app .save-slot{grid-template-columns:minmax(0,1fr);gap:6px}
   #app .save-slot-actions{flex-direction:row;justify-content:flex-end}
   #app .save-slot-actions>*{flex:0 1 96px;display:flex;align-items:center;justify-content:center;min-height:44px}
-  #app .town-hub-card{padding:14px}
-  #app .town-hub-card-art{aspect-ratio:3/1;width:calc(100% + 16px);margin:-8px -8px 10px}
+  /* Town: one low row per facility, picture on the left. */
+  #app .town-hub-grid{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+  #app .town-hub-card{position:relative;gap:4px;padding:8px 10px}
+  #app .town-hub-card:has(.town-hub-card-art){padding-left:104px}
+  #app .town-hub-card-art{position:absolute;left:8px;top:8px;width:84px;height:calc(100% - 16px);aspect-ratio:auto;margin:0}
+  #app .town-hub-card-desc{margin-top:2px;font-size:12px;line-height:1.4}
   #app .town-hub-card>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
   #app .town-hub-card>div:last-child>div:last-child{margin-top:0!important;flex:0 0 auto}
   #app .save-slot-delete{align-self:stretch;min-height:44px;padding:6px 10px}

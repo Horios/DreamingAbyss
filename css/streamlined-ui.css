@@ -113,6 +113,12 @@ dialog#modal.gear-unified-dialog {
   font-size: 12px;
   color: var(--muted, #9aa4b2);
 }
+@media (max-width: 700px) {
+  .gear-modal-title-group { flex: 1 1 0; }
+  .gear-modal-title-group > div { flex: 1 1 0; min-width: 0; }
+  .gear-modal-title-group > span:first-child .item-art-img { width: 64px; height: 64px; }
+  .gear-modal-head > button { flex: 0 0 auto; }
+}
 .gear-modal-badges {
   display: flex;
   flex-wrap: wrap;
