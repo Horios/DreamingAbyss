@@ -120,7 +120,7 @@
   function worldMapConfig(i){return GAMEPLAY_SETTINGS?.maps?.catalog?.[i]||GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog[i]||null;}
   globalThis.worldMapConfig=worldMapConfig;
 
-  const worldMergeDynamic=new Set(['maps.catalog','monsters.catalog','drops.entries','economy.materialPrices','equipment.salvage.extraRewards']);
+  const worldMergeDynamic=new Set(['maps.catalog','maps.levelRanges','monsters.catalog','drops.entries','economy.materialPrices','equipment.salvage.extraRewards']);
   mergeGameplayShape=function mergeGameplayShapeWorld(def,src,path=''){
     if(/^drops\.entries\.\d+$/.test(path)&&src&&typeof src==='object')return cloneGameplaySettings(src);
     if(Array.isArray(def)){

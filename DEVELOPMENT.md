@@ -3427,3 +3427,13 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/core/save-validation.js`：信件附件的信物會在主流程 `EmberwildTokens.prepareSave` 之前經過背包驗證，仍帶 `qualityMultipliers` 的 v1 信物被判為「存檔信物無效」，整份存檔無法載入。驗證前先呼叫 `EmberwildTokens.migrateItem` 升級。
 - `js/items/companion-token-model.js`：`validateItem` 失敗時列出信物 id、出錯欄位與值。
+
+## v0.345 套用平衡檔只驗證一次；匯出保留全部地圖等級範圍
+
+- `js/balance/apply-guard.js`、`js/balance/export-finalize.js`：v0.341.01 加入的匯出收尾層在驗證前複製文件，讓「一次套用只驗證一次」失效，每次套用會驗證 6 次以上。收尾層改為先查詢本次套用是否已驗證過。測試環境中套用時間由約 900 毫秒降為約 510 毫秒，套用後的設定與修正前相同。
+- `js/world/dynamic-world.js`：`maps.levelRanges` 合併時依內建地圖數量截斷，匯出的平衡檔只剩第一張地圖。改為依平衡檔的筆數保留。
+- `js/ui/item-presentation.js`：以裝備 id 引用（`form:<id>`）的裝備取不到部位，沒有自訂圖示時會查無圖示名稱。改由裝備資料取得部位。
+- `js/equipment/equipment-identity.js`：職業預設值的 `Number(x)??0` 擋不住 NaN，改為 `||0`。
+- 刪除沒有呼叫端的 `EmberwildStages.hasMaterialsFor`，以及 `identifyGear` 內對不存在函式的呼叫。
+- `index.html`：15 個先前改過內容、快取參數沒有更新的檔案一併更新，避免瀏覽器沿用舊檔。
+- 新增 `tests/balance-apply-validation.test.cjs`、`tests/map-level-ranges.test.cjs`。

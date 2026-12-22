@@ -118,7 +118,7 @@
   }
   globalThis.identifyGear=function(id){
     const r=identify([id]);if(!r||!r.count)return r?.count?r:false;
-    render();if($('modal')?.open&&typeof refreshInventoryItemDetail==='function')refreshInventoryItemDetail();toast(summary(r));return r;
+    render();toast(summary(r));return r;
   };
   globalThis.identifyAllGear=function(){
     const ids=(state?.bag||[]).filter(hidden).map(g=>g.id);if(!ids.length){toast('沒有未鑑定的裝備');return {count:0};}

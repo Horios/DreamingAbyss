@@ -162,41 +162,6 @@
     return `<span class="stage-lock-badge ${compact ? 'is-compact' : ''}" data-stage-lock="${feature}">${lockIconSVG(compact ? 12 : 14)}<span>${safe}</span></span>`;
   }
 
-  function hasMaterialsFor(action, g) {
-    const h = typeof playerHero === 'function' ? playerHero() : getState();
-    if (!h) return false;
-    const dust = typeof materialCount === 'function' ? materialCount('粉塵') : Number(h.dust) || 0;
-    const ore = typeof materialCount === 'function' ? materialCount('鍛鐵') : Number(h.ore) || 0;
-    const gold = Number(h.gold) || 0;
-    const gemsCount = Array.isArray(h.gems) ? h.gems.reduce((sum, n) => sum + Math.max(0, Number(n) || 0), 0) : 0;
-
-    if (action === 'enhance') {
-      if (!g) return dust > 0 || ore > 0;
-      if (typeof canEnhance === 'function' && !canEnhance(g)) return false;
-      const mat = typeof upgradeMaterials === 'function' ? upgradeMaterials(g) : { dust: 1, ore: 0 };
-      const costGold = typeof upgradeCost === 'function' ? upgradeCost(g) : 0;
-      const enoughDust = (mat.dust || 0) <= dust;
-      const enoughOre = (mat.ore || 0) <= ore;
-      const enoughEther = !mat.etherIron || (typeof materialCount === 'function' ? materialCount('以太鍛鐵') : 0) >= mat.etherIron;
-      return enoughDust && enoughOre && enoughEther && gold >= costGold;
-    }
-    if (action === 'reforge') {
-      if (!g) return dust > 0;
-      const c = typeof rerollCostFor === 'function' ? rerollCostFor(g) : { dust: 1, gold: 0 };
-      return dust >= (c.dust || 0) && gold >= (c.gold || 0);
-    }
-    if (action === 'socket') {
-      const hasSocketed = Array.isArray(g?.skillSockets?.gems) && g.skillSockets.gems.some(x => x !== null && x !== undefined);
-      return gemsCount > 0 || hasSocketed;
-    }
-    if (action === 'extract') {
-      if (!g || !isUniqueSkillGear(g)) return false;
-      const tokens = allOwnedGear().filter(item => globalThis.EmberwildTokens?.isToken?.(item));
-      return tokens.length > 0;
-    }
-    return true;
-  }
-
   function isSkillExtractedToToken(skillId, p = getParty()) {
     if (!skillId) return false;
     return allOwnedGear(p).some(item => globalThis.EmberwildTokens?.isToken?.(item) && item.extractedSkillId === skillId);
@@ -213,7 +178,6 @@
     characterLevel,
     characterLevelProgress,
     equipmentSkillSlotCap,
-    hasMaterialsFor,
     isSkillExtractedToToken
   });
 })();

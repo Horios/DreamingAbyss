@@ -24,6 +24,8 @@
     unchanged instead of being validated again. Each apply starts with an empty record, and a document a module copies
     or changes is a new object, so it is still validated.*/
  let seen=null;
+ // export-finalize.js 之後才載入並複製輸入；它用這個查詢略過已驗證的文件，否則每一層都會重新驗證。
+ globalThis.__EMBERWILD_VALIDATED_THIS_APPLY=doc=>!!(seen&&doc&&typeof doc==='object'&&seen.has(doc));
  const validateOnce=validateBalanceConfig;
  validateBalanceConfig=function(input,...rest){
   if(seen&&input&&typeof input==='object'&&seen.has(input))return input;

@@ -632,7 +632,7 @@
   globalThis.weaponBaseLines=function(g){
     const form=weaponBaseForm(g);if(!form)return [];
     const effects=baseEffectEntries(g),sum=key=>effects.filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);
-    const job=(form.wearableJobs||[])[0]??Number(g.job)??0;
+    const job=(form.wearableJobs||[])[0]??(Number(g.job)||0);
     const sec=globalThis.DreamingAbyssSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds;
     const row=sec?.classes?.find(c=>c.job===job),base=row?.baseIntervalSeconds??EmberwildActionSpeed.CLASS_INTERVALS[job]??2;
     const rate=EmberwildActionSpeed.actionsPerSecond(base,sum('speedPct'),row?.minIntervalSeconds,sec?.speedRule);

@@ -17,5 +17,5 @@
 (function installValidateClassRefs(){
   if(typeof validateBalanceConfig!=='function')return;
   const base=validateBalanceConfig;
-  validateBalanceConfig=function(input,...rest){return base.call(this,(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(input))),...rest);};
+  validateBalanceConfig=function(input,...rest){if(globalThis.__EMBERWILD_VALIDATED_THIS_APPLY?.(input))return input;return base.call(this,(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(input))),...rest);};
 })();
