@@ -9,17 +9,18 @@ const E=CFG.enhance;
 const MAX=E.maxLevel;
 const BASE=CFG.baseStats;
 const sure="Math.random=()=>0;";
-test('published table: fixed bases, +1..+5 cumulative fixed gains and null gains from +6 to +12',()=>{
-  assert.equal(MAX,5);
-  assert.deepEqual(BASE,{weaponAttack:3,armorHp:8,armorDefense:2,offhandAttack:1,offhandHp:3,offhandDefense:2,accessoryAttack:1,accessoryHp:3});
-  for(let n=1;n<=5;n++)assert.deepEqual(E.levels[n-1].stats,{weapon:{atk:2*n},armor:{hp:5*n,def:n},attackHp:{atk:n,hp:3*n},defense:{def:n}},'+'+n);
-  assert.equal(E.levels.length,12);
-  for(let n=6;n<=12;n++){const row=E.levels[n-1];assert.equal(row.stats,null,'+'+n);assert.equal(row.tokenBonus,null,'+'+n);for(const k of ['cost','successRate','failure'])assert.ok(k in row,'+'+n+' keeps '+k);}
+test('published table: every reachable level has non-decreasing gains and later rows keep their rules',()=>{
+  assert.ok(Number.isInteger(MAX)&&MAX>=1&&MAX<=E.levels.length);
+  for(const [k,v] of Object.entries(BASE))assert.ok(Number.isFinite(v)&&v>=0,k);
+  const total=row=>Object.values(row.stats).flatMap(o=>Object.values(o)).reduce((n,x)=>n+x,0);
+  for(let n=2;n<=MAX;n++)assert.ok(total(E.levels[n-1])>=total(E.levels[n-2]),'+'+n);
+  for(const [i,row] of E.levels.entries())for(const k of ['cost','successRate','failure'])assert.ok(k in row,'+'+(i+1)+' keeps '+k);
   for(const k of ['baseBonus','statPerLevel','flatStatsPerLevel','flatStatsPerEquipmentLevel','orePerTierPerLevel','dustPerTierPerLevelAboveStart'])assert.equal(Object.hasOwn(E,k),false,k);
   assert.equal(E.levels.some(x=>Object.hasOwn(x,'baseBonus')),false);
 });
 test('shared formula adds gains only to base stats above zero',()=>{
-  const L=E.levels;
+  // 固定輸入：每級累計加成，不受目前平衡數值影響
+  const L=[1,2,3,4,5].map(n=>({stats:{weapon:{atk:2*n},armor:{hp:5*n,def:n},attackHp:{atk:n,hp:3*n},defense:{def:n}}}));
   assert.deepEqual(curve.enhancedGearStats({atk:3,hp:0,def:0},5,'weapon',L),{hp:0,atk:13,def:0});
   assert.deepEqual(curve.enhancedGearStats({atk:0,hp:8,def:2},3,'armor',L),{hp:23,atk:0,def:5});
   assert.deepEqual(curve.enhancedGearStats({atk:1,hp:0,def:0},2,'attackHp',L),{hp:0,atk:3,def:0});

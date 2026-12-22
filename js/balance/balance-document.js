@@ -20,6 +20,7 @@
   builtinItems:[{path:'items'}],
   monsterSkills:[{path:'classes'},{path:'balanceSettings.monsters.catalog',fields:['id','kind','skillAssignments']}],
   crafting:[{path:'crafting'}],
+  quests:[{path:'balanceSettings.quests.design'},{path:'balanceSettings.maps.catalog',keys:true},{path:'items'}],
   tutorials:[{path:'tutorials'},{path:'story.quests',keys:true},{path:'items',keys:true}],
   story:[{path:'story'},{path:'balanceSettings.maps.catalog',keys:true},{path:'balanceSettings.monsters.catalog',keys:true},{path:'items',keys:true},{path:'skillSystem.definitions',keys:true},{path:'equipmentForms'}],
   catalogue:[{path:'inventoryIcons'},{path:'items'},{path:'shopSettings'},{path:'crafting'},{path:'companionTokens'},{path:'equipmentPowerSystem'},{path:'companions',keys:true},{path:'classes'},{path:'equipmentForms'},{path:'supportSkills'},{path:'starterPacks'},{path:'starterPackItems'},{path:'skillIcons'},{path:'balanceSettings.drops.entries'},{path:'balanceSettings.economy'},{path:'balanceSettings.equipment'},{path:'balanceSettings.maps.catalog',keys:true},{path:'balanceSettings.monsters.catalog',keys:true},{path:'balanceSettings.progression'},{path:'balanceSettings.quests'},{path:'balanceSettings.skills'}]
@@ -144,6 +145,11 @@
   run('wishingLake',()=>{if(d.wishingLake!==undefined&&root.EmberwildWishingLake)for(const reason of root.EmberwildWishingLake.issues(d.wishingLake,d))errors.push(issue('wishingLake',reason));});
   run('crafting',()=>{if(d.crafting===undefined&&!complete)return;const r=d.crafting?.etherIron;if(!r||['dust','ore','quantity'].some(k=>!Number.isSafeInteger(r[k])||r[k]<1||r[k]>1e9)||Object.keys(r).some(k=>!['dust','ore','quantity'].includes(k)))add('crafting.etherIron','配方僅接受正整數的粉塵、鍛鐵及產出數量');});
   run('story',()=>{if(d.story!==undefined&&root.EmberwildStory)for(const reason of root.EmberwildStory.issues(d.story,{maps:d.balanceSettings?.maps?.catalog,monsters:d.balanceSettings?.monsters?.catalog,items:array(d.items),skills:d.skillSystem?.definitions,forms:d.equipmentForms}))errors.push(issue('story',reason));});
+  run('quests',()=>{
+  const Q=root.EmberwildQuestDesign,design=d.balanceSettings?.quests?.design,maps=d.balanceSettings?.maps?.catalog;if(!Q||design===undefined)return;
+  let rows;try{rows=Q.issues(Q.migrate(copy(design)),{...(Array.isArray(maps)?{mapCount:maps.length,mapIds:maps.map(m=>m?.id)}:{}),...(Array.isArray(d.items)?{items:d.items}:{})});}catch(e){rows=[e.message];}
+  for(const reason of rows)errors.push(issue('balanceSettings.quests.design',reason));
+  });
   run('tutorials',()=>{if(d.tutorials!==undefined&&root.EmberwildTutorial)for(const reason of root.EmberwildTutorial.issues(root.EmberwildTutorial.normalize(d.tutorials),{quests:d.story?.quests,items:array(d.items)}))errors.push(issue('tutorials',reason));});
   run('catalogue',()=>{if(root.EmberwildInventoryIcons)errors.push(...root.EmberwildInventoryIcons.issues(d).map(reason=>issue('inventoryIcons',reason)));});
   if(report)report.blocks=ran;

@@ -139,7 +139,7 @@ function analyse({base='HEAD',head=null}={}){
 }
 // ---- incremental validation -------------------------------------------------------------------------
 function loadValidators(){
- for(const f of ['js/combat/seconds-schema.js','js/skills/skill-system-model.js','js/world/wishing-lake-model.js','js/story/story-model.js','js/ui/inventory-icon-model.js'])try{require(path.join(root,f));}catch{}
+ for(const f of ['js/combat/seconds-schema.js','js/skills/skill-system-model.js','js/world/wishing-lake-model.js','js/story/story-model.js','js/story/tutorial-model.js','js/world/quest-design-model.js','js/ui/inventory-icon-model.js'])try{require(path.join(root,f));}catch{}
  return require('../js/balance/balance-document.js');
 }
 function validate({base='HEAD',full=false}={}){

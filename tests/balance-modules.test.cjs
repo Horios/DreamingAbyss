@@ -2,7 +2,7 @@
 // Modular balance sources: exact round trip, manifest integrity, reference index and incremental validation scope.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),M=require('../js/balance/balance-modules.js'),tool=require('../scripts/balance-modules.cjs');
-for(const f of ['js/combat/seconds-schema.js','js/skills/skill-system-model.js','js/world/wishing-lake-model.js','js/story/story-model.js','js/ui/inventory-icon-model.js'])require(path.join(root,f));
+for(const f of ['js/combat/seconds-schema.js','js/skills/skill-system-model.js','js/world/wishing-lake-model.js','js/story/story-model.js','js/story/tutorial-model.js','js/world/quest-design-model.js','js/ui/inventory-icon-model.js'])require(path.join(root,f));
 const D=require('../js/balance/balance-document.js');
 const text=fs.readFileSync(path.join(root,'data/balance.json'),'utf8'),doc=JSON.parse(text),sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 
@@ -52,7 +52,7 @@ test('change paths separate record values, key fields and structural changes',()
 });
 
 test('reference index finds every record that uses an id and reports deletions with locations',()=>{
- const id=doc.balanceSettings.monsters.catalog[1].id,index=M.referenceIndex(doc),rows=index.referencesTo('monster',id);
+ const index=M.referenceIndex(doc),id=doc.balanceSettings.drops.entries.find(e=>e.sources?.length).sources[0],rows=index.referencesTo('monster',id);
  assert(rows.length>0);assert(rows.every(r=>r.module==='world/drops'&&r.path.startsWith('balanceSettings.drops.entries.')));
  assert.deepEqual(index.broken(),[],'published data has no broken references');
  const removed=structuredClone(doc);removed.balanceSettings.monsters.catalog=removed.balanceSettings.monsters.catalog.filter(m=>m.id!==id);

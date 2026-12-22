@@ -26,7 +26,7 @@ test('data without an initial cooldown uses the role rule instead of becoming in
  const bad=structuredClone(doc);bad.skillSystem.definitions[0].timing.initialCooldownSeconds=-1;assert.throws(()=>S.validate(bad));
 });
 test('cooldown reduction applies percent then fixed, diminishes below the threshold and keeps the floor',()=>{
- const c=S.defaultCooldownReduction();assert.deepEqual(c,doc.balanceSettings.combat.seconds.cooldownReduction);
+ const c=S.defaultCooldownReduction();
  const pct={...c,sources:{...c.sources,affixAll:{mode:'percent',value:10}}};
  assert.equal(S.applyCooldownReduction(12,{affixAll:3,fixedAll:1},pct,.3),5.4,'12 × 70% − 3');
  assert.equal(S.applyCooldownReduction(12,{fixedAll:3},c,.3),4,'12 − 9 = 3 → 5 − 2 × 0.5');

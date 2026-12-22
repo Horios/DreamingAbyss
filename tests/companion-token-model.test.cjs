@@ -21,7 +21,7 @@ test('quality changes the special ability, not the base stats',()=>{
 });
 
 test('higher quality never weakens a token ability',()=>{
-  for(const t of published.catalog){
+  for(const t of M.defaults.catalog){
     const tiers=t.ability.tiers;
     for(let i=1;i<4;i++){
       for(const b of tiers[i].buffs||[]){const prev=tiers[i-1].buffs?.find(x=>x.kind===b.kind);if(prev)assert(b.value>=prev.value,t.id+' '+b.kind);}
@@ -32,7 +32,7 @@ test('higher quality never weakens a token ability',()=>{
 });
 
 test('drop quality depends on the monster kind',()=>{
-  const d=published.drop,best=kind=>M.qualityWeights(d,kind).reduce((n,w,i)=>w>0?i:n,0),worst=kind=>M.qualityWeights(d,kind).findIndex(w=>w>0);
+  const d=M.defaults.drop,best=kind=>M.qualityWeights(d,kind).reduce((n,w,i)=>w>0?i:n,0),worst=kind=>M.qualityWeights(d,kind).findIndex(w=>w>0);
   assert(best('normal')<=best('elite')&&best('elite')<=best('boss'));
   assert(worst('normal')<=worst('elite')&&worst('elite')<=worst('boss'));
   assert.deepEqual(M.qualityWeights(d,'unknown'),M.qualityWeights(d,'normal'));

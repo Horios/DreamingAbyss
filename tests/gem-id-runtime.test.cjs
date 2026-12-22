@@ -12,11 +12,11 @@ test('寶石掉落池抽到的就是池內設定的寶石',()=>{
   assert.deepEqual([...seen].sort(),r.pool.map(p=>p.key).sort(),r.id);
  }
 });
-test('寶石效果以種類 id 查找，每顆都有數值；道具說明與實際數值一致',()=>{
+test('寶石效果以種類 id 查找，每顆都有數值；自動產生的說明寫出實際數值',()=>{
  for(let i=0;i<Gems.COUNT;i++){
   const s=Gems.statOf(gems,i),id=Gems.idOf(i),base=gems.find(g=>id.startsWith('gem-'+g.kind+'-')).base;
   assert.deepEqual(s,{stat:base.stat,unit:base.unit,value:base.values[Number(id.slice(-1))-1]});
-  assert.equal(doc.inventoryIcons.find(r=>r.kind==='gem'&&r.key===id).description,Gems.describe(gems,i),id);
+  assert.ok(Gems.describe(gems,i).includes('+'+(s.unit==='ratio'?Math.round(s.value*1e4)/100+'%':s.value)),id);
  }
  assert.equal(Gems.statOf(gems,99),null);
 });

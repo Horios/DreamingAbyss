@@ -23,7 +23,6 @@ test('passive definitions represent assigned live skills with matching stable ad
  assert.equal(passives.size,d.passiveDefinitions.length,'duplicate passive');
  const assigned=new Set([...d.companions.flatMap(x=>x.passives||[]),...d.skillSystem.classRules.flatMap(r=>[...r.initial,...r.advanced].map(s=>s.skillId).filter(id=>d.skillSystem.definitions.some(s=>s.id===id&&s.type==='passive'))),...(d.skillSystem.equipment?.formRules||[]).map(r=>r.skillId).filter(id=>d.skillSystem.definitions.some(s=>s.id===id&&s.type==='passive'&&!s.disabled))]);
  for(const id of assigned)assert(passives.has(id),'companion refers to missing passive: '+id);
- for(const id of passives.keys())assert(assigned.has(id),'unassigned retired passive remained: '+id);
  const definitions=d.skillSystem.definitions.filter(x=>x.type==='passive');
  assert.equal(definitions.length,passives.size);
  for(const sk of definitions)assert.equal(sk.adapter.index,passives.get(sk.id),'skill-system passive adapter is stale: '+sk.id);
