@@ -239,10 +239,22 @@
   };
   globalThis.clearBagFilters=()=>{identifyFilter='all';tokenQuality='all';for(const [k,v] of [['slot','all'],['quality','all'],['levelMin',''],['levelMax','']])setGearInventoryFilter(k,v);render();};
   function gearFiltersActive(){const f=G().filters();return identifyFilter!=='all'||f.slot!=='all'||f.quality!=='all'||f.levelMin!==''||f.levelMax!==''||f.job!=='all'||f.locked!=='all'||!!f.stat||!!f.affixType;}
+  /* Batch bar. On phones it is exactly two rows and replaces the capacity row: conditions first, then the count and the
+     actions, with short button texts (.bag-long is hidden) and the condition's name as its "all" option. */
+  const phone=matchMedia('(max-width:700px)');
+  const long=text=>`<span class="bag-long">${text}</span>`;
+  const anyOption=(name,all)=>['all',phone.matches?name:all];
+  function batchBar(label,{count,conditions,actions,note}){
+    return `<div class="bag-batch" role="group" aria-label="${label}"><div class="bag-batch-row">${conditions}</div><div class="bag-batch-row"><b class="bag-batch-count">${count}</b>${actions}</div><span class="small bag-batch-note">${note}</span></div>`;
+  }
+  const batchButton=(text,action,{off=false,danger=false}={})=>`<button type="button" class="${danger?'danger':''}" onclick="${action}" ${off?'disabled':''}>${text}</button>`;
   function equipmentTools(){
     const f=G().filters(),s=G().sort(),multi=G().multi(),sel=G().selection();
     const hidden=(state?.bag||[]).filter(g=>g.unidentified&&!worn(g)).length;
-    if(multi)return `<div class="bag-batch" role="group" aria-label="批次選取"><b>批次選取 · 已選 ${sel.length} 件</b>${choose('依部位',pickSlot,[['all','全部部位'],...SLOT_NAMES.map((n,i)=>[i,n])],"setBagPick('slot',this.value)")}${choose('依稀有度',pickQuality,[['all','全部稀有度'],...AFFIX_RANK.map((n,i)=>[i,n])],"setBagPick('quality',this.value)")}${choose('鑲嵌孔數',pickSockets,[['all','不限孔數'],...[1,2,3,4].map(n=>[n,'孔數 < '+n])],"setBagPick('sockets',this.value)")}<button type="button" onclick="pickBagBatch()">選取符合條件</button><button type="button" onclick="selectVisibleGear()">全選目前結果</button><button type="button" onclick="clearSelectedGear()" ${sel.length?'':'disabled'}>清除</button><button type="button" onclick="requestGearInventoryBatch('sell')" ${sel.length?'':'disabled'}>批次出售</button><button type="button" class="danger" onclick="requestGearInventoryBatch('salvage')" ${sel.length?'':'disabled'}>批次分解</button><button type="button" onclick="toggleGearInventoryMulti()">取消</button><span class="small">鎖定、已裝備、隊伍配置使用中、未鑑定與待確認洗鍊的裝備不可選取。</span></div>`;
+    if(multi)return batchBar('批次選取',{count:`${long('批次選取 · ')}已選 ${sel.length}${long(' 件')}`,
+      conditions:choose('依部位',pickSlot,[anyOption('部位','全部部位'),...SLOT_NAMES.map((n,i)=>[i,n])],"setBagPick('slot',this.value)")+choose('依稀有度',pickQuality,[anyOption('稀有度','全部稀有度'),...AFFIX_RANK.map((n,i)=>[i,n])],"setBagPick('quality',this.value)")+choose('鑲嵌孔數',pickSockets,[anyOption('孔數','不限孔數'),...[1,2,3,4].map(n=>[n,'孔數 < '+n])],"setBagPick('sockets',this.value)")+batchButton(`選取${long('符合條件')}`,'pickBagBatch()'),
+      actions:batchButton(`全選${long('目前結果')}`,'selectVisibleGear()')+batchButton('清除','clearSelectedGear()',{off:!sel.length})+batchButton(`${long('批次')}出售`,"requestGearInventoryBatch('sell')",{off:!sel.length})+batchButton(`${long('批次')}分解`,"requestGearInventoryBatch('salvage')",{off:!sel.length,danger:true})+batchButton('取消','toggleGearInventoryMulti()'),
+      note:'鎖定、已裝備、隊伍配置使用中、未鑑定與待確認洗鍊的裝備不可選取。'});
     const active=gearFiltersActive();
     const sortSel=choose('排序',gearKindSort?'kind':s.key,[['kind','種類'],['quality','稀有度'],['level','裝備等級'],['acquired','取得時間'],['price','出售價格']],'setBagGearSort(this.value)');
     const filters=filtersOpen?`<div class="bag-filters">${choose('部位',f.slot,[['all','全部'],...SLOT_NAMES.map((n,i)=>[i,n])],"setGearInventoryFilter('slot',this.value)")}${choose('稀有度',f.quality,[['all','全部'],...AFFIX_RANK.map((n,i)=>[i,n])],"setGearInventoryFilter('quality',this.value)")}${choose('鑑定狀態',identifyFilter,[['all','全部'],['identified','已鑑定'],['unidentified','未鑑定']],'setBagIdentifyFilter(this.value)')}<label class="bag-field"><span>裝等下限</span><input type="number" min="1" aria-label="裝等下限" value="${attr(f.levelMin)}" onchange="setGearInventoryFilter('levelMin',this.value)"></label><label class="bag-field"><span>裝等上限</span><input type="number" min="1" aria-label="裝等上限" value="${attr(f.levelMax)}" onchange="setGearInventoryFilter('levelMax',this.value)"></label><button type="button" onclick="clearBagFilters()">清除篩選</button></div>`:'';
@@ -250,7 +262,10 @@
   }
   function tokenTools(){
     const multi=T().multi(),sel=T().selection();
-    if(multi)return `<div class="bag-batch" role="group" aria-label="批次選取"><b>批次選取 · 已選 ${sel.length} 件</b>${choose('依稀有度',pickQuality,[['all','全部稀有度'],...AFFIX_RANK.map((n,i)=>[i,n])],"setBagPick('quality',this.value)")}<button type="button" onclick="pickBagBatch()">選取符合條件</button><button type="button" onclick="selectVisibleTokens()">全選目前結果</button><button type="button" onclick="clearSelectedTokens()" ${sel.length?'':'disabled'}>清除</button><button type="button" onclick="requestTokenBatch('sell')" ${sel.length?'':'disabled'}>批次出售</button><button type="button" class="danger" onclick="requestTokenBatch('salvage')" ${sel.length?'':'disabled'}>批次分解</button><button type="button" onclick="toggleTokenMulti()">取消</button><span class="small">鎖定、已裝備與隊伍配置使用中的信物不可選取。</span></div>`;
+    if(multi)return batchBar('批次選取',{count:`${long('批次選取 · ')}已選 ${sel.length}${long(' 件')}`,
+      conditions:choose('依稀有度',pickQuality,[anyOption('稀有度','全部稀有度'),...AFFIX_RANK.map((n,i)=>[i,n])],"setBagPick('quality',this.value)")+batchButton(`選取${long('符合條件')}`,'pickBagBatch()'),
+      actions:batchButton(`全選${long('目前結果')}`,'selectVisibleTokens()')+batchButton('清除','clearSelectedTokens()',{off:!sel.length})+batchButton(`${long('批次')}出售`,"requestTokenBatch('sell')",{off:!sel.length})+batchButton(`${long('批次')}分解`,"requestTokenBatch('salvage')",{off:!sel.length,danger:true})+batchButton('取消','toggleTokenMulti()'),
+      note:'鎖定、已裝備與隊伍配置使用中的信物不可選取。'});
     return `<div class="bag-actions"><button type="button" onclick="toggleTokenMulti()">批次選取</button>${choose('排序',tokenKindSort?'kind':tokenSortValue(),[['kind','種類'],['quality','品質'],['enhance','強化'],['acquired','取得時間'],['name','名稱']],'setBagTokenSort(this.value)')}<button type="button" class="bag-dir" onclick="toggleTokenDirection()" aria-label="切換排序方向">切換方向</button>${choose('品質',tokenQuality,[['all','全部'],...AFFIX_RANK.map((n,i)=>[i,n])],'setBagTokenQuality(this.value)')}</div>`;
   }
   let tokenSortKey='quality';
@@ -259,7 +274,10 @@
   function stackTools(t){
     const opts={materials:[['kind','種類'],['name','名稱'],['qty','數量']],gems:[['kind','種類'],['tier','等級'],['qty','數量']],items:[['kind','種類'],['name','名稱'],['qty','數量']]}[t.id];
     if(t.id==='gems'&&gemMulti){const c=gemCounts(),n=Object.values(c).reduce((a,b)=>a+b,0),q=n?globalThis.gemSalvageQuote?.(c):null;
-      return `<div class="bag-batch" role="group" aria-label="批次分解寶石"><b>批次分解 · 已選 ${n} 顆${q?' · '+q.dust+' 寶石粉塵':''}</b>${choose('依等級',gemTier,[['all','全部等級'],['1','1 階'],['2','2 階'],['3','3 階']],'setGemBatchTier(this.value)')}<button type="button" onclick="pickGemBatch(false)">選取符合條件</button><button type="button" onclick="pickGemBatch(true)">全選</button><button type="button" onclick="clearGemBatch()" ${n?'':'disabled'}>清除</button><button type="button" class="danger" onclick="requestGemBatchSalvage()" ${n?'':'disabled'}>批次分解</button><button type="button" onclick="toggleGemBatch()">取消</button><span class="small">選取的格子整格分解；分解前會顯示明細並確認。</span></div>`;}
+      return batchBar('批次分解寶石',{count:`${long('批次分解 · ')}已選 ${n}${long(' 顆')}${q?` · ${q.dust}${long(' 寶石')}粉塵`:''}`,
+        conditions:choose('依等級',gemTier,[anyOption('等級','全部等級'),['1','1 階'],['2','2 階'],['3','3 階']],'setGemBatchTier(this.value)')+batchButton(`選取${long('符合條件')}`,'pickGemBatch(false)')+batchButton('全選','pickGemBatch(true)'),
+        actions:batchButton('清除','clearGemBatch()',{off:!n})+batchButton(`${long('批次')}分解`,'requestGemBatchSalvage()',{off:!n,danger:true})+batchButton('取消','toggleGemBatch()'),
+        note:'選取的格子整格分解；分解前會顯示明細並確認。'});}
     let html=opts?`<div class="bag-actions">${t.id==='gems'?'<button type="button" onclick="openTownHub(\'materials\')">寶石製作／分解</button>':''}${choose('排序',stackSort[t.id],opts,'setBagStackSort(this.value)')}`:'<div class="bag-actions">';
     if(t.id==='items'){
       const target=pageHero('equipment')||party.members[0],heroes=typeof enlistedHeroes==='function'?enlistedHeroes():party.members;

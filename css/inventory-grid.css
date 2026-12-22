@@ -19,6 +19,9 @@
 #app .bag-field select,#app .bag-field input{min-height:30px;font-size:13px}
 #app .bag-field input{width:64px}
 #app .bag-batch b{font-size:13px}
+/* Wide screens show one flowing line that starts with the count. */
+#app .bag-batch-row{display:contents}
+#app .bag-batch-count{order:-1}
 #app .bag-filter-toggle.is-active{border-color:var(--gold);color:var(--gold)}
 #app .bag-filter-note{margin:0}
 #app .bag-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,38%);gap:12px;align-items:start;min-width:0}
@@ -77,12 +80,23 @@
   #app .bag-toolbar{gap:6px 8px}
   #app .bag-meta{flex:1 1 0;min-width:0;align-items:center;gap:4px 8px}
   #app .bag-meta button,#app .bag-enhance-open{padding:4px 10px;font-size:13px}
-  #app .bag-actions{order:1;flex:1 1 100%;min-width:0;flex-wrap:nowrap;gap:4px}
+  #app .bag-actions{order:1;flex:1 1 100%;min-width:0;gap:4px}
+  #app .bag-panel:is([data-bag-category="equipment"],[data-bag-category="tokens"]) .bag-actions{flex-wrap:nowrap}
   #app .bag-actions button{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:12px;white-space:nowrap}
   #app .bag-actions .bag-field{flex:1 1 78px;min-width:78px}
   #app .bag-actions .bag-field>span{display:none}
   #app .bag-actions .bag-field select{width:100%;min-width:0;padding-left:6px;font-size:12px}
+  #app .bag-actions .bag-supply{flex:1 1 100%;min-width:0;white-space:normal}
   #app .bag-batch,#app .bag-filters{order:1}
+  /* Batch mode: conditions, then the count and the actions; the capacity row returns on 取消. Protected items are dimmed in the grid. */
+  #app .bag-toolbar:has(>.bag-batch)>:is(.bag-meta,.bag-enhance-open),#app .bag-batch-note,#app .bag-long{display:none}
+  #app .bag-batch{flex:1 1 100%;min-width:0;gap:6px;padding:0}
+  #app .bag-batch-row{display:flex;flex:1 1 100%;align-items:center;gap:4px;min-width:0}
+  #app .bag-batch-row button{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:12px;white-space:nowrap}
+  #app .bag-batch-row .bag-field{flex:2 1 60px;min-width:0}
+  #app .bag-batch-row .bag-field>span{display:none}
+  #app .bag-batch-row .bag-field select{width:100%;min-width:0;padding-left:6px;font-size:12px}
+  #app .bag-batch-count{order:0;flex:0 0 auto;min-width:52px;font-size:12px;white-space:nowrap}
 }
 
 /* v0.276: equipment and tokens open their details in the floating gear window; the grid uses the full width. */
