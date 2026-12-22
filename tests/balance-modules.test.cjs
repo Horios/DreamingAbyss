@@ -66,7 +66,7 @@ const mutations={
  'negative item cost':d=>{d.items[0].cost=-5;},
  'drop chance out of range':d=>{d.balanceSettings.drops.entries[0].chanceByDifficulty=[2,0,0];},
  'duplicate skill id':d=>{d.skillSystem.definitions[1].id=d.skillSystem.definitions[0].id;},
- 'deleted monster':d=>{d.balanceSettings.monsters.catalog.splice(1,1);},
+ 'deleted monster':d=>{const used=new Set(d.balanceSettings.drops.entries.flatMap(r=>r.sources));d.balanceSettings.monsters.catalog=d.balanceSettings.monsters.catalog.filter(m=>!used.has(m.id));},
  'deleted item':d=>{const ids=new Set(d.balanceSettings.drops.entries.filter(r=>r.type==='item').map(r=>r.key));d.items=ids.size?d.items.filter(x=>!ids.has(x.id)):[];},
  'drop source renamed':d=>{d.balanceSettings.drops.entries[0].sources=['missing_monster'];},
  'invalid skill timing':d=>{d.skillSystem.definitions[0].timing.mpCost=-1;},

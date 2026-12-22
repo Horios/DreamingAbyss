@@ -3496,3 +3496,7 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
   - 以位置引用資料的掃描集中到 `scripts/check-no-index-refs.cjs`，由 `tests/id-contract.test.cjs` 執行。
   - `equipment-socket-scroll.test.cjs` 改名為 `render-scroll.test.cjs`，與內容相符。
 - `js/items/material-economy-model.js`：移除只有測試使用的 `calibrateDust`。
+
+## v0.345.08 平衡模組檢查的測試不受資料調整影響
+
+- `tests/balance-modules.test.cjs`：「刪除怪物」案例固定刪除有被掉落引用的怪物。原本刪除第二隻怪物，若平衡調整後該怪物沒有被引用，測試會誤報。
