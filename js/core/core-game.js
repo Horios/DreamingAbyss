@@ -1046,7 +1046,7 @@ let wornSlotSelection=null;
 function selectWornSlot(key,position){const h=partyMember(key);if(!h||h.companionId!==undefined||!EQUIP_POSITION_NAMES[position])return;pageHeroSelection.set('worn',key);wornSlotSelection={key,position};render();}
 function wornEquipmentView(){
  const selected=party.members[0],key=memberKey(selected),members=party.members.slice(0,1);
- const selectedPosition=wornSlotSelection?.key===key?wornSlotSelection.position:null;
+ const selectedPosition=wornSlotSelection?.key===key?wornSlotSelection.position:globalThis.matchMedia?.('(min-width:901px)').matches?0:null;/* v0.347: the wide layout starts with the first slot's candidates instead of an empty pane */
  const characters=members.map(h=>`<button type="button" class="worn-character-item ${h===selected?'selected':''}" data-member-key="${memberKey(h)}" aria-pressed="${h===selected}" aria-controls="worn-equipment-detail" onclick="selectPageHero('worn',${keyArg(h)})"><span class="worn-character-heading"><b>${esc(characterName(h))}</b>${memberStatusTag(h)}</span><span class="worn-character-meta">${memberIdentityTags(h,{includeStatus:false})}</span></button>`).join('');
  const slots=EQUIP_POSITION_NAMES.map((name,position)=>{
   const g=selected.bag.find(x=>x.id===selected.equipped[position]);

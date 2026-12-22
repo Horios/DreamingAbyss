@@ -30,7 +30,7 @@
 .player-progress-level{white-space:nowrap;color:var(--gold);font-weight:700}
 .player-exp-bar{position:relative;display:grid;align-items:center;min-height:24px;min-width:0;overflow:hidden;background:#182124;border:1px solid #53694f;border-radius:3px}
 .player-exp-fill{position:absolute;inset:0 auto 0 0;background:#4f6740}
-.player-exp-text{position:relative;display:block;z-index:1;text-align:center;font-size:11px;line-height:1.3;padding:3px 5px;overflow-wrap:anywhere;color:#f4f5e9;font-variant-numeric:tabular-nums}
+.player-exp-text{position:relative;display:block;z-index:1;text-align:center;font-size:12px;line-height:1.3;padding:3px 5px;overflow-wrap:anywhere;color:#f4f5e9;font-variant-numeric:tabular-nums}
 .player-progress-sidebar{grid-template-columns:minmax(0,1fr);gap:5px}
 .player-progress-sidebar .player-exp-text{font-size:10px}
 .layout>main>.expedition-progress{flex:0 0 auto;margin:0 0 3px}

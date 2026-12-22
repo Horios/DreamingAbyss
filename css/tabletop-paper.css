@@ -1528,6 +1528,16 @@ button.item-slot:not(.item-slot-empty):hover,
 .battle-log-line[data-event-type="enemyDamage"]{--vs-log:#a82d38}
 .battle-log-line[data-event-type="exp"]{--vs-log:#467a2a}
 .battle-log-line[data-event-type="item"]{--vs-log:#9e6c16}
+/* v0.347: on parchment the rows carry the same markers and colors as the walnut theme, in darker inks. */
+:root[data-ui-theme="paper"] .battle-log-line:not(.battle-log-empty){position:relative;padding-left:9px;--vs-log:#7d7160}
+:root[data-ui-theme="paper"] .battle-log-line:not(.battle-log-empty)::before{content:'';position:absolute;left:1px;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--vs-log)}
+:root[data-ui-theme="paper"] .battle-log-line.log-kind-encounter{--vs-log:#3f6382}
+:root[data-ui-theme="paper"] .battle-log-line.log-kind-skill{--vs-log:#2b5fa3}
+:root[data-ui-theme="paper"] .battle-log-line.log-kind-kill{--vs-log:#246e44}
+:root[data-ui-theme="paper"] .battle-log-line[data-event-type="playerDamage"]{--vs-log:#b34c22;color:#8f3a17!important}
+:root[data-ui-theme="paper"] .battle-log-line[data-event-type="enemyDamage"]{--vs-log:#a82d38;color:#96222d!important}
+:root[data-ui-theme="paper"] .battle-log-line[data-event-type="exp"]{--vs-log:#467a2a;color:#386420!important}
+:root[data-ui-theme="paper"] .battle-log-line[data-event-type="item"]{--vs-log:#9e6c16;color:#7a5010!important}
 
 .combat-chart-track{
   background:var(--progress-track)!important;
@@ -1990,6 +2000,7 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] .element-wind{color:#78cc98!important}
 :root[data-ui-theme="night"] .element-light,:root[data-ui-theme="night"] .event-loot{color:#ebbf65!important}
 :root[data-ui-theme="night"] .element-shadow{color:#caa0f0!important}
+:root[data-ui-theme="night"] .member-tags .member-rating-d{color:#b9b0a2!important}
 :root[data-ui-theme="night"] .loot-fx-name{
   background-color:#2a221a!important;
   background-image:none!important;
@@ -2375,6 +2386,9 @@ button.item-slot:not(.item-slot-empty):hover,
   :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons.seconds-enemies:has(>.unit:nth-child(4))>.unit.seconds-unit>.seconds-face-main{padding:4px 2px 2px!important}
   :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons.seconds-enemies:has(>.unit:nth-child(4))>.unit.seconds-unit .unit-title{width:100%!important;padding:1px 2px!important}
   :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons.seconds-enemies:has(>.unit:nth-child(4))>.unit.seconds-unit .unit-title b{white-space:normal!important;font-size:11px!important;line-height:1.25!important}
+  /* v0.347 內距縮小後，「HP 104/104」可以排在同一行。 */
+  :root:not(#tabletop-none) #app .seconds-battlefield #battleAllyIcons>.unit.seconds-unit.seconds-stack>.seconds-face-main,
+  :root:not(#tabletop-none) #app .seconds-battlefield #battleEnemyIcons:not(:has(>.unit:nth-child(4)))>.unit.seconds-unit.seconds-stack>.seconds-face-main{padding:4px 3px 2px!important}
   #app .worn-slot-choice .item-slot{flex-wrap:wrap}
   #app .worn-slot-choice .worn-socket-badge{margin-left:auto}
   #app .worn-slot-choice .item-slot-name{flex:1 0 calc(100% - 46px)}

@@ -242,6 +242,17 @@
   let selected=null;
   globalThis.selectTalentNode=function(route,point){selected=M.ROUTES.includes(route)&&Number.isInteger(point)?{route,point}:null;render();return true;};
 
+  // Phones show one route at a time (talent-tree.css); switching only changes which branch is visible.
+  let phoneRoute='class';
+  const routeTitle=(route,job)=>route==='class'?CLASSES[job].name:M.ROUTE_NAMES[route];
+  globalThis.showTalentRoute=function(route){
+    if(!M.ROUTES.includes(route))return false;phoneRoute=route;
+    const list=document.querySelector('#app .talent-branches');if(list)list.dataset.phoneRoute=route;
+    for(const b of document.querySelectorAll('#app .talent-route-tabs button'))b.setAttribute('aria-pressed',String(b.dataset.route===route));
+    return true;
+  };
+  const routeTabs=(t,job)=>`<div class="talent-route-tabs" role="group" aria-label="天賦路線">${M.ROUTES.map(r=>`<button type="button" data-route="${r}" aria-pressed="${r===phoneRoute}" onclick="showTalentRoute('${r}')"><b>${esc(routeTitle(r,job))}</b><small>${t[r]} / ${M.OPEN_LAYER_CAP}</small></button>`).join('')}</div>`;
+
   // ---- page ----
   function nodeHTML(route,row,count,job){
     const lit=row.point<=count,sel=selected?.route===route&&selected.point===row.point;
@@ -271,11 +282,11 @@
     if(!party||!T()?.build?.())return heading('TALENTS / 天賦樹','天賦樹')+'<section class="panel"><p>尚未建立角色。</p></section>';
     const p=plan();if(p.job===null)return heading('TALENTS / 天賦樹','天賦樹')+`<section class="panel"><h2>尚未選擇主角職業</h2><p>天賦樹跟著隊伍方案存檔，請先到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button></section>`;
     const h=player(),lv=level(),t=allocation(),f=fx(),left=M.available(lv)-M.spent(t),busy=T().busy(),job=p.job;
-    const branch=route=>{const n=t[route],title=route==='class'?CLASSES[job].name:M.ROUTE_NAMES[route];
+    const branch=route=>{const n=t[route],title=routeTitle(route,job);
       return `<section class="talent-branch talent-branch-${route}" data-talent-route="${route}"><header><b>${esc(title)}</b><span class="talent-count">${n} / ${M.OPEN_LAYER_CAP}</span><span class="talent-buttons"><button aria-label="${esc(title)}退回 1 點" onclick="removeTalentPoint('${route}')" ${busy||!M.canRemove(t,route)?'disabled':''}>－</button><button class="primary" aria-label="${esc(title)}投入 1 點" onclick="addTalentPoint('${route}')" ${busy||!M.canAdd(t,route,lv)?'disabled':''}>＋</button></span></header><ol class="talent-line ${n>0?'started':''}">${M.layout(route,job).map(r=>nodeHTML(route,r,n,job)).join('')}</ol><p class="small talent-layer-note">第 11～30 點：後續版本開放</p></section>`;};
     const avatar=globalThis.EmberwildAvatars?.control(h)||'';
     return heading('TALENTS / 天賦樹','天賦樹',`<span class="tag">${esc(p.name)} · ${esc(CLASSES[job].name)}</span>`)+
-      `<div class="talent-page"><section class="panel talent-tree"><div class="talent-root lit"><div class="talent-avatar">${avatar}</div><div><b>${esc(characterName(h))}</b><span class="small">Lv.${lv} · 可用 ${left} 點 · 已投入 ${M.spent(t)} / ${M.available(lv)}</span></div></div><div class="talent-fork" aria-hidden="true"></div><div class="talent-branches">${branch('class')}${branch('monster')}${branch('companion')}</div><div class="actions talent-actions"><button class="danger" onclick="resetTalents()" ${busy||!M.spent(t)?'disabled':''}>重置天賦</button>${busy?'<span class="small">探索或遭遇中無法調整天賦，請先停止探索。</span>':'<span class="small">天賦配置跟著目前的隊伍方案存檔。</span>'}</div></section><aside class="talent-side"><section class="panel talent-detail">${detail(job,t)}</section><section class="panel"><h2>目前效果</h2>${summary(f)}</section>${tokenPanel(f)}</aside></div>`;
+      `<div class="talent-page"><section class="panel talent-tree"><div class="talent-root lit"><div class="talent-avatar">${avatar}</div><div><b>${esc(characterName(h))}</b><span class="small">Lv.${lv} · 可用 ${left} 點 · 已投入 ${M.spent(t)} / ${M.available(lv)}</span></div></div><div class="talent-fork" aria-hidden="true"></div>${routeTabs(t,job)}<div class="talent-branches" data-phone-route="${phoneRoute}">${branch('class')}${branch('monster')}${branch('companion')}</div><div class="actions talent-actions"><button class="danger" onclick="resetTalents()" ${busy||!M.spent(t)?'disabled':''}>重置天賦</button>${busy?'<span class="small">探索或遭遇中無法調整天賦，請先停止探索。</span>':'<span class="small">天賦配置跟著目前的隊伍方案存檔。</span>'}</div></section><aside class="talent-side"><section class="panel talent-detail">${detail(job,t)}</section><section class="panel"><h2>目前效果</h2>${summary(f)}</section>${tokenPanel(f)}</aside></div>`;
   };
   globalThis.__EMBERWILD_TALENTS={allocation,effects:fx,level,isMonsterGear,refundTokenGems,abnormal,regens:()=>regens.map(r=>({...r}))};
 })();

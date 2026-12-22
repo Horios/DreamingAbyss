@@ -74,7 +74,7 @@
 .skill-cell-wrap{position:relative;display:inline-block}
 .skill-cell-clear{position:absolute;top:-6px;right:-6px;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:18px;background:#2a2430;border:1px solid var(--line);color:var(--muted,#bbb)}
 .skill-cell-clear:hover{color:#ff8a8a;border-color:#ff8a8a}
-.skill-row-label small{display:block;font-size:11px;opacity:.7;font-weight:400}
+.skill-row-label small{display:block;font-size:12px;opacity:.7;font-weight:400}
 .skill-available{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .skill-available h3{margin:0 0 8px;font-size:14px}
 .skill-available h3 small{opacity:.7;font-weight:400}

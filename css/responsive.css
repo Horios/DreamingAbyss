@@ -72,6 +72,8 @@
   #app>.layout>main button,#app>.layout>main select,#app>.layout>main input:not([type=checkbox]):not([type=radio]),#modal button,#modal select{min-height:var(--control-height)}
   #app>.layout>main summary{min-height:var(--control-height);display:flex;align-items:center;gap:6px}
   #app>.layout>main summary::before{content:"▸";flex:0 0 auto}
+  /* These rows draw their own chevron. */
+  #app>.layout>main summary:is(.bestiary-map-summary,.roster-member-header)::before,#app>.layout>main details[open]>summary:is(.bestiary-map-summary,.roster-member-header)::before{content:none}
   #app>.layout>main details[open]>summary::before{content:"▾"}
   #app>.layout>main summary::-webkit-details-marker{display:none}
 
@@ -137,6 +139,14 @@
   #app .seconds-battlefield .seconds-unit .unit-numbers{flex-direction:column;align-items:center!important;justify-content:flex-start!important;gap:0;text-align:center!important}
   #app .seconds-battlefield .seconds-unit .unit-numbers,#app .seconds-battlefield .seconds-unit .unit-title>span,#app .seconds-battlefield .seconds-unit .seconds-mp>small,#app .seconds-battlefield .seconds-charge-name,#app .seconds-battlefield .seconds-charge-time,#app .seconds-battlefield .seconds-state,#app .seconds-state-empty,#app .seconds-battlefield .seconds-face-title>span{font-size:var(--fs-xs)!important}
   #app .seconds-battlefield .seconds-unit .seconds-mp>small{text-align:center}
+  /* v0.347: "104 / 104" stays on one line in the narrow cards: the spaces around the slash close up. */
+  #app .seconds-battlefield .seconds-unit .unit-numbers b,#app .seconds-battlefield .seconds-unit .seconds-mp>small{white-space:nowrap!important}
+  #app .seconds-battlefield .seconds-unit .unit-numbers b{word-spacing:-.24em}
+  @media(max-width:380px){#app .seconds-battlefield .seconds-unit .seconds-mp>small{word-spacing:-.18em;letter-spacing:-.02em}}
+  #app .seconds-battlefield .seconds-unit .unit-numbers>span{letter-spacing:-.02em}
+  /* Worn equipment: the help button shares the title row. */
+  #app>.layout>main:has(>.worn-reading-page)>.inventory-wear-toolbar{height:0;margin:0 0 calc(-1 * var(--section-gap));position:relative;z-index:2;overflow:visible}
+  #app>.layout>main:has(>.worn-reading-page)>.inventory-wear-toolbar>.inventory-wear-help{height:34px;min-height:34px;width:44px}
   #app .seconds-battlefield .seconds-unit .seconds-charge-list{grid-template-columns:minmax(0,1fr)}
   #app .seconds-field-foot{flex-wrap:nowrap;margin-top:0}
   /* v0.179: encounters are always groups of 3～5. Four or five enemies stay in one compact row (no portrait, smaller
@@ -320,12 +330,13 @@
   #app>.layout>main:has(>.worn-reading-page)>.inventory-wear-toolbar{position:absolute;top:var(--page-padding);right:var(--page-padding);width:44px;height:36px;margin:0;display:flex;align-items:center;justify-content:center}
   #app>.layout>main:has(>.worn-reading-page)>.inventory-wear-skill-link{position:absolute;top:var(--page-padding);right:calc(var(--page-padding) + 52px);margin:0}
   #app>.layout>main:has(>.worn-reading-page)>.inventory-wear-skill-link>button{min-height:36px}
-  /* A slot is one row: the item on the left, its four actions in a 2×2 block on the right. */
-  #app .worn-loadout-grid .worn-slot{display:grid;grid-template-columns:minmax(0,1fr) 172px;align-items:center;gap:6px 10px}
+  /* A slot is one row: the item on the left, its three actions in one line on the right. */
+  #app .worn-loadout-grid .worn-slot{display:grid;grid-template-columns:minmax(0,1fr) 186px;align-items:center;gap:6px 10px}
   #app .worn-loadout-grid .worn-slot>*{grid-column:1/-1}
   #app .worn-loadout-grid .worn-slot>.worn-slot-choice{grid-column:1}
-  #app .worn-loadout-grid .worn-slot>.actions{grid-column:2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0!important;width:172px}
+  #app .worn-loadout-grid .worn-slot>.actions{grid-column:2;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0!important;width:186px}
   #app .worn-loadout-grid .worn-slot>.actions>button{width:100%!important;min-width:0;padding:4px 2px;white-space:nowrap}
+  #app .worn-loadout-grid .worn-slot.selected-slot>.worn-slot-choice{border-color:var(--gold)!important}
   /* Skills: the single trigger and support slots sit side by side. */
   #app .skill-system-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   #app .skill-system-page>*{grid-column:1/-1}

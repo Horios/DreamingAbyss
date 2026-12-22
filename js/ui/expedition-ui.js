@@ -55,9 +55,9 @@
   .global-journal-head{max-height:none!important;overflow:visible!important}
   .global-journal-head .journal-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .global-journal-head h2{font-size:14px!important}
-  .global-journal-head .journal-summary{font-size:11px;color:var(--muted);margin:3px 0 5px;white-space:normal;line-height:1.35}
+  .global-journal-head .journal-summary{font-size:12px;color:var(--muted);margin:3px 0 5px;white-space:normal;line-height:1.35}
   .global-journal-head .journal-actions{display:flex;gap:5px}
-  .global-journal-head .journal-actions button{height:28px;min-height:28px;width:auto!important;padding:3px 7px;font-size:11px}
+  .global-journal-head .journal-actions button{height:28px;min-height:28px;width:auto!important;padding:3px 7px;font-size:12px}
   .global-battle-journal #liveLog{min-height:0!important;overflow:hidden!important}
   .battle-log-stream{--battle-log-visible-rows:8!important;--battle-log-row-height:21px!important}
   .global-battle-journal .journal-loot-compact{border-top:1px solid var(--line);padding-top:5px;margin:0;min-height:0}
@@ -175,7 +175,7 @@
     sharedBattleJournal=function(){
       if(!party)return '';
       const alive=living().length,total=heroes().length,enemies=foes.filter(e=>e.hp>0).length,allEnemies=foes.length;
-      return `<section id="globalBattleJournal" class="global-battle-journal" aria-label="全隊共通戰報"><div class="global-journal-head"><div class="journal-title-row"><h2>全隊戰報</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div><div class="journal-summary"><b data-exploration-name>${safeEsc(currentExplorationName())}</b> · ${safeEsc(MODES[party.difficulty||0].name)} · 隊員 ${alive}/${total} · 敵人 ${enemies}/${allEnemies}</div><div class="journal-actions">${explorationControlButtons(true)}${tab==='battle'?'':``}<button onclick="toggleBattleReport()">${battleReportPaused?'恢復戰報':'戰報暫停'}</button></div>${typeof battleJournalStatus==='function'?battleJournalStatus():''}${battleJournalFilter()}</div><div id="liveLog" role="log" aria-label="即時戰鬥紀錄">${logContent()}</div></section>`;
+      return `<section id="globalBattleJournal" class="global-battle-journal" aria-label="全隊共通戰報"><div class="global-journal-head"><div class="journal-title-row"><h2>全隊戰報</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div><div class="journal-summary"><b data-exploration-name>${safeEsc(currentExplorationName())}</b> · ${safeEsc(MODES[party.difficulty||0].name)} · 隊員 ${alive}/${total} · 敵人 ${enemies}/${allEnemies}</div><div class="journal-actions">${tab==='battle'?'':explorationControlButtons(true)}<button onclick="toggleBattleReport()">${battleReportPaused?'恢復戰報':'戰報暫停'}</button></div>${typeof battleJournalStatus==='function'?battleJournalStatus():''}${battleJournalFilter()}</div><div id="liveLog" role="log" aria-label="即時戰鬥紀錄">${logContent()}</div></section>`;
     };
   }
 

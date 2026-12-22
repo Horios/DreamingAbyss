@@ -75,7 +75,9 @@
  function receive(item,color,slot,width){
   const end=target(),limit=matchMedia('(max-width:600px)').matches?8:12;
   if(active.size<limit&&end.node){const flash=node('loot-fx-receive',item,color);flash.style.left=end.x+'px';flash.style.top=end.y+'px';mount(flash);finishAnimation(flash);}
-  label(item,color,end.x,end.y-48-slot*40,width,slot);
+  // v0.347: names stop above a bottom menu and the phone's fixed action bar instead of covering their buttons.
+  const tops=['#app>.layout>aside','.seconds-toolbar-actions'].map(q=>{const n=document.querySelector(q),r=rect(n);return r&&getComputedStyle(n).position!=='static'&&r.top>innerHeight/2?r.top:Infinity;});
+  label(item,color,end.x,Math.min(end.y-48,Math.min(...tops)-38)-slot*40,width,slot);
  }
  function flight(item,color,x,y,slot,width){
   if(!live())return;const end=target(),n=node('loot-fx-flight',item,color);

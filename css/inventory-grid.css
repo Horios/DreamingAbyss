@@ -4,7 +4,7 @@
 #app .bag-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
 #app .bag-tab{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 10px;border-radius:6px;font-size:13px;background:transparent;border:1px solid transparent;color:var(--muted)}
 #app .bag-tab svg{width:16px;height:16px;flex:none}
-#app .bag-tab small{font-size:11px;opacity:.75}
+#app .bag-tab small{font-size:12px;opacity:.75}
 #app .bag-tab.is-active{color:var(--text);border-color:var(--line);background:var(--inset,rgba(255,255,255,.05))}
 #app .bag-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #app .bag-meta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}

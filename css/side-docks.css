@@ -25,6 +25,9 @@
 }
 /* v0.283: the report column's fold button is a visible gold-outlined button. */
 @media(min-width:901px){
+  /* v0.347: title, state and fold button share one row. */
+  body:not(.journal-collapsed) #app>.layout>#globalBattleJournal{padding-top:4px!important}
+  body:not(.journal-collapsed) #globalBattleJournal .journal-title-row{min-height:32px;padding-right:74px}
   body:not(.journal-collapsed) #globalBattleJournal>.journal-collapse-toggle{top:6px!important;right:8px!important;min-height:28px!important;padding:3px 12px!important;font-size:var(--fs-sm)!important;font-weight:700;color:var(--gold)!important;border:1px solid var(--gold)!important;border-radius:6px;background:color-mix(in srgb,var(--gold) 12%,transparent)!important}
   body:not(.journal-collapsed) #globalBattleJournal>.journal-collapse-toggle:hover{background:color-mix(in srgb,var(--gold) 24%,transparent)!important}
 }
