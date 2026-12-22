@@ -551,6 +551,7 @@ save=function(show=false){
  }
 };
 function validateParty(data){
+ data=repairMemberVitals(data);
  data=EmberwildSaveIds.decodeSave(data,skillSaveTables());
  data=EmberwildGearInventory.prepareSave(data);
  data=EmberwildTimedBoosts.prepareSave(data);

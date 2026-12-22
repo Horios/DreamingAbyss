@@ -102,6 +102,18 @@ function migrateLegacyEquipmentSlotsInSave(s){
  }
  return s;
 }
+// v0.345.10 以前在戰鬥中招募夥伴會存下沒有生命值的成員，整份存檔因此無法讀取。
+// 只補夥伴缺少的生命與護盾；其他不合法的數值仍由後續驗證拒絕。
+function repairMemberVitals(input){
+  if(!Array.isArray(input?.members)||!input.members.some((h,i)=>i>0&&h&&(h.hp==null||h.shield==null)))return input;
+  const out=JSON.parse(JSON.stringify(input)),rows=out.offlineExploration?.combat?.heroes;
+  out.members.forEach((h,i)=>{
+    if(!i||!h)return;
+    h.hp??=CLASSES[h.job]?initial(h.job).hp:0;h.shield??=0;
+    if(Array.isArray(rows)&&rows[i]){rows[i].hp??=h.hp;rows[i].shield??=h.shield;}
+  });
+  return out;
+}
 // Validate a private copy; migrations never modify an untrusted caller object.
 function validateSave(input,{companion=false}={}) {
   const fail=message=>{throw Error(message);};
