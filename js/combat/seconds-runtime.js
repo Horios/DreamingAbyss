@@ -310,6 +310,8 @@
   for(const e of rest){e.hp=0;e.rewarded=true;}
   note('首領倒下，其餘敵人撤退。');
  }
+ // 首領關卡戰敗不扣金幣（v0.345.12）；一般探索與任務關卡依設定比例扣除。
+ function defeatGoldCost(gold){return party.bossChallenge?.active&&!party.questChallenge?0:Math.floor(gold*GS('combat.defeatGoldLoss',.05));}
  function finish(){
   if(!ended&&living().length)retreatMinionsAfterBoss();
   if(ended||!foes.length||living().length&&foes.some(e=>e.hp>0))return false;
@@ -319,7 +321,7 @@
   const quest=party.questChallenge,special=!!quest||!!party.bossChallenge?.active;
   EmberwildCombatEvents.clear(false,victory&&!special);EmberwildTokenCombatState.restore([]);
   if(!victory||special){engine.statuses=[];effects=[];EmberwildStatusCombatState.seconds.replaceInstances([]);}else{effects=effects.filter(f=>f.kind!=='poison'&&f.kind!=='blind');cleanTimers();reviveFallen();phase='recovery';recoveryUntil=mono()+config().encounterDelaySeconds;syncResources();}
-  if(!victory){running=false;party.members[0].gold-=Math.floor(party.members[0].gold*GS('combat.defeatGoldLoss',.05));note('全隊戰敗，生命已回滿。');refillParty();foes=[];enemy=null;}
+  if(!victory){running=false;party.members[0].gold-=defeatGoldCost(party.members[0].gold);note('全隊戰敗，生命已回滿。');refillParty();foes=[];enemy=null;}
   else{if(special)refillParty();note(special?'本次遭遇勝利。':'本次遭遇勝利，進入脫戰恢復。');}
   if(activeBattleStat)finalizeBattleStatistics(victory?'victory':'wipe');
   if(quest)EmberwildQuestEncounter.complete(quest);else if(victory&&party.bossChallenge?.active)EmberwildBossEncounter.complete();

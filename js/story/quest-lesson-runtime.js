@@ -26,7 +26,7 @@
   if(c.type==='gearWorn')return '到「裝備與信物」點選飾品欄位，穿上'+name+'。';
   if(c.type==='skillSlotted')return '點選'+({active:'主動',proc:'觸發',support:'主動'}[sk?.type]||'')+'技能槽，裝入「'+(sk?.name||c.key)+'」。';
   const n=c.slot;
-  return '在「裝備與信物」按'+name+'的「鑲嵌」，選第 '+(n+1)+' 孔，放入寶石。';
+  return '在「裝備與信物」按'+name+'的「強化」，點選「寶石鑲嵌」與第 '+(n+1)+' 孔，放入寶石。';
  }
  // The control to press next, as a selector inside the page (or the open dialog).
  function target(c){

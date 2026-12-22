@@ -136,13 +136,12 @@
    step('start','開始探索','按下「開始探索」，隊伍就會自動尋找怪物並開始戰鬥。',{page:'battle',target:'battle.start',advance:{type:'condition',condition:condition('exploring')}}),
    step('auto','自動戰鬥','戰鬥會自動進行。普攻與已裝入的技能依冷卻與 MP 自動施放，卡片上的讀秒條是下一次行動的時間。打完一場後隊伍會先恢復，再自動尋找下一場戰鬥。',{page:'battle',target:'battle.allies'})
   ]}),
-  makeModule({id:'equipment_basics',title:'裝備',category:'equipment',description:'在背包查看新裝備的資訊，並從背包進入穿戴頁面換上裝備。第一次取得一般裝備後提示。',
+  makeModule({id:'equipment_basics',title:'裝備',category:'equipment',description:'在背包查看新裝備的資訊並換上裝備。第一次取得一般裝備後提示。',
    trigger:{type:'pageEnter',page:'equipment',notify:true,notifyText:'取得了新的裝備。到「背包」看看裝備資訊與穿戴方式。'},prerequisites:group([condition('prologueDone'),condition('gearAcquired','',1)]),steps:[
    step('bag','背包','背包的「裝備」分類列出持有的裝備，可以用排序與篩選整理清單。',{page:'equipment',target:'bag.categories'}),
    step('info','查看裝備','點選這件裝備，查看它的等級、數值與孔位。',{page:'equipment',target:'bag.newGear',advance:{type:'event',key:'gearSelected'},requires:group([condition('gearOwned','',1)]),skipIf:group([condition('prologueLesson','equipLesson')])}),
-   step('wear','前往穿戴','按「穿戴」會前往裝備頁，並比較穿上前後的數值。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'wearOpened'},requires:group([condition('gearOwned','',1)]),skipIf:group([condition('prologueLesson','equipLesson')])}),
-   step('equip','完成穿戴','選擇候選裝備並確認穿戴。數值比目前的差時可以不換，按「略過此步」繼續。',{page:'worn',target:'worn.candidate',advance:{type:'event',key:'gearEquipped'},optional:true,onReplay:'explain',requires:group([condition('gearOwned','',1)]),skipIf:group([condition('prologueLesson','equipLesson')])}),
-   step('slots','已穿戴欄位','已穿戴的裝備顯示在這裡，可以卸下、強化、鑲嵌或查看詳情。',{page:'worn',target:'worn.slots'})
+   step('wear','穿戴裝備','按「穿戴」會直接換上。想先比較穿上前後的數值，可到裝備頁點選欄位，再從候選裝備中選擇。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'gearEquipped'},requires:group([condition('gearOwned','',1)]),skipIf:group([condition('prologueLesson','equipLesson')])}),
+   step('slots','已穿戴欄位','已穿戴的裝備顯示在這裡，每個欄位都有「卸下」「詳情」「強化」。鑲嵌寶石在「強化」視窗裡。',{page:'worn',target:'worn.slots'})
   ]}),
   makeModule({id:'skill_basics',title:'技能',category:'skills',description:'看懂技能頁的技能槽、技能圖鑑，以及戰鬥中技能的自動施放規則。第一次進入技能頁時開始。',
    trigger:{type:'pageEnter',page:'skills'},prerequisites:group([condition('prologueDone')]),steps:[
@@ -169,16 +168,14 @@
   makeModule({id:'onboarding_gift',title:'女神的贈禮',category:'equipment',description:'新手引導：在背包選擇女神送的新手武器並穿上。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueStage','gift')]),skippable:false,steps:[
    step('bag','背包','女神送的新手武器與啟程護符都放在背包。先穿上武器。',{page:'equipment',target:'bag.list'}),
-   step('pick','選擇新手武器','點選這件還沒穿上的新手裝備，右側會顯示它的數值。',{page:'equipment',target:'bag.starterGear',advance:{type:'event',key:'gearSelected'}}),
-   step('wear','前往穿戴','按「穿戴」前往裝備頁。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'wearOpened'}}),
-   step('equip','穿上武器','按「穿戴至武器」把武器裝上。接著穿上啟程護符。',{page:'worn',target:'worn.candidate',advance:{type:'event',key:'gearEquipped'}})
+   step('pick','選擇新手武器','點選這件還沒穿上的新手裝備，開啟的裝備視窗會顯示它的數值。',{page:'equipment',target:'bag.starterGear',advance:{type:'event',key:'gearSelected'}}),
+   step('wear','穿上武器','按「穿戴」把武器裝上。接著穿上啟程護符。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'gearEquipped'}})
   ]}),
   // v0.226: the charm's skill and sockets are taught right after the weapon (they replace the old quest 裝備技能與寶石入門).
   makeModule({id:'onboarding_charm',title:'護符與裝備技能',category:'equipment',description:'新手引導：穿上啟程護符，把護符附帶的技能「追擊」裝進觸發技能槽。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueStage','charm')]),skippable:false,steps:[
    step('pick','啟程護符','點選啟程護符。護符附帶技能「追擊」，還有兩個鑲嵌孔。',{page:'equipment',target:'bag.storyGear',advance:{type:'event',key:'gearSelected'}}),
-   step('wear','前往穿戴','按「穿戴」前往裝備頁。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'wearOpened'}}),
-   step('equip','穿上護符','按「穿戴至飾品」把護符裝上。',{page:'worn',target:'worn.candidate',advance:{type:'event',key:'gearEquipped'}}),
+   step('wear','穿上護符','按「穿戴」把護符裝上。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'gearEquipped'}}),
    step('slot','觸發技能槽','裝備附帶的技能要裝進技能槽才會使用。點選第一個觸發槽。',{page:'skills',target:'skills.firstProcSlot',advance:{type:'event',key:'skillSlotOpened'}}),
    step('echo','裝入追擊','點選「追擊」的「裝入」。觸發技能會在普攻時依觸發率發動。',{page:'skills',target:'skills.echoChoice',advance:{type:'event',key:'skillSlotted'}})
   ]}),
@@ -190,7 +187,7 @@
    step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'enhance.socketSlot',advance:{type:'event',key:'socketSelected'}}),
    step('gem','放入寶石','點選赤焰石放進去。鑲嵌後攻擊力會提高。完成後女神會再送你一顆赤焰石。',{page:'worn',target:'enhance.gemChoice',advance:{type:'event',key:'gemSocketed'}}),
    step('gift','第二顆赤焰石','女神又送你一顆赤焰石，已放進背包。之後可以鑲進其他裝備的孔位。',{page:'worn',target:'',advance:{type:'next'}}),
-   step('close','關閉強化視窗','按視窗右上角的關閉，回到穿戴頁。',{page:'worn',target:'enhance.close',advance:{type:'event',key:'enhanceClosed'}}),
+   step('close','關閉強化視窗','按視窗右上角的「×」，回到裝備頁。',{page:'worn',target:'enhance.close',advance:{type:'event',key:'enhanceClosed'}}),
    step('explore','前往探索','點選上方選單的「探索」，準備第一場戰鬥。',{page:'worn',target:'nav.explore',advance:{type:'event',key:'explorePageOpened'}})
   ]}),
   makeModule({id:'onboarding_practice',title:'首次探索戰鬥',category:'battle',description:'新手引導：開始探索並完成第一場戰鬥。',
@@ -243,7 +240,7 @@
   ]}),
   makeModule({id:'worn_basics',title:'裝備與信物',category:'equipment',description:'已穿戴的裝備、夥伴信物與技能配置的入口。第一次進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone')]),steps:[
-   step('slots','已穿戴裝備','每個欄位都可以卸下、強化、鑲嵌寶石或查看詳情。點欄位會列出可以換上的裝備。',{page:'worn',target:'worn.slots'}),
+   step('slots','已穿戴裝備','每個欄位都有「卸下」「詳情」「強化」，鑲嵌寶石在「強化」視窗裡。點欄位會列出可以換上的裝備。',{page:'worn',target:'worn.slots'}),
    step('tokens','夥伴信物','夥伴只能穿戴一件信物。信物也可以透過技能萃取帶上裝備技能。',{page:'worn',target:'worn.tokens'}),
    step('skills','技能配置','裝備帶來的技能要到技能頁裝進技能槽才會使用。',{page:'worn',target:'worn.skillLink'})
   ]}),

@@ -132,7 +132,7 @@
       "type": "guide",
       "enabled": true,
       "implemented": true,
-      "description": "在背包查看新裝備的資訊，並從背包進入穿戴頁面換上裝備。第一次取得一般裝備後提示。",
+      "description": "在背包查看新裝備的資訊並換上裝備。第一次取得一般裝備後提示。",
       "trigger": {
         "type": "pageEnter",
         "page": "equipment",
@@ -212,14 +212,14 @@
         },
         {
           "id": "wear",
-          "title": "前往穿戴",
-          "text": "按「穿戴」會前往裝備頁，並比較穿上前後的數值。",
+          "title": "穿戴裝備",
+          "text": "按「穿戴」會直接換上。想先比較穿上前後的數值，可到裝備頁點選欄位，再從候選裝備中選擇。",
           "page": "equipment",
           "target": "bag.wearButton",
           "placement": "auto",
           "advance": {
             "type": "event",
-            "key": "wearOpened"
+            "key": "gearEquipped"
           },
           "optional": false,
           "requires": {
@@ -245,43 +245,9 @@
           }
         },
         {
-          "id": "equip",
-          "title": "完成穿戴",
-          "text": "選擇候選裝備並確認穿戴。數值比目前的差時可以不換，按「略過此步」繼續。",
-          "page": "worn",
-          "target": "worn.candidate",
-          "placement": "auto",
-          "advance": {
-            "type": "event",
-            "key": "gearEquipped"
-          },
-          "optional": true,
-          "requires": {
-            "mode": "all",
-            "conditions": [
-              {
-                "type": "gearOwned",
-                "key": "",
-                "count": 1
-              }
-            ]
-          },
-          "onReplay": "explain",
-          "skipIf": {
-            "mode": "all",
-            "conditions": [
-              {
-                "type": "prologueLesson",
-                "key": "equipLesson",
-                "count": 1
-              }
-            ]
-          }
-        },
-        {
           "id": "slots",
           "title": "已穿戴欄位",
-          "text": "已穿戴的裝備顯示在這裡，可以卸下、強化、鑲嵌或查看詳情。",
+          "text": "已穿戴的裝備顯示在這裡，每個欄位都有「卸下」「詳情」「強化」。鑲嵌寶石在「強化」視窗裡。",
           "page": "worn",
           "target": "worn.slots",
           "placement": "auto",
@@ -717,7 +683,7 @@
         {
           "id": "pick",
           "title": "選擇新手武器",
-          "text": "點選這件還沒穿上的新手裝備，右側會顯示它的數值。",
+          "text": "點選這件還沒穿上的新手裝備，開啟的裝備視窗會顯示它的數值。",
           "page": "equipment",
           "target": "bag.starterGear",
           "placement": "auto",
@@ -738,32 +704,10 @@
         },
         {
           "id": "wear",
-          "title": "前往穿戴",
-          "text": "按「穿戴」前往裝備頁。",
+          "title": "穿上武器",
+          "text": "按「穿戴」把武器裝上。接著穿上啟程護符。",
           "page": "equipment",
           "target": "bag.wearButton",
-          "placement": "auto",
-          "advance": {
-            "type": "event",
-            "key": "wearOpened"
-          },
-          "optional": false,
-          "requires": {
-            "mode": "all",
-            "conditions": []
-          },
-          "onReplay": "same",
-          "skipIf": {
-            "mode": "all",
-            "conditions": []
-          }
-        },
-        {
-          "id": "equip",
-          "title": "穿上武器",
-          "text": "按「穿戴至武器」把武器裝上。接著穿上啟程護符。",
-          "page": "worn",
-          "target": "worn.candidate",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -839,32 +783,10 @@
         },
         {
           "id": "wear",
-          "title": "前往穿戴",
-          "text": "按「穿戴」前往裝備頁。",
+          "title": "穿上護符",
+          "text": "按「穿戴」把護符裝上。",
           "page": "equipment",
           "target": "bag.wearButton",
-          "placement": "auto",
-          "advance": {
-            "type": "event",
-            "key": "wearOpened"
-          },
-          "optional": false,
-          "requires": {
-            "mode": "all",
-            "conditions": []
-          },
-          "onReplay": "same",
-          "skipIf": {
-            "mode": "all",
-            "conditions": []
-          }
-        },
-        {
-          "id": "equip",
-          "title": "穿上護符",
-          "text": "按「穿戴至飾品」把護符裝上。",
-          "page": "worn",
-          "target": "worn.candidate",
           "placement": "auto",
           "advance": {
             "type": "event",
@@ -1072,7 +994,7 @@
         {
           "id": "close",
           "title": "關閉強化視窗",
-          "text": "按視窗右上角的關閉，回到穿戴頁。",
+          "text": "按視窗右上角的「×」，回到裝備頁。",
           "page": "worn",
           "target": "enhance.close",
           "placement": "auto",
@@ -1903,7 +1825,7 @@
         {
           "id": "slots",
           "title": "已穿戴裝備",
-          "text": "每個欄位都可以卸下、強化、鑲嵌寶石或查看詳情。點欄位會列出可以換上的裝備。",
+          "text": "每個欄位都有「卸下」「詳情」「強化」，鑲嵌寶石在「強化」視窗裡。點欄位會列出可以換上的裝備。",
           "page": "worn",
           "target": "worn.slots",
           "placement": "auto",
