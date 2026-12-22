@@ -200,5 +200,24 @@
     const ids=new Set();for(const member of members)for(const g of member.bag||[]){if(ids.has(g.id))throw Error('重複裝備 ID：'+g.id);ids.add(g.id);gear(g,{legacy:true,source:'legacy',system});}
     d.skillSystemVersion=VERSION;return d;
   }
-  return {VERSION,LEVEL_GATE_VERSION,migrateLevelGates,migrateUnlock,migrateAttackSpeed,copy,adapters,adapterFor,types,sources,emptyConditions,fromLegacy,clearingStatus,addClearingSkills,validate,project,normalizeDocument,slots,gear,migrateSave};
+  // Taunt lasts this many actions of each taunted enemy, not seconds.
+  const TAUNT_ACTIONS=2,POISON_MAX_HP_PCT=.01,POISON_MAX_DAMAGE=10,SHIELD_HP_RATIO=.06,SHIELD_MIN=8;
+  // What a systemEffect skill does in battle, from the same numbers the cast uses. `power` is the effective ratio.
+  function systemEffectText(sk,power=sk?.power){
+    const n=v=>Number(Number(v).toFixed(2)),pct=v=>n((Number(v)||0)*100)+'%',secs=sk?.timing?.durationSeconds??sk?.duration,lasts=' · 持續 '+n(secs)+' 秒';
+    switch(sk?.systemEffect){
+      case 'taunt':return '敵方全體優先攻擊自己 · 持續到各敵人行動 '+TAUNT_ACTIONS+' 次';
+      case 'guard':return '目標 自己 · 受到傷害 −'+pct(power)+lasts;
+      case 'regen':return '目標 我方全體 · 每次恢復最大生命 '+pct(power)+lasts;
+      case 'slow':return '目標 敵方最多 '+(sk.maxTargets||1)+' 名 · 減速 '+pct(power)+lasts;
+      case 'haste':return '目標 自己 · 速度 +'+n(sk.speedPct)+'%'+lasts;
+      case 'bind':return '目標 隨機 1 名敵人 · 普通攻擊重新蓄力';
+      case 'poison':return '傷害倍率 '+pct(power)+' · 目標 1 名敵人 · 中毒：每秒最大生命 '+pct(POISON_MAX_HP_PCT)+'（每次上限 '+POISON_MAX_DAMAGE+' 點）'+lasts;
+      case 'blind':return '傷害倍率 '+pct(power)+' · 目標 1 名敵人 · 致盲：下一次普通攻擊不造成傷害';
+      case 'partyShield':return '目標 我方全體 · 護盾＝攻擊 '+pct(power)+' ＋ 最大生命 '+pct(SHIELD_HP_RATIO)+'（最低 '+SHIELD_MIN+'）';
+      case 'curse':return '目標 攻擊力最高的敵人 · 受到傷害 +'+pct(power)+'、造成傷害 −'+pct(power)+lasts;
+    }
+    return '';
+  }
+  return {TAUNT_ACTIONS,POISON_MAX_HP_PCT,POISON_MAX_DAMAGE,SHIELD_HP_RATIO,SHIELD_MIN,systemEffectText,VERSION,LEVEL_GATE_VERSION,migrateLevelGates,migrateUnlock,migrateAttackSpeed,copy,adapters,adapterFor,types,sources,emptyConditions,fromLegacy,clearingStatus,addClearingSkills,validate,project,normalizeDocument,slots,gear,migrateSave};
 });

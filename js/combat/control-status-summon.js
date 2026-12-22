@@ -262,7 +262,7 @@
     if(effect==='summonFreezeTrap')return head+' · 召喚生命 '+m.trapHp+' 的冰凍陷阱 · 每次受擊固定 -1 · 敵方全體結霜；已結霜者轉為冰凍 1 回合';
     if(effect==='fear')return head+' · 畏懼 '+m.duration+' 回合 · 傷害 -'+Math.round(m.damageReduction*100)+'% · '+Math.round(m.skipChance*100)+'% 不行動；BOSS '+Math.round(m.bossSkipChance*100)+'%';
     if(effect==='tauntRage')return head+' · 敵方攻擊最高者狂暴 '+TAUNT_ACTIONS+' 次行動· 禁用技能 · 普攻 +'+Math.round(m.basicAttackBonus*100)+'% · 優先攻擊戰士';
-    return controlCoreDetailBase(job,i,h);
+    return controlCoreDetailBase(job,id,h);
   };
 
   const controlEffectBadgesBase=effectBadges;

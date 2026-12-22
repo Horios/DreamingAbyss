@@ -183,6 +183,7 @@
     }
     return basicBase(h);
   };
+  const gearSkillScale=h=>Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1;
   const castBase=castPartySkill;
   castPartySkill=function(h,id,v){
     const sk=S()?.byId?.(id);
@@ -202,18 +203,18 @@
       const target=pool[0];if(!target)return false;
       const profileV=v||battleStats(h);
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
-      const dealt=resolveHit(target,profileV.atk*skillPower(id,h),h,sk.element||'physical',crit);
-      const dur=Math.max(1,Number(sk.duration)||10);
+      const dealt=resolveHit(target,profileV.atk*skillPower(id,h)*gearSkillScale(h),h,sk.element||'physical',crit);
+      const dur=Math.max(1,Number(sk.duration)||10),SY=EmberwildSkillSystem,poisonPct=SY.POISON_MAX_HP_PCT*gearSkillScale(h),poisonCap=SY.POISON_MAX_DAMAGE*gearSkillScale(h);
       if(target.hp>0){
-        applyPoison(target,{name:'中毒',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),duration:dur,maxHpPct:0.01,maxDamage:10,tickInterval:1});
+        applyPoison(target,{name:'中毒',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),duration:dur,maxHpPct:poisonPct,maxDamage:poisonCap,tickInterval:1});
       }
-      note(characterName(h)+'・'+sk.name+' → '+(globalThis.combatEnemyName?.(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（中毒 '+dur+' 秒，每秒 1% 最大生命、上限 10 點）':''),'playerDamage');
+      note(characterName(h)+'・'+sk.name+' → '+(globalThis.combatEnemyName?.(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（中毒 '+dur+' 秒，每秒 '+Number((poisonPct*100).toFixed(2))+'% 最大生命、上限 '+poisonCap+' 點）':''),'playerDamage');
     }else if(sk.systemEffect==='blind'){
       const pool=typeof singleTargetEnemyPool==='function'?singleTargetEnemyPool():alive;
       const target=pool[0];if(!target)return false;
       const profileV=v||battleStats(h);
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
-      const dealt=resolveHit(target,profileV.atk*skillPower(id,h),h,sk.element||'wind',crit);
+      const dealt=resolveHit(target,profileV.atk*skillPower(id,h)*gearSkillScale(h),h,sk.element||'wind',crit);
       if(target.hp>0){
         applyBlind(target,{name:'致盲',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),actionsLeft:1});
       }
@@ -221,8 +222,7 @@
     }else if(sk.systemEffect==='partyShield'){
       const allies=living();if(!allies.length)return false;
       const profileV=v||battleStats(h);
-      const scale=Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1;
-      const amount=Math.max(8,Math.round((profileV.atk*(Number(sk.power)||0.45)+profileV.hp*0.06)*scale));
+      const SY=EmberwildSkillSystem,amount=Math.max(SY.SHIELD_MIN,Math.round((profileV.atk*(Number(sk.power)||0)+profileV.hp*SY.SHIELD_HP_RATIO)*gearSkillScale(h)));
       for(const ally of allies){
         applyPureShield(ally,amount);
         globalThis.EmberwildBattleEffects?.result?.('shield',ally,h,{amount});

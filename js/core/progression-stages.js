@@ -61,7 +61,7 @@
     if (!p) return false;
     const clears = p.mapClears || {};
     const firstMapId = getSettings()?.maps?.catalog?.[0]?.id || 'map-nameless-forest';
-    if (clears[firstMapId] || clears.map0) return true;
+    if (clears[firstMapId]) return true;
     const maxMap = Math.max(
       Number(p.map) || 0,
       Number(p.unlockedMap) || 0,

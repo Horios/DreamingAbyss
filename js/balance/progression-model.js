@@ -238,6 +238,13 @@
     const enhance={atk:(r.perPlus.atk||0)*p,hp:(r.perPlus.hp||0)*p,def:0};
     return {raw,body:{...raw},enhance,total:{atk:raw.atk+enhance.atk,hp:raw.hp+enhance.hp,def:0},effects:r.effects(p)};
   }
-  const api={defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile,accessoryStats};
+  // Clearing these maps raises the character level cap (mapClears is keyed by map id).
+  const LEVEL_CAP_CLEARS=Object.freeze([Object.freeze({mapId:'map-nameless-forest',level:15}),Object.freeze({mapId:'map-outer-wilds',level:20})]);
+  function levelCap(base,mapClears){
+    let cap=Math.max(1,Math.floor(Number(base)||10));
+    for(const r of LEVEL_CAP_CLEARS)if(mapClears?.[r.mapId]===true)cap=Math.max(cap,r.level);
+    return cap;
+  }
+  const api={LEVEL_CAP_CLEARS,levelCap,defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile,accessoryStats};
   return api;
 });

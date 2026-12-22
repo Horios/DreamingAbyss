@@ -97,7 +97,7 @@ function customStatusRemainingTurns(inst){
   return Math.max(0,Math.ceil(inst.definition?.triggers&&inst.definition.durationClock!=='battle'?(inst.remainingTurns??inst.duration):inst.expiresClock-partyClock));
 }
 const statusCoreDetailBase=coreSkillDetail;
-coreSkillDetail=function(job,id,h=state){const sk=coreSkillById(job,id);if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,id,h);const def=statusById(sk[6]?.statusId),target=STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');};
+coreSkillDetail=function(job,id,h=state){const sk=coreSkillById(job,id);if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,id,h);const def=statusById(sk[6]?.statusId),cap=Number(sk[6]?.statusMaxTargets)||99,target=sk[6]?.statusTarget==='enemies'&&cap<99?'敵方最多 '+cap+' 名':STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');};
 
 if(typeof effectBadges==='function'){
   const statusBadgesBase=effectBadges;

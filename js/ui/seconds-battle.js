@@ -87,12 +87,12 @@
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
  const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
  const FIELD_BACKGROUNDS=Object.freeze({
-  map0:{normal:'map-nameless-forest',boss:'map0-boss'},
-  map1:{normal:'map-outer-wilds',boss:'map1-boss'}
+  'map-nameless-forest':{normal:'map0',boss:'map0-boss'},
+  'map-outer-wilds':{normal:'map1',boss:'map1-boss'}
  });
  function fieldBackground(){
   const mapIdx=party?.map??0;
-  const mapId=(typeof worldMapConfig==='function'?worldMapConfig(mapIdx)?.id:null)||('map'+mapIdx);
+  const mapId=typeof worldMapConfig==='function'?worldMapConfig(mapIdx)?.id:null;
   const art=FIELD_BACKGROUNDS[mapId];
   if(!art)return null;
   const bossActive=!!(party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mapIdx)||foes.some(e=>e.kind==='boss');
@@ -344,10 +344,11 @@
   if(!s)return '';const d=t(s);if(!d)return s.description||'';if(!h)return `${s.description||s.name} · ${cooldownText(s,d.cooldownSeconds)} · MP ${fmt(d.mpCost)}`;
   const sources=(s.sources||[]).map(r=>({class:'職業',quest:'任務',equipment:'裝備',companion:'夥伴',starter:'初始'})[r.type]||r.type).filter((v,i,a)=>a.indexOf(v)===i).join('／'),live=view(h)?.skills.find(x=>x.id===s.id),multiplier=view(h)?C.timeline.find(id(h)).mpCostMultiplier:C.resourceProfile(h).cost,mp=d.mpCost*multiplier;
   if(s.type==='passive'){const e=s.eventPassive,base=e?.event==='kill'?`擊殺後以 ${fmt(e.power*100)}% 攻擊追擊生命最低的敵人；最多追加 ${e.maxAttacks} 次，每次原始行動最多一條追擊鏈。`:e?.event==='enemyDeath'?`敵人死亡時，自身主動技能冷卻縮減 ${C.cooldownReductionText('enemyDeath',e.reduction).replace('−','')}；內部冷卻 ${fmt(e.cooldown*C.config().actionReferenceSeconds)} 秒。`:s.description||s.name;return `${base} · 常駐被動，不占行動${sources?' · 來源：'+sources:''}`;}
-  if(h&&!hero(h)){const shared=sharedSkillById(s.id),chance=shared?.meta?.procBaseChance??GS('skills.proc.baseChance',.22);return `${s.description||s.name} · ${s.type==='proc'?'普攻觸發率 '+fmt(chance*100)+'%，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'} · 倍率 ${fmt((s.power||0)*100)}% · 最多 ${s.maxTargets||1} 個目標 · ${cooldownText(s,live?.cooldownSeconds??d.cooldownSeconds)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''} · 來源：怪物技能配置`;}
+  if(h&&!hero(h)){const shared=sharedSkillById(s.id),chance=shared?.meta?.procBaseChance??GS('skills.proc.baseChance',.22);return `${s.description||s.name} · ${s.type==='proc'?'普攻觸發率 '+fmt(chance*100)+'%，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'}${s.power>0?' · 倍率 '+fmt(s.power*100)+'%':''} · 最多 ${s.maxTargets||1} 個目標 · ${cooldownText(s,live?.cooldownSeconds??d.cooldownSeconds)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''} · 來源：怪物技能配置`;}
   const a=EmberwildSkillSystem.adapterFor(s,h?.job),cd=live?.cooldownSeconds??(s.type==='support'?supportSkillCooldown(h,a.index):s.type==='proc'?d.cooldownSeconds:skillCooldown(s.id,h)),status=s.statusId?C.source.statusDefinitions.find(x=>x.id===s.statusId):null;
-  let description=a.kind==='support'?baseSupportDetail(h?.job??a.job,a.index,h):a.kind==='core'?baseCoreDetail(h?.job??a.job,s.id,h):s.description||s.name;
-  description=String(description).replace(/\s*·\s*冷卻 \d+(?:\.\d+)?(?: 個自身| 戰鬥)? 回合/g,'').replace(/持續 \d+(?:\.\d+)?(?: 戰鬥)? 回合/g,'持續 '+(status?.timing.durationSeconds===null?'永久':fmt(status?.timing.durationSeconds??d.durationSeconds)+' 秒')).replace(/每(?:個自身)?回合/g,'每 '+fmt(status?.timing.triggerIntervalSeconds??d.tickIntervalSeconds)+' 秒').replace(/下回合行動提前/g,'下次行動提前').replace(/回合/g,'秒');
+  const system=s.systemEffect&&a.kind==='core'?EmberwildSkillSystem.systemEffectText(s,['poison','blind'].includes(s.systemEffect)?skillPower(s.id,h):s.power):'';
+  let description=system?`${actionTurnElementLabel(s.element||'physical')} · ${system} · 需求人物等級 Lv.${Math.max(1,Number(s.requiredLevel)||1)}`:a.kind==='support'?baseSupportDetail(h?.job??a.job,a.index,h):a.kind==='core'?baseCoreDetail(h?.job??a.job,s.id,h):s.description||s.name;
+  if(!system)description=String(description).replace(/轉為冰凍 (\d+) 回合/,(_,n)=>'轉為冰凍 '+fmt(n*C.config().actionReferenceSeconds)+' 秒').replace(/\s*·\s*冷卻 \d+(?:\.\d+)?(?: 個自身| 戰鬥)? 回合/g,'').replace(/持續 \d+(?:\.\d+)?(?: 戰鬥)? 回合/g,'持續 '+(status?.timing.durationSeconds===null?'永久':fmt(status?.timing.durationSeconds??d.durationSeconds)+' 秒')).replace(/每(?:個自身)?回合/g,'每 '+fmt(status?.timing.triggerIntervalSeconds??d.tickIntervalSeconds)+' 秒').replace(/下回合行動提前/g,'下次行動提前').replace(/回合/g,'秒');
   return `${description}${sources?' · 來源：'+sources:''} · ${s.type==='proc'?'觸發技能，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'} · ${s.type==='proc'?(cd?'觸發冷卻 '+fmt(cd)+' 秒（每場重置為就緒）':'觸發冷卻 無'):cooldownText(s,cd)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''}${status?.timing.durationSeconds===null?' · 永久':''}`;
  }
  coreSkillDetail=function(job,id,h=state){return detail(S.byId(id),h);};

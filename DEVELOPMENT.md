@@ -3460,3 +3460,12 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 每日／支線任務與分解的「隨機寶石」由前三種改為全部五種，與商店及道具圖鑑的說明一致。
 - 赤焰石說明原寫「攻擊 +2／+4／+6」，實際效果為 +3%／+5%／+8%，說明改為實際數值。
 - 新增 `tests/gem-id-runtime.test.cjs`。
+
+## v0.345.03 修正等級上限、戰場背景與技能說明
+
+- `js/balance/progression-model.js`、`js/character/character-level-core.js`、`js/equipment/equipment-shop.js`：地圖改用字串 id 後，等級上限仍讀 `mapClears.map0`、`map1`，通關無名密林與城外荒野後角色停在 Lv.10，沒有提升到 Lv.15、Lv.20。改由 `LEVEL_CAP_CLEARS` 以地圖 id 判斷，通關訊息使用同一張表。舊存檔讀取後立即生效；先前超過 Lv.10 上限的經驗沒有保存，無法補回。
+- `js/ui/seconds-battle.js`：戰場背景圖對照表同樣使用舊的地圖鍵，兩張地圖與 BOSS 的背景都沒有顯示，已恢復。
+- 特殊效果技能的說明改由 `EmberwildSkillSystem.systemEffectText` 產生，與戰鬥實際結算相同。原本嘲諷寫成「敵方攻擊最高者狂暴、禁用技能」，詛咒寫成「傷害倍率 20%」，狼奔寫成「護盾倍率 0%」，活芯綑綁寫成「傷害倍率 0%」，石心庇護沒有寫出最大生命 6% 的部分。
+- 火球術、神聖光牢的目標由「敵方全體」改為實際的「敵方最多 3 名」，火球術補上其他目標傷害 85%；冰凍陷阱的冰凍時間由「1 秒」改為實際的 3 秒。
+- `js/skills/gear-skills.js`：天賦「怪物裝備強化」（效果 +20%）補上毒箭的傷害與中毒、沙喚的傷害；先前說明有寫但沒有套用。
+- 新增 `tests/map-id-runtime.test.cjs`、`tests/system-effect-text.test.cjs`。

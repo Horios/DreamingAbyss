@@ -106,7 +106,8 @@
     const damage=['damage','drain'].includes(sk[5]),mode=m.commonEffectKeys?.includes('target')?m.target:schema.defaults(sk[5]).target;
     text=text.replace(/ · 目標 [^·]*/g,'');
     if(sk[5]==='revive')text='復活 · '+(sk[1]==='active'?'冷卻 '+skillCooldown(id,h)+' 回合':'普攻觸發率 '+Math.round(procChance(id,h)*100)+'% · 冷卻 無')+' · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
-    text+=' · 目標 '+(mode==='enemy'?(m.maxTargets>=99?'敵方全體':'敵人（最多 '+(m.maxTargets||1)+' 個）'):targets[mode]);
+    text+=' · 目標 '+(mode==='enemy'?(m.maxTargets>=99?'敵方全體':'敵人（最多 '+(m.maxTargets||1)+' 個）'):mode==='enemies'&&m.maxTargets>0&&m.maxTargets<99?'敵方最多 '+m.maxTargets+' 名':targets[mode]);
+    if(damage&&m.maxTargets>1&&Number(m.secondaryPowerRatio)>0)text+=' · 其他目標傷害為主目標的 '+Math.round(m.secondaryPowerRatio*100)+'%';
     if(damage&&(m.hitCount??1)>1)text+=' · 每目標 '+m.hitCount+' 段（每段完整倍率）';
     if(sk[5]==='revive')text+=' · 恢復最大生命 '+Math.round((m.reviveHpRatio??.25)*100)+'%';
     return text;

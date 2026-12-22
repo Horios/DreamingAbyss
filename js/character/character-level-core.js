@@ -85,11 +85,7 @@ function levelSettings(){
   return GAMEPLAY_SETTINGS.progression.characterLevel;
 }
 function effectiveMaxLevel(baseMax=levelSettings().maxLevel){
-  let cap=Math.max(1,Math.floor(Number(baseMax)||10));
-  const clears=typeof party!=='undefined'&&party?party.mapClears:null;
-  if(clears?.map1)cap=Math.max(cap,20);
-  else if(clears?.map0)cap=Math.max(cap,15);
-  return cap;
+  return EmberwildProgression.levelCap(baseMax,typeof party!=='undefined'&&party?party.mapClears:null);
 }
 // XP needed to go from `level` to the next one (level counts from 1).
 function levelStepCost(level){
