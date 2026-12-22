@@ -3437,3 +3437,8 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 刪除沒有呼叫端的 `EmberwildStages.hasMaterialsFor`，以及 `identifyGear` 內對不存在函式的呼叫。
 - `index.html`：15 個先前改過內容、快取參數沒有更新的檔案一併更新，避免瀏覽器沿用舊檔。
 - 新增 `tests/balance-apply-validation.test.cjs`、`tests/map-level-ranges.test.cjs`。
+
+## v0.345.01 平衡檔檢查補上兩項只有套用時才會發現的錯誤
+
+- `js/balance/balance-document.js`：內建元素道具（`imbue_*`、`ward_*`、`elementTonic_*`）被刪除、改名或改變類型屬性，以及怪物引用不存在或用途不符的核心技能，先前可通過 `npm run validate`，遊戲啟動套用時才被拒絕。兩項規則加入文件檢查，CI 與平衡編輯器匯出時都會列出原因。
+- 新增 `tests/balance-document-builtin.test.cjs`。

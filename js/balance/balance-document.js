@@ -17,6 +17,8 @@
   drops:[{path:'balanceSettings.drops.entries'},{path:'items',keys:true},{path:'balanceSettings.monsters.catalog',keys:true}],
   unlocks:[{path:'classes'},{path:'balanceSettings.quests.design.side',keys:true},{path:'balanceSettings.quests.side',keys:true},{path:'balanceSettings.quests.design',shallow:true},{path:'balanceSettings.maps.catalog',shallow:true}],
   wishingLake:[{path:'wishingLake'},{path:'items',keys:true},{path:'inventoryIcons'},{path:'companions',keys:true},{path:'balanceSettings.equipment'},{path:'balanceSettings.monsters.catalog',keys:true},{path:'balanceSettings.progression'},{path:'balanceSettings.maps.catalog',keys:true}],
+  builtinItems:[{path:'items'}],
+  monsterSkills:[{path:'classes'},{path:'balanceSettings.monsters.catalog',fields:['id','kind','skillAssignments']}],
   crafting:[{path:'crafting'}],
   tutorials:[{path:'tutorials'},{path:'story.quests',keys:true},{path:'items',keys:true}],
   story:[{path:'story'},{path:'balanceSettings.maps.catalog',keys:true},{path:'balanceSettings.monsters.catalog',keys:true},{path:'items',keys:true},{path:'skillSystem.definitions',keys:true},{path:'equipmentForms'}],
@@ -105,6 +107,29 @@
   for(const [i,row] of array(d.balanceSettings?.drops?.entries).entries()){
    if(row.type==='item'&&!itemIds.has(row.key))add('balanceSettings.drops.entries.'+i+'.key','引用不存在的道具',row);
    if(Array.isArray(row.sources)&&row.sources.some(id=>!monsterIds.has(id)))add('balanceSettings.drops.entries.'+i+'.sources','引用不存在的怪物',row);
+  }
+  });
+  // 套用時才會被拒絕的兩項規則：內建元素道具須保留原識別碼；怪物只能使用存在且用途相符的核心技能。
+  run('builtinItems',()=>{
+  if(!complete||!Array.isArray(d.items))return;
+  for(const element of ['fire','ice','wind','light','shadow'])for(const type of ['imbue','ward','elementTonic']){
+   const id=type+'_'+element,row=d.items.find(x=>x?.id===id);
+   if(!row)add('items','缺少內建元素道具：'+id+'（遊戲程式依識別碼使用，不可刪除或改名）');
+   else if(row.type!==type||row.element!==element)add('items','內建元素道具的類型與屬性不可更改：'+id,row);
+  }
+  });
+  run('monsterSkills',()=>{
+  const skills=new Map();for(const c of array(d.classes))for(const sk of array(c?.skills))if(sk?.id)skills.set(sk.id,sk);
+  const allowed={normal:['shared','elite','monster'],elite:['shared','elite'],boss:['shared','boss']};
+  for(const [i,row] of array(d.balanceSettings?.monsters?.catalog).entries()){
+   const seen=new Set();
+   for(const raw of array(row?.skillAssignments)){
+    const id=typeof raw==='string'?raw:raw?.skillId,sk=skills.get(id),field='balanceSettings.monsters.catalog.'+i+'.skillAssignments';
+    if(!sk)add(field,'引用不存在的核心技能：'+id,row);
+    else if(seen.has(id))add(field,'技能重複：'+id,row);
+    else if(!(allowed[row.kind]||[]).includes(sk.usageScope||'character'))add(field,'技能用途與怪物種類不相容：'+(sk.name||id),row);
+    seen.add(id);
+   }
   }
   });
   run('unlocks',()=>{
