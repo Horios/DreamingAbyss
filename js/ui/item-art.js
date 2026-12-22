@@ -54,14 +54,14 @@
     'form:gel-charm':'eq_gel-charm',
     'form:thief-gloves':'eq_thief-gloves',
     'form:stone-heart':'eq_stone-heart',
-    'boss:0:0':'eq_boss_0_0',
-    'boss:0:1':'eq_boss_0_1',
-    'boss:0:2':'eq_boss_0_2',
-    'boss:0:3':'eq_boss_0_3',
-    'boss:1:0':'eq_boss_1_0',
-    'boss:1:1':'eq_boss_1_1',
-    'boss:1:2':'eq_boss_1_2',
-    'boss:1:3':'eq_boss_1_3'
+    'boss:map-nameless-forest:warrior':'eq_boss_0_0',
+    'boss:map-nameless-forest:mage':'eq_boss_0_1',
+    'boss:map-nameless-forest:archer':'eq_boss_0_2',
+    'boss:map-nameless-forest:priest':'eq_boss_0_3',
+    'boss:map-outer-wilds:warrior':'eq_boss_1_0',
+    'boss:map-outer-wilds:mage':'eq_boss_1_1',
+    'boss:map-outer-wilds:archer':'eq_boss_1_2',
+    'boss:map-outer-wilds:priest':'eq_boss_1_3'
   };
 
   const MATERIAL_ART={
@@ -139,9 +139,7 @@
   function resolveFile(kind,key,g){
     const k=String(key??'');
     if(kind==='gem'){
-      const n=Number(k);
-      if(Number.isInteger(n)&&n>=0&&n<=14)return 'gem_'+n;
-      return 'gem_0';
+      return 'gem_'+Math.max(0,EmberwildGemIds.index(k));
     }
     if(kind==='material'){
       if(MATERIAL_ART[k])return MATERIAL_ART[k];
@@ -169,15 +167,15 @@
       if(!k&&g&&!g.id&&g.form===undefined&&g.boss===undefined)return 'item_unidentified';
       if(EQUIPMENT_ART[k])return EQUIPMENT_ART[k];
       if(g){
-        const derived=g.boss!==undefined?'boss:'+g.region+':'+g.job:(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job??0),g.slot,g.form||0)||'form:'+(g.formJob??g.job??0)+':'+g.slot+':'+(g.form||0));
+        const derived=g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job??0),g.slot,g.form||0)||'form:'+(g.formJob??g.job??0)+':'+g.slot+':'+(g.form||0));
         if(EQUIPMENT_ART[derived])return EQUIPMENT_ART[derived];
         if(g.slot===0&&g.weaponType&&WEAPON_FALLBACK[g.weaponType])return WEAPON_FALLBACK[g.weaponType];
         if(Number.isInteger(g.slot)&&SLOT_FALLBACK[g.slot])return SLOT_FALLBACK[g.slot];
       }
       const parts=k.split(':');
       if(parts[0]==='boss'){
-        const job=Number(parts[2]);
-        if(Number.isInteger(job)&&job>=0&&job<=3)return 'eq_boss_0_'+job;
+        const job=CLASSES.findIndex(c=>c.id===parts[2]);
+        if(job>=0&&job<=3)return 'eq_boss_0_'+job;
       }
       const slot=Number(parts[2]);
       if(Number.isInteger(slot)&&SLOT_FALLBACK[slot])return SLOT_FALLBACK[slot];

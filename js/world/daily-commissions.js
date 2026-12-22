@@ -74,7 +74,7 @@
   function sideReady(q){return q&&M.eligible(q,context())&&!playerHero().claimed.includes(q.id)&&q.objectives.every(o=>count(o)>=o.quantity)&&!blocked({...q,rewards:{...q.rewards,gold:q.rewards.gold+q.rewards.goldPerTier*tier(questRegion(playerHero())),ore:q.rewards.ore+q.rewards.orePerTier*tier(questRegion(playerHero()))}});}
   function grant(r){
     const h=playerHero();h.gold+=r.gold;h.ore+=r.ore;h.dust+=r.dust;
-    for(const [i,v] of Object.entries(gemCountMap(r)))h.gems[i]+=v;for(let i=0;i<r.randomGems;i++)h.gems[rand(3)]++;
+    for(const [i,v] of Object.entries(gemCountMap(r)))h.gems[i]+=v;for(let i=0;i<r.randomGems;i++)h.gems[EmberwildGemIds.randomKind()]++;
     for(const [key,type] of [['materials','material'],['potions','potion'],['items','item']])for(const x of r[key]){const o={type,key:x.key};setCount(o,count(o)+x.quantity);}
     for(const g of r.gear)for(let i=0;i<g.quantity;i++)withHero(h,()=>addGear(gear(g.slot,g.rar,g.job)));
   }

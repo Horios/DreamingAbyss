@@ -10562,7 +10562,7 @@
       "kind": "gem",
       "key": "gem-attack-1",
       "iconType": "auto",
-      "description": "攻擊 +2",
+      "description": "攻擊 +3%",
       "color": "#EF5D5D",
       "displayName": "赤焰石・1階"
     },
@@ -10632,7 +10632,7 @@
       "kind": "gem",
       "key": "gem-attack-2",
       "iconType": "auto",
-      "description": "攻擊 +4",
+      "description": "攻擊 +5%",
       "color": "#EF5D5D",
       "displayName": "赤焰石・2階"
     },
@@ -10672,7 +10672,7 @@
       "kind": "gem",
       "key": "gem-attack-3",
       "iconType": "auto",
-      "description": "攻擊 +6",
+      "description": "攻擊 +8%",
       "color": "#EF5D5D",
       "displayName": "赤焰石・3階"
     },

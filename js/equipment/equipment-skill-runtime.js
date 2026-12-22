@@ -13,9 +13,9 @@
    M.gear(g,{legacy:true,system:rules()});
    for(const id of g.skillSockets.gems){
     if(id===null)continue;
-    const {stat,unit,values}=rules().gems.find(g=>g.kind===EmberwildGemIds.KIND_IDS[id%EmberwildGemIds.KIND_IDS.length]).base;
+    const {stat,unit,value}=EmberwildGemIds.statOf(rules().gems,id);
     const box=unit==='ratio'&&stat!=='crit'?ratios:base;
-    box[stat]=(box[stat]||0)+values[Math.floor(id/5)];
+    box[stat]=(box[stat]||0)+value;
    }
   }
   const result={base,ratios};if(!globalThis.EmberwildBattleConfiguration?.active)cache.set(h,result);return result;
@@ -24,8 +24,8 @@
  const summaryBase=equipmentAbilitySummary;globalThis.equipmentAbilitySummary=function(g){
   const out=summaryBase(g);
   for(const id of g.skillSockets?.gems||[]){
-   if(id===null)continue;const d=rules().gems.find(x=>x.kind===id%5),tier=Math.floor(id/5);
-   const ratio=d.base.unit==='ratio',key=ratio&&d.base.stat!=='crit'?({atk:'attackPct',hp:'hpPct',def:'defensePct'}[d.base.stat]||d.base.stat):d.base.stat,v=d.base.values[tier]*(ratio?100:1);out.numeric[key]=(out.numeric[key]||0)+v;out.values.push(GEMS[id].name+'：'+({atk:'攻擊',hp:'生命',def:'防禦',crit:'暴擊率',speedPct:'速度'}[d.base.stat]||d.base.stat)+' +'+v+(ratio||d.base.unit==='percent'?'%':''));
+   if(id===null)continue;const d=EmberwildGemIds.statOf(rules().gems,id);
+   const ratio=d.unit==='ratio',key=ratio&&d.stat!=='crit'?({atk:'attackPct',hp:'hpPct',def:'defensePct'}[d.stat]||d.stat):d.stat,v=ratio?Math.round(d.value*10000)/100:d.value;out.numeric[key]=(out.numeric[key]||0)+v;out.values.push(GEMS[id].name+'：'+EmberwildGemIds.describe(rules().gems,id));
   }
   return out;
  };

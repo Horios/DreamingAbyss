@@ -3442,3 +3442,21 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/balance/balance-document.js`：內建元素道具（`imbue_*`、`ward_*`、`elementTonic_*`）被刪除、改名或改變類型屬性，以及怪物引用不存在或用途不符的核心技能，先前可通過 `npm run validate`，遊戲啟動套用時才被拒絕。兩項規則加入文件檢查，CI 與平衡編輯器匯出時都會列出原因。
 - 新增 `tests/balance-document-builtin.test.cjs`。
+
+## v0.345.02 修正寶石改用 id 後仍以數字處理的地方
+
+寶石 id 在 v0.339 改為 `gem-speed-1` 這類字串，以下位置仍把 id 轉成數字或用位置比對種類：
+
+- `js/world/monster-drop-tables.js`：寶石掉落池一律掉出「赤焰石・1階」，各地圖設定的寶石沒有作用。
+- `js/equipment/equipment-skill-runtime.js`：裝備鑲嵌寶石後，裝備詳細資訊、能力摘要與說明會拋出錯誤。
+- `js/character/talent-tree.js`：天賦開放的夥伴信物寶石沒有加成，也不顯示數值。
+- `js/ui/item-art.js`：以 id 查詢時 15 種寶石顯示同一張圖；8 件 BOSS 專屬裝備都顯示為長劍。
+- `js/ui/inventory-icons-runtime.js`、`js/ui/item-presentation.js`：平衡檔設定的寶石可販售、售價、自訂圖示在背包格子中查不到。
+- `js/world/dynamic-world.js`、`js/world/monster-drop-tables.js`、`js/equipment/economy-salvage.js`、`js/items/shop-catalog.js`、`js/ui/inventory-icon-model.js`：掉落、分解、商店設定拒絕寶石 id；分解獎勵設定 3 號以後的寶石時不會發放。舊的數字寫法仍可讀取。
+
+其他：
+
+- `js/items/gem-ids.js` 新增 `kindOf`、`statOf`、`describe`、`randomKind`，寶石數值與說明改由同一處取得。
+- 每日／支線任務與分解的「隨機寶石」由前三種改為全部五種，與商店及道具圖鑑的說明一致。
+- 赤焰石說明原寫「攻擊 +2／+4／+6」，實際效果為 +3%／+5%／+8%，說明改為實際數值。
+- 新增 `tests/gem-id-runtime.test.cjs`。

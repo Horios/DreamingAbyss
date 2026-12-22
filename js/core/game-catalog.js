@@ -10,7 +10,7 @@ const GEM_KINDS=GEM_NAMES.length;
 const GEM_KIND_IDS=EmberwildGemIds.KIND_IDS;
 const GEMS=Array.from({length:GEM_KINDS*3},(_,id)=>{
  const kind=id%GEM_KINDS,tier=Math.floor(id/GEM_KINDS);
- const desc=['攻擊 +'+2*(tier+1),'速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
+ const desc=['攻擊 +'+[3,5,8][tier]+'%','速度 +'+(tier+1)+'%','暴擊率 +'+(tier+1)+'%','生命 +'+10*(tier+1),'防禦 +'+(tier+1)][kind];
  return {id:'gem-'+GEM_KIND_IDS[kind]+'-'+(tier+1),name:GEM_NAMES[kind]+'・'+(tier+1)+'階',desc,icon:'',color:GEM_COLORS[kind],kind,tier:tier+1};
 });
 function gemIndex(k){return EmberwildGemIds.index(k);}

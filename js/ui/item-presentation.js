@@ -124,7 +124,7 @@
     if(ref.context==='inventory'){
       if(item)detail+='<p>持有 '+(state?__EMBERWILD_INVENTORY_STOCK.count(key):0)+' · 售價 '+(key==='level_scroll'?materialSellPrice('升級卷軸'):typeof itemSellPrice==='function'?itemSellPrice(key):0)+' 金幣／個</p>';
       else if(kind==='item'&&key.startsWith('companion-ticket-'))detail+='<p>持有 '+(Number.isFinite(ref.quantity)?ref.quantity.toLocaleString():'0')+'</p>';
-      else if(kind==='gem')detail+='<p>持有 '+(state?state.gems[gemIndex(key)]||0:0)+' · 售價 '+(typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(Number(key)):0)+' 金幣／個</p>';
+      else if(kind==='gem')detail+='<p>持有 '+(state?state.gems[gemIndex(key)]||0:0)+' · 售價 '+(typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(gemIndex(key)):0)+' 金幣／個</p>';
       else if(kind==='material'){const sellable=key!=='粉塵'&&globalThis.__EMBERWILD_CAN_SELL?.('material',key)!==false;detail+='<p>材料庫存：'+(state?materialCount(key).toLocaleString():'0')+(sellable?' · 售價 '+(typeof materialSellPrice==='function'?materialSellPrice(key):0)+' 金幣／個':' · 不可販售')+'</p>';}
     }
     if(ref.context==='shop')detail+=`<p>${esc(ref.quantityLabel||'商品數量')}：${Number.isFinite(ref.quantity)?ref.quantity.toLocaleString():'1'} · ${esc(ref.priceLabel||'價格')}：${Number.isFinite(ref.price)?ref.price.toLocaleString():'0'} 金幣</p>`;

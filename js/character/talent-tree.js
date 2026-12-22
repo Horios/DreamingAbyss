@@ -48,8 +48,8 @@
   // ---- companion token gems ----
   const tokens=()=>(party?.sharedGear?.items||player()?.bag||[]).filter(g=>EmberwildTokens.isToken(g));
   const validGem=id=>Number.isInteger(id)&&id>=0&&id<GEMS.length;
-  function gemStat(id){const d=S()?.system()?.gems?.find(x=>x.kind===id%5);if(!d)return null;return {stat:d.base.stat,unit:d.base.unit,value:d.base.values[Math.floor(id/5)]||0};}
-  function gemText(id){const g=gemStat(id);if(!g)return '';const name={atk:'攻擊',hp:'生命',def:'防禦',speedPct:'速度',crit:'暴擊率'}[g.stat]||g.stat;return name+' +'+(g.unit==='ratio'?Math.round(g.value*10000)/100+'%':g.unit==='percent'?g.value+'%':g.value);}
+  const gemStat=id=>EmberwildGemIds.statOf(S()?.system()?.gems,id);
+  const gemText=id=>EmberwildGemIds.describe(S()?.system()?.gems,id);
   function refundTokenGems(){const h=player();if(!h)return 0;let n=0;for(const g of tokens())if(g.talentGem!==undefined){if(validGem(g.talentGem)){h.gems[g.talentGem]=(h.gems[g.talentGem]||0)+1;n++;}delete g.talentGem;}return n;}
   const skillsApi=globalThis.__EMBERWILD_EQUIPMENT_SKILLS;
   if(skillsApi?.refund){const base=skillsApi.refund;skillsApi.refund=function(g,h=player()){const out=base.apply(this,arguments);if(g&&EmberwildTokens.isToken(g)&&validGem(g.talentGem)&&h){h.gems[g.talentGem]=(h.gems[g.talentGem]||0)+1;delete g.talentGem;}return out;};}

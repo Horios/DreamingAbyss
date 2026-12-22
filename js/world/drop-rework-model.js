@@ -65,6 +65,8 @@
     for(const p of pool){x-=p.weight;if(x<0)return p;}
     return pool[pool.length-1];
   }
+  /* The runtime position of the gem picked from a gemPool; pool keys are gem ids (gem-speed-1). */
+  const pickGem=(pool,rng=Math.random)=>(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).index(pick(pool,rng)?.key);
   /* Exclusive equipment enhancement: the material bound to the equipment definition and the quantity per target level. */
   function exclusiveIssues(cfg){
     const out=[];if(cfg===undefined)return out;
@@ -116,6 +118,6 @@
     if(settings===undefined)return [];const b=settings?.dustByTier;
     return !Array.isArray(b)||b.length!==3||b.some(n=>!Number.isSafeInteger(n)||n<0||n>1e9)?['寶石分解粉塵必須是 3 個非負整數']:[];
   }
-  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,formRefById,formKey,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
+  const api={NEW_TYPES,OBSOLETE_TYPES,isObsolete,migrateEntries,migrateDocument,parseForm,formRefById,formKey,ruleIssues,CLASS_WEIGHTS,classWeightedPool,pick,pickGem,exclusiveIssues,gemUpgradeCost,gemUpgradeIssues,gemCraftPlan,gemCraftMax,gemSalvageDust,gemSalvageIssues};
   root.EmberwildDropRework=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

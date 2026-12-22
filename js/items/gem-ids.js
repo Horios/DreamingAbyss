@@ -11,6 +11,19 @@
     const m=/^gem-([a-z]+)-([1-9])$/.exec(k),kind=m?KIND_IDS.indexOf(m[1]):-1,tier=m?Number(m[2]):0;
     return kind>=0&&tier<=TIERS?(tier-1)*KIND_IDS.length+kind:-1;
   }
+  const kindOf=i=>KIND_IDS[index(i)%KIND_IDS.length];
+  // 寶石的實際加成取自 skillSystem.gems（以種類 id 對應），文字說明由同一份數值產生。
+  const STAT_NAMES={atk:'攻擊',hp:'生命',def:'防禦',speedPct:'速度',crit:'暴擊率'};
+  function statOf(gems,i){
+    const base=index(i)<0?null:(gems||[]).find(g=>g.kind===kindOf(i))?.base;if(!base)return null;
+    return {stat:base.stat,unit:base.unit,value:base.values[Math.floor(index(i)/KIND_IDS.length)]||0};
+  }
+  function describe(gems,i){
+    const g=statOf(gems,i);if(!g)return '';
+    return (STAT_NAMES[g.stat]||g.stat)+' +'+(g.unit==='ratio'?Math.round(g.value*10000)/100+'%':g.unit==='percent'?g.value+'%':g.value);
+  }
+  // 隨機寶石：五種 1 階寶石等機率。
+  const randomKind=(rng=Math.random)=>Math.min(KIND_IDS.length-1,Math.floor(rng()*KIND_IDS.length));
   const isId=k=>typeof k==='string'&&!/^\d+$/.test(k)&&index(k)>=0;
-  return {KIND_IDS,TIERS,COUNT,idOf,index,isId,ids:()=>Array.from({length:COUNT},(_,i)=>idOf(i))};
+  return {KIND_IDS,TIERS,COUNT,idOf,index,isId,kindOf,statOf,describe,randomKind,ids:()=>Array.from({length:COUNT},(_,i)=>idOf(i))};
 });

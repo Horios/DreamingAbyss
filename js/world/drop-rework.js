@@ -133,7 +133,7 @@
   function gemSalvageQuote(counts){
     const rows=[];let dust=0,gems=0;
     for(const [k,v] of Object.entries(counts||{})){
-      const i=Number(k),n=Number(v),g=GEMS[i];if(!g||!Number.isSafeInteger(n)||n<1)continue;
+      const i=gemIndex(k),n=Number(v),g=GEMS[i];if(!g||!Number.isSafeInteger(n)||n<1)continue;
       const each=D.gemSalvageDust(salvageSettings(),g.tier);if(each===null)return null;
       rows.push({gem:i,name:g.name,count:n,have:state.gems[i]||0,dust:each*n});dust+=each*n;gems+=n;
     }
