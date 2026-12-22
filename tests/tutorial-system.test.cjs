@@ -1,18 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const path=require('node:path');
-const root=path.resolve(__dirname,'..');
 const M=require('../js/story/tutorial-model.js');
-const D=require('../js/balance/balance-document.js');
-const CORE=['explore_basics','equipment_basics','skill_basics','shop_basics','quest_basics'];
-const records=r=>r.json('party.tutorials.records');
-function edit(r,fn){r.run('globalThis.__d=exportableBalance()');const t=r.json('__d.tutorials');fn(t);r.run('__d.tutorials='+JSON.stringify(t)+';applyBalanceConfig(__d,{persist:false})');}
 test('the built-in tutorials pass the shared rules and keep their exact form when normalized',()=>{
  const d=M.defaults();assert.deepEqual(M.issues(d),[]);assert.equal(JSON.stringify(M.validate(d)),JSON.stringify(d));
- assert.deepEqual(d.modules.map(m=>[m.id,m.type,m.category,m.implemented]),[['explore_basics','guide','battle',true],['equipment_basics','guide','equipment',true],['skill_basics','notice','skills',true],['shop_basics','notice','shop',true],['quest_basics','notice','quests',true],
-  ['onboarding_gift','guide','equipment',true],['onboarding_charm','guide','equipment',true],['onboarding_gem','guide','equipment',true],['onboarding_practice','guide','battle',true],['onboarding_helper','guide','companions',true],['caravan_quest','guide','quests',true],['recruit_lorne','guide','companions',true],
-  ['statistics_basics','notice','battle',true],['roster_basics','guide','companions',true],['partner_basics','notice','companions',true],['character_basics','notice','character',true],['worn_basics','notice','equipment',true],['socket_basics','notice','equipment',true],['boss_basics','notice','equipment',true],['story_basics','notice','quests',true],['wishing_basics','notice','wishingLake',true],['goddess_blessing','notice','equipment',true]]);
- const live=M.normalize(require('../data/balance.json').tutorials);for(const m of d.modules)assert(live.modules.some(x=>x.id===m.id),'the published data carries the built-in tutorial '+m.id);
 });
 test('invalid tutorial data is reported with the module, step and reason',()=>{
  const d=M.defaults(),m=d.modules;

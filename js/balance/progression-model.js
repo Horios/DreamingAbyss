@@ -232,6 +232,7 @@
     'crystal-sand-sigil':{base:{atk:0,hp:0},perPlus:{},effects:p=>[{key:'restMp',value:2+.5*p}]},
     'forged-iron-bracer':{base:{atk:0,hp:12},perPlus:{hp:2},effects:()=>[]}
   };
+  const ACCESSORY_FORMS=Object.freeze(Object.keys(ACCESSORY_RULES));
   function accessoryStats(formId,plus){
     const r=ACCESSORY_RULES[formId];if(!r)return null;
     const p=Math.max(0,Math.floor(Number(plus)||0)),raw={atk:r.base.atk||0,hp:r.base.hp||0,def:0};
@@ -245,6 +246,6 @@
     for(const r of LEVEL_CAP_CLEARS)if(mapClears?.[r.mapId]===true)cap=Math.max(cap,r.level);
     return cap;
   }
-  const api={LEVEL_CAP_CLEARS,levelCap,defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile,accessoryStats};
+  const api={LEVEL_CAP_CLEARS,levelCap,defaults,applyDefaults,applyClassDefaults,naturalStats,baseMonsterStats,scaleMonsterStats,monsterStats,enemyGold,gearStats,enhancedGearStats,enhanceProfile,ACCESSORY_FORMS,accessoryStats};
   return api;
 });

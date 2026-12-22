@@ -8,8 +8,8 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {scan,overrideCount}=require('../tools/override-map.cjs');
 const baseline=require('../tools/override-baseline.json');
 
+const {chains}=scan();
 test('save/load/loop override chains match the reviewed baseline',()=>{
- const {chains}=scan();
  for(const [name,count] of Object.entries(baseline.counts)){
   const entries=chains.get(name)||[];
   assert.equal(overrideCount(entries),count,`${name} override count changed; review: node tools/override-map.cjs ${name}\n`+entries.map(e=>`  [${e.kind}] ${e.file}:${e.line}`).join('\n'));
@@ -17,7 +17,6 @@ test('save/load/loop override chains match the reviewed baseline',()=>{
 });
 
 test('every protected global keeps its original core definition first in load order',()=>{
- const {chains}=scan();
  for(const name of Object.keys(baseline.counts)){
   const first=(chains.get(name)||[])[0];
   assert(first,name+' must exist');

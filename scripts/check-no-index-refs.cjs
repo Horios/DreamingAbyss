@@ -20,6 +20,8 @@ const RULES = [
   [/\$\{(mi|mapIndex|map)\}_|['"]map['"]\s*\+\s*(mi|i|mapIndex)\b/, '以地圖位置組 id'],
   [/\bMAPS\[Number\(\w+\.key\)/, '條件的地圖 id 當成位置（改用 mapRef）'],
   [/['"]-job['"]\s*\+/, '技能 id 帶職業位置（改用 -job-職業id）'],
+  [/\.map\d\b/, '以 map0、map1 讀取地圖資料'],
+  [/\.kind===(id|i|gem|type)%\d|pick\([^)]*\)\.key\)\|\|0|GemSellPrice\(Number\(/, '以位置比對寶石（改用 gem-ids.js）'],
   // 以地圖位置當 key 寫進存檔的資料：必須在 save-id-codec 的 eachMapKeyed 轉換，並在該行加 index-ok 註明。
   [/\.(eliteKills|bossKills|visits|explore|remainders|regions)(\?\.)?\[[^\]]+\]\s*(\?\?)?=(?!=)|\[(String\()?party\.map\)?\]\s*(\?\?)?=(?!=)|\b(party\.)?map\s*\+\s*['"]:['"]/, '以地圖位置為存檔 key'],
 ];

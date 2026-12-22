@@ -136,6 +136,12 @@
   };
   const SLOT_FALLBACK=['eq_long-sword','eq_iron-armor','eq_leather-shield','eq_journey-charm'];
 
+  // 沒有專屬圖的首領裝備（新地圖）依職業顯示第一張地圖的首領圖，圖鑑與實際裝備一致。
+  function bossFallback(key){
+    const parts=key.split(':'),job=parts[0]==='boss'?CLASSES.findIndex(c=>c.id===parts[2]):-1;
+    return job>=0&&job<=3?'eq_boss_0_'+job:null;
+  }
+
   function resolveFile(kind,key,g){
     const k=String(key??'');
     if(kind==='gem'){
@@ -169,14 +175,11 @@
       if(g){
         const derived=g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job??0),g.slot,g.form||0)||'form:'+(g.formJob??g.job??0)+':'+g.slot+':'+(g.form||0));
         if(EQUIPMENT_ART[derived])return EQUIPMENT_ART[derived];
+        const boss=bossFallback(derived);if(boss)return boss;
         if(g.slot===0&&g.weaponType&&WEAPON_FALLBACK[g.weaponType])return WEAPON_FALLBACK[g.weaponType];
         if(Number.isInteger(g.slot)&&SLOT_FALLBACK[g.slot])return SLOT_FALLBACK[g.slot];
       }
-      const parts=k.split(':');
-      if(parts[0]==='boss'){
-        const job=CLASSES.findIndex(c=>c.id===parts[2]);
-        if(job>=0&&job<=3)return 'eq_boss_0_'+job;
-      }
+      const parts=k.split(':'),boss=bossFallback(k);if(boss)return boss;
       const slot=Number(parts[2]);
       if(Number.isInteger(slot)&&SLOT_FALLBACK[slot])return SLOT_FALLBACK[slot];
       return 'eq_long-sword';

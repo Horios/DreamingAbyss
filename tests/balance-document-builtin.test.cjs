@@ -6,7 +6,6 @@ const d=JSON.parse(fs.readFileSync('data/balance.json'));
 const reasons=change=>{const x=structuredClone(d);change(x);return M.inspect(x).map(e=>e.field+'：'+e.reason).join('\n');};
 const boss=x=>x.balanceSettings.monsters.catalog.find(m=>m.skillAssignments?.length);
 
-test('發布資料沒有問題',()=>assert.equal(reasons(()=>{}),''));
 test('內建元素道具不可刪除、改名或改變屬性',()=>{
  assert.match(reasons(x=>{x.items.find(i=>i.id==='imbue_fire').id='fire-potion';}),/缺少內建元素道具：imbue_fire/);
  assert.match(reasons(x=>{x.items=x.items.filter(i=>i.id!=='ward_ice');}),/缺少內建元素道具：ward_ice/);

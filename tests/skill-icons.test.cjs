@@ -3,19 +3,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 function icons(){const c=vm.createContext({});for(const f of ['lucide-catalog.js','skill-icon-library.js'])vm.runInContext(fs.readFileSync(path.join(root,'js/ui',f),'utf8'),c);return c;}
-test('local Lucide catalog contains 1869 original names, safe SVG nodes and useful categories',()=>{
-  const c=icons(),lib=c.__EMBERWILD_SKILL_ICONS,cat=c.__EMBERWILD_LUCIDE;assert.equal(cat.version,'1.53.0');assert.equal(cat.names.length,1869);
-  for(const name of ['flame','zap','shield','swords','heart','skull','sparkles','gem','target','book-open'])assert(lib.hasIcon('lucide:'+name),name);
+test('every Lucide icon renders safe SVG and every category lists existing icons',()=>{
+  const c=icons(),lib=c.__EMBERWILD_SKILL_ICONS,cat=c.__EMBERWILD_LUCIDE;assert(cat.names.length>0);
   for(const name of cat.names){const svg=lib.svgFor('lucide:'+name);assert(svg.includes('scale(2)'));assert(!/<(?:script|foreignObject|image|use)\b|on\w+=|href=/i.test(svg),name);}
-  assert(cat.categories.combat.includes('swords'));assert(cat.categories.defense.includes('shield'));assert(cat.categories.magic.includes('flame'));assert(cat.categories.healing.includes('heart'));assert(cat.categories.equipment.includes('gem'));
+  const names=new Set(cat.names);for(const [k,list] of Object.entries(cat.categories))for(const n of list)assert(names.has(n),k+' '+n);
 });
-test('all original icons and every legacy shape keep byte-identical SVG output',()=>{
-  const a=icons().__EMBERWILD_SKILL_ICONS,layers=['icon','line','rect','ellipse','arc','polygon'].map(kind=>a.normalizeLayer({kind,icon:'sword',tone:'ember',filled:true}));
-  const output=a.keys.map(k=>a.svgFor(k)).concat(a.svgFor('custom:legacy',[{id:'legacy',name:'Legacy',layers}])).join('\n');
-  assert.equal(crypto.createHash('sha256').update(output).digest('hex'),'57aed764b7d7d16e55c2c01f49a7eb772f32bb8cfdc10ae29c1dac3ff47a1b33');
+test('every icon used by the published data exists',()=>{
+  const a=icons().__EMBERWILD_SKILL_ICONS,doc=require('../data/balance.json'),custom=new Set((doc.skillIcons||[]).map(i=>i.id)),missing=new Set();
+  (function walk(v){if(!v||typeof v!=='object')return;for(const [k,x] of Object.entries(v)){if(/^(icon|iconType)$/.test(k)&&typeof x==='string'&&/^(lucide|custom):/.test(x)&&!(x.startsWith('custom:')?custom.has(x.slice(7)):a.hasIcon(x)))missing.add(x);walk(x);}})(doc);
+  assert.deepEqual([...missing],[]);
 });
 test('unknown names, unsafe appearance values and raw markup never become executable SVG/HTML',()=>{
   const a=icons().__EMBERWILD_SKILL_ICONS;

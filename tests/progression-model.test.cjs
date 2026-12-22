@@ -1,12 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const curve=require('../js/balance/progression-model.js');
-// v0.161: no character levels. Class natural stats are the fixed initial stats; no XP or level-gap formulas remain.
-test('class natural stats are the fixed initial stats; level, XP and level-gap formulas are gone',()=>{
-  for(const cls of curve.defaults.classes){const n=curve.naturalStats(cls);for(const k of ['hp','atk','def'])assert.equal(n[k],Math.round(cls.initialStats[k]));assert(!('growthPerLevel' in cls)&&!('growthSteps' in cls));}
-  for(const name of ['requiredXp','enemyXp','xpLevelGapFactor','xpShare','encounterLevelLead','goldLevelGapFactor','validSteps'])assert.equal(curve[name],undefined,name);
-  const p=curve.defaults.settings.progression||{};assert(!('advance' in p),'v0.168: no second class');for(const k of ['xpCurve','levelCaps','statsPerLevel','xpLevelGap','mapAheadAllowance'])assert(!(k in p),k);
-  assert.equal(curve.enemyGold(curve.defaults.settings,10,'normal',0),curve.enemyGold(curve.defaults.settings,10,'normal',0,99),'gold ignores any extra level argument');
+test('class natural stats are the rounded initial stats',()=>{
+  for(const cls of curve.defaults.classes){const n=curve.naturalStats(cls);for(const k of ['hp','atk','def'])assert.equal(n[k],Math.round(cls.initialStats[k]));}
 });
 test('Direct equipment stats and each displayed contribution are integral and monotonic',()=>{
   for(const raw of [{atk:3,hp:0,def:0},{atk:0,hp:8,def:2},{atk:1,hp:3,def:0},{atk:36,hp:0,def:0}]){
@@ -17,18 +13,21 @@ test('Direct equipment stats and each displayed contribution are integral and mo
     for(const k of ['atk','hp','def'])assert(enhanced.total[k]>=base.total[k]);
     assert(curve.gearStats(raw,{},1.72,10,1).total.atk<200);
   }
-});test('accessory forms each have their own base and enhancement rule',()=>{
-  const A=(id,p)=>curve.accessoryStats(id,p);
-  assert.deepEqual(A('bracelet',0).total,{atk:0,hp:0,def:0});assert.deepEqual(A('bracelet',0).effects,[{key:'crit',value:1}]);
-  assert.deepEqual(A('bracelet',3).total,{atk:3,hp:0,def:0});assert.equal(A('bracelet',4).effects[0].value,3);
-  assert.deepEqual(A('wooden-ring',2).total,{atk:5,hp:0,def:0});
-  assert.equal(A('holy-emblem',3).effects[0].key,'restHp');assert.equal(A('holy-emblem',3).effects[0].value,2.5);
-  assert.equal(A('hardwood-sigil',1).effects[0].key,'restMp');assert.equal(A('hardwood-sigil',1).effects[0].value,1.5);
-  assert.deepEqual(A('wooden-bracer',5).total,{atk:0,hp:16,def:0});
-  assert.equal(A('long-sword',1),null);
 });
-test('mage and archer off-hands have their own base and enhancement rule',()=>{
-  assert.deepEqual(curve.accessoryStats('spellbook',2).total,{atk:5,hp:0,def:0});
-  const q=curve.accessoryStats('leather-quiver',3);assert.deepEqual(q.total,{atk:3,hp:0,def:0});assert.deepEqual(q.effects,[{key:'speedPct',value:6}]);
-  assert.equal(curve.accessoryStats('leather-shield',1),null);
+test('accessories and off-hands with their own rule grow from their base with every enhancement level',()=>{
+  for(const id of curve.ACCESSORY_FORMS){
+    const zero=curve.accessoryStats(id,0);assert.deepEqual(zero.total,zero.body,id);
+    let previous=zero;
+    for(let p=1;p<=10;p++){
+      const now=curve.accessoryStats(id,p),value=r=>Object.values(r.total).concat(r.effects.map(e=>e.value)).reduce((a,b)=>a+b,0);
+      for(const k of ['atk','hp','def'])assert.equal(now.total[k],now.body[k]+now.enhance[k],id+' '+k);
+      assert.deepEqual(now.effects.map(e=>e.key),zero.effects.map(e=>e.key),id);assert(value(now)>=value(previous),id+' +'+p);previous=now;
+    }
+    assert(Object.values(previous.enhance).some(v=>v>0)||previous.effects.some((e,i)=>e.value>zero.effects[i].value),id+' gains from enhancement');
+  }
+  assert.equal(curve.accessoryStats('no-such-form',1),null);
+});
+test('every form with its own rule exists in the published data',()=>{
+  const forms=new Set(Object.values(require('../data/balance.json').equipmentForms).flat(2).map(f=>f.id));
+  assert.deepEqual(curve.ACCESSORY_FORMS.filter(id=>!forms.has(id)),[]);
 });

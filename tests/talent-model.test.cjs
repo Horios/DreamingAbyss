@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),M=require('../js/character/talent-model.js'),Teams=require('../js/character/team-model.js');
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../js/character/talent-model.js');
 
 test('talent points come from character level and each route stops at the open layer cap',()=>{
   const t=M.empty();
@@ -50,6 +50,3 @@ test('class routes grant only their own class nodes',()=>{
   assert(M.effects({class:6},2).critPct>M.effects({class:5},2).critPct);
 });
 
-test('team plans keep a talent allocation and blank plans start empty',()=>{
-  assert.deepEqual(Teams.blank('team-1','A').talents,{class:0,monster:0,companion:0});
-});

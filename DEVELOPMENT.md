@@ -3484,3 +3484,15 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 
 - `js/balance/balance-document.js`、`scripts/balance-modules.cjs`：`validate` 新增委託（`quests`）檢查，並載入教學與委託的規則；原本委託設定錯誤與教學設定錯誤在指令端查不出來。
 - 測試：以隨機的合法平衡修改重複執行 `npm test`，有 18 個測試寫死目前的名稱與數值，調整平衡後 CI 會失敗。改為檢查規則與關係，或使用固定輸入；無效資料仍會被擋下。
+
+## v0.345.07 技能改名不再多出舊技能，整理底層測試
+
+- `js/combat/control-status-summon.js`：套用平衡檔後會依名稱尋找「嘲諷」「冰凍陷阱」，找不到就補回一筆。把「嘲諷」改名後，戰士會多出一個舊技能，匯出的平衡檔也多一筆。移除這張對照表，職業技能以平衡檔為準。新增 `tests/control-skill-table.test.cjs`。
+- `js/ui/item-art.js`：沒有專屬圖的地圖，首領裝備在圖鑑顯示首領圖、實際裝備顯示普通長劍；兩者改用同一個備用圖。
+- 測試逐項檢視，由 243 項整理為 229 項：
+  - 刪除：抽樣模擬、已移除功能的確認、比對原始碼字串、圖示快照，以及與其他測試重複的項目。
+  - 改寫：寫死名稱、數量、id 清單或數值的項目，改為檢查規則與關係，或使用固定輸入。
+  - 新增 `tests/art-files.test.cjs`：程式與樣式引用的圖檔都必須存在。
+  - 以位置引用資料的掃描集中到 `scripts/check-no-index-refs.cjs`，由 `tests/id-contract.test.cjs` 執行。
+  - `equipment-socket-scroll.test.cjs` 改名為 `render-scroll.test.cjs`，與內容相符。
+- `js/items/material-economy-model.js`：移除只有測試使用的 `calibrateDust`。

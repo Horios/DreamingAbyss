@@ -1,10 +1,8 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const path=require('node:path');
 const AS=require('../js/combat/action-speed.js');
 const Engine=require('../js/combat/seconds-timeline.js');
-const root=path.resolve(__dirname,'..');
 const close=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps,a+' ≈ '+b);
 test('formula: each unit has its own base and minimum interval; the bonus needed to reach the cap',()=>{
  const cases=[[2,0,2],[2,50,2/1.5],[2,100,1],[2,200,2/3],[2,300,2/3],[1.4,110,2/3],[2.65,297.5,2/3],[2.65,0,2.65],[1.4,0,1.4]];
@@ -19,7 +17,6 @@ test('formula: each unit has its own base and minimum interval; the bonus needed
  for(const base of [2,2.65,1.4])for(let pct=-90;pct<=500;pct+=0.5){const us=AS.intervalMicros(base,pct,2/3);assert.ok(us>=666667);assert.ok(1e6/us<=1.5);}
  assert.equal(AS.settings({minimumBonusPct:-90}).minimumBonusPct,-90);
  assert.throws(()=>AS.settings({maxAttacksPerSecond:1.5}),/未知欄位/,'the removed cap setting is rejected');
- assert.equal(AS.DEFAULTS.maxAttacksPerSecond,undefined);
 });
 test('formula: negative bonus, the -90% floor and invalid values',()=>{
  close(AS.intervalSeconds(2,-10),2/.9,1e-12);
@@ -61,7 +58,6 @@ test('timeline: a speed change rescales the remaining bar; it never grants an ex
  for(const p of [10,500,0,3000,-90,250])t.setSpeedPct('h',p);
  t.advanceTo(30);const g=gaps(acts());assert.ok(g.every(x=>x>=666667),'gaps '+g);
  assert.throws(()=>t.setSpeedPct('h',NaN));assert.throws(()=>t.setSpeed('h',100));assert.throws(()=>t.setSpeedPct('m',10));
- assert.equal(typeof t.setAttackSpeed,'undefined','the old attack speed setter is gone');
 });
 test('timeline: encounters and snapshots keep the bar; v3 snapshots with attackSpeedPct restore',()=>{
  const {t}=engine(150);t.advanceTo(.8);t.advanceTo(10);

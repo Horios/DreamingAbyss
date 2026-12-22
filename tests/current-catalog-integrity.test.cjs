@@ -3,21 +3,6 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const d=JSON.parse(fs.readFileSync(path.join(root,'data/balance.json'),'utf8'));
-test('published materials and daily tasks do not retain retired recipes or unobtainable materials',()=>{
- const gathered=new Set();
- const monsterMaterials=new Set((d.balanceSettings.monsters.catalog||[]).map(x=>x.material).filter(Boolean));
- const crafted=new Set(['以太鍛鐵','女神恩賜－荒野']);
- const builtIn=new Set(['鍛鐵','粉塵','以太鍛鐵','光輝碎塊','寶石粉塵']);
- const available=new Set([...gathered,...monsterMaterials,...crafted,...builtIn]);
- for(const r of d.balanceSettings.economy.materialPrices||[]){
-  if(r.key==='升級卷軸')continue;
-  assert(available.has(r.key),'listed material has no current obtaining path: '+r.key);
- }
- for(const r of d.inventoryIcons||[])if(r.kind==='material')assert(available.has(r.key)||[...monsterMaterials].some(k=>r.key==='【困難】'+k||r.key==='【地獄】'+k),'material icon has no source: '+r.key);
- for(const row of d.balanceSettings.quests.design.daily.entries||[])for(const x of row.objectives||[])if(x.type==='material'&&!x.key.startsWith('@'))assert(available.has(x.key),'daily quest requires unobtainable material: '+x.key);
- for(const x of d.balanceSettings.quests.design.daily.materialRewards||[])assert(available.has(x.key),'daily reward contains retired material: '+x.key);
-
-});
 test('passive definitions represent assigned live skills with matching stable adapter indices',()=>{
  const passives=new Map(d.passiveDefinitions.map((x,i)=>[x.id,i]));
  assert.equal(passives.size,d.passiveDefinitions.length,'duplicate passive');

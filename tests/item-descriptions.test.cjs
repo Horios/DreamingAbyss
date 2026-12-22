@@ -15,9 +15,10 @@ test('all inventory descriptions have one persisted source and migration keeps e
  for(const item of published.items)assert(!Object.hasOwn(item,'description')&&!Object.hasOwn(item,'desc'));
  for(const token of published.companionTokens.catalog)assert(!Object.hasOwn(token,'description'));
  for(const pool of [published.shopSettings.fixedOffers,published.shopSettings.randomOffers])for(const r of pool.entries)assert(!Object.hasOwn(r,'description'));
- const legacy=structuredClone(published);legacy.items[0].description='舊道具文字';legacy.inventoryIcons.find(r=>r.kind==='item'&&r.key===legacy.items[0].id).description='';
- assert.equal(M.itemDescription(M.migrateDescriptions(legacy),'item',legacy.items[0].id),'');
- legacy.inventoryIcons=legacy.inventoryIcons.filter(r=>r.key!==legacy.items[0].id);
- assert.equal(M.itemDescription(M.migrateDescriptions(legacy),'item',legacy.items[0].id),'舊道具文字');
+ const legacy=structuredClone(published),item=legacy.items[0],own=r=>r.kind==='item'&&r.key===item.id;legacy.inventoryIcons=legacy.inventoryIcons.filter(r=>!own(r));
+ legacy.inventoryIcons.push({kind:'item',key:item.id,iconType:'auto',description:''});item.description='舊道具文字';
+ assert.equal(M.itemDescription(M.migrateDescriptions(legacy),'item',item.id),'');
+ legacy.inventoryIcons=legacy.inventoryIcons.filter(r=>!own(r));
+ assert.equal(M.itemDescription(M.migrateDescriptions(legacy),'item',item.id),'舊道具文字');
  const migrated=M.migrateDescriptions(published);assert.deepEqual(M.migrateDescriptions(migrated),migrated);
 });

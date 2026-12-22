@@ -3,10 +3,6 @@
 (function installControlStatusAndSummons(){
   const CONTROL_EFFECTS=new Set(['polymorph','freeze','frost','summonMorphTrap','summonFreezeTrap','fear','tauntRage']);
   const CONTROL_META_KEYS=['controlId','duration','bossDuration','slowPct','basicAttackBonus','skipChance','bossSkipChance','damageReduction','trapHp'];
-  const CONTROL_SKILLS=[
-    {job:0,controlId:'warrior-taunt',name:'嘲諷',level:9,cooldown:6,power:0,effect:'tauntRage',element:'physical',maxTargets:1,description:'挑釁敵方攻擊力最高者，使其陷入狂暴並優先攻擊戰士。',duration:3,bossDuration:1,basicAttackBonus:.20},
-    {job:2,controlId:'archer-freeze-trap',name:'冰凍陷阱',level:8,cooldown:6,power:0,effect:'summonFreezeTrap',element:'ice',maxTargets:1,description:'召喚 2 點生命的冰凍陷阱。每次受擊固定失去 1 點生命，並使敵方全體結霜；已結霜者改為冰凍 1 回合。',trapHp:2,slowPct:.30},
-  ];
   let controlStates=Object.create(null),combatSummons=[];
 
   function clamp01(v,fallback=0){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):fallback;}
@@ -27,26 +23,6 @@
     meta.trapHp=Math.max(1,int0(meta.trapHp,effect==='summonFreezeTrap'?2:1));
     return meta;
   }
-  function ensureControlSkills(){
-    for(const row of CONTROL_SKILLS){
-      const list=CLASSES[row.job]?.skills;if(!list)continue;
-      let index=list.findIndex(sk=>sk?.[6]?.controlId===row.controlId);
-      if(index<0)index=list.findIndex(sk=>sk?.[0]===row.name);
-      if(index<0){
-        const meta={target:row.maxTargets>=99?'enemies':'enemy',maxTargets:row.maxTargets,requiresAdvanced:false,powerPerLevel:0,weaponTypes:[],effects:[{kind:row.effect}],description:row.description,controlId:row.controlId};
-        for(const k of CONTROL_META_KEYS)if(row[k]!==undefined)meta[k]=row[k];
-        normalizeControlMeta(meta,row.effect);
-        list.push([row.name,'active',row.level,row.cooldown,row.power,row.effect,meta]);
-        index=list.length-1;
-      }else{
-        const sk=list[index];sk[6]??={};sk[6].controlId??=row.controlId;sk[6].description??=row.description;sk[6].powerPerLevel=0;normalizeControlMeta(sk[6],sk[5]);
-      }
-      list[index][6]??={};list[index][6].element??=row.element;
-    }
-    if(typeof syncAllHeroSkillArrays==='function')syncAllHeroSkillArrays();
-  }
-  ensureControlSkills();
-
   // Saves written after control skills were appended contain longer skill/socket arrays.
   // Earlier boot passes intentionally preserve the original bytes; now that the full
   // control-skill catalog exists, hydrate those bytes once more so learned/slot state is
@@ -327,7 +303,7 @@
     for(let job=0;job<extras.length;job++)for(let i=0;i<extras[job].length;i++){
       const sk=CLASSES[job]?.skills?.[i];if(!sk)continue;sk[6]??={};Object.assign(sk[6],extras[job][i]);normalizeControlMeta(sk[6],sk[5]);
     }
-    ensureControlSkills();if(state)render();return out;
+    if(state)render();return out;
   };
 
   const controlExportBase=exportableBalance;
@@ -343,7 +319,7 @@
 
   if(typeof resetBalanceJSON==='function'){
     const controlResetBalanceBase=resetBalanceJSON;
-    resetBalanceJSON=function(){const out=controlResetBalanceBase();ensureControlSkills();if(state)render();return out;};
+    resetBalanceJSON=function(){const out=controlResetBalanceBase();if(state)render();return out;};
   }
 
   // v0.313 結霜／冰凍的完整說明，召喚物卡與敵方狀態詳情共用。
@@ -357,7 +333,7 @@
   globalThis.EmberwildControlState=globalThis.__EMBERWILD_CONTROL_TEST_API={
     get states(){return controlStates;},get summons(){return combatSummons;},
     clear(e,kind){const s=stateFor(e?.id,false),key=kind==='tauntRage'?'rage':kind;if(!s?.[key])return false;delete s[key];cleanState(e.id);return true;},
-    applyPolymorph,applyFreeze,applyFrost,applyRage,applyFear,isPolymorphed,ensureControlSkills
+    applyPolymorph,applyFreeze,applyFrost,applyRage,applyFear,isPolymorphed
   };
   if(state){syncAllHeroSkillArrays();render();}
 })();

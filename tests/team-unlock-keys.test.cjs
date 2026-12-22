@@ -7,9 +7,7 @@ const classes = [{ skills: [{ id: 'warrior-heavy-strike' }] }, { skills: [{ id: 
 const ctx = { classes, supports: [[], [{}]], members: [{ job: 1 }], items: [], progression: null };
 const build = unlocks => ({ version: M.VERSION, serial: 2, activeId: 'team-1', plans: [M.blank('team-1', 'A', 1, 2, 3)], permanent: { playerKey: 1, classes: { 1: { activated: true, advanced: false, xp: 0 } }, unlocks, payments: { '1:core:tutorial_echo-job1': true }, gemInstances: {}, gemSerial: 1 } });
 test('解鎖紀錄的職業尾碼 id 改回技能表 id，失效紀錄移除', () => {
-  let out;
-  try { out = M.validate(build({ '1:core:mage-fireball': true, '1:core:tutorial_echo-job1': true, '1:core:removed-skill': true, '1:support:0': true }), ctx); }
-  catch (e) { console.log("VALIDATE", e.message); throw e; }
+  const out = M.validate(build({ '1:core:mage-fireball': true, '1:core:tutorial_echo-job1': true, '1:core:removed-skill': true, '1:support:0': true }), ctx);
   assert.deepEqual(Object.keys(out.permanent.unlocks).sort(), ['1:core:mage-fireball', '1:core:tutorial_echo', '1:support:0']);
   assert.deepEqual(out.permanent.payments, { '1:core:tutorial_echo': true });
 });

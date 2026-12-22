@@ -63,18 +63,16 @@ test('reference index finds every record that uses an id and reports deletions w
 
 // Every problem the full shared check finds after a mutation must also be found by the scoped check.
 const mutations={
- 'monster value (no rule)':d=>{d.balanceSettings.monsters.catalog[0].hpMultiplier=3;},
  'negative item cost':d=>{d.items[0].cost=-5;},
  'drop chance out of range':d=>{d.balanceSettings.drops.entries[0].chanceByDifficulty=[2,0,0];},
  'duplicate skill id':d=>{d.skillSystem.definitions[1].id=d.skillSystem.definitions[0].id;},
  'deleted monster':d=>{d.balanceSettings.monsters.catalog.splice(1,1);},
- 'deleted item':d=>{const id=d.balanceSettings.drops.entries.find(r=>r.type==='item')?.key||d.items[0].id;d.items=d.items.filter(x=>x.id!==id);},
+ 'deleted item':d=>{const ids=new Set(d.balanceSettings.drops.entries.filter(r=>r.type==='item').map(r=>r.key));d.items=ids.size?d.items.filter(x=>!ids.has(x.id)):[];},
  'drop source renamed':d=>{d.balanceSettings.drops.entries[0].sources=['missing_monster'];},
  'invalid skill timing':d=>{d.skillSystem.definitions[0].timing.mpCost=-1;},
  'invalid monster timing':d=>{d.balanceSettings.monsters.catalog[0].timing.baseIntervalSeconds=0;},
  'removed map':d=>{d.balanceSettings.maps.catalog.pop();},
  'story quest broken':d=>{d.story.quests[0].stages[0].id='';},
- 'quest removed':d=>{const side=d.balanceSettings.quests.design.side;if(side?.length)side.shift();},
  'unknown availability':d=>{d.companions[0].availability='nope';}
 };
 const key=e=>e.field+'|'+e.reason;
@@ -82,6 +80,7 @@ for(const [name,mutate] of Object.entries(mutations))test('scoped validation equ
  const base=new Set(D.inspect(doc).map(key)),after=structuredClone(doc);mutate(after);
  const paths=[];for(const m of M.MODULES)for(const p of new Set(M.modulePaths(m.id,after).concat(M.modulePaths(m.id,doc))))paths.push(...M.changes(M.get(doc,p),M.get(after,p),p));
  const full=D.inspect(after).map(key).filter(k=>!base.has(k)),report={},scoped=new Set(D.inspect(after,{scope:M.scope(paths),report}).map(key));
+ assert(full.length>0,name+': the mutation must break a rule');
  for(const k of full)assert(scoped.has(k),name+': scoped check missed '+k+' (ran '+report.blocks+')');
 });
 

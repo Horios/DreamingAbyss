@@ -1,12 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const path=require('node:path');
 const seed=require('./balance-runtime-doc.cjs')();
-const root=path.resolve(__dirname,'..');
 const D=require('../js/world/drop-rework-model.js');
-const json=(r,s)=>JSON.parse(r.run('JSON.stringify('+s+')'));
 const entries=seed.balanceSettings.drops.entries;
-const monsters=seed.balanceSettings.monsters.catalog;
 test('data: obsolete shared drops are gone and every gear and gem pool passes the pool rules',()=>{
  for(const e of entries){assert(!D.isObsolete(e),'obsolete rule '+e.id);assert.notEqual(e.type,'item','monsters drop no consumables: '+e.id);}
  for(const p of entries.filter(e=>e.type==='monsterGear'||e.type==='gemPool')){assert(p.pool.length>=1,p.id);assert.deepEqual(D.ruleIssues(p,{forms:seed.equipmentForms}),[]);}
@@ -14,7 +10,7 @@ test('data: obsolete shared drops are gone and every gear and gem pool passes th
 });
 
 test('gem craft plan uses lower gems first and fills tier-2 shortfall from tier-1',()=>{
-  const D=require('../js/world/drop-rework-model.js'),S={multiplier:1.5,baseDustByTargetTier:[0,48,540]};
+  const S={multiplier:1.5,baseDustByTargetTier:[0,48,540]};
   const two=D.gemCraftPlan(S,[5,0,0],2,3,1000);
   assert.deepEqual([two.ok,two.use,two.dust],[true,[3,0],216]);
   const three=D.gemCraftPlan(S,[4,1,0],3,3,10000);

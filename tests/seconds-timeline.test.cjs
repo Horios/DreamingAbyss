@@ -160,13 +160,6 @@ test('reject invalid config, times, duplicate IDs and corrupt JSON checkpoints',
  for(const mutate of [s=>s.actors[0].mp=-1,s=>s.now=-1,s=>s.actors[0].barAt=null,s=>s.actors[0].mpAt=s.now+1,s=>s.actors[0].ready.unknown=0,s=>s.actors[0].casting={skillId:'unknown',at:s.now+1}]){const s=t.snapshot();mutate(s);assert.throws(()=>Engine.restore(s));}
  assert.throws(()=>t.addStatus(status('invalid','h',{durationSeconds:Infinity})));
 });
-test('browser module registration has no legacy-runtime, timer or save side effects',()=>{
- const fs=require('node:fs'),vm=require('node:vm');
- const pacedRound=()=>{},save=()=>{};
- const sandbox={pacedRound,save,setInterval(){throw Error('timer installed');},localStorage:{setItem(){throw Error('save changed');}}};
- vm.runInNewContext(fs.readFileSync(require.resolve('../js/combat/seconds-timeline.js'),'utf8'),sandbox);
- assert.equal(sandbox.pacedRound,pacedRound);assert.equal(sandbox.save,save);assert.equal(typeof sandbox.EmberwildSecondsTimeline.create,'function');
-});
 test('the simulation clock never consults wall time or scales real-time consumables',()=>{
  const {timeline:t}=setup([actor('h')]);const now=Date.now;Date.now=()=>{throw Error('wall clock consulted');};
  try{t.advanceTo(20);assert.equal(t.serial,10);}finally{Date.now=now;}

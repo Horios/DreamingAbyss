@@ -26,7 +26,7 @@ test('a site serving exactly this commit passes every layer',async()=>{
  const s=await site({'data/build.json':build()});
  try{
   const r=await run(s);assert.equal(r.ok,true,JSON.stringify(r.checks.filter(c=>!c.ok)));assert.equal(r.layer,null);
-  assert.deepEqual([...new Set(r.checks.map(c=>c.layer))],['部署','載入']);assert.equal(r.checks.length,6);
+  assert.deepEqual([...new Set(r.checks.map(c=>c.layer))],['部署','載入']);
   assert(s.hits.includes('data/balance/manifest.json'));assert.match(summary(r),/部署驗證：通過/);
  }finally{await s.close();}
 });

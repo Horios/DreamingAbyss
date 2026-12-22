@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, '..');
 const balance = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/balance.json'), 'utf8'));
 const settings = balance.balanceSettings || {};
 const ELEMENTS = new Set(['physical', 'fire', 'ice', 'wind', 'light', 'shadow']);
-const INDEX_ID = /(core|support|initial|proc|active)\d+$|-job\d+$|^map\d+($|_)|^job\d+-|^partner\d+-|^class\d+-/;
+const INDEX_ID = /(core|support|initial|proc|active)\d+$|-job\d+$|^map\d+($|_)|^job\d+-|^partner\d+-|^class\d+-|^base_dust_map\d/;
 
 const classSkills = () => (balance.classes || []).flatMap(c => c.skills || []);
 const supportSkills = () => Object.values(balance.supportSkills || {}).flat();
@@ -44,7 +44,8 @@ test('T2 每筆條目都有字串 id 且同類不重複', () => {
 });
 
 test('T3 id 不含陣列位置', () => {
-  const bad = [...allSkills(), ...maps(), ...monsters(), ...companions()].map(x => String(x.id)).filter(id => INDEX_ID.test(id));
+  const drops = settings.drops?.entries || [];
+  const bad = [...allSkills(), ...maps(), ...monsters(), ...companions(), ...drops].map(x => String(x.id)).filter(id => INDEX_ID.test(id));
   assert.deepEqual([...new Set(bad)], []);
 });
 
@@ -86,15 +87,6 @@ test('T7 平衡檔沒有最終關卡資料', () => {
   assert.deepEqual(hits, []);
 });
 
-test('T8 CONTROL_SKILLS 每筆都對應現存技能', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'js/combat/control-status-summon.js'), 'utf8');
-  const block = src.match(/CONTROL_SKILLS\s*=\s*\[([\s\S]*?)\n\s*\];/);
-  assert.ok(block, '找不到 CONTROL_SKILLS');
-  const names = [...block[1].matchAll(/name:\s*'([^']+)'/g)].map(m => m[1]);
-  const live = new Set(classSkills().filter(s => !s.deleted).map(s => s.name));
-  assert.deepEqual(names.filter(n => !live.has(n)), []);
-});
-
 test('T13 同一職業內主角與夥伴技能不同名', () => {
   for (const c of balance.classes || []) {
     const owners = new Map();
@@ -105,4 +97,9 @@ test('T13 同一職業內主角與夥伴技能不同名', () => {
       owners.set(s.name, owner);
     }
   }
+});
+
+test('程式沒有以位置引用技能、地圖、怪物與寶石的寫法', () => {
+  const run = require('node:child_process').spawnSync(process.execPath, [path.join(ROOT, 'scripts/check-no-index-refs.cjs')], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
 });

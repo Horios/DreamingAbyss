@@ -4,7 +4,6 @@ const path=require('node:path');
 const fs=require('node:fs');
 const root=path.resolve(__dirname,'..');
 const M=(()=>{const vm=require('node:vm'),ctx={};vm.runInNewContext(fs.readFileSync(path.join(root,'js/items/timed-boosts.js'),'utf8'),ctx);return ctx.EmberwildTimedBoosts;})();
-const json=(r,code)=>JSON.parse(r.run('JSON.stringify('+code+')'));
 const buff=(kind='exp',ms=60000,enabled=true)=>({itemId:kind,name:kind,boostType:kind,bonusPercent:100,durationMinutes:1,remainingMs:ms,enabled});
 test('same-name sources stack up to 24h while preserving independent strength and disabled time',()=>{
  const a=buff(),b={...a,itemId:'alias'};let rows=M.stackBuff([a],b);assert.equal(rows.length,1);assert.equal(rows[0].remainingMs,120000);assert.equal(rows[0].expiresAt,undefined);

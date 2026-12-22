@@ -9,13 +9,13 @@ const maps = doc.balanceSettings.maps.catalog, mapIds = maps.map(m => m.id);
 const ctx = { mapCount: maps.length, mapIds };
 test('發布資料的委託目標用地圖 id 並通過驗證', () => {
   const objs = doc.balanceSettings.quests.design.side.flatMap(q => q.objectives).filter(o => ['region', 'bossKill', 'eliteKill'].includes(o.type) && o.key !== -1);
-  assert.ok(objs.length > 0);
   assert.ok(objs.every(o => mapIds.includes(o.key)), JSON.stringify(objs.map(o => o.key)));
   assert.deepEqual(Q.issues(doc.balanceSettings.quests.design, ctx), []);
 });
 test('委託目標：地圖 id、位置數字、-1 可用；不存在的地圖 id 被擋下', () => {
   const design = structuredClone(doc.balanceSettings.quests.design);
-  const o = design.side.flatMap(q => q.objectives).find(x => x.type === 'eliteKill');
+  const o = Q.defaults().side.flatMap(q => q.objectives).find(x => x.type === 'eliteKill');
+  design.side = [{ ...Q.defaults().side[0], objectives: [o] }];
   for (const key of [mapIds[0], 0, -1]) { o.key = key; assert.deepEqual(Q.issues(design, ctx), [], String(key)); }
   o.key = 'map-missing';
   assert.ok(Q.issues(design, ctx).some(e => e.includes('需求地圖不存在')));
