@@ -118,7 +118,7 @@
   };
   globalThis.artStyleOptionsView=()=>`<section class="panel option-row"><div><h2>角色與怪物圖示</h2><p class="small">角色圖片：顯示繪製的頭像、怪物圖與夥伴、角色能力頁的完整立繪。簡單圖示：使用原本的線條圖示。</p></div><select data-art-style aria-label="角色與怪物圖示" onchange="setArtStyle(this.value)">${STYLES.map(v=>`<option value="${v}" ${style===v?'selected':''}>${v==='artwork'?'角色圖片':'簡單圖示'}</option>`).join('')}</select></section>`;
   addEventListener('storage',e=>{if(e.key===STYLE_KEY||e.key===null){const v=e.newValue;style=STYLES.includes(v)?v:'artwork';if(party)render();}});
-  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,fullPortrait,svgFallback,get style(){return style;},isKnownId:id=>typeof id==='string'&&byId.has(id)});
+  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,portrait:h=>art(resolved(h)),fullPortrait,svgFallback,get style(){return style;},isKnownId:id=>typeof id==='string'&&byId.has(id)});
   // Card-wide hit effects are centred on the card; with a painting the portrait sits higher, so centre them on it.
   const fxObserver=new MutationObserver(list=>{
     for(const m of list)for(const n of m.addedNodes){

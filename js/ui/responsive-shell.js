@@ -36,7 +36,13 @@
     scrollSubtabs();
   }
   // A scrollable row of sub-pages keeps the current one in view; the page itself does not move.
-  let lastTabKey='';
+  let lastTabKey='',lastTabLeft=0;
+  // Fades and arrows show on the side that has more tabs; a dot joins them when a tab with a reminder is out of view.
+  function markSubtabEdges(row){
+    const max=row.scrollWidth-row.clientWidth,left=row.scrollLeft,box=row.getBoundingClientRect(),badges=[...row.querySelectorAll('.number-badge,.quest-new')].map(x=>x.getBoundingClientRect()).filter(b=>b.width);
+    row.classList.toggle('more-left',left>4);row.classList.toggle('more-right',left<max-4);
+    row.classList.toggle('badge-left',badges.some(b=>b.left<box.left));row.classList.toggle('badge-right',badges.some(b=>b.right>box.right));
+  }
   // Desktop sub-pages wrap instead of scrolling, so reading their widths there only forces an extra layout per redraw.
   function scrollSubtabs(){
     if(!compact.matches){lastTabKey='';return;}
@@ -44,9 +50,12 @@
     if(!row||!active){lastTabKey='';return;}
     const key=active.dataset.subpage||'';
     if(row.scrollWidth<=row.clientWidth+1||key===lastTabKey&&row.dataset.placed==='1')return;
-    lastTabKey=key;row.dataset.placed='1';
-    const target=active.offsetLeft-(row.clientWidth-active.offsetWidth)/2;
-    row.scrollLeft=Math.max(0,Math.min(target,row.scrollWidth-row.clientWidth));
+    const fresh=row.dataset.placed!=='1',max=row.scrollWidth-row.clientWidth;
+    // A redraw replaces the row, so it returns to where the player left it; opening another page centers that page's tab.
+    if(fresh){row.scrollLeft=lastTabLeft;row.addEventListener('scroll',()=>{if(!row.isConnected)return;lastTabLeft=row.scrollLeft;markSubtabEdges(row);},{passive:true});}
+    row.dataset.placed='1';
+    if(key!==lastTabKey)row.scrollLeft=Math.max(0,Math.min(active.offsetLeft-row.offsetLeft-(row.clientWidth-active.offsetWidth)/2,max));
+    lastTabKey=key;lastTabLeft=row.scrollLeft;markSubtabEdges(row);
   }
   document.addEventListener('click',event=>{if(open&&!event.target.closest?.('#utilityMoreMenu,#utilityMoreButton'))setOpen(false);});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){setOpen(false);more?.focus();}});

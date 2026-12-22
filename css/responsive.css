@@ -50,10 +50,16 @@
   #app>.layout>aside nav .mobile-more-pages .game-menu-item{flex-direction:row!important}
   #app>.layout>aside nav .mobile-more-pages .game-nav-label{flex-direction:row;gap:6px;font-size:var(--fs-sm)}
 
-  /* Sub-pages (v0.305): the tabs wrap onto a second row instead of scrolling sideways, so no label is cut off,
-     and the reminder badges sit inline after the label instead of covering it. */
-  #app>.layout>main>.game-subtabs{flex-wrap:wrap;overflow:visible;gap:6px;margin:0}
-  #app>.layout>main>.game-subtabs>button{flex:1 1 auto;justify-content:center;min-width:0;min-height:44px;padding:6px 10px;font-size:var(--fs-sm);white-space:nowrap}
+  /* Sub-pages (v0.348): one row that scrolls sideways, with an arrow on the side that has more tabs (responsive-shell.js).
+     The reminder badges sit inline after the label instead of covering it. */
+  #app>.layout>main>.game-subtabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;gap:4px;margin:0}
+  #app>.layout>main>.game-subtabs::-webkit-scrollbar{display:none}
+  #app>.layout>main>.game-subtabs>button{flex:1 0 auto;justify-content:center;min-width:0;min-height:44px;padding:6px 10px;font-size:var(--fs-sm);white-space:nowrap}
+  #app>.layout>main>.game-subtabs::before,#app>.layout>main>.game-subtabs::after{content:'‹';position:sticky;z-index:3;flex:0 0 30px;display:none;align-items:center;justify-content:flex-start;height:44px;font-size:20px;font-weight:700;color:var(--gold);pointer-events:none}
+  #app>.layout>main>.game-subtabs::before{left:0;margin-right:-34px;background:linear-gradient(90deg,var(--bg) 45%,transparent)}
+  #app>.layout>main>.game-subtabs::after{content:'›';right:0;margin-left:-34px;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 45%,transparent)}
+  #app>.layout>main>.game-subtabs.more-left::before,#app>.layout>main>.game-subtabs.more-right::after{display:flex}
+  #app>.layout>main>.game-subtabs.more-left.badge-left::before,#app>.layout>main>.game-subtabs.more-right.badge-right::after{color:#e5484d}
   #app>.layout>main>.game-subtabs>button .number-badge,#app>.layout>main>.game-subtabs>button .quest-new{position:static!important;margin-left:2px}
 
   /* Shop: one product per row — item on the left, price under it, the buy button on the right. */
@@ -236,8 +242,14 @@
   #app .boss-reading-page .boss-recipe>.recipe-cost{grid-column:1/-1;margin:0;gap:6px 10px;align-items:center}
   #app .boss-reading-page .boss-recipe>button{grid-column:1/-1}
 
-  /* Title screen: 刪除 shares the slot's row. Character creation: one class at a time, picked from tabs. */
-  #app .save-slot{grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+  /* Title screen: 匯入／匯出／刪除 sit in one row under the slot. Character creation: one class at a time, picked from tabs. */
+  #app .save-slot{grid-template-columns:minmax(0,1fr);gap:6px}
+  #app .save-slot-actions{flex-direction:row;justify-content:flex-end}
+  #app .save-slot-actions>*{flex:0 1 96px;display:flex;align-items:center;justify-content:center;min-height:44px}
+  #app .town-hub-card{padding:14px}
+  #app .town-hub-card-art{aspect-ratio:3/1;width:calc(100% + 16px);margin:-8px -8px 10px}
+  #app .town-hub-card>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #app .town-hub-card>div:last-child>div:last-child{margin-top:0!important;flex:0 0 auto}
   #app .save-slot-delete{align-self:stretch;min-height:44px;padding:6px 10px}
   #app .creation-class-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
   #app .creation-class-tabs>button{min-height:44px;padding:4px 2px;font-size:var(--fs-sm)}

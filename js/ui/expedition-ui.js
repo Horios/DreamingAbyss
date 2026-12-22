@@ -118,10 +118,10 @@
   globalThis.explorationStateText=function(){return running?($('modal')?.open?'視窗暫停':'探索中'):globalThis.expeditionChallengeResult?'挑戰結束':busy()?'已暫停':'已停止';};
   globalThis.currentExplorationName=function(){return party?.questChallenge?.name||(party?.bossChallenge?.active?MAPS[party.map]?.name+' · BOSS 難關':MAPS[party?.map]?.name)||'';};
   globalThis.explorationControlButtons=function(quick=false){
-    if(running||busy()&&!globalThis.expeditionChallengeResult)return `<button class="primary" onclick="toggleBattle()">${running?'暫停':'繼續'}</button><button onclick="stopTeamExploration()">停止</button>`;
+    if(running||busy()&&!globalThis.expeditionChallengeResult)return `<button class="${running?'':'primary main-action'}" onclick="toggleBattle()">${running?'暫停':'繼續'}</button><button onclick="stopTeamExploration()">停止</button>`;
     if(quick)return `<button onclick="setTab('battle')">前往探索</button>`;
     const d=selectedDestination(),single=d.category!=='explore';
-    return `<button class="primary" onclick="startSelectedExploration()">${single?'開始挑戰':'開始探索'}</button>`;
+    return `<button class="primary main-action" onclick="startSelectedExploration()">${single?'開始挑戰':'開始探索'}</button>`;
   };
   globalThis.startSelectedExploration=function(){
     if(running||busy()&&!globalThis.expeditionChallengeResult)return false;

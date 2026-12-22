@@ -4,6 +4,11 @@
 
   const svg = (name, size = 18) => globalThis.__EMBERWILD_SKILL_ICONS?.svgFor?.('lucide:' + name, [], { size }) || '';
 
+  // Entrance pictures in data/art/town (built by tools/town-art/build.cjs); hidden when the art style is set to simple icons.
+  const TOWN_ART=new Set(['enhance','materials','boss','wishingLake','shop']);
+  const TOWN_ART_VER = '20261222-v0348';
+  const cardArt = id => TOWN_ART.has(id) && globalThis.EmberwildAvatars?.style !== 'simple' ? `<img class="town-hub-card-art" src="data/art/town/${id}.webp?v=${TOWN_ART_VER}" width="960" height="400" alt="" decoding="async" draggable="false" onerror="this.remove()">` : '';
+
   let townSubMode = ''; // '' = hub cards, 'materials' = crafting materials, 'boss' = boss crafting, 'shop' = shop
 
   globalThis.currentTownSubMode = () => townSubMode;
@@ -106,6 +111,7 @@
       `<section class="town-hub-grid" aria-label="城鎮入口">${cards.map(card => `
         <article class="town-hub-card ${card.locked ? 'is-stage-locked' : ''}" data-town-card="${card.id}">
           <div>
+            ${cardArt(card.id)}
             <div class="town-hub-card-head">
               <h2 class="town-hub-card-title">${svg(card.icon, 18)}${esc(card.title)}${cardBadge(card)}</h2>
             </div>
@@ -114,7 +120,7 @@
           <div>
             ${card.locked && stages ? stages.lockBadgeHTML(card.lockFeature) : `<div class="town-hub-card-meta">${esc(card.meta)}</div>`}
             <div style="margin-top:10px">
-              <button type="button" class="${card.locked ? '' : 'primary'}" onclick="${card.action}" ${card.locked ? 'disabled' : ''}>${card.locked ? '尚未解鎖' : esc(card.btnLabel)}</button>
+              <button type="button" class="${card.id === 'wishingLake' && !card.locked && lakeReady ? 'primary main-action' : ''}" onclick="${card.action}" ${card.locked ? 'disabled' : ''}>${card.locked ? '尚未解鎖' : esc(card.btnLabel)}</button>
             </div>
           </div>
         </article>
