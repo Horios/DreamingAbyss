@@ -125,3 +125,11 @@
 .squad-field .unit>.battle-fx-health .battle-fx-projectile{left:50%;top:50%;right:auto}
 .squad-field .unit>.battle-fx-health>b{left:50%;right:auto;transform:translateX(-50%);font-size:12px}
 @media(max-width:600px){.squad-field .unit>.battle-fx-health>svg,.squad-allies .unit>.battle-fx-health>svg{width:72px;height:72px;margin:-36px 0 0 -36px}}
+
+/* 逐格特效：蓋住主目標的頭像，不超出太多。16 格單列圖片，以 background-position 逐格切換。 */
+.battle-fx.battle-fx-with-sprite>svg,.battle-fx.battle-fx-with-sprite>.battle-fx-projectile{display:none}
+[data-hero-id]>.battle-fx.battle-fx-with-sprite,[data-enemy-id]>.battle-fx.battle-fx-with-sprite{inset:-4%;border-color:transparent;background:none;box-shadow:none;--fx-motion:fx-sprite-hold}
+.battle-fx-sprite{position:absolute;top:0;left:50%;height:100%;aspect-ratio:1;transform:translateX(-50%);background-size:1600% 100%;background-repeat:no-repeat;animation:fx-sprite-frames var(--fx-sprite-time,1000ms) steps(16,jump-none) both,fx-sprite-fade var(--fx-sprite-time,1000ms) linear both!important}
+@keyframes fx-sprite-hold{from,to{opacity:1}}
+@keyframes fx-sprite-frames{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes fx-sprite-fade{0%,80%{opacity:1}100%{opacity:0}}

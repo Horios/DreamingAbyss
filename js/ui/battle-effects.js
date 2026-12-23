@@ -3,7 +3,7 @@
    heals and procs inside damage resolvers. Offline events never open a frame. */
 (()=>{
  'use strict';
- const T=globalThis.EmberwildBattleEffectTemplates;
+ const T=globalThis.EmberwildBattleEffectTemplates,sprites=globalThis.EmberwildBattleEffectSprites;
  const storageKey='emberwild-battle-effects',choices=['full','simple','off'];
  const BURST_WINDOW_MS=50,STAGGER_STEP_MS=140,STAGGER_MAX_MS=450;
  let preference='full',frame=null,pending=null,owner=null,encounter=null,encounterMap=null,encounterBoss=false,sequence=0,staged=null,held=null,generation=0;
@@ -69,6 +69,8 @@
   const actor=source||(type==='cast'?String(target):null);
   const group=extra.group??actorGroup(actor,weight==='passive');
   const key=String(target)+'|'+type+'|'+group;
+  const ctx=frame.context,sprite=sprites?.resolve({type,skillId:ctx.skillId,actionKind:ctx.actionKind,periodic})||null;
+  if(sprite&&sprites.claim(frame.sprites,group,sprite,target))extra={...extra,sprite};
   // Coalesce repeated multi-hit particles per unit/type/actor group, keeping the latest
   // occurrence in resolution order. Later AoE targets, distinct same-tick actors and shield breaks survive.
   frame.events.delete(key);
@@ -128,8 +130,9 @@
  function begin(){
   pending=null;
   if(preference==='off'||!visible()){if(timers.size||staged||held||activeNodes.size||numberNodes.size)clear();frame=null;return;}
+  if(sprites&&encounter!==foes&&mode()==='full')sprites.preload(heroes().flatMap(h=>h.active||[]));
   owner=party;encounter=foes;encounterMap=party?.map??null;encounterBoss=!!party?.bossChallenge?.active;
-  frame={events:new Map(),numbers:[],actors:new Map(),initial:sample(),vitals:sample(),statuses:statuses(),context:{mode:'regen'},at:performance.now(),owner:party,encounter:foes};
+  frame={events:new Map(),numbers:[],actors:new Map(),sprites:new Map(),initial:sample(),vitals:sample(),statuses:statuses(),context:{mode:'regen'},at:performance.now(),owner:party,encounter:foes};
  }
  function end(){if(!frame)return;checkpoint();if(frame.events.size||frame.numbers.length)pending=frame;frame=null;}
  function result(type,target,source,details={}){
@@ -217,6 +220,12 @@
    element.style.setProperty('--fx-from-x',Math.round(dx/length*24)+'px');element.style.setProperty('--fx-from-y',Math.round(dy/length*24)+'px');
    element.style.setProperty('--fx-angle',Math.round(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI)+'deg');
    const trail=document.createElement('i');trail.className='battle-fx-projectile';trail.dataset.projectile=visual.projectile&&visual.projectile!=='none'?visual.projectile:'orb';element.append(trail);
+  }
+  // 逐格特效只畫在頭像上；卡片上同一事件的 SVG 圖形與飛行軌跡收起，避免重疊。
+  const sheet=event.sprite&&mode()==='full'?sprites?.ready(event.sprite):null;
+  if(sheet){
+   element.classList.add('battle-fx-with-sprite');
+   if(!node.dataset.combatId){const art=document.createElement('i');art.className='battle-fx-sprite';art.style.setProperty('--fx-sprite-time',Math.min(duration,Math.round(sheet.ms*(battleRate===1?1:battleRate===2?.7:.85)))+'ms');art.style.backgroundImage='url("'+sheet.url+'")';element.append(art);}
   }
   node.append(element);
   const row={element,timer:null,channel},remove=()=>{if(entries.get(eventKey)!==row)return;clearTimeout(row.timer);timers.delete(row.timer);element.remove();entries.delete(eventKey);if(!entries.size)activeNodes.delete(node);};
