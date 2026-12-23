@@ -9,7 +9,7 @@
   fx_heavy_strike:{ms:900,skills:['warrior-heavy-strike']},
   fx_slash:{ms:520,v:2,skills:['tutorial_echo']},
   fx_arrow_rain:{ms:1050,allTargets:true,skills:['archer-arrow-rain']},
-  fx_earth_tremor:{ms:1050,skills:['boss-earth-tremor']},
+  fx_earth_tremor:{ms:1050,allTargets:true,skills:['boss-earth-tremor']},
   fx_vine:{ms:1100,skills:['living-core-renewal']},
   fx_ice_shatter:{ms:1100,types:['freeze']}
  });
