@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../js/balance/published-loader.js'),'utf8');
-function harness({styles=[],badSchema=false,stallMetadata=false,executionFailure=false,storage={},preview=false,bootSave=null,loadFailure=false,manifest=null,modules=null}={}){
+function harness({styles=[],badSchema=false,stallMetadata=false,executionFailure=false,storage={},preview=false,bootSave=null,loadFailure=false,metadataFailures=0,scriptFailures=0,manifest=null,modules=null}={}){
   const nodes=[],links=[],scripts=[],listeners=new Map(),timers=new Map(),values=new Map(Object.entries(storage));let nextTimer=0;
   class Node{
     constructor(tag){this.tag=tag;this.style={};this.children=[];this.textContent='';this.removed=false;nodes.push(this);}
@@ -8,7 +8,7 @@ function harness({styles=[],badSchema=false,stallMetadata=false,executionFailure
     set innerHTML(value){this.html=value;this.parts={'[data-boot-stage]':new Node('stage'),'[data-boot-count]':new Node('count'),'progress':new Node('progress')};}
     append(...children){this.children.push(...children);}remove(){this.removed=true;}
     appendChild(node){this.children.push(node);if(node.tag==='link')links.push(node);if(node.tag==='script'){
-      scripts.push(node);queueMicrotask(()=>{ctx.order.push(new URL(node.src).pathname);if(executionFailure)emit('error',{filename:node.src,message:'fixture failed'});node.onload?.();});
+      scripts.push(node);queueMicrotask(()=>{if(scriptFailures-->0){node.onerror?.();return;}ctx.order.push(new URL(node.src).pathname);if(executionFailure)emit('error',{filename:node.src,message:'fixture failed'});node.onload?.();});
     }return node;}
   }
   const app=new Node('app'),body=new Node('body'),head=new Node('head'),published={schema:'emberwild-balance-v1',schemaVersion:badSchema?99:1,items:[{cost:1}]};
@@ -19,13 +19,13 @@ function harness({styles=[],badSchema=false,stallMetadata=false,executionFailure
     location:{href:'https://emberwild.test/'+(preview?'preview/':''),pathname:preview?'/preview/':'/',reload(){}},
     localStorage:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)},
     setTimeout:(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),clearInterval(){},
-    fetch:async(url,{signal})=>{if(stallMetadata&&url.startsWith('data/build.json'))return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('aborted'))));if(url.startsWith('data/balance/manifest.json'))return manifest?{ok:true,status:200,json:async()=>manifest}:{ok:false,status:404,json:async()=>({})};const body=url.startsWith('data/build.json')?{commit:'a'.repeat(40)}:published;return {ok:true,status:200,json:async()=>body,text:async()=>JSON.stringify(body)};},
+    fetch:async(url,{signal})=>{if(url.startsWith('data/build.json')&&metadataFailures-->0)return {ok:false,status:503};if(stallMetadata&&url.startsWith('data/build.json'))return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('aborted'))));if(url.startsWith('data/balance/manifest.json'))return manifest?{ok:true,status:200,json:async()=>manifest}:{ok:false,status:404,json:async()=>({})};const body=url.startsWith('data/build.json')?{commit:'a'.repeat(40)}:published;return {ok:true,status:200,json:async()=>body,text:async()=>JSON.stringify(body)};},
     EmberwildBalanceDocument:{inspect:()=>[]},EmberwildBalanceModules:modules,applyBalanceConfig(data){ctx.applied.push(data);},loadParty(data){ctx.loaded.push(data);if(loadFailure===true||typeof loadFailure==='function'&&loadFailure(data))throw Error('道具資料無效');ctx.party=data;ctx.state=data.members?.[0]||{};},
     importBalanceJSON:async()=>true,resetBalanceJSON:()=>true,exportableBalance:()=>ctx.__EMBERWILD_BALANCE_SOURCE,toast(message){ctx.toasts.push(message);},backToTitle(){ctx.returnedToTitle=true;},
     addEventListener:(type,fn)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},removeEventListener:(type,fn)=>listeners.get(type)?.delete(fn),dispatchEvent(){},Event:class{}
   });ctx.window=ctx;
   const done=vm.runInContext(source,ctx);
-  return {ctx,done,published,links,scripts,nodes,timers,values,app,sheets,async flush(){await new Promise(resolve=>setImmediate(resolve));},expire(){for(const {fn} of [...timers.values()])fn();}};
+  return {ctx,done,published,links,scripts,nodes,timers,values,app,sheets,async flush(){await new Promise(resolve=>setImmediate(resolve));},async failAll(node,times=4){for(let i=0;i<times;i++){node().onerror();await this.flush();this.wait();await this.flush();}},wait(){for(const {fn,ms} of [...timers.values()])if(ms<5000)fn();},expire(){for(const {fn} of [...timers.values()])fn();}};
 }
 
 test('preloads overlap while execution stays ordered and balance applies exactly once',async()=>{
@@ -38,10 +38,25 @@ test('preloads overlap while execution stays ordered and balance applies exactly
 });
 
 test('download failure cancels pending waits and does not execute or modify stored player bytes',async()=>{
-  const h=harness({storage:{'emberwild-save-probe':'original'}});await h.flush();h.links[0].onerror();await h.done;
+  const h=harness({storage:{'emberwild-save-probe':'original'}});await h.flush();const at=()=>h.links.filter(link=>link.href.includes('first.js')).at(-1);
+  await h.failAll(at);await h.done;assert.equal(h.links.filter(link=>link.href.includes('first.js')).length,4,'three repeats, then the error');
   assert.match(h.ctx.__EMBERWILD_BALANCE_LOAD_ERROR,/下載失敗/);assert.equal(h.scripts.length,0);
   assert.equal(h.ctx.__EMBERWILD_BALANCE_READY,undefined);assert.equal(h.values.get('emberwild-save-probe'),'original');
   assert.equal(h.timers.size,0);assert(h.nodes.some(node=>node.tag==='button'&&node.textContent==='重新載入'));
+});
+
+test('one failed download is repeated under a new address and the game starts',async()=>{
+  const h=harness();await h.flush();h.links[1].onerror();h.links[0].onload();h.links[2].onload();await h.flush();
+  assert.equal(h.links.length,3,'the repeat waits first');h.wait();await h.flush();
+  assert.equal(new URL(h.links[3].href).searchParams.get('retry'),'1');h.links[3].onload();await h.done;
+  assert.equal(h.ctx.__EMBERWILD_BALANCE_READY,true);assert.deepEqual([...h.ctx.order],['/first.js','/second.js','/third.js']);
+  assert.equal(new URL(h.scripts[1].src).searchParams.get('retry'),'1','the downloaded address is the one executed');assert.equal(h.timers.size,0);
+});
+
+test('a temporary server error on the version file or on a script insertion is repeated',async()=>{
+  const h=harness({metadataFailures:1,scriptFailures:1});await h.flush();assert.equal(h.links.length,0);
+  h.wait();await h.flush();for(const link of h.links)link.onload();await h.flush();h.wait();await h.done;
+  assert.equal(h.ctx.__EMBERWILD_BALANCE_READY,true);assert.deepEqual([...h.ctx.order],['/first.js','/second.js','/third.js']);
 });
 
 test('metadata and module timeouts show errors and release every timer',async()=>{
@@ -206,13 +221,13 @@ test('missing battle CSS is retried in place and must load before game modules e
 test('failed or stalled battle CSS never starts the malformed game and preserves saved bytes',async()=>{
   for(const stalled of [false,true]){
     const h=harness({styles:[{name:'battle-effects.css'}],storage:{'emberwild-save-probe':'unchanged'}});await h.flush();
-    if(stalled)h.expire();else h.sheets[0].emit('error');await h.done;
+    if(stalled)h.expire();else for(let i=0;i<4;i++){h.sheets[0].emit('error');await h.flush();h.wait();await h.flush();}await h.done;
     assert.match(h.ctx.__EMBERWILD_BALANCE_LOAD_ERROR,stalled?/戰鬥樣式載入逾時/:/戰鬥樣式載入失敗/);
     assert.equal(h.scripts.length,0);assert.equal(h.ctx.__EMBERWILD_BALANCE_READY,undefined);assert.equal(h.values.get('emberwild-save-probe'),'unchanged');assert.equal(h.timers.size,0);
   }
 });
 
 test('an empty stylesheet after retry is rejected even if its load event fires',async()=>{
-  const h=harness({styles:[{name:'battle-summary.css',empty:true}]});await h.flush();h.sheets[0].emit('load');await h.done;
+  const h=harness({styles:[{name:'battle-summary.css',empty:true}]});await h.flush();for(let i=0;i<4;i++){h.sheets[0].emit('load');await h.flush();h.wait();await h.flush();}await h.done;
   assert.match(h.ctx.__EMBERWILD_BALANCE_LOAD_ERROR,/戰鬥樣式載入失敗/);assert.equal(h.scripts.length,0);assert.equal(h.timers.size,0);
 });

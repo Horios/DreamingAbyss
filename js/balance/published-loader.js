@@ -12,33 +12,48 @@
   const update=message=>{if(stopped)return;stage.textContent=message;progress.max=total||1;progress.value=initialized;count.textContent=total?'已下載 '+downloaded+'／'+total+' · 已初始化 '+initialized+'／'+total:'請稍候，原有存檔保留。';};
   const scriptFailure=event=>{if(activeScript&&event.filename===activeScript.src)scriptError=Error('遊戲模組執行失敗：'+(event.message||'未知錯誤'));};
   window.addEventListener('error',scriptFailure);
-  async function readJSON(url,label,withText=false,optional=false){
+  // The host sometimes answers one of the many start-up requests with a temporary 503. One such answer must not stop the
+  // game: every download is repeated after a short wait, under a new address so a stored failure is not used again.
+  const RETRY_WAITS=[500,1500,4000],temporary=message=>Object.assign(Error(message),{temporary:true});
+  const pause=ms=>new Promise(resolve=>{const timeout=setTimeout(done,remaining(ms));function done(){clearTimeout(timeout);resolve();}cancelPreloads.push(done);});
+  const attemptUrl=(url,attempt)=>attempt?url+(url.includes('?')?'&':'?')+'retry='+attempt:url;
+  async function withRetry(url,task){
+    for(let attempt=0;;attempt++){
+      try{return await task(attemptUrl(url,attempt));}
+      catch(error){if(!error.temporary||stopped||attempt>=RETRY_WAITS.length)throw error;await pause(RETRY_WAITS[attempt]);if(stopped)throw error;}
+    }
+  }
+  const readJSON=(url,...args)=>withRetry(url,address=>readJSONOnce(address,...args));
+  async function readJSONOnce(url,label,withText=false,optional=false){
     const controller=new AbortController();controllers.add(controller);
     const timeout=setTimeout(()=>controller.abort(),remaining(30000));
-    try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(optional&&response.status===404)return null;if(!response.ok)throw Error(label+'無法取得（HTTP '+response.status+'）');if(!withText)return await response.json();const text=await response.text();let value;try{value=JSON.parse(text);}catch{throw Error(label+'不是有效的 JSON');}return {text,value};}
-    catch(error){if(controller.signal.aborted)throw Error(label+'載入逾時，請檢查連線後重試');throw error;}
+    try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(optional&&response.status===404)return null;if(!response.ok){const message=label+'無法取得（HTTP '+response.status+'）';throw response.status>=500||response.status===429?temporary(message):Error(message);}if(!withText)return await response.json();const text=await response.text();let value;try{value=JSON.parse(text);}catch{throw Error(label+'不是有效的 JSON');}return {text,value};}
+    catch(error){if(controller.signal.aborted)throw Error(label+'載入逾時，請檢查連線後重試');if(error instanceof TypeError)throw temporary(label+'無法取得（連線中斷）');throw error;}
     finally{clearTimeout(timeout);controllers.delete(controller);}
   }
   // These sheets position/hide the portrait's event, elite and effect layers.
   // A failed stylesheet must not leave its SVGs in the normal card layout.
   async function verifyBattleStyles(runtimeVersion){
     const required=new Set(['seconds-battle.css','battle-summary.css','battle-effects.css']);
-    const links=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).filter(link=>required.has(new URL(link.href,location.href).pathname.split('/').pop()));
+    const nameOf=link=>new URL(link.href,location.href).pathname.split('/').pop();
+    const links=Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
     const loadedRules=link=>{try{return link.sheet?.cssRules.length>0;}catch{return false;}};
-    await Promise.all(links.map(link=>{
-      if(loadedRules(link))return Promise.resolve();
-      return new Promise((resolve,reject)=>{
-        const name=new URL(link.href,location.href).pathname.split('/').pop();
+    // The original request may already have failed before this loader ran.
+    // Retry the same link, preserving stylesheet order, with this build's key.
+    const reload=link=>{
+      const name=nameOf(link),url=new URL(link.href,location.href);url.searchParams.set('battle-build',runtimeVersion);
+      return withRetry(url.href,address=>new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>finish(Error('戰鬥樣式載入逾時：'+name)),remaining(15000));
         let settled=false;
         function finish(error){if(settled)return;settled=true;clearTimeout(timeout);link.removeEventListener('load',loaded);link.removeEventListener('error',failed);if(error)reject(error);else resolve();}
-        const failed=()=>finish(Error('戰鬥樣式載入失敗：'+name)),loaded=()=>loadedRules(link)?finish():failed();
+        const failed=()=>finish(temporary('戰鬥樣式載入失敗：'+name)),loaded=()=>loadedRules(link)?finish():failed();
         link.addEventListener('load',loaded);link.addEventListener('error',failed);
-        // The original request may already have failed before this loader ran.
-        // Retry the same link, preserving stylesheet order, with this build's key.
-        const url=new URL(link.href,location.href);url.searchParams.set('battle-build',runtimeVersion);link.href=url.href;
-      });
-    }));
+        link.href=address;
+      }));
+    };
+    const missing=links.filter(link=>!loadedRules(link));
+    // The game cannot start without the battle sheets; the others only affect the looks of single pages.
+    await Promise.all(missing.map(link=>required.has(nameOf(link))?reload(link):reload(link).catch(error=>console.warn('樣式載入失敗',error))));
   }
   // Every module the manifest lists must be present in the integrated document, otherwise nothing starts.
   async function verifyModules(published,manifest){
@@ -55,26 +70,29 @@
     return {state,message,dataRevision:manifest.dataRevision,modules:manifest.modules.map(row=>({id:row.id,version:row.version}))};
   }
   function preload(url,index){
-    const link=document.createElement('link');link.rel='preload';link.as='script';link.href=url;preloads.push(link);
-    const ready=new Promise((resolve,reject)=>{
-      const timeout=setTimeout(()=>finish(Error('遊戲模組下載逾時（'+(index+1)+'／'+total+'）：'+new URL(url).pathname.split('/').pop())),remaining(30000));
+    const name='（'+(index+1)+'／'+total+'）：'+new URL(url).pathname.split('/').pop();
+    const ready=withRetry(url,address=>new Promise((resolve,reject)=>{
+      const link=document.createElement('link');link.rel='preload';link.as='script';link.href=address;preloads.push(link);
+      const timeout=setTimeout(()=>finish(Error('遊戲模組下載逾時'+name)),remaining(30000));
       let settled=false;
-      function finish(error){if(settled)return;settled=true;clearTimeout(timeout);link.onload=null;link.onerror=null;if(error)reject(error);else{downloaded++;update('正在下載與初始化遊戲');resolve();}}
+      function finish(error){if(settled)return;settled=true;clearTimeout(timeout);link.onload=null;link.onerror=null;if(error)reject(error);else{downloaded++;update('正在下載與初始化遊戲');resolve(address);}}
       cancelPreloads.push(()=>finish(Error('載入已停止')));
-      link.onload=()=>finish();link.onerror=()=>finish(Error('遊戲模組下載失敗（'+(index+1)+'／'+total+'）：'+new URL(url).pathname.split('/').pop()));
+      link.onload=()=>finish();link.onerror=()=>finish(temporary('遊戲模組下載失敗'+name));
       document.head.appendChild(link);
-    });
+    }));
     // All downloads start now. Observe failures immediately, even while an earlier
     // module is executing; await each result in source order before inserting code.
-    return ready.then(()=>({}),error=>({error}));
+    return ready.then(address=>({address}),error=>({error}));
   }
-  async function execute(url){
+  // A script whose download failed has not run at all, so requesting it again is safe. A script that threw is not repeated.
+  const execute=url=>withRetry(url,executeOnce);
+  async function executeOnce(url){
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script');activeScript=script;scriptError=null;script.async=false;script.src=url;
       const timeout=setTimeout(()=>finish(Error('遊戲模組載入逾時：'+new URL(url).pathname.split('/').pop())),remaining(15000));
       let settled=false;
       function finish(error){if(settled)return;settled=true;clearTimeout(timeout);script.onload=null;script.onerror=null;activeScript=null;if(error){script.remove();reject(error);}else resolve();}
-      script.onload=()=>finish(scriptError);script.onerror=()=>finish(Error('遊戲模組載入失敗：'+new URL(url).pathname.split('/').pop()));document.body.appendChild(script);
+      script.onload=()=>finish(scriptError);script.onerror=()=>finish(temporary('遊戲模組載入失敗：'+new URL(url).pathname.split('/').pop()));document.body.appendChild(script);
     });
   }
   try{
@@ -127,7 +145,7 @@
     const downloads=urls.map(preload);
     for(let i=0;i<urls.length;i++){
       const result=await downloads[i];if(result.error)throw result.error;
-      await execute(urls[i]);initialized++;update('正在初始化遊戲');
+      await execute(result.address);initialized++;update('正在初始化遊戲');
     }
     update('正在套用平衡資料與讀取存檔');
     try{applyBalanceConfig(globalThis.__EMBERWILD_BALANCE_SOURCE,{persist:false});}finally{globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING=false;}
@@ -191,13 +209,16 @@
     globalThis.__EMBERWILD_BALANCE_READY=true;
     if(recoveredBackup)toast('主要存檔無法載入，已讀取上一份備份；原始資料保留');
     else if(recoveredVerified)toast('主要存檔與備份都無法載入，已讀取上次成功開機時的存檔；原始資料保留');
-    guard.remove();panel.remove();window.emberwildBootComplete=true;app.style.visibility='';window.dispatchEvent(new Event('emberwild-balance-ready'));
+    guard.remove();panel.remove();window.emberwildBootComplete=true;try{sessionStorage.removeItem('emberwild-boot-reloads');}catch{}app.style.visibility='';window.dispatchEvent(new Event('emberwild-balance-ready'));
   }catch(e){
+    // startup-guard.js is about to load the page again because a script of index.html is missing: keep the start screen.
+    if(globalThis.emberwildBootReloading)return;
+    const reason=globalThis.emberwildBootMissing?'無法下載 '+globalThis.emberwildBootMissing+'，已自動重試三次。請稍後再試':e.message;
     if(typeof timer!=='undefined')clearInterval(timer);
     guard.remove();panel.remove();app.style.visibility='';app.textContent='';
     const errorPanel=document.createElement('section');errorPanel.className='panel';errorPanel.style.margin='32px';
     const heading=document.createElement('h1');heading.textContent='遊戲資料載入失敗';
-    const detail=document.createElement('p');detail.textContent=e.message+'。原有存檔保留。';
+    const detail=document.createElement('p');detail.textContent=reason+'。原有存檔保留。';
     const retry=document.createElement('button');retry.textContent='重新載入';retry.onclick=()=>location.reload();
     errorPanel.append(heading,detail,retry);app.appendChild(errorPanel);
     globalThis.__EMBERWILD_BALANCE_LOAD_ERROR=e.message;
