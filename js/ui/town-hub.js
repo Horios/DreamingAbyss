@@ -22,13 +22,12 @@
     return true;
   };
 
-  // v0.349: the facilities are tabs, so one opens straight from another. 強化工坊 and 許願湖 are windows and open over the
-  // current page. A locked facility keeps its tab, greyed out; pressing it shows the requirement.
+  // v0.349: the facilities are tabs, so one opens straight from another. 許願湖 is a window and opens over the current page.
+  // v0.355: 強化工坊 is opened from the bag heading instead of from here. A locked facility keeps its tab, greyed out; pressing it shows the requirement.
   function townTabsHTML(current) {
     const locked = feature => !!feature && !!globalThis.EmberwildStages && !EmberwildStages.isUnlocked(feature);
     const tabs = [
       ['shop', 'store', '商店', "openTownHub('shop')"],
-      ['enhance', 'hammer', '強化工坊', 'openEnhanceWindow()'],
       ['materials', 'anvil', '素材製作', "openTownHub('materials')"],
       ['boss', 'skull', 'BOSS 鍛造', "openTownHub('boss')", 'bossCraft'],
       ['wishingLake', 'waves', '許願湖', 'openWishingLake()', 'wishingLake']

@@ -1,6 +1,8 @@
 /* v0.211 grid bag: square slots, tab icons, one detail pane (bottom sheet on phones). Colours come from the theme and the
    existing quality variables (item-slots.css), so every theme and the rarity colours stay consistent. */
 #app .bag-panel{display:flex;flex-direction:column;gap:10px;min-width:0;--bag-cell:58px}
+/* v0.355: 強化 stands in the page heading, above the bag panel. */
+#app .heading>.bag-enhance-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-width:132px;min-height:44px;padding:8px 22px;font-size:16px;font-weight:700}
 #app .bag-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0 0 8px;border-bottom:1px solid var(--line)}
 #app .bag-tab{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 10px;border-radius:6px;font-size:13px;background:transparent;border:1px solid transparent;color:var(--muted)}
 #app .bag-tab svg{width:16px;height:16px;flex:none}
@@ -75,10 +77,10 @@
   #app .bag-field input{min-height:44px}
   #app .bag-compare summary{min-height:44px;display:flex;align-items:center}
   #app .bag-cell-tl,#app .bag-count,#app .bag-usage-note,#app .bag-gold,#app .bag-field{font-size:12px}
-  /* Two toolbar rows: 容量、擴充、金幣、強化, then every list control. */
+  /* Two toolbar rows: 容量、擴充、金幣, then every list control. */
   #app .bag-toolbar{gap:6px 8px}
   #app .bag-meta{flex:1 1 0;min-width:0;align-items:center;gap:4px 8px}
-  #app .bag-meta button,#app .bag-enhance-open{padding:4px 10px;font-size:13px}
+  #app .bag-meta button{padding:4px 10px;font-size:13px}
   #app .bag-actions{order:1;flex:1 1 100%;min-width:0;gap:4px}
   #app .bag-panel:is([data-bag-category="equipment"],[data-bag-category="tokens"]) .bag-actions{flex-wrap:nowrap}
   #app .bag-actions button{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:12px;white-space:nowrap}
@@ -88,7 +90,7 @@
   #app .bag-actions .bag-supply{flex:1 1 100%;min-width:0;white-space:normal}
   #app .bag-batch,#app .bag-filters{order:1}
   /* Batch mode: conditions, then the count and the actions; the capacity row returns on 取消. Protected items are dimmed in the grid. */
-  #app .bag-toolbar:has(>.bag-batch)>:is(.bag-meta,.bag-enhance-open),#app .bag-batch-note,#app .bag-long{display:none}
+  #app .bag-toolbar:has(>.bag-batch)>.bag-meta,#app .bag-batch-note,#app .bag-long{display:none}
   #app .bag-batch{flex:1 1 100%;min-width:0;gap:6px;padding:0}
   /* Stays at the top of the page while choosing further down. */
   #app .bag-toolbar:has(>.bag-batch){position:sticky;top:calc(-1 * var(--page-padding));z-index:5;margin:-4px;padding:4px;background:var(--panel);box-shadow:0 6px 8px -6px rgba(0,0,0,.45)}

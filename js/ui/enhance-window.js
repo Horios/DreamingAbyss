@@ -1,6 +1,6 @@
 /* v0.278: the enhancement window holds all four gear operations as tabs (強化 / 洗鍊 / 鑲嵌 / 萃取),
    shows only the numbers of the item in it, and picks the item through a second window (背包 / 裝備欄).
-   It opens from the town's 強化工坊.
+   It opens from the 強化 button above the bag.
    v0.277: shared floating enhancement window (裝備強化).
    One window for every entry point (gear window, worn page, bag): pick a gear, see the star track for its +N,
    the stat increase of the next level, success / failure rates, the materials it uses, and enhance it.
@@ -253,7 +253,7 @@
     draw();if(typeof render==='function')render();
     return !!ok;
   };
-  // Opened from the town workshop, the bag or the gear window; without an id it starts on the first item that fits.
+  // Opened from the bag heading or the gear window; without an id it starts on the first item that fits.
   globalThis.openEnhanceWindow=function(id,kind){
     if(kind&&OPS.some(x=>x[0]===kind))op=kind;else if(id!=null)op='enhance';
     if(id!=null&&findGear(id)&&!fit(findGear(id)))return false;
