@@ -1,145 +1,39 @@
-/* Unified Town Hub (【城鎮】) & Battlefield Top-Right Statistics Modal. */
+/* Town facilities (【城鎮】) & Battlefield Top-Right Statistics Modal. */
 (() => {
   'use strict';
 
   const svg = (name, size = 18) => globalThis.__EMBERWILD_SKILL_ICONS?.svgFor?.('lucide:' + name, [], { size }) || '';
 
-  // Entrance pictures in data/art/town (built by tools/town-art/build.cjs); hidden when the art style is set to simple icons.
-  const TOWN_ART=new Set(['enhance','materials','boss','wishingLake','shop']);
-  const TOWN_ART_VER = '20261222-v0348';
-  const cardArt = id => TOWN_ART.has(id) && globalThis.EmberwildAvatars?.style !== 'simple' ? `<img class="town-hub-card-art" src="data/art/town/${id}.webp?v=${TOWN_ART_VER}" width="960" height="400" alt="" decoding="async" draggable="false" onerror="this.remove()">` : '';
-
-  let townSubMode = ''; // '' = hub cards, 'materials' = crafting materials, 'boss' = boss crafting, 'shop' = shop
+  // v0.354: 城鎮 has no page of its own; it opens on the shop. 'shop', 'materials' = crafting materials, 'boss' = boss crafting.
+  const TOWN_DEFAULT = 'shop';
+  let townSubMode = TOWN_DEFAULT;
 
   globalThis.currentTownSubMode = () => townSubMode;
 
-  globalThis.openTownHub = function (mode = '') {
-    townSubMode = mode || '';
+  globalThis.openTownHub = function (mode = TOWN_DEFAULT) {
     if (mode === 'boss' && globalThis.EmberwildStages && !EmberwildStages.isUnlocked('bossCraft')) {
       toast(EmberwildStages.requirementText('bossCraft'));
       return false;
     }
-    if (mode === 'materials' && typeof setCraftingSection === 'function') {
-      tab = 'town';
-      setCraftingSection('materials');
-      return true;
-    }
-    if (mode === 'boss' && typeof setCraftingSection === 'function') {
-      tab = 'town';
-      setCraftingSection('boss');
-      return true;
-    }
+    townSubMode = ['materials', 'boss'].includes(mode) ? mode : TOWN_DEFAULT;
     tab = 'town';
-    render();
+    if (townSubMode !== 'shop' && typeof setCraftingSection === 'function') setCraftingSection(townSubMode);
+    else render();
     return true;
   };
 
-  function townHubCardsHTML() {
-    const stages = globalThis.EmberwildStages;
-    const h = playerHero();
-    const bossUnlocked = stages ? stages.isUnlocked('bossCraft') : true;
-    const lakeUnlocked = stages ? stages.isUnlocked('wishingLake') : !!party?.wishingLake?.unlocked;
-    const lakeRem = globalThis.__EMBERWILD_WISHING_LAKE?.remaining?.() ?? 0;
-    const dust = typeof materialCount === 'function' ? materialCount('粉塵') : Number(h?.dust || 0);
-    const ore = typeof materialCount === 'function' ? materialCount('鍛鐵') : Number(h?.ore || 0);
-    const ether = typeof materialCount === 'function' ? materialCount('以太鍛鐵') : 0;
-
-    const enhanceUnlocked = stages ? stages.isUnlocked('enhance') : true;
-    const cards = [
-      {
-        id: 'enhance',
-        icon: 'hammer',
-        title: '強化工坊',
-        desc: '裝備強化、洗鍊、寶石鑲嵌、信物萃取與女神恩賜都在同一個視窗完成。',
-        meta: enhanceUnlocked ? '點擊中央裝備格選擇要改造的道具' : '可先進行洗鍊、鑲嵌、萃取與女神恩賜',
-        locked: false,
-        lockFeature: null,
-        action: `openEnhanceWindow()`,
-        btnLabel: '開啟強化工坊'
-      },
-      {
-        id: 'shop',
-        icon: 'store',
-        title: '商店',
-        desc: '使用金幣購買探索藥水與戰鬥補給，裝備強化、洗鍊與鑲嵌請到強化工坊。',
-        meta: `目前金幣 ${(h?.gold || 0).toLocaleString()}`,
-        locked: false,
-        lockFeature: null,
-        action: `openTownHub('shop')`,
-        btnLabel: '進入商店'
-      },
-      {
-        id: 'materials',
-        icon: 'anvil',
-        title: '素材製作',
-        desc: '將戰鬥與探索獲得的粉塵、鍛鐵與荒野素材製成進階鍛造材料與女神恩賜。',
-        meta: `持有：粉塵 ${dust.toLocaleString()} · 鍛鐵 ${ore.toLocaleString()} · 以太鍛鐵 ${ether.toLocaleString()}`,
-        locked: false,
-        lockFeature: null,
-        action: `openTownHub('materials')`,
-        btnLabel: '開啟素材製作'
-      },
-      {
-        id: 'boss',
-        icon: 'hammer',
-        title: 'BOSS 鍛造',
-        desc: '使用區域 BOSS 素材鍛造指定的怪物專屬裝備。',
-        meta: bossUnlocked ? '已解鎖 · 保底打造 BOSS 專屬裝備' : '',
-        locked: !bossUnlocked,
-        lockFeature: 'bossCraft',
-        action: `openTownHub('boss')`,
-        btnLabel: '開啟 BOSS 鍛造'
-      },
-      {
-        id: 'wishingLake',
-        icon: 'waves',
-        title: '許願湖',
-        desc: '每日投入多餘素材與道具，轉換為金幣、資源或裝備。',
-        meta: lakeUnlocked ? `今日剩餘 ${lakeRem} 次投入` : '',
-        locked: !lakeUnlocked,
-        lockFeature: 'wishingLake',
-        action: `openWishingLake()`,
-        btnLabel: '前往許願湖'
-      }
-    ];
-    const lakeReady = lakeUnlocked ? Math.max(0, Number(globalThis.wishingLakeReminder?.()?.ready) || 0) : 0;
-    const cardBadge = card => card.id === 'wishingLake' && !card.locked && lakeReady ? `<span class="number-badge town-card-badge" aria-label="許願湖提醒 ${lakeReady}">${lakeReady}</span>` : '';
-    // Place unlocked features first and not-yet-unlocked features at the end.
-    cards.sort((a, b) => Number(a.locked) - Number(b.locked));
-
-    return heading('TOWN / 城鎮', '城鎮') +
-      `<section class="town-hub-grid" aria-label="城鎮入口">${cards.map(card => `
-        <article class="town-hub-card ${card.locked ? 'is-stage-locked' : ''}" data-town-card="${card.id}">
-          <div>
-            ${cardArt(card.id)}
-            <div class="town-hub-card-head">
-              <h2 class="town-hub-card-title">${svg(card.icon, 18)}${esc(card.title)}${cardBadge(card)}</h2>
-            </div>
-            <p class="town-hub-card-desc">${esc(card.desc)}</p>
-          </div>
-          <div>
-            ${card.locked && stages ? stages.lockBadgeHTML(card.lockFeature) : `<div class="town-hub-card-meta">${esc(card.meta)}</div>`}
-            <div style="margin-top:10px">
-              <button type="button" class="${card.id === 'wishingLake' && !card.locked && lakeReady ? 'primary main-action' : ''}" onclick="${card.action}" ${card.locked ? 'disabled' : ''}>${card.locked ? '尚未解鎖' : esc(card.btnLabel)}</button>
-            </div>
-          </div>
-        </article>
-      `).join('')}</section>`;
-  }
-
   // v0.349: the facilities are tabs, so one opens straight from another. 強化工坊 and 許願湖 are windows and open over the
-  // current page. A locked facility has no tab; its card on the 城鎮 page shows the requirement.
+  // current page. A locked facility keeps its tab, greyed out; pressing it shows the requirement.
   function townTabsHTML(current) {
-    const unlocked = feature => globalThis.EmberwildStages ? EmberwildStages.isUnlocked(feature) : true;
+    const locked = feature => !!feature && !!globalThis.EmberwildStages && !EmberwildStages.isUnlocked(feature);
     const tabs = [
-      ['town', 'house', '城鎮', "openTownHub('')"],
-      ['enhance', 'hammer', '強化工坊', 'openEnhanceWindow()'],
       ['shop', 'store', '商店', "openTownHub('shop')"],
+      ['enhance', 'hammer', '強化工坊', 'openEnhanceWindow()'],
       ['materials', 'anvil', '素材製作', "openTownHub('materials')"],
-      unlocked('bossCraft') && ['boss', 'skull', 'BOSS 鍛造', "openTownHub('boss')"],
-      unlocked('wishingLake') && ['wishingLake', 'waves', '許願湖', 'openWishingLake()']
-    ].filter(Boolean);
-    return `<nav class="game-subtabs town-tabs" aria-label="城鎮設施">${tabs.map(([id, icon, label, action]) => `<button type="button" data-town-tab="${id}" class="${id === current ? 'active' : ''}" onclick="${action}" ${id === current ? 'aria-current="page"' : ''}><span class="game-nav-label">${svg(icon, 18)}${label}</span>${id === 'wishingLake' ? globalThis.taskReminderHTML?.('wishingLake') || '' : ''}</button>`).join('')}</nav>`;
+      ['boss', 'skull', 'BOSS 鍛造', "openTownHub('boss')", 'bossCraft'],
+      ['wishingLake', 'waves', '許願湖', 'openWishingLake()', 'wishingLake']
+    ].map(row => [...row.slice(0, 4), row[4], locked(row[4])]).sort((a, b) => a[5] - b[5]);
+    return `<nav class="game-subtabs town-tabs" aria-label="城鎮設施">${tabs.map(([id, icon, label, action, feature, lock]) => `<button type="button" data-town-tab="${id}" class="${lock ? 'is-locked' : id === current ? 'active' : ''}" onclick="${lock ? `toast(EmberwildStages.requirementText('${feature}'))` : action}" ${lock ? `aria-label="${label}，尚未解鎖"` : id === current ? 'aria-current="page"' : ''}><span class="game-nav-label">${svg(lock ? 'lock' : icon, 18)}${label}</span>${id === 'wishingLake' && !lock ? globalThis.taskReminderHTML?.('wishingLake') || '' : ''}</button>`).join('')}</nav>`;
   }
 
   globalThis.townView = function () {
@@ -149,10 +43,7 @@
       inner = inner.replace(/<div class="actions" role="group" aria-label="製作分類">[\s\S]*?<\/div>/g, '');
       return inner;
     }
-    if (townSubMode === 'shop') {
-      return typeof shopView === 'function' ? shopView() : '';
-    }
-    return townHubCardsHTML();
+    return typeof shopView === 'function' ? shopView() : '';
   };
 
   // === Battlefield Top-Right Statistics & Contribution Modal ===
@@ -190,7 +81,7 @@
     return true;
   };
 
-  // Hook into render() so tab === 'town' renders townView() and crafting/shop get a return-to-town bar.
+  // Hook into render() so tab === 'town' renders townView() and crafting/shop get the facility tabs.
   // page-trail.js, the outermost render wrapper, keeps the scroll position while the same facility is redrawn.
   const baseRender = render;
   render = function (...args) {
@@ -202,7 +93,8 @@
       if (main && prevTab === 'town') {
         const subtabs = globalThis.gameSubtabsHTML?.(tab) || '';
         const tut = typeof tutorial === 'function' ? tutorial() : '';
-        main.innerHTML = subtabs + townTabsHTML(townSubMode || 'town') + tut + townView();
+        main.innerHTML = subtabs + townTabsHTML(townSubMode) + tut + townView();
+        globalThis.EmberwildPageMarks?.sync();
       }
       refreshBattleStatisticsModal();
       return out;
@@ -218,11 +110,11 @@
     return out;
   };
 
-  // Hook setTab so 'statistics' opens the battlefield statistics modal and 'town' resets submode.
+  // Hook setTab so 'statistics' opens the battlefield statistics modal and 'town' opens its default facility.
   const baseSetTab = setTab;
   setTab = function (id, ...rest) {
     if (id === 'statistics') return openBattleStatisticsModal();
-    if (id === 'town') townSubMode = '';
+    if (id === 'town') townSubMode = TOWN_DEFAULT;
     return baseSetTab(id, ...rest);
   };
 

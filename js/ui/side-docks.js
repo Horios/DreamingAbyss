@@ -219,6 +219,8 @@
     closeDockDetail();
   },true);
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDockDetail();});
+  // The battlefield refresh updates the overview (gold, experience, bag) without redrawing the page.
+  globalThis.refreshSideDock=()=>{if(document.body.classList.contains('dock-left'))apply(true);};
   const renderBase=render;
   render=function(...args){
     const out=renderBase.apply(this,args);

@@ -1,4 +1,4 @@
-/* Streamlined UI styles: 4-tab navigation polish, Town/Workshop hub cards,
+/* Streamlined UI styles: 4-tab navigation polish, Town facility tabs,
    4-stage locked indicators, muted zero-resource controls, unified gear modal,
    character level milestones, battlefield stats modal, and bestiary extraction tags. */
 
@@ -207,65 +207,9 @@ dialog#modal.gear-unified-dialog {
   gap: 8px;
 }
 
-/* === Town / Workshop Unified Hub === */
-.town-hub-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
-.town-hub-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 16px;
-  border-radius: 10px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-  background: var(--panel, rgba(255, 255, 255, 0.03));
-  transition: border-color 0.18s ease, transform 0.18s ease;
-}
-.town-hub-card:not(.is-stage-locked):hover {
-  border-color: var(--gold, #e5c07b);
-  transform: translateY(-1px);
-}
-/* Entrance picture: fills the card's width up to its printed inner border. */
-.town-hub-card-art {
-  display: block;
-  width: calc(100% + 20px);
-  height: auto;
-  aspect-ratio: 12 / 5;
-  object-fit: cover;
-  margin: -10px -10px 12px;
-  border-radius: 5px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-}
-.town-hub-card.is-stage-locked .town-hub-card-art {
-  filter: grayscale(1) brightness(.62);
-}
-.town-hub-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.town-hub-card-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0;
-}
-.town-hub-card-desc {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted, #9aa4b2);
-  line-height: 1.5;
-}
-.town-hub-card-meta {
-  font-size: 12px;
-  color: var(--gold, #e5c07b);
+/* A town facility that is not open yet keeps its tab, greyed out. */
+.town-tabs>button.is-locked {
+  opacity: .55;
 }
 
 /* === Character Level & Equipment Skill Slot Milestones === */

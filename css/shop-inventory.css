@@ -26,15 +26,15 @@
 .shop-category-tabs button{border:1px solid var(--line);padding:7px 12px;text-align:center}
 .shop-product-row>.actions>button{width:auto!important;max-width:100%;flex:0 1 auto!important}
 .inventory-item-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:36px}
-.layout>main:has(.account-item-list){overflow-y:auto;scrollbar-gutter:stable}
-.layout>main:has(.account-item-list)>.panel{flex:0 0 auto;overflow:visible;min-height:0}
+.layout>main[data-holds~="account-item-list"]{overflow-y:auto;scrollbar-gutter:stable}
+.layout>main[data-holds~="account-item-list"]>.panel{flex:0 0 auto;overflow:visible;min-height:0}
 
 .account-material-row{grid-template-columns:minmax(180px,1.3fr) minmax(180px,2fr) 78px minmax(190px,1.4fr);padding:8px 9px;border:1px solid var(--line);background:rgba(255,255,255,.015);border-radius:4px;min-height:70px;gap:10px}
 .account-material-row .sell-controls{display:grid;grid-template-columns:minmax(56px,70px) auto auto;gap:5px}
 .account-material-row .sell-controls input{width:100%;min-width:0;height:28px;font-size:11px}
 .account-material-row .sell-controls button{padding:3px 7px;height:28px;font-size:11px}
-.layout>main:has(.account-material-row){overflow-y:auto;scrollbar-gutter:stable}
-.layout>main:has(.account-material-row)>.panel{flex:0 0 auto;overflow:visible;min-height:0}
+.layout>main[data-holds~="account-material-row"]{overflow-y:auto;scrollbar-gutter:stable}
+.layout>main[data-holds~="account-material-row"]>.panel{flex:0 0 auto;overflow:visible;min-height:0}
 @media(max-width:1100px){.account-material-row{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 68px}.account-material-row .sell-controls{grid-column:1/-1;justify-content:end}}
 @media(max-width:700px){.account-material-row{grid-template-columns:minmax(0,1fr) auto}.account-material-row .sell-controls{justify-content:stretch}}
 
@@ -54,7 +54,7 @@
 @media(max-width:700px){.account-material-row,.account-item-row{grid-template-columns:minmax(0,1fr) 112px}}
 
 .account-material-groups,.shop-catalog-scroll{container-type:inline-size}
-.layout>main:has(.account-item-list)>.panel{container-type:inline-size}
+.layout>main[data-holds~="account-item-list"]>.panel{container-type:inline-size}
 @container(max-width:400px){
   .account-material-row,.account-item-row{grid-template-columns:minmax(0,1fr)}
   .account-material-row .sell-controls{grid-column:1;display:flex;flex-wrap:wrap;justify-content:flex-start}

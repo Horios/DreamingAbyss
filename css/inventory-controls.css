@@ -34,6 +34,6 @@
 
 /* Backpack: keep one document scroll and the long gear list scroll;
    do not stack a scrolling character panel around a scrolling detail pane. */
-.layout>main:has(.gear-management-panel){overflow-y:auto;scrollbar-gutter:stable}
+.layout>main[data-holds~="gear-management-panel"]{overflow-y:auto;scrollbar-gutter:stable}
 .page-owner-panel:has(.gear-management-panel){height:auto;max-height:none;min-height:0;overflow:visible}
 .page-owner-content:has(>.gear-management-panel){flex:none;height:auto;min-height:0;max-height:none;overflow:visible;scrollbar-gutter:auto}

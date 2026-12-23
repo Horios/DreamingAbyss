@@ -1583,29 +1583,8 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 
 /* ============================================================================
-   10. TOWN HUB, GEAR MODALS, OFFLINE SETTLEMENT, QUESTS & FLOATING TAGS
+   10. GEAR MODALS, OFFLINE SETTLEMENT, QUESTS & FLOATING TAGS
    ============================================================================ */
-.town-hub-card{
-  background-color:var(--paper-card)!important;
-  background-image:
-    linear-gradient(180deg,rgba(255,253,248,.62),rgba(218,204,178,.16)),
-    url('../data/art/ui/cardstock-linen.webp')!important;
-  background-size:100% 100%,220px 220px!important;
-  border:2px solid var(--paper-card-ink)!important;
-  border-radius:9px!important;
-  color:var(--text)!important;
-  box-shadow:
-    inset 0 0 0 3px #fbf8f0,
-    inset 0 0 0 4px color-mix(in srgb,var(--line-strong) 42%,transparent),
-    0 2px 0 var(--paper-card-edge),
-    0 4px 0 var(--paper-card-ink),
-    0 6px 12px rgba(42,30,16,.14)!important;
-}
-.town-hub-card:not(.is-stage-locked):hover{
-  border-color:var(--gold)!important;
-  transform:translateY(-2px);
-}
-.town-hub-card-meta{color:var(--gold)!important;font-weight:700}
 
 .char-milestone-card,
 .gear-op-drawer,
@@ -1919,7 +1898,6 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] .companion-character-card,
 :root[data-ui-theme="night"] .roster-team-slot,
 :root[data-ui-theme="night"] .bestiary-card,
-:root[data-ui-theme="night"] .town-hub-card,
 :root[data-ui-theme="night"] .character-full-portrait,
 :root[data-ui-theme="night"] #app .talent-root{
   background-color:#2b231b!important;
@@ -2419,7 +2397,7 @@ button.item-slot:not(.item-slot-empty):hover,
 :root:not(#tabletop-none) #app .prologue-task button.primary:not(:disabled):hover,
 :root:not(#tabletop-none) :is(dialog:not(:has(.gear-modal-primary-actions)),#enhance-window,.offline-settlement,.story-window,.gear-modal-primary-actions) button.primary:not(:disabled):not([aria-pressed]):not([role="tab"]):not(.bag-tab):hover{background-color:var(--primary-hover)!important}
 /* 劇情任務列出現時，主要動作是任務列上的按鈕。 */
-:root:not(#tabletop-none) #app main:has(.prologue-task button.primary:not(:disabled)) button.main-action:not(:disabled){
+:root:not(#tabletop-none) #app main:is([data-holds~="prologue-action"],.prologue-task button.primary:not(:disabled)) button.main-action:not(:disabled){
   background-color:var(--control)!important;
   color:var(--gold)!important;
   border-color:var(--gold)!important;

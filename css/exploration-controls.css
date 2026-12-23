@@ -32,7 +32,6 @@
 #app .global-battle-journal .battle-log-stream{flex:1 1 0;min-height:0!important;overflow:auto!important}
 @media(min-width:901px){
  #app .global-battle-journal{grid-template-rows:auto minmax(100px,1fr) 7px minmax(0,var(--journal-loot-height))!important}
- #app .global-battle-journal:has(.journal-loot-compact:not([open])){grid-template-rows:auto minmax(100px,1fr) 7px auto!important}
 }
 @media(max-width:900px){
  #app .text-battle-layout{overflow:visible!important;display:flex!important;flex-direction:column}

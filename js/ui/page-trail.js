@@ -10,7 +10,7 @@
   let trail=[],current=null,restore=null,drawn=null,depth=Math.max(0,Number(history.state?.[STATE])||0),moving=0,queued=false;
 
   function view(){
-    const sub=tab==='town'?globalThis.currentTownSubMode?.()||'':tab==='story'?globalThis.currentStoryCategory?.()||'main':'';
+    const sub=tab==='town'?globalThis.currentTownSubMode?.()||'shop':tab==='story'?globalThis.currentStoryCategory?.()||'main':'';
     return {key:sub?tab+'/'+sub:tab,tab,sub,top:0};
   }
   function track(){
@@ -141,6 +141,7 @@
   render=function(...args){
     const before=playing()&&main()?view().key:null,shown=drawn,top=main()?.scrollTop||0;
     const out=renderBase.apply(this,args);
+    globalThis.EmberwildPageMarks?.sync();
     globalThis.applyCollapsibleSections?.();
     const el=main(),now=playing()&&el?view():null;
     if(now&&!restore){if(shown===now.key&&before===now.key)el.scrollTop=top;else if(now.tab==='town')el.scrollTop=0;}

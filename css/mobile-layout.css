@@ -8,7 +8,7 @@
   html,body{width:100%;height:100%;overflow:hidden;scrollbar-gutter:auto}
   body{display:flex;flex-direction:column;height:100dvh}
   #preview-build-banner{position:static!important;flex:0 0 auto;padding:max(4px,env(safe-area-inset-top)) 10px 4px!important;border-radius:0!important;text-align:center;box-shadow:none!important}
-  body:has(>#preview-build-banner)>header{padding-top:2px}
+  body:is(.has-preview-banner,#preview-banner-weight)>header{padding-top:2px}
   /* v0.119: one header row; the utility buttons that do not fit live in the ⋯ menu (responsive.css). */
   body>header{height:auto;min-height:0;flex:0 0 auto;padding:max(2px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 1px max(10px,env(safe-area-inset-left));gap:8px;flex-wrap:nowrap;overflow:visible}
   header .brand{flex:1 1 auto;margin:0;min-width:0}header .brand span{font-size:18px}header .brand small{font-size:9px;letter-spacing:1px}

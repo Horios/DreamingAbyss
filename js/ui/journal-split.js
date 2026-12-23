@@ -8,9 +8,6 @@
       --journal-loot-height:180px;
       grid-template-rows:auto minmax(0,1fr) 7px var(--journal-loot-height) auto!important;
     }
-    .global-battle-journal:has(.journal-loot-compact:not([open])){
-      grid-template-rows:auto minmax(0,1fr) 7px auto auto!important;
-    }
     .global-battle-journal #liveLog{min-height:0!important;}
     .global-battle-journal .battle-log-stream{
       height:100%!important;min-height:0!important;max-height:none!important;

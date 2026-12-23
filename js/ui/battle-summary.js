@@ -185,8 +185,18 @@
   }
   return {key:'other:'+entry.name,icon:entry.polarity==='debuff'?'shield-alert':'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
  }
+ // v0.354: the icons are checked 20 times a second for every unit, so this reads only the unit's statuses and shield.
+ // Going through inspect() worked out every combat stat and skill text of the whole field for each icon row.
+ function statusUnit(id,side){
+  const read=()=>{
+   const ally=side==='ally',ended=terminal?.owner===party&&(!foes.length||terminal.units===foes)?terminal:null;
+   const unit=!party?null:ally?heroes().find(h=>heroKey(h)===String(id)):(ended?.units||foes).find(e=>key(e)===String(id));
+   return unit&&finite(unit.hp)>0?{shield:Math.max(0,finite(unit.shield)),statuses:statusList({id:String(id),unit},ally)}:null;
+  };
+  return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.combat(read):read();
+ }
  function statusGroups(id,side){
-  const d=globalThis.EmberwildBattleSummary.inspect(id,side);if(!d||!d.alive)return [];
+  const d=statusUnit(id,side);if(!d)return [];
   const statBuffs=[],statDebuffs=[],specials=new Map();
   for(const entry of d.statuses||[]){
    if(isPureStatStatus(entry)){
@@ -236,27 +246,9 @@
   if(!modal.open)modal.showModal();
   return true;
  }
- function inspect(id,side){
-  const s=snapshot(),ally=side==='ally',rows=ally?s.allies:s.units,row=rows.find(x=>x.id===String(id));if(!row)return null;
-  const u=row.unit,v=ally?battleStats(u):enemyBattleStats({...u}),skills=[],statuses=[];
-  if(ally){
-   const S=globalThis.__EMBERWILD_SKILLS;
-   for(const sk of S.system().definitions){
-    if(sk.type==='passive'||!S.learned(u,sk))continue;
-    const a=EmberwildSkillSystem.adapterFor(sk,u.job),configured=(sk.type==='support'?u.supportSlots:sk.type==='proc'?u.procSlots:u.active)?.includes(sk.id),box=sk.type==='support'?supportCooldowns:actorCooldowns;
-    skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||(a.kind==='support'?supportSkillDetail(u.job,a.index,u):coreSkillDetail(u.job,sk.id,u))),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
-   }
-   for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
-  }else{
-   const assignment=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===u.monsterId)?.skillAssignments||[],box=globalThis.EmberwildEnemyCombatState?.pack()?.[u.id]||{};
-   for(const a of assignment){
-    const sk=sharedSkillById(a.skillId);if(!sk)continue;
-    const configured=sk.meta?.partnerId==null&&u.lv>=(sk.requiredLevel||0)+1&&sharedSkillScopeAllowsEnemy(sk.usageScope,u.kind);
-    skills.push({id:sk.id,name:sk.name,type:sk.activation,configured,remaining:cooldownLeft(box,sk.id),cooldown:sk.cooldown,detail:sk.meta.description||`${ELEMENTS[sk.element]||sk.element}屬性 · 倍率 ${pct(sk.power)} · 最多 ${sk.maxTargets} 目標`});
-   }
-   const trait=globalThis.EmberwildMonsterTraits?.[u.monsterId];
-   if(trait)skills.push({id:trait.id,name:trait.title,type:'passive',configured:true,remaining:0,cooldown:0,detail:trait.summary});
-  }
+ // The statuses shown on one unit. inspect() adds its stats and skill texts; the status icons need only this list.
+ function statusList(row,ally){
+  const u=row.unit,statuses=[];
   for(const h of heroes())for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
    statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h),sourceType:'passive',passiveId:sk.id,passiveEffects:sk.effects||[]});
   }
@@ -285,6 +277,30 @@
   }
   // Party-wide timed boosts apply to every active member; show their real remaining time.
   if(ally&&heroes().includes(u))for(const b of globalThis.EmberwildTimedBoosts?.active(party)||[])statuses.push({name:b.name,polarity:'buff',detail:(EmberwildTimedBoosts.LABELS[b.boostType]||b.boostType)+'＋'+b.bonusPercent+'% · 全隊',clock:'現實時間',clockType:'wall',remaining:EmberwildTimedBoosts.remainingMs(b)/1000,source:'全隊',sourceType:'timedBoost',boostKind:b.boostType});
+  return statuses;
+ }
+ function inspect(id,side){
+  const s=snapshot(),ally=side==='ally',rows=ally?s.allies:s.units,row=rows.find(x=>x.id===String(id));if(!row)return null;
+  const u=row.unit,v=ally?battleStats(u):enemyBattleStats({...u}),skills=[],statuses=[];
+  if(ally){
+   const S=globalThis.__EMBERWILD_SKILLS;
+   for(const sk of S.system().definitions){
+    if(sk.type==='passive'||!S.learned(u,sk))continue;
+    const a=EmberwildSkillSystem.adapterFor(sk,u.job),configured=(sk.type==='support'?u.supportSlots:sk.type==='proc'?u.procSlots:u.active)?.includes(sk.id),box=sk.type==='support'?supportCooldowns:actorCooldowns;
+    skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||(a.kind==='support'?supportSkillDetail(u.job,a.index,u):coreSkillDetail(u.job,sk.id,u))),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
+   }
+   for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
+  }else{
+   const assignment=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===u.monsterId)?.skillAssignments||[],box=globalThis.EmberwildEnemyCombatState?.pack()?.[u.id]||{};
+   for(const a of assignment){
+    const sk=sharedSkillById(a.skillId);if(!sk)continue;
+    const configured=sk.meta?.partnerId==null&&u.lv>=(sk.requiredLevel||0)+1&&sharedSkillScopeAllowsEnemy(sk.usageScope,u.kind);
+    skills.push({id:sk.id,name:sk.name,type:sk.activation,configured,remaining:cooldownLeft(box,sk.id),cooldown:sk.cooldown,detail:sk.meta.description||`${ELEMENTS[sk.element]||sk.element}屬性 · 倍率 ${pct(sk.power)} · 最多 ${sk.maxTargets} 目標`});
+   }
+   const trait=globalThis.EmberwildMonsterTraits?.[u.monsterId];
+   if(trait)skills.push({id:trait.id,name:trait.title,type:'passive',configured:true,remaining:0,cooldown:0,detail:trait.summary});
+  }
+  statuses.push(...statusList(row,ally));
   const controls=globalThis.EmberwildControlState?.states?.[u.id]||{},max=ally?v.hp:row.max,hp=Math.max(0,Math.min(max,finite(u.hp)));
   const same=rows.filter(x=>x.unit.name===u.name),name=ally?characterName(u):u.name+(same.length>1?same.indexOf(row)+1:'');
   return {id:row.id,side:ally?'ally':'enemy',name,level:u.lv,kind:ally?(u.companionId===undefined?'主角':'夥伴'):({normal:'普通怪物',elite:'菁英怪物',boss:'BOSS',final:'最終 BOSS'}[u.kind]||'怪物'),alive:hp>0,hp,max,shield:Math.max(0,finite(u.shield)),controlShield:Math.max(0,finite(controls.polymorph?.shield)),element:ally?weaponElement(u):u.element,race:ally?null:u.race,stats:{...v},skills,statuses};
@@ -338,6 +354,25 @@
    for(const a of [...fresh.attributes])old.setAttribute(a.name,a.value);if(!fresh.hasAttribute('style'))old.removeAttribute('style');fresh.replaceWith(old);
   }
  }
+ // v0.354: updates the drawn field in place when it still shows the same units. Replacing every card made the browser
+ // work out the styles of the whole field again on each action, right while the damage numbers were moving.
+ // The portraits and the running effects belong to the effect code and are left alone, as in adoptField().
+ const EFFECT_NODES='.battle-fx,.battle-number-layer,.seconds-cast-pop',KEPT_NODES='.unit[data-combat-id] .battle-enemy-icon';
+ const unitIds=field=>[...field.querySelectorAll('.unit')].map(n=>n.dataset.combatId||'summon:'+n.dataset.summonId).join('|');
+ function patchNode(old,fresh){
+  if(old.nodeType!==1){if(old.nodeValue!==fresh.nodeValue)old.nodeValue=fresh.nodeValue;return;}
+  if(old.matches(KEPT_NODES))return;
+  for(const a of [...fresh.attributes])if(old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);
+  for(const a of [...old.attributes])if(!a.name.startsWith('data-')&&!fresh.hasAttribute(a.name))old.removeAttribute(a.name);
+  const now=[...old.childNodes].filter(n=>n.nodeType!==1||!n.matches(EFFECT_NODES)),next=[...fresh.childNodes];
+  if(now.length===next.length&&now.every((n,i)=>n.nodeName===next[i].nodeName)){now.forEach((n,i)=>patchNode(n,next[i]));return;}
+  const effectNodes=[...old.childNodes].filter(n=>!now.includes(n));old.replaceChildren(...next,...effectNodes);
+ }
+ function patchField(oldField,freshField){
+  if(globalThis.EmberwildBattleEffects?.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length)return true;
+  if(unitIds(oldField)!==unitIds(freshField))return false;
+  patchNode(oldField,freshField);return true;
+ }
  // Splits the battle page into its field and everything else. The field markup ends at its matching </div>.
  function splitBattleView(html){
   const start=html.indexOf('<div class="squad-field');if(start<0)return null;
@@ -349,7 +384,25 @@
  let stageRest=null;
  // The heading's battle clock changes with every action; it is compared without its time and written in place.
  const HEADING_CLOCK=/(<div class="heading">[\s\S]*?<span class="tag">)[^<]*<\/span>/;
- const stageKey=()=>{try{return tab==='battle'&&party?splitBattleView(battleView())?.rest.replace(HEADING_CLOCK,'$1')??null:null;}catch{return null;}};
+ // v0.354: gold, experience and the hunting bonus change with every defeated monster, which used to redraw the whole app
+ // on each kill. They are written in place too; a level up and everything else a reward changes still redraw the page,
+ // at the latest when the encounter ends.
+ const LIVE_PARTS=[[/<div class="seconds-battle-title">[\s\S]*?<\/span><\/div><\/div>/,'.seconds-battle-title'],[/<div class="player-exp-bar"[\s\S]*?<\/span><\/div>/,'.player-exp-bar']];
+ const STAGE_PACING=/<div class="drop-pacing-status"[^>]*>[\s\S]*?<\/div>/,LEVEL=/人物等級 Lv\.\d+/;
+ const liveParts=rest=>LIVE_PARTS.map(([part])=>rest.match(part)?.[0]||'');
+ const stageStatic=rest=>LIVE_PARTS.reduce((html,[part])=>html.replace(part,m=>m.match(LEVEL)?.[0]||''),rest.replace(HEADING_CLOCK,'$1').replace(STAGE_PACING,''));
+ let stageLive=[];
+ const stageKey=()=>{try{const rest=tab==='battle'&&party?splitBattleView(battleView()).rest:null;stageLive=rest===null?[]:liveParts(rest);return rest===null?null:stageStatic(rest);}catch{return null;}};
+ function patchLiveParts(parts){
+  let changed=false;
+  parts.forEach((html,i)=>{
+   if(!html||html===stageLive[i])return;
+   const node=document.querySelector('#app>.layout>main:not(.side-dock) '+LIVE_PARTS[i][1]);if(!node)return;
+   const box=document.createElement('template');box.innerHTML=html;node.replaceWith(box.content);changed=true;
+  });
+  stageLive=parts;
+  if(changed){globalThis.refreshDropPacingStatus?.();globalThis.refreshSideDock?.();}
+ }
  const renderBase=render;
  render=function(...args){
   if(globalThis.__EMBERWILD_OFFLINE_SILENT)return renderBase(...args);
@@ -371,7 +424,7 @@
   if(globalThis.__EMBERWILD_OFFLINE_SILENT||tab!=='battle'||!party||stageRest===null||globalThis.isEmberwildUIInteracting?.())return false;
   const oldField=document.querySelector('#app .squad-field');if(!oldField)return false;
   let parts;try{parts=splitBattleView(battleView());}catch{return false;}
-  if(parts){const clock=parts.rest.match(HEADING_CLOCK);parts.rest=parts.rest.replace(HEADING_CLOCK,'$1');parts.clock=clock?.[0]?.replace(/<[^>]+>/g,'')??null;}
+  if(parts){const clock=parts.rest.match(HEADING_CLOCK);parts.live=liveParts(parts.rest);parts.rest=stageStatic(parts.rest);parts.clock=clock?.[0]?.replace(/<[^>]+>/g,'')??null;}
   if(!parts||parts.rest!==stageRest)return false;
   const template=document.createElement('template');template.innerHTML=parts.field;
   const freshField=template.content.firstElementChild;if(!freshField)return false;
@@ -380,7 +433,8 @@
   const held=globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL=[];
   try{refreshJournalOnly();}finally{globalThis.__EMBERWILD_HELD_JOURNAL_SCROLL=null;}
   if(parts.clock!==null){const tag=document.querySelector('#app .heading>.tag');if(tag&&tag.textContent!==parts.clock)tag.textContent=parts.clock;}
-  oldField.replaceWith(freshField);adoptField(oldField,freshField);
+  patchLiveParts(parts.live);
+  if(!patchField(oldField,freshField)){oldField.replaceWith(freshField);adoptField(oldField,freshField);}
   retainedField=document.querySelector('.squad-field')||retainedField;
   // One layout now serves the journal scroll restore and the effects' measurements together.
   for(const settle of held)settle();

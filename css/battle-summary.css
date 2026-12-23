@@ -55,7 +55,6 @@
  #app .global-battle-journal #liveLog{flex:1;min-width:0}
  #app .global-battle-journal>.battle-summary,#app .global-battle-journal>.journal-resizer{flex:none}
  #app .global-battle-journal>.mobile-journal-loot{display:block;flex:none;min-height:0;max-height:var(--journal-loot-height);overflow:hidden}
- #app .global-battle-journal:has(.journal-loot-compact[open])>.mobile-journal-loot{height:var(--journal-loot-height)}
  #app .global-battle-journal .mobile-loot-body{display:block;height:100%;min-height:0}
  #app .global-battle-journal.journal-details-collapsed>.mobile-journal-report{display:none}
 }

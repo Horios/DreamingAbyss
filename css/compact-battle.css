@@ -1,6 +1,6 @@
 /* v0.283 Compact exploration page: on desktop the whole battle page fits most screens without scrolling. */
 @media(min-width:901px){
-  #app>.layout>main:has(.seconds-battlefield){padding-top:8px!important;padding-bottom:8px!important}
+  #app>.layout>main[data-holds~="seconds-battlefield"]{padding-top:8px!important;padding-bottom:8px!important}
   #app .seconds-battle-header{min-height:0!important;padding:5px 10px!important;margin-bottom:6px!important}
   #app .seconds-battle-header .seconds-toolbar-actions button{min-height:30px!important;height:30px;padding:2px 9px!important;font-size:var(--fs-sm)}
   #app .seconds-destination-bar{margin-bottom:6px!important;gap:6px!important}
@@ -36,13 +36,13 @@
 /* The battlefield fills the page height; on tall screens the spare height spreads between the two sides instead of
    collecting under the field. */
 @media(min-width:901px){
-  #app>.layout>main:has(.seconds-battlefield){display:flex!important;flex-direction:column!important}
-  #app>.layout>main:has(.seconds-battlefield)>.text-battle-layout{flex:1 0 auto!important;display:flex!important;flex-direction:column!important}
-  #app>.layout>main:has(.seconds-battlefield)>.text-battle-layout>.party-combat{flex:1 0 auto!important;display:flex!important;flex-direction:column!important}
+  #app>.layout>main[data-holds~="seconds-battlefield"]{display:flex!important;flex-direction:column!important}
+  #app>.layout>main[data-holds~="seconds-battlefield"]>.text-battle-layout{flex:1 0 auto!important;display:flex!important;flex-direction:column!important}
+  #app>.layout>main[data-holds~="seconds-battlefield"]>.text-battle-layout>.party-combat{flex:1 0 auto!important;display:flex!important;flex-direction:column!important}
   #app .party-combat .squad-field.seconds-battlefield{flex:1 0 auto!important;justify-content:space-evenly!important}
 }
 @media(min-width:901px){
-  #app>.layout>main:has(.seconds-battlefield){row-gap:12px!important;padding-top:6px!important;padding-bottom:6px!important}
+  #app>.layout>main[data-holds~="seconds-battlefield"]{row-gap:12px!important;padding-top:6px!important;padding-bottom:6px!important}
   #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{padding:4px 10px!important}
   #app .seconds-battlefield .seconds-side-head{padding:0 2px 2px!important}
   #app .seconds-party-hp{padding-top:0!important}

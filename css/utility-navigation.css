@@ -12,4 +12,4 @@
 }
 /* Pages adds a fixed version badge at the top right. Keep desktop utility
    buttons outside its footprint; phones already place the badge in normal flow. */
-@media(min-width:901px){body.in-game:has(>#preview-build-banner)>header{padding-right:160px}}
+@media(min-width:901px){body.in-game:is(.has-preview-banner,#preview-banner-weight)>header{padding-right:160px}}

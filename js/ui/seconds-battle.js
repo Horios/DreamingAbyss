@@ -75,9 +75,11 @@
   return statusIconHTML(unitId,side,title(x),groups,{compact});
  }
  function syncStatusStrips(){
+  // A card shows its statuses twice (icon strip and status face); both use one lookup.
+  const found=new Map(),groupsOf=(unitId,side)=>{const k=side+'|'+unitId;if(!found.has(k))found.set(k,EmberwildBattleSummary.statusGroups?.(unitId,side)||[]);return found.get(k);};
   for(const strip of document.querySelectorAll('[data-status-strip],[data-status-face]')){
    const compact=strip.hasAttribute('data-status-strip'),unitId=compact?strip.dataset.statusStrip:strip.dataset.statusFace,side=strip.dataset.statusSide||'enemy';
-   const groups=EmberwildBattleSummary.statusGroups?.(unitId,side)||[],sig=statusSignature(groups);
+   const groups=groupsOf(unitId,side),sig=statusSignature(groups);
    if(strip.dataset.statusSig===sig)continue;
    strip.dataset.statusSig=sig;
    strip.innerHTML=statusIconHTML(unitId,side,strip.dataset.statusLabel||'',groups,{compact});

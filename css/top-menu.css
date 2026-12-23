@@ -28,7 +28,7 @@
 @media(max-width:900px){.game-menu-title{display:none}.game-subtabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:6px}.game-subtabs>button{flex:0 0 auto;font-size:12px;min-height:30px}}
 .game-subtabs>button.active,.game-subtabs>button.active:hover{background:var(--panel)!important;color:var(--gold)!important;border-color:var(--gold)!important}
 /* The battle header already names the current map. */
-#app main:has(.seconds-battle-header)>.heading{display:none!important}
+#app main[data-holds~="seconds-battle-header"]>.heading{display:none!important}
 /* The top-right corner stays empty in game: save sits beside Settings, gold follows the experience bar,
    and import/export live under Settings → 存檔. The header import remains only on the title screen. */
 header #wallet{display:none!important}

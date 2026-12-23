@@ -97,7 +97,7 @@
   .side-dock-body .worn-loadout-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 @container (min-width:520px){
-  .side-dock-body .town-hub-grid,.side-dock-body .token-grid,.side-dock-body .shop-grid,.side-dock-body .quest-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
+  .side-dock-body .token-grid,.side-dock-body .shop-grid,.side-dock-body .quest-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
 }
 /* Daily commissions on the 總覽 page: one compact row per task, sized for the narrow column. */
 #app .dock-daily{list-style:none!important;margin:0;padding:0!important;display:grid;gap:8px}

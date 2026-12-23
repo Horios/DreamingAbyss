@@ -6,4 +6,3 @@
 #app main .is-collapsed>h2.collapsible-title::before{transform:rotate(-90deg)}
 #app main .panel.is-collapsed>:not(h2:first-child){display:none!important}
 #app main .is-collapsible>h2.collapsible-title:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
-.town-card-badge{margin-left:6px;vertical-align:middle}

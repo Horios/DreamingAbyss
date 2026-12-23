@@ -1,7 +1,7 @@
 /* On #app, so the picture also covers the space #app reserves for its scrollbar. */
-#app:has(>.title-screen){--title-scrim:rgba(14,11,8,.34),rgba(14,11,8,.62);--title-halo:#0e0b08;background:linear-gradient(180deg,var(--title-scrim)),url('../data/art/backgrounds/map0.webp') center/cover no-repeat var(--bg)}
+#app[data-holds~="title-screen"]{--title-scrim:rgba(14,11,8,.34),rgba(14,11,8,.62);--title-halo:#0e0b08;background:linear-gradient(180deg,var(--title-scrim)),url('../data/art/backgrounds/map0.webp') center/cover no-repeat var(--bg)}
 #app>.title-screen{height:100%;overflow:auto;display:grid;place-items:center;padding:24px}
-:root[data-ui-theme="paper"] #app:has(>.title-screen){--title-scrim:rgba(247,241,227,.42),rgba(247,241,227,.7);--title-halo:#fbf6ea}
+:root[data-ui-theme="paper"] #app[data-holds~="title-screen"]{--title-scrim:rgba(247,241,227,.42),rgba(247,241,227,.7);--title-halo:#fbf6ea}
 /* The forest picture shows behind the title; only the save slots and the help text sit on their own cards. */
 :root:not(#tabletop-none) #app .title-screen-card{width:min(100%,680px);padding:clamp(12px,3vw,28px);border:0!important;background:none!important;box-shadow:none!important;text-align:center}
 .title-screen-card>h1,.title-screen-card>.eyebrow{color:var(--text);text-shadow:0 0 6px var(--title-halo),0 0 18px var(--title-halo),0 2px 30px var(--title-halo)}

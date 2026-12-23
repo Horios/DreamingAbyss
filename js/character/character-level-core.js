@@ -76,11 +76,17 @@ function ensureLevelSettings(settings){
 ensureLevelSettings(GAMEPLAY_SETTINGS_DEFAULTS);
 ensureLevelSettings(GAMEPLAY_SETTINGS);
 
+let normalizedLevel=null,normalizedBonus=null;
 function levelSettings(){
   // Simulation batches cannot edit design data; normalize once per batch.
   const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;
   if(cache?.levelOwner===GAMEPLAY_SETTINGS)return cache.level;
-  ensureLevelSettings(GAMEPLAY_SETTINGS);
+  // Every combat stat reads the level, so the settings are normalized once per settings document, not on each read.
+  const level=GAMEPLAY_SETTINGS.progression?.characterLevel;
+  if(!level||level!==normalizedLevel||level.classBonus!==normalizedBonus){
+    ensureLevelSettings(GAMEPLAY_SETTINGS);
+    normalizedLevel=GAMEPLAY_SETTINGS.progression.characterLevel;normalizedBonus=normalizedLevel.classBonus;
+  }
   if(cache){cache.levelOwner=GAMEPLAY_SETTINGS;cache.level=GAMEPLAY_SETTINGS.progression.characterLevel;}
   return GAMEPLAY_SETTINGS.progression.characterLevel;
 }
