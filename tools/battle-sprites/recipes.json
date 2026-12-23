@@ -1,8 +1,0 @@
-{
- "fx_heavy_strike": {"file": "effects/area/thousand-slashes.js", "options": {"density": 0.125, "detail": 1.4, "size": 0.6, "duration": 1}, "camera": [0, 4, 10], "target": [0, 1.4, 0], "from": 0.04, "to": 0.72},
- "fx_slash": {"file": "effects/area/weapon-smear.js", "options": {"color": "#c81414"}, "swing": 0.2, "camera": [0, 0.8, 8], "target": [0, 0.8, 0], "from": 0.03, "to": 0.24, "layers": 3},
- "fx_arrow_rain": {"file": "effects/area/celestial-arrow-rain.js", "options": {"quantity": 22, "speed": 1.5, "spread": 0.5}, "camera": [0, 3.6, 8], "target": [0, 1.5, 0], "from": 0.35, "to": 1.35, "filter": "saturate(.6) sepia(.25)"},
- "fx_earth_tremor": {"file": "effects/explosions/shockwave.js", "options": {"density": 0.8}, "camera": [0, 5, 9], "target": [0, 0.8, 0], "from": 0.12, "to": 1.4},
- "fx_vine": {"file": "effects/area/thorn-crown.js", "options": {"color": "#6fa86a", "quantity": 6}, "camera": [0, 4.5, 9], "target": [0, 1, 0], "from": 0.1, "to": 1.6},
- "fx_ice_shatter": {"file": "effects/explosions/ice-shatter.js", "options": {}, "camera": [0, 4, 9], "target": [0, 1.2, 0], "from": 0.08, "to": 1.5}
-}
