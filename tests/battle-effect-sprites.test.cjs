@@ -1,5 +1,5 @@
 'use strict';
-// 逐格特效：圖檔齊全、引用的技能存在、只有主目標播放。
+// 逐格特效：圖檔齊全、引用的技能存在、播放目標。
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),{SHEET,SPRITES,resolve,claim,url,ready}=require('../js/ui/battle-effect-sprites.js');
 const skills=JSON.parse(fs.readFileSync(path.join(root,'data/balance/combat/skills.json'),'utf8'));
@@ -24,9 +24,13 @@ test('只有技能的傷害事件會套用；普攻、持續傷害與其他事�
 });
 test('同一次行動只有第一個目標是主目標，不同行動者各自計算',()=>{
  const claimed=new Map();
- assert.equal(claim(claimed,0,'fx_arrow_rain','a'),true);
- assert.equal(claim(claimed,0,'fx_arrow_rain','b'),false);
- assert.equal(claim(claimed,0,'fx_arrow_rain','a'),true);
- assert.equal(claim(claimed,1,'fx_arrow_rain','b'),true);
+ assert.equal(claim(claimed,0,'fx_earth_tremor','a'),true);
+ assert.equal(claim(claimed,0,'fx_earth_tremor','b'),false);
+ assert.equal(claim(claimed,0,'fx_earth_tremor','a'),true);
+ assert.equal(claim(claimed,1,'fx_earth_tremor','b'),true);
+});
+test('標記 allTargets 的特效每個命中目標都播放',()=>{
+ const claimed=new Map();
+ for(const target of ['a','b','c'])assert.equal(claim(claimed,0,'fx_arrow_rain',target),true);
 });
 test('沒有圖片載入環境或未知 id 時回傳 null，由原本圖形代替',()=>{assert.equal(ready('fx_slash'),null);assert.equal(ready('unknown'),null);});

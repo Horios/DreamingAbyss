@@ -2,6 +2,7 @@
 /* 把 Three.js 特效預先算成透明逐格圖（WebP），遊戲只播放圖片，不載入 Three.js。
    來源：00GameDevs VFX Library（MIT，見 licenses/00GAMEDEVS-VFX-LICENSE.txt）。
    用法：node tools/battle-sprites/bake.cjs --library=<特效庫資料夾> --three=<three 套件資料夾> [--only=id,id] [--out=資料夾]
+   配方的 layers 為重疊次數，用來加深半透明的特效。
    three 需 0.186 以上，不列入遊戲相依套件。格數與尺寸取自 js/ui/battle-effect-sprites.js。 */
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
@@ -51,7 +52,7 @@ async function renderSheet({recipe,sheet}){
  const g=canvas.getContext('2d');g.imageSmoothingQuality='high';
  frames.forEach((c,i)=>{
   const tile=document.createElement('canvas');tile.width=tile.height=cell;const q=tile.getContext('2d');q.imageSmoothingQuality='high';
-  if(recipe.filter)q.filter=recipe.filter;q.drawImage(c,sx,sy,side,side,0,0,cell,cell);q.filter='none';
+  if(recipe.filter)q.filter=recipe.filter;for(let n=0;n<(recipe.layers||1);n++)q.drawImage(c,sx,sy,side,side,0,0,cell,cell);q.filter='none';
   // 邊緣淡出，避免超出畫面的部分在卡牌上切出直線。
   q.globalCompositeOperation='destination-in';
   for(const [ax,ay] of [[cell,0],[0,cell]]){const e=q.createLinearGradient(0,0,ax,ay);e.addColorStop(0,'#0000');e.addColorStop(.09,'#000');e.addColorStop(.91,'#000');e.addColorStop(1,'#0000');q.fillStyle=e;q.fillRect(0,0,cell,cell);}
