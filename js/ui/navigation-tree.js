@@ -149,5 +149,4 @@
     if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state)render();return result;
   });
-  if(state)render();
 })();

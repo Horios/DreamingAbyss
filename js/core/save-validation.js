@@ -138,7 +138,7 @@ function validateSave(input,{companion=false}={}) {
   if(s.avatarId!==undefined&&s.avatarId!==null&&s.avatarId!==''&&!['guardian','mage','ranger','healer','wanderer','phoenix','guardian-f','mage-f','ranger-f','healer-f','veteran','erin'].includes(s.avatarId))fail('角色圖示無效');
   for(const k of ['gold','ore','dust','totalKills','repeat','potions'])if(!int(s[k]))fail('資源數值無效');
   for(const k of ['hp','shield'])if(!num(s[k]))fail('生命資料無效');
-  const skillCount=CLASSES[s.job].skills.length,MAX_SAVE_SKILLS=64;
+  const MAX_SAVE_SKILLS=64;
   // Boot-time validation runs before some late modules append their built-in skills.
   // Preserve a bounded trailing skill/socket segment here and validate it again after
   // those modules are installed; otherwise a save written by the same build cannot reload.

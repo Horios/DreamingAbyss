@@ -135,7 +135,6 @@
   }
   });
   run('unlocks',()=>{
-  const mapCount=d.balanceSettings?.maps?.catalog?.length;
   const side=array(d.balanceSettings?.quests?.design?.side||d.balanceSettings?.quests?.side),questIds=new Set(['tutorial',...side.map(x=>x.id)]);
   for(const [job,c] of array(d.classes).entries())for(const [i,skill] of array(c?.skills).entries()){
    const u=skill.unlockConditions;if(!u)continue;

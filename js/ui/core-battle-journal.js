@@ -5,7 +5,7 @@
 function isEditingControl(){return !!document.activeElement?.matches?.('input,select,textarea,[contenteditable="true"]');}
 function refreshGlobalJournal(){
  const panel=$('globalBattleJournal');if(!party||!panel)return;
- const live=$('liveLog'),list=$('journalLootList'),detail=live?.querySelector?.('details'),history=live?.querySelector?.('.history-events'),current=live?.querySelector?.('.current-events');
+ const live=$('liveLog');
  const fresh=document.createElement('template');fresh.innerHTML=sharedBattleJournal();
  // Keep the log, scroll containers, disclosures and controls mounted. Update only
  // information that actually changed; the log appends through appendBattleLogLine.

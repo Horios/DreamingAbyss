@@ -152,5 +152,4 @@
       return heading('SKILLS / 技能','技能')+`<section class="panel skill-page" data-skill-page-view="${page}">${header(h)}${tabs()}<div class="skill-page-body">${body}</div></section>`;});
   };
   const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);page='loadout';catalogSelected=null;catalogFilter={state:'all',type:'all',source:'all'};slotPreview=null;return out;};
-  globalThis.__EMBERWILD_SKILL_PAGE={page:()=>page,catalogFilter:()=>({...catalogFilter})};
 })();

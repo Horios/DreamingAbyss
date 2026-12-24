@@ -5,7 +5,6 @@
  // 重繪後保留捲動位置（頁面與主欄）。
  const keepRender=()=>{const sel=()=>[document.scrollingElement,...document.querySelectorAll('.layout>main,#app main,#modal')];const tops=sel().map(e=>e?e.scrollTop:0);render();sel().forEach((e,i)=>{if(e&&tops[i]!=null&&e.scrollTop!==tops[i])e.scrollTop=tops[i];});};
  function quote(n=amount){const r=recipe(),h=playerHero(),max=Math.max(0,Math.min(Math.floor((h?.dust||0)/r.dust),Math.floor((h?.ore||0)/r.ore),Math.floor((LIMIT-(h?.materials?.['以太鍛鐵']||0))/r.quantity)));return {max,n,dust:r.dust*n,ore:r.ore*n,output:r.quantity*n,ok:Number.isSafeInteger(n)&&n>0&&n<=max};}
- globalThis.craftingQuote=quote;
  globalThis.setCraftingSection=v=>{if(!['materials','boss'].includes(v))return;if(v==='boss'&&globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('bossCraft')){toast(EmberwildStages.requirementText('bossCraft'));return;}section=v;keepRender();};
  globalThis.setCraftingAmount=v=>{const n=v==='max'?quote().max:Number(v);amount=Number.isSafeInteger(n)&&n>=1?n:1;keepRender();};
  globalThis.craftEtherIron=function(n=amount){
@@ -63,7 +62,6 @@
    rows:BLESSING_RECIPE.map(r=>({material:r.material,needEach:r.qty,needTotal:r.qty*n,have:have(r.material)}))
   };
  }
- globalThis.goddessBlessingCraftQuote=blessingQuote;
  globalThis.setBlessingCraftingAmount=v=>{const n=v==='max'?blessingQuote().max:Number(v);blessingAmount=Number.isSafeInteger(n)&&n>=1?n:1;keepRender();};
  globalThis.craftGoddessBlessingWilderness=function(n=blessingAmount){
   if(busy||!party||!state)return false;

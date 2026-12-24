@@ -61,7 +61,7 @@
           const sid=skillIdForForm(info);if(!sid)continue;
           const dedup=info.formId+':'+sid;if(seen.has(dedup))continue;seen.add(dedup);
           const sk=globalThis.__EMBERWILD_SKILLS?.byId?.(sid);
-          const skillDesc=sk?(typeof globalThis.skillDisplayDesc==='function'?globalThis.skillDisplayDesc(sk):(sk.summary||sk.description||sk.desc||'')):'';
+          const skillDesc=sk?(sk.summary||sk.description||sk.desc||''):'';
           out.push({
             gearName:info.form.name||r.name||info.formId,
             skillId:sid,
@@ -158,15 +158,6 @@
     const rows=regions(),openSet=ensureExpanded(rows);
     openSet.clear();
     if(open)for(const x of rows)openSet.add(x.index);
-    render();
-    return true;
-  };
-  globalThis.setBestiaryRegion=function(i){
-    i=Number(i);
-    const rows=regions();
-    if(!rows.some(x=>x.index===i))return false;
-    const openSet=ensureExpanded(rows);
-    openSet.add(i);
     render();
     return true;
   };

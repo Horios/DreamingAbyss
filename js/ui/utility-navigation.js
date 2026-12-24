@@ -10,7 +10,6 @@
     const quests=questReadyCount();
     return {mailbox:party.mailbox.messages.filter(m=>!m.read||!m.claimed).length,achievements:a.completed.filter(id=>!read.has(id)).length,equipment:gearIds.size,quests};
   }
-  globalThis.numberBadgeCounts=counts;
   // Share a snapshot only while the synchronous page HTML is being built.
   // Direct calls and post-render updates always read the current account state.
   let buildingPage=false,pageCounts=null,pageRefreshed=false;

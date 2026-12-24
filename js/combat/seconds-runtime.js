@@ -5,7 +5,7 @@
  const Schema=EmberwildSecondsSchema,S=__EMBERWILD_SKILLS,E=EmberwildSecondsTimeline;
  const copy=Schema.copy,key=x=>Object.hasOwn(x||{},'job')?heroKey(x):x?.id;
  let source=Schema.normalize(exportableBalance()),engine=null,owner=null,serial=0,ended=false,importing=0,currentTiming=null;
- let pendingRestore=null,encounterStart=0,scheduledAt=0,needsRoster=true,procReady={},phase="combat",recoveryUntil=0,continuing=false;
+ let encounterStart=0,scheduledAt=0,needsRoster=true,procReady={},phase="combat",recoveryUntil=0,continuing=false;
  const config=()=>source.balanceSettings.combat.seconds;
  const unit=id=>party?.members.find(h=>heroKey(h)===id)||foes.find(e=>e.id===id);
  const skill=id=>S.byId(id)||source.skillSystem.definitions.find(s=>s.id===id);
@@ -392,7 +392,7 @@
   for(const item of SHOP){const original=doc.items.find(x=>x.id===item.id);if(original?.timing)item.timing=copy(original.timing);}
  }
  function pack(){if(!party)return null;ensure();syncResources();return {version:1,timeline:engine.snapshot(),uidSerial,serial,ended,phase,recoveryUntil,encounterStart,scheduledAt,procReady:copy(procReady)};}
- function restore(raw){engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;pendingRestore=raw;
+ function restore(raw){engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;
   if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* A snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;syncResources();}
  }
  function migrateLegacy(){
@@ -417,7 +417,6 @@
  castPartySkill=function(h,id,v){const d=S.byId(id),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,id,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;};
  castSupport=function(h,i){const before=new Set(effects),d=S.byId(skillIdAt(h?.job,'support',i)),out=oldSupport(h,i);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;};
  const oldNote=note;note=function(text,type){const secs=partyClock||0,stamp=String(Math.floor(secs/60)).padStart(2,'0')+':'+(secs%60).toFixed(1).padStart(4,'0');let value=String(text);if(currentTiming)value=value.replace(/\d+(?:\.\d+)? 回合/g,currentTiming.durationSeconds+' 秒');value=value.replace(/回合/g,'秒');return oldNote('['+stamp+'] '+value,type);};
- skillManaCost=function(id,h=state){return timing(S.byId(id))?.mpCost||0;};
  skillCooldown=function(id,h=state){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  supportSkillCooldown=function(h,i){const s=S.byId(skillIdAt(h.job,'support',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  const oldReset=resetEncounter;resetEncounter=function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;};
@@ -451,5 +450,4 @@
   cooldownReductionSummary(points){const t=Schema.cooldownReductionTotals(points,cdr()),r=n=>Math.round(n*1e6)/1e6,parts=[];if(t.percent>0)parts.push('−'+r(t.percent)+'%');if(t.flat>0)parts.push('−'+r(t.flat)+' 秒');return parts.join(' ')||'−0 秒';},
  };
  install(source);
- if(party)migrateLegacy();
 })();

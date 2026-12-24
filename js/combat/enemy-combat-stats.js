@@ -32,7 +32,6 @@
     if(!Number.isFinite(e.shield))e.shield=0;
     return e;
   }
-  globalThis.hydrateEnemyCombatStats=hydrateEnemyCombatStats;
   globalThis.enemyBattleStats=function(e){
     hydrateEnemyCombatStats(e);
     return {hp:e.maxhp,atk:e.atk*(1+effectTotal(e.id,'attack')),def:e.def,crit:Math.min(1,Math.max(0,e.crit+effectTotal(e.id,'critical'))),critDamage:e.critDamage,pierce:e.pierce,defenseIgnore:e.defenseIgnore,lifesteal:e.lifesteal,evasion:e.evasion,elementBonus:e.elementBonus,bossDamage:e.bossDamage,speed:combatSpeed(e),elementDamage:{...e.elementDamage},raceDamage:{...e.raceDamage},resist:{...e.resist}};

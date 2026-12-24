@@ -79,7 +79,6 @@
   };
   globalThis.clearGearInventoryFilters=function(){filter=defaults();selected.clear();redraw();};
   globalThis.setGearInventorySort=function(key){if(!['acquired','level','quality','price',...commonSortFields].includes(key))return false;sort=key;redraw();return true;};
-  globalThis.setGearInventoryFold=function(key,open){if(Object.hasOwn(folds,key))folds[key]=!!open;};
   globalThis.toggleGearInventoryDirection=function(){direction=direction==='asc'?'desc':'asc';redraw();};
   globalThis.toggleGearInventoryMulti=function(){multi=!multi;selected.clear();redraw();};
   globalThis.toggleGearInventorySelected=function(id,checked){const g=findGear(id);if(!multi||!g||!actionable(g)||!rows().some(r=>r.g.id===id))return false;if(checked)selected.add(id);else selected.delete(id);redraw();return true;};
@@ -170,7 +169,6 @@
     const ok=T().dispose(q.ids,'sell',true,{batch:true,reviewed:true});
     if(ok)closeModal();return ok;
   };
-  sortedFilteredGear=()=>rows().map(r=>r.g);
   inlineInventoryView=function(){
     const list=rows(),visible=new Set(list.map(r=>r.g.id));selected=new Set([...selected].filter(id=>visible.has(id)&&actionable(findGear(id))));
     if(!visible.has(inventorySelectedGearId))inventorySelectedGearId=list[0]?.g.id??null;

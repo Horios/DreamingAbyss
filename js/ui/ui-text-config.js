@@ -240,28 +240,3 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
 
 })();
 
-// The first save-load pass runs before late gameplay modules are installed. Run
-// one final hydration unconditionally so fields introduced by late modules are
-// not silently discarded even when the early/core load succeeded.
-try{
-  const raw=globalThis.__EMBERWILD_BOOT_SAVE_RAW??localStorage.getItem(KEY);
-  if(raw&&(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)){
-    const parsed=JSON.parse(raw),fallbackStats=party?.battleStatistics;
-    loadParty(parsed);
-    if(!parsed.battleStatistics){
-      try{
-        const statsRaw=typeof BATTLE_STATS_STORAGE_KEY!=='undefined'?localStorage.getItem(BATTLE_STATS_STORAGE_KEY):null;
-        if(statsRaw)party.battleStatistics=normalizeBattleStatistics(JSON.parse(statsRaw));
-        else if(fallbackStats)party.battleStatistics=normalizeBattleStatistics(fallbackStats);
-      }catch(e){if(fallbackStats)party.battleStatistics=normalizeBattleStatistics(fallbackStats);}
-    }
-    // Early loaders may have normalized the save before late-module fields were
-    // restored. Persist the fully hydrated final state so a second immediate
-    // reload cannot lose pending loot or other late-module data.
-    save();
-  }
-}catch(e){
-  console.warn('最終存檔完整載入失敗',e);
-  if(!state){state=null;party=null;if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)toast('存檔未能載入：'+e.message+'；可匯入備份。');}
-}
-render();

@@ -14,7 +14,7 @@
   const isToken=g=>!!globalThis.EmberwildTokens?.isToken(g);
   const hidden=g=>!!g?.unidentified;
   const unidentifiedName=g=>'未鑑定'+(SLOT_NAMES[g?.unidentified?.slot??g?.slot]||'裝備');
-  globalThis.isUnidentifiedGear=hidden;globalThis.unidentifiedGearName=unidentifiedName;
+  globalThis.unidentifiedGearName=unidentifiedName;
 
   /* ---------- balance documents ---------- */
   const settingsDefaults=()=>GAMEPLAY_SETTINGS_DEFAULTS.equipment.exclusiveEnhance;
@@ -36,12 +36,6 @@
   EmberwildSteps.wrap('applyBalanceConfig','drop-rework',migrated);
 
   /* ---------- labels for drop tables and the bestiary ---------- */
-  function formName(key){const r=D.parseForm(key),f=r&&(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[])[r.job]?.[r.slot]?.[r.index];return f?.name||key;}
-  globalThis.dropRulePoolLabel=function(rule){
-    if(rule?.type==='monsterGear')return (rule.pool||[]).map(p=>formName(p.key)).join('／')+'（未鑑定）';
-    if(rule?.type==='gemPool'){const total=(rule.pool||[]).reduce((n,p)=>n+p.weight,0);return (rule.pool||[]).map(p=>GEMS[gemIndex(p.key)]?.name+(rule.pool.length>1?' '+Math.round(p.weight/total*100)+'%':'')).join('／');}
-    return rule?.name||'';
-  };
 
   /* ---------- unidentified monster loot ---------- */
   let lootContext=null;
@@ -121,7 +115,6 @@
     const ids=(state?.bag||[]).filter(hidden).map(g=>g.id);if(!ids.length){toast('沒有未鑑定的裝備');return {count:0};}
     const r=identify(ids);if(!r)return null;render();toast(summary(r));return r;
   };
-  globalThis.__EMBERWILD_IDENTIFY={identify,summary,hidden,name:unidentifiedName};
 
   /* ---------- gem craft with dust ---------- */
   const upgradeSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustUpgrade;

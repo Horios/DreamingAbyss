@@ -412,7 +412,7 @@ function validateLevelFields(doc){
   }
   for(let job=0;job<(doc.supportSkills||[]).length;job++)for(const sk of doc.supportSkills[job]||[]){
     if(!Array.isArray(sk.weaponTypes)||sk.weaponTypes.some(x=>!WEAPON_TYPES.has(x)))fail(`輔助技能武器類型無效：${sk.id}`);
-    if(normalizeSkillIconType(sk.iconType,doc.skillIcons)!==sk.iconType)fail(`輔助技能圖示類型無效：${job}-${i}`);
+    if(normalizeSkillIconType(sk.iconType,doc.skillIcons)!==sk.iconType)fail(`輔助技能圖示類型無效：${sk.id}`);
   }
   for(let job=0;job<(doc.equipmentForms||[]).length;job++)for(const form of doc.equipmentForms[job]?.[0]||[])if(form.weaponType!=null&&!WEAPON_TYPES.has(form.weaponType))fail(`武器 weaponType 無效：${job}-${form.name}`);
 }
@@ -482,13 +482,8 @@ EmberwildSteps.wrap('exportableBalance','character-level-core',levelExportBalanc
 const levelResetBalanceBase=resetBalanceJSON;
 resetBalanceJSON=function(){customSkillIcons=[];const out=levelResetBalanceBase();ensureLevelSettings(GAMEPLAY_SETTINGS);applyDefaultSkillPlan();migrateWeaponCatalog();migrateAllKnownWeapons();if(state)render();return out;};
 
-try{
-  const saved=balanceTextToReapply();
-  if(saved)applyBalanceConfig(JSON.parse(saved),{persist:false});
-}catch(e){console.warn('人物等級設定載入失敗，沿用內建設定',e);}
 migrateWeaponCatalog();migrateAllKnownWeapons();
-for(const h of party?.members||[])ensureHero(h);if(state)ensureHero(state);
-if(state){save();render();}
+
 
 globalThis.__EMBERWILD_CHARACTER_LEVEL={
   weaponTypes:clone(WEAPON_TYPE_LABELS),iconDefinitions:()=>clone(customSkillIcons),

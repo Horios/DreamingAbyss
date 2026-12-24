@@ -32,7 +32,7 @@ function renderCoreRows(kind){
   const clearFn=kind==='active'?'clearActiveSkill':'clearProcSkill',slotFn=kind==='active'?'equipSkill':'slotProcSkill';
   const rows=CLASSES[state.job].skills.map((sk,i)=>({sk,i,id:coreSkillId(sk)})).filter(x=>x.sk[1]===kind&&(typeof coreSkillAvailableToHero!=='function'||coreSkillAvailableToHero(state.job,x.id)));
   return `<div class="actions active-slot-summary">${slots.map((id,slot)=>`<span>槽 ${slot+1}：${id===null?'未配置':esc(coreSkillById(state.job,id)?.[0]||'未知技能')} <button onclick="${clearFn}(${slot})">清空</button></span>`).join('')}</div><div class="skill-list">${rows.map(({sk,i,id})=>{
-    const learned=learnedCore(id),missing=learned?M.coreMissingRequirements(state,id,true):M.coreMissingRequirements(state,id,false),meta=M.coreMeta(state.job,id),gem=state.sockets[id]??null,parts=coreRequirementParts(sk,id);
+    const learned=learnedCore(id),missing=learned?M.coreMissingRequirements(state,id,true):M.coreMissingRequirements(state,id,false),gem=state.sockets[id]??null,parts=coreRequirementParts(sk,id);
     const usable=learned&&!M.coreMissingRequirements(state,id,true).length;
     return `<article class="skill-list-row"><div><div class="skill-list-title"><b>${skillIconFor(state.job,'core',i)}${esc(sk[0])}</b><span class="skill-state ${learned?'learned':'locked'}">${learned?'已學':'未學'}</span><span>${kind==='proc'?'普攻觸發':'主動'}</span></div>${skillTypeBadges(state.job,i)}${skillMechanicsDetails(state.job,i)}<p class="skill-flavor"><b>說明：</b>${esc(typeof coreSkillFlavor==='function'?coreSkillFlavor(state.job,id):'')}</p><p class="skill-detail"><b>詳細：</b>${esc(coreDetailText(id))}</p>${requirementHTML(parts,missing)}${learned&&!usable?`<p class="small">目前無法使用：${esc(M.coreMissingRequirements(state,id,true).join('、'))}</p>`:''}</div><div class="skill-list-controls"><button onclick="learn('${id}')" ${learned||missing.length?'disabled':''}>${learned?'已學會':missing.length?'尚未達成':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}('${id}',${slot})" ${learned?'':'disabled'}>${slots[slot]===id?'已配置槽':'設為槽'} ${slot+1}</button>`).join('')}<label>寶石 <select aria-label="${esc(sk[0])}寶石" onchange="socket('${id}',this.value)" ${learned?'':'disabled'}><option value="-1" ${gem===null?'selected':''}>不鑲嵌</option>${GEMS.map((g,j)=>`<option value="${j}" ${gem===j?'selected':''} ${state.gems[j]<1&&gem!==j?'disabled':''}>${esc(g.name)} ×${state.gems[j]} · ${esc(g.desc)}</option>`).join('')}</select></label></div></article>`;
   }).join('')}</div>`;
@@ -49,7 +49,6 @@ supportSkillRows=function(){
   }).join('')}</div>`;
 };
 
-let skillTurn=1,skillSelection=null,skillSelectionJob=null;
 const ICONS=globalThis.__EMBERWILD_SKILL_ICONS;
 // Skill tiles use a small, consistent vocabulary. The full palette is available
 // to the balance editor for explicit choices and layered compositions.
@@ -65,8 +64,6 @@ const DEFAULT_SUPPORT_ICONS={
   '鷹眼指引':'eagleEye','獵手標記':'trap','風行庇佑':'eagleEye',
   '晨光祝福':'light','聖光庇護':'light','光明祈願':'light'
 };
-function skillTurnOfCore(){return 1;}
-function skillTurnOfSupport(){return 1;}
 function inferredCoreIcon(sk,i,job=state.job){
   const meta=M.coreMeta(job,skillIdAt(job,'core',i)),explicit=meta?.iconType;
   if(explicit&&explicit!=='auto')return explicit;
@@ -112,45 +109,6 @@ function skillIconFor(job,kind,index,options={}){
   const size=meta?.iconType&&meta.iconType!=='auto'?{}:{size:24};
   return skillIconHTML(type,{...size,...options,color:globalThis.__EMBERWILD_ICON_COLOR?.('skill',kind+':'+job+':'+index)||options.color},true);
 }
-function skillCatalogEntries(){
-  M.ensureHero(state);syncHeroSkillArrays(state);ensureProcSlots(state);
-  const core=CLASSES[state.job].skills.map((sk,i)=>({type:'core',i,id:coreSkillId(sk),sk,name:sk[0],level:Math.max(1,Math.floor(Number(sk[2])||1)),turn:skillTurnOfCore(sk,i),icon:inferredCoreIcon(sk,i),meta:M.coreMeta(state.job,coreSkillId(sk))})).filter(x=>typeof coreSkillAvailableToHero!=='function'||coreSkillAvailableToHero(state.job,skillIdAt(state.job,'core',x.i)));
-  const support=SUPPORT[state.job].map((sk,i)=>({type:'support',i,id:skillIdAt(state.job,'support',i),sk,name:sk.name,level:Math.max(1,Math.floor(Number(sk.level)||1)),turn:skillTurnOfSupport(sk,i),icon:inferredSupportIcon(sk),meta:sk})).filter(x=>typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(state,x.sk));
-  return [...core,...support].sort((a,b)=>a.level-b.level||a.type.localeCompare(b.type)||a.i-b.i);
-}
-function skillTileHTML(entry){
-  const learned=entry.type==='core'?learnedCore(entry.id):learnedSupport(entry.i),selected=skillSelection?.type===entry.type&&skillSelection?.id===entry.id;
-  const missing=entry.type==='core'?M.coreMissingRequirements(state,entry.id,false):M.supportMissingRequirements(state,entry.i,false);
-  const kind=entry.type!=='support'&&entry.sk[1]==='proc'?'普攻觸發技能':'主動技能';
-  const kindClass=entry.type==='support'?'skill-kind-support':entry.sk[1]==='proc'?'skill-kind-proc':'skill-kind-active';
-  const requirements=entry.type==='core'?coreRequirementParts(entry.sk,entry.id):supportRequirementParts(entry.sk,entry.i);
-  return `<button type="button" class="skill-icon-tile ${kindClass} ${learned?'learned':'locked'} ${selected?'selected':''}" onclick="selectSkillTile('${entry.type}','${entry.id}')" aria-label="${esc(entry.name)}">${skillIconHTML(entry.icon)}<span class="skill-icon-status" aria-hidden="true">${learned?'✓':''}</span><span class="skill-icon-tooltip"><b>${esc(entry.name)}</b><span>${esc(kind)} · LV${entry.level}</span><span>學習條件：${esc(requirements.join(' · '))}</span>${missing.length?`<span class="missing">尚缺：${esc(missing.join('、'))}</span>`:''}</span></button>`;
-}
-function skillLevelBoardHTML(entries){
-  if(!entries.length)return '<section class="panel"><p class="empty">此轉職階段目前沒有技能。</p></section>';
-  const groups=new Map();for(const entry of entries){if(!groups.has(entry.level))groups.set(entry.level,[]);groups.get(entry.level).push(entry);}
-  return `<div class="skill-level-board">${[...groups.entries()].map(([level,list])=>`<section class="skill-level-row"><div class="skill-level-label"><span>LV</span><strong>${level}</strong></div><div class="skill-level-icons">${list.map(skillTileHTML).join('')}</div></section>`).join('')}</div>`;
-}
-function coreSelectedDetail(id){
-  const sk=coreSkillById(state.job,id);if(!sk)return '';const i=skillIndexOf(state.job,'core',id);
-  const kind=sk[1],learned=learnedCore(id),missing=learned?M.coreMissingRequirements(state,id,true):M.coreMissingRequirements(state,id,false),usable=learned&&!M.coreMissingRequirements(state,id,true).length,gem=state.sockets[id]??null,parts=coreRequirementParts(sk,id);
-  const slots=kind==='active'?Array.from({length:2},(_,slot)=>state.active?.[slot]??null):state.procSlots,slotFn=kind==='active'?'equipSkill':'slotProcSkill';
-  return `<section class="panel skill-selected-panel ${kind==='proc'?'skill-kind-proc':'skill-kind-active'}"><div class="skill-selected-heading">${skillIconHTML(inferredCoreIcon(sk,i),{color:globalThis.__EMBERWILD_ICON_COLOR?.('skill','core:'+state.job+':'+i)})}<div><h2>${esc(sk[0])}</h2><div class="skill-list-title"><span class="skill-state ${learned?'learned':'locked'}">${learned?'已學':'未學'}</span><span>${kind==='proc'?'普攻觸發':'主動'}</span></div></div></div>${skillTypeBadges(state.job,i)}${skillMechanicsDetails(state.job,i)}<p class="skill-flavor"><b>說明：</b>${esc(typeof coreSkillFlavor==='function'?coreSkillFlavor(state.job,id):'')}</p><p class="skill-detail"><b>詳細：</b>${esc(coreDetailText(id))}</p>${requirementHTML(parts,missing)}${learned&&!usable?`<p class="small">目前無法使用：${esc(M.coreMissingRequirements(state,id,true).join('、'))}</p>`:''}<div class="skill-selected-controls"><button onclick="learn('${id}')" ${learned||missing.length?'disabled':''}>${learned?'已學會':missing.length?'尚未達成':'學習'}</button>${[0,1].map(slot=>`<button onclick="${slotFn}('${id}',${slot})" ${learned?'':'disabled'}>${slots[slot]===id?'已配置槽':'設為槽'} ${slot+1}</button>`).join('')}<label>寶石 <select aria-label="${esc(sk[0])}寶石" onchange="socket('${id}',this.value)" ${learned?'':'disabled'}><option value="-1" ${gem===null?'selected':''}>不鑲嵌</option>${GEMS.map((g,j)=>`<option value="${j}" ${gem===j?'selected':''} ${state.gems[j]<1&&gem!==j?'disabled':''}>${esc(g.name)} ×${state.gems[j]} · ${esc(g.desc)}</option>`).join('')}</select></label></div></section>`;
-}
-function supportSelectedDetail(i){
-  const sk=SUPPORT[state.job]?.[i];if(!sk)return '';
-  const learned=learnedSupport(i),missing=learned?M.supportMissingRequirements(state,i,true):M.supportMissingRequirements(state,i,false),usable=learned&&!M.supportMissingRequirements(state,i,true).length,parts=supportRequirementParts(sk,i);
-  let detail='';try{detail=supportSkillDetail(state.job,i,state);}catch{detail=`${TARGET_NAMES[sk.target]||sk.target} · ${EFFECT_NAMES[sk.kind]||sk.kind} ${Number((supportAmount(state.job,i)*100).toFixed(1))}% · 冷卻 ${sk.cooldown} 回合`;}
-  return `<section class="panel skill-selected-panel skill-kind-support"><div class="skill-selected-heading">${skillIconHTML(inferredSupportIcon(sk),{color:globalThis.__EMBERWILD_ICON_COLOR?.('skill','support:'+state.job+':'+i)})}<div><h2>${esc(sk.name)}</h2><div class="skill-list-title"><span class="skill-state ${learned?'learned':'locked'}">${learned?'已學':'未學'}</span><span>輔助</span></div></div></div>${skillTypeBadges(state.job,i,'support')}${skillMechanicsDetails(state.job,i,'support')}<p class="skill-flavor"><b>說明：</b>${esc(sk.description||'')}</p><p class="skill-detail"><b>詳細：</b>${esc(detail)}</p>${requirementHTML(parts,missing)}${learned&&!usable?`<p class="small">目前無法使用：${esc(M.supportMissingRequirements(state,i,true).join('、'))}</p>`:''}<div class="skill-selected-controls"><button onclick="learnSupport(${i})" ${learned||missing.length?'disabled':''}>${learned?'已學會':missing.length?'尚未達成':'學習'}</button>${[0,1].map(slot=>`<button onclick="slotSupport(${i},${slot})" ${learned?'':'disabled'}>${state.supportSlots[slot]===skillIdAt(state.job,'support',i)?'已配置槽':'設為槽'} ${slot+1}</button>`).join('')}</div></section>`;
-}
-function selectedSkillDetailHTML(entries){
-  if(skillSelectionJob!==memberKey(state)){skillSelectionJob=memberKey(state);skillSelection=null;skillTurn=1;}
-  const visible=entries.filter(x=>x.turn===skillTurn);
-  if(!visible.length){skillSelection=null;return '';}
-  if(!skillSelection||!visible.some(x=>x.type===skillSelection.type&&x.id===skillSelection.id))skillSelection={type:visible[0].type,id:visible[0].id};
-  return skillSelection.type==='core'?coreSelectedDetail(skillSelection.id):supportSelectedDetail(skillIndexOf(state.job,'support',skillSelection.id));
-}
-globalThis.selectSkillTile=function(type,id){if(!['core','support'].includes(type)||typeof id!=='string')return;skillSelection={type,id};skillSelectionJob=memberKey(state);render();};
 
 function skillLoadoutSummaryHTML(){
   syncHeroSkillArrays(state);ensureProcSlots(state);
@@ -198,7 +156,7 @@ globalThis.devLevelSimulate=function(){
   try{
     {
       const end=partyClock+target;let guard=0;
-      while(running&&partyClock<end&&!$('modal')?.open){const step=DreamingAbyssSecondsCombat.step();completed=target-Math.max(0,end-partyClock);if(++guard>100000)throw Error('模擬事件超過安全上限');}
+      while(running&&partyClock<end&&!$('modal')?.open){completed=target-Math.max(0,end-partyClock);if(++guard>100000)throw Error('模擬事件超過安全上限');}
     }
   }catch(e){console.warn('長時間戰鬥模擬中止',e);toast('模擬中止：'+e.message);}
   running=false;save();render();if(completed)toast(`已模擬 ${Number(completed.toFixed(1))} 秒`);
@@ -213,5 +171,4 @@ characterView=function(){
   html=html.replace(/升級獲得\s*\d+\s*能力點[、，]\s*\d+\s*技能點；?/g,'').replace(/技能點\s*\+\s*\d+/g,'');
   return html;
 };
-if(state){save();render();}
 })();

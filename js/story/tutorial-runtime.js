@@ -121,7 +121,6 @@
  const live=m=>!!m&&m.enabled&&m.implemented&&m.steps.length>0;
  const unlocked=m=>live(m)&&(met(m.prerequisites)||!!peek(m.id)?.completed||!!peek(m.id)?.triggered);
  function status(m){const r=peek(m.id);if(r?.completed)return 'completed';if(r?.skipped)return 'skipped';if(r?.triggered)return 'started';return 'new';}
- const STATUS_TEXT={new:'尚未開始',started:'進行到一半',running:'進行中',paused:'暫停中',completed:'已完成',skipped:'已跳過'};
  const playing=()=>!!party&&!!state&&!globalThis.isEmberwildTitleOpen?.()&&!creatingCharacter();
  const blocked=()=>{const layer=document.getElementById('prologue-layer');return !!document.getElementById('modal')?.open&&!dialogPage()||!!layer&&!layer.hidden;};
  // The wishing lake opens as a dialog instead of a page; while it is open it counts as its own page.
@@ -281,7 +280,6 @@
   if(action==='skip'&&n?.kind!=='revision'&&m.skippable){const r=rec(id);r.skipped=true;persist();}
   draw();return true;
  };
- globalThis.replayTutorial=function(id){const r=begin(id,'replay');if(!r.ok){toast(r.error);return false;}closeModal();return true;};
 
  // ---------- automatic triggers ----------
  // New gear is counted by id as it appears. Drops, shop and wishing-lake gear carry acquiredAt; starting gear does not,
@@ -352,18 +350,6 @@
   box.hidden=false;
  }
  // ---------- review (Settings → 教學回顧) ----------
- let reviewOpen='';
- globalThis.toggleTutorialReview=id=>{reviewOpen=reviewOpen===id?'':id;render();};
- globalThis.tutorialReviewView=function(){
-  if(!party)return '';
-  const rows=design.modules.filter(unlocked);
-  if(!rows.length)return '<section class="panel option-row"><div><h2>教學回顧</h2><p class="small">目前沒有已解鎖的教學。</p></div></section>';
-  return rows.map(m=>{
-   const st=status(m),why=creatingCharacter()?'建立角色後才能重播':!m.replayable?'這個教學不提供重播':'';
-   const steps=reviewOpen===m.id?`<ol class="tutorial-review-steps">${m.steps.map(s=>`<li><b>${esc2(s.title)}</b>：${esc2(s.text)}</li>`).join('')}</ol>`:'';
-   return `<section class="panel option-row tutorial-review" data-tutorial-review="${esc2(m.id)}"><div><h2>${esc2(m.title)} <span class="tag">${esc2(M.TYPES[m.type])}</span> <span class="tag">${esc2(STATUS_TEXT[st])}</span></h2><p class="small">${esc2(M.CATEGORIES[m.category])} · ${esc2(m.description)}</p>${steps}${why?`<p class="small">${esc2(why)}</p>`:''}</div><div class="actions"><button type="button" onclick="toggleTutorialReview('${esc2(m.id)}')">${reviewOpen===m.id?'收起說明':'查看說明'}</button><button type="button" class="primary" onclick="replayTutorial('${esc2(m.id)}')" ${why?'disabled':''}>${m.type==='guide'?'重新執行引導':'重新查看'}</button></div></section>`;
-  }).join('');
- };
 
  // ---------- balance document ----------
  const ctx=d=>({quests:d.story?.quests,items:d.items});

@@ -4,8 +4,6 @@
   /* The game menu is a fixed bar along the bottom of the screen; a left/top/bottom choice saved by an older version is removed. */
   try{localStorage.removeItem('emberwild-menu-position');}catch{}
   document.documentElement.dataset.menuPosition='desktop-bottom';
-  globalThis.getMenuPosition=()=>'bottom';
-  globalThis.setMenuPosition=id=>id==='bottom';
 
   const tabs=[['general','一般'],['visual','視覺'],['save','存檔'],['other','其他']];
   let current='general';

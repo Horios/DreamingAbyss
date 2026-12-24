@@ -49,23 +49,6 @@
     if(state&&price>0&&(Number(state.gold)||0)+price<=1e12){state.gold=(Number(state.gold)||0)+price;gold=price;}
     return {dust,ore,gold};
   }
-  function sweepLowTierOrdinary({maxQuality=0}={}){
-    const bag=gearBag();if(!Array.isArray(bag)||!bag.length)return {count:0,dust:0,ore:0,gold:0};
-    let count=0,dust=0,ore=0,gold=0;
-    const kept=[];
-    for(const g of bag){
-      if(isUniqueGear(g)){if(!g.locked)g.locked=true;kept.push(g);continue;}
-      const isOrdinary=!worn(g)&&!g.locked&&!g.unidentified&&!globalThis.EmberwildTokens?.isToken?.(g)&&gearQualityRank(g)<=maxQuality;
-      if(isOrdinary){
-        const r=autoDismantleOrdinaryGear(g);
-        if(r){count++;dust+=r.dust;ore+=r.ore;gold+=r.gold;continue;}
-      }
-      kept.push(g);
-    }
-    if(count){bag.splice(0,bag.length,...kept);if(typeof pruneGearSelections==='function')pruneGearSelections();}
-    return {count,dust,ore,gold};
-  }
-  globalThis.__EMBERWILD_AUTO_DISMANTLE={isUniqueGear,autoDismantleOrdinaryGear,sweepLowTierOrdinary};
 
   // Keeps as much of this enemy's new loot as the open slots allow; overflowing ordinary unlocked gear is
   // automatically dismantled in background into dust + gold while unique skill gear is locked and protected.
@@ -143,7 +126,6 @@
     if(n){box.messages=keep;const locks=party.members?.[0]?.lockedMailIds;if(Array.isArray(locks)){const ids=new Set(keep.map(m=>m.id));locks.splice(0,locks.length,...locks.filter(id=>ids.has(id)));}}
     return n;
   }
-  globalThis.purgeExpiredOverflowMail=purgeExpired;
   for(const name of ['claimMailboxAttachments','claimAllMailboxAttachments','mailboxView']){
     const base=globalThis[name];if(typeof base!=='function')continue;
     globalThis[name]=function(...args){if(party)purgeExpired();return base.apply(this,args);};

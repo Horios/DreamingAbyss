@@ -130,5 +130,4 @@
     }
   });
   fxObserver.observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
-  if(party)render();
 })();

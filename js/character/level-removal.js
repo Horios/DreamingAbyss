@@ -46,7 +46,6 @@
     return out;
   });
   // A save hydrated during boot (before this module loaded) still carries the old level on its members.
-  if(party){const found=Math.max(0,...party.members.map(h=>Number.isSafeInteger(h.legacyLevel)?h.legacyLevel:0));for(const h of party.members)delete h.legacyLevel;if(found&&!party.legacySkillLevel)party.legacySkillLevel=found;if(refundScrolls())save();}
   /* Character level stat bonus: each level above Lv.1 adds HP, attack and defense from its class's row of the classBonus
      table (balanceSettings.progression.characterLevel.classBonus, no crit). The protagonist counts two classes at a time:
      the main class (the class being played) and one sub-class chosen on the character page (party.subClass, any other
@@ -66,7 +65,6 @@
     for(const s of characterLevelSources(h))for(const k of ['hp','atk','def'])out[k]+=s.perLevel[k]*Math.max(0,s.level-1);
     return out;
   }
-  globalThis.characterLevelSources=characterLevelSources;
   globalThis.currentSubClass=()=>party?subClass(playerHero()):null;
   globalThis.setSubClass=function(j){
     if(!party)return false;const h=playerHero();
@@ -84,6 +82,4 @@
     else{const b=__EMBERWILD_TEAMS?.build?.();if(!b)return false;const c=b.permanent.classes[h.job]??={activated:true,xp:0,advanced:!!h.advanced};c.activated=true;c.xp=xp;__EMBERWILD_TEAMS.refreshUnlocks();}
     syncParty();globalThis.__EMBERWILD_SKILL_REFRESH?.();return true;
   };
-  globalThis.setPartyCharacterLevel=function(level){if(!party)return false;for(const h of party.members)setCharacterLevel(level,h);return true;};
-  globalThis.__EMBERWILD_LEVEL_REMOVAL={refundScrolls,levelRequirementMet,legacyLevel,characterLevelBonus};
 })();

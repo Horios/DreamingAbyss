@@ -38,5 +38,4 @@
  EmberwildSteps.wrap('render','enhancement-effects',renderBase=>function(...args){const out=renderBase.apply(this,args);if(layer&&!gearWindow()&&layer.dataset.outcome!=='destroyed')clear();return out;});/* a destroyed item closes the window; its result stays visible */
  const closeBase=closeModal;closeModal=function(...args){if(layer?.dataset.outcome!=='destroyed')clear();return closeBase.apply(this,args);};
  for(const event of ['pagehide','visibilitychange','resize'])addEventListener(event,clear);
- globalThis.EmberwildEnhancementEffects={present:safePresent,clear,get activeCount(){return layer?1:0;}};
 })();

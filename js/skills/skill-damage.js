@@ -13,5 +13,4 @@
   };
   const baseBasic=performHeroBasic;
   performHeroBasic=function(...args){basicDepth++;try{return baseBasic.apply(this,args);}finally{basicDepth--;}};
-  globalThis.__EMBERWILD_SKILL_DAMAGE={skillDamageBonus,multiplier};
 })();

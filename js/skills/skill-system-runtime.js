@@ -220,6 +220,5 @@
  };
  globalThis.__EMBERWILD_SKILLS={slotType,legacyMember,exportBeforeApply,restoringBuild:()=>restoringBuild,system:()=>system,byId:id=>byId.get(id),slotCounts,learned,passiveEnabled:(h,id)=>h?.passiveEnabled?.[id]!==false,gearSkillCap,gearSkillSlots:h=>syncGearSkillSlots(h),wornGearSkillIds,grantSkill(h,id){const sk=byId.get(id);if(!sk||!sk.jobs.includes(h.job)||!sk.sources.some(s=>s.type==='quest'))throw Error('任務技能不適用目前職業');h.acquiredSkillIds??=[];if(h.acquiredSkillIds.includes(id))return false;h.acquiredSkillIds.push(id);const a=M.adapterFor(sk,h.job);T().build().permanent.unlocks[`${h.job}:${a.kind}:${a.kind==='core'?sk.id:a.index}`]=true;refreshHero(h);toast('取得技能：'+sk.name+'；請前往技能頁配置輔助槽');return true;},refreshHero,refreshAll,projectHero,prepare,validCast,worn};
  install(M.normalizeDocument(EmberwildSteps.below('exportableBalance','skill-system-runtime')()).skillSystem);applyMetadata();
- const source=JSON.parse(balanceTextToReapply()||'null');if(source)applyBalanceConfig(source,{persist:false});
  refreshAll();
 })();

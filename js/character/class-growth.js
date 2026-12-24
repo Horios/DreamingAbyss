@@ -49,13 +49,4 @@
   const resetBase=resetBalanceJSON;
   resetBalanceJSON=function(){const out=resetBase();CLASSES.forEach((cls,job)=>EmberwildProgression.applyClassDefaults(cls,job));if(state)for(const h of party?.members||[state])withHero(h,clampVitals);render();return out;};
   globalThis.classInitialStats=classInitial;
-  // The early balance loader runs before this module installs its class fields.
-  try{
-    const saved=JSON.parse(balanceTextToReapply()||'null');
-    if(saved?.schema===BALANCE_SCHEMA){
-      const checked=validateBalanceConfig(saved);
-      checked.classes.forEach((cls,job)=>{for(const field of ['initialStats']){if(cls[field]!==undefined)CLASSES[job][field]=copy(cls[field]);}if(cls.initialStats)for(const key of ['hp','atk','def'])CLASSES[job][key]=cls.initialStats[key];});
-      if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
-    }
-  }catch(e){console.warn('職業初始能力資料還原失敗',e);}
 })();

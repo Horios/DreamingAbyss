@@ -175,5 +175,4 @@
   };
 
   EmberwildSteps.wrap('render','expedition-ui',preserveSettingsRender=>function(...args){const open=$('explorationBoostSettings')?.open,secondary=document.querySelector('.exploration-secondary-settings>details:last-child')?.open;const out=preserveSettingsRender(...args);if(open&&$('explorationBoostSettings'))$('explorationBoostSettings').open=true;if(secondary){const node=document.querySelector('.exploration-secondary-settings>details:last-child');if(node)node.open=true;}return out;});
-  if(typeof party!=='undefined'&&party)render();
 })();

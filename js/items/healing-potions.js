@@ -216,15 +216,6 @@
     save=function(show=false){ensureHealingPotionState();return baseSave(show);};
   }
 
-  // Recover a balance file containing healing potions even if an earlier boot pass
-  // rejected its extended item list before this module was installed.
-  try{
-    ensureHealingPotionState();
-    const raw=balanceTextToReapply();
-    if(raw){const cfg=JSON.parse(raw);applyBalanceConfig(cfg,{persist:false});}
-    ensureHealingPotionState();
-    if(state)save();
-  }catch(e){console.warn('治療藥水設定載入失敗，使用內建預設值',e);addDefaultHealPotionsTo(SHOP);ensureHealingPotionState();}
   // Expose the healing inventory helpers for later shop / inventory UI modules.
   globalThis.ensureHealingPotionState=ensureHealingPotionState;
   globalThis.healPotionItems=healPotionItems;
@@ -233,5 +224,4 @@
   globalThis.setHealPotionCount=setHealPotionCount;
   globalThis.healingInventory=healingInventory;
   globalThis.equippedRecoveryHealSkills=equippedRecoveryHealSkills;
-  if(state)render();
 })();

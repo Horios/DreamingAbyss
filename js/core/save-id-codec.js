@@ -34,23 +34,9 @@
     if(i<0)throw Error(what+'的技能 id 不存在：'+id);
     return i;
   }
-  function fromLevels(obj,ids,what){
-    if(Array.isArray(obj))throw Error(what+'不可使用陣列');
-    if(!plain(obj))return obj;
-    const out=Array(ids.length).fill(0);
-    for(const [id,n] of Object.entries(obj))out[position(ids,id,what)]=n;
-    return out;
-  }
   function fromRefs(arr,ids,what){
     if(!Array.isArray(arr))return arr;
     return arr.map(id=>id===null?null:position(ids,id,what));
-  }
-  function fromMap(obj,ids,what){
-    if(Array.isArray(obj))throw Error(what+'不可使用陣列');
-    if(!plain(obj))return obj;
-    const out=Array(ids.length).fill(null);
-    for(const [id,v] of Object.entries(obj))out[position(ids,id,what)]=v;
-    return out;
   }
 
   function encodeHero(h,tables){

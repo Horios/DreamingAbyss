@@ -141,6 +141,4 @@
     });
 
   // Runtime checks for manual testing from DevTools without exposing mutable internals.
-  window.__EMBERWILD_DEBUFF_MECHANICS={kinds:[...SUPPORT_DEBUFF_KINDS],normalize:normalizeAllSupportDebuffs};
-  if(state)render();
 })();

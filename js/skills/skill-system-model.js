@@ -91,9 +91,6 @@
       const byId=new Map(nodes.map(r=>[r.skillId,r])),done=new Set(),walking=new Set();
       const visit=id=>{if(walking.has(id))fail('技能樹前置技能形成循環：'+id);if(done.has(id))return;walking.add(id);for(const p of byId.get(id)?.prerequisites||[])visit(p);walking.delete(id);done.add(id);};
       for(const id of byId.keys())visit(id);
-      // A prerequisite that needs a higher character level than its dependant, or that sits in the second-class list under a
-      // first-class node, would hold the dependant behind a later gate than its own; such trees are rejected.
-      for(const row of nodes)for(const p of row.prerequisites||[]){const q=byId.get(p);}
     }
     const e=s.equipment;if(!e||Object.hasOwn(e,'pool')||Object.hasOwn(e,'chanceByDifficulty'))fail('裝備技能只能來自指定裝備');
     if(e.formRules!==undefined&&(!Array.isArray(e.formRules)||e.formRules.some(r=>!safe(r.formId)||r.dropOnly!==undefined&&typeof r.dropOnly!=='boolean'||r.dropOnly&&!r.skillId||r.skillId&&!ids.get(r.skillId)?.sources.some(x=>x.type==='equipment'))))fail('固定裝備技能設定無效');

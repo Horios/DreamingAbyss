@@ -96,8 +96,4 @@
  EmberwildSteps.wrap('render','quest-lesson-runtime',baseRender=>function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;});
  // The selection of a socket or an opened dialog changes the target without a full page change.
  setInterval(()=>{try{const l=current();el=l?resolve(l.c):null;}catch{}},250);
- globalThis.__EMBERWILD_QUEST_LESSON={
-  current:()=>{const l=current();return l?{quest:l.q.id,stage:l.s.id,step:l.c.type,page:PAGE[l.c.type],text:stepText(l.c),slot:l.c.slot??null}:null;},
-  banner:()=>{const l=current();return l?bannerHTML(l):'';}
- };
 })();

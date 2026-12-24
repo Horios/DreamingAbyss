@@ -135,7 +135,7 @@ equipmentComparison=function(h,g,position=null){
 
 // Test JSON accepts fixedEffects (1–5 rows) and transparently migrates legacy exclusive / mana / form fields.
 EmberwildSteps.wrap('validateBalanceConfig','equipment-stat-source',equipmentFormValidateBase=>function(input){
-  const data=equipmentFormValidateBase(input),elements=new Set(Object.keys(ELEMENTS));
+  const data=equipmentFormValidateBase(input);
   data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>forms.forEach((form,i)=>{normalizeEquipmentFormObject(form);for(const key of Object.keys(form))if(!['id','name','wearableJobs','fixedEffects','textStyleId','mana','baseStat','weaponType'].includes(key))throw Error(`未知裝備欄位：${key}`);if(form.weaponType!==undefined&&(typeof form.weaponType!=='string'||!/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(form.weaponType)))throw Error(`裝備武器類型無效：${job}-${slot}-${i}`);if(form.baseStat!==undefined&&(form.baseStat!=='defense'||slot!==2))throw Error(`裝備基礎數值類型無效：${job}-${slot}-${i}`);if(!Array.isArray(form.fixedEffects)||form.fixedEffects.length<1||form.fixedEffects.length>5)throw Error(`裝備固定屬性必須為 1～5 條：${job}-${slot}-${i}`);const wearJobs=Array.isArray(form.wearableJobs)?form.wearableJobs.filter(j=>Number.isInteger(j)&&j>=0&&j<data.classes.length):(job<data.classes.length?[job]:data.classes.map((_,j)=>j)),skillCount=wearJobs.reduce((max,j)=>Math.max(max,(data.classes[j]?.skills||[]).length),0);for(const [j,fx] of form.fixedEffects.entries()){if(!fx||!EQUIPMENT_FIXED_EFFECT_KEYS.has(fx.key))throw Error(`裝備固定屬性無效：${job}-${slot}-${i}-${j}`);if(fx.key==='basicElement'){if(!EQUIPMENT_EFFECT_ELEMENTS.has(fx.value))throw Error('裝備普通攻擊屬性無效');}else if(!Number.isFinite(fx.value))throw Error(`裝備固定屬性數值無效：${job}-${slot}-${i}-${j}`);if(['elementDamagePct','elementResistPct'].includes(fx.key)&&(!EQUIPMENT_EFFECT_ELEMENTS.has(fx.element)||fx.element==='physical'))throw Error('裝備固定屬性的元素目標無效');if(fx.key==='raceDamagePct'&&!EQUIPMENT_EFFECT_RACES.has(fx.race))throw Error('裝備固定屬性的種族目標無效');if(['skillEffectPct','skillCooldownReduction'].includes(fx.key)&&(!Number.isInteger(fx.skill)||fx.skill<0||fx.skill>=skillCount))throw Error('裝備固定屬性的技能目標無效');}})));
   return data;
 });
@@ -164,7 +164,6 @@ refillParty=function(){for(const h of party.members){const v=stats(h);h.hp=v.hp;
 EmberwildSteps.wrap('packParty','equipment-stat-source',noManaPackParty=>function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(h.consumables)delete h.consumables.mana;}return data;});
 
 stripLegacyManaState();
-if(state){for(const h of party?.members||[state])withHero(h,clampVitals);save();render();}
 
 // Runtime hooks installed last on purpose, so every later compatibility layer uses the JSON settings.
 initial=function(job){return migrate({version:1,job,gold:Math.round(GS('progression.starting.gold',150)),ore:Math.round(GS('progression.starting.ore',12)),dust:Math.round(GS('progression.starting.dust',0)),hp:CLASSES[job].hp,shield:0,map:0,advanced:false, skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:{},bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:Math.round(GS('progression.starting.potions',5)),discovered:[],created:Date.now()});};
@@ -237,7 +236,6 @@ rewardGroupKill=function(e){
   syncParty();enemy=foes.find(x=>x.hp>0)||null;
 };
 
-boardRefreshCost=function(){return Math.round(regionTier(questRegion())*GS('quests.board.refreshGoldPerTier',150));};
 
 
 // Settings are normalized again after the validation steps above.
@@ -248,7 +246,6 @@ function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);applyBalanceCon
 
 // Re-apply the saved balance once after all compatibility layers exist, so balanceSettings also controls this session.
 try{const raw=balanceSourceText();if(raw)applyBalanceConfig(JSON.parse(raw),{persist:false});else{GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}}catch(e){console.warn('擴充平衡設定載入失敗，使用預設值',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}
-if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
 
 // Controls and summaries show the live balance settings.
 
@@ -259,12 +256,6 @@ EmberwildSteps.wrap('render','equipment-stat-source',update12RenderBase=>functio
 
 // Views that must read the live settings instead of the constants in core-game.js.
 
-function update12QuestMemberView(){
-  ensureBoard();const board=GAMEPLAY_SETTINGS.quests.board,repeat=GAMEPLAY_SETTINGS.quests.repeat,mi=questRegion(),m=MAPS[mi],repeatMat=m.mobs[0][2],mins=Math.max(1,Math.ceil((state.board.next-Date.now())/60000));
-  const boardHtml=heading('COMMISSION BOARD / 委託看板','荒野的新委託',`<span class="tag">第 ${state.board.serial} 批</span>`)+`<section class="panel board-bar"><div><b>${mins} 分鐘內自動刷新</b><p class="small">每 ${board.refreshMinutes} 分鐘更換三張委託。刷新依目前地圖生成；切換地圖不會立即更換。</p></div><button onclick="refreshBoard()">立即刷新 · ${boardRefreshCost()}◈</button></section><div class="cards">${state.board.tasks.map(q=>`<article class="card"><span class="tag">${MAPS[q.map].name} · ${q.done?'已交付':'物資委託'}</span><h2 style="margin-top:16px">${q.mat}募集</h2>${q.kind==='gear'?equipmentArt({job:state.job,slot:q.slot,tier:regionTier(q.map)}):''}<p>${state.materials[q.mat]||0} / ${q.n} 份</p><p class="gold">${q.kind==='gear'?`${AFFIX_RANK[q.rar]||'裝備'}裝備 ×1`:`${GEMS[q.gem].name} ×${Math.round(board.gemReward)}`}</p><p class="small">另獲 ${Math.round(regionTier(q.map)*board.goldPerTier)} 金幣、${Math.round(regionTier(q.map)*board.orePerTier)} 鍛鐵</p><button class="primary" ${q.done||(state.materials[q.mat]||0)<q.n?'disabled':''} onclick="claimBoard('${q.id}')">${q.done?'已完成':'交付並領獎'}</button></article>`).join('')}</div>`;
-  const sideHtml=`<h2 style="margin-top:28px">支線手札與常駐募集</h2><div class="cards">${QUESTS.map((q,i)=>{const cfg=GAMEPLAY_SETTINGS.quests.side[i]||{gem:1};return `<article class="card"><span class="tag">一次性支線</span><h2 style="margin-top:15px">${q.title}</h2><p>${q.desc}</p><p>${q.mat}　${state.materials[q.mat]||0} / ${q.n}</p><p class="gold">${q.gold} 金幣 · ${q.ore} 鍛鐵 · 隨機寶石 ×${Math.round(cfg.gem)}</p><button class="primary" onclick="claimQuest('${q.id}')" ${state.claimed.includes(q.id)||(state.materials[q.mat]||0)<q.n?'disabled':''}>${state.claimed.includes(q.id)?'已完成':'交付材料'}</button></article>`;}).join('')}<article class="card"><span class="tag">可重複 · ${m.name}</span><h2 style="margin-top:15px">營地物資募集</h2><p>收集本地常見怪物的材料。切換地圖後會更新募集品項。</p><p>${repeatMat}　${state.materials[repeatMat]||0} / ${Math.round(repeat.required)}</p><p class="gold">${Math.round(regionTier(mi)*repeat.goldPerTier)} 金幣 · ${Math.round(repeat.ore)} 鍛鐵 · ${Math.round(repeat.dust)} 粉塵 · 隨機寶石 ×${Math.round(repeat.gem)}</p><button class="primary" onclick="claimRepeat()" ${(state.materials[repeatMat]||0)<repeat.required?'disabled':''}>交付材料</button><p class="small">累計完成 ${state.repeat} 次</p></article></div>`;
-  return boardHtml+sideHtml;
-}
 
 // The battle page was composed by earlier wrappers; replace only the stale balance-dependent supply text.
 EmberwildSteps.wrap('battleView','equipment-stat-source',update12BattleViewConsistency=>function(){let html=update12BattleViewConsistency(),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5)),th=Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100;return html.replace(/\+\d+ 瓶／\d+ 金幣/g,`+${pq} 瓶／${pc} 金幣`).replace(/低於\d+(?:\.\d+)?%自動喝藥/g,`低於${th}%自動喝藥`);});

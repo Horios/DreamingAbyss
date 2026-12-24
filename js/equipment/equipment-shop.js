@@ -72,5 +72,4 @@
   const canEnhanceBase=canEnhance;canEnhance=function(g){return g?.canEnhance!==false&&canEnhanceBase(g);};
   const enhanceBase=enhance;enhance=function(id){const g=findGear(id);if(g?.canEnhance===false)return toast('此裝備不可強化');return enhanceBase(id);};
   const rerollBase=reroll;reroll=function(id){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return rerollBase(id);};
-  globalThis.__EMBERWILD_EQUIPMENT_SHOP={version:1,stages,currentOffers,migrateClears};
 })();

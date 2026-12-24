@@ -3,7 +3,7 @@
    are retained here; none of these values are saved or used by combat. */
 (()=>{
  'use strict';
- let owner=null,terminal=null,previous=new Map(),flashes=new Map(),detailCollapsed=false;
+ let owner=null,terminal=null,previous=new Map(),flashes=new Map();
  let retainedSummary=null,retainedField=null,openingAction=null,serial=0,resyncing=false;
  const fallbackIds=new WeakMap();
  const monsterArtwork=new Map(),usedArtwork=new Set();let artworkOwner=null;
@@ -447,5 +447,4 @@
  // The shared timeline publishes each visible event through render/journal.
  // Do not rescan all portraits on its idle 50ms scheduling checks.
  tick=function(...args){const out=tickBase(...args);if(!globalThis.EmberwildOffline)sync();return out;};
- if(party)render();
 })();

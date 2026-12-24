@@ -54,5 +54,4 @@
       }
       return html;
     });
-  if(typeof party!=='undefined'&&party)render();
 })();

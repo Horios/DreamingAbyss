@@ -125,5 +125,4 @@
  for(const event of ['pagehide','visibilitychange','resize'])addEventListener(event,clear);
  addEventListener('scroll',event=>{const field=document.querySelector('#battleEnemyIcons');if(event.target===document||field&&event.target?.contains?.(field))clear();},{passive:true,capture:true});
  addEventListener('storage',e=>{if(e.key===key||e.key===null){preference=modes.includes(e.newValue)?e.newValue:'stream';clear();}if(e.key===sizeKey||e.key===null){size=e.newValue in SIZES?e.newValue:'small';clear();}});
- globalThis.EmberwildLootEffects={clear,get preference(){return preference;},get size(){return size;},SIZES,get activeCount(){return active.size;},get pendingCount(){return pending.size;}};
 })();

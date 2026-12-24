@@ -22,7 +22,6 @@
     try{
       loadParty(JSON.parse(raw));
       globalThis.__EMBERWILD_BOOT_SAVE_ERROR=null;
-      delete globalThis.__EMBERWILD_DEFERRED_CUSTOM_FORM_SAVE;
       if(state&&party)party.playTimeMs=Math.max(party.playTimeMs||0,cachedPlayTime(ACTIVE_SAVE_SLOT));
       return !!(state&&party);
     }catch(e){
@@ -96,7 +95,7 @@
     lastPlayTick=now;
   }
   save=function(show=false){
-    if(globalThis.__EMBERWILD_BALANCE_SOURCE&&!globalThis.__EMBERWILD_BALANCE_READY)return true;
+    if(!globalThis.__EMBERWILD_BALANCE_READY)return true;
     if(titleOpen&&!allowTitleSave){if(show)toast('請先選擇存檔欄位');return;}
     tallyPlayTime();
     const result=gameSave(show);
@@ -215,7 +214,6 @@
       return store();
     }catch(e){return failed(e);}
   };
-  window.retryImportFromTitle=function(){closeModal();const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=e=>importSave(e);input.click();};
   window.backToTitle=function(){
     if(state)return;
     choosingCharacter=false;approvedCreation=null;titleOpen=true;render();
@@ -251,10 +249,8 @@
     pendingDelete=null;closeModal();render();toast('欄位 '+slot+' 已刪除');
   };
 
-  if(state&&party)party.playTimeMs=Math.max(party.playTimeMs||0,cachedPlayTime(ACTIVE_SAVE_SLOT));
   let intent=null;
   try{intent=sessionStorage.getItem(SAVE_SLOT_INTENT_KEY);sessionStorage.removeItem(SAVE_SLOT_INTENT_KEY);}catch{}
-  render();
   const finishTitleBoot=()=>{
     if(intent==='open:'+ACTIVE_SAVE_SLOT){
       if((state&&party)||tryLateHydrateActiveSave())continueFromTitle();
@@ -263,8 +259,5 @@
     $('app').style.visibility='';
   };
   // Never try to resume a published save while the loader is still installing validators.
-  if(globalThis.__EMBERWILD_BALANCE_SOURCE&&!globalThis.__EMBERWILD_BALANCE_READY)
-    window.addEventListener('emberwild-balance-ready',finishTitleBoot,{once:true});
-  else if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',finishTitleBoot,{once:true});
-  else setTimeout(finishTitleBoot,0);
+  window.addEventListener('emberwild-balance-ready',finishTitleBoot,{once:true});
 })();

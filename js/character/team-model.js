@@ -57,7 +57,6 @@
     const owned=new Map(items.map(g=>[g.id,g])),people=new Set(members.slice(1).map(h=>h.companionId??h.job)),ids=new Set();
     for(const p of b.plans){
       if(!p||!/^team-\d+$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||Array.from(p.name).length>24||/[\u0000-\u001f]/.test(p.name)||p.job!==null&&(!int(p.job,0,classes.length-1)||!perm.classes[p.job]?.activated))fail('隊伍名稱或職業無效');ids.add(p.id);
-      const c=p.job===null?0:classes[p.job].skills.length,s=p.job===null?0:(supports[p.job]||[]).length;
       const supportAt=id=>(supports[p.job]||[]).findIndex(sk=>sk?.id===id||sk?.id===id+'-job-'+classes[p.job]?.id);p.supportLevels??={};
       const coreAt=id=>p.job===null?-1:(classes[p.job].skills||[]).findIndex(sk=>sk?.id===id||sk?.id===id+'-job-'+classes[p.job]?.id);p.skills??={};
 
@@ -77,7 +76,7 @@
       p.equipped=p.equipped.map((id,i)=>{if(id===null)return null;if(typeof id!=='string')fail('装備 UID 無效');const g=owned.get(id);if(!g)return null;if(p.job===null||!wearable(g,p.job,i))fail('隊伍裝備不符職業或位置');return id;});
       for(const [k,id] of Object.entries(p.tokens)){if(!people.has(/^\d+$/.test(k)?Number(k):k)||id!==null&&typeof id!=='string')fail('隊伍信物引用無效');if(id!==null&&!owned.has(id))p.tokens[k]=null;else if(id!==null&&owned.get(id).type!=='companionToken')fail('隊伍信物類型無效');}
       const used=[...p.equipped.filter(Boolean),...Object.values(p.tokens).filter(Boolean)];if(new Set(used).size!==used.length)fail('同一隊伍重複使用物品實體');
-      {const at=sid=>(classes[p.job]?.skills||[]).findIndex(sk=>sk?.id===sid||sk?.id===sid+'-job-'+classes[p.job]?.id),gems=object(p.sockets)?Object.entries(p.sockets):null;if(!gems||gems.some(([sid,id])=>typeof id!=='string'||!(p.skills[sid]>0)||!Object.hasOwn(perm.gemInstances,id))||new Set(gems.map(([,id])=>id)).size!==gems.length)fail('隊伍技能寶石引用無效');}
+      {const gems=object(p.sockets)?Object.entries(p.sockets):null;if(!gems||gems.some(([sid,id])=>typeof id!=='string'||!(p.skills[sid]>0)||!Object.hasOwn(perm.gemInstances,id))||new Set(gems.map(([,id])=>id)).size!==gems.length)fail('隊伍技能寶石引用無效');}
       if(p.job===null&&(Object.keys(p.skills).length||p.equipped.some(Boolean)||p.companions.length||p.enlisted.length||Object.values(p.tokens).some(Boolean)))fail('空白隊伍含有配置');
     }
     if(!ids.has(b.activeId)||Number(b.plans.reduce((n,p)=>Math.max(n,Number(p.id.slice(5))),0))>=b.serial)fail('目前隊伍或序號無效');

@@ -23,33 +23,6 @@
     meta.trapHp=Math.max(1,int0(meta.trapHp,effect==='summonFreezeTrap'?2:1));
     return meta;
   }
-  // Saves written after control skills were appended contain longer skill/socket arrays.
-  // Earlier boot passes intentionally preserve the original bytes; now that the full
-  // control-skill catalog exists, hydrate those bytes once more so learned/slot state is
-  // restored instead of being rejected or truncated by the core six-skill schema.
-  try{
-    const raw=globalThis.__EMBERWILD_PRE_CONTROL_SAVE_RAW??globalThis.__EMBERWILD_BOOT_SAVE_RAW??localStorage.getItem(KEY);
-    // The published loader restores exact save bytes after all modules are installed.
-    if(raw&&(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)){
-      const parsed=JSON.parse(raw),fallbackStats=party?.battleStatistics;
-      loadParty(migrateWorldSave(parsed));
-      if(!parsed.battleStatistics&&fallbackStats)party.battleStatistics=normalizeBattleStatistics(fallbackStats);
-      save();delete globalThis.__EMBERWILD_PRE_CONTROL_SAVE_RAW;
-      delete globalThis.__EMBERWILD_DEFERRED_CUSTOM_FORM_SAVE;
-      globalThis.__EMBERWILD_BOOT_SAVE_ERROR=null;
-    }
-  }catch(e){
-    console.warn('控制技能安裝後重新載入存檔失敗',e);
-    const message=String(e?.message||e);
-    globalThis.__EMBERWILD_BOOT_SAVE_ERROR=message;
-    if(!state){
-      state=null;party=null;
-      const previewBuild=isPreviewBuild();
-      if(previewBuild&&message.startsWith('裝備類型無效：'))globalThis.__EMBERWILD_DEFERRED_CUSTOM_FORM_SAVE=true;
-      else if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)toast('存檔未能載入：'+message+'；可匯入備份。');
-    }
-  }
-
   function applyPolymorph(e,shield,meta){
     if(!e||e.hp<=0)return false;
     if(isBossEnemy(e)){globalThis.EmberwildBattleEffects?.result('resist',e,null,{label:'免疫',status:'polymorph'});note(combatEnemyName(e)+' 對變形免疫。');return true;}
@@ -309,10 +282,9 @@
   });
   globalThis.EmberwildControlCombatState={pack:()=>({states:controlStates,summons:combatSummons}),restore:v=>{controlStates=v?.states||Object.create(null);combatSummons=v?.summons||[];}};
   // Production name for live control/summon state. The historical test name stays an alias of the same object.
-  globalThis.EmberwildControlState=globalThis.__EMBERWILD_CONTROL_TEST_API={
+  globalThis.EmberwildControlState={
     get states(){return controlStates;},get summons(){return combatSummons;},
     clear(e,kind){const s=stateFor(e?.id,false),key=kind==='tauntRage'?'rage':kind;if(!s?.[key])return false;delete s[key];cleanState(e.id);return true;},
     applyPolymorph,applyFreeze,applyFrost,applyRage,applyFear,isPolymorphed
   };
-  if(state){syncAllHeroSkillArrays();render();}
 })();

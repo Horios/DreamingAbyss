@@ -30,7 +30,6 @@
   return `<div class="seconds-charge ${s?'seconds-charge-skill':'seconds-charge-action'}${reserve?' is-reserve':''}" data-seconds-actor="${esc(id(x))}" data-seconds-skill="${esc(s?.id||'action')}" data-duration="${total}" title="${esc(s?.name||'行動間隔讀條')}"><span class="seconds-charge-name">${s?esc(s.name):'<b class="seconds-next-action" data-next-action="'+esc(id(x))+'">'+esc(next||'—')+'</b>'}</span><small class="seconds-charge-time">${reserve?'候補':remaining>0?fmt(remaining)+'s':'就緒'}</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(${Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))})"></span></span></div>`;
  }
  function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+esc(artKey)+'">').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
- const preferenceKey=environmentStorageKey('emberwild-seconds-ui-v1');
  const showCooldowns=true;
  const svg=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:18});
  const baseControls=explorationControlButtons;explorationControlButtons=function(...args){return baseControls(...args).replace(/(<button[^>]*>)([^<]+)/g,(_m,tag,text)=>tag+svg(text.includes('停止')?'square':text.includes('暫停')?'pause':'play')+text);};
@@ -68,10 +67,6 @@
    }
    return `<button type="button" class="unit-status-icon is-labeled tone-${esc(g.tone)}" data-status-key="${esc(g.key)}" aria-label="${esc(aria)}" onclick="event.stopPropagation();EmberwildBattleSummary.showStatus('${esc(unitId)}','${esc(side)}','${esc(g.key)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.stopPropagation();}"><span class="unit-status-glyph" aria-hidden="true">${glyph}</span><span class="unit-status-name">${esc(g.title)}${count>1?' ×'+count:''}${turnLabel.replace('，',' · ')}</span></button>`;
   }).join('');
- }
- function statusBadges(x,compact=false){
-  const unitId=id(x),side=hero(x)?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(unitId,side)||[];
-  return statusIconHTML(unitId,side,title(x),groups,{compact});
  }
  function syncStatusStrips(){
   // A card shows its statuses twice (icon strip and status face); both use one lookup.
@@ -189,7 +184,6 @@
  EmberwildSteps.wrap('battleView','seconds-battle',base=>function(){
   let html=replaceField(base());
   html=html.replace(/<p class="small combat-rule">[\s\S]*?<\/p>/,'<p class="small combat-rule">各單位依秒數獨立行動；角色自動依條件與優先級施放技能。普攻與技能獨立計時；技能依裝備順序施放並消耗 MP。</p>');
-  const category=globalThis.selectedExplorationCategory?.()||'explore';
   const r=C.thresholds();
   const recoveryHealerRows=heroes().map(member=>{
     const skills=typeof globalThis.equippedRecoveryHealSkills==='function'?globalThis.equippedRecoveryHealSkills(member):[];
@@ -264,7 +258,6 @@
  };
  globalThis.isAdventureConfigOpen=configOpen;
  // The dialog's content as of the last battle view render.
- globalThis.adventureConfigHTML=()=>configHTML;
  const afterConfig=globalThis.__EMBERWILD_AFTER_RENDER;// Refresh first so later hooks (team locks, reminders) also reach the dialog's controls.
  // Desktop: the destination row fills the blank space beside the 荒野探索／戰鬥統計 tabs, right under the toolbar.
  function placeDestinationBar(){const bar=document.querySelector('#app .seconds-destination-bar'),tabs=document.querySelector('#app main .game-subtabs');if(!bar||!tabs)return;if(innerWidth>900){if(bar.parentElement!==tabs)tabs.append(bar);bar.classList.add('in-subtabs');}}
@@ -366,5 +359,4 @@
  // The battle page has no 生效效果 panel; status icons open click-to-inspect details.
  const summarySyncBase=EmberwildBattleSummary.sync;
  EmberwildBattleSummary.sync=function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;};
- globalThis.__EMBERWILD_STATE_TIP={show(){},hide(){}};
 })();

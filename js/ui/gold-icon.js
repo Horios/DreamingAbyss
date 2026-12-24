@@ -6,7 +6,6 @@
 (()=>{
   const SVG='<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="#e8b84a" stroke="#8a5a12" stroke-width="1.2"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#b07a1f" stroke-width="1"/><path d="M8 5.2v5.6M6.4 6.6h3.2M6.4 9.4h3.2" stroke="#8a5a12" stroke-width="1.1" stroke-linecap="round"/></svg>';
   const ICON=`<span class="gold-icon" role="img" aria-label="金幣">${SVG}</span>`;
-  globalThis.goldIconHTML=()=>ICON;
   const NUM='[0-9][0-9,，]*(?:\\.[0-9]+)?(?:\\s*[萬億KMB])?';
   // Order matters: the longer forms are matched first.
   const PATTERN=new RegExp(`◈\\s*(${NUM})\\s*金幣|◈\\s*(${NUM})|(${NUM})\\s*金幣|金幣\\s*[：:]?\\s*(${NUM})`,'g');
@@ -38,7 +37,6 @@
     for(let n=walker.nextNode();n;n=walker.nextNode())if(n.nodeValue.includes('金幣')||n.nodeValue.includes('◈'))list.push(n);
     list.forEach(convert);
   }
-  globalThis.applyGoldIcons=scan;
   if(typeof MutationObserver!=='function'||!document.body)return;
   // Conversion waits for the next frame, so text overrides (js/ui/text-overrides.js) rewrite the wording first.
   const pending=new Set();let frame=0;

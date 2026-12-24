@@ -469,10 +469,4 @@
     baseAfter?.(...args);
     if (isModalOpen()) refreshModal();
   };
-
-  globalThis.EmberwildGearModal = Object.freeze({
-    open: globalThis.openUnifiedGearModal,
-    isOpen: isModalOpen,
-    refresh: refreshModal
-  });
 })();

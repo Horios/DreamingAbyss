@@ -16,12 +16,11 @@
     return isTextEditor(document.activeElement);
   }
   function busy(){
-    return interacting||pointers.size>0||!!activeSelect||editing()||scrollHoldUntil>Date.now()||!!globalThis.__EMBERWILD_NAVIGATION_DRAGGING;
+    return interacting||pointers.size>0||!!activeSelect||editing()||scrollHoldUntil>Date.now();
   }
   globalThis.isEmberwildUIInteracting=busy;
 
   function finishInteraction(){
-    if(globalThis.__EMBERWILD_NAVIGATION_DRAGGING){scheduleRelease(100);return;}
     if(pointers.size||activeSelect||editing())return;
     const remaining=scrollHoldUntil-Date.now();
     if(remaining>0){scheduleRelease(remaining+10);return;}

@@ -19,7 +19,6 @@
     const token=globalThis.__EMBERWILD_TOKEN_SKILL?.(h);if(token)out.add(token);
     return out;
   }
-  globalThis.__EMBERWILD_GEAR_SKILL_IDS=gearSkillIds;
   function regenPerSecond(h){
     let total=0;
     for(const id of gearSkillIds(h)){
@@ -238,5 +237,4 @@
     v.speedPct=(Number(v.speedPct)||0)+effectTotal(heroKey(h),HASTE);
     return v;
   };
-  globalThis.__EMBERWILD_GEAR_SKILLS={gearSkillIds,regenPerSecond,bind,revival,checkRevival,resetRevival:h=>revivedAt.delete(h),applyPoison,applyBlind,consumeBlind,monsterTraits:MONSTER_TRAITS};
 })();

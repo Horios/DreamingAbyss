@@ -251,15 +251,6 @@
     return out;
   });
 
-  // Runtime defaults are migrated through the same importer to avoid separate hidden values.
-  try{
-    if(!globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING)applyBalanceConfig(compressDocument(EmberwildSteps.below('exportableBalance','numeric-compression-formula')()),{persist:false});
-    if(!state)render();
-  }catch(e){console.error('數據壓縮初始化失敗',e);}
 
   // Make the first-level promise explicit even if future catalog multipliers are edited.
-  globalThis.__EMBERWILD_NUMERIC_COMPRESSION_TEST={
-    version:COMPRESSION_VERSION,
-    damageFormula:()=>clone(GAMEPLAY_SETTINGS.combat.damageFormula)
-  };
 })();

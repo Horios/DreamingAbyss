@@ -141,7 +141,6 @@
     });
   EmberwildSteps.wrap('validateBalanceConfig','equipment-identity',identityValidateBalanceBase=>function(input){const copy=stripLegacyReroll(clone(input));copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);});
 
-  function rollWeighted(rows){const total=rows.reduce((n,x)=>n+Math.max(0,Number(x.weight)||0),0);if(total<=0)return rows[0]||null;let r=Math.random()*total;for(const x of rows){r-=Math.max(0,Number(x.weight)||0);if(r<=0)return x;}return rows.at(-1)||null;}
   function bossProfileId(g){const group=MAPS[g?.region]?.parallel?'parallel':'legacy',family=Math.max(0,Math.min(5,Number(g?.boss)||0));return group+'_low_'+family;}
   function bossProfileForGear(g){if(!g||g.boss===undefined)return null;const id=bossProfileId(g);return EQUIPMENT_POWER.bossAffixes.find(x=>x.id===id)||DEFAULT_BOSS_AFFIXES.find(x=>x.id===id)||null;}
   function ensureGearIdentityMeta(g){
@@ -512,9 +511,8 @@
   procChance=function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
 
   heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
-  partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
+  globalThis.partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
 
-  function sourceDifficulty(g){return MODES[Math.max(0,Math.min(2,Number(g?.difficulty)||0))]?.name||'普通';}
   const PANEL_KEYS=['atk','hp','def'];
   const FLAT_PANEL_KEYS={flatAttack:'atk',flatHp:'hp',flatDefense:'def'};
   const PCT_PANEL_KEYS={gearAtkPct:'atk',gearHpPct:'hp',gearDefPct:'def'};
@@ -730,25 +728,8 @@
     return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,equipmentLevel:i>=1&&typeof mapRecommendedGearLevel==='function'?mapRecommendedGearLevel(i):1,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
   };
 
-  try{
-    const raw=balanceTextToReapply();
-    if(raw){const saved=JSON.parse(raw);if(saved?.equipmentPowerSystem)applyBalanceConfig(saved,{persist:false});}
-  }catch(e){console.warn('裝備強度設定載入失敗，使用內建設定',e);}
-
   dropLegacyRerollItem();normalizeAllGearIdentity();
-  // Rehydrate the original bytes once all save validators and migrations exist.
-  // Earlier passes must never overwrite the only complete copy of late fields.
-  const candidates=[];
-  try{const primary=globalThis.__EMBERWILD_BOOT_SAVE_RAW??localStorage.getItem(KEY);if(primary)candidates.push({raw:primary,label:'主要存檔'});}catch{}
-  try{const backup=localStorage.getItem(BACKUP_KEY);if(backup&&!candidates.some(x=>x.raw===backup))candidates.push({raw:backup,label:'備份存檔'});}catch{}
-  // Published builds install later skill and save validators before one final hydration.
-  // Provisional validation here can reject a valid save or recover a backup too early.
-  if(candidates.length&&(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)){
-    state=null;party=null;
-    // A custom form may be unavailable until its test JSON is imported; keep the primary save intact.
-    for(const candidate of candidates){try{loadParty(migrateWorldSave(JSON.parse(candidate.raw)));normalizeAllGearIdentity();normalizeEquippedWearability();globalThis.__EMBERWILD_PRE_CONTROL_SAVE_RAW=candidate.raw;if(candidate.label==='備份存檔'){globalThis.__EMBERWILD_RECOVERED_BACKUP_SESSION=true;if(candidates[0]?.label==='主要存檔')globalThis.__EMBERWILD_UNREADABLE_PRIMARY_RAW=candidates[0].raw;}if(candidate.label==='備份存檔'&&(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY))toast('主要存檔無法載入，已自動恢復上一份備份');break;}catch(e){state=null;party=null;console.warn(candidate.label+'最終載入失敗',e);if(candidate.label==='主要存檔'&&String(e?.message||e).startsWith('裝備類型無效：'))break;}}
-  }
   saveReady=true;
-  window.__EMBERWILD_EQUIPMENT_IDENTITY={schemaVersion:2,effectKeys:[...BOSS_EFFECT_KEYS],bossAffixes:()=>clone(EQUIPMENT_POWER.bossAffixes),effectText};
-  if(state){save();render();}
+  // 平衡資料檢查（balance-document.js）用這份清單判斷裝備效果是否存在。
+  globalThis.__EMBERWILD_EQUIPMENT_IDENTITY={effectKeys:[...BOSS_EFFECT_KEYS]};
 })();

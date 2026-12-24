@@ -84,7 +84,7 @@
  function refresh(){const modal=$('modal');if(!modal.open||modal.dataset.view!=='wishing-lake')return;const html=view();if(html!==lastHTML){modal.innerHTML=html;lastHTML=html;}}
  globalThis.openWishingLake=function(){if(!party||!state||isEmberwildTitleOpen())return false;notify();const modal=$('modal');modal.dataset.view='wishing-lake';modal.classList.add('utility-dialog');modal.setAttribute('aria-label','許願湖');lastHTML='';if(!modal.open)modal.showModal();refresh();return true;};
  globalThis.confirmLakeOffering=function(){
-  if(busy||!party||!state||partyBusy||globalThis.__EMBERWILD_SAVE_OWNER===false||!saveReady||globalThis.__EMBERWILD_BALANCE_SOURCE&&!globalThis.__EMBERWILD_BALANCE_READY)return false;
+  if(busy||!party||!state||partyBusy||globalThis.__EMBERWILD_SAVE_OWNER===false||!saveReady||!globalThis.__EMBERWILD_BALANCE_READY)return false;
   globalThis.EmberwildOffline?.sync();
   if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed){toast('請先完成離線收益結算');return false;}
   let before=null,oldJournal=null,key=null;
@@ -133,6 +133,4 @@
  const after=globalThis.__EMBERWILD_AFTER_RENDER;globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);refresh();};
  const closeBase=closeModal;closeModal=function(...args){if($('modal').dataset.view==='wishing-lake')delete $('modal').dataset.view;lastHTML='';return closeBase(...args);};
  setInterval(()=>{if(!party||!state)return;notify();refresh();},1000);
- globalThis.__EMBERWILD_WISHING_LAKE={ensure,choices,remaining,view,normalizeState,ledgerKey,design:()=>copy(design)};
- if(party)ensure();
 })();

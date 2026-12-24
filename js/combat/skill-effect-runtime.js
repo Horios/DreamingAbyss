@@ -109,6 +109,4 @@
     if(sk[5]==='revive')text+=' · 恢復最大生命 '+Math.round((m.reviveHpRatio??.25)*100)+'%';
     return text;
   };
-  // Earlier import layers run before this optional module is installed.
-  try{const saved=JSON.parse(balanceTextToReapply()||'null');if(saved)applyBalanceConfig(saved,{persist:false});}catch(e){console.warn('共用技能效果還原失敗',e);}
 })();

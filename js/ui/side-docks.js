@@ -48,7 +48,6 @@
     if(sizes.journal)root.setProperty('--journal-width',sizes.journal+'px');else root.removeProperty('--journal-width');
   }
   applySizes();
-  globalThis.getColumnWidths=()=>({...sizes});
   globalThis.setColumnWidth=function(which,px,{persist=true}={}){
     if(!LIMITS[which])return false;
     const [lo,hi]=LIMITS[which];let v=Math.round(Math.max(lo,Math.min(hi,Number(px)||0)));
@@ -137,7 +136,6 @@
     const on=globalThis.isItemTracked(id),full=!on&&tracked().length>=MAX_TRACKED;
     return `<button type="button" class="item-track-button${on?' is-tracked':''}" aria-pressed="${on}" ${full?`title="最多追蹤 ${MAX_TRACKED} 種"`:''} onclick="toggleItemTracking('${safe(id)}')">${on?'★ 取消追蹤':'☆ 追蹤'}<span class="small"> ${tracked().length}/${MAX_TRACKED}</span></button>`;
   };
-  globalThis.trackedItemsMax=()=>MAX_TRACKED;
   EmberwildSteps.wrap('validateParty','side-docks',validateBase=>function(data){const p=validateBase(data);const list=normalizeTracked(data?.trackedItems);if(list.length)p.trackedItems=list;else delete p.trackedItems;return p;});
 
   /* ---------- folded sections of 總覽 (kept for this browser) ---------- */
@@ -221,7 +219,6 @@
     if(typeof state==='undefined'||!state)return out;
     apply(available());placeHandles();return out;
   });
-  globalThis.getSideDocks=()=>({left:available()?dock:'',right:''});
   globalThis.returnToExploration=function(){return setTab('battle');};
   const toggleJournalBase=globalThis.toggleJournalCollapsed;
   if(typeof toggleJournalBase==='function')globalThis.toggleJournalCollapsed=function(...args){const out=toggleJournalBase.apply(this,args);render();return out;};

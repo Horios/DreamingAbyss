@@ -149,7 +149,3 @@ EmberwildSteps.wrap('render','battle-statistics',battleStatisticsRenderBase=>fun
   }
   battleStatisticsRenderBase();ensureStatisticsNavButton();
 });
-if(state&&party){
-  try{const raw=localStorage.getItem(BATTLE_STATS_STORAGE_KEY);if(raw)party.battleStatistics=normalizeBattleStatistics(JSON.parse(raw));}catch{party.battleStatistics={maps:{}};}
-  ensureBattleStatistics();save();render();
-}

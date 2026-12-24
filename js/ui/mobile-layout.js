@@ -115,5 +115,5 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&reportOpen){toggleMobileReport(false);return;}if(event.key==='Escape'&&menuOpen){menuOpen=false;sync();document.querySelector('.mobile-more-toggle')?.focus();}});
   document.addEventListener('click',event=>{if(menuOpen&&!event.target.closest('#app>.layout>aside')){menuOpen=false;sync();}});
   mobile.addEventListener('change',()=>{menuOpen=false;if(state)render();else sync();});
-  if(state)render();else sync();
+  sync();
 })();

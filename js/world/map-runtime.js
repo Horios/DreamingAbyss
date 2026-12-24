@@ -26,5 +26,4 @@
   };solo.victory=victory;
 
 
-  if(state&&party){resetEncounter();save();render();}
 })();

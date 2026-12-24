@@ -367,7 +367,4 @@
   }
   globalThis.__EMBERWILD_STARTER_PACK={rows:starterPackRows,asPrologue(action){return action();}};
 
-  for(const h of party?.members||[]){
-    for(const g of h?.bag||[])if(g?.starterPack)normalizeExistingStarterMeta(g);
-  }
 })();

@@ -56,7 +56,7 @@
     // windows show the same numbers; the affix line names its rarity.
     else{let values=[];try{values=globalThis.equipmentAbilitySummary?.(g)?.values||[];}catch{}
       if(values.length)rows=values.map(v=>{const m=String(v).match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',String(v)];});
-      else{const t=gearStatBreakdown(g).total;rows=Object.keys(STAT_LABELS).filter(k=>t[k]).map(k=>[STAT_LABELS[k],typeof num==='function'?num(t[k]):t[k]]);}
+      else{const t=gearStatBreakdown(g).total;rows=Object.keys(STAT_LABELS).filter(k=>t[k]).map(k=>[STAT_LABELS[k],t[k]]);}
       if(!values.length)for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=typeof affixLabel==='function'?affixLabel(a,g):'';}catch{}if(label)rows.push(['附加（'+(AFFIX_RANK[a.rank??0]||'普通')+'）',label]);}
       const sock=g.skillSockets;if(sock?.count){const gems=(sock.gems||[]).filter(x=>x!==null&&x!==undefined);rows.push(['鑲嵌孔',`${gems.length} / ${sock.count}`]);if(!values.length)for(const id of gems)if(GEMS[id])rows.push([GEMS[id].name,GEMS[id].desc||'']);}}
     return `<section class="enhance-box enhance-gear-stats"><h3>裝備屬性（總計）</h3>${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="small">沒有數值屬性</p>'}</section>`;
@@ -105,7 +105,7 @@
   const skillOf=g=>!g||isToken(g)||!g.skillId?null:globalThis.__EMBERWILD_SKILLS?.byId?.(g.skillId)||null;
   const sharedBag=()=>party?.sharedGear?.items||state?.bag||[];
   // Extraction pairs the item in the window with a token (or, for a token, with a skill gear) picked the same way.
-  const targetFits=g=>{const main=findGear(gearId);return !!g&&!g.unidentified&&isToken(g);};
+  const targetFits=g=>{return !!g&&!g.unidentified&&isToken(g);};
   function extractBody(g){
     if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('tokenExtraction'))return `<section class="enhance-box enhance-op enhance-op-extract"><p class="small">${EmberwildStages.lockBadgeHTML('tokenExtraction',{compact:true})}</p></section>`;
     let t=targetId?findGear(targetId):null;if(t&&!targetFits(t)){t=null;targetId=null;}
@@ -282,6 +282,5 @@
     if(kind==='blessing')maybeStartBlessingTutorial();
     return true;
   };
-  globalThis.isEnhanceWindowOpen=()=>!!document.getElementById('enhance-window')?.open;
   EmberwildSteps.wrap('render','enhance-window',renderBase=>function(...args){const out=renderBase.apply(this,args);if(document.getElementById('enhance-window')?.open)draw();return out;});
 })();

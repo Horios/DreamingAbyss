@@ -37,7 +37,7 @@ validateGameplaySettings=function(cfg){
   const types=new Set(['sourceMaterial','material','ore','gem','item','bossGear','equipment','token','monsterGear','gemPool']),encKinds=new Set(['normal','elite','boss']),dropIds=new Set();
   for(const [i,d] of cfg.drops.entries.entries()){
     if(!d||typeof d.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(d.id)||dropIds.has(d.id))throw Error('掉落規則 ID 無效或重複：'+i);dropIds.add(d.id);
-    if(typeof d.name!=='string'||!d.name.trim()||typeof d.enabled!=='boolean'||!types.has(d.type)||!Array.isArray(d.kinds)||!d.kinds.length||d.kinds.some(k=>!encKinds.has(k))||!Array.isArray(d.chanceByDifficulty)||d.chanceByDifficulty.length!==3||d.chanceByDifficulty.some(v=>!Number.isFinite(v)||v<0||v>1)||!Number.isInteger(d.quantityMin)||!Number.isInteger(d.quantityMax)||d.quantityMin<1||d.quantityMax<d.quantityMin||d.quantityMax>999||!Array.isArray(d.sources)||!d.sources.length||d.sources.some(id=>!monsterIds.has(id)))throw Error('掉落規則資料無效：'+d.id);{const formsForValidate=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS||(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[]);const pendingForms=globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING&&Array.isArray(globalThis.__EMBERWILD_BALANCE_SOURCE?.equipmentForms)?globalThis.__EMBERWILD_BALANCE_SOURCE.equipmentForms:null;const poolIssues=EmberwildDropRework.ruleIssues(d,{forms:pendingForms||formsForValidate,formExists:ref=>!!formsForValidate[ref.job]?.[ref.slot]?.[ref.index]||!!pendingForms?.[ref.job]?.[ref.slot]?.[ref.index]});if(poolIssues.length)throw Error(poolIssues.join('；'));}
+    if(typeof d.name!=='string'||!d.name.trim()||typeof d.enabled!=='boolean'||!types.has(d.type)||!Array.isArray(d.kinds)||!d.kinds.length||d.kinds.some(k=>!encKinds.has(k))||!Array.isArray(d.chanceByDifficulty)||d.chanceByDifficulty.length!==3||d.chanceByDifficulty.some(v=>!Number.isFinite(v)||v<0||v>1)||!Number.isInteger(d.quantityMin)||!Number.isInteger(d.quantityMax)||d.quantityMin<1||d.quantityMax<d.quantityMin||d.quantityMax>999||!Array.isArray(d.sources)||!d.sources.length||d.sources.some(id=>!monsterIds.has(id)))throw Error('掉落規則資料無效：'+d.id);{const formsForValidate=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS||(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[]);const pendingForms=!globalThis.__EMBERWILD_BALANCE_READY&&Array.isArray(globalThis.__EMBERWILD_BALANCE_SOURCE?.equipmentForms)?globalThis.__EMBERWILD_BALANCE_SOURCE.equipmentForms:null;const poolIssues=EmberwildDropRework.ruleIssues(d,{forms:pendingForms||formsForValidate,formExists:ref=>!!formsForValidate[ref.job]?.[ref.slot]?.[ref.index]||!!pendingForms?.[ref.job]?.[ref.slot]?.[ref.index]});if(poolIssues.length)throw Error(poolIssues.join('；'));}
     if(d.type==='material'&&(typeof d.key!=='string'||!d.key.trim()))throw Error('材料掉落需要材料名稱：'+d.id);
     if(d.type==='gem'&&gemIndex(d.key)<0)throw Error('寶石掉落 key 需為寶石 id（隨機寶石掉落已移除，請改用地圖寶石池）：'+d.id);if(d.type==='item'&&!(globalThis.__EMBERWILD_VALIDATE_ITEM_IDS||new Set(SHOP.map(x=>x.id))).has(d.key))throw Error('商店道具掉落 key 無效：'+d.id);
   }
@@ -47,36 +47,14 @@ normalizeGameplaySettings=function(input){return validateGameplaySettings(mergeG
 
 function monsterCatalog(){return Array.isArray(GAMEPLAY_SETTINGS.monsters.catalog)?GAMEPLAY_SETTINGS.monsters.catalog:[];}
 function monsterCatalogEntry(id){return monsterCatalog().find(m=>m.id===id)||null;}
-function syncMonsterCatalogToMaps(){
-  const cat=monsterCatalog();
-  for(let mi=0;mi<MAPS.length;mi++){
-    const normals=cat.filter(m=>m.mapIndex===mi&&m.kind==='normal');
-    const boss=cat.find(m=>m.mapIndex===mi&&m.kind==='boss');
-    MAPS[mi].mobs=normals.map(m=>[m.name,'',m.material]);
-    if(boss)MAPS[mi].boss=[boss.name,'',boss.material];
-  }
-  for(const m of cat){species.set(m.material,{element:m.element,race:m.race});if(!monsterArtByMaterial.has(m.material))monsterArtByMaterial.set(m.material,24);}
-}
 function resolveMonsterCatalogId(e,mapIndex=e?.region??party?.map??state?.map??0){
   const baseKind=e?.kind==='elite'?'normal':e?.kind;
   const found=monsterCatalog().find(m=>m.mapIndex===mapIndex&&m.kind===baseKind&&m.material===e?.mat) || monsterCatalog().find(m=>m.mapIndex===mapIndex&&m.kind===baseKind&&m.name===String(e?.name||'').replace(/^菁英・/,''));
   return found?.id||null;
 }
 
-function partyDropRateBonus(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);}
 function effectiveDropChance(rule,e,bonus=partyDropRateBonus()){const mode=Math.max(0,Math.min(2,Number(e?.difficulty)||0)),base=Math.max(0,Math.min(1,Number(rule?.chanceByDifficulty?.[mode])||0));const pace=globalThis.__EMBERWILD_DROP_PACE?.chance(rule,e)??1;return Math.min(1,base*(1+Math.max(0,Number(bonus)||0))*pace);}
 function configuredDropRules(e){const id=e.monsterId||resolveMonsterCatalogId(e);return (GAMEPLAY_SETTINGS.drops?.entries||[]).filter(r=>r.enabled!==false&&r.sources.includes(id)&&r.kinds.includes(e.kind)&&(r.minLevel===undefined||e.lv>=r.minLevel)&&(!r.maxLevel||e.lv<=r.maxLevel));}
-function configuredDropDescription(row,kind,mapIndex){
-  const e={monsterId:row.id,kind,lv:row.lv??row.minLevel??MAPS[mapIndex]?.min??1,region:mapIndex,difficulty:party?.difficulty??state?.difficulty??0},bonus=partyDropRateBonus();
-  const rules=configuredDropRules(e).filter(rule=>effectiveDropChance(rule,e,bonus)>0);
-  if(!rules.length)return '掉落表：此難度無啟用中的物品掉落';
-  const items=rules.map(rule=>{
-    const name=rule.type==='sourceMaterial'?(kind==='boss'?(e.difficulty?'【'+['普通','困難','地獄'][e.difficulty]+'】':'')+row.material:row.material):rule.type==='material'?rule.key:typeof dropRulePoolLabel==='function'&&['monsterGear','gemPool'].includes(rule.type)?dropRulePoolLabel(rule):rule.name;
-    const chance=Number((effectiveDropChance(rule,e,bonus)*100).toFixed(2)),qty=rule.quantityMin===rule.quantityMax?rule.quantityMin:rule.quantityMin+'～'+rule.quantityMax;
-    return esc(name)+' ×'+qty+'（'+chance+'%）';
-  });
-  return '掉落表：'+items.join('、')+'；最多 '+Math.max(0,Math.floor(row.maxDrops??99))+' 項';
-}
 function randomQuantity(rule,rng=Math.random){const lo=Math.max(1,Math.floor(rule.quantityMin||1)),hi=Math.max(lo,Math.floor(rule.quantityMax||lo));return lo+Math.floor(rng()*(hi-lo+1));}
 // One piece of general equipment of a monster gear pool: form, required level of the region, weapon type and difficulty affixes.
 function monsterGearItem(ref,rar,mi,mode){
@@ -85,7 +63,7 @@ function monsterGearItem(ref,rar,mi,mode){
   g.name=gearName(g);modeAffixes(g,mode);gearStatBreakdown(g);return g;
 }
 function grantConfiguredDrop(rule,e,rng=Math.random){
-  const qty=randomQuantity(rule,rng),mode=e.difficulty||0,mi=e.region??state.map,tier=regionTier(mi),r=GAMEPLAY_SETTINGS.rewards;
+  const qty=randomQuantity(rule,rng),mode=e.difficulty||0,mi=e.region??state.map,r=GAMEPLAY_SETTINGS.rewards;
   if(rule.type==='sourceMaterial'||rule.type==='material'){const key=rule.type==='sourceMaterial'?(e.kind==='boss'?(mode?'【'+['普通','困難','地獄'][mode]+'】':'')+e.mat:e.mat):rule.key;if(key==='粉塵')state.dust+=qty;else if(key==='鍛鐵')state.ore+=qty;else state.materials[key]=(state.materials[key]||0)+qty;note('獲得 '+key+' ×'+qty,'item');return {name:key,count:qty};}
   if(rule.type==='ore'){state.ore+=qty;note('獲得 鍛鐵 ×'+qty,'item');return {name:'鍛鐵',count:qty};}
   if(rule.type==='item'){const item=SHOP.find(x=>x.id===rule.key);if(!item)return null;if(typeof isHealPotion==='function'&&isHealPotion(item)&&typeof healPotionCount==='function'&&typeof setHealPotionCount==='function')setHealPotionCount(item.id,healPotionCount(item.id)+qty);else{state.consumables??={};state.consumables[item.id]=(state.consumables[item.id]||0)+qty;}note('獲得 '+item.name+' ×'+qty,'item');return {name:item.name,count:qty};}
@@ -111,7 +89,6 @@ function rollConfiguredDrops(e,rng=Math.random){
 // Region vouchers reuse it so redeemed kills follow exactly the same rules; they skip only the one-time
 // first-BOSS ether claim, which is not a repeatable idle reward.
 function rollEnemyItemLoot(e,{voucher=false}={}){
-  const mi=e.region??state.map,tier=regionTier(mi);
   // All repeatable material loot uses configured rules; no fixed per-kill material grant.
   if(voucher)e.voucher=true;
   rollConfiguredDrops(e);
@@ -122,7 +99,7 @@ function rollEnemyItemLoot(e,{voucher=false}={}){
 globalThis.rollEnemyItemLoot=rollEnemyItemLoot;
 // Replace only the item-drop block; gold/XP/base ore/ether/progression stay as existing reward systems.
 victory=function(){
-  let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),r=GAMEPLAY_SETTINGS.rewards;
+  let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],r=GAMEPLAY_SETTINGS.rewards;
   state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);
   const gold=EmberwildProgression.enemyGold(GAMEPLAY_SETTINGS,e.lv,e.kind,mode);state.gold+=gold;
   rollEnemyItemLoot(e);
@@ -147,10 +124,6 @@ validateSave=function(input,options){
 const dropTableBalanceReferenceBase=balanceReference;
 balanceReference=function(){const r=dropTableBalanceReferenceBase();r.affixTypes['17']='掉寶率增加：實際機率 = 基礎掉落率 × (1 + 全隊掉寶率加成)，最高 100%';r.balancePaths['balanceSettings.equipment.dropLevelGap']='一般與 BOSS 裝備使用 progression.xpLevelGap 相同的等級差倍率；enabled 控制啟用與否，舊 freeLevels／penaltyPerLevel／minimumMultiplier 僅保留相容，不再參與計算。';r.balancePaths['balance.affixes.extendedValues.dropRateBonus']='各品質「掉寶率」詞條數值，單位為百分比';r.dropAlgorithm='每條符合怪物來源與遭遇種類的掉落規則獨立判定；一般裝備與 BOSS 裝備各乘一次 progression.xpLevelGap 倍率（高 3／5／10 級為 50%／20%／0%），再乘(1+全隊掉寶率加成)，最後封頂100%。一般／菁英怪的素材、鍛鐵（含菁英原本保證的鍛鐵）、粉塵、寶石、藥水、消耗品與信物依 drops.levelGap 衰減；裝備僅套用裝備等級差倍率，BOSS 專屬來源豁免一般掉落懲罰。成功項目超過怪物 maxDrops 時，隨機保留至上限。';return r;};
 
-const dropTableApplySideEffectsBase=applyGameplaySettingsSideEffects;
-applyGameplaySettingsSideEffects=function(){dropTableApplySideEffectsBase();syncMonsterCatalogToMaps();};
 EmberwildSteps.wrap('exportableBalance','monster-drop-tables',dropTableExportableBase=>function(){const out=dropTableExportableBase();out.balance=cloneBalance(GAME_BALANCE);out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out._reference=balanceReference();out.notes=[...(out.notes||[]),'怪物由 balanceSettings.monsters.catalog 管理；掉落規則由 balanceSettings.drops.entries 以 monsterId 指定來源。','掉落規則各自獨立判定，再受怪物 maxDrops 限制。掉寶率詞條為乘算加成：基礎率 × (1 + 全隊掉寶率%)，封頂 100%。'];return out;});
 
 GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
-window.__EMBERWILD_DROP_TEST={monsterCatalog,configuredDropRules,effectiveDropChance,rollConfiguredDrops,partyDropRateBonus,syncMonsterCatalogToMaps};
-if(state&&party){resetEncounter();save();render();}

@@ -130,8 +130,7 @@
   let journalChoice=null;try{const v=localStorage.getItem(JOURNAL_KEY);if(v==='1'||v==='0')journalChoice=v==='1';}catch{}
   let journalCollapsed=journalChoice??true;
   const TIP_KEY='dreamingAbyss.journalTipSeen';
-  let tipSeen=false;try{tipSeen=localStorage.getItem(TIP_KEY)==='1';}catch{}
-  globalThis.dismissJournalTip=function(){tipSeen=true;try{localStorage.setItem(TIP_KEY,'1');}catch{}document.querySelectorAll?.('.journal-toolbar-tip').forEach(e=>e.remove());};
+  globalThis.dismissJournalTip=function(){try{localStorage.setItem(TIP_KEY,'1');}catch{}document.querySelectorAll?.('.journal-toolbar-tip').forEach(e=>e.remove());};
   // The report column folds only by its own button (top of the column, or the edge tab when folded).
   globalThis.journalToolbarButtonHTML=()=>'';
   function syncJournalToggle(){
@@ -191,7 +190,6 @@
     try{pane.innerHTML='<h3>與目前穿戴比較</h3>'+compareHTML(g);}catch(error){console.warn(error);pane.remove();}
   }
   // Grid bag: the detail pane shows the same comparison in a fold on every width.
-  globalThis.__EMBERWILD_GEAR_COMPARE=g=>compareHTML(g);
   wide.addEventListener('change',()=>syncWideCompare());
   function syncPages(){syncJournalToggle();syncSheet(true);syncIntros();syncWideCompare();syncTokenFilters();syncBossRegions();syncCreationTabs();}
   globalThis.toggleTokenFilters=function(){const open=document.body.classList.toggle('token-filters-open');const b=document.querySelector('.token-filter-toggle');if(b){b.setAttribute('aria-expanded',String(open));b.textContent=open?'收起篩選':'信物篩選';}return open;};

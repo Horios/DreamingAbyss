@@ -224,7 +224,6 @@
   // Story stages own the save and rollback; do not persist a partial stage or render mid-transaction.
   const recruitForStory=window.recruitCompanion;
   globalThis.__EMBERWILD_RECRUIT_FOR_STORY=id=>recruitForStory(id,{persist:false});
-  globalThis.acquireCompanion=id=>recruitCompanion(id);
   // Prologue helper: a per-save profile cloned from a catalogue plan. It is not in the recruitment pool, uses no ticket or
   // unlock, joins the roster without entering the lineup (the player does that in the team page), and is removed when the prologue ends.
   const PROLOGUE_HELPER_ID='prologue-helper';
@@ -318,7 +317,6 @@
     // Saves where the protagonist was moved to the reserve put them back in the lineup, replacing the last member if full.
     {const lead=memberKey(party.members[0]);if(!party.active.includes(lead)){if(party.active.length>=3)party.active.pop();party.active.unshift(lead);}}
     syncCompanionLevels();for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}}return out;});
-  if(party){ensureRoster(party);syncCompanionLevels();for(const h of party.members)applyPlan(h);}
   EmberwildSteps.wrap('packParty','companions',originalPack=>function(){const out=originalPack();return {...out,members:out.members.map((h,i)=>{const row={...h};if(i>0)delete row.mastery;return row;})};});
   function isEnlisted(h){return !!h&&!!party&&(party.enlisted??party.members.map(memberKey)).includes(memberKey(h));}
   function enlistedHeroes(){return party?.members.filter(isEnlisted)||[];}
@@ -417,13 +415,5 @@
   };
   EmberwildSteps.wrap('render','companions',baseRender=>function(){syncCompanionLevels();return baseRender();});
   globalThis.__EMBERWILD_COMPANION_TEST_API={get plans(){return copy(plans);},get config(){return copy(config);},get passiveDefinitions(){return copy(passiveDefinitions);},parsePlans,ensureRoster,companionPlan,passivesFor,passiveEffectsFor,applyPlan};
-  try{
-    const pending=globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING,raw=JSON.parse(balanceTextToReapply()||'null');
-    // Later modules have not installed shop, token and team exports yet. Writing
-    // here would replace those saved settings with an incomplete document.
-    if(raw)applyBalanceConfig(raw,{persist:false});
-    else if(!pending){const doc=exportableBalance();doc.companions=copy(DEFAULT_PLANS);applyBalanceConfig(doc,{persist:false});}
-  }catch(e){console.warn('專屬技能載入失敗',e);}
 
-  if(state&&party)render();
 })();

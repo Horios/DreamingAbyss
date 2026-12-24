@@ -147,6 +147,5 @@
     drawn=now?.key||null;
     track();settleScroll();queue();return out;
   });
-  globalThis.EmberwildPageTrail=Object.freeze({get pages(){return trail.map(v=>v.key);},get depth(){return depth;}});
   queue();
 })();

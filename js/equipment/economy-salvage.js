@@ -92,7 +92,6 @@
     else GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);
   }catch(e){console.warn('販售／分解設定載入失敗，使用預設值',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);}
 
-  const economyClone=v=>JSON.parse(JSON.stringify(v));
   function economySettings(){return GAMEPLAY_SETTINGS.economy;}
   function equipmentSellPrice(g){const identity=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g),custom=identity&&globalThis.__EMBERWILD_ITEM_DETAILS?.(identity.kind,identity.key)?.sellPrice;if(custom!==undefined)return custom;const q=Math.max(0,Math.min(3,gearQualityRank(g)));return Math.max(0,Math.round(Number(economySettings().equipmentSellPriceByQuality[q])||0));}
   function materialSellPrice(key){const custom=globalThis.__EMBERWILD_ITEM_DETAILS?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)?.sellPrice;if(custom!==undefined)return custom;const e=economySettings(),row=(e.materialPrices||[]).find(x=>x.key===key);return Math.max(0,Math.round(Number(row?.sellPrice??e.materialDefaultSellPrice)||0));}
@@ -102,8 +101,6 @@
   function materialCount(key){if(key==='鍛鐵')return state.ore;if(key==='粉塵')return state.dust;return state.materials[key]||0;}
   function setMaterialCount(key,value){value=Math.max(0,Math.floor(value));if(key==='鍛鐵')state.ore=value;else if(key==='粉塵')state.dust=value;else state.materials[key]=value;}
   globalThis.materialCount=materialCount;globalThis.setMaterialCount=setMaterialCount;
-  function economyResourceSnapshot(){return {gold:state.gold,ore:state.ore,dust:state.dust,potions:state.potions,healingPotions:economyClone(healingInventory()),materials:economyClone(state.materials),consumables:economyClone(state.consumables),gems:[...state.gems]};}
-  function restoreEconomyResources(s){state.gold=s.gold;state.ore=s.ore;state.dust=s.dust;state.potions=s.potions;const inv=healingInventory();for(const k of Object.keys(inv))delete inv[k];Object.assign(inv,s.healingPotions);for(const k of Object.keys(state.materials))delete state.materials[k];Object.assign(state.materials,s.materials);for(const k of Object.keys(state.consumables))delete state.consumables[k];Object.assign(state.consumables,s.consumables);state.gems.splice(0,state.gems.length,...s.gems);}
 
   function salvageExtraRules(g){const q=gearQualityRank(g);return (GAMEPLAY_SETTINGS.equipment.salvage.extraRewards||[]).filter(r=>r.quality===q);}
   function grantEconomyReward(type,key,quantity){
@@ -143,11 +140,7 @@
 
 
   function sellMaterial(key,qty){if(key==='粉塵')return toast('此素材不可販售');if(globalThis.__EMBERWILD_CAN_SELL?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)===false)return toast('此素材不可販售');const have=materialCount(key),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const unit=materialSellPrice(key),gold=state.gold;if(!Number.isSafeInteger(unit*n)||gold+unit*n>1e12)return toast('金幣已達上限，素材已保留');setMaterialCount(key,have-n);state.gold+=unit*n;if(!save()){setMaterialCount(key,have);state.gold=gold;return;}render();toast(`已販售 ${key} ×${n}，獲得 ${unit*n} 金幣`);}
-  function sellMaterialFromControl(btn){const box=btn.closest('[data-material]'),input=box.querySelector('input');sellMaterial(box.dataset.material,input.value);}
-  function sellAllMaterialFromControl(btn){const box=btn.closest('[data-material]');sellMaterial(box.dataset.material,materialCount(box.dataset.material));}
-  globalThis.sellMaterial=sellMaterial;globalThis.sellMaterialFromControl=sellMaterialFromControl;globalThis.sellAllMaterialFromControl=sellAllMaterialFromControl;
-  const ENHANCE_MATERIALS=new Set(['鍛鐵','粉塵','寶石粉塵','以太鍛鐵','光輝碎塊']);
-  let commonMaterialRegion='all',commonMaterialSort='region';
+  globalThis.sellMaterial=sellMaterial;
   function materialRegions(){
     const out=new Map(),catalog=new Map(monsterCatalog().map(m=>[m.id,m]));
     const add=(name,map)=>{if(!out.has(name))out.set(name,new Set());out.get(name).add(map);};
@@ -163,34 +156,14 @@
     }
     return out;
   }
-  globalThis.setCommonMaterialRegion=value=>{if(!['all','other','multiple'].includes(value)&&!MAPS[Number(value)])return;commonMaterialRegion=String(value);render();};
-  globalThis.setCommonMaterialSort=value=>{if(!['region','name','quantity'].includes(value))return;commonMaterialSort=value;render();};
   globalThis.inventoryMaterialRegions=materialRegions;
-  accountMaterialsView=function(){
-    const names=[...ENHANCE_MATERIALS,...Object.keys(state.materials)],seen=new Set(),entries=[];
-    for(const name of names){if(name==='升級卷軸'||seen.has(name))continue;seen.add(name);const n=materialCount(name);if(n>0||['鍛鐵','粉塵','以太鍛鐵'].includes(name))entries.push({name,n});}
-    const sources=materialRegions(),regions=name=>[...(sources.get(name)||[])].sort((a,b)=>a-b);
-    const sourceText=name=>{const maps=regions(name);return maps.length?maps.map(i=>MAPS[i].name).join('、'):'非地區來源／未指定';};
-    function row({name,n},group){return `<div class="account-sell-row account-material-row icon-only-row">${itemSlotHTML('material',name,{count:n,extra:sourceText(name),context:'inventory'})}</div>`;}
-
-    const controls=`<div class="material-region-controls"><label>取得地區 <select aria-label="共用材料取得地區" onchange="setCommonMaterialRegion(this.value)"><option value="all" ${commonMaterialRegion==='all'?'selected':''}>全部地區</option><option value="multiple" ${commonMaterialRegion==='multiple'?'selected':''}>跨地區掉落</option><option value="other" ${commonMaterialRegion==='other'?'selected':''}>非地區來源／未指定</option>${MAPS.map((m,i)=>`<option value="${i}" ${commonMaterialRegion===String(i)?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label><label>排序 <select aria-label="共用材料排序" onchange="setCommonMaterialSort(this.value)">${[['region','取得地區'],['name','名稱'],['quantity','數量']].map(([key,label])=>`<option value="${key}" ${commonMaterialSort===key?'selected':''}>${label}</option>`).join('')}</select></label></div>`;
-    const groups=[['common','共用材料'],['enhance','強化材料']];
-    return heading('MATERIALS / 帳號共用','材料庫存')+`<div class="account-material-groups">${groups.map(([group,title])=>{
-      let list=entries.filter(({name})=>group==='enhance'?ENHANCE_MATERIALS.has(name):!ENHANCE_MATERIALS.has(name));
-      if(group==='common'){
-        list=list.filter(({name})=>commonMaterialRegion==='all'||commonMaterialRegion==='other'&&!regions(name).length||commonMaterialRegion==='multiple'&&regions(name).length>1||regions(name).includes(Number(commonMaterialRegion)));
-        list.sort((a,b)=>(commonMaterialSort==='region'?(regions(a.name)[0]??Infinity)-(regions(b.name)[0]??Infinity):commonMaterialSort==='quantity'?b.n-a.n:0)||a.name.localeCompare(b.name,'zh-Hant'));
-      }
-      return `<section class="panel material-group" data-material-group="${group}"><div class="row"><h2>${title}</h2><span class="small">${list.length} 種</span></div>${group==='common'?controls:''}<div class="account-sell-list">${list.map(item=>row(item,group)).join('')||'<p class="empty">沒有符合條件的材料。</p>'}</div></section>`;
-    }).join('')}</div>`;
-  };
 
   function itemCount(id){return id==='__potion__'?state.potions:(state.consumables[id]||0);}
   function setItemCount(id,n){n=Math.max(0,Math.floor(n));if(id==='__potion__')state.potions=n;else state.consumables[id]=n;}
   function sellItem(id,qty){const have=itemCount(id),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const unit=itemSellPrice(id),gold=state.gold;setItemCount(id,have-n);state.gold+=unit*n;if(!save()){setItemCount(id,have);state.gold=gold;return;}render();toast(`已販售 ${id==='__potion__'?'治療藥水':SHOP.find(x=>x.id===id)?.name||id} ×${n}，獲得 ${unit*n} 金幣`);}
   function sellItemFromControl(btn){const box=btn.closest('[data-item-sell]'),input=box.querySelector('input');sellItem(box.dataset.itemSell,input.value);}
   function sellAllItemFromControl(btn){const box=btn.closest('[data-item-sell]');sellItem(box.dataset.itemSell,itemCount(box.dataset.itemSell));}
-  globalThis.sellItem=sellItem;globalThis.sellItemFromControl=sellItemFromControl;globalThis.sellAllItemFromControl=sellAllItemFromControl;
+  globalThis.sellItemFromControl=sellItemFromControl;globalThis.sellAllItemFromControl=sellAllItemFromControl;
   function accountItemsView(){const rows=[{id:'__potion__',name:'治療藥水'},...SHOP.map(x=>({id:x.id,name:x.name}))];return heading('ITEMS / 帳號共用','道具庫存')+`<section class="panel"><div class="account-sell-list">${rows.map(x=>{const n=itemCount(x.id);return `<div class="account-sell-row"><b>${esc(x.name)}</b><span>× ${n.toLocaleString()}</span><span class="small">${itemSellPrice(x.id)} 金幣／件</span><div class="sell-controls" data-item-sell="${esc(x.id)}"><input type="number" min="1" max="${n}" value="1" ${n<1?'disabled':''}><button onclick="sellItemFromControl(this)" ${n<1?'disabled':''}>賣出</button><button onclick="sellAllItemFromControl(this)" ${n<1?'disabled':''}>全部</button></div></div>`;}).join('')}</div></section>`;}
   globalThis.accountItemsView=accountItemsView;
 
@@ -199,5 +172,4 @@
   // Ensure exported JSON always contains the new fields, including per-item sell prices.
   EmberwildSteps.wrap('exportableBalance','economy-salvage',economyExportBase=>function(){const out=economyExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,sellPrice:itemSellPrice(item.id),description:item.description||desc||''};});out.notes=[...(out.notes||[]),'economy 控制裝備／材料／治療藥水販售價格；items.sellPrice 控制各商店道具賣價。','equipment.salvage.extraRewards 可依最高詞條品質追加分解產物。'];return out;});
 
-  render();
 })();

@@ -127,7 +127,6 @@
   // Hide inline combatContributionPanel inside expedition controls (it now lives cleanly inside the top-right 戰鬥統計 modal).
   {
     const rawContribPanel = combatContributionPanel;
-    globalThis.__EMBERWILD_RAW_CONTRIBUTION_PANEL = rawContribPanel;
     combatContributionPanel = function () {
       if (isStatsModalOpen() || globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL) {
         return rawContribPanel();

@@ -178,17 +178,12 @@
     const html=bagItemDialogHTML(),m=$('modal');if(!html||!m)return false;
     m.innerHTML=html;if(!m.open)m.showModal();return true;
   }
-  globalThis.openBagItemDialog=openBagItemDialog;
 
   /* ---------- detail ---------- */
   function emptyDetail(t){return `<div class="inventory-detail-empty bag-detail-empty">${t.id==='equipment'||t.id==='tokens'?'點擊格子查看裝備詳細資訊與操作。':'點擊格子查看道具詳細資訊與操作。'}</div>`;}
   /* The existing comparison (responsive-shell.js): a third column on wide screens, a fold in the detail pane otherwise. */
   const wide=matchMedia('(min-width:1600px)');
   wide.addEventListener('change',()=>{if(typeof tab!=='undefined'&&tab==='equipment')render();});
-  function compareOf(g){
-    if(!g||g.unidentified||worn(g)||globalThis.EmberwildTokens?.isToken(g)||typeof globalThis.__EMBERWILD_GEAR_COMPARE!=='function')return '';
-    try{return globalThis.__EMBERWILD_GEAR_COMPARE(g);}catch(e){console.warn(e);return '';}
-  }
   function gearDetail(g){
     let html=inventoryGearDetail(g);
     return html;
@@ -335,7 +330,6 @@
     try{const r=items().expand(expandTab,n);closeModal();render();toast(`已擴充 ${n} 格，花費 ${num(r.gold)} 金幣`);return true;}catch(e){toast(e.message||String(e));return false;}
   };
   globalThis.equipmentView=function(){return bagView();};
-  globalThis.__EMBERWILD_BAG_GRID={tabs:TABS,entries:()=>entries(current()),selected,view:bagView};
 
   /* Jumps from other pages that pick a token keep working: the grid selection follows selectInventoryToken. */
   {const base=selectInventoryToken;selectInventoryToken=function(id){const ok=base(id);if(ok!==false)selection.set('tokens','g:'+id);return ok;};}

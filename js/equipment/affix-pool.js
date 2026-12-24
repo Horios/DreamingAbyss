@@ -153,11 +153,6 @@
     r.affixPoolRule='詞條品質仍由 qualityChance 決定；決定品質後，只會從對應裝備種類＋詞條稀有度的 poolBySlotRank 抽取。每個池的 chance 合計必須固定為 100%；舊版 weight 會在匯入時按比例轉換為 chance。';
     return r;
   };
-  globalThis.__EMBERWILD_AFFIX_POOL={
-    defaults:()=>JSON.parse(JSON.stringify(GAME_BALANCE_DEFAULTS.affixes.poolBySlotRank)),
-    current:()=>JSON.parse(JSON.stringify(GAME_BALANCE.affixes.poolBySlotRank)),
-    roll:g=>rollAffixes(g)
-  };
 })();
 
 // 核心技能效果 (type 4) and 核心技能冷卻/觸發 (type 5) affixes are retired. Each class can use only one core

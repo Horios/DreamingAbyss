@@ -15,5 +15,4 @@
   `;
   document.head.appendChild(style);
 
-  if(typeof party!=='undefined'&&party)render();
 })();

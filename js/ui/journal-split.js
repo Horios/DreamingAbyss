@@ -1,6 +1,5 @@
 
 (function(){
-  globalThis.journalLootOpen = globalThis.journalLootOpen ?? false;
   globalThis.journalLootHeight = globalThis.journalLootHeight ?? 180;
   const style=document.createElement('style');
   style.textContent=`

@@ -193,7 +193,7 @@
   globalThis.showCompanionTokens=function(key){const h=partyMember(key);if(!companion(h))return;const current=item(h);const candidates=state.bag.map((g,index)=>({g,index})).filter(({g})=>g!==current&&M.canEquip(g,h)&&!gearWearer(g.id)).sort((a,b)=>(b.g.rar||0)-(a.g.rar||0)||(b.g.plus||0)-(a.g.plus||0)||a.index-b.index).map(({g})=>g);$('modal').innerHTML=`${dialogHead(`${esc(characterName(h))} · 信物管理`)}${current?detail(current):'<p>目前未穿戴信物</p>'}<div class="token-grid">${candidates.map(g=>`<article class="card">${detail(g)}${comparison(h,g)}<button data-token-id="${g.id}" onclick="if(equipCompanionToken('${g.id}',${keyLiteral(key)}))closeModal()">穿戴</button></article>`).join('')||'<p>背包目前沒有其他可穿戴的信物。</p>'}</div>`;$('modal').showModal();};
   function comparison(h,g){const before=stats(h),after=stats({...h,tokenId:g.id});return `<p class="small">換裝比較：${['hp','atk','def','crit','critDamage','speedPct','pierce','defenseIgnore','lifesteal','evasion'].filter(k=>(before[k]||0)!==(after[k]||0)).map(k=>`${({hp:'HP',atk:'攻擊',def:'防禦',crit:'暴擊',critDamage:'暴傷',speedPct:'速度 %',pierce:'穿透',defenseIgnore:'無視',lifesteal:'竊取',evasion:'閃避'})[k]} ${Number((before[k]||0).toFixed(3))} → ${Number((after[k]||0).toFixed(3))}`).join(' / ')||'面板相同，請比較特殊效果'}</p>`;}
   const tokenDefaults=()=>({name:'',job:'all',quality:'all',locked:'all',worn:'all',plusMin:'',plusMax:'',stat:'',op:'gte',value:'',upper:''});
-  let tokenFilter=tokenDefaults(),tokenSort='quality',tokenDirection='desc',tokenMulti=false,tokenAdvanced=false,tokenSelected=new Set(),tokenReview=null,tokenDetailId=null;
+  let tokenFilter=tokenDefaults(),tokenSort='quality',tokenDirection='desc',tokenMulti=false,tokenSelected=new Set(),tokenReview=null;
   const tokenOwned=g=>!!gearWearer(g.id)||!!globalThis.__EMBERWILD_TEAM_EQUIPMENT?.references(g.id).length;
   const tokenActionable=(g,mode)=>M.isToken(g)&&!g.locked&&!tokenOwned(g)&&(mode!=='sell'||globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false);
   const tokenBound=(n,v,lower)=>v===''||Number.isFinite(Number(v))&&(lower?n>=Number(v):n<=Number(v));
@@ -225,11 +225,8 @@
     });
   }
   const tokenRedraw=()=>{tokenReview=null;render();};
-  globalThis.setTokenFilter=(key,value)=>{if(!Object.hasOwn(tokenFilter,key))return false;tokenFilter[key]=String(value);tokenSelected.clear();tokenRedraw();return true;};
-  globalThis.clearTokenFilters=()=>{tokenFilter=tokenDefaults();tokenSelected.clear();tokenRedraw();};
   globalThis.setTokenSort=value=>{if(!['quality','enhance','name','acquired','price',...equipmentNumericFields().map(f=>f.key)].includes(value))return false;tokenSort=value;tokenRedraw();return true;};
   globalThis.toggleTokenDirection=()=>{tokenDirection=tokenDirection==='desc'?'asc':'desc';tokenRedraw();};
-  globalThis.setTokenAdvanced=value=>{tokenAdvanced=!!value;};
   globalThis.toggleTokenMulti=()=>{tokenMulti=!tokenMulti;tokenSelected.clear();tokenRedraw();};
   globalThis.toggleTokenSelected=(id,checked)=>{if(!tokenMulti||!tokenActionable(findGear(id))||!tokenRows().some(r=>r.g.id===id))return false;if(checked)tokenSelected.add(id);else tokenSelected.delete(id);tokenRedraw();return true;};
   globalThis.selectVisibleTokens=()=>{if(!tokenMulti)return;tokenSelected=new Set(tokenRows().map(r=>r.g).filter(g=>tokenActionable(g)).map(g=>g.id));tokenRedraw();};
@@ -251,27 +248,10 @@
     const ok=__EMBERWILD_TEAM_EQUIPMENT.dispose(next.ids,next.mode,true,{batch:true,reviewed:true});
     if(ok){tokenSelected.clear();tokenReview=null;closeModal();render();}return ok;
   };
-  const tokenChoose=(key,label,options)=>`<label>${label}<select aria-label="信物${label}" onchange="setTokenFilter('${key}',this.value)">${options.map(([v,text])=>`<option value="${esc(String(v))}" ${String(v)===tokenFilter[key]?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
-  const tokenInput=(key,label,type='number')=>`<label>${label}<input type="${type}" aria-label="信物${label}" value="${esc(tokenFilter[key])}" onchange="setTokenFilter('${key}',this.value)"></label>`;
   // Backpack token panel: 穿戴 opens the 裝備與信物 page at the chosen companion's token card.
   // The highlight is re-applied after redraws (render replaces the page DOM) until it expires.
-  let wearTarget=null;
   // The interaction guard can defer the redraw after a click, so scroll on whichever draw first has the card.
-  function markWearTarget(){
-    if(!wearTarget||Date.now()>wearTarget.until||tab!=='worn'){wearTarget=null;return;}
-    const card=document.querySelector(`.companion-token-panel [data-token-owner="${wearTarget.owner}"]`)||document.querySelector('.companion-token-panel');
-    if(!card)return;card.classList.add('token-wear-target');
-    if(!wearTarget.scrolled){wearTarget.scrolled=true;card.scrollIntoView({block:'start'});card.querySelector('button')?.focus({preventScroll:true});}
-  }
   // Installed on first use: later modules (team-builds) replace this hook while loading.
-  let wearHooked=false;
-  function hookWearTarget(){if(wearHooked)return;wearHooked=true;const base=globalThis.__EMBERWILD_AFTER_RENDER;globalThis.__EMBERWILD_AFTER_RENDER=function(...args){const out=base?.(...args);markWearTarget();return out;};}
-  globalThis.openTokenWearPage=function(id,ownerKey){
-    if(!M.isToken(findGear(id)))return false;
-    hookWearTarget();wearTarget={owner:Number(ownerKey),until:Date.now()+1600};
-    setTab('worn');markWearTarget();
-    return true;
-  };
   globalThis.wearInventoryToken=function(id,ownerKey){
     const g=findGear(id);if(!M.isToken(g))return false;
     const targets=party.members.filter(h=>M.canEquip(g,h)&&(!gearWearer(g.id)||gearWearer(g.id)===h));
@@ -289,7 +269,7 @@
     if($('modal')?.open)closeModal();
     return globalThis.openEnhanceWindow(g.id,'enhance');
   };
-  globalThis.selectInventoryToken=id=>{if(!M.isToken(findGear(id)))return false;tokenDetailId=id;tokenRedraw();return true;};
+  globalThis.selectInventoryToken=id=>{if(!M.isToken(findGear(id)))return false;tokenRedraw();return true;};
   function tokenInventoryDetail(g){
     if(!g)return '<div class="inventory-detail-empty">選擇左側信物查看詳細說明。</div>';
     const wearer=gearWearer(g.id),targets=party.members.filter(h=>M.canEquip(g,h)&&(!wearer||wearer===h)),can=tokenActionable(g);
@@ -301,14 +281,8 @@
       : '';
     return `<div class="inventory-detail-pane">${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus}${g.locked?' · 已鎖定':''}</p><div class="actions token-detail-actions">${wearControls}${enhanceBtn}<button type="button" onclick="toggleGearLock('${g.id}')">${g.locked?'解除鎖定':'鎖定'}</button><button type="button" onclick="sellGear('${g.id}')" ${tokenActionable(g,'sell')?'':'disabled'}>出售 ${equipmentSellPrice(g)} 金幣</button><button type="button" class="danger" onclick="salvage('${g.id}')" ${can?'':'disabled'}>分解</button></div>${tokenOwned(g)?'<p class="small">已裝備或隊伍配置使用中的信物不會被批次出售或分解。</p>':''}</div>`;
   }
-  function tokenInventory(){
-    const rows=tokenRows(),visible=new Set(rows.map(r=>r.g.id)),all=[['all','全部']],fields=equipmentNumericFields();
-    tokenSelected=new Set([...tokenSelected].filter(id=>visible.has(id)&&tokenActionable(findGear(id))));
-    if(!visible.has(tokenDetailId))tokenDetailId=rows[0]?.g.id??null;
-    return heading('COMPANION TOKENS / 共用背包','夥伴信物')+`<section class="panel token-management-panel">${resourceLine()}<div class="gear-management-controls"><div class="gear-basic-filters">${tokenInput('name','名稱','search')}${tokenChoose('job','職業',[...all,['common','通用'],...CLASSES.map((c,i)=>[String(i),c.name])])}${tokenChoose('quality','品質',[...all,...AFFIX_RANK.map((q,i)=>[i,q])])}${tokenChoose('locked','鎖定',[...all,['yes','已鎖定'],['no','未鎖定']])}${tokenChoose('worn','穿戴',[...all,['yes','已裝備'],['no','未裝備']])}${tokenInput('plusMin','強化下限')}${tokenInput('plusMax','強化上限')}<button onclick="clearTokenFilters()">清除篩選</button></div><details ${tokenAdvanced?'open':''} ontoggle="setTokenAdvanced(this.open)"><summary>屬性數值篩選</summary><p class="small">依信物自身數值（含品質與強化），不含角色能力或戰鬥觸發效果。</p><div class="gear-numeric-filters">${tokenChoose('stat','屬性',[['','不限制'],...fields.map(f=>[f.key,f.label])])}${tokenChoose('op','比較',[['gt','大於'],['gte','大於等於'],['eq','等於'],['lte','小於等於'],['lt','小於'],['range','區間（含上下限）']])}${tokenInput('value','數值／下限')}${tokenFilter.op==='range'?tokenInput('upper','數值上限'):''}</div></details><div class="gear-sort-controls"><label>排序<select aria-label="信物排序" onchange="setTokenSort(this.value)">${[['quality','品質'],['enhance','強化'],['name','名稱'],['acquired','取得時間'],['price','出售價格'],...fields.map(f=>[f.key,f.label])].map(([v,text])=>`<option value="${v}" ${tokenSort===v?'selected':''}>${esc(text)}</option>`).join('')}</select></label><button onclick="toggleTokenDirection()">${tokenDirection==='desc'?'高 → 低':'低 → 高'}</button><button onclick="toggleTokenMulti()" aria-pressed="${tokenMulti}">${tokenMulti?'結束多選':'多選信物'}</button><span class="small">顯示 ${rows.length} 件 · 背包 ${state.bag.length} / ${RULES.bagCapacity}</span></div></div>${tokenMulti?`<div class="gear-batch-controls"><b>已選 ${tokenSelected.size} 件</b><button onclick="selectVisibleTokens()">全選目前結果</button><button onclick="clearSelectedTokens()">清除選取</button><button onclick="requestTokenBatch('sell')" ${tokenSelected.size?'':'disabled'}>批次出售</button><button onclick="requestTokenBatch('salvage')" ${tokenSelected.size?'':'disabled'}>批次分解</button></div>`:''}<div class="token-inventory-layout"><section class="token-inventory-master"><div class="token-grid token-inventory-list">${rows.map(({g})=>`<article class="token-management-row" data-token-id="${g.id}">${tokenMulti?`<label class="gear-selection"><input type="checkbox" aria-label="選取 ${esc(equipmentDisplayName(g))}" ${tokenSelected.has(g.id)?'checked':''} ${tokenActionable(g)?'':'disabled'} onchange="toggleTokenSelected('${g.id}',this.checked)"></label>`:''}${gearSlotHTML(g,{className:'token-inventory-row',context:'inventory',selected:tokenDetailId===g.id,onclick:`selectInventoryToken('${g.id}')`})}<button class="gear-lock" onclick="toggleGearLock('${g.id}')" aria-pressed="${!!g.locked}">${g.locked?'已鎖定':'鎖定'}</button></article>`).join('')||'<p class="empty">沒有符合條件的信物。</p>'}</div></section><section class="token-inventory-detail" aria-label="信物詳細說明">${tokenInventoryDetail(rows.find(r=>r.g.id===tokenDetailId)?.g)}</section></div></section>`;
-  }
   const tokenReset=resetSession;
-  resetSession=function(){const out=tokenReset();tokenFilter=tokenDefaults();tokenSort='quality';tokenDirection='desc';tokenMulti=false;tokenAdvanced=false;tokenSelected.clear();tokenReview=null;tokenDetailId=null;return out;};
+  resetSession=function(){const out=tokenReset();tokenFilter=tokenDefaults();tokenSort='quality';tokenDirection='desc';tokenMulti=false;tokenSelected.clear();tokenReview=null;return out;};
   globalThis.__EMBERWILD_TOKEN_INVENTORY={rows:tokenRows,selection:()=>[...tokenSelected],review:()=>tokenReview,detail:tokenInventoryDetail,actionable:g=>tokenActionable(g),multi:()=>tokenMulti};
   const baseTabs=inventoryTabs;
   inventoryTabs=function(){return baseTabs().replace('</div>',`<button onclick="setInventoryCategory('tokens')" class="${inventoryCategory==='tokens'?'primary':''}">信物</button></div>`);};
@@ -316,5 +290,4 @@
   wornEquipmentView=function(){pageHeroSelection.set('worn',memberKey(party.members[0]));return `<div class="companion-management-page worn-token-page">${baseWorn()+companionCards()}</div>`;};
   for(const name of ['rosterView','partnerRosterView']){const base=globalThis[name];globalThis[name]=function(){return `<div class="companion-management-page">${base()}</div>`;};}
   globalThis.__EMBERWILD_TOKEN_READY=true;
-  if(state&&party){syncTokens();for(const h of party.members.filter(companion)){h.equipped=Array(5).fill(null);h.tokenId??=null;withHero(h,clampVitals);}render();}
 })();

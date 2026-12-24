@@ -4,33 +4,8 @@
   const autoRerollJobs=new Map();
   const autoRerollDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function autoRerollJobKey(id){const g=findGear(id);return g?affixDraftKey(g):'shared:'+id;}
-  function autoRerollTitle(meta){
-    if(!meta)return '費用已扣除';
-    const spent=`共花費 ${meta.gold} 金幣／${meta.dust} 粉塵`;
-    if(meta.running)return `自動洗鍊第 ${meta.attempts} 次 · 未達${AFFIX_RANK[meta.target]}以上 · 1 秒後繼續 · ${spent}`;
-    if(meta.reached)return `自動洗鍊 ${meta.attempts} 次 · 已達${AFFIX_RANK[meta.target]}以上 · ${spent}`;
-    if(meta.stopped)return `自動洗鍊 ${meta.attempts} 次 · 已手動停止 · ${spent}`;
-    if(meta.saveFailed)return `自動洗鍊 ${meta.attempts} 次 · 儲存失敗，已停止 · ${spent}`;
-    return `自動洗鍊 ${meta.attempts} 次 · 資源不足，未達${AFFIX_RANK[meta.target]} · ${spent}`;
-  }
 
-  inlineAffixComparison=function(g){
-    const key=affixDraftKey(g),draft=inlineAffixDrafts.get(key);if(!draft)return affixLockControls(g);
-    const meta=autoRerollMeta.get(key),job=autoRerollJobs.get(key),running=!!job&&!job.stopped;
-    const actions=running
-      ?`<button class="danger" onclick="stopAutoReroll('${g.id}')">停止自動洗鍊</button><span class="small">目前結果會保留；停止後可選擇採用或保留原詞條。</span>`
-      :`<button class="primary" onclick="resolveInlineAffix('${g.id}',true)">採用新詞條</button><button onclick="resolveInlineAffix('${g.id}',false)">保留原詞條</button>`;
-    return `<section class="inline-affix-comparison${running?' auto-reroll-running':''}"><h3>洗鍊結果${meta?` <span class="auto-reroll-status">${esc(autoRerollTitle(meta))}</span>`:''}</h3><div class="affix-compare-columns"><div><b>目前詞條</b>${g.affix.map(a=>affixHTML(a,g)).join('')||'<p>無詞條</p>'}</div><div><b>${running?'本次結果':'新詞條'}</b>${draft.map(a=>affixHTML(a,g)).join('')}</div></div><div class="actions">${actions}</div></section>`;
-  };
 
-  function stopAutoReroll(id){
-    const g=findGear(id);if(!g)return;
-    const key=affixDraftKey(g),job=autoRerollJobs.get(key);if(!job)return toast('這件裝備目前沒有自動洗鍊');
-    job.stopped=true;autoRerollJobs.delete(key);
-    const meta=autoRerollMeta.get(key);if(meta){meta.running=false;meta.stopped=true;}
-    render();toast(`已停止自動洗鍊；目前保留第 ${meta?.attempts||0} 次結果`);
-  }
-  globalThis.stopAutoReroll=stopAutoReroll;
 
   async function runAutoReroll(job){
     const {id,targetRank,hero,key}=job;
@@ -92,5 +67,4 @@
     const skillRerollResetBase=resetSession;
     resetSession=function(...args){for(const job of autoRerollJobs.values())job.stopped=true;autoRerollJobs.clear();return skillRerollResetBase(...args);};
   }
-  if(state)render();
 })();

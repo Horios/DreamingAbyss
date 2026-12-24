@@ -288,5 +288,4 @@
     return heading('TALENTS / 天賦樹','天賦樹',`<span class="tag">${esc(p.name)} · ${esc(CLASSES[job].name)}</span>`)+
       `<div class="talent-page"><section class="panel talent-tree"><div class="talent-root lit"><div class="talent-avatar">${avatar}</div><div><b>${esc(characterName(h))}</b><span class="small">Lv.${lv} · 可用 ${left} 點 · 已投入 ${M.spent(t)} / ${M.available(lv)}</span></div></div><div class="talent-fork" aria-hidden="true"></div>${routeTabs(t,job)}<div class="talent-branches" data-phone-route="${phoneRoute}">${branch('class')}${branch('monster')}${branch('companion')}</div><div class="actions talent-actions"><button class="danger" onclick="resetTalents()" ${busy||!M.spent(t)?'disabled':''}>重置天賦</button>${busy?'<span class="small">探索或遭遇中無法調整天賦，請先停止探索。</span>':'<span class="small">天賦配置跟著目前的隊伍方案存檔。</span>'}</div></section><aside class="talent-side"><section class="panel talent-detail">${detail(job,t)}</section><section class="panel"><h2>目前效果</h2>${summary(f)}</section>${tokenPanel(f)}</aside></div>`;
   };
-  globalThis.__EMBERWILD_TALENTS={allocation,effects:fx,level,isMonsterGear,refundTokenGems,abnormal,regens:()=>regens.map(r=>({...r}))};
 })();

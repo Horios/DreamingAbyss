@@ -57,9 +57,6 @@
     if(!party||!state)return false;ensureAccountQuests();const h=playerHero();if(current(h.board)){/* 每日委託不需接取：舊存檔中未開始的任務直接視為進行中 */if(h.board.tasks.some(q=>!q.started)){h.board.tasks.forEach(q=>q.started=true);save();}return true;}
     const old=h.board;try{h.board=generate();if(old?.dailyVersion===2&&old.day===h.board.day&&C.validBoard(old)){const kept=old.tasks.filter(q=>!retiredTask(q)).map(q=>{const row=copy(q);row.rewards.materials=row.rewards.materials.filter(x=>!REMOVED_CRAFT_MATERIALS.has(x.key));return row;});h.board.tasks=[...kept,...h.board.tasks.filter(q=>!kept.some(x=>x.templateId===q.templateId))].slice(0,5);h.board.bonusClaimed=old.bonusClaimed;}h.board.tasks.forEach(q=>q.started=true);if(old?.dailyVersion===1&&old.day===h.board.day&&old.tasks[0]){const previous=copy(old.tasks[0]);if(previous.designVersion!==1)Object.assign(previous,legacyTask(previous),{designVersion:1,templateId:'legacy_daily',title:previous.mat+'募集',description:'更新前接取的每日委託。'});previous.started=true;h.board.tasks=[previous,...h.board.tasks.filter(q=>q.templateId!==previous.templateId)].slice(0,5);}if(save()!==true)throw Error('儲存失敗');return true;}catch(e){h.board=old;return false;}
   };
-  buildBoard=function(){return ensureBoard();};
-  globalThis.refreshBoard=globalThis.confirmRefresh=function(){toast('每天五項選四項完成，台灣時間 00:00 更新');return false;};
-  globalThis.claimRepeat=function(){toast('常駐募集已改為每日委託');return false;};
   function legacyTask(q){const b=GAMEPLAY_SETTINGS.quests.board;return {objectives:[M.objective(q.source==='potion'?'potion':'material',q.source==='potion'?q.item:q.mat,q.n)],rewards:{...M.reward(),gold:tier(q.map)*Math.round(b.goldPerTier),ore:tier(q.map)*Math.round(b.orePerTier),randomGems:0,gemCounts:q.kind==='gem'&&gemId(q.gem)?{[gemId(q.gem)]:Math.round(b.gemReward)}:{},gear:q.kind==='gear'?[{quantity:1,tier:tier(q.map),slot:q.slot,rar:q.rar,job:q.job,legendaryChance:0}]:[]}};}
   function requirements(q){return q.designVersion===1?q:legacyTask(q);}
   function blocked(q){
@@ -162,5 +159,4 @@
   globalThis.__EMBERWILD_QUESTS={design,count,ready,sideReady,resolveRewards,generate};
   const baseStart=start;start=function(...args){const out=baseStart(...args);ensureBoard();render();return out;};
   EmberwildSteps.wrap('loadParty','daily-commissions',baseLoad=>function(...args){const out=baseLoad(...args);ensureBoard();return out;});
-  if(state){ensureBoard();render();}
 })();

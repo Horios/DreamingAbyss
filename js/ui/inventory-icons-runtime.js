@@ -60,5 +60,4 @@
   equipmentNameHTML=function(g){if(globalThis.EmberwildTokens?.isToken(g))return gearNameHTML(g);const key=gearKey(g),glyph=globalThis.__EMBERWILD_INVENTORY_ICON('equipment',key,'lucide:'+(['sword','shirt','shield','gem'][g.slot]),{size:22});return '<span class="inventory-item-icon" style="display:inline-flex;vertical-align:middle;margin-right:6px">'+globalThis.__EMBERWILD_GEAR_SKILL_ICON(g,glyph)+'</span>'+gearNameHTML(g);};
   const attributes=globalThis.equipmentAttributeDetailsHTML;
   globalThis.equipmentAttributeDetailsHTML=function(g,...args){const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g),text=description(id.kind,id.key);return (text?'<p class="small">'+esc(text)+'</p>':'')+attributes(g,...args);};
-  globalThis.__EMBERWILD_INVENTORY_ICONS={version:2,entries:()=>M.entries(exportableBalance())};
 })();

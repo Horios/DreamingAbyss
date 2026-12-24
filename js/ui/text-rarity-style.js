@@ -37,7 +37,7 @@
   globalThis.setTextRarityStyles=next=>{styles=Array.isArray(next)?structuredClone(next):[];globalThis.__EMBERWILD_TEXT_STYLES=styles;};
   globalThis.textRarityPresentation=style=>{
     if(!style)return {classes:'',attrs:'',textClasses:'',motionClasses:[]};
-    const tc=color(style.textColor),bg=color(style.blockColor),border=color(style.borderColor);
+    const tc=color(style.textColor),border=color(style.borderColor);
     const effects=[style.textEffect1,style.textEffect2];
     const shadows=effects.filter(x=>Object.hasOwn(textShadows,x)).map(x=>textShadows[x]);
     const fill=effects.find(x=>fills.has(x))||'';
@@ -45,7 +45,6 @@
     const galleryEffect=effects.find(x=>Object.hasOwn(galleryEffects,x));
     const specialClasses=effects.filter(x=>specials.has(x)).map(x=>'tr-special-'+x);
     if(galleryEffect)specialClasses.push('tr-special-'+galleryEffect);
-    const block=blocks.has(style.blockEffect)?style.blockEffect:'';
     const edge=borders.has(style.borderEffect)?style.borderEffect:'';
     const classes=['text-rarity-name',border||edge?'tr-frame':'',edge?'tr-border-'+edge:''].filter(Boolean).join(' ');
     const textClasses=['tr-text',tc?'tr-custom-color':'',fill?'tr-fill-'+fill:'',shadows.length?'tr-text-effect':'',...specialClasses].filter(Boolean).join(' ');

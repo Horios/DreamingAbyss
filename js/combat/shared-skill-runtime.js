@@ -16,14 +16,12 @@
     }
     if(cache)cache.sharedSkillPool=out;return out;
   }
-  globalThis.sharedCoreSkillPool=sharedCoreSkillPool;
   function sharedSkillById(id){return sharedCoreSkillPool().find(x=>x.id===id)||null;}
   globalThis.sharedSkillById=sharedSkillById;
   function monsterRow(e){return (GAMEPLAY_SETTINGS?.monsters?.catalog||[]).find(m=>m.id===e?.monsterId)||null;}
   function scopeAllowsEnemy(scope,kind){if(scope==='shared')return true;if(scope==='monster')return kind==='normal';if(scope==='elite')return kind==='elite';if(scope==='boss')return kind==='boss';return false;}
   function scopeAllowsHero(scope){return scope==='character'||scope==='shared';}
   globalThis.sharedSkillScopeAllowsEnemy=scopeAllowsEnemy;
-  globalThis.sharedSkillScopeAllowsHero=scopeAllowsHero;
   function assignments(e){return (monsterRow(e)?.skillAssignments||[]).map(a=>sharedSkillById(a?.skillId)).filter(Boolean).filter(sk=>sk.meta?.partnerId==null&&e.lv>=sk.requiredLevel&&scopeAllowsEnemy(sk.usageScope,e.kind));}
   function cdBox(e){return enemySharedCooldowns[e.id]??=(Object.create(null));}
   function tickCooldowns(e){const box=cdBox(e);for(const k of Object.keys(box))box[k]=Math.max(0,Math.floor(Number(box[k])||0)-1);}
@@ -203,12 +201,4 @@
   {const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
 
   EmberwildSteps.wrap('exportableBalance','shared-skill-runtime',base=>function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;});
-
-  // Startup imports persisted balance before this late module exists. Reapply once after
-  // shared IDs/scopes are installed so monster assignments remain stable after reload.
-  try{
-    const saved=balanceTextToReapply();
-    if(saved)applyBalanceConfig(JSON.parse(saved),{persist:false});
-    else if(party?.members)for(const h of party.members)cleanHeroSkillSlots(h);
-  }catch(e){console.warn('共用技能池後段重載失敗',e);}
 })();

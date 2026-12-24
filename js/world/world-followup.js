@@ -30,18 +30,4 @@
     return d;
   }
   migrateWorldSave=migrateWorldSaveForCurrentMaps;
-  try{
-    const raw=globalThis.__EMBERWILD_BOOT_SAVE_RAW??localStorage.getItem(KEY);
-    if(raw&&(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)){
-      const migrated=migrateWorldSaveForCurrentMaps(JSON.parse(raw));
-      loadParty(migrated);save();
-    }
-  }catch(e){
-    console.warn('動態地圖套用後重新載入存檔失敗',e);
-    if(!state){state=null;party=null;if(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)toast('存檔未能載入：'+e.message+'；可匯入備份。');}
-  }
-
-  // Keep the player-facing bestiary consistent with per-map BOSS switches.
-  // A disabled BOSS remains visible as configured data, but is explicitly
-  // labelled as disabled rather than looking like an active encounter.
 })();
