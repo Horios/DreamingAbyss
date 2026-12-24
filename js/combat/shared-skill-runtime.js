@@ -188,7 +188,6 @@
     if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
     if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
   }
-  {EmberwildSteps.wrap('learn','shared-skill-runtime',base=>function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);});}
   {EmberwildSteps.wrap('validProcSkill','shared-skill-runtime',base=>function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);});}
   {EmberwildSteps.wrap('castPartySkill','shared-skill-runtime',base=>function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);});}
 

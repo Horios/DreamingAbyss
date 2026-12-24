@@ -405,10 +405,9 @@
   }
  }
 
- // ref：核心技能為技能 id，輔助技能為技能池位置。
- function skillScope(h,kind,ref){
-  const id=kind==='core'?ref:skillIdAt(h?.job,kind,ref),def=__EMBERWILD_SKILLS.byId(id)||null;
-  const raw=kind==='core'?coreSkillById(h?.job,id):SUPPORT[h?.job]?.[ref];
+ function skillScope(h,kind,id){
+  const def=__EMBERWILD_SKILLS.byId(id)||null;
+  const raw=kind==='core'?coreSkillById(h?.job,id):supportSkillById(h?.job,id);
   const effect=def?.effect||def?.kind||(kind==='core'?raw?.[5]:raw?.kind)||'';
   const element=kind==='core'?coreSkillElement(h.job,id):(def?.element||raw?.element||null);
   const targetMode=def?.target||def?.meta?.target||(kind==='support'?raw?.target:'')||'';
@@ -426,14 +425,14 @@
  wrap('performEnemyBasic',e=>({source:e,job:null,actionKind:'basic',skill:null,skillName:'',skillId:'',fxTemplate:null,mode:'damage',element:e?.element}));
  wrap('resolveHit',(e,amount,h,element,critical)=>({source:h,...(Number.isInteger(h?.job)?{job:h.job}:{}),mode:'damage',element,critical}));
  wrap('sharedEnemySkillDamage',(e,h,amount,element)=>({source:e,job:null,mode:'damage',element}));
- wrap('castPartySkill',(h,i)=>skillScope(h,'core',i));
+ wrap('castPartySkill',(h,id)=>skillScope(h,'core',id));
  wrap('castEnemySharedSkill',(e,sk)=>({source:e,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',skillId:sk?.id||'',targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null,mode:['damage','drain'].includes(sk?.effect)?'damage':'skill',element:sk?.element,effect:sk?.effect}));
- wrap('castSupport',(h,i)=>skillScope(h,'support',i));
+ wrap('castSupport',(h,id)=>skillScope(h,'support',id));
  wrap('potion',()=>({source:state,mode:'potion',element:null}));
  wrap('refillParty',()=>({mode:'settlement'}));
  wrap('applyPureShield',()=>({mode:'shield'}));
  // Cast glows are derived only from successful casts, never attempted cooldowns.
- for(const name of ['castPartySkill','castEnemySharedSkill','castSupport'])EmberwildSteps.wrap(name,'battle-effects-cast',base=>function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?coreSkillById(source.job,args[1]):name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);{const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='火球術'||sk?.name==='火球術')});}}return out;});
+ for(const name of ['castPartySkill','castEnemySharedSkill','castSupport'])EmberwildSteps.wrap(name,'battle-effects-cast',base=>function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?coreSkillById(source.job,args[1]):name==='castSupport'?supportSkillById(source.job,args[1]):args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);{const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='火球術'||sk?.name==='火球術')});}}return out;});
  const clearBefore=base=>function(...args){clear();return base.apply(this,args);};
  for(const name of ['resetEncounter','resetSession','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty'])EmberwildSteps.wrap(name,'battle-effects',clearBefore);
  EmberwildSteps.wrap('loadParty','battle-effects',clearBefore);

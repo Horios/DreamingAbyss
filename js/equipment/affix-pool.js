@@ -2,7 +2,6 @@
 (()=>{
   const AFFIX_POOL_SLOT_COUNT=4, AFFIX_POOL_RANK_COUNT=4;
   const AFFIX_POOL_TYPES=new Set([0,1,2,3,4,5,6,7,8,9,12,13,14,15,16,17,18]);
-  const AFFIX_POOL_SKILL_COUNT=Math.min(...CLASSES.map(c=>Math.max(1,c?.skills?.length||1)));
   const AFFIX_POOL_RANGES={
     0:[[1,1],[1,1],[1,2],[1,3]],
     1:[[1,3],[1,4],[2,6],[3,8]],
@@ -40,9 +39,8 @@
     const rows=[],ignoreChance=rank===0?0:.088,keep=1-ignoreChance;
     const add=(type,p)=>{
       if(p<=0)return;
-      const range=affixPoolRange(type,rank),row={type,chance:p*keep*100,min:range.min,max:range.max};
-      if(type===4||type===5)row.skill=-1;
-      rows.push(row);
+      const range=affixPoolRange(type,rank);
+      rows.push({type,chance:p*keep*100,min:range.min,max:range.max});
     };
     const baseEach=.45/4;
     for(const type of [0,1,2,3])add(type,baseEach);
@@ -80,9 +78,9 @@
     if(!Number.isFinite(min)||!Number.isFinite(max)||min<1||max<min)throw Error('詞條池數值必須至少為 1，且最大值不可小於最小值：'+slot+'-'+rank+'-'+type);
     const out={type,chance,min:Math.round(min),max:Math.round(max)};
     if(type===4||type===5){
-      const skill=raw.skill===undefined||raw.skill===null?-1:Number(raw.skill);
-      if(!Number.isInteger(skill)||skill< -1||skill>=AFFIX_POOL_SKILL_COUNT)throw Error('詞條池指定技能無效：'+slot+'-'+rank+'-'+type);
-      out.skill=skill;
+      // 指定技能以 id 填寫；沒填，或裝備職業沒有這個技能時，隨機抽一個職業技能。
+      if(raw.skillId!==undefined&&typeof raw.skillId!=='string')throw Error('詞條池指定技能無效：'+slot+'-'+rank+'-'+type);
+      if(raw.skillId)out.skillId=raw.skillId;
     }
     return out;
   }
@@ -132,8 +130,8 @@
     const entry=chanceAffixEntry(pool),a={type:entry.type,rank,value:rollAffixPoolValue(entry,g)};
     const job=Number.isInteger(Number(g?.job))?Number(g.job):(state?.job??0);
     if(entry.type===4||entry.type===5){
-      const count=Math.max(1,CLASSES[job]?.skills?.length||1);
-      a.skill=Number.isInteger(entry.skill)&&entry.skill>=0&&entry.skill<count?entry.skill:rand(count);
+      const ids=CLASSES[job].skills.map(coreSkillId);
+      a.skillId=ids.includes(entry.skillId)?entry.skillId:ids[rand(ids.length)];
     }
     if(entry.type===12||entry.type===14)a.element=['fire','ice','wind','light','shadow'][rand(5)];
     if(entry.type===13){

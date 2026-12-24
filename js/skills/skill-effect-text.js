@@ -74,13 +74,13 @@
     if(sk.kind==='damageAmp')return '受到攻擊時：該次攻擊傷害增加 '+value+'%';
     return (EFFECT_NAMES[sk.kind]||sk.kind)+' '+value+'%';
   }
-  globalThis.supportSkillEffectText=function(job,index,h,durationSeconds){
-    const sk=SUPPORT[job]?.[index];if(!sk)return '';
+  globalThis.supportSkillEffectText=function(job,id,h,durationSeconds){
+    const sk=supportSkillById(job,id);if(!sk)return '';
     if(sk.kind==='applyStatus'){
       const def=EmberwildStatuses.definition(sk.statusId);
       return ['套用狀態：'+(def?.name||sk.statusId||'未指定'),'目標 '+(sk.statusTarget==='rankedEnemies'?'敵方':'我方')+(sk.statusTargetOrder==='lowest'?'最低':'最高')+(STAT_LABELS[sk.statusTargetStat]||'攻擊')+(sk.statusTargetIncludeSelf?'（包含自己）':'（不含自己）'),def?EmberwildStatuses.summary(def):'狀態不存在'].join(' · ');
     }
-    const level=Math.max(1,levelAt(h,'support',index)||1),perLevel=Number.isFinite(sk.effectPerLevel)?sk.effectPerLevel:GS('skills.support.effectPerExtraLevel',.2);
+    const level=Math.max(1,skillLevel(h,'support',id)||1),perLevel=Number.isFinite(sk.effectPerLevel)?sk.effectPerLevel:GS('skills.support.effectPerExtraLevel',.2);
     const value=+((sk.value+(level-1)*perLevel)*100).toFixed(1),follow=sk.kind==='followup',tenth=n=>Number((n*100).toFixed(1));
     return [...(follow?[actionTurnElementLabel(sk.element)]:[]),'目標 '+TARGET_NAMES[sk.target],supportEffect(sk,value),
       ...(follow?['基礎暴率 +'+tenth(sk.baseCritRate)+'%','基礎暴傷 '+tenth(sk.baseCritDamage)+'%','防穿 +'+num(sk.defensePenetration),'防無 +'+tenth(sk.defenseIgnore)+'%']:[]),

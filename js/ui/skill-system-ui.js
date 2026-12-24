@@ -32,11 +32,11 @@
   if(sk.sources.some(s=>s.type==='equipment'))return '裝備附帶';
   const a=EmberwildSkillSystem.adapterFor(sk,h.job),parts=[];const need=sk.requiredLevel??sk.level??0;if(need>1)parts.push('人物等級 Lv.'+Number(need));
   if(sk.weaponTypes?.length)parts.push('武器：'+sk.weaponTypes.map(k=>__EMBERWILD_CHARACTER_LEVEL?.weaponTypes?.[k]||k).join('／'));
-  if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,a.kind==='core'?sk.id:a.index));
+  if(a.kind!=='passive')parts.push(...__EMBERWILD_TEAMS.unlockSummary(h.job,a.kind,sk.id));
   if(sk.sources.some(s=>s.type==='quest'||s.type==='equipment'))parts.push(...routes(sk,h));
   return [...new Set(parts)].join(' · ');
  }
- function missing(sk,h){const a=EmberwildSkillSystem.adapterFor(sk,h.job),out=[];if(!S.learned(h,sk)){out.push(conditions(sk,h));if(sk.sources.some(s=>s.type==='equipment'))return out;}if(a.kind==='core')out.push(...__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,sk.id,true).filter(x=>x!=='尚未取得技能'));else if(a.kind==='support')out.push(...__EMBERWILD_CHARACTER_LEVEL.supportMissingRequirements(h,a.index,true).filter(x=>x!=='尚未取得技能'));return [...new Set(out)];}
+ function missing(sk,h){const a=EmberwildSkillSystem.adapterFor(sk,h.job),out=[];if(!S.learned(h,sk)){out.push(conditions(sk,h));if(sk.sources.some(s=>s.type==='equipment'))return out;}if(a.kind==='core')out.push(...__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,sk.id,true).filter(x=>x!=='尚未取得技能'));else if(a.kind==='support')out.push(...__EMBERWILD_CHARACTER_LEVEL.supportMissingRequirements(h,sk.id,true).filter(x=>x!=='尚未取得技能'));return [...new Set(out)];}
  function acquired(sk,h){return S.learned(h,sk)||h.acquiredSkillIds?.includes(sk.id)||sk.sources.some(s=>s.type==='equipment')&&(h.bag||[]).some(g=>g.skillId===sk.id);}
  // The skill description is split into sections (effect, numbers, cooldown and cost, learning) instead of one line.
  const SKIP_PART=/^(主動技能，獨立冷卻|觸發技能，不占行動|常駐被動，不占行動|來源：)/,TIMER_PART=/^(初始冷卻|再使用冷卻|觸發冷卻|冷卻|MP|施法|普攻觸發率)/,REQUIRE_PART=/^需求/;

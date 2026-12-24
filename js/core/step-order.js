@@ -93,8 +93,6 @@
   grantConfiguredDrop:['ui-text-config','monster-design-runtime','equipment-skill-runtime'],
   initial:['ui-text-config','healing-potions','character-level-core'],
   inventoryGearDetail:['drop-rework'],
-  learn:['shared-skill-runtime','companions','team-runtime'],
-  learnSupport:['companions','team-runtime'],
   leaveBossChallenge:['offline-exploration','battle-effects'],
   newGame:['battle-statistics','combat-contribution','title-screen','chapter-runtime','tutorial-runtime'],
   normalizeGameplaySettings:['dynamic-world','manual-boss','quest-design-settings','drop-rework','drop-pacing'],

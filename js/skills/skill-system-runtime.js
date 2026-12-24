@@ -55,7 +55,7 @@
   if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&__EMBERWILD_TOKEN_SKILL(h)===sk.id)return true;
   const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
   if(companion(h)){const p=EmberwildCompanionRuntime.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):p?.[sk.adapter.kind]?.includes(sk.id));}
-  const adapter=M.adapterFor(sk,h.job),key=`${h.job}:${adapter.kind}:${adapter.kind==='core'?sk.id:adapter.index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
+  const adapter=M.adapterFor(sk,h.job),key=`${h.job}:${adapter.kind}:${sk.id}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
   const gates=sk.unlockConditions||{};
   if(!unlocked&&(gates.characterLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;
   const r=system.classRules.find(r=>r.job===h.job);
@@ -128,9 +128,8 @@
  EmberwildSteps.wrap('coreSkillAvailableToHero','skill-system-runtime',baseCoreAvailable=>function(j,id,h=state){const sk=byId.get(id);return sk?learned(h,sk):baseCoreAvailable(j,id,h);});
  const LV=__EMBERWILD_CHARACTER_LEVEL,oldCoreMissing=LV.coreMissingRequirements,oldSupportMissing=LV.supportMissingRequirements;
  LV.coreMissingRequirements=(h,id,use)=>{const sk=byId.get(id);return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldCoreMissing(h,id,true)]:oldCoreMissing(h,id,use);};
- LV.supportMissingRequirements=(h,i,use)=>{const sk=byId.get(skillIdAt(h?.job,'support',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldSupportMissing(h,i,true)]:oldSupportMissing(h,i,use);};
- // validCast：核心技能傳技能 id；輔助技能仍傳技能池位置。
- function validCast(h,ref,kind){const sk=byId.get(kind==='core'?ref:skillIdAt(h?.job,kind,ref));if(!sk||!learned(h,sk)||h.hp<=0||(kind==='core'?oldCoreMissing:oldSupportMissing)(h,ref,true).length)return false;return companion(h)||Object.values(h.skillLoadout||{}).some(a=>a.includes(sk.id));}
+ LV.supportMissingRequirements=(h,id,use)=>{const sk=byId.get(id);return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldSupportMissing(h,id,true)]:oldSupportMissing(h,id,use);};
+ function validCast(h,id,kind){const sk=byId.get(id);if(!sk||!learned(h,sk)||h.hp<=0||(kind==='core'?oldCoreMissing:oldSupportMissing)(h,id,true).length)return false;return companion(h)||Object.values(h.skillLoadout||{}).some(a=>a.includes(sk.id));}
  EmberwildSteps.wrap('castPartySkill','skill-system-runtime',oldCast=>function(h,id,v){
   if(!validCast(h,id,'core'))return false;const sk=byId.get(id);
   if(!sk.systemEffect)return oldCast(h,id,v);
@@ -148,7 +147,7 @@
   }else if(sk.systemEffect==='slow')for(const e of alive.slice(0,sk.maxTargets)){effects=effects.filter(x=>!(x.skill===sk.id&&x.target===e.id));effects.push({source:memberKey(h),skill:sk.id,target:e.id,kind:'skillSlow',value:sk.power,until:partyClock+sk.duration,name:sk.name});}
   note(characterName(h)+'・'+sk.name+' · '+sk.description);return true;
  });
- EmberwildSteps.wrap('castSupport','skill-system-runtime',oldSupport=>function(h,i){return validCast(h,i,'support')?oldSupport(h,i):false;});
+ EmberwildSteps.wrap('castSupport','skill-system-runtime',oldSupport=>function(h,id){return validCast(h,id,'support')?oldSupport(h,id):false;});
  EmberwildSteps.wrap('combatSpeed','skill-system-runtime',speedBase=>function(e){return Math.max(1,Math.round(speedBase(e)*(1-Math.min(.9,effectTotal(e.id,'skillSlow')))));});
  function prepare(raw){
   raw=EmberwildSaveIds.decodeSave(raw,skillSaveTables());
@@ -163,8 +162,8 @@
    if(!p.sockets||typeof p.sockets!=='object'||Array.isArray(p.sockets)||Object.values(p.sockets).some(id=>!Object.hasOwn(raw.buildSystem.permanent?.gemInstances||{},id)))throw Error('隊伍技能寶石引用無效');
   }
   const d=M.migrateSave(raw,system),members=d.version===3?d.members:[d],h=members[0],b=d.buildSystem;
-  if(d.skillTutorialVersion!==1&&d.story?.quests?.goddess_intro?.done){h.acquiredSkillIds??=[];for(const sk of system.definitions.filter(sk=>sk.sources.some(s=>s.rewardOnly))){const a=sk.adapter;if((h.job===a.job&&levelAt(h,'support',a.index)||b?.plans?.some(p=>p.job===a.job&&levelAt(p,'support',a.index)))&&!h.acquiredSkillIds.includes(sk.id))h.acquiredSkillIds.push(sk.id);}}d.skillTutorialVersion=1;
-  if(b){restoringBuild=b;try{for(const p of b.plans){if(p.job===null){p.skillLoadout=null;continue;}const tmp={...h,job:p.job,advanced:!!b.permanent.classes[p.job]?.advanced,...copy(p)};tmp.advanced=!!b.permanent.classes[p.job]?.advanced;refreshHero(tmp);for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(tmp[f]!==undefined)p[f]=copy(tmp[f]);for(const id of learnedIds(p,'core'))b.permanent.unlocks[`${p.job}:core:${id}`]=true;for(const id of learnedIds(p,'support'))b.permanent.unlocks[`${p.job}:support:${skillIndexOf(p.job,'support',id)}`]=true;}const p=b.plans.find(x=>x.id===b.activeId);if(p?.job!==null)for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(p[f]!==undefined)h[f]=copy(p[f]);}finally{restoringBuild=null;}}
+  if(d.skillTutorialVersion!==1&&d.story?.quests?.goddess_intro?.done){h.acquiredSkillIds??=[];for(const sk of system.definitions.filter(sk=>sk.sources.some(s=>s.rewardOnly))){const a=sk.adapter;if((h.job===a.job&&skillLevel(h,'support',sk.id)||b?.plans?.some(p=>p.job===a.job&&skillLevel(p,'support',sk.id)))&&!h.acquiredSkillIds.includes(sk.id))h.acquiredSkillIds.push(sk.id);}}d.skillTutorialVersion=1;
+  if(b){restoringBuild=b;try{for(const p of b.plans){if(p.job===null){p.skillLoadout=null;continue;}const tmp={...h,job:p.job,advanced:!!b.permanent.classes[p.job]?.advanced,...copy(p)};tmp.advanced=!!b.permanent.classes[p.job]?.advanced;refreshHero(tmp);for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(tmp[f]!==undefined)p[f]=copy(tmp[f]);for(const id of learnedIds(p,'core'))b.permanent.unlocks[`${p.job}:core:${id}`]=true;for(const id of learnedIds(p,'support'))b.permanent.unlocks[`${p.job}:support:${id}`]=true;}const p=b.plans.find(x=>x.id===b.activeId);if(p?.job!==null)for(const f of ['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled'])if(p[f]!==undefined)h[f]=copy(p[f]);}finally{restoringBuild=null;}}
   for(const member of members)refreshHero(member);
   if(raw.skillSystemVersion!==M.VERSION&&d.offlineExploration?.combat){d.offlineExploration.combat.progress=null;d.offlineExploration.combat.actorCooldowns={};d.offlineExploration.combat.supportCooldowns={};}
   return d;

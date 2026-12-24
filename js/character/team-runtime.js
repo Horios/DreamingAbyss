@@ -12,7 +12,7 @@
     if(!cache||!raw)return M.rules(raw);
     const rules=cache.teamRules??=new WeakMap();if(!rules.has(raw))rules.set(raw,M.rules(raw));return rules.get(raw);
   }
-  const coreRule=(j,id)=>replayRule(level.coreMeta(j,id)),supportRule=(j,i)=>replayRule(SUPPORT[j]?.[i]);
+  const coreRule=(j,id)=>replayRule(level.coreMeta(j,id)),supportRule=(j,id)=>replayRule(supportSkillById(j,id));
   const costs=()=>0;
   const budgets=()=>M.budget(0,GAMEPLAY_SETTINGS.progression,build().permanent);
   globalThis.__EMBERWILD_TEAM_GAIN=(h,n)=>{if(h!==player()||!build()||plan()?.job===null)return;const c=build().permanent.classes[h.job];if(c?.activated)c.xp=Math.min(level.maxCharacterXp(),c.xp+Math.max(0,Math.floor(Number(n)||0)));refreshUnlocks();};
@@ -29,7 +29,7 @@
     const permanent={playerKey:memberKey(h),classes:{},unlocks:{},payments:{},gemInstances:{},gemSerial:1};
     CLASSES.forEach((_,j)=>permanent.classes[j]={activated:j===h.job,xp:j===h.job?Number(h.companionLevel?.xp)||0:0,advanced:j===h.job&&h.advanced});
     const p=M.blank('team-1','隊伍 1',h.job);party.buildSystem={version:M.VERSION,activeId:p.id,serial:2,plans:[p],permanent};snapshot(p);
-    for(const id of learnedIds(h,'core'))permanent.unlocks[M.key(h.job,'core',id)]=true;for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',skillIndexOf(h.job,'support',id))]=true;
+    for(const id of learnedIds(h,'core'))permanent.unlocks[M.key(h.job,'core',id)]=true;for(const id of learnedIds(h,'support'))permanent.unlocks[M.key(h.job,'support',id)]=true;
     for(const [sid,type] of Object.entries(h.sockets||{})){const id='gem-'+permanent.gemSerial++;permanent.gemInstances[id]=type;p.sockets[sid]=id;}
     delete h.sp;
     refreshUnlocks();syncPoints();
@@ -53,8 +53,8 @@
     syncPoints();
   }
   // 核心技能以技能 id 指定；輔助技能仍是位置（之後一批再換）。
-  function unlockMissing(j,kind,ref){
-    const h=player(),perm=build().permanent,c=perm.classes[j],sk=kind==='core'?coreSkillById(j,ref):SUPPORT[j]?.[ref],r=kind==='core'?coreRule(j,ref):supportRule(j,ref),meta=kind==='core'?level.coreMeta(j,ref):sk,reasons=[];
+  function unlockMissing(j,kind,id){
+    const h=player(),perm=build().permanent,c=perm.classes[j],sk=kind==='core'?coreSkillById(j,id):supportSkillById(j,id),r=kind==='core'?coreRule(j,id):supportRule(j,id),meta=kind==='core'?level.coreMeta(j,id):sk,reasons=[];
     if(!sk)return ['技能不存在'];if(!c?.activated)reasons.push('尚未使用此職業');if(meta.partnerId!==null&&meta.partnerId!==undefined)reasons.push('指定夥伴專屬');
     const need=kind==='core'?sk[2]:sk.level;if(!(level.levelFromXp(c?.xp||0)>=need||legacySkillLevel()>=need))reasons.push('人物等級 Lv.'+need);
     if(r.unlockConditions.characterLevel&&level.levelFromXp(c?.xp||0)<r.unlockConditions.characterLevel)reasons.push('人物等級 Lv.'+r.unlockConditions.characterLevel);
@@ -73,7 +73,7 @@
     // rather than scanning every skill on every point of character XP.
     const key=cache?JSON.stringify([legacySkillLevel(),h.tutorial,h.claimed,h.bag.length,party.achievements, Object.values(perm.classes).map(c=>[c.activated,c.advanced,level.levelFromXp(c.xp)])]):null;
     if(cache?.unlockOwner===perm&&cache.unlockKey===key)return;
-    CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach((sk,i)=>{const ref=kind==='core'?coreSkillId(sk):i,k=M.key(j,kind,ref),r=kind==='core'?coreRule(j,ref):supportRule(j,ref);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,ref).length)perm.unlocks[k]=true;});});
+    CLASSES.forEach((c,j)=>{for(const [kind,list] of [['core',c.skills],['support',SUPPORT[j]]])list.forEach(sk=>{const id=kind==='core'?coreSkillId(sk):sk.id,k=M.key(j,kind,id),r=kind==='core'?coreRule(j,id):supportRule(j,id);if(!perm.unlocks[k]&&!r.unlockConditions.materials.length&&!unlockMissing(j,kind,id).length)perm.unlocks[k]=true;});});
     if(cache){cache.unlockOwner=perm;cache.unlockKey=key;}
   }
   function busy(){return !!(running||partyBusy||foes.some(e=>e.hp>0));}
@@ -104,9 +104,6 @@
     const p=b.plans[index];if(!askConfirm('刪除隊伍方案「'+p.name+'」？\n整個方案及其配置將永久移除，無法復原。永久養成與背包物品保留；未被其他方案使用的寶石會返還。'+(id===b.activeId?'刪除後切換至第一個方案「'+b.plans[0].name+'」。':''),()=>deleteTeamPlan(id),{title:'刪除隊伍方案',ok:'確認刪除'}))return false;
     return transaction(()=>{releaseSockets(p);b.plans.splice(index,1);if(id===b.activeId){b.activeId=b.plans[0].id;apply(plan());}});
   };
-  const lv=(h,kind,ref)=>kind==='core'?skillLevel(h,'core',ref):levelAt(h,kind,ref),exists=(j,kind,ref)=>kind==='core'?!!coreSkillById(j,ref):Number.isInteger(ref)&&ref>=0&&ref<SUPPORT[j].length;
-  function learnTeam(kind,ref){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,k=M.key(j,kind,ref);if(!exists(j,kind,ref)||lv(player(),kind,ref))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,ref).join('、'));return false;}return transaction(()=>{if(kind==='core')setSkillLevel(player(),'core',ref,1);else setLevelAt(player(),kind,ref,1);});}
-  EmberwildSteps.wrap('learn','team-runtime',learnBase=>function(id){return state===player()?learnTeam('core',id):learnBase(id);});EmberwildSteps.wrap('learnSupport','team-runtime',supportBase=>function(i){return state===player()?learnTeam('support',i):supportBase(i);});
   EmberwildSteps.wrap('save','team-runtime',baseSave=>function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);});
   EmberwildSteps.wrap('packParty','team-runtime',basePack=>function(){capture();const out=basePack();out.buildSystem=copy(build());return out;});
   // Equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
@@ -135,7 +132,7 @@
   EmberwildSteps.wrap('start','team-runtime',baseStart=>function(...args){const out=baseStart(...args);migrate();capture();save();render();return out;});
   EmberwildSteps.wrap('validateBalanceConfig','team-runtime',baseBalanceValidate=>function(input){return baseBalanceValidate(M.normalizeDocument(input));});
   function applyRules(d){cfg=M.settings(d.teamSettings);d.classes.forEach((c,j)=>c.skills.forEach(sk=>Object.assign(level.coreMeta(j,coreSkillId(coreRowFor(j,sk.id))),M.rules(sk))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(SUPPORT[j][i],M.rules(sk))));}
-  EmberwildSteps.wrap('exportableBalance','team-runtime',baseExport=>function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach(sk=>Object.assign(sk,coreRule(j,coreSkillId(coreRowFor(j,sk.id)))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(sk,supportRule(j,i))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;});
+  EmberwildSteps.wrap('exportableBalance','team-runtime',baseExport=>function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach(sk=>Object.assign(sk,coreRule(j,coreSkillId(coreRowFor(j,sk.id)))));d.supportSkills.forEach((list,j)=>list.forEach(sk=>Object.assign(sk,supportRule(j,sk.id))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;});
   function stageBalanceBuild(d,refundedGems=[]){
     if(!build())return null;
     const next=copy(build());
@@ -258,7 +255,7 @@
   };
   // 解鎖條件的地圖位置：沒指定為 -1，指定的地圖不存在為 9999（條件不會成立）。
   const conditionMap=x=>{if(x.mapId==null)return -1;const i=mapRef(x.mapId);return i<0?9999:i;};
-  function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(conditionMap(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(conditionMap(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(conditionMap(x))+'裝備 ×'+x.quantity));return parts;}
+  function unlockSummary(j,kind,id){const r=kind==='core'?coreRule(j,id):supportRule(j,id),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(conditionMap(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(conditionMap(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(conditionMap(x))+'裝備 ×'+x.quantity));return parts;}
   globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockSummary,settings:()=>copy(cfg),};
   try{const d=M.normalizeDocument(EmberwildSteps.below('exportableBalance','team-runtime')());applyRules(d);Object.assign(GAMEPLAY_SETTINGS.progression.starting,d.balanceSettings.progression.starting);delete GAMEPLAY_SETTINGS.progression.levelRewards;GAMEPLAY_SETTINGS.meta.teamBuildVersion=M.VERSION;
   }catch(e){console.warn('隊伍方案載入失敗',e);}

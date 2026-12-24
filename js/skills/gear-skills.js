@@ -71,12 +71,12 @@
     if(!T?.has(e.id))return false;T.resetBar(e.id);return true;
   }
   const unitIdOf=x=>x&&(Object.hasOwn(x,'job')?heroKey(x):x.id);
-  function applyPoison(target,{name='中毒',skill='poison',source=null,sourceKey=null,sourceName='',duration=5,flatDamage=0,maxHpPct=0,maxDamage=Infinity,tickInterval=1}={}){
+  function applyPoison(target,{name='中毒',skill='poison',source=null,sourceName='',duration=5,flatDamage=0,maxHpPct=0,maxDamage=Infinity,tickInterval=1}={}){
     const tid=unitIdOf(target);if(!tid||!(target.hp>0))return false;
     const dur=Math.max(1,Number(duration)||5);
     effects=effects.filter(e=>!(e.target===tid&&e.kind==='poison'&&e.skill===skill));
     effects.push({
-      source,sourceKey:sourceKey??source,sourceName,skill,target:tid,kind:'poison',name,
+      source,sourceName,skill,target:tid,kind:'poison',name,
       flatDamage:Math.max(0,Number(flatDamage)||0),
       maxHpPct:Math.max(0,Number(maxHpPct)||0),
       maxDamage:Number.isFinite(maxDamage)&&maxDamage>0?Number(maxDamage):Infinity,
@@ -86,12 +86,12 @@
     });
     return true;
   }
-  function applyBlind(target,{name='致盲',skill='blind',source=null,sourceKey=null,sourceName='',actionsLeft=1}={}){
+  function applyBlind(target,{name='致盲',skill='blind',source=null,sourceName='',actionsLeft=1}={}){
     const tid=unitIdOf(target);if(!tid||!(target.hp>0))return false;
     const charges=Math.max(1,Math.floor(Number(actionsLeft)||1));
     effects=effects.filter(e=>!(e.target===tid&&e.kind==='blind'));
     effects.push({
-      source,sourceKey:sourceKey??source,sourceName,skill,target:tid,kind:'blind',name,
+      source,sourceName,skill,target:tid,kind:'blind',name,
       actionsLeft:charges,value:1,until:Number.MAX_SAFE_INTEGER
     });
     return true;
@@ -202,7 +202,7 @@
       const dealt=resolveHit(target,profileV.atk*skillPower(id,h)*gearSkillScale(h),h,sk.element||'physical',crit);
       const dur=Math.max(1,Number(sk.duration)||10),SY=EmberwildSkillSystem,poisonPct=SY.POISON_MAX_HP_PCT*gearSkillScale(h),poisonCap=SY.POISON_MAX_DAMAGE*gearSkillScale(h);
       if(target.hp>0){
-        applyPoison(target,{name:'中毒',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),duration:dur,maxHpPct:poisonPct,maxDamage:poisonCap,tickInterval:1});
+        applyPoison(target,{name:'中毒',skill:sk.id,source:memberKey(h),sourceName:characterName(h),duration:dur,maxHpPct:poisonPct,maxDamage:poisonCap,tickInterval:1});
       }
       note(characterName(h)+'・'+sk.name+' → '+(combatEnemyName(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（中毒 '+dur+' 秒，每秒 '+Number((poisonPct*100).toFixed(2))+'% 最大生命、上限 '+poisonCap+' 點）':''),'playerDamage');
     }else if(sk.systemEffect==='blind'){
@@ -212,7 +212,7 @@
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
       const dealt=resolveHit(target,profileV.atk*skillPower(id,h)*gearSkillScale(h),h,sk.element||'wind',crit);
       if(target.hp>0){
-        applyBlind(target,{name:'致盲',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),actionsLeft:1});
+        applyBlind(target,{name:'致盲',skill:sk.id,source:memberKey(h),sourceName:characterName(h),actionsLeft:1});
       }
       note(characterName(h)+'・'+sk.name+' → '+(combatEnemyName(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（附加致盲 ×1）':''),'playerDamage');
     }else if(sk.systemEffect==='partyShield'){

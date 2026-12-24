@@ -145,7 +145,6 @@ function validateSave(input,{companion=false}={}) {
   if(!array(s.gems,GEMS.length)||!s.gems.every(v=>int(v,0,1e9)))fail('寶石陣列無效');
   for(const k of ['advanced','won','autoPotion'])if(typeof s[k]!=='boolean')fail('角色狀態無效');
   if(!int(s.tutorial,0,3))fail('角色進度無效');
-  if(!companion&&!s.advanced&&learnedIds(s,'core').some(id=>skillRequiresAdvanced(coreSkillById(s.job,id))))fail('尚未解鎖的技能');
   if(!array(s.active,(s.skillLoadout||companion)?__EMBERWILD_SKILLS.slotCounts(s).active??2:2)||!s.active.every(id=>id===null||skillLevel(s,'core',id)>0&&coreSkillById(s.job,id)?.[1]==='active')||new Set(s.active.filter(i=>i!==null)).size!==s.active.filter(i=>i!==null).length)fail('主動槽無效');
   // Unknown trailing active slots belong to late-installed skills. Do not expose them
   // to early renderers; the original boot bytes are rehydrated after those skills exist.
@@ -172,7 +171,9 @@ function validateSave(input,{companion=false}={}) {
     if(g.boss!==undefined&&!int(g.boss,0,5))fail('首領裝備無效');
     if(g.difficulty!==undefined&&!int(g.difficulty,0,2))fail('裝備難度無效');
     if(g.region!==undefined&&(!int(g.region,0,MAPS.length-1)||g.boss===undefined||regionFamily(g.region)!==g.boss||(g.tier!==undefined&&regionTier(g.region)!==g.tier)))fail('裝備來源無效');
-    for(const a of g.affix)if(!object(a)||!int(a.type,0,legacy?3:18)||!num(a.value,0,RULES.affixMax)||!legacy&&!int(a.rank,0,3)||[4,5].includes(a.type)&&!int(a.skill,0,MAX_SAVE_SKILLS-1)||[12,14].includes(a.type)&&!['fire','ice','wind','light','shadow'].includes(a.element)||a.type===13&&!['beast','plant','undead','construct','demon','spirit'].includes(a.race))fail('詞條資料無效');
+    // 舊存檔的技能詞條以職業技能池位置記錄，讀入時換成技能 id。
+    for(const a of g.affix)if(object(a)&&'skill' in a){if(int(a.skill,0,MAX_SAVE_SKILLS-1))a.skillId??=skillIdAt(g.job??s.job,'core',a.skill)??null;delete a.skill;} // index-ok: 舊存檔位置轉 id
+    for(const a of g.affix)if(!object(a)||!int(a.type,0,legacy?3:18)||!num(a.value,0,RULES.affixMax)||!legacy&&!int(a.rank,0,3)||[4,5].includes(a.type)&&a.skillId!==null&&typeof a.skillId!=='string'||[12,14].includes(a.type)&&!['fire','ice','wind','light','shadow'].includes(a.element)||a.type===13&&!['beast','plant','undead','construct','demon','spirit'].includes(a.race))fail('詞條資料無效');
   }
   if(!array(s.equipped,5)||new Set(s.equipped.filter(Boolean)).size!==s.equipped.filter(Boolean).length||!s.equipped.every((id,i)=>id===null||s.bag.some(g=>g.id===id&&gearEquipPositions(g).includes(i)&&(legacy||gearWearableJobs(g).includes(s.job)))))fail('穿戴資料無效');
   for(const k of ['materials','kills'])if(!object(s[k])||Object.entries(s[k]).some(([key,n])=>key.length>80||/[<>]/.test(key)||['__proto__','constructor','prototype'].includes(key)||!int(n,0,1e9)))fail('素材資料無效');

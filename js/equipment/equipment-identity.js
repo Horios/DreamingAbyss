@@ -180,12 +180,13 @@
   function identityEffectsForHero(h){return equipment(h).flatMap(identityEffectEntriesForGear);}
   function effectNumberForHero(h,key){return identityEffectsForHero(h).filter(e=>e.key===key).reduce((n,e)=>n+(Number(e.value)||0),0);}
 
+  const skillLabel=id=>__EMBERWILD_SKILLS.byId(id)?.name||'核心技能';
   function effectText(effect){
     if(!effect)return '無效果';if(effect.ruleEffect)return effectText(effect.ruleEffect);
     const key=effect.key,value=effect.value,label=EFFECT_LABELS[key]||key;
     if(key==='basicElement')return '此武器攻擊屬性：'+(ELEMENTS[value]||value);
     if(key==='basicAttackSpeedStack'){const r=basicStackRule();return '普攻後獲得「疾行」，每層速度 +'+Number(value)+'%，持續 '+r.durationSeconds+' 秒，最多 '+r.maxStacks+' 層';}
-    if(key==='allCooldownReduction'||key==='skillCooldownReduction')return (key==='skillCooldownReduction'?'核心技能 '+((effect.skill??0)+1)+' ':'')+label+' '+cdText(key==='skillCooldownReduction'?'fixedSkill':'fixedAll',Number(value));
+    if(key==='allCooldownReduction'||key==='skillCooldownReduction')return (key==='skillCooldownReduction'?skillLabel(effect.skillId)+' ':'')+label+' '+cdText(key==='skillCooldownReduction'?'fixedSkill':'fixedAll',Number(value));
     if(key==='restHp'||key==='restMp')return label+' +'+Number(value);
     if(['flatAttack','flatHp','flatDefense','pierce'].includes(key))return label+' '+(Number(value)>=0?'+':'')+Number(value);
     if(key==='elementDamagePct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
@@ -195,7 +196,7 @@
     if(key==='skillDamagePct')return '技能傷害'+(Number(value)>=0?'＋':'－')+Math.abs(Number(value))+'%';
     if(key==='cooldownPct')return '技能冷卻'+(Number(value)>=0?'－':'＋')+Math.abs(Number(value))+'%';
     if(key==='defensePct'&&effect.source==='base')return '防禦力'+(Number(value)>=0?'＋':'－')+Math.abs(Number(value))+'%';
-    if(key==='skillEffectPct')return '核心技能 '+((effect.skill??0)+1)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
+    if(key==='skillEffectPct')return skillLabel(effect.skillId)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
     return label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
   }
   globalThis.equipmentIdentityEffectText=effectText;
@@ -488,9 +489,7 @@
     return out;
   });
 
-  // 固定詞效果的技能欄位：新資料存 skillId；舊資料是持有者職業的技能池位置。
-  function effectSkillId(h,e){if(typeof e?.skillId==='string')return e.skillId;const n=Number(e?.skill);return Number.isInteger(n)?skillIdAt(h?.job,'core',n)??null:null;}
-  function fixedSkillEffectNumber(h,key,id){return identityEffectsForHero(h).filter(e=>e.key===key&&effectSkillId(h,e)===id).reduce((n,e)=>n+(Number(e.value)||0),0);}
+  function fixedSkillEffectNumber(h,key,id){return identityEffectsForHero(h).filter(e=>e.key===key&&e.skillId===id).reduce((n,e)=>n+(Number(e.value)||0),0);}
   EmberwildSteps.wrap('skillPower','equipment-identity',identitySkillPowerBase=>function(id,h=state){return identitySkillPowerBase(id,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',id)/100);});
   EmberwildSteps.wrap('procChance','equipment-identity',identityProcChanceBase=>function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;});
 
@@ -502,7 +501,7 @@
   const PCT_PANEL_KEYS={gearAtkPct:'atk',gearHpPct:'hp',gearDefPct:'def'};
   const emptyPanel=()=>({atk:0,hp:0,def:0});
   // Attack speed percent is summed like the other effect totals, under its own plain numeric key (shared with gems).
-  const numericKey=e=>e.key==='speedPct'?'speedPct':[e.key,e.element||'',e.race||'',e.skill??''].join(':');
+  const numericKey=e=>e.key==='speedPct'?'speedPct':[e.key,e.element||'',e.race||'',e.skillId??''].join(':');
   function statText(v){
     const labels={atk:'攻擊',hp:'生命',def:'防禦'},parts=[];
     for(const k of PANEL_KEYS){const n=Math.round(Number(v?.[k])||0);if(n)parts.push(labels[k]+' '+(n>=0?'+':'')+n);}
@@ -567,17 +566,17 @@
     const collect=g=>{
       const effects=new Map();
       for(const raw of g.affix||[]){
-        const a=convertLegacyManaAffix(raw,g),skill=CLASSES[g.job??0]?.skills?.[a.skill??0];
+        const a=convertLegacyManaAffix(raw,g),skill=coreSkillById(g.job??0,a.skillId);
         let key=AFFIX_EFFECT_KEYS[a.type]||({0:'flatAttack',1:'flatHp',2:'flatDefense',4:'skillEffectPct',5:'skillCooldownReduction',15:'attackPct'})[a.type];
         if(!key)continue;
         let value=Number(a.value)||0,label=({flatAttack:'攻擊',flatHp:'生命',flatDefense:'防禦'})[key]||EFFECT_LABELS[key];
         if([4,5].includes(a.type)){
           if(a.type===5&&skill?.[1]==='proc'){key='skillProcChance';value*=GAME_BALANCE.affixes.procChancePerPointPercent;}
-          label=CLASSES[g.job??0].name+' · '+(skill?.[0]||'核心技能 '+((a.skill??0)+1))+' '+(a.type===4?'效果':key==='skillProcChance'?'觸發率':'冷卻縮短');
+          label=CLASSES[g.job??0].name+' · '+(skill?.[0]||'核心技能')+' '+(a.type===4?'效果':key==='skillProcChance'?'觸發率':'冷卻縮短');
         }else if(a.type===16)label='全主動技能冷卻縮短';
         if(a.element)label=(ELEMENTS[a.element]||a.element)+' '+label;
         if(a.race)label='對'+(RACES[a.race]||a.race)+' '+label;
-        const id=[key,a.element||'',a.race||'',[4,5].includes(a.type)?g.job+':'+(a.skill??0):''].join(':');
+        const id=[key,a.element||'',a.race||'',[4,5].includes(a.type)?g.job+':'+(a.skillId??''):''].join(':');
         if(!effects.has(id))effects.set(id,{label,value:0,percent:!['flatAttack','flatHp','flatDefense','pierce','allCooldownReduction','skillCooldownReduction'].includes(key)});
         effects.get(id).value+=value;
       }
@@ -617,10 +616,10 @@
     const addEffect=(effect,random=false,base=false)=>{
       if(!effect||CHARACTER_EFFECT_KEYS.has(effect.key)||PCT_PANEL_KEYS[effect.key]||FLAT_PANEL_KEYS[effect.key])return;
       const e={...effect};
-      if(e.key==='skillCooldownReduction'&&CLASSES[g.job??0]?.skills?.[e.skill??0]?.[1]==='proc'){
+      if(e.key==='skillCooldownReduction'&&coreSkillById(g.job??0,e.skillId)?.[1]==='proc'){
         e.key='skillProcChance';e.value=(Number(e.value)||0)*GAME_BALANCE.affixes.procChancePerPointPercent;
       }
-      const id=[e.key,e.element||'',e.race||'',e.skill??''].join(':');
+      const id=[e.key,e.element||'',e.race||'',e.skillId??''].join(':');
       if(e.key==='basicElement'){
         // weaponElement uses the first declared element; conflicting rules do not add.
         if(!effects.has('basicElement'))effects.set('basicElement',e);
@@ -634,7 +633,7 @@
     for(const row of ledger.rows){
       const a=row.affix;if(!a)continue;
       const key=AFFIX_EFFECT_KEYS[a.type]||(a.type===4?'skillEffectPct':a.type===5?'skillCooldownReduction':'');
-      if(key)addEffect({key,value:a.value,...(a.element?{element:a.element}:{}),...(a.race?{race:a.race}:{}),...([4,5].includes(a.type)?{skill:a.skill??0}:{})},true);
+      if(key)addEffect({key,value:a.value,...(a.element?{element:a.element}:{}),...(a.race?{race:a.race}:{}),...([4,5].includes(a.type)?{skillId:a.skillId}:{})},true);
     }
     const numeric={...ledger.total};
     for(const row of ledger.rows){const e=row.effect||(row.affix?.type===15?{key:'attackPct',value:row.affix.value}:null);if(e&&CHARACTER_EFFECT_KEYS.has(e.key))numeric[e.key]=(numeric[e.key]||0)+(Number(e.value)||0);}
@@ -651,7 +650,7 @@
       if(e.key!=='basicElement')numeric[numericKey(e)]=e.value;
       // The weapon base block already states these base values; list only what other sources add.
       if(weapon&&WEAPON_BASE_SUMMARY_KEYS.has(e.key)&&e.baseValue){const rest=Number((e.value-e.baseValue).toFixed(2));if(!rest)continue;values.push(effectText({...e,value:rest}));continue;}
-      values.push(e.key==='skillProcChance'?'核心技能 '+((e.skill??0)+1)+' 觸發率 '+(e.value>=0?'+':'')+e.value+'%':e.key==='skillCooldownReduction'?'核心技能 '+((e.skill??0)+1)+' 冷卻 '+cdSummary({fixedSkill:Math.max(0,Math.round(e.fixedValue)),affixSkill:e.affixValue},e.value):e.key==='allCooldownReduction'?'全主動／輔助技能冷卻 '+cdSummary({fixedAll:Math.max(0,Math.round(e.fixedValue)),affixAll:e.affixValue},e.value):effectText(e));
+      values.push(e.key==='skillProcChance'?skillLabel(e.skillId)+' 觸發率 '+(e.value>=0?'+':'')+e.value+'%':e.key==='skillCooldownReduction'?skillLabel(e.skillId)+' 冷卻 '+cdSummary({fixedSkill:Math.max(0,Math.round(e.fixedValue)),affixSkill:e.affixValue},e.value):e.key==='allCooldownReduction'?'全主動／輔助技能冷卻 '+cdSummary({fixedAll:Math.max(0,Math.round(e.fixedValue)),affixAll:e.affixValue},e.value):effectText(e));
     }
     const affixes=ledger.rows.filter(row=>row.affix).map(row=>({label:row.label.replace(' 加成',''),rule:row.rule,rank:row.affix.rank??0}));
     return {total:ledger.total,values,affixes,numeric};

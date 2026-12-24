@@ -11,7 +11,7 @@
 - R2 id 不含位置：禁止 `job1-core7`、`partner10-core17`、`class0-initial0`、`map0` 這類 id，改用 `mage-fireball`、`map-nameless-forest`。
 - R3 引用只用 id：夥伴 core/active/proc/support、天賦、掉落、任務、怪物技能指派都存 id。
 - R4 屬性寫在條目上：技能用自身 `element`，地圖用自身 `element`、`races`；不得新增位置對照表。
-- R5 存檔用 id 物件：`skills: {id: 等級}`、`active: [id]`、`sockets: {技能id: 寶石id}`；冷卻 key 為 `成員:技能id`。
+- R5 存檔用 id 物件：`skills: {id: 等級}`、`active: [id]`、`sockets: {技能id: 寶石id}`；冷卻 key 為 `成員:技能id`。裝備詞條與固定屬性指定技能時存 `skillId`；永久解鎖 key 為 `職業:core|support:技能id`；戰鬥效果的 `source` 為成員、`skill` 為技能 id。
 - R6 特殊地圖用屬性判斷（`type` 等欄位），禁止 `mi===6` 之類的索引比較。
 - R7 刪除就移除，不留 `deleted: true` 佔位；要保存的設計移到不被載入的 `skills-archive.json`。
 - R8 查找用 `skillById`、`mapById`、`monsterById`，不用 `byPosition`。

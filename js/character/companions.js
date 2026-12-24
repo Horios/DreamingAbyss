@@ -323,9 +323,6 @@
     if(state)render();
   });
   EmberwildSteps.wrap('exportableBalance','companions',originalExportBalance=>function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans);doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(const row of doc.classes[j].skills)row.partnerId=coreRowFor(j,row.id)?.[6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;});
-  for(const name of ['learn','learnSupport']){
-    EmberwildSteps.wrap(name,'companions',original=>function(...args){if(companionPlan(state))return toast('夥伴的技能依固定走向自動成長');return original(...args);});
-  }
   function companionCharacterView(){
     const h=state,plan=companionPlan(h),v=stats(h);
     const percentage=n=>Math.round((n||0)*100);
@@ -340,18 +337,18 @@
   function companionSkillsView(){
     const h=state,plan=companionPlan(h),level=globalThis.__EMBERWILD_CHARACTER_LEVEL;
     const core=CLASSES[h.job].skills,support=SUPPORT[h.job]||[];
-    const includes=(kind,i)=>!plan||plan[kind].includes(skillIdAt(h.job,kind,i))||(kind==='core'?levelAt(h,'core',i)||h.active?.includes(skillIdAt(h.job,'core',i))||h.procSlots?.includes(skillIdAt(h.job,'core',i)):levelAt(h,'support',i)||h.supportSlots?.includes(skillIdAt(h.job,'support',i)));
+    const includes=(kind,id)=>!plan||plan[kind].includes(id)||skillLevel(h,kind,id)||(kind==='core'?[h.active,h.procSlots]:[h.supportSlots]).some(slots=>slots?.includes(id));
     const definitions=__EMBERWILD_SKILLS.system().definitions;
-    const skillRows=(kind,list)=>list.map((sk,i)=>{
-      const isCore=kind==='core',id=skillIdAt(h.job,kind,i);
-      if(!includes(kind,i)||!skillAllowedForPartner(h,isCore?sk[6]:sk))return '';
-      const def=definitions.find(d=>d.partnerId===h.companionId&&d.adapter?.job===h.job&&d.adapter?.kind===kind&&d.adapter?.index===i);if(!def)return '';
-      const learned=levelAt(h,kind,i),slotLabel=isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助';
+    const skillRows=(kind,list)=>list.map(sk=>{
+      const isCore=kind==='core',id=isCore?coreSkillId(sk):sk.id;
+      if(!includes(kind,id)||!skillAllowedForPartner(h,isCore?sk[6]:sk))return '';
+      const def=definitions.find(d=>d.partnerId===h.companionId&&d.adapter?.job===h.job&&d.adapter?.kind===kind&&d.id===id);if(!def)return '';
+      const learned=skillLevel(h,kind,id),slotLabel=isCore?(sk[1]==='proc'?'觸發':'主動'):'輔助';
       const positions=(isCore?(sk[1]==='proc'?h.procSlots:h.active):h.supportSlots)||[];
       const equipped=learned?positions.map((slotId,slot)=>slotId===id?`${slotLabel}槽 ${slot+1}`:'').filter(Boolean):[];
-      const missing=isCore?level.coreMissingRequirements(h,id,!!learned):level.supportMissingRequirements(h,i,!!learned);
+      const missing=isCore?level.coreMissingRequirements(h,id,!!learned):level.supportMissingRequirements(h,id,!!learned);
       const status=!learned?'未解鎖':equipped.length?'已啟用':'已解鎖',gem=isCore?h.sockets?.[id]??null:null;
-      return companionCard(def,h,status,learned,[equipped.length?'已配置：'+equipped.join('、'):'',missing.length?'使用條件：'+missing.join('、'):'',gem!=null&&GEMS[gem]?'鑲嵌寶石：'+GEMS[gem].name:''],`data-companion-skill="${kind}:${i}"`);
+      return companionCard(def,h,status,learned,[equipped.length?'已配置：'+equipped.join('、'):'',missing.length?'使用條件：'+missing.join('、'):'',gem!=null&&GEMS[gem]?'鑲嵌寶石：'+GEMS[gem].name:''],`data-companion-skill="${esc(id)}"`);
     }).filter(Boolean).join('');
     // Heroes from saves older than the companion system cannot use class skills yet; list them as 等待解鎖.
     const legacy=!plan&&h.companionId===undefined&&h!==party?.members?.[0];

@@ -76,12 +76,12 @@
     for(const [k,v] of Object.entries(obj)){const m=UNLOCK_KEY.exec(k),key=m?fn(+m[1],m[2],m[3]):k;if(key!==null)out[key]=v;}
     return out;
   }
-  // 執行期核心技能 key 已是技能 id；舊的位置 key 在 encode／decode 時一律換成 id。
-  function coreUnlockId(tables,job,ref){
+  // 執行期的 key 已是技能 id；舊的位置 key 在 encode／decode 時一律換成 id。
+  function unlockId(tables,job,kind,ref){
     // 已是 id 的 key 原樣保留：除了職業技能表，裝備、教學、怪物技能也會寫入永久解鎖。
     if(!/^\d+$/.test(ref))return ref;
-    const id=idsFor(tables,'core',job)[+ref]; // index-ok: 舊位置 key 轉技能 id
-    if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':core:'+ref);
+    const id=idsFor(tables,kind,job)[+ref]; // index-ok: 舊位置 key 轉技能 id
+    if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+ref);
     return id;
   }
   function eachUnlockMap(data,fn){
@@ -288,26 +288,20 @@
     const copy=JSON.parse(JSON.stringify(data));
     eachHero(copy,h=>encodeHero(h,tables));
     eachProfile(copy,p=>encodeProfile(p,tables));
-    eachUnlockMap(copy,(job,kind,i)=>{
-      if(kind==='core')return `${job}:core:${coreUnlockId(tables,job,i)}`;
-      if(!/^\d+$/.test(i))return `${job}:${kind}:${i}`;
-      const id=idsFor(tables,kind,job)[+i];
-      if(!id)throw Error('解鎖紀錄的技能位置不存在：'+job+':'+kind+':'+i);
-      return `${job}:${kind}:${id}`;
-    });
+    eachUnlockMap(copy,(job,kind,ref)=>`${job}:${kind}:${unlockId(tables,job,kind,ref)}`);
     if(copy&&typeof copy==='object'){copy.skillSaveFormat=FORMAT;if(encodeMaps(copy,tables?.maps))copy.mapSaveFormat=1;convertGems(copy,true);copy.gemSaveFormat=1;if(convertForms(copy,tables?.forms,true))copy.formSaveFormat=1;if(convertBoss(copy,true))copy.bossSaveFormat=1;if(convertJobs(copy,tables?.jobs,true))copy.jobSaveFormat=1;}
     return copy;
   }
-  // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的核心解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。
+  // 執行期物件（無 skillSaveFormat）原樣通過，只有舊的解鎖位置 key 會換成 id；存檔位元組一律要求 id 格式。
   function decodeSave(data,tables){
     if(!plain(data))return data;
     data=prepareLegacy(data,tables?.maps,tables?.jobs,tables?.forms);
     if(data.skillSaveFormat!==FORMAT){
-      // 沒有格式標記的舊資料：只把核心技能的位置 key 換成 id，其餘原樣。
+      // 沒有格式標記的舊資料：只把解鎖紀錄的位置 key 換成 id，其餘原樣。
       const perm=data?.buildSystem?.permanent;
-      if(!plain(perm)||!['unlocks','payments'].some(f=>plain(perm[f])&&Object.keys(perm[f]).some(k=>/^\d+:core:\d+$/.test(k))))return data;
+      if(!plain(perm)||!['unlocks','payments'].some(f=>plain(perm[f])&&Object.keys(perm[f]).some(k=>/^\d+:(core|support):\d+$/.test(k))))return data;
       const copy=JSON.parse(JSON.stringify(data));
-      eachUnlockMap(copy,(job,kind,ref)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,ref)}`:`${job}:${kind}:${ref}`);
+      eachUnlockMap(copy,(job,kind,ref)=>`${job}:${kind}:${unlockId(tables,job,kind,ref)}`);
       return copy;
     }
     const copy=JSON.parse(JSON.stringify(data));
@@ -315,7 +309,7 @@
     eachHero(copy,h=>decodeHero(h,tables));
     eachProfile(copy,p=>decodeProfile(p,tables));
     // 對不到的輔助技能 id（技能已刪除）移除該筆。
-    eachUnlockMap(copy,(job,kind,id)=>kind==='core'?`${job}:core:${coreUnlockId(tables,job,id)}`:(idsFor(tables,kind,job).includes(id)?`${job}:${kind}:${idsFor(tables,kind,job).indexOf(id)}`:null));
+    eachUnlockMap(copy,(job,kind,ref)=>{const id=unlockId(tables,job,kind,ref);return kind==='core'||idsFor(tables,kind,job).includes(id)?`${job}:${kind}:${id}`:null;});
     return copy;
   }
   return {FORMAT,encodeHero,decodeHero,encodeSave,decodeSave,prepareLegacy,renameLegacyIds,LEGACY_MONSTER_IDS};

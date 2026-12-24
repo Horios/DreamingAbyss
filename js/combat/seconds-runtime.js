@@ -90,11 +90,11 @@
  function canUse(view,s){
   const x=unit(view.id),d=skill(s.id);if(!x||x.hp<=0||!d)return false;
   const hero=Object.hasOwn(x,'job'),t=timing(d),effect=d.effect||d.kind;
-  if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!living().some(h=>recoveryAction(h)&&h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9))return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.type==='support'?adapter(x,d).index:d.id,true).length;}
+  if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!living().some(h=>recoveryAction(h)&&h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9))return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.id,true).length;}
   if((t.minTargets||1)>(hero?foes:living()).filter(e=>e.hp>0).length)return false;
   if(t.requiredTargetStatusId&&!statusList().some(s=>s.statusId===t.requiredTargetStatusId&&unit(s.targetKey)?.hp>0&&(hero?foes:living()).some(x=>key(x)===s.targetKey)))return false;
   if(!hero){const c=EmberwildControlState.states[x.id];if(c?.rage||!living().length)return false;if(effect==='revive')return foes.some(e=>e.hp<=0);if(effect==='summonAllies')return !enemySummonsAlive(x);if(t.condition==='injured')return foes.some(e=>e.hp>0&&e.hp/e.maxhp<config().healThreshold);if(t.condition==='missingEffect'&&effect==='shield')return x.shield<x.atk*(d.power||0);return true;}
-  if(!S.learned(x,d)||__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.type==='support'?adapter(x,d).index:d.id,true).length)return false;
+  if(!S.learned(x,d)||__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.id,true).length)return false;
   if(['revive'].includes(effect))return heroes().some(h=>h.hp<=0);
   // 任一存活隊友（含自己）的嘲諷仍在任一存活敵人身上時，不再施放嘲諷。
   if(effect==='tauntRage'||d.systemEffect==='taunt'){
@@ -104,7 +104,7 @@
   }
   if(['heal','regen'].includes(effect)&&t.condition==='injured')return living().some(h=>h.hp/stats(h).hp<config().healThreshold);
   if(t.condition==='missingEffect'){
-   const present=effects.some(f=>f.secondsSkillId===d.id&&(f.sourceKey??f.source)===memberKey(x)&&f.until>partyClock);
+   const present=effects.some(f=>f.secondsSkillId===d.id&&f.source===memberKey(x)&&f.until>partyClock);
    const custom=statusList().some(a=>a.sourceKey===memberKey(x)&&a.statusId===d.statusId&&partyClock<a.expiresClock);
    if(present||custom)return false;
    if(effect==='shield'&&!d.systemEffect&&x.shield>=battleStats(x).atk*(d.power||0))return false;
@@ -217,7 +217,7 @@
   if(!x||x.hp<=0)return;
   if(p.kind==='statusEvent')EmberwildCombatEvents.emit('targetTurnEnd',x,p.id);
   else if(p.kind==='effect'){
-   const fx=effects.find(f=>f.secondsId===p.id);if(!fx)return;const caster=partyMember(fx.sourceKey??fx.source);
+   const fx=effects.find(f=>f.secondsId===p.id);if(!fx)return;const caster=partyMember(fx.source);
    if(fx.kind==='regen'){const before=x.hp;x.hp=Math.min(EmberwildStatuses.maxHp(x),x.hp+EmberwildStatuses.maxHp(x)*fx.value);if(caster&&x.hp>before)recordCombatContribution(caster,'healing',x.hp-before);}
    else if(fx.kind==='poison'){
     const before=x.hp,maxHp=EmberwildStatuses.maxHp(x);
@@ -251,7 +251,7 @@
   const d=skill(s.id),before=new Set(effects),t=timing(d);currentTiming=t;
   let ok;
   try{
-   if(Object.hasOwn(x,'job'))ok=d.type==='support'?castSupport(x,adapter(x,d).index):castPartySkill(x,d.id,battleStats(x));
+   if(Object.hasOwn(x,'job'))ok=d.type==='support'?castSupport(x,d.id):castPartySkill(x,d.id,battleStats(x));
    else{const shared=sharedSkillById(d.id),old=x.atk,c=EmberwildControlState.states[x.id];x.atk*=1-(c?.fear?.damageReduction||0);try{ok=EmberwildCombatEvents.action(x,()=>castEnemySharedSkill(x,shared));}finally{x.atk=old;}EmberwildCombatEvents.endTurn(x,ok!==false);}
   }finally{currentTiming=null;}
   if(ok===false){const a=engine.find(key(x));engine.setMp(key(x),Math.min(a.definition.maxMp,engine.actor(key(x)).mp+s.mpCost*a.mpCostMultiplier));a.ready[s.id]=engine.now;engine.deferSkill(key(x),s.id,config().minimumActionIntervalSeconds);return false;}
@@ -413,9 +413,9 @@
  EmberwildSteps.wrap('exportableBalance','seconds-runtime',oldExport=>function(){const d=oldExport();return importing?d:Schema.attach(d,source);});
  EmberwildSteps.wrap('castEnemySharedSkill','seconds-runtime',oldEnemyCast=>function(e,s,...args){const d=skill(s?.id);if(d?.type!=='proc')return oldEnemyCast(e,s,...args);const k=key(e)+':'+d.id;if((procReady[k]||0)>partyClock)return false;const out=oldEnemyCast(e,s,...args);if(out!==false)procReady[k]=partyClock+(timing(d)?.cooldownSeconds||0);return out;});
  EmberwildSteps.wrap('castPartySkill','seconds-runtime',oldCast=>function(h,id,v){const d=S.byId(id),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,id,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;});
- EmberwildSteps.wrap('castSupport','seconds-runtime',oldSupport=>function(h,i){const before=new Set(effects),d=S.byId(skillIdAt(h?.job,'support',i)),out=oldSupport(h,i);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;});
+ EmberwildSteps.wrap('castSupport','seconds-runtime',oldSupport=>function(h,id){const before=new Set(effects),d=S.byId(id),out=oldSupport(h,id);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;});
  globalThis.skillCooldown=function(id,h=state){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
- globalThis.supportSkillCooldown=function(h,i){const s=S.byId(skillIdAt(h.job,'support',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
+ globalThis.supportSkillCooldown=function(h,id){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  EmberwildSteps.wrap('resetEncounter','seconds-runtime',oldReset=>function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;});
  const MAX_FOES=5;
  EmberwildSteps.wrap('spawnGroup','seconds-runtime',oldSpawn=>function(...args){

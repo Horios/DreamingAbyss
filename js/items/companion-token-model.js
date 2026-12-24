@@ -27,7 +27,7 @@
   const ident=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(s);
   function validateEffects(list){
     assert(Array.isArray(list)&&list.length<=32,'信物複合屬性無效');
-    for(const e of list){assert(e&&effectKeys.includes(e.key)&&(e.key==='basicElement'?elements.includes(e.value):number(e.value)),'信物屬性無效');if(['elementDamagePct','elementResistPct'].includes(e.key))assert(elements.includes(e.element),'信物屬性元素無效');if(e.key==='raceDamagePct')assert(races.includes(e.race),'信物種族無效');if(['skillEffectPct','skillCooldownReduction'].includes(e.key))assert(integer(e.skill,0,63),'信物技能索引無效');}
+    for(const e of list){assert(e&&effectKeys.includes(e.key)&&(e.key==='basicElement'?elements.includes(e.value):number(e.value)),'信物屬性無效');if(['elementDamagePct','elementResistPct'].includes(e.key))assert(elements.includes(e.element),'信物屬性元素無效');if(e.key==='raceDamagePct')assert(races.includes(e.race),'信物種族無效');if(['skillEffectPct','skillCooldownReduction'].includes(e.key))assert(ident(e.skillId),'信物技能無效');}
     return copy(list);
   }
   function validateTier(t,event){

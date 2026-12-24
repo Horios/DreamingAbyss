@@ -60,8 +60,7 @@
     if(growth&&effect.key==='basicElement')throw Error('成長屬性不能使用普通攻擊屬性');
     if(effect.key!=='basicElement'&&!Number.isFinite(Number(effect.value)))throw Error('新手禮包裝備屬性數值無效');
     if(SKILL_EFFECT_KEYS.has(effect.key)){
-      const skillCount=CLASSES[job]?.skills?.length||0;
-      if(!Number.isInteger(effect.skill)||effect.skill<0||effect.skill>=skillCount)throw Error('新手禮包指定技能屬性無效');
+      if(!coreSkillById(job,effect.skillId))throw Error('新手禮包指定技能屬性無效');
     }
     return effect;
   }
@@ -102,11 +101,9 @@
     if(!poolRow)throw Error(`新手禮包詞綴不在目前詞綴池：${slot}-${rank}-${type}`);
     const out={type,rank,value};
     if(type===4||type===5){
-      const fallback=Number.isInteger(Number(poolRow.skill))&&Number(poolRow.skill)>=0?Number(poolRow.skill):0;
-      const skill=raw.skill===undefined?fallback:Number(raw.skill);
-      const count=CLASSES[job]?.skills?.length||0;
-      if(!Number.isInteger(skill)||skill<0||skill>=count)throw Error('新手禮包詞綴指定技能無效');
-      out.skill=skill;
+      const skillId=raw.skillId??poolRow.skillId;
+      if(!coreSkillById(job,skillId))throw Error('新手禮包詞綴指定技能無效');
+      out.skillId=skillId;
     }
     if(type===12||type===14){
       if(!VALID_AFFIX_ELEMENTS.has(raw.element))throw Error('新手禮包詞綴指定屬性無效');

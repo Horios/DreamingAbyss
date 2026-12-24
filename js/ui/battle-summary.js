@@ -252,7 +252,7 @@
    statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h),sourceType:'passive',passiveId:sk.id,passiveEffects:sk.effects||[]});
   }
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
-   const taunt=e.kind==='skillTaunt',source=party.members.find(h=>memberKey(h)===(e.sourceKey??e.source)),target=taunt?party.members.find(h=>String(memberKey(h))===String(e.value)):null;
+   const taunt=e.kind==='skillTaunt',source=party.members.find(h=>memberKey(h)===e.source),target=taunt?party.members.find(h=>String(memberKey(h))===String(e.value)):null;
    const valText=e.kind==='speedPct'||e.kind==='haste'?fmt(e.value)+'%'+(e.stacks>1?'（'+e.stacks+' 層）':''):pct(e.value);
    const detail=taunt?'優先攻擊 '+(target?characterName(target):String(e.value))
     :e.kind==='poison'?(e.maxHpPct>0?'每秒造成 '+fmt(e.maxHpPct*100)+'% 最大生命真實傷害'+(Number.isFinite(e.maxDamage)?'（上限 '+fmt(e.maxDamage)+' 點）':'')+'，不受防禦與減免影響':'每秒造成 '+fmt(e.flatDamage||e.value)+' 點真實傷害，不受防禦與減免影響')
@@ -286,7 +286,7 @@
    for(const sk of S.system().definitions){
     if(sk.type==='passive'||!S.learned(u,sk))continue;
     const a=EmberwildSkillSystem.adapterFor(sk,u.job),configured=(sk.type==='support'?u.supportSlots:sk.type==='proc'?u.procSlots:u.active)?.includes(sk.id),box=sk.type==='support'?supportCooldowns:actorCooldowns;
-    skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||EmberwildSecondsUI.detail(sk,u)),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
+    skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||EmberwildSecondsUI.detail(sk,u)),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,sk.id):skillCooldown(sk.id,u)});
    }
    for(const sk of EmberwildCompanionRuntime.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
   }else{

@@ -135,7 +135,7 @@
     // Merge identical stat targets after quality and enhancement scaling.
     const totals=new Map();
     for(const e of M.effectsFor(g)){
-      const key=JSON.stringify([e.key,e.element,e.race,e.skill]);
+      const key=JSON.stringify([e.key,e.element,e.race,e.skillId]);
       if(totals.has(key)&&typeof e.value==='number')totals.get(key).value+=e.value;
       else totals.set(key,{...e});
     }
@@ -187,7 +187,7 @@
     const totals={atk:0,hp:0,def:0,speedPct:0},flat={flatAttack:'atk',flatHp:'hp',flatDefense:'def',speedPct:'speedPct'};
     for(const e of M.effectsFor(g)){
       if(e.key==='basicElement')continue;
-      const key=flat[e.key]||(['attackPct','hpPct','defensePct'].includes(e.key)?e.key:[e.key,e.element||'',e.race||'',e.skill??''].join(':'));
+      const key=flat[e.key]||(['attackPct','hpPct','defensePct'].includes(e.key)?e.key:[e.key,e.element||'',e.race||'',e.skillId??''].join(':'));
       totals[key]=Number(((totals[key]||0)+e.value).toFixed(6));
     }
     return totals;

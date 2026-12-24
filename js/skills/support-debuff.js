@@ -29,13 +29,13 @@
   normalizeAllSupportDebuffs();
 
   // Keep support effects self-contained so imported JSON immediately gains the new semantics.
-  globalThis.castSupport=function(h,index){
-    const sk=normalizeSupportDebuffSkill(SUPPORT[h.job][index]);
+  globalThis.castSupport=function(h,id){
+    const sk=normalizeSupportDebuffSkill(supportSkillById(h.job,id)),amount=Number(sk.value)||0;
     let targets=sk.target==='allies'?living().map(heroKey):sk.target==='weakest'?[heroKey([...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0])]:sk.target==='enemies'?foes.filter(e=>e.hp>0).map(e=>e.id):[foes.find(enemyAvailableForSingleTarget)?.id];
     for(const target of targets.filter(Boolean)){
-      effects=effects.filter(e=>!((e.sourceKey??e.source)===memberKey(h)&&e.skill===index&&e.target===target));
-      effects.push({source:h.job,sourceKey:memberKey(h),skill:index,target,kind:sk.kind,element:sk.element,value:sk.kind==='regen'?healingAmount(h,supportAmount(h.job,index)):supportAmount(h.job,index),until:partyClock+Math.max(0,Math.round(sk.duration)),name:sk.name});
-      if(sk.kind==='regen'){const ally=party.members.find(a=>heroKey(a)===target);if(ally){const before=ally.hp;ally.hp=Math.min(stats(ally).hp,ally.hp+healingAmount(h,stats(ally).hp*supportAmount(h.job,index)));const recovered=Math.max(0,ally.hp-before);if(recovered>0)recordCombatContribution(h,'healing',recovered);}}
+      effects=effects.filter(e=>!(e.source===memberKey(h)&&e.skill===id&&e.target===target));
+      effects.push({source:memberKey(h),skill:id,target,kind:sk.kind,element:sk.element,value:sk.kind==='regen'?healingAmount(h,amount):amount,until:partyClock+Math.max(0,Math.round(sk.duration)),name:sk.name});
+      if(sk.kind==='regen'){const ally=party.members.find(a=>heroKey(a)===target);if(ally){const before=ally.hp;ally.hp=Math.min(stats(ally).hp,ally.hp+healingAmount(h,stats(ally).hp*amount));const recovered=Math.max(0,ally.hp-before);if(recovered>0)recordCombatContribution(h,'healing',recovered);}}
     }
     note(characterName(h)+'施放 '+sk.name+' · '+DreamingAbyssSecondsCombat.supportSeconds(sk)+' 秒');
   };
@@ -46,8 +46,7 @@
     let total=0;
     for(const fx of followupEffects(target.id)){
       if(target.hp<=0)break;
-      const sk=normalizeSupportDebuffSkill(SUPPORT[fx.source]?.[fx.skill]);
-      const caster=partyMember(fx.sourceKey??fx.source);
+      const caster=partyMember(fx.source),sk=normalizeSupportDebuffSkill(supportSkillById(caster?.job,fx.skill));
       if(!sk||!caster)continue;
       const element=SUPPORT_ELEMENT_KEYS.has(sk.element)?sk.element:'physical';
       // Elemental follow-up damage uses the same defense order as normal skills:

@@ -24,7 +24,7 @@
     return d;
   }
   function budget(){return {};}
-  // 永久解鎖 key：核心技能 `職業:core:技能id`；輔助技能仍是 `職業:support:位置`。
+  // 永久解鎖 key：`職業:core|support:技能id`。
   const key=(job,kind,ref)=>`${job}:${kind}:${ref}`;
   function blank(id,name,job=null){return {id,name,job,playerActive:true,skills:{},supportLevels:{},active:[null,null],procSlots:[null,null],supportSlots:[null,null],equipped:Array(5).fill(null),sockets:{},companions:[],enlisted:[],tokens:{},skillLoadout:null,passiveEnabled:{},talents:{class:0,monster:0,companion:0}};}
   function spent(){return 0;}
@@ -42,7 +42,8 @@
     if(perm&&typeof perm==='object')delete perm.masteries;
     if(b?.version!==VERSION||!int(b.serial,2,1e9)||!Array.isArray(b.plans)||!b.plans.length||b.plans.length>12||!object(perm)||!int(perm.playerKey,0,1e9)||!object(perm.classes)||!object(perm.unlocks)||!object(perm.payments)||!object(perm.gemInstances)||!int(perm.gemSerial,1,1e9))fail('永久養成或隊伍資料無效');
     const hasCore=(j,id)=>(classes[j]?.skills||[]).some(sk=>sk?.id===id||sk?.id===id+'-job-'+classes[j]?.id);
-    const validKey=k=>{const m=/^(\d+):(core|support):(.+)$/.exec(k);if(!m||!classes[+m[1]])return false;return m[2]==='core'?hasCore(+m[1],m[3]):/^\d+$/.test(m[3])&&+m[3]<(supports[+m[1]]||[]).length;};
+    const hasSupport=(j,id)=>(supports[j]||[]).some(sk=>sk?.id===id);
+    const validKey=k=>{const m=/^(\d+):(core|support):(.+)$/.exec(k);if(!m||!classes[+m[1]])return false;return m[2]==='core'?hasCore(+m[1],m[3]):hasSupport(+m[1],m[3]);};
     // 對不到目前職業技能的解鎖紀錄（技能已刪除或不屬於職業技能表）直接移除，不讓整份存檔讀取失敗。
     // 共用技能在職業技能表的 id 不帶職業尾碼（tutorial_echo），舊紀錄可能寫成 tutorial_echo-job1 或 tutorial_echo-job-mage：改回技能表的 id。
     const canonical=k=>{const m=/^(\d+):core:(.+)-job-?([a-z0-9]+)$/.exec(k);return m&&(m[1]===m[3]||classes[+m[1]]?.id===m[3])&&(classes[+m[1]]?.skills||[]).some(sk=>sk?.id===m[2])?m[1]+':core:'+m[2]:k;};
@@ -64,7 +65,7 @@
       // Old plans keep their indices; new positions are unlearned and have no gems.
       // Never trim extra saved entries or replace malformed/nonempty data here.
       if(!object(p.skills)||Object.entries(p.skills).some(([id,n])=>coreAt(id)<0||!int(n,1,1))||!object(p.supportLevels)||Object.entries(p.supportLevels).some(([id,n])=>supportAt(id)<0||!int(n,1,1)))fail('隊伍技能學習資料無效');
-      if(Object.keys(p.skills).some(id=>!perm.unlocks[key(p.job,'core',id)])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',supportAt(id))]))fail('隊伍學習了尚未永久解鎖的技能');
+      if(Object.keys(p.skills).some(id=>!perm.unlocks[key(p.job,'core',id)])||Object.keys(p.supportLevels).some(id=>!perm.unlocks[key(p.job,'support',id)]))fail('隊伍學習了尚未永久解鎖的技能');
       for(const [field,learnedOf,type] of [['active',id=>p.skills[id]>0,'active'],['procSlots',id=>p.skills[id]>0,'proc'],['supportSlots',id=>p.supportLevels[id]>0,null]]){const slots=p[field];if(!Array.isArray(slots)||slots.length!==(p.skillLoadout?__EMBERWILD_SKILLS.slotCounts({job:p.job??0,advanced:true})[type||'support']??2:2)||new Set(slots.filter(v=>v!==null)).size!==slots.filter(v=>v!==null).length||slots.some(id=>id!==null&&(typeof id!=='string'||!learnedOf(id)||type&&classes[p.job].skills[coreAt(id)]?.activation!==type)))fail('隊伍技能槽無效：'+p.id+'/'+field+'（槽數 '+(slots?.length??'缺少')+'）');}
       if(p.passiveEnabled!==undefined&&(!object(p.passiveEnabled)||Object.entries(p.passiveEnabled).some(([id,v])=>!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)||typeof v!=='boolean')))fail('隊伍被動啟用設定無效');
       p.passiveEnabled??={};

@@ -160,8 +160,8 @@ function ensurePainSpreadDefinition(){if(!statusDefinitions.some(x=>x.id===PAIN_
 statusDefinitions=statusDefinitions.map((x,i)=>normalizeStatusDefinition(x,i));ensurePainSpreadDefinition();
 
 function advancedStatusMetaFromSkill(sk){return {statusTarget:sk?.statusTarget||sk?.target||'enemy',statusTargetStat:sk?.statusTargetStat,statusTargetOrder:sk?.statusTargetOrder,statusTargetIncludeSelf:sk?.statusTargetIncludeSelf};}
-EmberwildSteps.wrap('castSupport','status-maker',advancedCastSupportBase=>function(h,index){
-  const sk=SUPPORT[h.job]?.[index];if(!sk||sk.kind!=='applyStatus')return advancedCastSupportBase(h,index);
+EmberwildSteps.wrap('castSupport','status-maker',advancedCastSupportBase=>function(h,id){
+  const sk=supportSkillById(h.job,id);if(!sk||sk.kind!=='applyStatus')return advancedCastSupportBase(h,id);
   const def=statusById(sk.statusId);if(!def)return false;const targets=statusTargetsForSkill(h,advancedStatusMetaFromSkill(sk));if(!targets.length)return false;
   let success=false;for(const target of targets)success=applyCustomStatus(def,h,target)||success;if(success)note(characterName(h)+'施放 '+sk.name+' → '+targets.map(t=>statusIsHero(t)?characterName(t):combatEnemyName(t)).join('、'));return success;
 });

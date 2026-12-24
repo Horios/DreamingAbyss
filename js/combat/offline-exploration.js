@@ -31,13 +31,20 @@
   return c;
  }
  function ensure(){if(party&&!party.offlineExploration)party.offlineExploration=fresh();return clock()?migrate(clock()):null;}
+ // 舊存檔的戰鬥效果：source 是職業位置、sourceKey 是成員、skill 是輔助技能位置。
+ function currentEffect(e){
+  if(!('sourceKey' in e))return e;
+  const {sourceKey,...rest}=e;
+  if(Number.isInteger(e.skill))rest.skill=skillIdAt(e.source,'support',e.skill)??null; // index-ok: 舊存檔位置轉 id
+  return {...rest,source:sourceKey??e.source};
+ }
  function snapshot(){return copy({seconds:DreamingAbyssSecondsCombat.pack()??null,configuration:EmberwildBattleConfiguration.pack()??null,foes,enemyId:enemy?.id,partyClock,effects,actorCooldowns,supportCooldowns,activeBattleStat,questChallenge:party.questChallenge||null,states:hooks().map(h=>h.pack()),heroes:party.members.map(h=>Object.fromEntries(transient.filter(k=>h[k]!==undefined).map(k=>[k,h[k]])))});}
  function hydrate(c){
   migrate(c);
   nextActionAt=c.nextAt;
   running=c.status==='running';lastMode=running;
   const b=c.combat;if(!b){EmberwildBattleConfiguration.restore(null);if(c.version!==3)DreamingAbyssSecondsCombat.migrateLegacy();return;}
-  foes=copy(b.foes);enemy=foes.find(e=>e.id===b.enemyId)||null;partyClock=b.partyClock;effects=copy(b.effects);
+  foes=copy(b.foes);enemy=foes.find(e=>e.id===b.enemyId)||null;partyClock=b.partyClock;effects=copy(b.effects).map(currentEffect);
   actorCooldowns=copy(b.actorCooldowns);supportCooldowns=copy(b.supportCooldowns);activeBattleStat=copy(b.activeBattleStat);party.questChallenge=copy(b.questChallenge);
   hooks().forEach((h,i)=>h.restore(copy(b.states[i])));
   party.members.forEach((h,i)=>{for(const k of transient){if(b.heroes[i]?.[k]===undefined)delete h[k];else h[k]=b.heroes[i][k];}});
