@@ -82,7 +82,8 @@
  for(const name of ['inspect','showUnit']){const fn=EmberwildBattleSummary[name];EmberwildBattleSummary[name]=function(...args){return combat(()=>fn(...args));};}
  // Saving and progression always see the latest permanent configuration, even
  // when a reward or a checkpoint is produced inside an encounter step.
- for(const name of ['save','packParty','render']){
-  const fn=globalThis[name];globalThis[name]=function(...args){if(name==='save'&&__EMBERWILD_TEAMS.savingSuppressed())return true;return editable(()=>fn(...args));};
- }
+ const withPermanent=fn=>function(...args){return editable(()=>fn(...args));};
+ const saveBase=withPermanent(save);save=function(...args){return __EMBERWILD_TEAMS.savingSuppressed()?true:saveBase(...args);};
+ EmberwildSteps.wrap('packParty','battle-configuration',withPermanent);
+ render=withPermanent(render);
 })();

@@ -378,6 +378,6 @@
  };
   // ---------------------------------------------------------------- save
  const createBase=createParty;createParty=function(...args){const p=createBase.apply(this,args);p.regionVouchers=emptyLedger();return p;};
- const validatePartyBase=validateParty;validateParty=function(data){const p=validatePartyBase(data);p.regionVouchers=normalize(data?.regionVouchers);return p;};
+ EmberwildSteps.wrap('validateParty','region-vouchers',validatePartyBase=>function(data){const p=validatePartyBase(data);p.regionVouchers=normalize(data?.regionVouchers);return p;});
  globalThis.EmberwildRegionVouchers={RULES,inventorySlots,normalize,ticketFor,available,quote,issue,redeem,preview,unitPrice,memberXp,xpPreview,useXp,ledger:()=>party?copy(ledger()):null};
 })();

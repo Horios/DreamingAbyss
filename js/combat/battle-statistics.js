@@ -82,10 +82,8 @@ function collectBattleStatLootDiff(before,after){
 
 const battleStatsCreatePartyBase=createParty;
 createParty=function(hero){const p=battleStatsCreatePartyBase(hero);p.battleStatistics={maps:{}};return p;};
-const battleStatsValidatePartyBase=validateParty;
-validateParty=function(data){const p=battleStatsValidatePartyBase(data);p.battleStatistics=normalizeBattleStatistics(data?.battleStatistics);return p;};
-const battleStatsPackPartyBase=packParty;
-packParty=function(){const out=battleStatsPackPartyBase();if(party)out.battleStatistics=battleStatisticsById(normalizeBattleStatistics(party.battleStatistics));return out;};
+EmberwildSteps.wrap('validateParty','battle-statistics',battleStatsValidatePartyBase=>function(data){const p=battleStatsValidatePartyBase(data);p.battleStatistics=normalizeBattleStatistics(data?.battleStatistics);return p;});
+EmberwildSteps.wrap('packParty','battle-statistics',battleStatsPackPartyBase=>function(){const out=battleStatsPackPartyBase();if(party)out.battleStatistics=battleStatisticsById(normalizeBattleStatistics(party.battleStatistics));return out;});
 const battleStatsSaveBase=save;
 save=function(show=false){if(!saveReady)return;if(party){try{localStorage.setItem(BATTLE_STATS_STORAGE_KEY,JSON.stringify(battleStatisticsById(normalizeBattleStatistics(party.battleStatistics))));}catch{}}return battleStatsSaveBase(show);};
 const battleStatsNewGameBase=newGame;

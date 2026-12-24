@@ -112,7 +112,7 @@
   globalThis.unlockTeamSkill=function(kind,ref){if(!safe()||!['core','support'].includes(kind)||plan().job===null)return false;const j=plan().job,k=M.key(j,kind,ref);if(build().permanent.unlocks[k])return true;const missing=unlockMissing(j,kind,ref);if(missing.length){toast('尚未達成：'+missing.join('、'));return false;}return transaction(()=>{const r=kind==='core'?coreRule(j,ref):supportRule(j,ref);for(const m of r.unlockConditions.materials)setMaterialCount(m.name,materialCount(m.name)-m.quantity);build().permanent.unlocks[k]=true;if(r.unlockConditions.materials.length)build().permanent.payments[k]=true;});};
   const socketBase=socket;socket=function(sid,value){if(state!==player())return socketBase(sid,value);if(!safe()||plan().job===null||!skillLevel(player(),'core',sid))return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,sid))return false;if(type>=0&&player().gems[type]<1)return false;return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
   const baseSave=save;save=function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);};
-  const basePack=packParty;packParty=function(){capture();const out=basePack();out.buildSystem=copy(build());return out;};
+  EmberwildSteps.wrap('packParty','team-runtime',basePack=>function(){capture();const out=basePack();out.buildSystem=copy(build());return out;});
   // v0.215: equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
   // plan whose job can no longer wear a piece takes it off; the item stays in the bag. Gear the save does not own stays as it is.
   function dropUnwearablePlanGear(data,p){
@@ -131,11 +131,11 @@
     return data;
   }
   function validateBuild(data,p){data=dropUnwearablePlanGear(data,p);return M.validate(data,{classes:classDocs(),supports:SUPPORT,members:p.members,items:p.members.flatMap(h=>h.bag),progression:GAMEPLAY_SETTINGS.progression,config:cfg,wearable:(g,j,i)=>!EmberwildTokens.isToken(g)&&gearWearableJobs(g).includes(j)&&gearEquipPositions(g).includes(i)});}
-  const baseValidate=validateParty;validateParty=function(input){input=EmberwildSaveIds.decodeSave(input,skillSaveTables());const d=M.prepareSave(input),p=baseValidate(d);if(d.buildSystem!==undefined)p.buildSystem=validateBuild(d.buildSystem,p);return p;};
-  const baseLoad=loadParty;loadParty=function(input){
+  EmberwildSteps.wrap('validateParty','team-runtime',baseValidate=>function(input){input=EmberwildSaveIds.decodeSave(input,skillSaveTables());const d=M.prepareSave(input),p=baseValidate(d);if(d.buildSystem!==undefined)p.buildSystem=validateBuild(d.buildSystem,p);return p;});
+  EmberwildSteps.wrap('loadParty','team-runtime',baseLoad=>function(input){
     const d=M.prepareSave(input);validateParty(d);hydrating=true;try{baseLoad(d);if(d.buildSystem)party.buildSystem=validateBuild(d.buildSystem,party);else delete party.buildSystem;}finally{hydrating=false;}
     migrate();apply(plan());if(party.enlisted.includes(d.selected)){party.selected=d.selected;state=partyMember(d.selected);}refreshUnlocks();syncPoints();return party;
-  };
+  });
   const baseStart=start;start=function(...args){const out=baseStart(...args);migrate();capture();save();render();return out;};
   const baseBalanceValidate=validateBalanceConfig;validateBalanceConfig=function(input){return baseBalanceValidate(M.normalizeDocument(input));};
   function applyRules(d){cfg=M.settings(d.teamSettings);d.classes.forEach((c,j)=>c.skills.forEach(sk=>Object.assign(level.coreMeta(j,coreSkillId(coreRowFor(j,sk.id))),M.rules(sk))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(SUPPORT[j][i],M.rules(sk))));}

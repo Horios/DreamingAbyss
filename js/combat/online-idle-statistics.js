@@ -212,9 +212,9 @@
  const gearBase=addGear;addGear=function(g,...args){const out=gearBase.call(this,g,...args);if(rewarding&&g)add(rewarding.gear,gearKey(g),1);return out;};
  const resetBase=resetEncounter;resetEncounter=function(...args){clear();return resetBase.apply(this,args);};
  const createBase=createParty;createParty=function(...args){const p=createBase.apply(this,args);p.idleStatistics=normalize(null);return p;};
- const validateBase=validateParty;validateParty=function(data){const p=validateBase(data);p.idleStatistics=normalize(data?.idleStatistics);return p;};
+ EmberwildSteps.wrap('validateParty','online-idle-statistics',validateBase=>function(data){const p=validateBase(data);p.idleStatistics=normalize(data?.idleStatistics);return p;});
  // Loading resets the encounter, but the saved progress belongs to the saved combat cursor: keep it.
- const loadBase=loadParty;loadParty=function(...args){loading=true;try{return loadBase.apply(this,args);}finally{loading=false;}};
+ EmberwildSteps.wrap('loadParty','online-idle-statistics',loadBase=>function(...args){loading=true;try{return loadBase.apply(this,args);}finally{loading=false;}});
  // Offline settlement (js/combat/offline-exploration.js) asks for an average when this absence's region has no snapshot
  // and the absence is long enough for the average plus at least one ticket. Returns true while that average is running.
  function planAverage(window,ms){

@@ -338,8 +338,7 @@ function prepSaveForLegacyValidator(input){
   }
   return out;
 }
-const levelValidatePartyBase=validateParty;
-validateParty=function(input){
+EmberwildSteps.wrap('validateParty','character-level-core',levelValidatePartyBase=>function(input){
   const raw=clone(input),prepared=prepSaveForLegacyValidator(input),p=levelValidatePartyBase(prepared);
   const rawRows=raw?.version===3?raw.members:[raw];
   for(const [memberIndex,h] of (p.members||[]).entries()){
@@ -350,7 +349,7 @@ validateParty=function(input){
   }
   migrateWeaponCatalog();migrateGearList(p.sharedGear?.items);for(const h of p.members||[])migrateGearList(h.bag);
   return p;
-};
+});
 
 function normalizeLevelDocument(input){
   const doc=clone(input||{});doc.balanceSettings??=clone(GAMEPLAY_SETTINGS);ensureLevelSettings(doc.balanceSettings);

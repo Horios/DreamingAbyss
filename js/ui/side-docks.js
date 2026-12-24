@@ -141,8 +141,7 @@
   };
   globalThis.trackedItemsMax=()=>MAX_TRACKED;
   if(typeof validateParty==='function'){
-    const validateBase=validateParty;
-    validateParty=function(data){const p=validateBase(data);const list=normalizeTracked(data?.trackedItems);if(list.length)p.trackedItems=list;else delete p.trackedItems;return p;};
+    EmberwildSteps.wrap('validateParty','side-docks',validateBase=>function(data){const p=validateBase(data);const list=normalizeTracked(data?.trackedItems);if(list.length)p.trackedItems=list;else delete p.trackedItems;return p;});
   }
 
   /* ---------- folded sections of 總覽 (kept for this browser) ---------- */

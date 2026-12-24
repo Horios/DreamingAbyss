@@ -311,18 +311,15 @@
     return heading('PARTNER ROSTER / 已取得夥伴','夥伴名冊',`<span class="tag">持有 ${companions.length} · 現役 ${enlisted} / ${limit}</span>`)+`<section class="panel roster-page partner-roster-page"><p class="small">點夥伴名稱展開完整能力與技能。夥伴依固定走向自動成長；移出現役仍保留養成與信物，上陣中的夥伴要先移至後備才能移出現役。</p><p class="small partner-ticket-hint">新夥伴要使用夥伴招募券加入：到背包 → 特殊，點選招募券後按「使用招募券」。</p><div class="roster-list partner-owned-list">${companions.map(h=>memberRow(h,true)).join('')||'<p class="empty partner-roster-empty">尚未招募任何夥伴。使用夥伴招募券後，夥伴會加入名冊。</p>'}</div></section>`;
   };
   // v0.178: the recruiting page is gone; companions join by using their ticket (js/character/companion-unlocks.js).
-  const originalValidateParty=validateParty;
-  validateParty=function(data){const out=originalValidateParty(data);for(const h of out.members.slice(1))h.disabledCompanionSkills=validateDisabledSkills(h.disabledCompanionSkills);out.companionProfiles=storedPlans(data?.companionProfiles);out.companionNames=storedNames(data?.companionNames);const keys=out.members.map(memberKey);out.enlisted=data?.enlisted===undefined?[...keys]:data.enlisted;if(!Array.isArray(out.enlisted)||out.enlisted.length<1||new Set(out.enlisted).size!==out.enlisted.length||out.enlisted.some(k=>!keys.includes(k))||out.active.some(k=>!out.enlisted.includes(k)))throw Error('現役夥伴資料無效');out.enlisted=[...out.enlisted];if(!out.enlisted.includes(out.selected))out.selected=out.enlisted[0];return out;};
+  EmberwildSteps.wrap('validateParty','companions',originalValidateParty=>function(data){const out=originalValidateParty(data);for(const h of out.members.slice(1))h.disabledCompanionSkills=validateDisabledSkills(h.disabledCompanionSkills);out.companionProfiles=storedPlans(data?.companionProfiles);out.companionNames=storedNames(data?.companionNames);const keys=out.members.map(memberKey);out.enlisted=data?.enlisted===undefined?[...keys]:data.enlisted;if(!Array.isArray(out.enlisted)||out.enlisted.length<1||new Set(out.enlisted).size!==out.enlisted.length||out.enlisted.some(k=>!keys.includes(k))||out.active.some(k=>!out.enlisted.includes(k)))throw Error('現役夥伴資料無效');out.enlisted=[...out.enlisted];if(!out.enlisted.includes(out.selected))out.selected=out.enlisted[0];return out;});
   const originalStart=start;
   start=function(job){originalStart(job);if(party){ensureRoster(party);save();render();}};
-  const originalLoadParty=loadParty;
-  loadParty=function(data){const out=originalLoadParty(data);if(party){ensureRoster(party);
+  EmberwildSteps.wrap('loadParty','companions',originalLoadParty=>function(data){const out=originalLoadParty(data);if(party){ensureRoster(party);
     // Saves where the protagonist was moved to the reserve put them back in the lineup, replacing the last member if full.
     {const lead=memberKey(party.members[0]);if(!party.active.includes(lead)){if(party.active.length>=3)party.active.pop();party.active.unshift(lead);}}
-    syncCompanionLevels();for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}}return out;};
+    syncCompanionLevels();for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}}return out;});
   if(party){ensureRoster(party);syncCompanionLevels();for(const h of party.members)applyPlan(h);}
-  const originalPack=packParty;
-  packParty=function(){const out=originalPack();return {...out,members:out.members.map((h,i)=>{const row={...h};if(i>0)delete row.mastery;return row;})};};
+  EmberwildSteps.wrap('packParty','companions',originalPack=>function(){const out=originalPack();return {...out,members:out.members.map((h,i)=>{const row={...h};if(i>0)delete row.mastery;return row;})};});
   function isEnlisted(h){return !!h&&!!party&&(party.enlisted??party.members.map(memberKey)).includes(memberKey(h));}
   function enlistedHeroes(){return party?.members.filter(isEnlisted)||[];}
   function compareMembers(a,b){const player=party.members[0];return Number(b===player)-Number(a===player)||Number(party.active.includes(memberKey(b)))-Number(party.active.includes(memberKey(a)))||a.job-b.job||String(memberKey(a)).localeCompare(String(memberKey(b)));}

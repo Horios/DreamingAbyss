@@ -333,9 +333,9 @@
  };
  const beginBase=beginBattleStatistics;
  beginBattleStatistics=function(...args){clear();return beginBase(...args);};
- for(const name of ['resetEncounter','resetSession','loadParty']){
-  const base=globalThis[name];globalThis[name]=function(...args){clear();const out=base.apply(this,args);clear();return out;};
- }
+ const clearAround=base=>function(...args){clear();const out=base.apply(this,args);clear();return out;};
+ for(const name of ['resetEncounter','resetSession'])globalThis[name]=clearAround(globalThis[name]);
+ EmberwildSteps.wrap('loadParty','battle-summary',clearAround);
  // Moves the old cards' portraits and running effect nodes into a freshly built field.
  function adoptField(oldField,freshField){
   if(!freshField||!oldField)return;

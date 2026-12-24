@@ -377,9 +377,9 @@
  try{const d=JSON.parse(balanceSourceText()||'null');if(d?.tutorials)design=M.validate(d.tutorials,ctx(d));}catch(e){console.warn(e);}
 
  // ---------- save ----------
- const validatePartyBase=validateParty;validateParty=function(raw){const p=validatePartyBase(raw);const t=validateProgress(raw?.tutorials);if(t)p.tutorials=t;else delete p.tutorials;return p;};
- const packBase=packParty;packParty=function(){const out=packBase();if(party?.tutorials)out.tutorials=copy(party.tutorials);return out;};
- const loadBase=loadParty;loadParty=function(...args){const out=loadBase(...args);tip=null;/* v0.198: the gear baseline is the loaded save, so gear gained by the offline settlement that follows the load still counts. */known=party?new Set(allGear().map(g=>g.id)):null;knownOwner=party;notices.clear();lastTab=null;ensure();return out;};
+ EmberwildSteps.wrap('validateParty','tutorial-runtime',validatePartyBase=>function(raw){const p=validatePartyBase(raw);const t=validateProgress(raw?.tutorials);if(t)p.tutorials=t;else delete p.tutorials;return p;});
+ EmberwildSteps.wrap('packParty','tutorial-runtime',packBase=>function(){const out=packBase();if(party?.tutorials)out.tutorials=copy(party.tutorials);return out;});
+ EmberwildSteps.wrap('loadParty','tutorial-runtime',loadBase=>function(...args){const out=loadBase(...args);tip=null;/* v0.198: the gear baseline is the loaded save, so gear gained by the offline settlement that follows the load still counts. */known=party?new Set(allGear().map(g=>g.id)):null;knownOwner=party;notices.clear();lastTab=null;ensure();return out;});
  // Only a character made through the prologue gets automatic guides; one made by a direct start(job) (old flow, tests)
  // is treated as already arrived, like the prologue does.
  // The prologue creates its character through the starter pack's asPrologue(); that marks it.

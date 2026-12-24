@@ -9,7 +9,7 @@
  const LEGACY=/"attackSpeedPct"|"attackSpeed"\s*:/;
  const migrate=input=>{try{if(!input||typeof input!=='object'||!LEGACY.test(JSON.stringify(input)))return input;}catch{return input;}const out=JSON.parse(JSON.stringify(input));EmberwildActionSpeed.migrateDeep(out);const sec=out?.balanceSettings?.combat?.seconds;if(sec)EmberwildActionSpeed.migrateSecondsConfig(sec);return out;};
  globalThis.__EMBERWILD_MIGRATE_SPEED=migrate;
- const baseValidateParty=validateParty;validateParty=function(data,...rest){const m=migrate(data);if(m!==data&&data&&typeof data==='object'){for(const k of Object.keys(data))delete data[k];Object.assign(data,m);}return baseValidateParty(data,...rest);};
+ EmberwildSteps.wrap('validateParty','apply-guard',baseValidateParty=>function(data,...rest){const m=migrate(data);if(m!==data&&data&&typeof data==='object'){for(const k of Object.keys(data))delete data[k];Object.assign(data,m);}return baseValidateParty(data,...rest);});
  const baseValidate=validateBalanceConfig;validateBalanceConfig=function(input,...rest){return baseValidate(migrate(input),...rest);};
  const base0=applyBalanceConfig;applyBalanceConfig=function(input,...rest){return base0(migrate(input),...rest);};
  const base=applyBalanceConfig;

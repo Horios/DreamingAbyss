@@ -31,7 +31,9 @@
  addEventListener('emberwild:enhancement-result',event=>safePresent(event.detail));
  const tabBase=setTab;setTab=function(...args){clear();return tabBase.apply(this,args);};
  const chooseBase=chooseForge;chooseForge=function(...args){clear();return chooseBase.apply(this,args);};
- for(const name of ['resetSession','loadParty','returnToTitle']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
+ const clearBefore=base=>function(...args){clear();return base.apply(this,args);};
+ for(const name of ['resetSession','returnToTitle'])if(typeof globalThis[name]==='function')globalThis[name]=clearBefore(globalThis[name]);
+ EmberwildSteps.wrap('loadParty','enhancement-effects',clearBefore);
  // The gear window redraws its content; keep the text on it while it stays open, clear it once the window closes.
  const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);if(layer&&!gearWindow()&&layer.dataset.outcome!=='destroyed')clear();return out;};/* a destroyed item closes the window; its result stays visible */
  const closeBase=closeModal;closeModal=function(...args){if(layer?.dataset.outcome!=='destroyed')clear();return closeBase.apply(this,args);};

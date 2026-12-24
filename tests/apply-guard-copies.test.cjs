@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(path.join(__dirname,'..','js/balance/apply-guard.js'),'utf8'),copy=v=>JSON.parse(JSON.stringify(v));
 
 function boot(pass){
- const calls=[],ctx={party:null,EmberwildActionSpeed:{},validateParty:x=>x,
+ const calls=[],ctx={party:null,EmberwildSteps:{wrap(name,id,make){ctx[name]=make(ctx[name]);}},EmberwildActionSpeed:{},validateParty:x=>x,
   validateBalanceConfig(d){calls.push(copy(d));if(d.cost<0)throw Error('價格無效');return {...copy(d),checked:true};},
   applyBalanceConfig(d){const first=ctx.validateBalanceConfig(d);return ctx.validateBalanceConfig(pass(first));}};
  ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(source,ctx);return {ctx,calls};

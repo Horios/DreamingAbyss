@@ -20,8 +20,8 @@
 
   /* ---------- save record ---------- */
   function record(p=party){return M.enterDay(p.dropPacing??=M.emptyState(),Date.now());}
-  const validateBase=validateParty;validateParty=function(raw){const p=validateBase(raw);p.dropPacing=M.normalizeState(raw?.dropPacing);return p;};
-  const packBase=packParty;packParty=function(){const out=packBase();out.dropPacing=copy(party.dropPacing??M.emptyState());return out;};
+  EmberwildSteps.wrap('validateParty','drop-pacing',validateBase=>function(raw){const p=validateBase(raw);p.dropPacing=M.normalizeState(raw?.dropPacing);return p;});
+  EmberwildSteps.wrap('packParty','drop-pacing',packBase=>function(){const out=packBase();out.dropPacing=copy(party.dropPacing??M.emptyState());return out;});
 
   /* ---------- drops ---------- */
   let tier=null;

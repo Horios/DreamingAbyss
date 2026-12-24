@@ -136,19 +136,17 @@
   if(typeof ensureSharedItems==='function'){const base=ensureSharedItems;ensureSharedItems=function(...args){const out=base.apply(this,args);ensureInventory();return out;};}
 
   /* ---------- save ---------- */
-  const basePack=packParty;
   /* Saved data must be plain (structuredClone cannot copy the facades): the per-item totals are written as plain copies. */
   const plain=v=>Array.isArray(v)?[...v]:v&&typeof v==='object'?{...v}:v;
-  packParty=function(...args){
+  EmberwildSteps.wrap('packParty','inventory-runtime',basePack=>function(...args){
     const out=basePack.apply(this,args);const r=party&&ensureInventory();
     if(out&&r){
       if(Array.isArray(out.members))out.members=out.members.map(h=>{if(!h||typeof h!=='object')return h;const row={...h};for(const k of ['materials','gems','consumables','healingPotions'])if(k in row)row[k]=plain(row[k]);return row;});
       out.inventory=M.serialize(r.store,capOf);
     }
     return out;
-  };
-  const baseValidate=validateParty;
-  validateParty=function(data,...args){
+  });
+  EmberwildSteps.wrap('validateParty','inventory-runtime',baseValidate=>function(data,...args){
     const out=baseValidate.call(this,data,...args);
     if(out&&data&&typeof data==='object'&&data.inventory!==undefined){
       // A damaged layout never blocks a load: item totals stay authoritative and the stacks are rebuilt from them.
@@ -156,9 +154,8 @@
       catch(e){console.warn('背包堆疊資料無效，依物品總量重建',e);}
     }
     return out;
-  };
-  const baseLoad=loadParty;
-  loadParty=function(...args){const out=baseLoad.apply(this,args);ensureInventory();return out;};
+  });
+  EmberwildSteps.wrap('loadParty','inventory-runtime',baseLoad=>function(...args){const out=baseLoad.apply(this,args);ensureInventory();return out;});
   if(typeof applyBalanceConfig==='function'){
     const baseApply=applyBalanceConfig;
     applyBalanceConfig=function(...args){const out=baseApply.apply(this,args);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;};

@@ -153,7 +153,6 @@
  };
  castSupport=function(h,i){return validCast(h,i,'support')?oldSupport(h,i):false;};
  const speedBase=combatSpeed;combatSpeed=function(e){return Math.max(1,Math.round(speedBase(e)*(1-Math.min(.9,effectTotal(e.id,'skillSlow')))));};
- const oldValidateParty=validateParty;
  function prepare(raw){
   raw=EmberwildSaveIds.decodeSave(raw,skillSaveTables());
   // Check saved fields before the new skill system rebuilds its projections.
@@ -173,11 +172,11 @@
   if(raw.skillSystemVersion!==M.VERSION&&d.offlineExploration?.combat){d.offlineExploration.combat.progress=null;d.offlineExploration.combat.actorCooldowns={};d.offlineExploration.combat.supportCooldowns={};}
   return d;
  }
- validateParty=function(raw){const d=prepare(raw),out=oldValidateParty(d);out.skillSystemVersion=M.VERSION;for(let n=0;n<out.members.length;n++){const src=d.version===3?d.members[n]:d;if(src.passiveEnabled!==undefined&&(!src.passiveEnabled||typeof src.passiveEnabled!=='object'||Array.isArray(src.passiveEnabled)||Object.entries(src.passiveEnabled).some(([id,v])=>typeof v!=='boolean'||byId.has(id)&&byId.get(id).type!=='passive')))throw Error('被動技能啟用資料無效');for(const f of ['skillLoadout','acquiredSkillIds','passiveEnabled','gearSkillSlots','gearSkillSlotsManual'])if(src[f]!==undefined)out.members[n][f]=copy(src[f]);
+ EmberwildSteps.wrap('validateParty','skill-system-runtime',oldValidateParty=>function(raw){const d=prepare(raw),out=oldValidateParty(d);out.skillSystemVersion=M.VERSION;for(let n=0;n<out.members.length;n++){const src=d.version===3?d.members[n]:d;if(src.passiveEnabled!==undefined&&(!src.passiveEnabled||typeof src.passiveEnabled!=='object'||Array.isArray(src.passiveEnabled)||Object.entries(src.passiveEnabled).some(([id,v])=>typeof v!=='boolean'||byId.has(id)&&byId.get(id).type!=='passive')))throw Error('被動技能啟用資料無效');for(const f of ['skillLoadout','acquiredSkillIds','passiveEnabled','gearSkillSlots','gearSkillSlotsManual'])if(src[f]!==undefined)out.members[n][f]=copy(src[f]);
  // A passive removed by a later balance update is skipped instead of rejecting the whole save.
- if(out.members[n].passiveEnabled)out.members[n].passiveEnabled=Object.fromEntries(Object.entries(out.members[n].passiveEnabled).filter(([id])=>byId.has(id)));}return out;};
- const oldLoad=loadParty;loadParty=function(raw){const d=prepare(raw),out=oldLoad(d);party.skillSystemVersion=M.VERSION;party.skillTutorialVersion=1;refreshAll();const message=$('toast');if(party&&state&&message?.textContent?.startsWith('存檔未能載入：')){message.textContent='';message.style.display='none';}return out;};
- const oldPack=packParty;packParty=function(){refreshAll();const out=oldPack();out.skillSystemVersion=M.VERSION;out.skillTutorialVersion=1;return out;};
+ if(out.members[n].passiveEnabled)out.members[n].passiveEnabled=Object.fromEntries(Object.entries(out.members[n].passiveEnabled).filter(([id])=>byId.has(id)));}return out;});
+ EmberwildSteps.wrap('loadParty','skill-system-runtime',oldLoad=>function(raw){const d=prepare(raw),out=oldLoad(d);party.skillSystemVersion=M.VERSION;party.skillTutorialVersion=1;refreshAll();const message=$('toast');if(party&&state&&message?.textContent?.startsWith('存檔未能載入：')){message.textContent='';message.style.display='none';}return out;});
+ EmberwildSteps.wrap('packParty','skill-system-runtime',oldPack=>function(){refreshAll();const out=oldPack();out.skillSystemVersion=M.VERSION;out.skillTutorialVersion=1;return out;});
  const oldStart=start;start=function(...args){const out=oldStart(...args);refreshAll();T()?.capture();save();render();return out;};
  // Skills unlock by character level; gaining a level refreshes the projection (cached while simulating).
  globalThis.__EMBERWILD_SKILL_REFRESH=function(){

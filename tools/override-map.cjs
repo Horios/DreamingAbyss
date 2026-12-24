@@ -68,6 +68,17 @@ function scan(){
  return {files,chains,dynamic};
 }
 
+/** js/core/steps.js 管理的函式：各檔以 EmberwildSteps.wrap 登記的步驟，依載入順序列出。 */
+function scanSteps(){
+ const sites=[];
+ for(const file of scriptOrder()){
+  if(file==='js/core/steps.js')continue;
+  const text=fs.readFileSync(path.join(root,file),'utf8');
+  for(const m of text.matchAll(/EmberwildSteps\.(define|wrap)\('(\w+)'(?:,'([^']+)')?/g))sites.push({kind:m[1],name:m[2],id:m[3],file,line:lineOf(text,m.index)});
+ }
+ return sites;
+}
+
 function overrideCount(entries){return entries.filter(e=>e.kind!=='define').length;}
 
 if(require.main===module){
@@ -77,7 +88,14 @@ if(require.main===module){
   const out={scripts:files.length,chains:Object.fromEntries([...chains].map(([k,v])=>[k,v])),dynamicWrapperSites:dynamic};
   console.log(JSON.stringify(out,null,1));
  }else if(names.length){
+  const {ORDER}=require('../js/core/steps.js'),sites=scanSteps();
   for(const name of names){
+   if(ORDER[name]){
+    const at=id=>sites.find(s=>s.kind==='wrap'&&s.name===name&&s.id===id),body=sites.find(s=>s.kind==='define'&&s.name===name);
+    console.log(`${name}: ${ORDER[name].length} steps in js/core/steps.js; the last one runs first and wraps the earlier ones\n   0. [body] ${body?.file}:${body?.line}`);
+    ORDER[name].forEach((id,i)=>console.log(`  ${String(i+1).padStart(2)}. ${id}  ${at(id)?.file}:${at(id)?.line}`));
+    continue;
+   }
    const entries=chains.get(name);
    if(!entries){console.log(name+': no cross-file override found');continue;}
    console.log(`${name}: ${overrideCount(entries)} overrides; the last one runs first and wraps the earlier ones`);
@@ -89,4 +107,4 @@ if(require.main===module){
   for(const r of rows.slice(0,25))console.log(`${String(r.overrides).padStart(4)}  ${r.name}  (${r.files} files)`);
  }
 }
-module.exports={scan,overrideCount};
+module.exports={scan,scanSteps,overrideCount};

@@ -148,7 +148,7 @@
     const base=globalThis[name];if(typeof base!=='function')continue;
     globalThis[name]=function(...args){if(party)purgeExpired();return base.apply(this,args);};
   }
-  if(typeof loadParty==='function'){const base=loadParty;loadParty=function(...args){const out=base.apply(this,args);if(party)purgeExpired();return out;};}
+  EmberwildSteps.wrap('loadParty','inventory-overflow',base=>function(...args){const out=base.apply(this,args);if(party)purgeExpired();return out;});
 
   /* ---------- save validation ---------- */
   const validateBase=EmberwildAchievements.validateMailbox;

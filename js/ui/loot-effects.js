@@ -116,7 +116,9 @@
   '<section class="panel option-row"><div><h2>掉落光柱大小</h2><p class="small">小為原本大小；中、大會放大光柱、光點與飛行軌跡。</p></div><select data-loot-size aria-label="掉落光柱大小" onchange="setLootEffectSize(this.value)">'+Object.keys(SIZES).map(v=>'<option value="'+v+'" '+(v===size?'selected':'')+'>'+SIZE_NAMES[v]+'</option>').join('')+'</select></section>';};
  globalThis.setLootEffectSize=function(value){if(!(value in SIZES))return false;size=value;clear();try{localStorage.setItem(sizeKey,value);}catch{toast('光柱大小已套用，但瀏覽器無法保存設定。');}document.querySelectorAll('[data-loot-size]').forEach(n=>n.value=value);return true;};
  globalThis.setLootEffects=function(value){if(!modes.includes(value))return false;preference=value;clear();try{localStorage.setItem(key,value);}catch{toast('掉落演出已套用，但瀏覽器無法保存設定。');}document.querySelectorAll('[data-loot-effects]').forEach(n=>n.value=value);return true;};
- for(const name of ['resetEncounter','resetSession','loadParty','stopTeamExploration','returnToTitle']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){clear();return base.apply(this,args);};}
+ const clearBefore=base=>function(...args){clear();return base.apply(this,args);};
+ for(const name of ['resetEncounter','resetSession','stopTeamExploration','returnToTitle'])if(typeof globalThis[name]==='function')globalThis[name]=clearBefore(globalThis[name]);
+ EmberwildSteps.wrap('loadParty','loot-effects',clearBefore);
  const tabBase=setTab;setTab=function(id,...args){clear();return tabBase.call(this,id,...args);};
  const renderBase=render;render=function(...args){if(!live())clear();return renderBase.apply(this,args);};
  const modal=$('modal');if(modal)new MutationObserver(()=>{if(modal.open)clear();}).observe(modal,{attributes:true,attributeFilter:['open']});

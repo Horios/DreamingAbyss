@@ -42,8 +42,7 @@
   globalThis.companionTicketCount=function(id){syncUnlocks();return party?.achievements?.tickets[id]||0;};
   // v0.336: v0.333–v0.335 prologues still handed out tickets under the old numeric ids; move them to the companions' string ids.
   const LEGACY_TICKETS={10:'lorne',13:'irene'};
-  const baseValidate=validateParty;
-  validateParty=function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);
+  EmberwildSteps.wrap('validateParty','companion-unlocks',baseValidate=>function(raw){const progress=validateProgress(raw?.companionUnlocks),achievements=A.migrate(raw?.achievements,progress),out=baseValidate(raw);
     for(const [old,id] of Object.entries(LEGACY_TICKETS))if(Object.hasOwn(achievements.tickets,old)){achievements.tickets[id]=Math.min(999,(achievements.tickets[id]||0)+achievements.tickets[old]);delete achievements.tickets[old];}out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
     for(const m of out.mailbox.messages)for(const item of m.attachments)if(item.type==='gear'){
       globalThis.migrateSlimEquipmentForms?.([item.gear]);
@@ -51,13 +50,11 @@
       const meta=item.gear.starterPack;
       if(meta&&(meta.baseAttack!==undefined&&(!Number.isFinite(meta.baseAttack)||meta.baseAttack<0||meta.baseAttack>10000)))throw Error('信箱武器基礎攻擊無效');
     }
-    return out;};
-  const basePack=packParty;
-  packParty=function(){syncUnlocks();return {...basePack(),companionUnlocks:copy(party.companionUnlocks),achievements:copy(party.achievements),mailbox:copy(party.mailbox)};};
+    return out;});
+  EmberwildSteps.wrap('packParty','companion-unlocks',basePack=>function(){syncUnlocks();return {...basePack(),companionUnlocks:copy(party.companionUnlocks),achievements:copy(party.achievements),mailbox:copy(party.mailbox)};});
   const baseSave=save;
   save=function(...args){syncUnlocks();const result=baseSave(...args);if(result===true)flushMailNotice();return result;};
-  const baseLoad=loadParty;
-  loadParty=function(...args){const out=baseLoad(...args);selectedMail=null;announced.clear();for(const m of party?.mailbox?.messages||[])announced.add(m.id);syncUnlocks();return out;};
+  EmberwildSteps.wrap('loadParty','companion-unlocks',baseLoad=>function(...args){const out=baseLoad(...args);selectedMail=null;announced.clear();for(const m of party?.mailbox?.messages||[])announced.add(m.id);syncUnlocks();return out;});
   const baseStart=start;
   start=function(...args){selectedMail=null;announced.clear();return baseStart(...args);};
   const baseReward=rewardGroupKill;

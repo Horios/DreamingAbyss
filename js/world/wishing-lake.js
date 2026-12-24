@@ -28,9 +28,9 @@
  const exportBase=exportableBalance;exportableBalance=()=>({...exportBase(),wishingLake:copy(design)});
  const validateBase=validateBalanceConfig;validateBalanceConfig=function(input){const next=M.normalize(input.wishingLake,input),out=validateBase(input);out.wishingLake=next;return out;};
  const applyBase=applyBalanceConfig;applyBalanceConfig=function(input,options={}){const next=M.normalize(input.wishingLake,input),out=applyBase(input,options);design=next;if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;};
- const validatePartyBase=validateParty;validateParty=function(raw){const p=validatePartyBase(raw);p.wishingLake=normalizeState(raw.wishingLake);ensure(p);return p;};
- const packBase=packParty;packParty=function(){ensure();const out=packBase();out.wishingLake=copy(party.wishingLake);return out;};
- const loadBase=loadParty;loadParty=function(raw,...args){
+ EmberwildSteps.wrap('validateParty','wishing-lake',validatePartyBase=>function(raw){const p=validatePartyBase(raw);p.wishingLake=normalizeState(raw.wishingLake);ensure(p);return p;});
+ EmberwildSteps.wrap('packParty','wishing-lake',packBase=>function(){ensure();const out=packBase();out.wishingLake=copy(party.wishingLake);return out;});
+ EmberwildSteps.wrap('loadParty','wishing-lake',loadBase=>function(raw,...args){
   // A prepared journal contains the complete post-transaction save. Recover it
   // after a crash between the journal write and the ordinary save write.
   const candidate=raw.version===3?raw:null,l=candidate?.members?.[0]?ledger(candidate):null;
@@ -39,7 +39,7 @@
   const out=loadBase(source,...args);ensure();selection='';quantity=0;
   if(l?.pending){try{if(!committed){localStorage.setItem(KEY,l.pending);globalThis.__EMBERWILD_BOOT_SAVE_RAW=l.pending;}localStorage.setItem(ledgerKey(party),JSON.stringify({day:l.day,used:l.used,txId:l.txId}));}catch{}}
   return out;
- };
+ });
  function notify(){if(globalThis.EmberwildOffline?.busy)return;const s=ensure();if(!s?.unlocked||s.notified)return;s.notified=true;if(save()!==true){s.notified=false;return;}note('許願湖永久解鎖：每天可投入物品，等待湖泊回贈。','item');toast('已發現特殊地點：許願湖');}
  const clearBase=globalThis.recordMapClear;globalThis.recordMapClear=function(...args){const out=clearBase(...args);notify();return out;};
  function held(r){return r.kind==='material'?materialCount(r.key):r.kind==='item'?stock().count(r.key):0;}

@@ -3663,3 +3663,11 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 新增 `tools/behavior-snapshot.cjs`：以固定時鐘與固定亂數執行遊戲，記錄平衡資料的匯出／驗證／套用、存檔的打包／讀取／驗證（含隨機改壞的文件與存檔）、四職業的戰鬥與 BOSS 戰、離線結算、各頁在 1440 與 390 寬的 HTML，再比較兩份程式。一次約 75 秒。
 - 只在整理程式時手動執行，不加入 `npm test`。戰鬥特效與傷害數字的動畫元素不列入比對。
 - `tests/runtime.cjs` 多一個 `initScript` 選項，固定時鐘改為提早 10 秒安裝，避免暫停時已超過指定時間。
+
+## v0.359 存讀檔的覆寫鏈改為步驟表
+
+- 新增 `js/core/steps.js`（`EmberwildSteps`）：由多個系統共同完成的函式，執行順序集中寫在 `ORDER`（由內到外）。核心檔用 `define` 交出函式本體，各系統用 `wrap('packParty','系統名',base=>function(){…})` 登記自己的步驟。順序只看表，不再取決於檔案載入先後；未列在表上的步驟會報錯。
+- 已改用步驟表：`packParty`、`loadParty`、`validateParty`。這三個名稱不可再用 `名稱=function` 覆寫。
+- `core-game.js` 內對自己的重複包裝合併成單一函式：`packParty` 6 層、`validateParty` 6 層、`loadParty` 2 層。`validateParty` 依序呼叫 `validateMembers`、`validateSupplies`、`validateMemberNames`、`validateSharedTotals`、`validateEtherClaims`、`validateQuestsAndMarket`。
+- `node tools/override-map.cjs packParty` 會列出步驟與所在行號。新增 `tests/steps.test.cjs` 檢查順序表與程式登記一致。
+- 以 `tools/behavior-snapshot.cjs` 與整理前比較，結果完全相同。未動玩法、數值與存檔格式。

@@ -55,10 +55,8 @@
   for(const name of ['toggleBattle','resetEncounter','restartExploration','closeModal','returnToTitle'])wrapClock(name);
   const resetBase=resetSession;
   resetSession=function(){syncCombatClock();const out=resetBase();clockParty=null;wasActive=false;pacePausedAt=null;battleRate=1;battleReportPaused=false;battleLogFilter='all';lastStatusKey='';return out;};
-  const loadBase=loadParty;
-  loadParty=function(data){const out=loadBase(data);restoreSession();return out;};
-  const packBase=packParty;
-  packParty=function(){syncCombatClock();expireBoosts();const out=packBase();if(out){const s=session();s.reportPaused=battleReportPaused;s.filter=battleLogFilter;out.timedBoosts=copy(party.timedBoosts);out.combatSession=copy(s);}return out;};
+  EmberwildSteps.wrap('loadParty','timed-boost-runtime',loadBase=>function(data){const out=loadBase(data);restoreSession();return out;});
+  EmberwildSteps.wrap('packParty','timed-boost-runtime',packBase=>function(){syncCombatClock();expireBoosts();const out=packBase();if(out){const s=session();s.reportPaused=battleReportPaused;s.filter=battleLogFilter;out.timedBoosts=copy(party.timedBoosts);out.combatSession=copy(s);}return out;});
   new MutationObserver(()=>{syncCombatClock();refreshJournalRealtime(true);}).observe($('modal'),{attributes:true,attributeFilter:['open']});
 
   const timeText=api.timeText;

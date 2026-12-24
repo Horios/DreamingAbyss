@@ -145,8 +145,7 @@ applyBalanceConfig=function(input,options={}){const result=equipmentCleanupApply
 const equipmentCleanupExportableBalance=exportableBalance;
 exportableBalance=function(){normalizeAllEquipmentForms();const data=equipmentCleanupExportableBalance();data.balance=cloneBalance(GAME_BALANCE);data._reference=balanceReference();data.notes=[...(data.notes||[]),'equipmentForms.fixedEffects 為每件基底裝備的 1～5 條固定屬性；武器攻擊屬性唯一來源為 basicElement。舊 element 僅在匯入時轉換為 basicElement，隨即移除。','主動技能同時受秒數冷卻、共同行動間隔與 MP 限制；equipmentForms.mana 可設定額外魔力、每秒恢復與消耗減免。已轉換的舊裝備能力維持原值。','balance.affixes 可直接調整品質機率、詞條倍率、攻擊%與洗鍊成本；_reference 僅為欄位說明。'];return data;};
 
-const equipmentCleanupLoadParty=loadParty;
-loadParty=function(data){const out=equipmentCleanupLoadParty(data);normalizeAllEquipmentForms();migrateCurrentEquipmentMana();return out;};
+EmberwildSteps.wrap('loadParty','equipment-stat-source',equipmentCleanupLoadParty=>function(data){const out=equipmentCleanupLoadParty(data);normalizeAllEquipmentForms();migrateCurrentEquipmentMana();stripLegacyManaState();return out;});
 
 migrateCurrentEquipmentMana();
 
@@ -164,10 +163,7 @@ const noManaStats=stats;
 stats=function(h=state){const v=noManaStats(h);delete v.mp;delete v.mpRegen;return v;};
 solo.stats=stats;
 refillParty=function(){for(const h of party.members){const v=stats(h);h.hp=v.hp;h.shield=0;}effects=[];};
-const noManaLoadParty=loadParty;
-loadParty=function(data){const out=noManaLoadParty(data);stripLegacyManaState();return out;};
-const noManaPackParty=packParty;
-packParty=function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(h.consumables)delete h.consumables.mana;}return data;};
+EmberwildSteps.wrap('packParty','equipment-stat-source',noManaPackParty=>function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(h.consumables)delete h.consumables.mana;}return data;});
 const noManaRecruitHero=recruitHero;
 recruitHero=function(job){const out=noManaRecruitHero(job);stripLegacyManaState();return out;};
 

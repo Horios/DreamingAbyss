@@ -78,8 +78,8 @@
 
   const normalizeDefeatAction=v=>v==='retry'?'retry':'explore';
   if(typeof createParty==='function'){const base=createParty;createParty=function(hero){const p=base(hero);p.bossProgress={};p.bossChallenge=null;p.bossDefeatAction='explore';return p;};}
-  if(typeof validateParty==='function'){const base=validateParty;validateParty=function(data){const p=base(data);p.bossProgress=normalizeBossProgress(data?.bossProgress);p.bossChallenge=normalizeChallenge(data?.bossChallenge);p.bossDefeatAction=normalizeDefeatAction(data?.bossDefeatAction);return p;};}
-  if(typeof packParty==='function'){const base=packParty;packParty=function(){const out=base();if(party){out.bossProgress=normalizeBossProgress(party.bossProgress);out.bossChallenge=normalizeChallenge(party.bossChallenge);out.bossDefeatAction=normalizeDefeatAction(party.bossDefeatAction);}return out;};}
+  EmberwildSteps.wrap('validateParty','manual-boss',base=>function(data){const p=base(data);p.bossProgress=normalizeBossProgress(data?.bossProgress);p.bossChallenge=normalizeChallenge(data?.bossChallenge);p.bossDefeatAction=normalizeDefeatAction(data?.bossDefeatAction);return p;});
+  EmberwildSteps.wrap('packParty','manual-boss',base=>function(){const out=base();if(party){out.bossProgress=normalizeBossProgress(party.bossProgress);out.bossChallenge=normalizeChallenge(party.bossChallenge);out.bossDefeatAction=normalizeDefeatAction(party.bossDefeatAction);}return out;});
   globalThis.setBossDefeatAction=function(mode){if(!party)return false;party.bossDefeatAction=normalizeDefeatAction(mode);save();render();return true;};
 
   function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}

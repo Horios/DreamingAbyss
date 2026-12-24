@@ -161,6 +161,6 @@
   };
   globalThis.__EMBERWILD_QUESTS={design,count,ready,sideReady,resolveRewards,generate};
   const baseStart=start;start=function(...args){const out=baseStart(...args);ensureBoard();render();return out;};
-  const baseLoad=loadParty;loadParty=function(...args){const out=baseLoad(...args);ensureBoard();return out;};
+  EmberwildSteps.wrap('loadParty','daily-commissions',baseLoad=>function(...args){const out=baseLoad(...args);ensureBoard();return out;});
   if(state){ensureBoard();render();}
 })();

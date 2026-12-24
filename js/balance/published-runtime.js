@@ -21,6 +21,6 @@
  const resetBase=resetBalanceJSON;resetBalanceJSON=()=>resetBase(globalThis.__EMBERWILD_PUBLISHED_BALANCE||defaults);
  const designKeys=['balance','balanceSettings','balanceConfig','gameBalance'];
  function stripDesign(save){const d=structuredClone(save);for(const obj of [d,...(d?.members||[])])for(const key of designKeys)delete obj?.[key];return d;}
- const loadBase=loadParty;loadParty=(input,...args)=>loadBase(stripDesign(input),...args);
- const packBase=packParty;packParty=(...args)=>{const p=packBase(...args);for(const obj of [p,...(p?.members||[])])for(const key of designKeys)delete obj?.[key];return p;};
+ EmberwildSteps.wrap('loadParty','published-runtime',loadBase=>(input,...args)=>loadBase(stripDesign(input),...args));
+ EmberwildSteps.wrap('packParty','published-runtime',packBase=>(...args)=>{const p=packBase(...args);for(const obj of [p,...(p?.members||[])])for(const key of designKeys)delete obj?.[key];return p;});
 })();

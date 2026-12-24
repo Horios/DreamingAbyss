@@ -15,7 +15,7 @@
  const atTitle=()=>!!globalThis.isEmberwildTitleOpen?.();
  // System clocks can step back slightly (time sync); a small step means no time has passed yet.
  const CLOCK_SLACK_MS=5000;
- const nowReal=Date.now.bind(Date),basePack=packParty,baseSave=save,baseLoad=loadParty,baseValidate=validateParty;
+ const nowReal=Date.now.bind(Date),baseSave=save;
  const active=()=>!!party&&running&&!$('modal')?.open&&!globalThis.isEmberwildTitleOpen?.();
  const clock=()=>party?.offlineExploration;
  function fresh(){return {version:3,startedAt:nowReal(),lastAt:nowReal(),status:'stopped',nextAt:0,combat:null,receipt:null,pendingReceipt:null};}
@@ -74,15 +74,15 @@
   function finite(v){if(typeof v==='number'&&!Number.isFinite(v))throw Error('離線存檔包含無效數值');if(v&&typeof v==='object')for(const x of Object.values(v))finite(x);}finite(c);
   return migrate(c);
  }
- validateParty=function(raw){raw=repairMemberVitals(raw);const c=validate(raw?.offlineExploration,raw?.members),p=baseValidate(raw);if(c){for(const r of [c.receipt,c.pendingReceipt])if(Array.isArray(r?.gear))globalThis.migrateSlimEquipmentForms?.(r.gear);p.offlineExploration=c;}return p;};
- loadParty=function(raw){
+ EmberwildSteps.wrap('validateParty','offline-exploration',baseValidate=>function(raw){raw=repairMemberVitals(raw);const c=validate(raw?.offlineExploration,raw?.members),p=baseValidate(raw);if(c){for(const r of [c.receipt,c.pendingReceipt])if(Array.isArray(r?.gear))globalThis.migrateSlimEquipmentForms?.(r.gear);p.offlineExploration=c;}return p;});
+ EmberwildSteps.wrap('loadParty','offline-exploration',baseLoad=>function(raw){
   if(job&&!restoring)throw Error('離線結算進行中，請完成後再讀取存檔');
   restoring=true;try{const out=baseLoad(raw);const c=ensure();hydrate(c);failed=false;lastCheck=nowReal();renderedReceipt=null;return out;}finally{restoring=false;}
- };
- packParty=function(){
+ });
+ EmberwildSteps.wrap('packParty','offline-exploration',basePack=>function(){
   const c=ensure();if(c&&!restoring){c.buffDeadlines=buffs().map(b=>({name:b.name,expiresAt:c.lastAt+b.remainingMs,enabled:b.enabled}));c.status=running?'running':foes.length?'paused':'stopped';c.nextAt=c.status==='stopped'?0:nextActionAt;delete c.roundAt;c.combat=c.status==='stopped'?null:snapshot();}
   const out=basePack();if(c)out.offlineExploration=copy(c);return out;
- };
+ });
  save=function(...args){
   if(stepping||restoring)return true;
   if(!internal){sync();if(job)return true;}

@@ -63,13 +63,12 @@
       return '<section class="equipment-shop-stage" data-equipment-stage="'+esc(s.id)+'"><button type="button" class="equipment-stage-toggle" aria-expanded="'+open+'" onclick="setEquipmentShopFold(\''+s.id+'\','+!open+')">'+(open?'▼ ':'▶ ')+esc(s.name)+' · LV '+s.level+'</button>'+(open?'<div class="shop-product-grid">'+content+'</div>':'')+'</section>';
     }).join('')+'</section>';
   };
-  const validateBase=validateParty;
-  validateParty=function(raw){
+  EmberwildSteps.wrap('validateParty','equipment-shop',validateBase=>function(raw){
     if(raw.mapClears!==undefined&&(!raw.mapClears||typeof raw.mapClears!=='object'||Array.isArray(raw.mapClears)||Object.entries(raw.mapClears).some(([id,v])=>!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(id)||typeof v!=='boolean')))throw Error('地區通關紀錄無效');
     if(raw.equipmentShopUnlocked!==undefined&&(!Array.isArray(raw.equipmentShopUnlocked)||raw.equipmentShopUnlocked.length>1000||raw.equipmentShopUnlocked.some(id=>typeof id!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,79}$/.test(id))))throw Error('裝備商店解鎖紀錄無效');
     const p=validateBase(raw);p.mapClears=copy(raw.mapClears||{});p.equipmentShopUnlocked=copy(raw.equipmentShopUnlocked||[]);return migrateClears(p,raw.mapClears===undefined);
-  };
-  const packBase=packParty;packParty=function(){const out=packBase();if(party){for(const g of party.members[0].bag)if(!EmberwildTokens.isToken(g))gearStatBreakdown(g);migrateClears(party);out.mapClears=copy(party.mapClears);out.equipmentShopUnlocked=copy(party.equipmentShopUnlocked);}return out;};
+  });
+  EmberwildSteps.wrap('packParty','equipment-shop',packBase=>function(){const out=packBase();if(party){for(const g of party.members[0].bag)if(!EmberwildTokens.isToken(g))gearStatBreakdown(g);migrateClears(party);out.mapClears=copy(party.mapClears);out.equipmentShopUnlocked=copy(party.equipmentShopUnlocked);}return out;});
   const canEnhanceBase=canEnhance;canEnhance=function(g){return g?.canEnhance!==false&&canEnhanceBase(g);};
   const enhanceBase=enhance;enhance=function(id){const g=findGear(id);if(g?.canEnhance===false)return toast('此裝備不可強化');return enhanceBase(id);};
   const rerollBase=reroll;reroll=function(id){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return rerollBase(id);};

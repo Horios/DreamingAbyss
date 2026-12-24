@@ -7,6 +7,7 @@ function runtime(){
  const context=vm.createContext({console,JSON,calls});
  vm.runInContext(`
   var party=null,EmberwildActionSpeed={migrateDeep(){},migrateSecondsConfig(){}};
+  var EmberwildSteps={wrap(name,id,make){globalThis[name]=make(globalThis[name]);}};
   var validateParty=x=>x;
   var validateBalanceConfig=input=>{calls.validate++;return {...input,validated:true};};
   var exportableBalance=()=>({});

@@ -20,8 +20,7 @@
   globalThis.levelRequirementMet=levelRequirementMet;
   globalThis.legacySkillLevel=legacyLevel;
 
-  const validateBase=validateParty;
-  validateParty=function(data){
+  EmberwildSteps.wrap('validateParty','level-removal',validateBase=>function(data){
     const out=validateBase(data),own=data?.legacySkillLevel;
     if(own!==undefined&&(!Number.isSafeInteger(own)||own<1||own>999))throw Error('舊存檔等級相容資料無效');
     const found=Math.max(0,...out.members.map(h=>Number.isSafeInteger(h.legacyLevel)?h.legacyLevel:0));
@@ -31,9 +30,8 @@
     const sub=data?.subClass!==undefined?data.subClass:data?.masterySubClass;if(sub!==undefined&&sub!==null&&!(Number.isInteger(sub)&&sub>=0&&sub<CLASSES.length))throw Error('副職業無效');
     delete out.masterySubClass;out.subClass=sub??null;
     return out;
-  };
-  const packBase=packParty;
-  packParty=function(){const out=packBase();if(out&&party){delete out.masterySubClass;out.subClass=party.subClass??null;if(legacyLevel())out.legacySkillLevel=legacyLevel();else delete out.legacySkillLevel;for(const h of out.members||[])delete h.legacyLevel;}return out;};
+  });
+  EmberwildSteps.wrap('packParty','level-removal',packBase=>function(){const out=packBase();if(out&&party){delete out.masterySubClass;out.subClass=party.subClass??null;if(legacyLevel())out.legacySkillLevel=legacyLevel();else delete out.legacySkillLevel;for(const h of out.members||[])delete h.legacyLevel;}return out;});
 
   function refundScrolls(){
     if(!party||!state)return 0;const n=materialCount(SCROLL);if(!(n>0))return 0;
@@ -41,13 +39,12 @@
     setMaterialCount(SCROLL,0);delete state.materials[SCROLL];if(gold)state.gold+=gold;
     note(`角色等級已移除：${n} 個${SCROLL}換成 ${gold} 金幣`);return gold;
   }
-  const loadBase=loadParty;
-  loadParty=function(data){
+  EmberwildSteps.wrap('loadParty','level-removal',loadBase=>function(data){
     incomingLegacy=incomingLevel(data);let out;
     try{out=loadBase(data);}finally{incomingLegacy=0;}
     if(party){for(const h of party.members)delete h.legacyLevel;if(refundScrolls())save();}
     return out;
-  };
+  });
   // A save hydrated during boot (before this module loaded) still carries the old level on its members.
   if(party){const found=Math.max(0,...party.members.map(h=>Number.isSafeInteger(h.legacyLevel)?h.legacyLevel:0));for(const h of party.members)delete h.legacyLevel;if(found&&!party.legacySkillLevel)party.legacySkillLevel=found;if(refundScrolls())save();}
   /* Character level stat bonus: each level above Lv.1 adds HP, attack and defense from its class's row of the classBonus
