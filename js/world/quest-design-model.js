@@ -30,7 +30,7 @@
   }
   function materialRewards(){return [{key:'鍛鐵',min:4,max:8},{key:'粉塵',min:3,max:6}];}
   function migrate(d){const out=copy(d);if(!out||!out.daily||!Array.isArray(out.daily.entries))return out;if(out.daily.version!==2){const def=defaults();const builtin=new Set(['daily_explore','daily_potion']);out.daily.entries=[...def.daily.entries,...out.daily.entries.filter(q=>!builtin.has(q.id))];out.daily.version=2;out.daily.materialRewards=materialRewards();}
-    // v0.161: no character level, so quests have no level range, level objectives or XP rewards.
+    // Quests have no level range, level objectives or XP rewards; those fields in older documents are dropped.
     for(const q of [...out.daily.entries,...(Array.isArray(out.side)?out.side:[])]){if(!q||typeof q!=='object')continue;delete q.minLevel;delete q.maxLevel;if(q.rewards&&typeof q.rewards==='object')delete q.rewards.xp;if(Array.isArray(q.objectives))q.objectives=q.objectives.filter(o=>o?.type!=='level');}
     return out;}
   function objectivesIssues(rows,{daily=false,resolved=false,mapCount=1000,mapIds,items}={}){

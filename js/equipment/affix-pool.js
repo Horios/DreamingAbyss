@@ -144,7 +144,7 @@
     return a;
   }
   globalThis.rollAffixFromPool=rollAffixFromPool;
-  // opts.minRank (v0.306, 光輝碎塊): the rolled rarity is never below this rank; the type is drawn from that rank's pool.
+  // opts.minRank (光輝碎塊): the rolled rarity is never below this rank; the type is drawn from that rank's pool.
   rollAffixes=function(g,opts){const min=Number.isInteger(opts?.minRank)?Math.max(0,Math.min(AFFIX_POOL_RANK_COUNT-1,opts.minRank)):null;return [rollAffixFromPool(g,min===null?undefined:Math.max(min,rankRoll()))];};
   const affixPoolReferenceBase=balanceReference;
   balanceReference=function(){
@@ -160,7 +160,7 @@
   };
 })();
 
-// v0.306.01: 核心技能效果 (type 4) and 核心技能冷卻/觸發 (type 5) affixes are retired. Each class can use only one core
+// 核心技能效果 (type 4) and 核心技能冷卻/觸發 (type 5) affixes are retired. Each class can use only one core
 // skill index, so a random skill target almost never applied. Existing affixes reroll at the same rarity on load (called from core-game's validateParty).
 (function retireSkillAffixes(){
   const RETIRED=new Set([4,5]);

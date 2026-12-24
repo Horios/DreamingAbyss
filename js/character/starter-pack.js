@@ -257,7 +257,7 @@
     return meta;
   }
 
-  // Starter gear grew with the owner's character level; character levels were removed in v0.161, so it no longer grows.
+  // Starter gear does not grow with the owner's level.
   function growthLevels(){return 0;}
 
   const starterItemFormBase=itemForm;
@@ -359,8 +359,7 @@
     return g;
   }
 
-  // v0.206: the only starter equipment is the weapon (plus starterPackItems) the goddess hands over in the prologue.
-  // Characters no longer receive gear or a starter mail when they are created.
+  // The only starter equipment is the weapon (plus starterPackItems) the goddess hands over in the prologue.
   function starterPackRows(job){
     const g=createStarterGear(job,0,starterPacks[job][0]);
     const names=new Map(EmberwildInventoryIcons.entries(exportableBalance()).map(r=>[r.id,r.name]));

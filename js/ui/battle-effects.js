@@ -29,7 +29,7 @@
  function later(fn,ms){const gen=generation;const timer=setTimeout(()=>{timers.delete(timer);if(gen!==generation)return;fn();},ms);timers.add(timer);return timer;}
  const activeNodes=new Map(),markedNodes=new Set(),motion=matchMedia('(prefers-reduced-motion: reduce)');
  try{const saved=localStorage.getItem(storageKey);if(choices.includes(saved))preference=saved;}catch{}
- // v0.160: damage number size, kept for this browser like the effects mode. [ordinary, critical] maximum font size in px.
+ // Damage number size, kept for this browser like the effects mode. [ordinary, critical] maximum font size in px.
  const NUMBER_SIZES={large:[28,38],medium:[22,30],small:[16,22]},numberSizeKey=storageKey+'.numberSize';let numberSize='medium';
  try{const saved=localStorage.getItem(numberSizeKey);if(Object.hasOwn(NUMBER_SIZES,saved))numberSize=saved;}catch{}
  const id=u=>u?.job!==undefined?heroKey(u):u?.id;
@@ -118,7 +118,7 @@
   checkpoint();const current=frame,old=current.context;if(context.mode==='settlement')current.terminalVitals=sample();current.context={...old,...context};
   try{return fn();}finally{if(frame===current){checkpoint();current.context=old;}}
  }
- // v0.094: HP written inside quiet() (per-second recovery regeneration) plays no effect. Only the HP baseline of the
+ // HP written inside quiet() (per-second recovery regeneration) plays no effect. Only the HP baseline of the
  // open frame moves by the same amount; no checkpoint runs, so earlier pending changes and combat state are untouched.
  function quiet(fn){
   if(!frame)return fn();
@@ -259,7 +259,7 @@
   element.style.setProperty('--number-rise',Math.max(20,Math.round((nodeHeight||64)*(weight==='passive'?.46:.58)))+'px');
   const ratio=event.critical?.64:weight==='passive'?.31:event.kind==='dot'?.31:.39;
   // Include the card's reserved scrollbar gutter in its visible width.
-  // v0.160: capped by the player's number size (Settings → 傷害數字大小), so wide desktop cards do not draw numbers several times the card text.
+  // Capped by the player's number size (Settings → 傷害數字大小), so wide desktop cards do not draw numbers several times the card text.
   const cap=NUMBER_SIZES[numberSize]||NUMBER_SIZES.medium,baseCap=event.critical?cap[1]:weight==='passive'?Math.round(cap[0]*.78):cap[0],size=Math.min(baseCap,100*nodeWidth*ratio/width);
   element.style.fontSize=size+'px';
   const renderedWidth=width*size/100,maxShift=Math.max(0,Math.floor((nodeWidth-renderedWidth)/2)-4),rawShift=slot===0?0:slot===1?-14:14;

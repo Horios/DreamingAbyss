@@ -2,7 +2,7 @@
 (()=>{
   const copy=value=>JSON.parse(JSON.stringify(value));
   let savedClasses=null;try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.schema===BALANCE_SCHEMA)savedClasses=saved.classes;}catch{}
-  // v0.161: classes only have fixed initial stats; per-level growth (growthPerLevel/growthSteps) was removed with levels.
+  // Classes only have fixed initial stats; per-level growth (growthPerLevel/growthSteps) in older documents is dropped.
   CLASSES.forEach((cls,job)=>{const d=EmberwildProgression.defaults.classes[job],legacy=!!savedClasses?.[job];cls.initialStats??=legacy?classInitial(cls,job):copy(d.initialStats);delete cls.growthPerLevel;delete cls.growthSteps;});
   function classInitial(cls,job){
     const own=cls?.initialStats||{};

@@ -1,4 +1,4 @@
-/* v0.214 Skill page split: 技能配置 (default), 技能圖鑑 and 職業成長.
+/* Skill page split: 技能配置 (default), 技能圖鑑 and 職業成長.
    Data, learning, slot rules and combat are untouched: slots change through configureSkill(), passives through
    setPassiveSkillEnabled(), details come from skill-system-ui.js (detailSections / card, read from the battle data),
    and the class growth page is the class skill list (class-skill-tree.js). */
@@ -67,7 +67,7 @@
     return `${newSkillNotice(h)}${gearSkillSlotsPanel(h)}<div class="skill-loadout">${row('active',`主動 <small>${count('active')}</small>`,l.active.map((id,n)=>cell('active',n,id)).join(''),'<span class="small skill-row-note">戰鬥中依冷卻自動施放（含 1～2 個職業原生技＋裝備技能）</span>')}${l.proc.length?row('proc',`觸發 <small>${count('proc')}</small>`,l.proc.map((id,n)=>cell('proc',n,id)).join(''),'<span class="small skill-row-note">普攻時依機率觸發，不占行動</span>'):''}${passiveRow(h)}</div>${pending()?'<p class="small skill-pending" role="status">目前在戰鬥中：配置變更於下一場戰鬥生效。</p>':''}${available(h)}<p class="small skill-page-hint">點技能欄位可更換或查看完整數值；欄位右上角 × 可卸下。</p>`;
   }
 
-  /* v0.225: learned skills that are not slotted, with one-tap equip into the first empty slot of their type. */
+  /* Learned skills that are not slotted, with one-tap equip into the first empty slot of their type. */
   function available(h){
     const l=h.skillLoadout,slotted=new Set([...(l.active||[]),...(l.proc||[])].filter(Boolean));
     const list=U().sortedSkills(S().system().definitions.filter(sk=>['active','proc'].includes(slotType(sk))&&(l[slotType(sk)]||[]).length&&!sk.disabled&&sk.partnerId==null&&S().learned(h,sk)&&!slotted.has(sk.id)),h);

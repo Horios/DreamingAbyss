@@ -3,7 +3,7 @@
    document. When that happens the document that was running is offered again: the outer modules take it back and the
    inner ones, which never changed, refuse it the same way. An invalid document still throws from its own validator. */
 (()=>{
- /* v0.264: saves and documents written before the speed rule name the stat attackSpeedPct (普攻速度): gear and gem
+ /* Saves and documents written before the speed rule name the stat attackSpeedPct (普攻速度): gear and gem
     effects, token effects, passives, statuses and the haste skill. They are converted to speedPct (速度) with the same
     value before validation, so an old save or document loads without errors and is written back in the new form. */
  const LEGACY=/"attackSpeedPct"|"attackSpeed"\s*:/;
@@ -18,7 +18,7 @@
   if(out===false&&running)base(running,{persist:false});
   return out;
  });
- /* v0.302: every module in the applyBalanceConfig chain validates the document again before passing it on, so one apply
+ /* Every module in the applyBalanceConfig chain validates the document again before passing it on, so one apply
     validated the full document about 14 times. During one apply, a document returned by validation is passed back
     unchanged instead of being validated again. Each apply starts with an empty record, and a document a module copies
     or changes is a new object, so it is still validated.

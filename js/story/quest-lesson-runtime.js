@@ -1,4 +1,4 @@
-/* Quest lesson spotlight (v0.152). A started quest whose current stage asks for story gear to be worn, a skill slotted or a gem socketed is guided step by step: a banner on the page names the next action and a
+/* Quest lesson spotlight. A started quest whose current stage asks for story gear to be worn, a skill slotted or a gem socketed is guided step by step: a banner on the page names the next action and a
    spotlight frames the control to press. The steps come from the stage's own conditions (gearWorn, skillSlotted, gearBaseGem), so the quest data needs no extra field. It only points; the controls are the
    game's own and nothing is done for the player. */
 (()=>{

@@ -1,4 +1,4 @@
-/* 天賦樹 runtime (v0.309). The allocation lives on the active team plan (talent-model.js);
+/* 天賦樹 runtime. The allocation lives on the active team plan (talent-model.js);
    this layer applies its effects to the existing stat, damage, healing, cooldown and event paths,
    and draws the 整備 → 天賦樹 page. Loaded after every other combat wrapper. */
 (()=>{

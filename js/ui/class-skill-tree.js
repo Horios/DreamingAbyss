@@ -1,4 +1,4 @@
-/* v0.161 class skill panel on the skills page (v0.168: no second class; v0.173: a list, details in a dialog).
+/* Class skill panel on the skills page: a list, with details in a dialog.
    The tree is the current class's skillSystem.classRules rows (initial and former second-class rows alike). Each node
    unlocks by itself once the character level and its prerequisite nodes are reached; the same
    check (__EMBERWILD_SKILLS.learned) decides what the battle may use. Unlocking does not equip: active, trigger and

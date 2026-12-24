@@ -295,7 +295,7 @@
         <h3>裝備屬性與能力</h3>
         ${summaryHTML}
       </section>
-      ${/* v0.306.01: the details window has no enhancement actions; 強化、洗鍊、鑲嵌、萃取 are done in the enhancement window. */''}`;
+      ${/* The details window has no enhancement actions; 強化、洗鍊、鑲嵌、萃取 are done in the enhancement window. */''}`;
   }
 
   function refreshModal() {
@@ -334,7 +334,7 @@
     return true;
   };
 
-  // v0.278: the enhancement window shows these bodies as its own tabs.
+  // The enhancement window shows these bodies as its own tabs.
   globalThis.__EMBERWILD_GEAR_OPS = { reforge: g => reforgeDrawerHTML(g, true), socket: g => socketDrawerHTML(g, true), extract: g => extractDrawerHTML(g, true) };
 
   globalThis.unifiedGearSelectSocket = function (idx) {

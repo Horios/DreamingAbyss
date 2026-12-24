@@ -49,7 +49,6 @@ supportSkillRows=function(){
   }).join('')}</div>`;
 };
 
-
 let skillTurn=1,skillSelection=null,skillSelectionJob=null;
 const ICONS=globalThis.__EMBERWILD_SKILL_ICONS;
 // Skill tiles use a small, consistent vocabulary. The full palette is available

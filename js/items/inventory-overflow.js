@@ -1,4 +1,4 @@
-/* v0.228 bag capacity: each tab opens balanceSettings.inventory.capacities slots (default 100, ceiling 3000).
+/* Bag capacity: each tab opens balanceSettings.inventory.capacities slots (default 100, ceiling 3000).
    Loot that needs more slots than a tab has open goes to the mailbox as an "overflow" mail; it disappears when it is not
    claimed within 72 hours. Claiming it follows the normal mailbox claim, which refuses attachments that do not fit.
    Shop purchases and mail claims never overflow: they are refused (inventory-runtime slots, shop-inventory, companion-unlocks).

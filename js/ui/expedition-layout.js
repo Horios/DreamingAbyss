@@ -1,5 +1,5 @@
 
-/* Update 29: keep the expedition battlefield geometry stable while effects/status change. */
+/* Keep the expedition battlefield geometry stable while effects/status change. */
 (function installExpeditionLayoutStabilityFix(){
   const style=document.createElement('style');
   style.textContent=`

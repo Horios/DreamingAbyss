@@ -8,7 +8,7 @@
   ].map(p=>({...p,rating:'D'}));
   function definition(plan,classes,settings){
     const cls=classes[plan.job],per=settings?.progression?.statsPerLevel||{};
-    // v0.196: companions have no speed stat; their basic attack interval is their class's, changed only by attack speed percent.
+    // Companions have no speed stat; their basic attack interval is their class's, changed only by attack speed percent.
     const strip=v=>{if(v&&typeof v==='object'){const {speed:_legacySpeed,...rest}=v;return rest;}return v;};
     const out={initialStats:{...Object.fromEntries(statKeys.map(k=>[k,0])),hp:cls.hp,atk:cls.atk,def:cls.def,crit:plan.job===2?(settings?.progression?.baseCrit?.archer??.17):(settings?.progression?.baseCrit?.default??.07),critDamage:settings?.combat?.baseCritDamage??1.5,...strip(cls.initialStats),...strip(plan.initialStats)},growthPerLevel:{...Object.fromEntries(statKeys.map(k=>[k,0])),hp:per.hp??4,atk:per.attack??1,def:per.defense??1,...strip(cls.growthPerLevel),...strip(plan.growthPerLevel)},growthSteps:copy(plan.growthSteps??cls.growthSteps??[])};
     // Old definitions keep their custom growth and gain a conservative equipment
@@ -22,15 +22,15 @@
     if(p.equipmentInternalized!==undefined&&p.equipmentInternalized!==1)throw Error('夥伴裝備內化版本無效：'+p.id);
     p=copy(p);
     for(const field of ['initialStats','growthPerLevel'])if(p[field]!==undefined){
-      // v0.196: speed points were removed; a legacy speed entry is dropped (attack speed comes from percent sources).
+      // Speed points were removed; a legacy speed entry is dropped (attack speed comes from percent sources).
       if(p[field]&&typeof p[field]==='object'&&!Array.isArray(p[field])&&Object.hasOwn(p[field],'speed')&&Number.isFinite(p[field].speed))delete p[field].speed;
       const values=p[field];if(!values||typeof values!=='object'||Array.isArray(values)||Object.entries(values).some(([k,v])=>!statKeys.includes(k)||!Number.isFinite(v)||v<0)||field==='initialStats'&&['hp','atk'].some(k=>values[k]!==undefined&&values[k]<=0))throw Error('夥伴初始／成長資料無效：'+p.id);
     }
     if(p.growthSteps!==undefined&&(!Array.isArray(p.growthSteps)||p.growthSteps.length>12||p.growthSteps.some(s=>!s||!Number.isInteger(s.every)||s.every<1||s.every>60||['hp','atk','def'].some(k=>!Number.isInteger(s[k])||s[k]<0))))throw Error('夥伴階梯成長無效：'+p.id);
     const {points:_legacyPoints,...clean}=copy(p);return {...clean,rating:p.rating??'D'};
   }
-  // Rating budget only. Since v0.161 a companion's growthPerLevel/growthSteps do not change its stats in play (no
-  // character levels); the editor's rating limits still read them as a design budget until that UI is retired.
+  // Rating budget only. Since v0.161 a companion's growthPerLevel/growthSteps do not change its stats in
+  // play; the editor's rating limits still read them as a design budget until that UI is retired.
   function budgetStats(def,level){const n=Math.max(0,Math.floor(level)-1),i=def.initialStats||{},g=def.growthPerLevel||{},out={};for(const k of ['hp','atk','def']){const stair=(def.growthSteps||[]).reduce((sum,st)=>sum+Math.floor(n/st.every)*(st[k]||0),0);out[k]=Math.max(k==='def'?0:1,Math.round(Number(i[k]||0)+n*Number(g[k]||0)+stair));}return out;}
   function totals(plan,classes,settings,weights){
     const def=definition(plan,classes,settings),base={...def.initialStats,...budgetStats(def,1)},last=budgetStats(def,60),growth={...def.growthPerLevel},levels=59;

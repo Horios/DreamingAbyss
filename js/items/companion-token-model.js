@@ -19,7 +19,7 @@
   // Tokens removed in v2 become the remaining token with the same role; quality, enhancement and lock are kept.
   const LEGACY_MAP={revival:'guardian',pursuit:'berserk',arcane:'berserk',echo:'berserk',hunt:'berserk',plunder:'berserk',endurance:'berserk'};
   function assert(ok,message){if(!ok)throw Error(message);}
-  // v0.196: the fixed speed effect became attack speed percent points (+1/+2/+3 -> +1%/+2%/+3%). Older catalogs and the
+  // The fixed speed effect became attack speed percent points (+1/+2/+3 -> +1%/+2%/+3%). Older catalogs and the
   // snapshots copied into owned tokens are renamed once; the value is kept. Running it again changes nothing.
   function migrateEffectList(list){if(Array.isArray(list))for(const e of list)if(e&&(e.key==='speed'||e.key==='attackSpeedPct'))e.key='speedPct';return list;}
   const number=(n,lo=0,hi=1e6)=>typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi;

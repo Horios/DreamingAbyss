@@ -15,7 +15,7 @@
     return [...party.active].filter(validKey).map(String).sort().join(',');
   }
   const validKey=k=>Number.isInteger(k)||(typeof k==='string'&&k.length>0);
-  // v0.114: taken = damage that reached the member (shield absorption + HP lost). Older stored rows start it at 0.
+  // Taken = damage that reached the member (shield absorption + HP lost). Older stored rows start it at 0.
   const METRICS=['damage','taken','healing','mitigation'];
   function blankRow(){return {damage:0,taken:0,healing:0,mitigation:0};}
   function blankState(signature=activeSignature()){

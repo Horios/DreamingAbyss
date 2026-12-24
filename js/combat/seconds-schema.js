@@ -18,7 +18,7 @@
    classes:[0,1,2,3].map(job=>({job,baseIntervalSeconds:actionReference,minIntervalSeconds:AS().DEFAULT_MIN_INTERVAL})),speedRule:{...AS().DEFAULTS},
    encounterByTeamSize:copy(DEFAULT_TEAM_ENCOUNTERS),migration:{version:1,source:'actor-turns',resourceBudget:100,recoveryReferencePeriods:10}};
  }
- // v0.215: the number of monsters of a normal encounter depends on the number of deployed characters (1–3).
+ // The number of monsters of a normal encounter depends on the number of deployed characters (1–3).
  // Each team size lists {count, weight}; one encounter draws one count by weight. Replaces groupWeights (3／4／5 for every team).
  const DEFAULT_TEAM_ENCOUNTERS={'1':[{count:1,weight:100}],'2':[{count:2,weight:90},{count:3,weight:10}],'3':[{count:3,weight:50},{count:4,weight:30},{count:5,weight:20}]};
  const MAX_ENCOUNTER_SIZE=5;
@@ -46,7 +46,7 @@
    bossDurationSeconds:round(Math.max(0,Number(skill.bossDuration)||0)*interval),
    tickIntervalSeconds:config.periodicIntervalSeconds,condition:heal?'injured':buff?'missingEffect':'always'};
  }
- // Initial cooldown (v0.074): time from each encounter's start until a skill may first be cast; the reuse
+ // Initial cooldown: time from each encounter's start until a skill may first be cast; the reuse
  // cooldown (cooldownSeconds) starts after each cast. Skills without an explicit value use this role rule
  // instead of becoming instantly ready: a share of the reuse cooldown that depends on the skill's role,
  // clamped per role and never longer than the reuse cooldown, rounded to 0.5 s.
@@ -68,7 +68,7 @@
   return Math.min(cooldownSeconds,Math.round(Math.min(max,Math.max(min,cooldownSeconds*ratio))*2)/2);
  }
  function initialCooldownSeconds(skill){const t=skill?.timing;return finite(t?.initialCooldownSeconds,0,86400)?t.initialCooldownSeconds:defaultInitialCooldownSeconds(skill);}
- // Cooldown reduction (v0.075): every reduction source has its own explicit rule, a percent of the reuse
+ // Cooldown reduction: every reduction source has its own explicit rule, a percent of the reuse
  // cooldown or a fixed number of seconds per point. Percent reductions apply first, then fixed seconds.
  // The part of a cooldown below thresholdSeconds is diminished by factor, and no reduction takes a
  // cooldown below minimumSeconds (a skill whose own cooldown is shorter keeps it). Initial cooldowns
@@ -85,7 +85,7 @@
   const doc=copy(input);doc.balanceSettings??={};doc.balanceSettings.combat??={};doc.balanceSettings.meta??={};
   const c=doc.balanceSettings.combat.seconds===undefined?defaults(doc):copy(doc.balanceSettings.combat.seconds);
   c.actionModel??='independent';
-  // v0.264: heroes and companions use speed percent with a per-class minimum action interval (the speed cap); the removed
+  // Heroes and companions use speed percent with a per-class minimum action interval (the speed cap); the removed
   // attackSpeed.maxAttacksPerSecond becomes each class's minIntervalSeconds (1 / maxAttacksPerSecond).
   AS().migrateSecondsConfig(c);
   c.speedRule??={...AS().DEFAULTS};
@@ -93,7 +93,7 @@
   c.cooldownReduction??=defaultCooldownReduction();
   c.encounterByTeamSize??=copy(DEFAULT_TEAM_ENCOUNTERS);delete c.groupWeights;
   delete c.cooldownReduction.sources?.onCast;
-  c.recovery??={mpRegenMultiplier:1,minimumHpRatio:1,minimumMpRatio:0};delete c.recovery.hpFractionPerSecond;/* v0.280: per-second recovery regeneration removed (rest action) */c.recovery.restHpFraction??=.05;c.recovery.restMpFraction??=.05;
+  c.recovery??={mpRegenMultiplier:1,minimumHpRatio:1,minimumMpRatio:0};delete c.recovery.hpFractionPerSecond;/* Per-second recovery regeneration removed (rest action) */c.recovery.restHpFraction??=.05;c.recovery.restMpFraction??=.05;
   doc.balanceSettings.combat.seconds=c;doc.balanceSettings.meta.combatTimingVersion=VERSION;doc.balanceSettings.meta.independentActionsVersion=1;doc.balanceSettings.meta.continuousExplorationVersion=1;
   for(const s of doc.skillSystem?.definitions||[]){s.timing??=timing(s,s.adapter?.job??s.jobs?.[0]??0,c);if(isActive(s))s.timing.initialCooldownSeconds??=defaultInitialCooldownSeconds(s);}
   for(const s of doc.statusDefinitions||[]){s.timing??={durationSeconds:s.permanent?null:round(s.duration*c.durationReferenceSeconds),periodicIntervalSeconds:c.periodicIntervalSeconds,triggerIntervalSeconds:c.triggerIntervalSeconds};if(s.control)s.timing.bossControlDurationSeconds??=round(s.control.bossDuration*c.actionReferenceSeconds);}

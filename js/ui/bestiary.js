@@ -1,6 +1,5 @@
-/* v0.185: 怪物圖鑑 page (探索 → 怪物圖鑑). One region at a time: each monster with the artwork it has in battle and a
-   short, plain drop list grouped as 常見 / 少見 / 稀有 at the current difficulty. Replaces the 地區圖鑑 dialog that sat
-   on the exploration page. */
+/* 怪物圖鑑 page (探索 → 怪物圖鑑). One region at a time: each monster with the artwork it has in battle and a
+   short, plain drop list grouped as 常見 / 少見 / 稀有 at the current difficulty. */
 (()=>{
   'use strict';
   let expandedMaps=null;
@@ -22,7 +21,7 @@
   function ruleName(r){
     if(r.type==='gem')return GEMS[gemIndex(r.key)]?.name||'技能寶石';
     if(r.type==='ore')return '鍛鐵';
-    // v0.206: the bestiary names the actual equipment of the monster's pool so players can look up sources.
+    // The bestiary names the actual equipment of the monster's pool so players can look up sources.
     if(r.type==='monsterGear')return (r.pool||[]).map(p=>{const k=EmberwildDropRework.parseForm(p.key);return k&&ITEM_FORMS?.[k.job]?.[k.slot]?.[k.index]?.name;}).filter(Boolean);
     if(r.type==='gemPool')return (r.pool||[]).map(p=>GEMS[gemIndex(p.key)]?.name).filter(Boolean);
     if(r.type==='equipment'){const k=String(r.key||'').split(':');const f=ITEM_FORMS?.[Number(k[1])]?.[Number(k[2])]?.[Number(k[3])];return f?.name||r.name;}
@@ -32,7 +31,6 @@
     const foe={monsterId:m.id,kind,lv:Number(MAPS[m.mapIndex]?.max)||1,region:m.mapIndex,difficulty:party.difficulty||0,mat:m.material||m.mat};
     const groups={常見:[],少見:[],稀有:[]};
     const material=foe.mat;if(material&&!isBossKind(kind))groups['常見'].push(material);
-    // v0.206: monsters no longer drop 粉塵 directly.
     for(const r of configuredDropRules(foe)){const c=chance(r,kind);if(c>0)groups[tier(c)].push(...[ruleName(r)].flat());}
     // Each item is listed once, in its most likely group.
     const seen=new Set();return Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,unique(v).filter(x=>!seen.has(x)&&seen.add(x))]));

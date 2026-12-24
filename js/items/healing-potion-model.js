@@ -1,6 +1,6 @@
 /* Shared potion definitions and one-time design migration. Player saves are untouched. */
 (function(root){
- // v0.280: potions have no cooldown; drinking one takes the hero's action. heal_standard became heal_small_vip.
+ // Potions have no cooldown; drinking one takes the hero's action. heal_standard became heal_small_vip.
  const defaults=[
   {id:'heal_small',type:'healPotion',cost:20,sellPrice:2,duration:0,cooldown:0,healAmount:20,shopAvailable:true,requiredVip:0,name:'治療藥水(小)',description:''},
   {id:'heal_small_vip',type:'healPotion',cost:20,sellPrice:2,duration:0,cooldown:0,healAmount:30,shopAvailable:true,requiredVip:1,name:'精製治療藥水(小)',description:''},
@@ -27,10 +27,10 @@
  }
  function migrateDrops(settings){const entries=settings?.drops?.entries;if(!Array.isArray(entries))return;
   const old=entries.findIndex(x=>x.id==='potion_all'&&x.type==='potion');if(old<0)return;
-  // v0.206: monsters no longer drop healing potions; the shop remains an existing source. The legacy rule is removed.
+  // Monsters do not drop healing potions; the shop is the source. A drop rule from an older document is removed.
   entries.splice(old,1);
  }
- // v0.280: references to a renamed potion (shop rules, drops, icon rows) follow the new id; potions without an icon row get one.
+ // References to a renamed potion (shop rules, drops, icon rows) follow the new id; potions without an icon row get one.
  function migrateReferences(doc){
   if(!doc||typeof doc!=='object')return;
   const walk=o=>{if(Array.isArray(o)){for(const x of o)walk(x);return;}if(!o||typeof o!=='object')return;for(const k of ['key','id'])if(typeof o[k]==='string'&&RENAMED[o[k]]&&(k==='key'||o.key===undefined||RENAMED[o.key]||o.key===RENAMED[o[k]]))o[k]=RENAMED[o[k]];for(const v of Object.values(o))if(v&&typeof v==='object')walk(v);};

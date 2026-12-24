@@ -92,10 +92,6 @@
 
   // Final damage resolver: damageAmp increases only the triggering attack.
 
-
-
-
-
   supportSkillDetail=function(job,i,h=state){
     const sk=normalizeSupportDebuffSkill(SUPPORT[job]?.[i]);if(!sk)return '';
     const level=Math.max(1,levelAt(h,'support',i)||1),value=+((sk.value+Math.max(0,level-1)*(Number.isFinite(sk.effectPerLevel)?sk.effectPerLevel:GS('skills.support.effectPerExtraLevel',.2)))*100).toFixed(1),cd=supportSkillCooldown(h,i);
@@ -120,7 +116,6 @@
     }
     return rows.join('')||'<tr><td colspan="5" class="no-buffs">目前沒有生效中的 BUFF、DEBUFF 或消耗品效果。</td></tr>';
   };
-
 
   if(typeof validateBalanceConfig==='function'){
     EmberwildSteps.wrap('validateBalanceConfig','support-debuff',debuffValidateBalanceBase=>function(input){

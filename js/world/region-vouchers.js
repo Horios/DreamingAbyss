@@ -106,7 +106,7 @@
  // ---------------------------------------------------------------- mailbox
  // Three voucher mail kinds, validated here because the shared mailbox model only knows starter and
  // companion mail:  voucher-<id>        the tickets themselves (claimed into the item inventory),
- //                  voucher-gold-<id>   XP and gold earned by using tickets (claimed by awardXP / gold),
+ //                  voucher-gold-<id>   XP and gold earned by using tickets (claimed as XP vouchers / gold),
  //                  voucher-items-<id>  items and gear earned by using tickets (claimed by the base mailbox).
  const MAIL=/^voucher-(?:(gold|items|reward)-)?(\d+)$/;
  const mailKind=m=>{const x=typeof m?.rewardKey==='string'&&MAIL.exec(m.rewardKey);return x?(x[1]||'ticket'):null;};
@@ -157,7 +157,7 @@
   try{for(const m of messages){
    for(const a of m.attachments){
     if(a.type==='regionVoucher'){addStack(a.voucher,a.quantity);out.tickets+=a.quantity;}
-    // XP attachments from before v0.161 are claimed without effect: character XP no longer exists.
+    // XP attachments from before v0.161 are claimed without effect.
     else if(a.type==='voucherXp'){}
     else if(a.type==='voucherGold'){h.gold+=a.quantity;out.gold+=a.quantity;}
    }

@@ -1,4 +1,4 @@
-/* v0.119: editable on-screen text.
+/* Editable on-screen text.
    Balance JSON `textOverrides` replaces fixed text the game shows, matched by its original wording.
    Digit runs in a source written as {#} are wildcards: "需求：LV{#}、{#} 金幣" matches every level and price,
    and {#} in the replacement inserts the numbers in order. The same original text changes everywhere.
@@ -123,7 +123,7 @@ EmberwildSteps.wrap('applyBalanceConfig','text-overrides',applyBase=>function(in
  install(overrides);
  return result;
 });
-// v0.229: no reset wrapper. Resetting re-applies the published balance through applyBalanceConfig above, which installs
+// No reset wrapper. Resetting re-applies the published balance through applyBalanceConfig above, which installs
 // its text overrides; clearing them afterwards dropped published overrides, and a refused reset still lost the custom ones.
 
 globalThis.EmberwildTextOverrides=Object.freeze({

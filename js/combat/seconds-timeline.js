@@ -8,7 +8,7 @@
 })(globalThis,function(){
   'use strict';
   const SCALE=1000000,VERSION=4;
-  // v0.264: every actor has one action interval bar. When it runs out the actor performs exactly one action — an
+  // Every actor has one action interval bar. When it runs out the actor performs exactly one action — an
   // emergency skill whose condition holds, else the ready active skill with the longest cooldown, else a basic
   // attack — and the bar restarts. Skill cooldowns count down independently in the background.
   // Heroes and companions (definitions with speedPct) use the shared speed rule (action-speed.js);
@@ -146,7 +146,7 @@
       if(value===a.speedPct)return;
       const old=this.interval(a);a.speedPct=value;this.rescaleBar(a,old);
     }
-    // v0.226 纏藤 / 束縛: the action bar starts over from now.
+    // 纏藤 / 束縛: the action bar starts over from now.
     resetBar(actorId){this.startBar(this.find(actorId));}
     context(){return {timeSeconds:seconds(this.now),timeline:this};}
     // A status with pausesBar (冰凍) freezes the action bar: the time left is kept while it lasts and resumes after it ends.

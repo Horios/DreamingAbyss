@@ -9,7 +9,7 @@
  // Members from saves older than the companion system (neither the protagonist nor a companion) cannot use class
  // skills: protagonist skills belong to the protagonist, and these heroes wait for a future unlock.
  const legacyMember=h=>!!h&&h!==player()&&h.companionId===undefined&&!!party?.members?.includes(h);
- /* v0.212: the support category is merged into active skills. Skill data keeps type 'support' as the marker of its
+ /* The support category is merged into active skills. Skill data keeps type 'support' as the marker of its
     effect engine (castSupport, supportCooldowns); for the player it is an active skill in an active slot. The player has
     no support slots: h.active holds the core skills of the active slots and h.supportSlots the support ones (both in
     active-slot positions, null elsewhere), so the combat engines read the same fields as before. */
@@ -51,7 +51,7 @@
   const battle=globalThis.EmberwildBattleConfiguration;if(battle?.active&&battle.has(h))return battle.learned(h,sk?.id);
   if(!sk||sk.disabled||!sk.jobs.includes(h.job)||sk.partnerId!=null&&sk.partnerId!==h.companionId)return false;
   if(legacyMember(h))return false;
-  // v0.172: a skill extracted onto a companion's worn token is usable by that companion, whatever its class.
+  // A skill extracted onto a companion's worn token is usable by that companion, whatever its class.
   if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h)===sk.id)return true;
   const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
   if(companion(h)){const p=globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
@@ -142,7 +142,7 @@
    const targets=sk.systemEffect==='guard'?[h]:living(),kind=sk.systemEffect==='guard'?'guard':'regen';
    for(const ally of targets){effects=effects.filter(e=>!(e.source===memberKey(h)&&e.skill===sk.id&&e.target===heroKey(ally)));effects.push({source:memberKey(h),skill:sk.id,target:heroKey(ally),kind,value:sk.power,until:partyClock+sk.duration,name:sk.name});}
   }else if(sk.systemEffect==='curse'){
-   // v0.327 詛咒：攻擊力最高的敵人受到傷害 +power、造成傷害 −power，固定持續 duration 秒。
+   // 詛咒：攻擊力最高的敵人受到傷害 +power、造成傷害 −power，固定持續 duration 秒。
    const target=[...alive].sort((a,b)=>(enemyBattleStats(b).atk||0)-(enemyBattleStats(a).atk||0))[0];
    effects=effects.filter(x=>!(x.curse&&x.target===target.id));
    for(const kind of ['damageAmp','weaken'])effects.push({source:memberKey(h),skill:sk.id,target:target.id,kind,value:sk.power,until:partyClock+sk.duration,name:sk.name,curse:true});

@@ -75,7 +75,7 @@
     else{const hs=heroTargets({...sk,maxTargets:1,meta:{...meta,target:'enemy'}});targets=hs.slice(0,1);}
     let ok=false;for(const t of targets)ok=api.apply(meta.statusId,e,t)||ok;return ok;
   }
-  /* v0.226 monster-only effects. The settings live on the skill definition (skillSystem.definitions):
+  /* Monster-only effects. The settings live on the skill definition (skillSystem.definitions):
      summonAllies: summonMonsterId, summonCount, summonKind ('normal'/'elite'). Nothing is summoned while an earlier summon of the
      same caster is still alive; summoned monsters grant no rewards (no farming by stalling the boss).
      resetBasic: one random living hero's action bar starts over. */

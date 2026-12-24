@@ -1,5 +1,5 @@
 
-/* Update 22/24: data-driven maps and dedicated elite/BOSS controls. */
+/* Data-driven maps and dedicated elite/BOSS controls. */
 (function installDynamicWorldMapMonsterSystem(){
   const cloneWorld=v=>JSON.parse(JSON.stringify(v));
 
@@ -81,7 +81,7 @@
       bossStageMode:src.bossStageMode??'fixed',bossStageRandomCount:src.bossStageRandomCount??1,
       eliteEnabled:typeof src.eliteEnabled==='boolean'?src.eliteEnabled:true,eliteChance:Number.isFinite(src.eliteChance)?src.eliteChance:(def?.eliteChance??.12),
       bossEnabled:typeof src.bossEnabled==='boolean'?src.bossEnabled:true,bossChance:Number.isFinite(src.bossChance)?src.bossChance:(def?.bossChance??.05),
-      // v0.161: the suggested equipment level for this map (advice only, never a gate). Default: the map's max level.
+      // The suggested equipment level for this map (advice only, never a gate). Default: the map's max level.
       recommendedGearLevel:Number.isInteger(src.recommendedGearLevel)&&src.recommendedGearLevel>=1&&src.recommendedGearLevel<=999?src.recommendedGearLevel:(Number.isFinite(src.max)?Math.max(1,Math.round(src.max)):(def?.recommendedGearLevel||def?.max||1))
     };
   }

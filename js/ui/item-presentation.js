@@ -74,7 +74,7 @@
     key=String(key);const g=options.gear;
     if(g)({kind,key}=gearIdentity(g));
     // A shop rule may give its offer a custom display name (商店顯示名稱).
-    // v0.206: an unidentified item shows its slot only (neutral frame, darkened slot icon with a question mark).
+    // An unidentified item shows its slot only (neutral frame, darkened slot icon with a question mark).
     const unknown=!!g?.unidentified;
     const n=unknown?unidentifiedGearName(g):options.displayName||name(kind,key,g),label=n+(options.count!==undefined?' ×'+options.count:'');
     const context=options.context||(options.mailId?'mail':'reference'),quantity=options.detailQuantity??options.count;
@@ -146,7 +146,7 @@
     }
     const virtual=virtualItem(kind,key);if(virtual)return virtual.actions?.(ref)||'';
     const k=attr(JSON.stringify(key)),hero=memberKey(pageHero('equipment')||playerHero());
-    // v0.277: unsellable materials (粉塵) show no sell controls.
+    // Unsellable materials (粉塵) show no sell controls.
     if(kind==='material'&&(key==='粉塵'||globalThis.__EMBERWILD_CAN_SELL?.('material',key)===false))return '';
     if(kind==='material')return sellRow('material',key,materialCount(key));
     if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?sellRow('gem',key,state.gems[gemIndex(key)]||0):'';
@@ -158,7 +158,7 @@
     }
     return '';
   }
-  /* v0.286: one sell row for stacks: 最小 / quantity / 最大 / 賣出; 賣出 asks for confirmation with the quantity and gold. */
+  /* One sell row for stacks: 最小 / quantity / 最大 / 賣出; 賣出 asks for confirmation with the quantity and gold. */
   function unitPrice(kind,key){
     if(kind==='material')return typeof materialSellPrice==='function'?materialSellPrice(key):0;
     if(kind==='gem')return typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(gemIndex(key)):0;
@@ -183,7 +183,7 @@
       ()=>itemDetailsAction(()=>kind==='material'?sellMaterial(key,qty):kind==='gem'?sellCatalogueGem(gemIndex(key),qty):sellInventoryItem(key,qty)),
       {title:'確認賣出',ok:'確認賣出',html:true,danger:false});
   };
-  // v0.211 grid bag: the bag's detail pane reuses the same icon, information and actions as the item dialog.
+  // Grid bag: the bag's detail pane reuses the same icon, information and actions as the item dialog.
   globalThis.__EMBERWILD_ITEM_PRESENTATION={icon,info,controls,name};
   function dialog(){let d=document.getElementById('item-detail-dialog');if(!d){d=document.createElement('dialog');d.id='item-detail-dialog';document.body.appendChild(d);}return d;}
   function renderDetail(){const d=dialog();if(selection)d.innerHTML=`<div class="item-detail-top"><span class="item-detail-art">${icon(selection.kind,selection.key,selection.g)}</span><button onclick="closeItemDetails()" aria-label="關閉道具詳細資料">關閉</button></div>${info(selection)}${controls(selection)}`;}
@@ -248,7 +248,7 @@
     if(node&&node!==hovered)showTooltip(node,false);
   });
   document.addEventListener('focusout',()=>{if(!pointerHover)hideTooltip();});
-  // v0.276 touch: a long press (0.45 s) shows the same details card; the tap that ends it does not open the item.
+  // Touch: a long press (0.45 s) shows the same details card; the tap that ends it does not open the item.
   let pressTimer=null,pressStart=null,swallowClick=false;
   const cancelPress=()=>{clearTimeout(pressTimer);pressTimer=null;};
   document.addEventListener('pointerdown',e=>{

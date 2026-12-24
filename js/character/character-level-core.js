@@ -39,7 +39,7 @@ const LEGACY_WEAPON_BY_NAME={
   '狙擊長弓':'bow','穿雲弩':'crossbow','風羽短弓':'bow',
   '炎晶杖':'staff','霜紋杖':'staff','疾風法器':'grimoire',
   '晨光權杖':'holyStaff','淨化槌':'holyStaff','祈禱法杖':'holyStaff',
-  // v0.215 weapon templates
+  // Weapon templates
   '長劍':'sword','巨斧':'axe','木杖':'staff','水晶球':'grimoire','長弓':'bow','手弩':'crossbow','權杖':'holyStaff',
   // Lv.10 荒野套裝武器
   '荒野鋼劍':'sword','破岩戰斧':'axe','砂晶法杖':'staff','秘紋法球':'grimoire','獵風長弓':'bow','疾射連弩':'crossbow','聖銀權杖':'holyStaff','鷹羽飾劍':'sword'
@@ -227,7 +227,7 @@ function skillWeaponAllowed(h,meta){
 function coreMissingRequirements(h,id,forUse=false){
   const sk=coreSkillById(h.job,id);if(!sk)return ['技能不存在'];
   const meta=runtimeCoreMetaOf(sk),reasons=[];
-  // v0.172: a skill extracted onto the companion's worn token is usable by that companion (no protagonist/partner restriction).
+  // A skill extracted onto the companion's worn token is usable by that companion (no protagonist/partner restriction).
   const tokenSkill=isCompanionHero(h)&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h),viaToken=!!tokenSkill&&globalThis.__EMBERWILD_SKILLS?.byId?.(id)?.id===tokenSkill;
   if(!viaToken&&typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(h,meta))reasons.push(meta?.partnerId==null?'主角專屬':'指定夥伴專屬');
   if(forUse&&globalThis.companionSkillDisabled?.(h,'core',id))reasons.push('技能已禁用');
@@ -331,7 +331,7 @@ function prepSaveForLegacyValidator(input){
   const out=clone(input),rows=out?.version===3?out.members:[out];
   for(const h of rows||[]){
     if(!h||typeof h!=='object')continue;
-    // v0.258: weapon and element masteries were removed; an old save's per-weapon XP is dropped.
+    // Weapon and element masteries were removed; an old save's per-weapon XP is dropped.
     delete h.mastery;
     if(h.skills&&typeof h.skills==='object')for(const id of learnedIds(h,'core'))setSkillLevel(h,'core',id,1);
     if(Array.isArray(h.supportLevels))h.supportLevels=h.supportLevels.map(v=>Number(v)>0?1:0);

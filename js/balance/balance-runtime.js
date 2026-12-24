@@ -1,5 +1,5 @@
 
-/* Update 16b: restore the shared expedition journal after later rewardGroupKill wrappers. */
+/* Restore the shared expedition journal after later rewardGroupKill wrappers. */
 const update16bRewardGroupKillBase=rewardGroupKill;
 rewardGroupKill=function(e){
   if(e?.rewarded)return;

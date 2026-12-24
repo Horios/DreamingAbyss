@@ -38,7 +38,7 @@
     state.bag.forEach((g,index)=>{
       if(EmberwildTokens.isToken(g))return;
       const level=gearRequiredLevel(g),worn=wearers.has(g.id);
-      // v0.206: unidentified gear shows only its slot and level; quality, affix and stat filters never match it and it sorts last.
+      // Unidentified gear shows only its slot and level; quality, affix and stat filters never match it and it sorts last.
       const hidden=!!g.unidentified;
       if(hidden&&(filter.job!=='all'||filter.quality!=='all'||filter.affixType||filter.stat&&filter.value!==''))return;
       if(!hidden&&filter.job!=='all'&&!gearWearableJobs(g).includes(Number(filter.job))||filter.slot!=='all'&&g.slot!==Number(filter.slot)||!hidden&&filter.quality!=='all'&&gearQualityRank(g)!==Number(filter.quality)||filter.locked!=='all'&&!!g.locked!==(filter.locked==='yes')||worn)return;
@@ -85,7 +85,7 @@
   globalThis.toggleGearInventorySelected=function(id,checked){const g=findGear(id);if(!multi||!g||!actionable(g)||!rows().some(r=>r.g.id===id))return false;if(checked)selected.add(id);else selected.delete(id);redraw();return true;};
   globalThis.selectVisibleGear=function(){if(!multi)return;selected=new Set(rows().map(r=>r.g).filter(g=>actionable(g)).map(g=>g.id));redraw();};
   globalThis.clearSelectedGear=function(){selected.clear();redraw();};
-  // v0.213 grid bag: pick by part or rarity. Only listed, actionable gear is taken; the review flow is unchanged.
+  // Grid bag: pick by part or rarity. Only listed, actionable gear is taken; the review flow is unchanged.
   globalThis.setGearInventorySelection=function(ids){if(!multi)return 0;const listed=new Set(rows().map(r=>r.g.id));selected=new Set([...ids].filter(id=>listed.has(id)&&actionable(findGear(id))));redraw();return selected.size;};
   const choose=(key,label,options)=>`<label>${label}<select aria-label="${label}" onchange="setGearInventoryFilter('${key}',this.value)">${options.map(([value,text])=>`<option value="${esc(String(value))}" ${String(value)===filter[key]?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
   const input=(key,label)=>{

@@ -1,8 +1,7 @@
 /* Account actions live in Options.
    Options are grouped into 一般, 視覺 (appearance), 存檔 (save, export, import, title) and 其他 (codes, test data). */
 (function(){
-  /* v0.283: the game menu is a fixed bar along the bottom of the screen; the old left/top/bottom choice is gone.
-     A previously saved choice is ignored and removed. */
+  /* The game menu is a fixed bar along the bottom of the screen; a left/top/bottom choice saved by an older version is removed. */
   try{localStorage.removeItem('emberwild-menu-position');}catch{}
   document.documentElement.dataset.menuPosition='desktop-bottom';
   globalThis.getMenuPosition=()=>'bottom';

@@ -1,4 +1,4 @@
-/* v0.206 monster drop rework: shared rules for the game, tests and the balance editor (no DOM, no save).
+/* Monster drop rework: shared rules for the game, tests and the balance editor (no DOM, no save).
    - monsterGear: each monster has its own pool of 1–2 general equipment forms ("form:<job>:<slot>:<index>").
      One success of the rule picks one form by weight, so adding a second form never raises the total output.
    - gemPool: map-bound gems. Normal/elite rules carry the map's single gem; boss rules carry up to three gems with weights.
@@ -47,7 +47,7 @@
     if(r.type==='monsterGear'&&r.sources?.length!==1)out.push('怪物一般裝備池只能對應一種怪物：'+r.id);
     return out;
   }
-  /* v0.215 class weights inside a monster gear pool. Weapons, armor and off-hands the player's current class can wear
+  /* Class weights inside a monster gear pool. Weapons, armor and off-hands the player's current class can wear
      weigh 70%, the others 10% (each other class); the pool keeps its forms, its total drop rate and the share of its
      accessories (worn by every class), so only pools with two class gear entries change. formOf(ref) returns the form. */
   const CLASS_WEIGHTS=Object.freeze({own:70,other:10});
@@ -112,7 +112,7 @@
     const b=settings?.baseDustByTargetTier;if(!Array.isArray(b)||b.length!==3||b.some(n=>!Number.isFinite(n)||n<0||n>1e9))out.push('寶石粉塵升級成本基準必須是 3 個非負數');
     return out;
   }
-  /* v0.213 gem salvage: one gem of tier t (1-based) gives dustByTier[t-1] gem dust. */
+  /* Gem salvage: one gem of tier t (1-based) gives dustByTier[t-1] gem dust. */
   function gemSalvageDust(settings,tier){const n=Number(settings?.dustByTier?.[tier-1]);return Number.isSafeInteger(n)&&n>=0?n:null;}
   function gemSalvageIssues(settings){
     if(settings===undefined)return [];const b=settings?.dustByTier;

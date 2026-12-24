@@ -1,5 +1,5 @@
 
-/* Update 23: compatibility fixes for dynamic maps with small custom monster pools. */
+/* Compatibility fixes for dynamic maps with small custom monster pools. */
 (function installWorldRuntimeFollowupFixes(){
   // The commission board promises three commissions. Custom maps may have only
   // one or two normal monsters, so cycle the available pool instead of silently

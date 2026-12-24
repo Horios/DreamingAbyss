@@ -1,4 +1,4 @@
-/* Tutorial contract shared by the game and the balance editor (embedded there by scripts/sync-tutorials.cjs).
+/* Tutorial contract shared by the game and the balance editor (built into its single file).
    Content (text, steps, triggers) is balance data in `tutorials`; behaviour is limited to the fixed condition, event,
    target and trigger types declared here. No free JavaScript is ever read from the data. */
 (function(root){
@@ -27,13 +27,13 @@
   activeSkillSlotted:{label:'已裝入主動槽的技能數',count:true},
   skillSlots:{label:'技能槽數量（主動／觸發／輔助）',key:'slotType',count:true},
   prologueLesson:{label:'序幕已教過的操作',key:'lesson'},
-  // v0.173: the inline onboarding (story quest 'prologue') is at this stage now; it stops holding once the stage is done.
+  // The inline onboarding (story quest 'prologue') is at this stage now; it stops holding once the stage is done.
   prologueStage:{label:'新手引導進行到',key:'stage'},
   lakeUnlocked:{label:'許願湖已解鎖'},
   socketGearWorn:{label:'主角穿著有鑲嵌孔的裝備'},
-  // v0.178: tickets held for a companion (key: companion id).
+  // Tickets held for a companion (key: companion id).
   companionTicket:{label:'持有指定夥伴的招募券',key:'companion',count:true},
-  // v0.226: the caravan story can be started from the quest page (questOffered) / has been started (questStarted).
+  // The caravan story can be started from the quest page (questOffered) / has been started (questStarted).
   questOffered:{label:'任務可以開始',key:'quest'},
   questStarted:{label:'任務已開始',key:'quest'}
  };
@@ -74,7 +74,7 @@
   'quests.board':{label:'每日委託清單',page:'quests'},
   'quests.start':{label:'委託的「開始任務」',page:'quests'},
   'header.options':{label:'頁首「設定」',page:''},
-  // v0.173: onboarding and the first visit of every system page.
+  // Onboarding and the first visit of every system page.
   'bag.starterGear':{label:'尚未穿戴的新手裝備',page:'equipment'},
   'stats.summary':{label:'戰鬥統計總覽',page:'statistics'},
   'stats.combat':{label:'戰鬥數據（傷害／承傷／治療）',page:'statistics'},
@@ -108,7 +108,7 @@
   'story.tabs':{label:'任務分類分頁',page:'story'},
   'story.card':{label:'任務卡片',page:'story'},
   'story.action':{label:'任務卡片的操作按鈕',page:'story'},
-  // v0.226: onboarding charm and gem lessons, the caravan story's start button.
+  // Onboarding charm and gem lessons, the caravan story's start button.
   'bag.storyGear':{label:'尚未穿戴的任務裝備（啟程護符）',page:'equipment'},
   'skills.firstProcSlot':{label:'第一個觸發槽',page:'skills'},
   'skills.echoChoice':{label:'技能槽視窗中的「追擊」',page:'skills'},
@@ -124,7 +124,7 @@
  const step=(id,title,body,o={})=>({id,title,text:body,page:o.page??'',target:o.target??'',placement:o.placement||'auto',advance:o.advance||{type:'next'},optional:!!o.optional,requires:o.requires||group(),onReplay:o.onReplay||'same',skipIf:o.skipIf||group()});
  function makeModule(o){return {id:o.id,title:o.title,category:o.category,type:o.type||'guide',enabled:o.enabled!==false,implemented:o.implemented!==false,description:o.description||'',trigger:{type:'pageEnter',page:'',notify:false,notifyText:'',...o.trigger},prerequisites:o.prerequisites||group(),steps:o.steps||[],completion:o.completion||{type:'steps'},replayable:o.replayable!==false,skippable:o.skippable!==false,interrupt:o.interrupt||'pause',revision:o.revision||1,reprompt:!!o.reprompt};}
 
- // v0.176: only the key systems (exploring, wearing gear, the party) keep the spotlight. The other guides are a popup that
+ // Only the key systems (exploring, wearing gear, the party) keep the spotlight. The other guides are a popup that
  // lists their steps, never takes focus and has one 「關閉」 button.
  const NOTICE_GUIDES=['skill_basics','shop_basics','quest_basics','statistics_basics','partner_basics','character_basics','worn_basics','socket_basics','boss_basics','story_basics','wishing_basics','goddess_blessing'];
  const asNotice=m=>NOTICE_GUIDES.includes(m.id)?{...m,type:'notice',steps:m.steps.map(x=>({...x,advance:{type:'next'},optional:false,onReplay:'same'}))}:m;
@@ -163,7 +163,7 @@
    step('start','接取委託','按「開始任務」接下委託。擊殺與強化等進度從接下之後開始計算。',{page:'quests',target:'quests.start'}),
    step('claim','交付','達成目標後回到這裡交付，領取委託上的獎勵。',{page:'quests',target:'quests.board'})
   ]}),
-  // v0.173: the three onboarding tasks each play a spotlight guide. They hold only while the onboarding is at that
+  // The three onboarding tasks each play a spotlight guide. They hold only while the onboarding is at that
   // stage and finish by themselves when the task is done (the onboarding then moves to its next page).
   makeModule({id:'onboarding_gift',title:'女神的贈禮',category:'equipment',description:'新手引導：在背包選擇女神送的新手武器並穿上。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueStage','gift')]),skippable:false,steps:[
@@ -171,7 +171,7 @@
    step('pick','選擇新手武器','點選這件還沒穿上的新手裝備，開啟的裝備視窗會顯示它的數值。',{page:'equipment',target:'bag.starterGear',advance:{type:'event',key:'gearSelected'}}),
    step('wear','穿上武器','按「穿戴」把武器裝上。接著穿上啟程護符。',{page:'equipment',target:'bag.wearButton',advance:{type:'event',key:'gearEquipped'}})
   ]}),
-  // v0.226: the charm's skill and sockets are taught right after the weapon (they replace the old quest 裝備技能與寶石入門).
+  // The charm's skill and sockets are taught right after the weapon (they replace the old quest 裝備技能與寶石入門).
   makeModule({id:'onboarding_charm',title:'護符與裝備技能',category:'equipment',description:'新手引導：穿上啟程護符，把護符附帶的技能「追擊」裝進觸發技能槽。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueStage','charm')]),skippable:false,steps:[
    step('pick','啟程護符','點選啟程護符。護符附帶技能「追擊」，還有兩個鑲嵌孔。',{page:'equipment',target:'bag.storyGear',advance:{type:'event',key:'gearSelected'}}),
@@ -181,7 +181,7 @@
   ]}),
   makeModule({id:'onboarding_gem',title:'鑲嵌寶石',category:'equipment',description:'新手引導：在強化視窗的寶石鑲嵌把赤焰石鑲進啟程護符的第一孔；完成後告知已獲贈第二顆赤焰石，引導關閉強化視窗並前往探索。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueStage','gem')]),skippable:false,steps:[
-   // v0.316.01: the worn slot only has 「強化」; the lesson opens the window, then the 寶石鑲嵌 tab.
+   // The worn slot only has 「強化」; the lesson opens the window, then the 寶石鑲嵌 tab.
    step('move','打開強化','女神另外給了一顆赤焰石。按護符的「強化」打開強化視窗。',{page:'worn',target:'worn.socketOpen',advance:{type:'event',key:'enhanceOpened'}}),
    step('tab','寶石鑲嵌','點選視窗上方的「寶石鑲嵌」。',{page:'worn',target:'enhance.socketTab',advance:{type:'event',key:'socketsOpened'}}),
    step('slot','選擇孔位','點選第一孔。',{page:'worn',target:'enhance.socketSlot',advance:{type:'event',key:'socketSelected'}}),
@@ -197,14 +197,14 @@
    step('enemies','敵人','敵人的生命與下一次行動的讀秒顯示在這裡。',{page:'battle',target:'battle.enemies'}),
    step('auto','自動戰鬥','戰鬥自動進行。普攻與裝入的技能會依冷卻與 MP 自動施放。打完這一場就完成首次探索。',{page:'battle',target:'battle.allies'})
   ]}),
-  // v0.178: companions join by their ticket. The onboarding hands out the priest's; the caravan story hands out 洛恩's.
+  // Companions join by their ticket. The onboarding hands out the priest's; the caravan story hands out 洛恩's.
   makeModule({id:'onboarding_helper',title:'招募牧師',category:'companions',description:'新手引導：在背包使用「夥伴招募券 - 艾琳」，讓牧師艾琳加入隊伍。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueStage','helper')]),skippable:false,steps:[
    step('items','特殊分類','按「特殊」切換到特殊道具。夥伴招募券放在這個分類。',{page:'equipment',target:'bag.itemsCategory',advance:{type:'event',key:'itemsOpened'}}),
    step('ticket','夥伴招募券','點選「夥伴招募券 - 艾琳」查看詳細資料。',{page:'equipment',target:'bag.companionTicket',advance:{type:'event',key:'itemDetailsOpened'}}),
    step('use','使用招募券','艾琳是牧師，專注隊伍治療，技能有治癒禱言、復活與神聖庇護。按「使用招募券」，艾琳就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
   ]}),
-  // v0.226: right after the priest joins, the caravan story (which hands out 洛恩's ticket) is started from the quest page.
+  // Right after the priest joins, the caravan story (which hands out 洛恩's ticket) is started from the quest page.
   makeModule({id:'caravan_quest',title:'商隊遇襲',category:'quests',description:'新手引導結束後，到任務頁開始主線「商隊遇襲」。完成後可取得「夥伴招募券 - 洛恩」。',
    trigger:{type:'pageEnter',page:'equipment'},prerequisites:group([condition('prologueDone'),condition('tutorialDone','onboarding_helper'),condition('questOffered','chapter1')]),steps:[
    step('card','主線任務','無名密林的林道上有商隊被狼群圍困，護衛洛恩正孤身擋在車前。主線任務「商隊遇襲」已經可以開始。',{page:'story',target:'story.card'}),
@@ -216,7 +216,7 @@
    step('ticket','夥伴招募券','點選「夥伴招募券 - 洛恩」查看詳細資料。',{page:'equipment',target:'bag.companionTicket',advance:{type:'event',key:'itemDetailsOpened'}}),
    step('use','使用招募券','洛恩是戰士，專注劍術輸出，技能有嘲諷、老兵喘息與破甲怒吼。按「使用招募券」，洛恩就會加入隊伍。',{page:'equipment',target:'items.useTicket',advance:{type:'event',key:'ticketUsed'}})
   ]}),
-  // v0.173: every other system page plays one spotlight guide the first time it is opened after the onboarding.
+  // Every other system page plays one spotlight guide the first time it is opened after the onboarding.
   makeModule({id:'statistics_basics',title:'戰鬥統計',category:'battle',description:'目前地圖的戰鬥場次、隊員表現與掉落紀錄。第一次進入戰鬥統計時開始。',
    trigger:{type:'pageEnter',page:'statistics'},prerequisites:group([condition('prologueDone')]),steps:[
    step('summary','統計總覽','這裡統計目前地圖完成的戰鬥場數、獲得的人物經驗與全滅次數。',{page:'statistics',target:'stats.summary'}),
@@ -244,7 +244,7 @@
    step('tokens','夥伴信物','夥伴只能穿戴一件信物。信物也可以透過技能萃取帶上裝備技能。',{page:'worn',target:'worn.tokens'}),
    step('skills','技能配置','裝備帶來的技能要到技能頁裝進技能槽才會使用。',{page:'worn',target:'worn.skillLink'})
   ]}),
-  // v0.173: the socket guide plays on the first visit to the worn page with socketed gear on (after the page guide).
+  // The socket guide plays on the first visit to the worn page with socketed gear on (after the page guide).
   makeModule({id:'socket_basics',title:'寶石鑲嵌',category:'equipment',description:'在裝備的鑲嵌孔放入寶石。第一次穿著有鑲嵌孔的裝備進入裝備與信物時開始。',
    trigger:{type:'pageEnter',page:'worn'},prerequisites:group([condition('prologueDone'),condition('socketGearWorn')]),steps:[
    step('badge','鑲嵌孔','裝備名稱旁的圓圈是鑲嵌孔。空心是空孔，有顏色的圓圈代表已放入的寶石。',{page:'worn',target:'worn.socketBadge'}),

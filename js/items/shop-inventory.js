@@ -127,7 +127,7 @@
     if(!Number.isSafeInteger(next)||next>slot.limit)return toast('庫存已達上限');
     const capacity=globalThis.__EMBERWILD_BAG_CAPACITY?.usage();
     slot.object[slot.key]=next;
-    // v0.228: a purchase that needs more slots than the bag tab has open is refused.
+    // A purchase that needs more slots than the bag tab has open is refused.
     if(capacity&&globalThis.__EMBERWILD_BAG_CAPACITY.grownOver(capacity).length){if(had)slot.object[slot.key]=old;else delete slot.object[slot.key];return toast('背包格數不足');}
     state.gold-=price;if(onSold)onSold(true);
     if(!save()){if(had)slot.object[slot.key]=old;else delete slot.object[slot.key];state.gold=gold;if(onSold)onSold(false);return;}
@@ -180,7 +180,7 @@
   function setInventoryItemCount(item,n){n=Math.max(0,Math.floor(Number(n)||0));if(item.type==='levelScroll')setMaterialCount('升級卷軸',n);else if(typeof isHealPotion==='function'&&isHealPotion(item))setHealPotionCount(item.id,n);else state.consumables[item.id]=n;}
   globalThis.__EMBERWILD_INVENTORY_STOCK={item:inventoryItemById,count:id=>{const item=inventoryItemById(id);return item?inventoryItemCount(item):0;},set:(id,n)=>{const item=inventoryItemById(id);if(!item)return false;setInventoryItemCount(item,n);return true;}};
   const inventoryItemSellPrice=item=>item.type==='levelScroll'?materialSellPrice('升級卷軸'):itemSellPrice(item.id);
-  globalThis.useInventoryItem=function(id,key){const item=inventoryItemById(id);if(!item)return;if(item.type==='levelScroll')return false;/* v0.161: level scrolls have no use; old stock is refunded on load */const h=partyMember(key);if(!h)return;if(typeof isHealPotion==='function'&&isHealPotion(item)){openHealingSettings();return;}if(inventoryItemCount(item)<1)return toast('道具數量不足');pageHeroSelection.set('equipment',key);withHero(h,()=>useSupply(id));render();};
+  globalThis.useInventoryItem=function(id,key){const item=inventoryItemById(id);if(!item)return;if(item.type==='levelScroll')return false;/* Level scrolls have no use; old stock is refunded on load */const h=partyMember(key);if(!h)return;if(typeof isHealPotion==='function'&&isHealPotion(item)){openHealingSettings();return;}if(inventoryItemCount(item)<1)return toast('道具數量不足');pageHeroSelection.set('equipment',key);withHero(h,()=>useSupply(id));render();};
   globalThis.sellInventoryItem=function(id,qty){if(globalThis.__EMBERWILD_CAN_SELL?.('item',id)===false)return toast('此消耗品不可販售');const item=inventoryItemById(id);if(!item)return;const have=inventoryItemCount(item),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const price=inventoryItemSellPrice(item),gold=state.gold;if(!Number.isSafeInteger(price*n)||gold+price*n>1e12)return toast('金幣已達上限，道具已保留');setInventoryItemCount(item,have-n);state.gold+=price*n;if(!save()){setInventoryItemCount(item,have);state.gold=gold;return;}render();toast(`已販售 ${item.name} ×${n}，獲得 ${price*n} 金幣`);};
   globalThis.inventoryMaterialIcon=function(name){
     const glyphs={'鍛鐵':['anvil','#a9c98b'],'粉塵':['sparkles','#dfbe70'],'以太鍛鐵':['anvil','#9c9df2'],'光輝碎塊':['sparkles','#dfbe70'],'升級卷軸':['scroll-text','#dfbe70']};

@@ -1,4 +1,4 @@
-/* v0.346 drop pacing at runtime: daily drop tiers and starter milestones (rules: drop-pacing-model.js).
+/* Drop pacing at runtime: daily drop tiers and starter milestones (rules: drop-pacing-model.js).
    Online play and offline settlement share this path; settlement replaces Date.now with the settled time, so its kills
    count toward the day they happened on. Region vouchers use the tiers of the day they are used on, but never count
    toward starter milestones because their kills are not part of the save's kill total. */

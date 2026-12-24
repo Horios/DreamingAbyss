@@ -1,4 +1,4 @@
-/* Responsive shell (v0.119): the phone header is one row. 成就、設定、儲存、冒險指南 fold into a ⋯ menu;
+/* Responsive shell: the phone header is one row. 成就、設定、儲存、冒險指南 fold into a ⋯ menu;
    the buttons themselves are the same elements, only moved, so their ids, badges and handlers stay. */
 (()=>{
   const compact=matchMedia('(max-width:900px)');
@@ -59,7 +59,7 @@
   }
   document.addEventListener('click',event=>{if(open&&!event.target.closest?.('#utilityMoreMenu,#utilityMoreButton'))setOpen(false);});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&open){setOpen(false);more?.focus();}});
-  /* v0.121 Detail sheets: on phones a list's detail pane is hidden until an item is tapped, then slides up from the
+  /* Detail sheets: on phones a list's detail pane is hidden until an item is tapped, then slides up from the
      bottom navigation. The pane is the page's own element (shown with CSS), so its content, ids and handlers are unchanged. */
   const phone=matchMedia('(max-width:700px)');
   const SHEETS={
@@ -126,13 +126,13 @@
   globalThis.setCreationClass=function(index){creationClass=Math.max(0,Number(index)||0);syncCreationTabs();document.querySelector('#app>.start')?.scrollTo?.(0,0);return creationClass;};
   // Desktop: the battle report column folds to a strip; the choice is kept for this browser.
   const JOURNAL_KEY='dreamingAbyss.journalCollapsed';
-  // v0.2xx: the report column starts folded; it is opened from the 戰報 button beside 冒險配置 (the choice is kept).
+  // The report column starts folded; it is opened from the 戰報 button beside 冒險配置 (the choice is kept).
   let journalChoice=null;try{const v=localStorage.getItem(JOURNAL_KEY);if(v==='1'||v==='0')journalChoice=v==='1';}catch{}
   let journalCollapsed=journalChoice??true;
   const TIP_KEY='dreamingAbyss.journalTipSeen';
   let tipSeen=false;try{tipSeen=localStorage.getItem(TIP_KEY)==='1';}catch{}
   globalThis.dismissJournalTip=function(){tipSeen=true;try{localStorage.setItem(TIP_KEY,'1');}catch{}document.querySelectorAll?.('.journal-toolbar-tip').forEach(e=>e.remove());};
-  // v0.285: the report column folds only by its own button (top of the column, or the edge tab when folded).
+  // The report column folds only by its own button (top of the column, or the edge tab when folded).
   globalThis.journalToolbarButtonHTML=()=>'';
   function syncJournalToggle(){
     document.body.classList.toggle('journal-collapsed',journalCollapsed);
@@ -190,7 +190,7 @@
     pane.dataset.key=key;
     try{pane.innerHTML='<h3>與目前穿戴比較</h3>'+compareHTML(g);}catch(error){console.warn(error);pane.remove();}
   }
-  // v0.211 grid bag: the detail pane shows the same comparison in a fold on every width.
+  // Grid bag: the detail pane shows the same comparison in a fold on every width.
   globalThis.__EMBERWILD_GEAR_COMPARE=g=>compareHTML(g);
   wide.addEventListener('change',()=>syncWideCompare());
   function syncPages(){syncJournalToggle();syncSheet(true);syncIntros();syncWideCompare();syncTokenFilters();syncBossRegions();syncCreationTabs();}
@@ -217,7 +217,7 @@
   const closeBase=closeModal;closeModal=function(...args){if(sheet==='mail')setSheet('');return closeBase(...args);};
   // Selecting an item (a tap, or a jump from another page that picks one) means its detail is wanted.
   if(typeof selectInventoryGear==='function'){const gearBase=selectInventoryGear;selectInventoryGear=function(...args){if(phone.matches)setSheet('gear');return gearBase(...args);};}
-  // v0.211 grid bag: tokens share the bag's detail pane, so they open the same sheet.
+  // Grid bag: tokens share the bag's detail pane, so they open the same sheet.
   if(typeof selectInventoryToken==='function'){const tokenBase=selectInventoryToken;selectInventoryToken=function(...args){if(phone.matches)setSheet(document.querySelector('#app .bag-detail')?'gear':'token');return tokenBase(...args);};}
   const modal=document.getElementById('modal');
   if(modal)new MutationObserver(()=>{if(sheet==='mail')syncSheet();}).observe(modal,{childList:true});

@@ -1,7 +1,7 @@
 
 (()=>{
-  // v0.277: the equipment workshop page (裝備工坊) was removed. Enhancing, rerolling, socketing and token extraction all
-  // happen in the unified gear window (gear-modal.js); the old entry points open that window instead.
+  // Enhancing, rerolling, socketing and token extraction all happen in the unified gear window (gear-modal.js);
+  // the former workshop entry points open that window.
   // Gear details as text (used by the gear window and the item hover card).
   inventoryGearDetail=function(g){
     if(!g)return `<div class="inventory-detail-empty"><b>沒有可顯示的裝備</b><p class="small">調整左側篩選條件後選擇裝備。</p></div>`;

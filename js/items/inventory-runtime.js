@@ -1,4 +1,4 @@
-/* v0.204 inventory foundation runtime.
+/* Inventory foundation runtime.
    One stack store per party holds every stackable item: materials (鍛鐵 = state.ore, 粉塵 = state.dust), gems,
    consumables and healing potions. The fields older code reads and writes (state.ore, state.dust, state.gems[i],
    state.materials[k], state.consumables[k], party.members[0].healingPotions[k]) are facades over that store: a read
@@ -199,7 +199,7 @@
      vouchers merge. Every ledger stack takes ceil(count / cap) slots of item:region-voucher's tab (消耗品). */
   function ledgerSlots(id,counts){const d=definition(id);if(!d.occupiesSlot)return [d.tab,0];return [d.tab,counts.reduce((n,c)=>n+(Number.isSafeInteger(c)&&c>0?Math.ceil(c/d.maxStack):0),0)];}
   /* Six tabs, each opening balanceSettings.inventory.capacities slots (default 100) of maxCapacities (default 3000).
-     v0.228: enforced; loot beyond the open slots is mailed (inventory-overflow.js), purchases and mail claims are refused. */
+     Enforced; loot beyond the open slots is mailed (inventory-overflow.js), purchases and mail claims are refused. */
   function slots(){
     const r=store(),loose=gearBag().filter(g=>!wearer(g)),tokens=loose.filter(g=>globalThis.EmberwildTokens?.isToken(g)).length,extra={};
     const add=([tab,n])=>{if(n)extra[tab]=(extra[tab]||0)+n;};

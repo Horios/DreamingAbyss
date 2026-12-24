@@ -1,6 +1,6 @@
-/* Progression settings validation and source documentation (character levels removed in v0.161). */
+/* Progression settings validation and source documentation. */
 (()=>{
-  // v0.161: character levels and XP were removed. Saves drop the old XP-curve snapshot fields.
+  // Saves drop the XP-curve snapshot fields written before v0.161.
   EmberwildSteps.wrap('packParty','progression-runtime',packBase=>function(){const out=packBase();if(out){delete out.progressionCurveVersion;delete out.progressionXpRequirements;}return out;});
   const validateBase=validateGameplaySettings;
   validateGameplaySettings=function(cfg){

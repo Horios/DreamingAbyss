@@ -1,5 +1,5 @@
-/* v0.172 gear skills of the forest monsters' exclusive gear.
-   - 野狼怒吼 (systemEffect 'haste', v0.196): the caster gains 狼奔, attack speed +`speedPct` percent points (18 = +18%)
+/* Gear skills of the forest monsters' exclusive gear.
+   - 野狼怒吼 (systemEffect 'haste'): the caster gains 狼奔, attack speed +`speedPct` percent points (18 = +18%)
      for `duration` seconds. It is an effect of kind 'speedPct'; recasting replaces it, it never stacks with itself.
    - 藤蔓纏繞 (systemEffect 'bind'): a random living enemy has its action bar restarted from a full interval, once.
    - passive effect key 'regenPerSecond' (no gear uses it since v0.323): while worn restores a fixed amount of HP each second,

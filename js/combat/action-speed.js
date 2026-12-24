@@ -1,4 +1,4 @@
-/* v0.264 action speed（速度）. Every unit has its own action interval bar:
+/* Action speed（速度）. Every unit has its own action interval bar:
      total bonus  = sum of every speedPct source (gear, gems, tokens, passives, skills), in percent points
      interval     = max(minInterval, base interval / (1 + bonus / 100))
    Each unit carries its own base interval and minimum interval (the speed cap). Heroes and companions take both from

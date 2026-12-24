@@ -88,7 +88,7 @@
   function makeToken(id,quality=null){const d=config.catalog.find(x=>x.id===id);if(!d)return null;const q=quality??d.quality;const g={id:uid(),type:M.TYPE,tokenId:d.id,name:d.name,slot:4,job:0,tier:1,rar:q,plus:0,affix:[],locked:false,snapshot:copy(d)};M.validateItem(g,RULES.enhanceMax);return g;}
   function addToken(g){ensureSharedGear();addGear(g);}
   globalThis.createCompanionToken=makeToken;
-  // v0.172: the skill a companion's worn token carries after a skill extraction (skill-extraction.js).
+  // The skill a companion's worn token carries after a skill extraction (skill-extraction.js).
   globalThis.__EMBERWILD_TOKEN_SKILL=h=>item(h)?.extractedSkillId||null;
   globalThis.grantConfiguredToken=function(id,rng=Math.random){
     const def=config.catalog.find(t=>t.id===id);if(!def)return null;

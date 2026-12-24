@@ -90,7 +90,7 @@ const battleStatsNewGameBase=newGame;
 newGame=function(){try{localStorage.removeItem(BATTLE_STATS_STORAGE_KEY);}catch{}activeBattleStat=null;return battleStatsNewGameBase();};
 const battleStatsResetEncounterBase=resetEncounter;
 resetEncounter=function(){activeBattleStat=null;return battleStatsResetEncounterBase();};
-// v0.161: the battle's XP column counts character XP earned by the party during the encounter.
+// The battle's XP column counts character XP earned by the party during the encounter.
 (globalThis.__EMBERWILD_LEVEL_LISTENERS??=[]).push((h,amount)=>{if(activeBattleStat&&party?.members?.includes(h))activeBattleStat.xp+=Math.max(0,Math.floor(Number(amount)||0));});
 const battleStatsAddGearBase=addGear;
 addGear=function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(globalThis.EmberwildTokens?.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);};
@@ -104,7 +104,7 @@ function aggregateCurrentMapStatistics(){
   for(let i=records.length-1;i>=0;i--)for(let j=(records[i].deaths||[]).length-1;j>=0;j--){const d=records[i].deaths[j],m=memberData.get(d.memberId??d.job);if(m&&m.recent.length<5)m.recent.push(d.cause);}
   return {records,xp,wipes,deaths,drops:[...drops.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-Hant')),memberData};
 }
-// v0.114: per-member combat data (damage / taken / healing) for the statistics page.
+// Per-member combat data (damage / taken / healing) for the statistics page.
 // The session-only 累積戰利品 list duplicated 掉落道具 (same kill drops, narrower scope), so only 掉落道具 is shown.
 function statisticsCombatDataPanel(){
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');

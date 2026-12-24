@@ -1,5 +1,5 @@
 
-/* Update 16: validation hardening for monster/drop editor round-trip. */
+/* Validation hardening for monster/drop editor round-trip. */
 const update16NormalizeGameplayBase=normalizeGameplaySettings;
 normalizeGameplaySettings=function(input){validateMonsterDropDynamicInput({balanceSettings:input});return update16NormalizeGameplayBase(input);};
 const update16ValidateGameplayBase=validateGameplaySettings;

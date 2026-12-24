@@ -1,5 +1,5 @@
-/* v0.211 Grid bag.
-   Replaces the bag page's lists and cards with one square slot per gear instance or stack. Six tabs follow the inventory
+/* Grid bag.
+   One square slot per gear instance or stack. Six tabs follow the inventory
    model (EmberwildInventory.TABS); capacity and stack limits come from EmberwildItems.slots()/definitions, never from here.
    Every item action is the existing one: gear detail is inventoryGearDetail(), tokens use the token inventory's detail,
    stacks use the item dialog's info/controls (item-presentation.js), batch sell/salvage use the existing review flows.
@@ -166,7 +166,7 @@
     setSelected(t,ref);
     const e=entries(t).find(x=>x.ref===ref);if(e?.id)selection.set(t.id+':item',e.id);
     render();
-    // v0.277: materials and gems open their details and actions in a dialog (the bag has no fixed detail pane).
+    // Materials and gems open their details and actions in a dialog (the bag has no fixed detail pane).
     if(STACK_DIALOG.has(t.id))openBagItemDialog();
     return true;
   };
@@ -201,7 +201,7 @@
     if(e.kind==='gem'){
       actions+=`<p class="small">寶石的升級與分解請到城鎮的素材製作。</p><div class="actions"><button type="button" onclick="if(document.getElementById('modal')?.open)closeModal();openTownHub('materials')">前往素材製作</button></div>`;
     }
-    const stack='';/* v0.286: the per-slot quantity / stack limit line is gone (it repeated the stock line) */
+    const stack='';/* The per-slot quantity / stack limit line is gone (it repeated the stock line) */
     return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${e.ref.startsWith('s:')&&e.id?globalThis.itemTrackButtonHTML?.(e.id)||'':''}${actions}</div></div>`;
   }
   function detailHTML(t,e){
@@ -309,12 +309,12 @@
     const pad=filtered?0:Math.max(0,cap-Math.max(used,list.length));
     const tools=t.id==='equipment'?equipmentTools():t.id==='tokens'?tokenTools():stackTools(t);
     const full=t.id==='equipment'&&state.bag.length>=RULES.bagCapacity?'<p class="gear-overflow-note" role="status">裝備已達保存上限，後續掉落的裝備會自動分解。</p>':'';
-    const cmp='';/* v0.276: the comparison opens when 穿戴 is chosen */
-    // v0.276/v0.277: equipment, tokens, materials and gems show details in a hover card and a dialog; the grid takes the full width.
+    const cmp='';/* The comparison opens when 穿戴 is chosen */
+    // Equipment, tokens, materials and gems show details in a hover card and a dialog; the grid takes the full width.
     const floating=t.id==='equipment'||t.id==='tokens'||STACK_DIALOG.has(t.id);
     const side=cmp?`<section class="inventory-compare-pane bag-compare-pane" aria-label="與目前穿戴比較" data-key="${attr([e.g.id,e.g.plus||0,party.members[0].equipped.join(',')].join('|'))}"><h3>與目前穿戴比較</h3>${cmp}</section>`:'';
     const note=filtered?`<p class="small bag-filter-note">篩選中：顯示 ${list.length} 格</p>`:'';
-    // v0.355: the only general way into the enhancement window, so it stands in the page heading on every bag tab.
+    // The only general way into the enhancement window, so it stands in the page heading on every bag tab.
     const enhance=typeof openEnhanceWindow==='function'?`<button type="button" class="primary bag-enhance-open" onclick="openEnhanceWindow(${e?.g?`'${attr(e.g.id)}'`:''})">${svg('hammer',20)}<span>強化</span></button>`:'';
     return heading('INVENTORY / 全隊共用','背包',enhance)+`<section class="panel bag-panel gear-management-panel" data-bag-category="${t.id}">${tabsHTML(usage)}<div class="bag-toolbar"><div class="bag-meta">${usageHTML(t,usage)}<span class="bag-gold">◈ ${num(state.gold)} 金幣</span></div>${tools}</div>${full}${note}<div class="bag-layout${side?' has-compare':''}${floating?' is-full':''}"><div class="bag-grid-pane"><div class="bag-grid${batch?' is-batch':''}" role="group" aria-label="${t.label}格子">${cells}${empty(pad)}</div>${!list.length&&filtered?'<p class="empty">沒有符合條件的道具。</p>':''}</div>${floating?'':`<section class="inventory-detail-wrap bag-detail" aria-label="道具詳細資訊">${detailHTML(t,e)}</section>`}${side}</div></section>`;
   }

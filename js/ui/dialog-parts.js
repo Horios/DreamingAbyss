@@ -1,4 +1,4 @@
-/* v0.353 Shared parts of the game's windows: one title row with 關閉 at the top right, and one confirmation window
+/* Shared parts of the game's windows: one title row with 關閉 at the top right, and one confirmation window
    (used in place of the browser's own confirm and prompt).
 
    askConfirm keeps the shape of confirm(): `if(!askConfirm(text,()=>doIt(id)))return false;`. The first call opens the

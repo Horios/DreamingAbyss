@@ -4,7 +4,7 @@
 
   const svg = (name, size = 18) => globalThis.__EMBERWILD_SKILL_ICONS?.svgFor?.('lucide:' + name, [], { size }) || '';
 
-  // v0.354: 城鎮 has no page of its own; it opens on the shop. 'shop', 'materials' = crafting materials, 'boss' = boss crafting.
+  // 城鎮 has no page of its own; it opens on the shop. 'shop', 'materials' = crafting materials, 'boss' = boss crafting.
   const TOWN_DEFAULT = 'shop';
   let townSubMode = TOWN_DEFAULT;
 
@@ -22,8 +22,8 @@
     return true;
   };
 
-  // v0.349: the facilities are tabs, so one opens straight from another. 許願湖 is a window and opens over the current page.
-  // v0.355: 強化工坊 is opened from the bag heading instead of from here. A locked facility keeps its tab, greyed out; pressing it shows the requirement.
+  // The facilities are tabs, so one opens straight from another. 許願湖 is a window and opens over the current page.
+  // 強化工坊 is opened from the bag heading. A locked facility keeps its tab, greyed out; pressing it shows the requirement.
   function townTabsHTML(current) {
     const locked = feature => !!feature && !!globalThis.EmberwildStages && !EmberwildStages.isUnlocked(feature);
     const tabs = [
@@ -52,7 +52,7 @@
   function buildBattleStatisticsModalHTML() {
     const statsPart = typeof globalThis.statisticsView === 'function' ? globalThis.statisticsView() : '';
     // The 戰鬥數據 section of statisticsView already lists damage / taken / healing / mitigation per member, so the
-    // contribution meter is no longer repeated above it (v0.305.01).
+    // contribution meter is not repeated above it.
     return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()" aria-label="關閉戰鬥統計">關閉</button></div>` +
       `<div class="battle-stats-modal-stack">${statsPart}</div>`;
   }

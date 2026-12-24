@@ -1,5 +1,5 @@
 
-/* Update 26: normal-map bosses are manual fixed stages unlocked by kill progress. */
+/* Normal-map bosses are manual fixed stages unlocked by kill progress. */
 (function installManualBossChallengeSystem(){
   const clone=v=>JSON.parse(JSON.stringify(v));
   const mapConfig=mi=>typeof worldMapConfig==='function'?worldMapConfig(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi];

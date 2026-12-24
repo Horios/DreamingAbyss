@@ -1,4 +1,4 @@
-/* v0.354 Page marks: #app and the main column carry data-holds, the list of page parts they contain, and the style sheets
+/* Page marks: #app and the main column carry data-holds, the list of page parts they contain, and the style sheets
    read it instead of :has(). A :has() rule on such an outer container made the browser recalculate the styles of the whole
    page for every damage number and log line inserted during combat.
    The marks are written when a page is built: by the core render, by modules that replace the page, and by the outermost

@@ -1,4 +1,4 @@
-/* v0.349 page trail: which page the back button returns to, and which page a menu category opens.
+/* Page trail: which page the back button returns to, and which page a menu category opens.
    Pure rules only (no DOM, no browser history, no storage); js/ui/page-trail.js applies them. */
 (function(root){
   'use strict';

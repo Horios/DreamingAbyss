@@ -60,7 +60,7 @@
   if(q.rewards?.gold||q.rewards?.ore||q.rewards?.items?.length||q.nextQuests?.length||q.prerequisites?.length||q.unlock?.conditions?.length)add('序章任務本身不設定獎勵、前置或後續任務');
   return out;
  }
- /* Chapters (v0.153): quests with a `chapter` field are played by the chapter runtime. Their numbers are ids the
+ /* Chapters: quests with a `chapter` field are played by the chapter runtime. Their numbers are ids the
     runtime looks up (scenes, temporary allies, the companion template), so a text or empty value is refused here. */
  const cid=v=>typeof v==='string'&&/^[a-z0-9-]{1,60}$/.test(v);
  const CHAPTER_ACTIONS=['','allies','talk','recruit'],CHAPTER_ALLY_IDS=['story-ally-1','story-ally-2','story-ally-3'];

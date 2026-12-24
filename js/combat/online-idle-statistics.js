@@ -10,7 +10,7 @@
    - An encounter is credited when the next encounter spawns in the same region while exploration keeps
      running. Its time is that spawn-to-spawn cycle (fight, recovery and the next spawn), so every rate is
      per real exploration time, not per animation or skill time.
-   - Rewards are read while they are granted (awardXP, gold and inventory deltas inside rewardGroupKill,
+   - Rewards are read while they are granted (gold and inventory deltas inside rewardGroupKill,
      gear appended by addGear). Ticket redemptions must never run inside rewardGroupKill of a live
      encounter, so redeemed rewards cannot feed back into these statistics.
 
@@ -19,7 +19,7 @@
      death, a stop, a map/difficulty change, a configuration change or a gap longer than 10 minutes
      discards the unfinished run: such time is not sustained idle efficiency.
    - A completed run becomes a candidate snapshot. It replaces the stored one only when its earnings are
-     higher (gold per hour; character XP was removed in v0.161).
+     higher (gold per hour).
    - A region without 30 minutes of online records samples the first 30 minutes of an offline replay
      instead (source 'offline'). That replay still settles its full time as before.
    - The snapshot keeps the configuration key, levels, consumed items and active timed boosts, so the
@@ -113,7 +113,7 @@
   agg.ms+=cycle;agg.battles++;if(e.result==='wipe')agg.wipes++;agg.deaths+=e.deaths;agg.xp+=e.xp;agg.gold+=e.gold;agg.goldLost+=e.goldLost;
   for(const field of COUNTS)for(const k in e[field])if(k in agg[field]||Object.keys(agg[field]).length<RULES.maxKeys)add(agg[field],k,e[field][k]);
  };
- // v0.161: no character XP; a sample is better when it earns more gold per unit of time.
+ // A sample is better when it earns more gold per unit of time.
  const better=(a,b)=>!b||a.gold*b.ms>b.gold*a.ms;
  function region(data,key,at){return data.regions[key]??={map:Number(key.split(':')[0]),difficulty:Number(key.split(':')[1]),first:at,last:0,total:empty(),snapshot:null};} // index-ok: 執行期「地圖位置:難度」，存檔由 save-id-codec eachMapKeyed 轉 id
  function sample(e,cycle){

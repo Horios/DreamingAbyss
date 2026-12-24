@@ -1,5 +1,5 @@
 
-/* Update 17: editable main-screen/interface copy. */
+/* Editable main-screen/interface copy. */
 const UI_TEXT_DEFAULTS={"browserTitle":"夢淵 · Dreaming Abyss","gameTitle":"夢淵","gameSubtitle":"DREAMING ABYSS","chapterTitle":"","chapterSubtitle":"","homeEyebrow":"DREAMING ABYSS · 選擇你的遠征者","homeTitle":"","homeDescription":"一場沒有主線束縛的遠征。探索、收集、雕琢你的技能。\n擊敗各地首領開放新地圖。","homeFooter":"自動存檔 · 無離線戰鬥"};
 let UI_TEXT=structuredClone(UI_TEXT_DEFAULTS);
 function normalizeUIText(input){
@@ -71,7 +71,7 @@ try{
 // equipment pane at right.
 let inventorySelectedGearId=null;
 function selectInventoryGear(id){inventorySelectedGearId=id;render();}
-// v0.180: the bag never lists worn equipment; worn items are managed on 裝備與信物 and in the forge.
+// The bag never lists worn equipment; worn items are managed on 裝備與信物 and in the forge.
 
 (function installCompactInventoryStyles(){
   const style=document.createElement('style');
@@ -115,8 +115,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   document.head.appendChild(style);
 })();
 
-
-// Update 18: final gameplay integration fixes.
 // Later reward/combat wrappers had replaced the pending-loot wrapper and the
 // defeat branch stopped exploration. Keep these behaviors attached to the final
 // installed functions so future view-only overrides do not bypass them.
@@ -171,8 +169,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   }
 })();
 
-// Update 19: full functional-audit consistency fixes.
-// These patches keep persisted state, configurable rules and player-facing text
+// These steps keep persisted state, configurable rules and player-facing text
 // aligned with the final functions installed by all earlier update layers.
 (function installFullFunctionalAuditFixes(){
   function clampQualityRank(value){return Math.max(0,Math.min(3,Math.round(Number(value)||0)));}
@@ -219,7 +216,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     toast(armor?`獲得 ${AFFIX_RANK[gearQualityRank(armor)]} ${equipmentDisplayName(armor)}、${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`:`獲得 ${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`);
   };
 
-
   // Configured ordinary equipment drops also describe "fine/rare" quality.
   // Preserve all non-equipment reward behavior and only repair this mapping.
   if(typeof grantConfiguredDrop==='function'){
@@ -236,7 +232,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     };
   }
 
-
   // Battle descriptions must report the same configurable group size and pacing
   // that spawnGroup()/tick() actually use.
   if(typeof battleView==='function'){
@@ -249,7 +244,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
     });
   }
 
-
   // Final-boss completion text should follow configurable level caps as the
   // actual progression code does.
   if(typeof note==='function'){
@@ -261,9 +255,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   }
 
 })();
-
-
-
 
 // The first save-load pass runs before late gameplay modules are installed. Run
 // one final hydration unconditionally so fields introduced by late modules are

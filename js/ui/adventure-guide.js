@@ -1,4 +1,4 @@
-/* v0.310 冒險指南：取代先前層層包裝的 guideView，內容整理自各系統的教學提示。 */
+/* 冒險指南：取代先前層層包裝的 guideView，內容整理自各系統的教學提示。 */
 (()=>{
   const S=(title,items)=>`<section class="panel adventure-guide-section"><h2>${title}</h2><ul>${items.map(([h,t])=>`<li><b>${h}</b>：${t}</li>`).join('')}</ul></section>`;
   globalThis.guideView=function(){

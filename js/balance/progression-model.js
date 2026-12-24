@@ -1,4 +1,4 @@
-/* Class base stats, monster and reward formulas (character levels removed in v0.161). Embedded in the standalone balance editor. */
+/* Class base stats, monster and reward formulas. Embedded in the standalone balance editor. */
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;
@@ -166,7 +166,7 @@
   }
   function applyDefaults(settings){return mergeDefaults(settings,defaults.settings);}
   function applyClassDefaults(cls,job){Object.assign(cls,copy(defaults.classes[job]));return cls;}
-  // Character levels were removed (v0.161): a class's natural stats are its fixed initial stats.
+  // A class's natural stats are its fixed initial stats.
   function naturalStats(cls){
     const initial=cls.initialStats||cls,out={};
     for(const key of ['hp','atk','def'])out[key]=Math.max(key==='def'?0:1,Math.round(Number(initial[key]||0)));
@@ -198,7 +198,7 @@
     const difficulty=settings.difficulty.modes[mode]?.goldMultiplier??1;
     return Math.max(0,Math.floor(base*mult*difficulty));
   }
-  /* v0.266 fixed equipment stats: an item's base is a fixed white value per slot (no tier, no strength grade) and each
+  /* Fixed equipment stats: an item's base is a fixed white value per slot (no tier, no strength grade) and each
      enhancement level adds a fixed cumulative amount from the enhancement table, only to the base stats the item already
      has. The table row holds one column per profile: weapon (attack), armor (HP / defense), attackHp (off-hands and
      accessories with attack and HP) and defense (an off-hand whose base is defense, e.g. 皮盾). */

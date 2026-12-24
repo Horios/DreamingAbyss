@@ -6,7 +6,7 @@
   // The story pages render under the shared tab id 'story'; it belongs to the 任務 category like story-main.
   const groupOf=id=>globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id===(id==='story'?'story-main':id)))?.id;
   const shortcutIndex=button=>shortcuts().indexOf(button.dataset.navGroup);
-  // reportOpen (v0.087): on phones the battle journal is not part of the page; a 戰況 button in the header opens it as a full-screen dialog.
+  // reportOpen: on phones the battle journal is not part of the page; a 戰況 button in the header opens it as a full-screen dialog.
   let reportOpen=false,menuOpen=false,journalOpen=false,lootOpen=false,lootScroll=0,menuScroll=0,pendingSkill=null,journalSeen=false;
   function sync(){
     const main=document.querySelector('#app>.layout>main');
@@ -53,7 +53,7 @@
     if(reportButton){const status=journal?.querySelector('.journal-title-row .tag')?.textContent||'';const text='戰況'+(status?' · '+status:'');if(reportButton.textContent!==text)reportButton.textContent=text;reportButton.setAttribute('aria-expanded',String(reportOpen));}
     if(!mobile.matches)reportOpen=false;
     if(journal){
-      // The phone journal no longer sits inside the battle page; it lives only in the 戰況 dialog.
+      // The phone journal lives only in the 戰況 dialog, not in the battle page.
       const layout=document.querySelector('#app>.layout');
       journal.classList.remove('mobile-inline-battle-journal');
       if(layout&&journal.parentElement!==layout)layout.appendChild(journal);
@@ -86,7 +86,7 @@
   sharedBattleJournal=function(){
     const html=journalBase();if(!html)return html;
     const at=html.indexOf('>')+1,live=html.indexOf('<div id="liveLog"'),resizer=html.indexOf('<div class="journal-resizer"'),loot=html.indexOf('<details class="journal-loot-compact"');
-    // v0.114: without the loot block (moved to 戰鬥統計) keep the same report wrapper around the battle log.
+    // Without the loot block (moved to 戰鬥統計) keep the same report wrapper around the battle log.
     if(live<0)return html;
     if(resizer<0||loot<0){const end=html.lastIndexOf('</section>');return html.slice(0,at)+`<section class="mobile-journal-report"><button type="button" class="mobile-journal-toggle" aria-controls="mobileJournalBody" aria-expanded="${journalOpen}" onclick="toggleMobileJournal()">戰鬥紀錄</button>`+html.slice(at,live)+`<div id="mobileJournalBody" class="mobile-journal-body">`+html.slice(live,end)+'</div></section></section>';}
     let lootHTML=html.slice(loot,html.lastIndexOf('</section>'));

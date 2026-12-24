@@ -1,6 +1,5 @@
 
 (()=>{
-/* STATUS_PURE_START */
 const STATUS_SCHEMA_VERSION=1;
 const STATUS_TAGS=['modifier'];
 const STATUS_MODIFIER_KINDS=['damageSpread'];
@@ -35,7 +34,6 @@ function statusPureSelfTest(){
   const normalized=samples.map(normalizeStatusDefinition),issues=normalized.flatMap(validateStatusDefinition);
   return {schema:STATUS_SCHEMA_VERSION,ok:issues.length===0&&normalized[0].duration===99&&normalized[0].modifiers.length===3,issues,summary:normalized.map(s=>({id:s.id,duration:s.duration,tags:s.tags}))};
 }
-/* STATUS_PURE_END */
 
 const STATUS_TARGETS=['enemy','enemies','self','weakest','allies'];
 const STATUS_TARGET_LABELS={enemy:'目前敵人',enemies:'敵方全體',self:'自己',weakest:'生命比例最低隊友',allies:'我方全體'};
@@ -82,8 +80,6 @@ function customStatusTooltip(def){
  if(def.permanent)bits.push('永久');
  return bits.join('；')||'狀態效果';
 }
-
-
 
 const statusCastBase=castPartySkill;
 castPartySkill=function(h,id,v){
@@ -133,8 +129,7 @@ if(typeof resetBalanceJSON==='function'){
 // A saved balance file may have been loaded by earlier compatibility layers before this extension installed.
 try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.schema===BALANCE_SCHEMA){statusDefinitions=normalizeStatusList(saved.statusDefinitions);attachStatusSkillExtras(saved);}}catch(e){console.warn('自訂狀態資料還原失敗',e);}
 
-
-/* ADVANCED_COUNTED_STATUS_EXTENSION */
+/* Ranked targets and counted statuses. */
 for(const mode of ['rankedAllies','rankedEnemies'])if(!STATUS_TARGETS.includes(mode))STATUS_TARGETS.push(mode);
 Object.assign(STATUS_TARGET_LABELS,{rankedAllies:'依能力排序的我方單位',rankedEnemies:'依能力排序的敵方單位'});
 const ADVANCED_STATUS_TARGET_STATS=['attack','defense','maxHp','currentHp','missingHp','shield','level','crit'];

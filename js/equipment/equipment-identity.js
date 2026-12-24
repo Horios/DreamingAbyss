@@ -1,12 +1,12 @@
 
-/* Equipment identity v3 (v0.266).
+/* Equipment identity v3.
    Normal gear: a fixed white base per slot plus the template's fixed effects. There is no equipment tier and no
-   strength grade (T1～T10); the former 強度重鑄石 is removed. Enhancement adds fixed values (enhancement-rules.js).
+   strength grade (T1～T10). Enhancement adds fixed values (enhancement-rules.js).
    Boss gear: one exclusive profile supplies three fixed effects alongside rerollable affixes.
 */
 (()=>{
   const clone=v=>JSON.parse(JSON.stringify(v));
-  // v0.266: the strength-grade reroll item (強度重鑄石) is gone; old saves and documents drop it.
+  // The strength-grade reroll item (強度重鑄石) is gone; old saves and documents drop it.
   const LEGACY_REROLL_TYPE='gearTierReroll',LEGACY_REROLL_ID='power_tier_reroll';
   const legacyReroll=x=>x?.id===LEGACY_REROLL_ID||x?.type===LEGACY_REROLL_TYPE||x?.key===LEGACY_REROLL_ID;
   const VALID_ELEMENTS=new Set(['physical','fire','ice','wind','light','shadow']);
@@ -17,7 +17,7 @@
     attackPct:'角色總攻擊力',restHp:'戰鬥外回血',restMp:'戰鬥外回魔',crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamagePct:'對 BOSS 傷害',speedPct:'速度',
     allCooldownReduction:'全主動技能冷卻',dropRateBonus:'掉寶率',elementDamagePct:'屬性傷害',elementResistPct:'屬性抗性',raceDamagePct:'種族增傷',skillEffectPct:'核心技能效果',skillCooldownReduction:'核心技能冷卻／觸發',skillDamagePct:'技能傷害',cooldownPct:'技能冷卻'
   };
-  // v0.239: only the first map ships, and its BOSS gear (region 0, family 0, low tier) reads legacy_low_0.
+  // Only the first map ships, and its BOSS gear (region 0, family 0, low tier) reads legacy_low_0.
   const DEFAULT_BOSS_AFFIXES=[
     {id:'legacy_low_0',group:'legacy',family:0,high:false,name:'古木誓約',effects:[{key:'gearAtkPct',value:10},{key:'lifesteal',value:4},{key:'bossDamagePct',value:8}]},
     {id:'legacy_low_2',group:'legacy',family:2,high:false,name:'遺跡魔石',effects:[{key:'gearHpPct',value:15},{key:'flatDefense',value:4},{key:'bossDamagePct',value:10}]}
@@ -27,9 +27,9 @@
   function finite(v,d,min=-Infinity,max=Infinity){v=Number(v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;}
   function normalizeEffect(src,allowed,def){
     const fallback=clone(def);
-    // v0.196: 旅人 used to advance the next action one step; it is now 疾行 (+3% attack speed per stack).
+    // 旅人 used to advance the next action one step; it is now 疾行 (+3% attack speed per stack).
     if(src?.key==='basicAdvanceNextRound'&&allowed.has('basicAttackSpeedStack'))return {key:'basicAttackSpeedStack',value:3};
-    // v0.264: the old attack speed effect (attackSpeedPct, 普攻速度) is now speed (speedPct, 速度) with the same value.
+    // The old attack speed effect (attackSpeedPct, 普攻速度) is now speed (speedPct, 速度) with the same value.
     if(src?.key==='attackSpeedPct')src={...src,key:'speedPct'};
     if(!src||typeof src!=='object'||Array.isArray(src)||!allowed.has(src.key))return fallback;
     const key=src.key;
@@ -68,7 +68,7 @@
     src=src&&typeof src==='object'&&!Array.isArray(src)?src:{};
     const out=clone(DEFAULT_POWER);
     out.schemaVersion=5;
-    // v0.215: prefixes / suffixes of older documents are dropped; v0.266: so are strength grades and the reroll item.
+    // Prefixes / suffixes of older documents are dropped; so are strength grades and the reroll item.
     out.bossAffixes=normalizeBossAffixes(src.bossAffixes,src.seriesPrefixes);
     return out;
   }
@@ -153,11 +153,11 @@
   function ensureGearIdentityMeta(g){
     if(EmberwildTokens.isToken(g))return g;
     if(!g||typeof g!=='object'||g.slot===undefined)return g;
-    // v0.266: no equipment tier and no strength grade; the base is recomputed from the current fixed rules.
+    // No equipment tier and no strength grade; the base is recomputed from the current fixed rules.
     delete g.tier;delete g.powerTier;delete g.baseSnapshot;delete g.baseRuleVersion;
     // Gear enhanced past its cap in an old save is lowered to the cap.
     const cap=globalThis.__EMBERWILD_ENHANCE?.itemMax?.(g);if(Number.isInteger(cap)&&(g.plus||0)>cap)g.plus=cap;
-    // v0.215: the prefix/suffix system was removed; owned gear drops its old names and effects.
+    // The prefix/suffix system was removed; owned gear drops its old names and effects.
     delete g.prefixId;delete g.suffixId;
     if(g.boss!==undefined){
       if(!Array.isArray(g.affix))g.affix=[];
@@ -199,7 +199,7 @@
     if(key==='elementDamagePct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
     if(key==='elementResistPct')return (ELEMENTS[effect.element]||effect.element)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
     if(key==='raceDamagePct')return '對'+(RACES[effect.race]||effect.race)+' '+label+' '+(Number(value)>=0?'+':'')+Number(value)+'%';
-    // v0.215 weapon base effects use the weapon wording: 技能傷害＋5%、技能冷卻－5%、防禦力＋5%.
+    // Weapon base effects use the weapon wording: 技能傷害＋5%、技能冷卻－5%、防禦力＋5%.
     if(key==='skillDamagePct')return '技能傷害'+(Number(value)>=0?'＋':'－')+Math.abs(Number(value))+'%';
     if(key==='cooldownPct')return '技能冷卻'+(Number(value)>=0?'－':'＋')+Math.abs(Number(value))+'%';
     if(key==='defensePct'&&effect.source==='base')return '防禦力'+(Number(value)>=0?'＋':'－')+Math.abs(Number(value))+'%';
@@ -290,7 +290,7 @@
     return lv<WILDERNESS_BLESSING.targetLevel;
   }
 
-  // v0.266: every piece of gear has the same fixed white base for its slot. A defense off-hand template (皮盾) has
+  // Every piece of gear has the same fixed white base for its slot. A defense off-hand template (皮盾) has
   // defense only. Starter pack weapons keep their configured attack.
   function rawTierStats(g){
     const B=k=>Math.max(0,Number(GS('equipment.baseStats.'+k,0))||0);
@@ -479,7 +479,7 @@
     if(attackBox.hp)v.hp*=1+attackBox.hp/100;
     if(attackBox.defense)v.def*=1+attackBox.defense/100;
     v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit);v.pierce=Math.min(GAME_BALANCE.combat.statCaps.pierce,v.pierce);v.defenseIgnore=Math.min(GAME_BALANCE.combat.statCaps.defenseIgnore??.75,v.defenseIgnore);v.evasion=Math.min(GAME_BALANCE.combat.statCaps.evasion,v.evasion);v.lifesteal=Math.min(GAME_BALANCE.combat.statCaps.lifesteal,v.lifesteal);
-    // v0.196: no speed points; equipment fixed effects and companion passives add attack speed percent points.
+    // No speed points; equipment fixed effects and companion passives add attack speed percent points.
     v.speedPct=speedPct;
     for(const k of ['hp','atk','def'])v[k]=Math.round(v[k]);
     if(passives.length){v.hp=Math.max(1,v.hp);v.atk=Math.max(0,v.atk);v.def=Math.max(0,v.def);v.critDamage=Math.max(1,v.critDamage);}
@@ -493,7 +493,7 @@
     for(const g of ordered){const hit=identityEffectEntriesForGear(g).find(e=>e.key==='basicElement'&&VALID_ELEMENTS.has(e.value));if(hit)return hit.value;}
     return 'physical';
   };
-  // v0.196 疾行: each hero basic attack adds one stack (attack speed +value% per stack) for durationSeconds, up to maxStacks;
+  // 疾行: each hero basic attack adds one stack (attack speed +value% per stack) for durationSeconds, up to maxStacks;
   // another basic attack refreshes the duration. Several items with the effect do not add up: the largest value is used.
   function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.DreamingAbyssSecondsCombat?.config?.().speedRule?.basicStack||{})};}
   function basicStackPct(h){return Math.max(0,...identityEffectsForHero(h).filter(e=>e.key==='basicAttackSpeedStack').map(e=>Number(e.value)||0));}
@@ -519,7 +519,6 @@
 
   heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
   partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
-
 
   function sourceDifficulty(g){return MODES[Math.max(0,Math.min(2,Number(g?.difficulty)||0))]?.name||'普通';}
   const PANEL_KEYS=['atk','hp','def'];
@@ -617,7 +616,7 @@
   };
   // Equipment-owned bonuses are totals in their own units, never an estimate of
   // character attack or combat power. Keep random-affix rules available above.
-  /* v0.215 weapon base: every general weapon template states its base in one block, in this order and wording:
+  /* Weapon base: every general weapon template states its base in one block, in this order and wording:
      攻擊力：<this item's attack> / 速度：<actions per second of the wearing class with this weapon's base speed> 次／秒
      / 技能傷害＋X% / 技能冷卻－X% / 防禦力＋X% (only the ones the template has). */
   const WEAPON_BASE_TEXT_KEYS=['skillDamagePct','cooldownPct','defensePct'];

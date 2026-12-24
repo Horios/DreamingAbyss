@@ -26,7 +26,7 @@
     for(const [job,cls] of (doc.classes||[]).entries())for(const [index,sk]of (cls.skills||[]).entries())add('skill','core:'+job+':'+index,sk.name);
     for(const [job,list]of (doc.supportSkills||[]).entries())for(const [index,sk]of list.entries())add('skill','support:'+job+':'+index,sk.name);
     for(const item of doc.items||[])add('item',item.id,item.name,item);add('item','level_scroll','升級卷軸');
-    // v0.178: every companion can have a ticket (the story hands some out), whatever its unlock rule or visibility.
+    // Every companion can have a ticket (the story hands some out), whatever its unlock rule or visibility.
     for(const p of doc.companions||[])add('item','companion-ticket-'+p.id,'夥伴招募券 - '+p.name);
     for(const key of ['鍛鐵','粉塵','以太鍛鐵','光輝碎塊','寶石粉塵'])add('material',key,key);
     for(const r of doc.balanceSettings?.economy?.materialPrices||[])if(r.key!=='升級卷軸')add('material',r.key,r.key);
@@ -239,7 +239,7 @@
       if(r.kind==='equipment'&&(r.salvageRewards||[]).some(x=>['ore','dust'].includes(x.type)||x.type==='material'&&['粉塵','鍛鐵'].includes(x.key)))errors.push('裝備自訂分解不得設定粉塵或鍛鐵：'+id);
       if(r.salvageRewards!==undefined){if(!['equipment','token'].includes(r.kind)||!Array.isArray(r.salvageRewards)||r.salvageRewards.length>20)errors.push('個別分解產物只能設於裝備／信物，最多 20 筆：'+id);else for(const x of r.salvageRewards)if(!x||!['ore','dust','material','item','potion','gem'].includes(x.type)||typeof x.key!=='string'||!Number.isSafeInteger(x.quantity)||x.quantity<1||x.quantity>999||x.type==='material'&&(!x.key.trim()||['__proto__','constructor','prototype'].includes(x.key))||x.type==='item'&&!customItemIds.has(x.key)||x.type==='gem'&&x.key!=='random'&&GemIds.index(x.key)<0)errors.push('個別分解產物名稱、數量或引用無效：'+id);}
       if(r.description!==undefined&&(typeof r.description!=='string'||r.description.length>2000))errors.push('道具圖示說明必須是最多 2000 字的文字：'+id);
-      // v0.204: per-item stack overrides (maxStack, stackable, occupiesSlot). Category defaults live in balanceSettings.inventory.
+      // Per-item stack overrides (maxStack, stackable, occupiesSlot). Category defaults live in balanceSettings.inventory.
       errors.push(...stackOverrideIssues(r));
       const type=r.iconType,valid=typeof type==='string'&&(type==='auto'||(type.startsWith('custom:')?custom.has(type.slice(7)):library?(type==='none'||library.hasIcon(type)):/^(?:lucide:)?[a-z][a-z0-9-]*$/.test(type)));
       if(!valid)errors.push('道具圖示引用不存在或無效的圖示：'+id);

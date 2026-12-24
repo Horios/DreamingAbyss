@@ -1,5 +1,4 @@
-/* 地圖探索的現行規則：地圖開放、任務地區、遭遇生成與擊殺獎勵。
-   原本與已刪除的最終關卡寫在同一檔（final-map.js），v0.333 起只保留一般地圖。 */
+/* 地圖探索的現行規則：地圖開放、任務地區、遭遇生成與擊殺獎勵。 */
 (function installMapRuntime(){
   const singleCanVisit=function(mi,s=state){return mapUnlocked(mi,s);};
   solo.canVisit=singleCanVisit;
@@ -20,7 +19,7 @@
     state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);
     const gold=EmberwildProgression.enemyGold(GAMEPLAY_SETTINGS,e.lv,e.kind,mode);
     state.gold+=gold;
-    /* v0.206: no direct 粉塵 from monsters (the former per-kill base material). */
+    /* Monsters give no 粉塵 directly. */
     rollConfiguredDrops(e);awardEther(e);
     state.hp=Math.min(stats().hp,state.hp+stats().hp*r.postVictoryHeal);state.shield=0;note(`擊敗 ${combatEnemyName(e)}（${d.name}）· ${gold} 金幣`);enemy=null;
     save();

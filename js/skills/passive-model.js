@@ -26,7 +26,7 @@
       assert(['buff','debuff'].includes(kind)&&Object.hasOwn(targets,target),'被動分類或目標無效：'+d.id);
       assert(Array.isArray(d.effects)&&(d.effects.length>=1||d.eventPassive)&&d.effects.length<=32,'被動需要 1～32 個效果：'+d.id);
       const effects=d.effects.map(e=>{
-        // v0.196: the fixed speed effect became attack speed percent points; older documents keep their value.
+        // The fixed speed effect became attack speed percent points; older documents keep their value.
         if(e?.key==='speed'||e?.key==='attackSpeedPct')e={...e,key:'speedPct'};
         assert(e&&Object.hasOwn(labels,e.key)&&Number.isFinite(e.value)&&Math.abs(e.value)<=1e6,'被動效果無效：'+d.id);
         assert(target==='enemies'?enemyKeys.includes(e.key):!enemyKeys.includes(e.key),'被動效果與目標不相容：'+d.id);

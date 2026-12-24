@@ -1,4 +1,4 @@
-/* v0.204 inventory foundation: item definitions, stack storage and slot counting.
+/* Inventory foundation: item definitions, stack storage and slot counting.
    Pure data model shared by the game runtime, tests and the balance editor. It never touches the DOM or the save.
 
    Item identity is the catalogue id used by inventoryIcons: "material:<name>", "gem:<index>", "item:<id>".

@@ -1,5 +1,5 @@
-/* v0.285 Left column: on desktop screens with room, a fixed-width column sits left of the game area.
-   v0.305: it shows only 總覽 and has no tabs; pages always open in the centre.
+/* Left column: on desktop screens with room, a fixed-width column sits left of the game area.
+   It shows only 總覽 and has no tabs; pages always open in the centre.
    總覽 holds the character summary, gold, bag use, tracked items, tracked quests and the foldable daily commissions.
    When the centre is not the exploration page it shows a 返回探索 bar. The report column stays on the right and only
    folds by its own button.
@@ -8,7 +8,6 @@
    Item tracking: stackable items can be tracked (at most MAX_TRACKED kinds, kept in the save as party.trackedItems). */
 (()=>{
   const MIN_MAIN=760,MIN_VIEWPORT=901,MAX_TRACKED=8;
-  // v0.305: the column shows only 總覽. Every page opens from the centre's own entries; the column has no tabs.
   const VIEWS={overview:()=>overviewHTML()};
   let dock='overview',scrollTop=0;
   const desktop=matchMedia(`(min-width:${MIN_VIEWPORT}px)`);
@@ -36,8 +35,7 @@
     return tab;
   }
 
-
-  /* ---------- draggable column widths (v0.286) ----------
+  /* ---------- draggable column widths ----------
      Two handles: between the left column and the game area, and between the game area and the open report column.
      Widths stay within limits, never squeeze the game area below MIN_MAIN, and are kept for this browser.
      Text size never changes; pages reflow (cards wrap, grids drop columns) at the new width. */
@@ -198,7 +196,7 @@
     let el=layout.querySelector(':scope>main.side-dock');
     if(!on){el?.remove();return;}
     const html=headerHTML()+`<div class="side-dock-body">${viewHTML(dock)}</div>`;
-    // v0.310: a redraw rebuilds the layout, so the column is new each time; its scroll position is kept by a listener.
+    // A redraw rebuilds the layout, so the column is new each time; its scroll position is kept by a listener.
     if(!el){el=document.createElement('main');el.className='side-dock';el.dataset.dock='left';el.setAttribute('role','complementary');el.setAttribute('aria-label','左側欄');el.addEventListener('scroll',()=>{scrollTop=el.scrollTop;},{passive:true});layout.appendChild(el);}
     if(el.__html!==html){el.innerHTML=html;el.__html=html;}
     if(el.scrollTop!==scrollTop)el.scrollTop=scrollTop;

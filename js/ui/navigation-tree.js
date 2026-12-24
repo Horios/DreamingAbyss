@@ -11,7 +11,7 @@
   };
   const RETIRED=new Set(['guide','statistics','forge','crafting','shop','wishingLake']);
   const TOWN_SUBVIEWS=new Set(['town','crafting','shop','wishingLake']);
-  // v0.349: one category per main activity, most used pages first. 背包 stands alone so it always opens in one press.
+  // One category per main activity, most used pages first. 背包 stands alone so it always opens in one press.
   const DEFAULTS={version:VERSION,groups:[
     {id:'explore',label:'探索',expanded:false,pages:[['battle','荒野探索']]},
     {id:'bag',label:'背包',expanded:false,pages:[['equipment','背包']]},
@@ -40,7 +40,7 @@
       for(let i=groups.length-1;i>=0;i--)if(!groups[i].pages.length)groups.splice(i,1);
     }
     if(!pageIds.has('bestiary')){const g=groups.find(x=>x.id==='codex')||groups.find(x=>x.id==='missions')||groups[groups.length-1];g.pages.push({id:'bestiary',label:'怪物圖鑑'});pageIds.add('bestiary');}
-    // v0.309 天賦樹 joins 整備 right after 技能.
+    // 天賦樹 joins 整備 right after 技能.
     if(!pageIds.has('talents')){const g=groups.find(x=>x.pages.some(p=>p.id==='skills'))||groups.find(x=>x.id==='team')||groups[0];const at=g.pages.findIndex(p=>p.id==='skills');g.pages.splice(at<0?g.pages.length:at+1,0,{id:'talents',label:'天賦樹'});pageIds.add('talents');}
     if(!pageIds.has('town')){groups.splice(Math.min(2,groups.length),0,{id:'town',label:'城鎮',expanded:false,pages:[{id:'town',label:'城鎮'}]});pageIds.add('town');}
     const missing=Object.keys(PAGES).filter(id=>!pageIds.has(id));
@@ -55,7 +55,6 @@
     if(page.id==='town')return TOWN_SUBVIEWS.has(current);
     return current===page.id;
   }
-  // v0.305: every entry opens its page in the centre; the left column only shows 總覽.
   function action(page){
     if(page.id.startsWith('story-'))return `openStory('','${page.id.slice(6)}')`;
     return `setTab('${page.id}')`;
@@ -65,7 +64,7 @@
   }
 
   const icons={bestiary:'book-open-text',wishingLake:'waves',battle:'swords',statistics:'chart-no-axes-combined',shop:'store',guide:'book-open',roster:'users',partnerRoster:'contact',character:'user-round',skills:'sparkles',equipment:'backpack',worn:'shield',forge:'hammer',crafting:'anvil',town:'anvil','story-main':'scroll-text','story-side':'scroll','story-npc':'message-circle',quests:'clipboard-list'};
-  // v0.309.01 天賦樹: an evolution tree, one root node splitting into three branches that end in nodes.
+  // 天賦樹: an evolution tree, one root node splitting into three branches that end in nodes.
   const TALENT_ICON='<svg class="talent-tree-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.2"/><path d="M12 6.2v4.3"/><path d="M12 10.5c-3.5 0-7 1.6-7 5.3"/><path d="M12 10.5c3.5 0 7 1.6 7 5.3"/><path d="M12 10.5v5.3"/><circle cx="5" cy="18.3" r="2.2"/><circle cx="12" cy="18.3" r="2.2"/><circle cx="19" cy="18.3" r="2.2"/></svg>';
   const navIcon=id=>id==='talents'?TALENT_ICON:__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(icons[id]||'folder'),[],{size:18});
   // Top menu categories use the same Lucide line icons as the rest of the interface.

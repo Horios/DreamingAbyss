@@ -1,4 +1,4 @@
-/* v0.349 Browser back button (and the phone's back gesture), v0.352 also Escape and a press outside a window: closes the top window first, then returns to the previous page
+/* Browser back button and the phone's back gesture, Escape and a press outside a window: closes the top window first, then returns to the previous page
    with its scroll position, then to the exploration page. Pressing it there leaves the game as before.
    The rules are in page-trail-model.js. Every possible step owns one history entry; the entries are matched to the steps
    after an action has settled, because one click may close a window and change the page. */

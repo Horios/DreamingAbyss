@@ -12,20 +12,20 @@
  const adapter=(h,s)=>s?EmberwildSkillSystem.adapterFor(s,h.job):null;
  const timing=s=>s?.timing||source.skillSystem.definitions.find(x=>x.id===s?.id)?.timing;
  const statusList=()=>EmberwildStatusCombatState.seconds.instances(),statusDefs=()=>EmberwildStatusCombatState.seconds.definitions();
- // v0.264: each hero and companion has its own base action interval and minimum interval (the speed cap). A companion
+ // Each hero and companion has its own base action interval and minimum interval (the speed cap). A companion
  // plan may override its class values (actionTiming); otherwise the class row of combat.seconds.classes applies.
  const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
  const actorInterval=h=>actorTiming(h).baseIntervalSeconds;
  const monsterTiming=x=>source.balanceSettings.monsters.catalog.find(m=>m.id===x.monsterId)?.timing||{};
  // Emergency skills only fire when their condition holds and take the action before any other ready skill.
  const emergencySkill=(d,t)=>{const effect=d?.effect||d?.kind;return effect==='revive'||['heal','regen'].includes(effect)&&t?.condition==='injured';};
- // v0.075: each cooldown reduction source has its own percent or fixed-seconds rule (combat.seconds.cooldownReduction).
+ // Each cooldown reduction source has its own percent or fixed-seconds rule (combat.seconds.cooldownReduction).
  const cdr=()=>config().cooldownReduction||Schema.defaultCooldownReduction();
  function cdrPoints(h,s){
   const a=adapter(h,s),core=a?.kind==='core',fixed=globalThis.equipmentIdentityEffectNumber;
   return {affixAll:equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===16).reduce((n,a)=>n+(Number(a.value)||0),0),
    affixSkill:core?bonusFor(s.id,5,h):0,fixedAll:Math.max(0,Math.round(fixed?.(h,'allCooldownReduction')||0)),fixedSkill:core?Math.max(0,Math.round(fixed?.(h,'skillCooldownReduction',s.id)||0)):0,
-   // v0.215 weapon base 技能冷卻 −X%: percent points added directly to the percent part (no per-point source rule).
+   // Weapon base 技能冷卻 −X%: percent points added directly to the percent part (no per-point source rule).
    directPercent:Math.max(0,Number(fixed?.(h,'cooldownPct'))||0)};
  }
  function reducedCooldown(h,s,extra={}){return Schema.applyCooldownReduction(timing(s).cooldownSeconds,{...cdrPoints(h,s),...extra},cdr(),config().minimumActionIntervalSeconds);}
@@ -49,10 +49,10 @@
    ...(own.minIntervalSeconds!==undefined?{minIntervalSeconds:own.minIntervalSeconds}:{}),
    ...(hero?{speedPct:heroSpeedPct(x)}:{speed:combatSpeed(x)}),mp:Math.max(0,Math.min(m.maxMp,Number.isFinite(x.mp)?x.mp:m.maxMp)),maxMp:m.maxMp,mpRegenPerSecond:m.regen,skills};
  }
- // Out-of-combat healing (v0.068): during recovery a hero whose 戰鬥外治療 option is on may cast equipped heal or regen
+ // Out-of-combat healing: during recovery a hero whose 戰鬥外治療 option is on may cast equipped heal or regen
  // skills on allies below the recovery HP target. Nothing else acts while no enemy is present.
  const recoveryHealer=x=>phase==='recovery'&&!!x&&Object.hasOwn(x,'job')&&x.recoveryHealing===true&&x.hp>0;
- // v0.280: out of combat the action bar keeps running. On each action a hero below the 尋怪門檻 drinks a healing potion while
+ // Out of combat the action bar keeps running. On each action a hero below the 尋怪門檻 drinks a healing potion while
  // its HP is under its out-of-combat potion threshold, then rests (a share of max HP and MP per action) until the 尋怪門檻.
  // Exploration resumes only when every living hero has met the 尋怪門檻.
  function heroMp(h){const m=mana(h);return {max:m.maxMp,now:engine?.actors.some(a=>a.definition.id===key(h))?engine.actor(key(h)).mp:h.mp??m.maxMp};}
@@ -80,7 +80,7 @@
   recordAction(key(h),characterName(h),'休息');
   return true;
  }
- // v0.280: in combat a hero at or below the potion threshold drinks instead of acting (potions have no cooldown).
+ // In combat a hero at or below the potion threshold drinks instead of acting (potions have no cooldown).
  function combatPotionAction(h){
   if(!Object.hasOwn(h,'job')||h.hp<=0)return false;
   if(globalThis.healingPotionWanted?.(h)&&useAutoHealingPotion(h)){recordAction(key(h),characterName(h),'喝藥');return true;}
@@ -131,7 +131,7 @@
   for(const a of engine.actors){const x=unit(a.definition.id);a.alive=!!x&&x.hp>0;}
   syncResources();
  }
- // v0.074: every encounter re-initializes every actor's basic charge, active/support initial cooldowns and
+ // Every encounter re-initializes every actor's basic charge, active/support initial cooldowns and
  // trigger cooldowns; out-of-combat time never counts toward the next encounter's skill cooldowns.
  function startEncounterTimers(){engine.resetEncounter(engine.actors.map(a=>a.definition.id));procReady={};}
  function syncResources(){
@@ -199,9 +199,9 @@
  }
  function clock(at){
   const delta=Math.max(0,at-partyClock);partyClock=at;
-  // v0.094: the per-second recovery regeneration updates HP through EmberwildBattleEffects.quiet; it plays no healing effect (that pulsed every second
+  // The per-second recovery regeneration updates HP through EmberwildBattleEffects.quiet; it plays no healing effect (that pulsed every second
   // and hid the effect of real regen ticks such as 晨光祝福).
-  // v0.172: gear and token passives that restore a fixed amount of HP per second (regenPerSecond), in and out of battle, quietly.
+  // Gear and token passives that restore a fixed amount of HP per second (regenPerSecond), in and out of battle, quietly.
   if(delta>0)globalThis.__EMBERWILD_GEAR_REGEN?.(delta);
   globalThis.EmberwildTokenRuntime?.scanDeaths?.();
   for(const h of heroes()){h.healPotionCooldownRemaining=Math.max(0,(h.healPotionCooldownRemaining||0)-delta);h.manaPotionCooldownRemaining=Math.max(0,(h.manaPotionCooldownRemaining||0)-delta);for(const id of Object.keys(h.eventPassiveCooldowns||{}))h.eventPassiveCooldowns[id]=Math.max(0,h.eventPassiveCooldowns[id]-delta);const b=h.imbue;if(b?.remainingTurns){b.remainingTurns=Math.max(0,b.remainingTurns-delta);if(!b.remainingTurns)h.imbue=null;}}
@@ -288,7 +288,7 @@
   }
   scheduleEffects(new Set(effects.filter(f=>f.secondsId)),null,null);scheduleControls();
  }
- // During recovery a hero acts only when a heal/regen skill is ready, affordable and allowed right now (v0.093). Otherwise the
+ // During recovery a hero acts only when a heal/regen skill is ready, affordable and allowed right now. Otherwise the
  // timeline offered its basic attack, beforeAction refused it and the hero was "blocked" every attack interval: the card
  // flickered and the journal logged 「因畏懼延後行動」 although no fear was involved. Recovery re-checks at least once a second.
  function recoveryHealReady(view){
@@ -298,7 +298,7 @@
  const handlers={canAct:view=>{const x=unit(view.id);return !!x&&x.hp>0&&living().length>0&&(foes.some(e=>e.hp>0)||phase==='recovery'&&(recoveryHealer(x)&&recoveryHealReady(view)||!!recoveryAction(x)));},canUse,
   // A potion or a rest takes the action: the hero's bar restarts and the skill it would have used keeps its cooldown.
   beforeAction(view,skill){const x=unit(view.id);if(!foes.some(e=>e.hp>0)){if(skill)return recoveryHealer(x);if(phase==='recovery'&&performRecoveryAction(x))x.__secondsHandled=true;return false;}if(Object.hasOwn(x,'job')){if(combatPotionAction(x)){x.__secondsHandled=true;return false;}return true;}const st=EmberwildControlState.states[x.id];if(st?.polymorph?.turns>0){x.__secondsHandled=true;polymorphAction(x,st);return false;}const f=st?.fear;return !f||Math.random()>=f.skipChance;},onEvent:handleEvent};
- // v0.280: potions are taken as an action (beforeAction); nothing is drunk outside a hero's turn any more.
+ // Potions are taken as an action (beforeAction); nothing is drunk outside a hero's turn any more.
  function automaticSupplies(){}
  // Heroes who fell during a won encounter get back up at 25% HP; recovery then heals them like everyone else.
  function reviveFallen(){const down=heroes().filter(h=>h.hp<=0);for(const h of down){h.hp=Math.max(1,Math.round(stats(h).hp*GS('combat.victoryReviveHpRatio',.25)));h.shield=0;}if(down.length)note(down.map(h=>characterName(h)).join('、')+'在戰鬥結束後復活。');}
@@ -310,7 +310,7 @@
   for(const e of rest){e.hp=0;e.rewarded=true;}
   note('首領倒下，其餘敵人撤退。');
  }
- // 首領關卡戰敗不扣金幣（v0.345.12）；一般探索與任務關卡依設定比例扣除。
+ // 首領關卡戰敗不扣金幣；一般探索與任務關卡依設定比例扣除。
  function defeatGoldCost(gold){return party.bossChallenge?.active&&!party.questChallenge?0:Math.floor(gold*GS('combat.defeatGoldLoss',.05));}
  function finish(){
   if(!ended&&living().length)retreatMinionsAfterBoss();
@@ -330,7 +330,7 @@
   return true;
  }
  function thresholds(){return {...config().recovery,...party.explorationRecovery};}
- // v0.280: recovery lasts at least the encounter delay and until no living hero still needs to drink or rest.
+ // Recovery lasts at least the encounter delay and until no living hero still needs to drink or rest.
  function recoveryWait(){const wait=Math.max(0,recoveryUntil-mono());return recoveryPending()?Infinity:wait;}
  const RECOVERY_STEP_SECONDS=1;
  function recoveryStep(){
@@ -338,8 +338,8 @@
   automaticSupplies();
   if(!living().length){ended=false;phase='combat';finish();return {delaySeconds:config().encounterDelaySeconds};}
   const wait=recoveryWait();if(wait<=.000001){phase='combat';return null;}
-  // Advance at most one second per step so HP regeneration and the battle clock update visibly during a long recovery
-  // (v0.089). Regeneration is linear in elapsed time, so splitting the wait does not change when recovery ends.
+  // Advance at most one second per step so HP regeneration and the battle clock update visibly during a long recovery.
+  // Regeneration is linear in elapsed time, so splitting the wait does not change when recovery ends.
   const next=engine.nextEvent(),target=Math.min(Number.isFinite(wait)?mono()+wait:mono()+config().durationReferenceSeconds,mono()+RECOVERY_STEP_SECONDS,next?next.at/1e6:Infinity);scheduledAt=Math.max(mono()+.000001,target);return {delaySeconds:scheduledAt-mono()};
  }
  function step(){if(foes.some(e=>e.hp>0)&&!EmberwildBattleConfiguration.pending())EmberwildBattleConfiguration.begin();return EmberwildBattleConfiguration.combat(stepCore);}
@@ -393,7 +393,7 @@
  }
  function pack(){if(!party)return null;ensure();syncResources();return {version:1,timeline:engine.snapshot(),uidSerial,serial,ended,phase,recoveryUntil,encounterStart,scheduledAt,procReady:copy(procReady)};}
  function restore(raw){engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;pendingRestore=raw;
-  if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* v0.196: a snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;syncResources();}
+  if(raw){engine=E.restore(raw.timeline,handlers);serial=raw.serial;if(raw.uidSerial!==undefined)uidSerial=raw.uidSerial;ended=raw.ended;phase=raw.phase||"combat";recoveryUntil=raw.recoveryUntil||0;encounterStart=raw.encounterStart;scheduledAt=raw.scheduledAt??engine.now/1e6;needsRoster=false;procReady=copy(raw.procReady);partyClock=engine.now/1e6;/* A snapshot from before the speed rule holds heroes in the old speed mode; rebuild them from current stats on the next step. */if(engine.actors.some(a=>!engine.player(a)&&party?.members.some(h=>key(h)===a.definition.id)))needsRoster=true;syncResources();}
  }
  function migrateLegacy(){
   if(!party)return;const before=partyClock,oldCds=copy(actorCooldowns),oldSupports=copy(supportCooldowns);partyClock=0;scheduledAt=0;restore(null);ensure();syncRoster();
@@ -432,14 +432,14 @@
   actorCooldowns=cds;supportCooldowns=supports;needsRoster=true;return out;
  };
  EmberwildSteps.wrap('packParty','seconds-runtime',oldPack=>function(){const out=oldPack();if(party){delete out.huntingMode;delete out.currentHuntingMode;if(party.explorationRecovery)out.explorationRecovery=copy(party.explorationRecovery);}return out;});
- EmberwildSteps.wrap('validateParty','seconds-runtime',oldPartyValidate=>function(raw){const out=oldPartyValidate(raw);/* v0.215: the hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');if(r.restWhileWaiting!==undefined&&typeof r.restWhileWaiting!=='boolean')throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;});
+ EmberwildSteps.wrap('validateParty','seconds-runtime',oldPartyValidate=>function(raw){const out=oldPartyValidate(raw);/* The hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');if(r.restWhileWaiting!==undefined&&typeof r.restWhileWaiting!=='boolean')throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;});
  globalThis.setRecoveryThresholds=function(hp,mp){if(!party||![hp,mp].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:hp,minimumMpRatio:mp};save();render();return true;};
  globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
- globalThis.DreamingAbyssSecondsCombat={active:true,/* v0.226 monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
-  // v0.264: the action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
+ globalThis.DreamingAbyssSecondsCombat={active:true,/* Monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
+  // The action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
   previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},
-  // v0.215: the encounter size range for the deployed team (seconds-schema encounterByTeamSize).
+  // The encounter size range for the deployed team (seconds-schema encounterByTeamSize).
   encounterRange(){return Schema.encounterRange(config().encounterByTeamSize,heroes().length);},
   validateSnapshot(raw){if(raw!==null){if(raw.phase!==undefined&&!['combat','recovery'].includes(raw.phase)||raw.recoveryUntil!==undefined&&(!Number.isFinite(raw.recoveryUntil)||raw.recoveryUntil<0)||raw.version!==1||!Number.isSafeInteger(raw.serial)||raw.serial<0||typeof raw.ended!=='boolean'||!Number.isFinite(raw.encounterStart)||raw.scheduledAt!==undefined&&(!Number.isFinite(raw.scheduledAt)||raw.scheduledAt<0)||raw.uidSerial!==undefined&&(!Number.isSafeInteger(raw.uidSerial)||raw.uidSerial<0))throw Error('秒數快照無效');E.restore(raw.timeline);}},
   // Enemy-death passives cut the remaining cooldowns by their rule: fixed seconds, or a percent of each skill's reuse cooldown.

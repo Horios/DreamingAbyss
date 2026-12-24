@@ -1,4 +1,4 @@
-/* v0.182: read-only victory presentation. Inventory is already committed by rewardGroupKill.
+/* Read-only victory presentation. Inventory is already committed by rewardGroupKill.
    Never awaited by the combat timeline; offline replay never takes a snapshot or queues an effect. */
 (()=>{
  'use strict';
@@ -6,7 +6,7 @@
  let preference='stream',pending=new Map(),encounter=null,owner=null,layer=null;
  const active=new Set(),slots=new Set(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  try{const saved=localStorage.getItem(key);if(modes.includes(saved))preference=saved;}catch{}
- // v0.182: beam size. 小 is the original size; 中 and 大 scale the beam, glow, flight trail and arrival flash.
+ // Beam size. 小 is the original size; 中 and 大 scale the beam, glow, flight trail and arrival flash.
  const sizeKey='emberwild-battle-effects.loot-size',SIZES={small:1,medium:1.6,large:2.2},SIZE_NAMES={small:'小',medium:'中',large:'大'};
  let size='small';try{const saved=localStorage.getItem(sizeKey);if(saved in SIZES)size=saved;}catch{}
  const live=()=>!!party&&tab==='battle'&&!document.hidden&&!$('modal')?.open&&!globalThis.isEmberwildTitleOpen?.()&&!globalThis.EmberwildOffline?.busy&&!party.offlineExploration?.receipt;
@@ -75,7 +75,7 @@
  function receive(item,color,slot,width){
   const end=target(),limit=matchMedia('(max-width:600px)').matches?8:12;
   if(active.size<limit&&end.node){const flash=node('loot-fx-receive',item,color);flash.style.left=end.x+'px';flash.style.top=end.y+'px';mount(flash);finishAnimation(flash);}
-  // v0.347: names stop above a bottom menu and the phone's fixed action bar instead of covering their buttons.
+  // Names stop above a bottom menu and the phone's fixed action bar instead of covering their buttons.
   const tops=['#app>.layout>aside','.seconds-toolbar-actions'].map(q=>{const n=document.querySelector(q),r=rect(n);return r&&getComputedStyle(n).position!=='static'&&r.top>innerHeight/2?r.top:Infinity;});
   label(item,color,end.x,Math.min(end.y-48,Math.min(...tops)-38)-slot*40,width,slot);
  }

@@ -1,4 +1,4 @@
-/* v0.346 drop pacing: shared rules for the game, tests and the balance editor (no DOM, no save, no clock).
+/* Drop pacing: shared rules for the game, tests and the balance editor (no DOM, no save, no clock).
    - Daily tiers: the Nth normal/elite kill of a day (Asia/Taipei) picks one tier. Its multiplier scales the base chance of
      ordinary loot; XP, gold, boss loot, exclusive monster equipment and the exempt materials are never scaled.
    - Starter milestones: one guaranteed reward set per save for each kill total, claimed once by id.

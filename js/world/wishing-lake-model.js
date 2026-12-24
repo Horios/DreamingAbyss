@@ -22,7 +22,7 @@
  function range(d,m){
   if(!m)throw Error('尚無通關地區');
   const e=d.balanceSettings.equipment,cap=Math.max(1,Math.floor(Number(e.maxLevel)||60));
-  // v0.266: ordinary drops have no equipment tier; every region gives the base required level.
+  // Ordinary drops have no equipment tier; every region gives the base required level.
   const level=Math.min(cap,Math.max(1,Math.round(e.requiredLevel.base)));
   return {min:level,max:level,cap};
  }

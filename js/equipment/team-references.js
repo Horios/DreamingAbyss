@@ -4,7 +4,6 @@
   const T=__EMBERWILD_TEAMS,M=EmberwildTeams,copy=M.copy;
   const disposable=g=>g&&!g.locked&&!inlineAffixDrafts.has(affixDraftKey(g));
 
-
   // Combat owns the persisted snapshot; inventory and comparisons read live gear.
   const liveEquipment=equipment;
   function withLiveEquipment(read){return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.editable(read):read();}
@@ -35,7 +34,7 @@
       M.clearReferences(T.build(),[...removed]);
       for(const x of party.members){x.equipped=x.equipped.map(id=>removed.has(id)?null:id);if(removed.has(x.tokenId))x.tokenId=null;}
       for(const g of items){globalThis.__EMBERWILD_EQUIPMENT_SKILLS?.refund(g,h);if(mode==='extract')continue;if(mode==='sell'){const price=equipmentSellPrice(g);h.gold+=price;total+=price;}else grantSalvageRewards(g,includeEnhance);}
-      // v0.172: a skill extraction moves the skill onto a token inside this same transaction (rolled back with it).
+      // A skill extraction moves the skill onto a token inside this same transaction (rolled back with it).
       if(mode==='extract')options.apply?.();
       state.bag=bag.filter(g=>!removed.has(g.id));if(mode==='salvage')globalThis.recordDailyProgress?.('salvage','',items.length);
       for(const x of party.members)x.hp=Math.min(x.hp,stats(x).hp);

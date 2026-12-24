@@ -68,7 +68,7 @@
       if(sk.eventPassive){const e=sk.eventPassive;if(sk.type!=='passive'||!['kill','enemyDeath'].includes(e.event)||e.event==='kill'&&(!finite(e.power,0,100)||!integer(e.maxAttacks,1,99))||e.event==='enemyDeath'&&(!integer(e.reduction,0,99)||!integer(e.cooldown,0,99)))fail('事件型被動設定無效：'+sk.id);}
       if(sk.systemEffect!==undefined&&!['taunt','guard','slow','regen','haste','bind','poison','blind','partyShield','curse'].includes(sk.systemEffect))fail('未知特殊效果：'+sk.id);
       if(sk.systemEffect&&(!integer(sk.duration,1,999)||!finite(sk.power,0,1)))fail('特殊效果持續時間或倍率無效：'+sk.id);
-      // v0.196: 'haste' grants attack speed percent points (18 = +18%); power is not read for it.
+      // 'haste' grants attack speed percent points (18 = +18%); power is not read for it.
       if(sk.systemEffect==='haste'&&(typeof sk.speedPct!=='number'||!Number.isFinite(sk.speedPct)||sk.speedPct<=0||sk.speedPct>1000))fail('速度加成必須是 0～1000 的百分點：'+sk.id);
       if(sk.systemEffect!=='haste'&&sk.speedPct!==undefined)fail('只有速度技能可以設定 speedPct：'+sk.id);
       for(const src of sk.sources)if(src.masteryLevel!==undefined||src.level!==undefined&&!integer(src.level,0,101))fail('技能取得人物等級無效：'+sk.id);
@@ -81,7 +81,7 @@
       if(!integer(rule.job,0,3)||classJobs.has(rule.job))fail('職業設定重複');classJobs.add(rule.job);
       for(const k of ['initial','advanced']){if(!Array.isArray(rule[k]))fail('職業技能清單無效');for(const row of rule[k])if(!ids.has(row.skillId)||!ids.get(row.skillId).jobs.includes(rule.job)||row.masteryLevel!==undefined||!integer(row.level,0,101))fail('職業引用不存在或人物等級無效：'+row.skillId);}
       for(const stage of ['first','advanced'])for(const type of ['active','proc','support'])if(!integer(rule.slots?.[stage]?.[type],0,type==='active'?3:2))fail('職業槽位超出上限');
-      // Skill tree (v0.161): optional prerequisites (skills of the same class tree) and display position per node.
+      // Skill tree: optional prerequisites (skills of the same class tree) and display position per node.
       const nodes=[...rule.initial,...rule.advanced],inTree=new Set(nodes.map(r=>r.skillId));
       if(inTree.size!==nodes.length)fail('同一技能在職業技能樹出現多次：'+rule.job);
       for(const row of nodes){
@@ -160,14 +160,14 @@
     }
     delete s.masteryGateVersion;s.levelGateVersion=LEVEL_GATE_VERSION;return migrateAttackSpeed(s);
   }
-  // v0.196 attack speed: speed points are gone. Documents written before it (an older editor or published file) carry the
+  // Attack speed: speed points are gone. Documents written before it (an older editor or published file) carry the
   // speed gem as {stat:'speed',unit:'flat'} and haste as an interval cut in power (0.15 = -15% interval). They convert
   // once: the gem keeps its values as percent points (+1/+2/+3 -> +1%/+2%/+3%) and haste becomes the attack speed with the
   // same frequency, rounded to a whole percent (0.15 -> 1/0.85-1 = 17.6% -> 18). Other shapes are left to validation.
   function migrateAttackSpeed(s){
     for(const g of s?.gems||[])if(Number.isInteger(g?.kind))g.kind=(globalThis.EmberwildGemIds||require('../items/gem-ids.js')).KIND_IDS[g.kind]??g.kind; // index-ok: 舊資料的寶石種類位置轉 id
     for(const g of s?.gems||[])if(g?.base?.stat==='speed'&&g.base.unit==='flat'){g.base.stat='speedPct';g.base.unit='percent';}
-    // v0.264: the attack speed gem and haste field (attackSpeedPct) are now speed (speedPct) with the same values.
+    // The attack speed gem and haste field (attackSpeedPct) are now speed (speedPct) with the same values.
     for(const g of s?.gems||[])if(g?.base?.stat==='attackSpeedPct')g.base.stat='speedPct';
     for(const sk of s?.definitions||[])if(sk&&Object.hasOwn(sk,'attackSpeedPct')){sk.speedPct??=sk.attackSpeedPct;delete sk.attackSpeedPct;}
     for(const sk of s?.definitions||[])if(sk?.systemEffect==='haste'&&sk.speedPct===undefined&&typeof sk.power==='number'&&sk.power>0&&sk.power<1){sk.speedPct=Math.round((1/(1-sk.power)-1)*100);sk.power=0;}

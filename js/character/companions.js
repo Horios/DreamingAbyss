@@ -32,7 +32,7 @@
       const type=sk=>Array.isArray(sk)?sk[1]:sk?.activation;
       if(p.core.some(i=>!skills[i])||p.active.some(i=>!p.core.includes(i)||type(skills[i])!=='active')||p.proc.some(i=>!p.core.includes(i)||type(skills[i])!=='proc')||p.support.some(i=>!supports[i]))throw Error('夥伴技能與職業技能池不相容：'+p.id);
     }
-    // v0.264: a companion may have its own base and minimum action interval (秒); without it the class row applies.
+    // A companion may have its own base and minimum action interval (秒); without it the class row applies.
     if(p.actionTiming!==undefined){const t=p.actionTiming,ok=v=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=3600;if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).some(k=>!['baseIntervalSeconds','minIntervalSeconds'].includes(k))||!ok(t.baseIntervalSeconds)||!ok(t.minIntervalSeconds)||t.minIntervalSeconds>t.baseIntervalSeconds)throw Error('夥伴行動間隔無效：'+p.id);}
     const out=Model.validatePlanStats(p);out.name=name;out.availability=EmberwildCompanionSkills.availability(p);out.unlockCondition=EmberwildCompanionSkills.unlockCondition(p);out.duplicateTicketGold=EmberwildCompanionSkills.duplicateTicketGold(p);delete out.role;delete out.names;out.passives=Passive.assignments(p.passives,p.id);
     for(const key of ['mastery','masteries','masteryLevel','requiredMastery','requiredMasteryLevel','masteryTypes','skillUseXp','basicAttackXp'])delete out[key];
@@ -272,7 +272,7 @@
   };
   const originalToggleMember=toggleMember;
   toggleMember=function(key){
-    // The protagonist always fights; only companions move between the lineup and the reserve (v0.305.01).
+    // The protagonist always fights; only companions move between the lineup and the reserve.
     if(partyMember(key)===party?.members[0])return toast('主角固定上陣，無法移至後備');
     if(companionPlan(partyMember(key))?.availability==='hidden')return false;
     if(!isEnlisted(partyMember(key)))return toast('請先將夥伴編入現役');
@@ -292,7 +292,7 @@
     if(partyMember(key)!==party?.members[0])return;
     return originalConfirmRename(key);
   };
-  // v0.225: each owned companion is one collapsible entry; opening it shows abilities and skills together.
+  // Each owned companion is one collapsible entry; opening it shows abilities and skills together.
   const rosterDetails=new Map();
   globalThis.rememberCompanionRosterDetail=function(key,open){if(partyMember(key))rosterDetails.set(key,!!open);};
   function memberRow(h,manage=false){
@@ -310,7 +310,7 @@
     const companions=party.members.slice(1).filter(h=>companionPlan(h)?.availability!=='hidden').sort(compareMembers),enlisted=companions.filter(isEnlisted).length,limit=Math.max(0,config.activeLimit-Number(isEnlisted(party.members[0])));
     return heading('PARTNER ROSTER / 已取得夥伴','夥伴名冊',`<span class="tag">持有 ${companions.length} · 現役 ${enlisted} / ${limit}</span>`)+`<section class="panel roster-page partner-roster-page"><p class="small">點夥伴名稱展開完整能力與技能。夥伴依固定走向自動成長；移出現役仍保留養成與信物，上陣中的夥伴要先移至後備才能移出現役。</p><p class="small partner-ticket-hint">新夥伴要使用夥伴招募券加入：到背包 → 特殊，點選招募券後按「使用招募券」。</p><div class="roster-list partner-owned-list">${companions.map(h=>memberRow(h,true)).join('')||'<p class="empty partner-roster-empty">尚未招募任何夥伴。使用夥伴招募券後，夥伴會加入名冊。</p>'}</div></section>`;
   };
-  // v0.178: the recruiting page is gone; companions join by using their ticket (js/character/companion-unlocks.js).
+  // Companions join by using their ticket (js/character/companion-unlocks.js).
   EmberwildSteps.wrap('validateParty','companions',originalValidateParty=>function(data){const out=originalValidateParty(data);for(const h of out.members.slice(1))h.disabledCompanionSkills=validateDisabledSkills(h.disabledCompanionSkills);out.companionProfiles=storedPlans(data?.companionProfiles);out.companionNames=storedNames(data?.companionNames);const keys=out.members.map(memberKey);out.enlisted=data?.enlisted===undefined?[...keys]:data.enlisted;if(!Array.isArray(out.enlisted)||out.enlisted.length<1||new Set(out.enlisted).size!==out.enlisted.length||out.enlisted.some(k=>!keys.includes(k))||out.active.some(k=>!out.enlisted.includes(k)))throw Error('現役夥伴資料無效');out.enlisted=[...out.enlisted];if(!out.enlisted.includes(out.selected))out.selected=out.enlisted[0];return out;});
   const originalStart=start;
   start=function(job){originalStart(job);if(party){ensureRoster(party);save();render();}};
@@ -385,7 +385,7 @@
       const name=isCore?sk[0]:sk.name,flavor=isCore?coreSkillFlavor(h.job,skillIdAt(h.job,'core',i)):sk.description;
       const detail=isCore?coreSkillDetail(h.job,skillIdAt(h.job,'core',i),h):supportSkillDetail(h.job,i,h),status=!learned?'未解鎖':skillDisabled(h,kind,i)?'已禁用':equipped.length?'已啟用':'已解鎖';
       const gem=isCore?h.sockets?.[skillIdAt(h.job,'core',i)]??null:null;
-      // v0.225: same card layout and sectioned description as the player's skill page.
+      // Same card layout and sectioned description as the player's skill page.
       const U=globalThis.__EMBERWILD_SKILL_SYSTEM_UI,def=U&&globalThis.__EMBERWILD_SKILLS?.system().definitions.find(d=>d.partnerId===h.companionId&&d.adapter?.job===h.job&&d.adapter?.kind===kind&&d.adapter?.index===i);
       if(def)return companionCard(def,h,status,learned,[equipped.length?'已配置：'+equipped.join('、'):'',growthMissing.length?'使用條件：'+growthMissing.join('、'):'',gem!=null&&GEMS[gem]?'鑲嵌寶石：'+GEMS[gem].name:''],`data-companion-skill="${kind}:${i}"`);
       return `<article class="companion-skill-card" data-companion-skill="${kind}:${i}"><div class="skill-list-title">${globalThis.__EMBERWILD_SKILL_UI?.skillIcon?.(h.job,kind,i)||''}<b>${esc(name)}</b><span class="skill-state ${learned?'learned':'locked'}">${status}</span><span>${isCore?(sk[1]==='proc'?'普攻觸發':'主動'):'輔助'}</span></div>${skillTypeBadges(h.job,i,isCore?'core':'support')}${skillMechanicsDetails(h.job,i,isCore?'core':'support')}${flavor?`<p class="small">${esc(flavor)}</p>`:''}<p>${esc(detail)}</p><p class="small">需求人物等級 Lv.${Math.max(1,Number(isCore?sk[2]:sk.level)||1)}</p>${equipped.length?`<p class="small companion-skill-equipped">已配置：${esc(equipped.join('、'))}</p>`:''}${growthMissing.length?`<p class="small">使用條件：${esc(growthMissing.join('、'))}</p>`:''}${gem!=null&&GEMS[gem]?`<p class="small">鑲嵌寶石：${esc(GEMS[gem].name)}</p>`:''}${toggle(kind,i,!!learned)}</article>`;

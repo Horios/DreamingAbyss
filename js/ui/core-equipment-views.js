@@ -1,5 +1,5 @@
 'use strict';
-// Presentation-only legacy functions extracted unchanged from core-game.js.
+// Presentation-only functions used by core-game.js.
 var gearFilters;
 function resourceLine(){return `<div class="resource-line">◈ ${state.gold.toLocaleString()} 金幣　▰ ${state.ore} 鍛鐵　 ${state.dust} 粉塵　光輝碎塊 ${state.materials['光輝碎塊']||0}</div>`;}
 function materialView(){return `<details class="panel material-panel"><summary>材料庫存 · ${Object.values(state.materials).filter(n=>n>0).length} 種</summary><div class="material-tags">${Object.entries(state.materials).filter(([,n])=>n>0).map(([k,n])=>`<span class="tag">${esc(k)} ×${n}</span>`).join('')||'尚未取得材料'}</div></details>`;}

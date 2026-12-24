@@ -1,5 +1,5 @@
 
-/* Update 31: configurable automatic healing potions. Healing potions use the shared account inventory;
+/* Configurable automatic healing potions. Healing potions use the shared account inventory;
    the selected potion is consumed automatically at the start of that hero's own
    basic-action turn when HP is at/below the configured threshold. */
 (function installHealingPotionSystem(){
@@ -59,7 +59,7 @@
     if(typeof h.autoPotion!=='boolean')h.autoPotion=true;
     if(!Number.isFinite(h.autoPotionThresholdPct))h.autoPotionThresholdPct=Math.round((typeof GS==='function'?GS('combat.autoPotionThreshold',.35):.35)*100);
     h.autoPotionThresholdPct=Math.max(1,Math.min(99,Math.round(h.autoPotionThresholdPct)));
-    // v0.280: 戰鬥外喝藥門檻: out of combat a hero drinks while HP is below this percent, then rests to the 尋怪門檻.
+    // 戰鬥外喝藥門檻: out of combat a hero drinks while HP is below this percent, then rests to the 尋怪門檻.
     if(!Number.isFinite(h.recoveryPotionThresholdPct))h.recoveryPotionThresholdPct=50;
     h.recoveryPotionThresholdPct=Math.max(0,Math.min(100,Math.round(h.recoveryPotionThresholdPct)));
     const rename=EmberwildHealingPotions.renameId;if(typeof h.autoPotionId==='string')h.autoPotionId=rename(h.autoPotionId);if(Array.isArray(h.autoPotionPriority))h.autoPotionPriority=h.autoPotionPriority.map(rename);
@@ -86,7 +86,7 @@
   function selectedHealPotion(h){normalizeHeroHealingSettings(h);return healPotionItems().find(x=>x.id===h.autoPotionId)||healPotionItems()[0]||null;}
   function healPotionCount(id){return Math.max(0,Math.floor(Number(healingInventory()[id])||0));}
   function setHealPotionCount(id,n){healingInventory()[id]=Math.max(0,Math.floor(Number(n)||0));}
-  // v0.280: potions have no cooldown; the caller spends the hero's action on it. options.ignoreThreshold lets the
+  // Potions have no cooldown; the caller spends the hero's action on it. options.ignoreThreshold lets the
   // out-of-combat recovery keep drinking above the HP threshold until the 尋怪門檻 is met.
   function useAutoHealingPotion(h,options={}){
     const visual=globalThis.EmberwildBattleEffects;
@@ -137,9 +137,8 @@
     supplyDetail=function(item){if(isHealPotion(item))return `恢復 ${item.healAmount} HP · 無冷卻，使用時占用一次行動 · 單價 ${Math.round(item.cost)} 金幣`;return baseSupplyDetail(item);};
   }
 
-
   const settingIcon=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:16});
-  // v0.068: heroes may cast equipped heal skills between encounters (脫戰恢復) to reach the recovery HP target sooner.
+  // Heroes may cast equipped heal skills between encounters (脫戰恢復) to reach the recovery HP target sooner.
   function equippedRecoveryHealSkills(h){
     const S=globalThis.__EMBERWILD_SKILLS;if(!h||!S)return [];
     const list=[],seen=new Set();
@@ -158,7 +157,7 @@
   }
   function recoveryHealingSetting(h){const skills=equippedRecoveryHealSkills(h);return `<label class="heal-recovery-skill"><input type="checkbox" ${h.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${keyArg(h)},this.checked)">戰鬥外使用治療技能回血<span class="small">${skills.length?'已配置：'+esc(skills.map(sk=>sk.name).join('、')):'目前沒有配置治療技能'}</span></label>`;}
   globalThis.setHeroRecoveryHealing=function(key,on){const h=partyMember(key);if(!h)return false;h.recoveryHealing=!!on;save();refreshHealingSettingsModal();if(globalThis.isAdventureConfigOpen?.())render();return true;};
-  // v0.310.02: the fallback list stays open across the redraw that a checkbox or arrow causes.
+  // The fallback list stays open across the redraw that a checkbox or arrow causes.
   const fallbackOpen=new Set();
   globalThis.toggleHealingFallbackOpen=function(key,open){if(open)fallbackOpen.add(key);else fallbackOpen.delete(key);};
   function prioritySettings(h){const ids=h.autoPotionPriority||[],items=healPotionItems(),ordered=[...ids.map(id=>items.find(x=>x.id===id)),...items.filter(x=>!ids.includes(x.id))].filter(x=>x&&x.id!==h.autoPotionId);return `<details ${fallbackOpen.has(memberKey(h))?'open':''} ontoggle="toggleHealingFallbackOpen(${keyArg(h)},this.open)"><summary>備用藥水順序（主藥水缺貨時使用）</summary><div class="heal-priority-list">${ordered.map(x=>{const at=ids.indexOf(x.id);return `<div><label><input type="checkbox" ${at>=0?'checked':''} onchange="setHeroHealingFallback(${keyArg(h)},'${esc(x.id)}',this.checked)">${esc(x.name)}</label>${at<0?'':`<button aria-label="${esc(x.name)}往前" onclick="moveHeroHealingFallback(${keyArg(h)},'${esc(x.id)}',-1)" ${at===0?'disabled':''}>${settingIcon('arrow-up')}</button><button aria-label="${esc(x.name)}往後" onclick="moveHeroHealingFallback(${keyArg(h)},'${esc(x.id)}',1)" ${at===ids.length-1?'disabled':''}>${settingIcon('arrow-down')}</button>`}</div>`;}).join('')}</div></details>`;}

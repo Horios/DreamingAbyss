@@ -1,4 +1,4 @@
-/* v0.286 Gold icon: every gold amount on screen ("150 金幣", "◈ 150", "金幣 150", "1 金幣／個", story dialogue, prices) shows
+/* Gold icon: every gold amount on screen ("150 金幣", "◈ 150", "金幣 150", "1 金幣／個", story dialogue, prices) shows
    a coin icon instead of the word. Rendering code keeps writing plain text; this pass rewrites matching text nodes in the
    page after each change, so every page, dialog and story line is covered without touching each view.
    The icon carries role="img" and aria-label="金幣", so screen readers still read the word. Text inside form fields,

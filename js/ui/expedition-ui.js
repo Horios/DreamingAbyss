@@ -1,5 +1,5 @@
 
-/* Update 27: compact expedition controls + lower-density battle journal. */
+/* Compact expedition controls + lower-density battle journal. */
 (function installExpeditionUiTidy(){
   const style=document.createElement('style');
   style.textContent=`
@@ -105,9 +105,9 @@
     return destination;
   }
   globalThis.selectedExplorationCategory=()=>party?selectedDestination().category:'explore';
-  // v0.182: the battle page shows the BOSS meter under the destination bar when BOSS地圖 is selected.
+  // The battle page shows the BOSS meter under the destination bar when BOSS地圖 is selected.
   globalThis.explorationBossBlock=mi=>bossBlock(mi);
-  // v0.185: the party potion supply, shown open in the 冒險配置 dialog.
+  // The party potion supply, shown open in the 冒險配置 dialog.
   globalThis.explorationCompactSupply=()=>compactSupply().replace('<details>','<details class="exploration-supply" open>');
   globalThis.selectedExplorationMap=()=>party?selectedDestination().map:0;
   globalThis.explorationMapChoices=category=>MAPS.map((m,i)=>({m,i})).map(({m,i})=>({index:i,name:m.name,min:m.min,recommendedGearLevel:mapRecommendedGearLevel(i),unlocked:canVisit(i)}));
@@ -169,7 +169,7 @@
     });
   }
 
-  // v0.114: 累積戰利品 moved to the 戰鬥統計 page; the journal ends with the battle log (summary is appended later).
+  // The journal ends with the battle log; 累積戰利品 is on the 戰鬥統計 page.
   if(typeof sharedBattleJournal==='function'){
     sharedBattleJournal=function(){
       if(!party)return '';

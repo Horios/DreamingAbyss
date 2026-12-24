@@ -113,7 +113,7 @@
   const socketBase=socket;socket=function(sid,value){if(state!==player())return socketBase(sid,value);if(!safe()||plan().job===null||!skillLevel(player(),'core',sid))return false;const type=Number(value),p=plan();if(!Number.isInteger(type)||type< -1||type>=GEMS.length||type>=0&&!gemCompatible(type,player().job,sid))return false;if(type>=0&&player().gems[type]<1)return false;return transaction(()=>{const old=p.sockets[sid];delete p.sockets[sid];if(old&&!build().plans.some(other=>Object.values(other.sockets||{}).includes(old))){player().gems[build().permanent.gemInstances[old]]++;delete build().permanent.gemInstances[old];}if(type>=0){const id='gem-'+build().permanent.gemSerial++;build().permanent.gemInstances[id]=type;player().gems[type]--;p.sockets[sid]=id;}player().sockets=Object.fromEntries(Object.entries(p.sockets).map(([k,id])=>[k,build().permanent.gemInstances[id]]));});};
   const baseSave=save;save=function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);};
   EmberwildSteps.wrap('packParty','team-runtime',basePack=>function(){capture();const out=basePack();out.buildSystem=copy(build());return out;});
-  // v0.215: equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
+  // Equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
   // plan whose job can no longer wear a piece takes it off; the item stays in the bag. Gear the save does not own stays as it is.
   function dropUnwearablePlanGear(data,p){
     if(!data||!Array.isArray(data.plans))return data;const owned=new Map(p.members.flatMap(h=>h.bag).map(g=>[g.id,g]));
@@ -153,7 +153,7 @@
       if(p.skillLoadout){
         const stage='advanced';
         const rule=d.skillSystem?.classRules?.find(r=>r.job===p.job)?.slots?.[stage];
-        // v0.212: support skills sit in active slots; supportSlots follows the active slot count and the plan has no
+        // Support skills sit in active slots; supportSlots follows the active slot count and the plan has no
         // support loadout of its own (skill-system-runtime.js).
         if(rule)for(const [type,field] of [['active','active'],['proc','procSlots'],['support','supportSlots']]){
           const count=type==='support'?rule.active:rule[type],slots=p[field],ids=type==='support'?(p.skillLoadout.support=[]):p.skillLoadout[type];
@@ -269,7 +269,7 @@
   };
   // Configuration-changing legacy entry points all use the same exploration gate.
   for(const name of ['equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport','equipGear','equipSharedGear','unequipSharedGear','toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken','devCharacterXpSet','devLevelToggleCore','devLevelToggleSupport','devLevelWeapon']){
-    const fn=globalThis[name];if(typeof fn!=='function')continue;globalThis[name]=function(...args){// v0.083: roster and companion-token changes follow gear and skills: allowed while exploring, frozen for the running encounter (battle-configuration.js), applied from the next one.
+    const fn=globalThis[name];if(typeof fn!=='function')continue;globalThis[name]=function(...args){// Roster and companion-token changes follow gear and skills: allowed while exploring, frozen for the running encounter (battle-configuration.js), applied from the next one.
     // Roster and token changes use the configuration path only while exploring; when idle they keep the full battle-state reset.
     const configuration=['equipGear','equipSharedGear','unequipSharedGear','equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport'].includes(name)||['toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken'].includes(name)&&busy();if(!configuration&&!safe())return false;if(state===player()&&plan()?.job===null&&['equipSkill','slotProcSkill','slotSupport','equipGear','equipSharedGear'].includes(name)){toast('請先為本隊選擇主角職業');return false;}if(suppressSave)return fn(...args);let out;const ok=transaction(()=>{out=fn(...args);},{configuration});return ok?out:false;};
   }

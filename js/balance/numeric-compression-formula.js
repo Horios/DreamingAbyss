@@ -58,7 +58,7 @@
   function normalizeStatEffects(raw){
     const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
     for(const key of ITEM_STAT_KEYS){const n=Number(raw[key]);if(Number.isFinite(n)&&n!==0)out[key]=n;}
-    // v0.196: a legacy fixed speed bonus on a consumable is read as attack speed percent points.
+    // A legacy fixed speed bonus on a consumable is read as attack speed percent points.
     if(out.speedPct===undefined&&Number.isFinite(Number(raw.speed))&&Number(raw.speed)!==0)out.speedPct=Number(raw.speed);
     if(out.speedPct===undefined&&Number.isFinite(Number(raw.attackSpeedPct))&&Number(raw.attackSpeedPct)!==0)out.speedPct=Number(raw.attackSpeedPct);
     return out;

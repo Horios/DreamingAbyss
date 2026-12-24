@@ -4,9 +4,9 @@
 (()=>{
  'use strict';
  const S=__EMBERWILD_SKILLS,copy=EmberwildSkillSystem.copy;
- // tokenId (v0.083): a companion token changed during an encounter applies from the next encounter, like gear.
+ // tokenId: a companion token changed during an encounter applies from the next encounter, like gear.
  const fields=['skills','supportLevels','active','procSlots','supportSlots','skillLoadout','passiveEnabled','equipped','tokenId'];
- // frozenActive (v0.083): the lineup that started the encounter; roster changes during it apply from the next encounter.
+ // frozenActive: the lineup that started the encounter; roster changes during it apply from the next encounter.
  let owner=null,rows=null,active=false,live=null,notified=false,frozenActive=null,liveActive=null;
  const gemEffects=new Map();
  // tokenId is always stored (null when absent) so a fresh session and a loaded save produce the same snapshot.
@@ -54,7 +54,7 @@
    if(Array.isArray(r.learned))r.learned=r.learned.filter(id=>S.byId(id));
    if(c?.passiveEnabled&&typeof c.passiveEnabled==='object'&&!Array.isArray(c.passiveEnabled))for(const id of Object.keys(c.passiveEnabled))if(!S.byId(id))delete c.passiveEnabled[id];
    if(!h||!c||Object.keys(c).some(k=>!fields.includes(k))||!Array.isArray(r.gear)||r.gear.length>5||!Array.isArray(r.learned)||new Set(r.learned).size!==r.learned.length||r.learned.some(id=>!S.byId(id)?.jobs.includes(h.job)))throw Error('戰鬥配置角色無效');
-   // v0.334: skills／supportLevels 存 {技能id: 等級}；舊快照仍可能是陣列。
+   // skills／supportLevels 存 {技能id: 等級}；舊快照仍可能是陣列。
    const badLevel=n=>!Number.isInteger(n)||n<0||n>5;
    for(const [f,kind] of [['skills','core'],['supportLevels','support']]){const box=c[f];
     if(Array.isArray(box)){if(box.length>64||box.some(badLevel))throw Error('戰鬥配置技能無效');} // index-ok: 舊版陣列快照

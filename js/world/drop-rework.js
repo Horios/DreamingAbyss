@@ -1,4 +1,4 @@
-/* v0.206 monster drop rework runtime (rules in js/world/drop-rework-model.js).
+/* Monster drop rework runtime (rules in js/world/drop-rework-model.js).
    - Old balance documents are migrated before validation: shared random gear, legendary gear, random gem, potion and
      dust drop rules are removed.
    - Every equipment granted by a monster's drop rules enters the bag unidentified. The item is fully generated at the drop
@@ -125,7 +125,7 @@
 
   /* ---------- gem craft with dust ---------- */
   const upgradeSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustUpgrade;
-  /* ---------- gem salvage (v0.213): gems in the bag become gem dust; all or nothing, rolled back on a failed save ---------- */
+  /* ---------- gem salvage: gems in the bag become gem dust; all or nothing, rolled back on a failed save ---------- */
   const salvageSettings=()=>GAMEPLAY_SETTINGS.skills?.gems?.dustSalvage;
   function gemSalvageQuote(counts){
     const rows=[];let dust=0,gems=0;

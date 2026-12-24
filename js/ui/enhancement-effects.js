@@ -3,7 +3,7 @@
  'use strict';
  const lifetimeMs=1500;
  let layer=null,currentGear=null;
- // v0.277: enhancing happens in the floating enhancement window (the workshop page was removed); the text shows over it.
+ // Enhancing happens in the floating enhancement window; the text shows over it.
  const gearWindow=()=>{const w=document.getElementById('enhance-window');if(w?.open)return w;const m=document.getElementById('modal');return m?.open&&m.dataset.view==='unified-gear'?m:null;};
  const visible=()=>!!party&&!!gearWindow()&&!document.hidden&&!globalThis.isEmberwildTitleOpen?.();
  function clear(){layer?.remove();layer=null;currentGear=null;}

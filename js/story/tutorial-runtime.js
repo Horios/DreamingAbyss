@@ -6,7 +6,7 @@
  const M=EmberwildTutorial,copy=M.copy,STORY=()=>globalThis.__EMBERWILD_STORY,PRO=()=>globalThis.__EMBERWILD_PROLOGUE;
  const COUNTERS=['gearAcquired','explorationStarted','gearSelected','wearOpened','gearEquipped','skillSlotOpened','skillSlotted','catalogOpened','socketsOpened','enhanceOpened','socketSelected','gemSocketed','enhanceClosed','explorePageOpened','itemsOpened','itemDetailsOpened','ticketUsed','blessingOpened','blessingApplied'];
  let design=M.defaults();
- // v0.176: a 說明彈窗 (type notice) guide shown as a popup: {id,mode}. It holds no step and takes no focus.
+ // A 說明彈窗 (type notice) guide shown as a popup: {id,mode}. It holds no step and takes no focus.
  let tip=null;
  const notices=new Map();     // id -> {kind:'unlock'|'revision'}
  let lastTab=null;
@@ -68,11 +68,11 @@
 
  // ---------- conditions ----------
  const hero=()=>party?.members?.[0]||null;
- // v0.206: unidentified gear counts once it is identified (it cannot be inspected or worn before).
+ // Unidentified gear counts once it is identified (it cannot be inspected or worn before).
  const normalGear=g=>!!g&&!g.unidentified&&!g.starterPack&&!g.storyRewardKey&&!globalThis.EmberwildTokens?.isToken?.(g);
  const allGear=()=>party?.sharedGear?.items||hero()?.bag||[];
  const prologueRunning=()=>!!STORY()?.prologueRunning?.()||!!PRO()?.active?.();
- // v0.173: only the name and class screens hold tutorials back; the onboarding tasks after them play their own guides.
+ // Only the name and class screens hold tutorials back; the onboarding tasks after them play their own guides.
  const creatingCharacter=()=>!!PRO()?.creating?.();
  const onboardingStage=()=>{const r=STORY()?.record?.('prologue');return r&&!r.done?r.current:'';};
  function prologueLesson(action){const S=STORY(),q=S?.prologueQuest?.();if(!q)return 0;const r=S.record(q.id);if(!r)return 0;return Number(q.stages.some(s=>s.prologue?.action===action&&r.completed.includes(s.id)));}
@@ -98,7 +98,7 @@
    case 'prologueStage':return Number(onboardingStage()===c.key);
    case 'lakeUnlocked':return Number(!!party.wishingLake?.unlocked);
    case 'companionTicket':return globalThis.companionTicketCount?.(String(c.key))||0;
-   // v0.226: a quest waiting on the quest page (its record exists but was never opened), or a chapter that can be begun.
+   // A quest waiting on the quest page (its record exists but was never opened), or a chapter that can be begun.
    case 'questOffered':{const r=party.story?.quests?.[c.key];return Number(r?!r.started&&!r.done:!!globalThis.__EMBERWILD_CHAPTER?.offerable?.(c.key));}
    case 'questStarted':return Number(!!party.story?.quests?.[c.key]?.started);
    case 'socketGearWorn':return Number((h.equipped||[]).some(id=>id&&h.bag.find(g=>g.id===id)?.skillSockets?.count>0));
@@ -132,7 +132,7 @@
 
  // ---------- targets ----------
  const $q=(sel,root=document)=>root.querySelector?.(sel)||null;
- // v0.178: the bag's item details are their own dialog; a step pointing into it is shown there.
+ // The bag's item details are their own dialog; a step pointing into it is shown there.
  const modal=()=>{for(const id of ['enhance-window','modal','item-detail-dialog']){const d=document.getElementById(id);if(d?.open)return d;}return null;};
  // The companion whose ticket the running guide is about (its companionTicket prerequisite), or the priest's in the onboarding.
  const ticketFor=()=>{const m=tip&&byId(tip.id),c=m?.prerequisites.conditions.find(c=>c.type==='companionTicket');return c?String(c.key):m?.id==='onboarding_helper'?'irene':null;};
@@ -256,7 +256,7 @@
  }
 
  // ---------- guides ----------
- // v0.310: every guide is a one-time popup listing its steps; there is no step-by-step walkthrough.
+ // Every guide is a one-time popup listing its steps; there is no step-by-step walkthrough.
  function begin(id,mode='normal'){
   const m=byId(id);if(!m)return {ok:false,error:'教學不存在：'+id};
   if(!live(m))return {ok:false,error:'這個教學尚未實裝或已停用'};
@@ -293,7 +293,7 @@
   let n=0;for(const g of allGear())if(!known.has(g.id)&&!g.unidentified){known.add(g.id);if(normalGear(g)&&g.acquiredAt!==undefined)n++;}
   if(n){const t=ensure();t.events.gearAcquired=Math.min(1e9,(t.events.gearAcquired||0)+n);}return n>0;
  }
- // v0.198: count gear when it enters the bag, so the counter is part of the same save as the gear (an offline checkpoint
+ // Count gear when it enters the bag, so the counter is part of the same save as the gear (an offline checkpoint
  // or a reload no longer depends on whether a redraw ran in between).
  {const addBase=addGear;addGear=function(...args){const out=addBase.apply(this,args);if(knownOwner===party&&known)trackGear();return out;};}
  // Pages opened by a developer test run are not the player's visits.
@@ -310,7 +310,7 @@
    // Revised content: offer it once to players who completed an older revision; never force it.
    if(false&&m.reprompt&&r?.completed&&(r.revision||1)<m.revision&&(r.notifiedRevision||0)<m.revision&&m.replayable){notices.set(m.id,{kind:'revision'});rec(m.id).notifiedRevision=m.revision;dirty=true;continue;}
    if(r?.completed||r?.skipped)continue;
-   // v0.310: no 新功能 cards; an unlock guide opens its corner popup once, when nothing else is shown.
+   // No 新功能 cards; an unlock guide opens its corner popup once, when nothing else is shown.
    if(m.trigger.type==='unlock'&&!r?.notified&&!tip&&!blocked()){rec(m.id).notified=true;dirty=true;begin(m.id,'normal');}
   }
   if(dirty)persist();
@@ -379,7 +379,7 @@
  // ---------- save ----------
  EmberwildSteps.wrap('validateParty','tutorial-runtime',validatePartyBase=>function(raw){const p=validatePartyBase(raw);const t=validateProgress(raw?.tutorials);if(t)p.tutorials=t;else delete p.tutorials;return p;});
  EmberwildSteps.wrap('packParty','tutorial-runtime',packBase=>function(){const out=packBase();if(party?.tutorials)out.tutorials=copy(party.tutorials);return out;});
- EmberwildSteps.wrap('loadParty','tutorial-runtime',loadBase=>function(...args){const out=loadBase(...args);tip=null;/* v0.198: the gear baseline is the loaded save, so gear gained by the offline settlement that follows the load still counts. */known=party?new Set(allGear().map(g=>g.id)):null;knownOwner=party;notices.clear();lastTab=null;ensure();return out;});
+ EmberwildSteps.wrap('loadParty','tutorial-runtime',loadBase=>function(...args){const out=loadBase(...args);tip=null;/* The gear baseline is the loaded save, so gear gained by the offline settlement that follows the load still counts. */known=party?new Set(allGear().map(g=>g.id)):null;knownOwner=party;notices.clear();lastTab=null;ensure();return out;});
  // Only a character made through the prologue gets automatic guides; one made by a direct start(job) (old flow, tests)
  // is treated as already arrived, like the prologue does.
  // The prologue creates its character through the starter pack's asPrologue(); that marks it.

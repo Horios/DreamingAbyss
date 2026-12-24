@@ -48,7 +48,7 @@
   const enhanceable=g=>!!g&&g.canEnhance!==false;
   // Cost multiplier from the item level (裝等): 1～5 ×1, 6～10 ×2, 11～15 ×3...
   const levelMultiplier=g=>Math.max(1,Math.ceil((Number(typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g?.equipmentLevel)||1)/Math.max(1,Number(settings().costLevelStep)||5)));
-  /* v0.206: monster-exclusive equipment (catalogue key form:4:* or a BOSS template boss:<region>) also spends the material
+  /* Monster-exclusive equipment (catalogue key form:4:* or a BOSS template boss:<region>) also spends the material
      bound to it in balanceSettings.equipment.exclusiveEnhance.bindings, quantityByLevel[target-1] per attempt. */
   const exclusiveKey=g=>!g||isToken(g)?null:g.boss!==undefined?'boss:'+g.boss:g.formJob===4&&Number.isInteger(g.form)?(EmberwildDropRework.formKey(4,g.slot,g.form)||'form:4:'+g.slot+':'+g.form):null;
   function exclusiveCost(g,target){

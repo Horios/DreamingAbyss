@@ -17,12 +17,12 @@
  const guideTarget=s=>s?.id==='charm'&&charmWorn()?'skills':(s?.guides?.[0]||'');
  const guideDescription=s=>s?.id==='charm'&&charmWorn()?'已穿戴「啟程護符」，請前往技能頁將附帶的「追擊」裝進觸發槽。':(s?.description||'');
  const priest=()=>party?.members.slice(1).find(h=>h.companionId==='irene'||h.job===3&&!['prologue-helper','story-ally-1','story-ally-2','story-ally-3'].includes(h.companionId));
- // v0.226: the charm and gem lessons finish on their stage conditions (charm worn, 追擊 slotted, gem in the first socket).
+ // The charm and gem lessons finish on their stage conditions (charm worn, 追擊 slotted, gem in the first socket).
  const stageMet=id=>{const s=Q()?.stages.find(x=>x.id===id);return !!s&&S().met(s.conditions,R());};
  function satisfied(){switch(stage()){case 'calling':return true;case 'gift':return worn();case 'charm':case 'gem':return stageMet(stage());case 'practice':return !!party.story.flags.onboarding_battle;case 'helper':return !!priest();case 'departure':return true;default:return false;}}
  // Runs inside the stage transaction: both rewards and joining roll back when saving fails.
  function commitStage(q,s){
-  // v0.178: the priest joins by her ticket (夥伴招募券 - 艾琳), handed out with the starter gear and used in the helper stage.
+  // The priest joins by her ticket (夥伴招募券 - 艾琳), handed out with the starter gear and used in the helper stage.
   if(s.id==='calling'){grantStarterPackDirect(playerHero().job,globalThis.__EMBERWILD_STARTER_PACK.rows(playerHero().job));if(!priest()&&!companionTicketCount('irene'))grantCompanionTicket('irene');}
   if(s.id==='departure'){
    party.story.flags.onboarding_story_notice=false;party.story.flags.onboarding_done=true;
@@ -73,7 +73,7 @@
   clearDraft();chosenJob=null;setTab('equipment');
  };
  globalThis.prologueOpenTask=function(){const target=guideTarget(Q()?.stages.find(s=>s.id===stage()));if(target)setTab(target);};
- // v0.185: the goddess's opening lines type out quickly, one paragraph per sentence; the name box appears afterwards.
+ // The goddess's opening lines type out quickly, one paragraph per sentence; the name box appears afterwards.
  // A tap on the dialogue shows everything at once.
  let introDone=false,introTimer=null;
  const sentences=text=>String(text||'').split(/(?<=[。！？!?…])/).map(x=>x.trim()).filter(Boolean);
@@ -127,10 +127,10 @@
  }
  // The ordinary battle must actually finish; killing the first enemy in a group is insufficient.
  function practiceWon(){if(runningGuide()&&stage()==='practice'&&!party.story.flags.onboarding_battle&&foes.length&&foes.every(e=>e.hp<=0)&&!party.questChallenge){if(S().transaction(()=>{party.story.flags.onboarding_battle=true;}))render();}}
- // v0.173: seconds combat ends an encounter through the battle summary, never through pacedRound; the first battle
+ // Seconds combat ends an encounter through the battle summary, never through pacedRound; the first battle
  // in the onboarding was never counted there.
  const summary=globalThis.EmberwildBattleSummary;if(summary?.finish){const finishBase=summary.finish;summary.finish=function(result,...args){const out=finishBase.call(this,result,...args);if(result==='victory'&&runningGuide()&&stage()==='practice')queueMicrotask(()=>{try{practiceWon();}catch(e){console.warn(e);}});return out;};}
- /* v0.178: saves from before the tickets. A guide waiting for the priest gets her ticket; a finished caravan story
+ /* Saves from before the tickets. A guide waiting for the priest gets her ticket; a finished caravan story
     without 洛恩 gets his. Runs once per save. */
  function migrateTickets(){
   if(!party?.story||party.story.flags.companion_tickets_v178)return;
@@ -139,7 +139,7 @@
    if(c?.done&&!partyMember('lorne')&&!companionTicketCount('lorne'))grantCompanionTicket('lorne');
    f.companion_tickets_v178=true;});
  }
- /* v0.226: the quest 裝備技能與寶石入門 was folded into the onboarding (stages charm and gem). Once per save:
+ /* The quest 裝備技能與寶石入門 was folded into the onboarding (stages charm and gem). Once per save:
     - an onboarding still before or at those lessons plays them; the gem the quest used to give is handed out now;
     - an onboarding already past them, or a finished onboarding whose quest was not finished, gets the quest's skill
       (and the gem when the quest had not given it) and the two stages count as done;

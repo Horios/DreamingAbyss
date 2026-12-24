@@ -1,5 +1,5 @@
-/* v0.161: character levels and character XP were removed. This module holds the save compatibility for that change
-   and the one rule every skill gate shares:
+/* v0.161 removed the first character level system (today's levels are in character-level-core.js). This module holds the
+   save compatibility for that change and the one rule every skill gate shares:
    - party.legacySkillLevel: the protagonist's level in an old save (companions always matched it). Anything the old
      level had already unlocked stays unlocked (a character level requirement of L counts as met while L <= legacySkillLevel),
      so old saves keep every skill they could use. The level is not converted into character XP.

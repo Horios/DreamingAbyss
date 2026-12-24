@@ -1,7 +1,7 @@
-/* v0.278: the enhancement window holds all four gear operations as tabs (強化 / 洗鍊 / 鑲嵌 / 萃取),
+/* The enhancement window holds all four gear operations as tabs (強化 / 洗鍊 / 鑲嵌 / 萃取),
    shows only the numbers of the item in it, and picks the item through a second window (背包 / 裝備欄).
    It opens from the 強化 button above the bag.
-   v0.277: shared floating enhancement window (裝備強化).
+   Shared floating enhancement window (裝備強化).
    One window for every entry point (gear window, worn page, bag): pick a gear, see the star track for its +N,
    the stat increase of the next level, success / failure rates, the materials it uses, and enhance it.
    It only reads the existing rules (__EMBERWILD_ENHANCE, upgradeMaterials, canEnhance) and calls enhance(). */
@@ -52,7 +52,7 @@
   function gearStatsHTML(g){
     let rows;
     if(isToken(g))rows=String(gearDesc(g)||'').split(' / ').filter(Boolean).map(v=>{const m=v.match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',v];});
-    // v0.306.01: the same totals as the gear details window (body, enhancement, affix and gems together), so the two
+    // The same totals as the gear details window (body, enhancement, affix and gems together), so the two
     // windows show the same numbers; the affix line names its rarity.
     else{let values=[];try{values=globalThis.equipmentAbilitySummary?.(g)?.values||[];}catch{}
       if(values.length)rows=values.map(v=>{const m=String(v).match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',String(v)];});

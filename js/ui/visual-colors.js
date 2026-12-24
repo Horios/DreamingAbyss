@@ -1,4 +1,4 @@
-/* v0.079 display colors set in the balance editor (#RRGGBB):
+/* Display colors set in the balance editor (#RRGGBB):
    - balanceSettings.maps.catalog[].battlefieldColor: battlefield backdrop of that region (default: the map's color)
    - balanceSettings.monsters.catalog[].cardColor: that monster's battle card (default: by element)
    - classes[].cardColor: battle cards of heroes and companions of that class (default: the earlier class colors)

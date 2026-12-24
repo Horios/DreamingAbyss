@@ -3,7 +3,7 @@
   const model=EmberwildCompanionSkills,A=EmberwildAchievements,copy=A.copy||((x)=>JSON.parse(JSON.stringify(x)));
   const plans=()=>__EMBERWILD_COMPANION_TEST_API.plans,validateProgress=model.validateUnlockProgress;
   const catalog=()=>{const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;if(!cache)return A.catalog(GAMEPLAY_SETTINGS.maps.catalog);return cache.achievements??=A.catalog(GAMEPLAY_SETTINGS.maps.catalog);};
-  /* v0.179: only the story hands out companion tickets (艾琳 at the start, 洛恩 after the caravan story). Achievements no
+  /* Only the story hands out companion tickets (艾琳 at the start, 洛恩 after the caravan story). Achievements no
      longer mail tickets and the shop no longer offers them, whatever a companion's unlock rule says. Tickets already held
      or waiting in the mailbox keep working. Set to true to bring both sources back. */
   let EXTRA_TICKET_SOURCES=false;
@@ -67,7 +67,7 @@
     }
     const out=baseReward(e);syncUnlocks();globalThis.__EMBERWILD_TEAMS?.refreshUnlocks?.();if(a.completed.length>before||party.mailbox.serial>beforeMail)save();return out;
   };
-  /* v0.178: there is no recruiting page. A companion joins only by using its ticket from the bag (背包 → 特殊): the ticket
+  /* There is no recruiting page. A companion joins only by using its ticket from the bag (背包 → 特殊): the ticket
      is spent and the companion joins at once. A ticket for a companion already in the party turns into gold. The story
      hands out the first two tickets (艾琳 at the start, 洛恩 after the caravan story); grantCompanionTicket adds one. */
   globalThis.companionTicketName=id=>'夥伴招募券 - '+((plans().find(p=>p.id===id)||party?.companionProfiles?.[id])?.name||'夥伴');
@@ -158,7 +158,7 @@
     const before={tickets:party.achievements.tickets,bag:state.bag,materials:copy(state.materials),consumables:copy(state.consumables),gems:[...state.gems],potions:copy(party.members[0].healingPotions),ore:state.ore,dust:state.dust,mailbox:copy(party.mailbox),inventory:globalThis.EmberwildItems?.snapshot()};
     party.achievements.tickets=tickets;state.bag=bag;state.materials=materials;state.consumables=consumables;state.gems=gems;state.ore=ore;state.dust=dust;party.members[0].healingPotions=potions;
     if(direct)return true;
-    // v0.228: attachments that need more slots than a bag tab has open stay in the mailbox.
+    // Attachments that need more slots than a bag tab has open stay in the mailbox.
     const full=capacityBefore?globalThis.__EMBERWILD_BAG_CAPACITY.grownOver(capacityBefore):[];
     for(const m of messages){m.claimed=true;m.read=true;}
     let saved=false;if(full.length)toast('背包格數不足，請整理背包後再領取附件');else try{saved=save()===true;}catch(error){toast('儲存失敗，附件保留在信箱');}
@@ -168,7 +168,7 @@
   globalThis.claimMailboxAttachments=id=>claimMail([id]);
   globalThis.grantStarterPackDirect=function(job,rows){const doc=exportableBalance();return claimMail([],rows.map(row=>row.type==='catalogue'?catalogueAttachment(row,job,doc):copy(row)));};
   globalThis.claimAllMailboxAttachments=function(){syncUnlocks();return claimMail(unclaimedMail().map(m=>m.id));};
-  // v0.076: read everything, and delete only mail that is both read and claimed. Unread or unclaimed (NEW) mail stays.
+  // Read everything, and delete only mail that is both read and claimed. Unread or unclaimed (NEW) mail stays.
   // Reward resends are guarded elsewhere (starter packs only on a new game, companion rewards by rewardCompanions).
   globalThis.markAllMailRead=function(){syncUnlocks();const before=party.mailbox.messages.map(m=>m.read);let n=0;for(const m of party.mailbox.messages)if(!m.read){m.read=true;n++;}if(!n)return false;if(save()===false){party.mailbox.messages.forEach((m,i)=>m.read=before[i]);toast('儲存失敗，信件狀態未變更');return false;}render();toast('已將 '+n+' 封信件標為已讀');return true;};
   // Locked mail (ids kept on the party leader, since voucher mail objects are rebuilt by their validator) is never deleted.

@@ -27,7 +27,6 @@ const MODES=[{name:'普通',hp:1,atk:1,def:1,xp:1,equip:[.22,.55,1],gem:[.04,.12
 // 目前開放的難度（困難、地獄暫時關閉，數值保留）。
 const DIFFICULTY_OPEN=[0];globalThis.DIFFICULTY_OPEN=DIFFICULTY_OPEN;
 
-
 const SUPPORT=[
  [{name:'戰吼',target:'allies',kind:'attack',value:.18,duration:10,cooldown:16,level:1}, {name:'守護誓言',target:'weakest',kind:'guard',value:.30,duration:8,cooldown:14,level:7}, {name:'破甲怒吼',target:'enemies',kind:'fracture',value:.20,duration:8,cooldown:15,level:15}],
  [{name:'奧術共鳴',target:'allies',kind:'power',value:.20,duration:10,cooldown:17,level:1}, {name:'時間凝滯',target:'enemies',kind:'weaken',value:.18,duration:7,cooldown:14,level:7}, {name:'元素灼印',target:'enemy',kind:'followup',element:'fire',value:.25,duration:10,cooldown:16,level:15}],
@@ -37,9 +36,7 @@ const SUPPORT=[
 const EFFECT_NAMES={attack:'攻擊',guard:'減傷',fracture:'破甲',power:'技能效果',weaken:'攻擊降低',critical:'暴擊率',regen:'每回合回復生命'};
 const TARGET_NAMES={allies:'我方全體',weakest:'生命比例最低的隊友',enemies:'敵方全體',enemy:'目前集火目標'};
 
-
-
-// v0.215: one template per slot and class (warrior, mage and archer keep one weapon per weapon type; mage and priest share
+// One template per slot and class (warrior, mage and archer keep one weapon per weapon type; mage and priest share
 // 布袍; accessories are worn by every class). Weapons and the two lighter armors carry their base difference; 皮盾 has
 // defense instead of attack (baseStat). weaponType comes from character-level-core's name table.
 const ITEM_FORMS=[

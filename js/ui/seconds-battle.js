@@ -11,7 +11,7 @@
  function view(x){try{return C.timeline?.actor(id(x));}catch{return null;}}
  // Full redraws between scheduler events must use the same presentation time as sync(), or bars jump back for a frame.
  function viewElapsed(){const e=C.timeline;if(!e||!party)return 0;try{return Math.max(0,viewTime()-e.now/1e6);}catch{return 0;}}
- // v0.264: the next action a unit will take when its action bar runs out. The timeline's own decision rule answers
+ // The next action a unit will take when its action bar runs out. The timeline's own decision rule answers
  // (DreamingAbyssSecondsCombat.previewNextAction), looked up again on every sync, so a hit, a death, a status change or a
  // skill coming off cooldown during the bar changes the label at once, and the action taken matches what was shown.
  function nextActionLabel(unitId,at){
@@ -31,7 +31,6 @@
  }
  function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+esc(artKey)+'">').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
  const preferenceKey=environmentStorageKey('emberwild-seconds-ui-v1');
- // v0.063: the hide-cooldown button is gone, so the cooldown page is always available; an older hidden preference is ignored.
  const showCooldowns=true;
  const svg=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:18});
  const baseControls=explorationControlButtons;explorationControlButtons=function(...args){return baseControls(...args).replace(/(<button[^>]*>)([^<]+)/g,(_m,tag,text)=>tag+svg(text.includes('停止')?'square':text.includes('暫停')?'pause':'play')+text);};
@@ -132,8 +131,8 @@
   const face=currentFace(id(x)),label=esc(title(x)),side=h?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(id(x),side)||[],sig=esc(statusSignature(groups));
   return `<article class="unit seconds-unit seconds-stack ${h&&Number.isInteger(x.job)?'seconds-job-'+x.job:''} ${main?'seconds-protagonist':''} ${x.hp<=0?'fallen':''} ${h&&!heroes().includes(x)?'seconds-reserve':''}" style="--vs-card:${cardColor(x,h)}" data-combat-id="${esc(id(x))}" data-face="${face}" role="button" tabindex="0" aria-label="${label}，${FACE_NAMES[face]}，點擊切換卡片" onclick="EmberwildSecondsUI.cycle('${esc(id(x))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();EmberwildSecondsUI.cycle('${esc(id(x))}');}"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${esc(title(x))}</b><span>${esc(kind)}</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label" data-cast-actor="${esc(id(x))}"></span></div>${portrait(x)}<div class="unit-numbers"><span>HP <b>${hpInfo.shown} / ${Math.ceil(hpInfo.max)}</b></span><span>護盾 <b>${Math.round(x.shield||0)}</b></span></div>${battleHealthMeter(hpInfo.hp,hpInfo.max,battleShieldValue(x))}${showMp?`<div class="seconds-mp" data-mp-actor="${esc(id(x))}"><small>MP ${Math.floor(mpInfo.shown)} / ${Math.floor(mpInfo.maxMp)}</small><i class="seconds-mp-track" aria-hidden="true"><span style="width:${mpInfo.pct}%"></span></i></div>`:''}${x.hp>0?charge(x):''}<div class="unit-status-strip" data-status-strip="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}" role="group" aria-label="${label}目前狀態">${statusIconHTML(id(x),side,title(x),groups,{compact:true})}</div></div><div class="seconds-face seconds-face-charges" data-face-index="1"><div class="seconds-face-title"><b>${label}</b><span>冷卻</span></div><div class="seconds-charge-list">${charge(x)}${[...new Map(definitions.map(s=>[s.id,s])).values()].map(s=>charge(x,s)).join('')}</div></div><div class="seconds-face seconds-face-states" data-face-index="2"><div class="seconds-face-title"><b>${label}</b><span>生效中</span></div><div class="unit-effects seconds-states" data-status-face="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}">${statusIconHTML(id(x),side,title(x),groups,{compact:false})}</div></div><span class="seconds-face-dots" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n===face?'on':''}${n===1&&!showCooldowns?' off':''}"></i>`).join('')}</span></article>`;
  }
- // v0.313 召喚物卡：與人物卡同尺寸，所有召喚物共用。有血條與行動條。
- // v0.313.01 行動條接上戰鬥秒數：從召喚當下起依行動基準秒數讀條，暫停探索時跟著停；冰凍陷阱讀滿時不行動，重新讀條。
+ // 召喚物卡：與人物卡同尺寸，所有召喚物共用。有血條與行動條。
+ // 行動條接上戰鬥秒數：從召喚當下起依行動基準秒數讀條，暫停探索時跟著停；冰凍陷阱讀滿時不行動，重新讀條。
  // 之後會行動的召喚物只要在 SUMMON_KINDS 補上資料並接上行動計時即可。
  const SUMMON_KINDS={
   summonFreezeTrap:{art:'data/art/skills/sk_frost_trap.webp',status:{key:'freeze',title:'冰凍',icon:'snowflake',tone:'freeze'},
@@ -208,11 +207,9 @@
   const controls=explorationControlButtons().replace(/(<button[^>]*onclick="stopTeamExploration\(\)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?)停止/,'$1重置');
   const toolbar=`<section class="seconds-adventure-toolbar seconds-battle-header" aria-label="冒險狀態與快捷操作"><div class="seconds-battle-title"><h2>${esc(MAPS[party.map]?.name||'荒野')}</h2><div class="seconds-battle-xp" title="${lp&&!lp.capped?`人物等級經驗 ${lp.current.toLocaleString()} / ${lp.next.toLocaleString()}`:'人物等級已達上限'}"><b>${esc(characterName(h))} · 人物等級 Lv.${lv}</b><progress aria-label="人物等級經驗" value="${xp}" max="100"></progress><span class="seconds-party-gold" data-party-gold>金幣 ${(party.members[0].gold||0).toLocaleString()}</span></div></div><div class="seconds-toolbar-actions">${controls}<button type="button" data-adventure-config onclick="openAdventureConfig()">${svg('sliders-horizontal')}冒險配置</button>${globalThis.journalToolbarButtonHTML?.(svg('book-open'))||''}</div></section>`;
   html=html.replace(/第 (\d+(?:\.\d+)?) (?:回合|秒)/g,(_m,n)=>'戰鬥 '+fmt(+n)+' 秒');
-  // v0.063: 探索與挑戰 (destinations, recovery, hunting mode, boosts, difficulty) lives in the 冒險配置 dialog.
+  // The control card is cut out of the page: its settings live in the 冒險配置 dialog.
   const cut=takeSection(html,'<section class="panel battle-map-column expedition-control-card">');
-  // v0.068: destination type and map sit under the toolbar (一般地圖／任務地圖／BOSS地圖／地圖選單); the dialog keeps the
-  // quest stage, details and other settings, and no pause or stop buttons (the toolbar has them).
-  // v0.185: the 冒險配置 dialog keeps only the encounter recovery thresholds (索敵標準), auto potions and the party's potion
+  // The 冒險配置 dialog keeps only the encounter recovery thresholds (索敵標準), auto potions and the party's potion
   // supply. Timed boosts (consumable items) stay here too. Destination and difficulty are on the battle page; combat statistics have
   // their own page.
   const head=(cut.section.match(/<div class="control-head">[\s\S]*?<\/div>/)||[''])[0].replace('<h2>探索與挑戰</h2>','<h2>藥水與索敵標準</h2>');
@@ -220,20 +217,20 @@
   return toolbar+destinationBar()+cut.rest;
  });
  let configHTML='',configShown='';
- // v0.346: daily hunting bonus and the next starter milestone (js/world/drop-pacing.js); hidden when neither applies.
+ // Daily hunting bonus and the next starter milestone (js/world/drop-pacing.js); hidden when neither applies.
  function dropPacingLine(){const html=globalThis.dropPacingStatusHTML?.()||'';return `<div class="drop-pacing-status" data-drop-pacing${html?'':' hidden'}>${html}</div>`;}
  function destinationBar(){
   const category=globalThis.selectedExplorationCategory?.()||'explore',map=globalThis.selectedExplorationMap?.()??party.map,choices=globalThis.explorationMapChoices?.(category==='boss'?'boss':'explore')||[],locked=category==='quest';
-  // v0.120: phones hide the 地圖 suffix so the three types and the map list share one row.
-  // v0.182: 任務地圖 is removed from this bar (its entry will move to the quest page); BOSS地圖 shows the BOSS meter.
+  // Phones hide the 地圖 suffix so the three types and the map list share one row.
+  // 任務地圖 is started from the quest page; BOSS地圖 shows the BOSS meter.
   const buttons=[['explore','一般'],['boss','BOSS']].map(([id,name])=>`<button type="button" data-destination-category="${id}" aria-pressed="${category===id}" aria-label="${name}地圖" class="${category===id?'primary':''}" onclick="setExplorationCategory('${id}')">${name}<span class="destination-suffix">地圖</span></button>`).join('');
   return `<section class="seconds-destination-bar" aria-label="探索目的地"><div class="seconds-destination-types" role="group" aria-label="關卡分類">${buttons}</div><button type="button" class="destination-bestiary" title="查看這張地圖的怪物與掉落" onclick="showRegionBestiary(${map})">圖鑑</button><select aria-label="探索地圖" ${locked?'disabled title="任務地圖依任務關卡決定，請在冒險配置選擇關卡"':''} onchange="selectExplorationMap(Number(this.value))">${choices.map(c=>`<option value="${c.index}" ${c.index===map?'selected':''}>${esc(c.name)} · 推薦 Lv.${c.recommendedGearLevel}${c.unlocked?'':' · 未解鎖'}</option>`).join('')}</select>${difficultyPanel()}${category==='explore'?dropPacingLine():''}</section>`+(()=>{const result=globalThis.expeditionChallengeResult;return result?`<div class="exploration-result seconds-challenge-result" role="status">${esc(result.name)} · ${result.success?'挑戰成功':'挑戰失敗'}${result.key?`<button onclick="openStory('${esc(result.key.split('/')[0])}')">查看任務</button>`:''}</div>`:'';})()+((running||globalThis.EmberwildOffline?.busy)&&map!==party.map&&category==='explore'?'<p class="small seconds-pending-note">選擇其他目的地僅供準備，停止後再開始才會切換。</p>':'')+(category==='boss'?`<section class="panel seconds-boss-meter" aria-label="BOSS 進度">${globalThis.explorationBossBlock?.(map)||''}</section>`:'');
  }
- // v0.185: map difficulty with what it changes (monster stats, rewards and drop rates) and the buttons to change it.
+ // Map difficulty with what it changes (monster stats, rewards and drop rates) and the buttons to change it.
  const pct=v=>{const n=(Number(v)||0)*100;return (n>=10?Math.round(n):n>=1?Math.round(n*10)/10:Math.round(n*100)/100)+'%';};
  const times=v=>'×'+Math.round((Number(v)||0)*100)/100;
  function difficultyPanel(){
-  // v0.308 只開放一種難度時不顯示難度選擇。
+  // 只開放一種難度時不顯示難度選擇。
   if(!Array.isArray(MODES)||!MODES.length||DIFFICULTY_OPEN.length<2)return '';
   const mode=party.difficulty||0,m=MODES[mode]||MODES[0],g=GAMEPLAY_SETTINGS.difficulty?.modes?.[mode]||{},eq=m.equip||[],gem=m.gem||[];
   const buttons=MODES.map((x,i)=>`<button type="button" data-difficulty="${i}" aria-pressed="${i===mode}" class="${i===mode?'primary':''}" onclick="setMapDifficulty(${i})" ${DIFFICULTY_OPEN.includes(i)?'':'disabled title="暫未開放"'}>${esc(x.name)}${DIFFICULTY_OPEN.includes(i)?'':'（暫未開放）'}</button>`).join('');
@@ -342,7 +339,7 @@
   ;};
  battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  const baseTick=tick;tick=function(...args){const out=baseTick(...args);sync();return out;};
- // v0.074: active and support skills show both timers; the initial cooldown applies at the start of every encounter.
+ // Active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}
  function detail(s,h=state){
   if(!s)return '';const d=t(s);if(!d)return s.description||'';if(!h)return `${s.description||s.name} · ${cooldownText(s,d.cooldownSeconds)} · MP ${fmt(d.mpCost)}`;
@@ -369,7 +366,7 @@
  const show=EmberwildBattleSummary.showUnit;EmberwildBattleSummary.showUnit=function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace(/<div class="dialog-head">[\s\S]*?<\/div>/,head=>head+'<div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;};
  globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,fieldBackground,showSummonStatus,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
  applyPreference();
- // v0.081: the 生效效果 panel is removed from the battle page; status icons open click-to-inspect details.
+ // The battle page has no 生效效果 panel; status icons open click-to-inspect details.
  if(typeof battleBuffPanel==='function')battleBuffPanel=function(){return '';};
  const summarySyncBase=EmberwildBattleSummary.sync;
  EmberwildBattleSummary.sync=function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;};

@@ -12,6 +12,5 @@
     return '<details class="inventory-control-fold inventory-filter-fold" '+(globalThis.inventoryFilterFoldOpen?'open':'')+' ontoggle="setInventoryFoldState(\'filters\',this.open)"><summary>篩選</summary><div class="inventory-control-fold-body">'+foldGearFiltersBase()+'</div></details>';
   };
 
-
   if(state)render();
 })();

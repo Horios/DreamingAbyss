@@ -1,4 +1,4 @@
-/* Chapter presentation (v0.150). A chapter is an ordinary story quest that carries a `chapter` field (all text is balance
+/* Chapter presentation. A chapter is an ordinary story quest that carries a `chapter` field (all text is balance
    data, see docs/CHAPTER1.md). This file plays its stages in the shared story window, runs the few fixed stage actions
    (`allies` temporary allies for a fight, `talk` a button that moves the story on, `recruit` the companion joins), and
    keeps the feature gate: while the story flag named by `chapter.gate` is on, only the pages the chapter lists, plus the
@@ -200,7 +200,7 @@
  const baseChoose=chooseMap;chooseMap=function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return false;}return baseChoose(mi);};
  const baseSelect=selectExplorationMap;selectExplorationMap=function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return render();}return baseSelect(mi);};
  const baseCat=setExplorationCategory;setExplorationCategory=function(cat){if(regionLocked()&&cat!=='explore'){toast(ui('locked'));return false;}return baseCat(cat);};
- // The old "go to the main story" strip is redundant while a chapter is being played.
+ // The "go to the main story" strip is redundant while a chapter is being played.
  const baseTutorial=tutorial;tutorial=function(...args){return current()?'':baseTutorial(...args);};
  const baseNewGame=newGame;newGame=function(...args){cursor=null;replay=null;ending=null;return baseNewGame(...args);};
 

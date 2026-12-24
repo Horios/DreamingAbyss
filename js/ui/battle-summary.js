@@ -129,7 +129,6 @@
    const width=s.percent+'%';if(fill.style.width!==width)fill.style.width=width;
    meter.setAttribute('aria-valuenow',String(s.percent));meter.setAttribute('aria-valuetext',fmt(s.hp)+' / '+fmt(s.max)+' HP');
    summary.dataset.result=s.result||'';
-   // v0.283: the report column folds as a whole (收合戰報); the button that hid only the log is gone.
    summary.closest('.global-battle-journal')?.classList.remove('journal-details-collapsed');
   }
   if(roster)updateRoster(roster,s);
@@ -185,7 +184,7 @@
   }
   return {key:'other:'+entry.name,icon:entry.polarity==='debuff'?'shield-alert':'sparkles',tone:entry.polarity==='debuff'?'special-debuff':'special-buff',title:entry.name};
  }
- // v0.354: the icons are checked 20 times a second for every unit, so this reads only the unit's statuses and shield.
+ // The icons are checked 20 times a second for every unit, so this reads only the unit's statuses and shield.
  // Going through inspect() worked out every combat stat and skill text of the whole field for each icon row.
  function statusUnit(id,side){
   const read=()=>{
@@ -307,7 +306,7 @@
  }
  function showUnit(id,side){
   const d=globalThis.EmberwildBattleSummary.inspect(id,side);if(!d)return false;
-  // v0.196: allies show attack speed percent with the resulting interval and frequency; enemies keep their speed.
+  // Allies show attack speed percent with the resulting interval and frequency; enemies keep their speed.
   const ally=d.side==='ally',statNames={atk:'攻擊力',def:'防禦力',...(ally?{}:{speed:'速度'}),crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamage:'BOSS 增傷'},ratios=new Set(['crit','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage']);
   const statRows=Object.entries(statNames).map(([k,n])=>[n,ratios.has(k)?pct(d.stats[k]):fmt(finite(d.stats[k]))]);
   if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h&&typeof heroSpeedSummary==='function'){const a=heroSpeedSummary(h);statRows.splice(2,0,['速度',EmberwildActionSpeed.formatPct(a.bonusPct)],['行動間隔',a.intervalSeconds.toFixed(3)+' 秒'],['行動頻率',a.actionsPerSecond.toFixed(3)+' 次／秒'],['最小行動間隔',a.minIntervalSeconds.toFixed(3)+' 秒']);}}
@@ -317,7 +316,7 @@
   modal.innerHTML=`<div class="battle-unit-inspector">${dialogHead(`${esc(d.name)} · 戰鬥詳細資訊`)}<p>${esc(d.kind)} · ${d.alive?'存活':'已倒下／擊敗'} · ${esc(ELEMENTS[d.element]||d.element||'無')}屬性${d.race?' · '+esc(RACES[d.race]||d.race):''}</p><p class="battle-unit-vitals"><b>生命 ${fmt(d.hp)} / ${fmt(d.max)}</b><span>護盾 ${fmt(d.shield)}</span>${d.controlShield?'<span>變形護盾 '+fmt(d.controlShield)+'</span>':''}</p><h3>目前戰鬥能力</h3><dl class="battle-unit-stat-grid">${statRows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl><h3>持有技能與冷卻</h3><div class="battle-unit-skill-list">${d.skills.map(sk=>`<article><b>${esc(sk.name)}</b><span>${labels[sk.type]||esc(sk.type)} · ${!sk.configured?'未配置／不符合使用條件 · ':''}${sk.type==='proc'?'普攻時判定觸發':sk.type==='passive'?'持續生效':sk.remaining>0?'剩餘冷卻 '+sk.remaining+' 個自身回合':'就緒'}${sk.cooldown?' · 冷卻 '+sk.cooldown+' 回合':''}</span><p>${esc(sk.detail)}</p></article>`).join('')||'<p>未持有技能，使用普通攻擊。</p>'}</div><h3>目前增益與減益</h3><div class="battle-unit-status-list">${d.statuses.map(e=>`<article data-polarity="${esc(e.polarity)}"><b>${esc(e.name)} · ${polarity[e.polarity]||'狀態'}</b><p>${esc(e.detail)}</p><small>${esc(e.time|| (e.remaining===null?'持續至解除／戰鬥結束':'剩餘 '+fmt(e.remaining)+' 戰鬥回合'))}${e.clock?' · '+esc(e.clock):''}${e.uses!=null?' · 剩餘 '+e.uses+' 次':''}${e.source?' · 來源：'+esc(e.source):''}</small></article>`).join('')||'<p>目前無增益或減益。</p>'}</div><p class="small">開啟視窗時戰鬥暫停。冷卻依該單位自身回合計算，增減益依各自標示的時間計算。</p></div>`;
   if(!modal.open)modal.showModal();return true;
  }
- function toggleDetails(){return false;}/* v0.283: removed; the whole report column folds instead */
+ function toggleDetails(){return false;}/* the whole report column folds instead */
  globalThis.EmberwildBattleSummary={snapshot,sync,finish,toggleDetails,inspect,showUnit,statusGroups,showStatus,artwork,key};
  const journalBase=sharedBattleJournal;
  sharedBattleJournal=function(){const html=journalBase(),at=html.indexOf('<div class="journal-resizer"'),end=html.lastIndexOf('</section>');if(at>=0)return html.slice(0,at)+summaryHTML()+html.slice(at);return end>=0?html.slice(0,end)+summaryHTML()+html.slice(end):html;};
@@ -353,7 +352,7 @@
    for(const a of [...fresh.attributes])old.setAttribute(a.name,a.value);if(!fresh.hasAttribute('style'))old.removeAttribute('style');fresh.replaceWith(old);
   }
  }
- // v0.354: updates the drawn field in place when it still shows the same units. Replacing every card made the browser
+ // Updates the drawn field in place when it still shows the same units. Replacing every card made the browser
  // work out the styles of the whole field again on each action, right while the damage numbers were moving.
  // The portraits and the running effects belong to the effect code and are left alone, as in adoptField().
  const EFFECT_NODES='.battle-fx,.battle-number-layer,.seconds-cast-pop',KEPT_NODES='.unit[data-combat-id] .battle-enemy-icon';
@@ -383,8 +382,8 @@
  let stageRest=null;
  // The heading's battle clock changes with every action; it is compared without its time and written in place.
  const HEADING_CLOCK=/(<div class="heading">[\s\S]*?<span class="tag">)[^<]*<\/span>/;
- // v0.354: gold, experience and the hunting bonus change with every defeated monster, which used to redraw the whole app
- // on each kill. They are written in place too; a level up and everything else a reward changes still redraw the page,
+ // Gold, experience and the hunting bonus change with every defeated monster, so they are written in place
+ // instead of redrawing the whole app; a level up and everything else a reward changes still redraw the page,
  // at the latest when the encounter ends.
  const LIVE_PARTS=[[/<div class="seconds-battle-title">[\s\S]*?<\/span><\/div><\/div>/,'.seconds-battle-title'],[/<div class="player-exp-bar"[\s\S]*?<\/span><\/div>/,'.player-exp-bar']];
  const STAGE_PACING=/<div class="drop-pacing-status"[^>]*>[\s\S]*?<\/div>/,LEVEL=/人物等級 Lv\.\d+/;
@@ -415,7 +414,7 @@
   stageRest=document.querySelector('#app .squad-field')?stageKey():null;
   sync();return out;
  });
- // v0.296: an action that only changes the battlefield replaces the field and the journal instead of
+ // An action that only changes the battlefield replaces the field and the journal instead of
  // redrawing the whole app. A full redraw took 50–90ms per action, which froze the damage numbers and
  // charge bars on every hit. Any change elsewhere on the battle page falls back to render().
  globalThis.refreshBattleStage=function(){

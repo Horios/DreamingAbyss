@@ -1,4 +1,4 @@
-/* v0.327 傷害波動. Every final hit (heroes and enemies) is scaled by a uniform roll in [1-VARIANCE, 1+VARIANCE],
+/* 傷害波動. Every final hit (heroes and enemies) is scaled by a uniform roll in [1-VARIANCE, 1+VARIANCE],
    applied right after defense is subtracted. The minimum damage floor still holds afterwards. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.EmberwildDamageVariance=api;})(globalThis,()=>{
  'use strict';
