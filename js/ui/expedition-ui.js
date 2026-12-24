@@ -149,8 +149,7 @@
     return `<section class="panel battle-map-column expedition-control-card"><div class="control-head"><h2>探索與挑戰</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div><div class="exploration-categories" role="group" aria-label="關卡分類">${[['explore','一般探索'],['boss','BOSS 難關'],['quest','任務關卡']].map(([id,name])=>`<button aria-pressed="${d.category===id}" class="${d.category===id?'primary':''}" onclick="setExplorationCategory('${id}')">${name}</button>`).join('')}</div><div class="exploration-selection"><label><span>${d.category==='quest'?'任務關卡':'選擇地圖'}</span>${d.category==='quest'?`<select aria-label="任務關卡" onchange="selectQuestEncounter(this.value)">${questRows.map(x=>`<option value="${x.key}" ${x.key===d.quest?'selected':''}>${safeEsc(x.name)} · ${x.unlocked?'可挑戰':x.completed?'已完成':'未解鎖'}</option>`).join('')||'<option>目前無任務關卡</option>'}</select>`:`<select aria-label="探索地圖" onchange="selectExplorationMap(Number(this.value))">${maps.map(({m,i})=>`<option value="${i}" ${i===mi?'selected':''}>${safeEsc(m.name)} · 推薦等級 ${mapRecommendedGearLevel(i)}${canVisit(i)?'':' · 未解鎖'}</option>`).join('')}</select>`}</label><div class="exploration-destination-detail"><b>${safeEsc(d.category==='quest'?q?.name||'任務關卡':MAPS[mi]?.name)}</b><p>${info}</p><p>敵人：${safeEsc(enemies.join('、')||'未設定')}</p></div><div class="exploration-primary-actions">${explorationControlButtons()}</div></div><div class="exploration-live-status"><span>目前${running||busy()?'探索':'所在'}：</span><b data-exploration-name>${safeEsc(currentExplorationName())}</b><small>${running||busy()?'選擇其他目的地僅供準備，停止後再開始才會切換。':'選擇目的地後按下開始。'}</small></div>${result?`<div class="exploration-result" role="status">${safeEsc(result.name)} · ${result.success?'挑戰成功':'挑戰失敗'}${result.key?`<button onclick="openStory('${result.key.split('/')[0]}')">查看任務</button>`:''}</div>`:''}<div class="exploration-secondary-settings">${typeof timedBoostManagement==='function'?timedBoostManagement():''}<details class="exploration-secondary"><summary>${DIFFICULTY_OPEN.length<2?'隊伍補給':'難度與隊伍補給'}</summary><label class="control-row">${DIFFICULTY_OPEN.length<2?'':`<span>難度</span><select aria-label="探索難度" onchange="changeDifficulty(this.value)">${MODES.map((x,i)=>`<option value="${i}" ${i===mode?'selected':''}>${safeEsc(x.name)}</option>`).join('')}</select>`}<button onclick="showRegionBestiary()">目前地區圖鑑</button></label>${DIFFICULTY_OPEN.length<2?'':'<p class="small">切換難度會停止探索並放棄目前遭遇。</p>'}${compactSupply()}${combatContributionPanel()}</details></div></section>`;
   }
 
-  if(typeof battleView==='function'){
-    EmberwildSteps.wrap('battleView','expedition-ui',compactBattleViewBase=>function(){
+  EmberwildSteps.wrap('battleView','expedition-ui',compactBattleViewBase=>function(){
       let html=compactBattleViewBase();
       if(!party)return html;
       /* Replace the existing right-side map list with the unified control card. */
@@ -167,17 +166,14 @@
       html=html.replace(/<section class="panel boss-meter-panel">[\s\S]*?<\/section>/,'');
       return html;
     });
-  }
 
   // The journal ends with the battle log; 累積戰利品 is on the 戰鬥統計 page.
-  if(typeof sharedBattleJournal==='function'){
-    sharedBattleJournal=function(){
-      if(!party)return '';
-      const alive=living().length,total=heroes().length,enemies=foes.filter(e=>e.hp>0).length,allEnemies=foes.length;
-      return `<section id="globalBattleJournal" class="global-battle-journal" aria-label="全隊共通戰報"><div class="global-journal-head"><div class="journal-title-row"><h2>全隊戰報</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div><div class="journal-summary"><b data-exploration-name>${safeEsc(currentExplorationName())}</b> · ${safeEsc(MODES[party.difficulty||0].name)} · 隊員 ${alive}/${total} · 敵人 ${enemies}/${allEnemies}</div><div class="journal-actions">${tab==='battle'?'':explorationControlButtons(true)}<button onclick="toggleBattleReport()">${battleReportPaused?'恢復戰報':'戰報暫停'}</button></div>${typeof battleJournalStatus==='function'?battleJournalStatus():''}${battleJournalFilter()}</div><div id="liveLog" role="log" aria-label="即時戰鬥紀錄">${logContent()}</div></section>`;
-    };
-  }
+  globalThis.sharedBattleJournal=function(){
+    if(!party)return '';
+    const alive=living().length,total=heroes().length,enemies=foes.filter(e=>e.hp>0).length,allEnemies=foes.length;
+    return `<section id="globalBattleJournal" class="global-battle-journal" aria-label="全隊共通戰報"><div class="global-journal-head"><div class="journal-title-row"><h2>全隊戰報</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div><div class="journal-summary"><b data-exploration-name>${safeEsc(currentExplorationName())}</b> · ${safeEsc(MODES[party.difficulty||0].name)} · 隊員 ${alive}/${total} · 敵人 ${enemies}/${allEnemies}</div><div class="journal-actions">${tab==='battle'?'':explorationControlButtons(true)}<button onclick="toggleBattleReport()">${battleReportPaused?'恢復戰報':'戰報暫停'}</button></div>${typeof battleJournalStatus==='function'?battleJournalStatus():''}${battleJournalFilter()}</div><div id="liveLog" role="log" aria-label="即時戰鬥紀錄">${logContent()}</div></section>`;
+  };
 
   EmberwildSteps.wrap('render','expedition-ui',preserveSettingsRender=>function(...args){const open=$('explorationBoostSettings')?.open,secondary=document.querySelector('.exploration-secondary-settings>details:last-child')?.open;const out=preserveSettingsRender(...args);if(open&&$('explorationBoostSettings'))$('explorationBoostSettings').open=true;if(secondary){const node=document.querySelector('.exploration-secondary-settings>details:last-child');if(node)node.open=true;}return out;});
-  if(typeof render==='function'&&typeof party!=='undefined'&&party)render();
+  if(typeof party!=='undefined'&&party)render();
 })();

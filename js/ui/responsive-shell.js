@@ -145,7 +145,7 @@
     button.setAttribute('aria-expanded',String(!journalCollapsed));button.setAttribute('aria-label','收合戰報欄');
   }
   globalThis.toggleJournalCollapsed=function(value){journalCollapsed=value===undefined?!journalCollapsed:!!value;journalChoice=journalCollapsed;try{localStorage.setItem(JOURNAL_KEY,journalCollapsed?'1':'0');}catch{}if(!journalCollapsed)dismissJournalTip();syncJournalToggle();return journalCollapsed;};
-  if(typeof refreshGlobalJournal==='function'){const journalBase=refreshGlobalJournal;refreshGlobalJournal=function(...args){const out=journalBase(...args);syncJournalToggle();return out;};}
+  {const journalBase=refreshGlobalJournal;refreshGlobalJournal=function(...args){const out=journalBase(...args);syncJournalToggle();return out;};}
   // Phones: long explanations are clamped to two lines and remember what was opened
   // for this visit (by text, so a redraw keeps it).
   const INTROS='#app>.layout>main .companion-management-page>.roster-page>p,#app>.layout>main .partner-roster-intro,#app>.layout>main>section.panel:has(+.cards),#app>.layout>main .statistics-note';
@@ -216,9 +216,9 @@
   const tabBase=setTab;setTab=function(...args){if(sheet&&sheet!=='mail'&&sheetPage[sheet]!==args[0])setSheet('');return tabBase(...args);};
   const closeBase=closeModal;closeModal=function(...args){if(sheet==='mail')setSheet('');return closeBase(...args);};
   // Selecting an item (a tap, or a jump from another page that picks one) means its detail is wanted.
-  if(typeof selectInventoryGear==='function'){const gearBase=selectInventoryGear;selectInventoryGear=function(...args){if(phone.matches)setSheet('gear');return gearBase(...args);};}
+  {const gearBase=selectInventoryGear;selectInventoryGear=function(...args){if(phone.matches)setSheet('gear');return gearBase(...args);};}
   // Grid bag: tokens share the bag's detail pane, so they open the same sheet.
-  if(typeof selectInventoryToken==='function'){const tokenBase=selectInventoryToken;selectInventoryToken=function(...args){if(phone.matches)setSheet(document.querySelector('#app .bag-detail')?'gear':'token');return tokenBase(...args);};}
+  {const tokenBase=selectInventoryToken;selectInventoryToken=function(...args){if(phone.matches)setSheet(document.querySelector('#app .bag-detail')?'gear':'token');return tokenBase(...args);};}
   const modal=document.getElementById('modal');
   if(modal)new MutationObserver(()=>{if(sheet==='mail')syncSheet();}).observe(modal,{childList:true});
   EmberwildSteps.wrap('render','responsive-shell',renderBase=>function(...args){const out=renderBase(...args);sync();syncPages();return out;});

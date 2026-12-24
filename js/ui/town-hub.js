@@ -68,17 +68,6 @@
     modal.scrollTop = scrollTop;
   }
 
-  globalThis.openBattleStatisticsModal = function () {
-    if (!party || !state || globalThis.isEmberwildTitleOpen?.()) return false;
-    const modal = $('modal');
-    modal.dataset.view = 'battle-statistics';
-    modal.classList.add('utility-dialog', 'battle-stats-modal');
-    modal.setAttribute('aria-label', '戰鬥統計與貢獻度');
-    statsModalHTML = '';
-    if (!modal.open) modal.showModal();
-    refreshBattleStatisticsModal();
-    return true;
-  };
 
   // Hook into render() so tab === 'town' renders townView() and crafting/shop get the facility tabs.
   // page-trail.js, the outermost render wrapper, keeps the scroll position while the same facility is redrawn.
@@ -118,8 +107,7 @@
 
   // Inject top-right "戰鬥統計" button in the battlefield toolbar & remove duplicate battlefield controls
   // (difficulty lives in destination bar; guide lives in header; auto-heal settings live in 冒險配置).
-  if (typeof battleView === 'function') {
-    EmberwildSteps.wrap('battleView','town-hub',baseBattleView=>function (...args) {
+  EmberwildSteps.wrap('battleView','town-hub',baseBattleView=>function (...args) {
       let html = baseBattleView(...args);
       if (html) {
         if (!html.includes('data-battle-stats-btn')) {
@@ -135,10 +123,9 @@
       }
       return html;
     });
-  }
 
   // Hide inline combatContributionPanel inside expedition controls (it now lives cleanly inside the top-right 戰鬥統計 modal).
-  if (typeof combatContributionPanel === 'function') {
+  {
     const rawContribPanel = combatContributionPanel;
     globalThis.__EMBERWILD_RAW_CONTRIBUTION_PANEL = rawContribPanel;
     combatContributionPanel = function () {

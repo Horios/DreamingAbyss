@@ -192,8 +192,8 @@
   if(save()===false){h.skillLoadout=old;projectHero(h);T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;
  };
  globalThis.setPassiveSkillEnabled=function(id,enabled){const h=party?.members[0],sk=byId.get(id);if(!h||sk?.type!=='passive'||!learned(h,sk)||typeof enabled!=='boolean')return false;h.passiveEnabled??={};const old=h.passiveEnabled[id],hp=h.hp;h.passiveEnabled[id]=enabled;if(!globalThis.EmberwildBattleConfiguration?.pending())h.hp=Math.min(h.hp,stats(h).hp);if(save()===false){h.hp=hp;if(old===undefined)delete h.passiveEnabled[id];else h.passiveEnabled[id]=old;T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;};
- equipSkill=(id,n)=>configureSkill('active',n,byId.get(id)?.id);
- clearActiveSkill=n=>configureSkill('active',n,null);slotProcSkill=(id,n)=>configureSkill('proc',n,id===null?null:byId.get(id)?.id);clearProcSkill=n=>configureSkill('proc',n,null);slotSupport=(i,n)=>configureSkill('active',n,i===null?null:byId.get(skillIdAt(state.job,'support',i))?.id);
+ globalThis.equipSkill=(id,n)=>configureSkill('active',n,byId.get(id)?.id);
+ globalThis.clearActiveSkill=n=>configureSkill('active',n,null);globalThis.slotProcSkill=(id,n)=>configureSkill('proc',n,id===null?null:byId.get(id)?.id);globalThis.clearProcSkill=n=>configureSkill('proc',n,null);globalThis.slotSupport=(i,n)=>configureSkill('active',n,i===null?null:byId.get(skillIdAt(state.job,'support',i))?.id);
  socket=()=>false;
  globalThis.toggleGearSkillSlot=function(skillId){
   const h=player();if(!h||companion(h))return false;

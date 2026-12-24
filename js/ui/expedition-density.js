@@ -15,13 +15,5 @@
   `;
   document.head.appendChild(style);
 
-  if(typeof battleBuffPanel==='function'){
-    const detailed=battleBuffPanel;
-    battleBuffPanel=function(){
-      const rows=battleBuffRows();
-      if(rows.includes('目前沒有生效中的'))return `<section class="panel battle-buffs empty-buffs"><h2>生效效果</h2><span class="small">目前沒有 BUFF／DEBUFF</span></section>`;
-      return detailed();
-    };
-  }
-  if(typeof render==='function'&&typeof party!=='undefined'&&party)render();
+  if(typeof party!=='undefined'&&party)render();
 })();

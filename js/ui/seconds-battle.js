@@ -334,9 +334,6 @@
   }
   for(const n of document.querySelectorAll('[data-seconds-phase]'))setText(n,running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停');
  }
- const baseGuide=guideView;guideView=function(){return baseGuide().replace(/每次遭遇結束（勝利或全隊戰敗）後，全隊含候補回滿生命。/g,'一般探索勝利後保留生命、魔力與可跨戰鬥的效果，脫戰恢復至設定的隊伍門檻再繼續；下一場的技能冷卻重新初始化。全隊戰敗及特殊關卡依原有恢復規則。').replace(/<p>主動技能只受冷卻時間限制；[\s\S]*?<\/p>/,'<p>行動讀條結束時，從冷卻完成、MP 足夠且符合條件的主動技能中選一個施放（救援技能優先，其次冷卻較長者）；沒有可用技能時普攻。每次讀條只做一個動作。被動與觸發技能不占行動。</p>').replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒。普攻每回合一次；[\s\S]*?不搶佔普攻。/,'每個單位依自己的行動間隔讀條行動，技能冷卻在背景獨立倒數；詠唱與動作時間會延長該次讀條。冷卻、增減益與持續傷害依戰鬥秒數推進。').replace(/單體或群怪|群怪 · 3～6 隻/g,'單怪 1 隻／群怪 3～5 隻')
-  
-  ;};
  battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  const baseTick=tick;tick=function(...args){const out=baseTick(...args);sync();return out;};
  // Active and support skills show both timers; the initial cooldown applies at the start of every encounter.
@@ -367,7 +364,6 @@
  globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,fieldBackground,showSummonStatus,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
  applyPreference();
  // The battle page has no 生效效果 panel; status icons open click-to-inspect details.
- if(typeof battleBuffPanel==='function')battleBuffPanel=function(){return '';};
  const summarySyncBase=EmberwildBattleSummary.sync;
  EmberwildBattleSummary.sync=function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;};
  globalThis.__EMBERWILD_STATE_TIP={show(){},hide(){}};

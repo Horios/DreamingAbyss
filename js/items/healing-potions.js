@@ -17,11 +17,11 @@
   }
   addDefaultHealPotionsTo(SHOP);
 
-  if(typeof normalizeDescriptionBalance==='function'){
+  {
     const baseNormalize=normalizeDescriptionBalance;
     normalizeDescriptionBalance=function(input){const out=baseNormalize(input);addDefaultHealPotionsTo(out.items);EmberwildHealingPotions.migrate(out);return out;};
   }
-  if(typeof validateDescriptionItems==='function'){
+  {
     const baseValidate=validateDescriptionItems;
     validateDescriptionItems=function(items){
       if(!Array.isArray(items))throw Error('道具資料無效');
@@ -39,13 +39,11 @@
       return items;
     };
   }
-  if(typeof balanceReference==='function'){
+  {
     const baseReference=balanceReference;
     balanceReference=function(){const r=baseReference();r.itemTypes={...(r.itemTypes||{}),healPotion:'治療藥水；healAmount=固定恢復 HP，shopAvailable=商店販售狀態，requiredVip=最低商店 VIP 等級，timing.cooldownSeconds 固定為 0（藥水無冷卻，使用時占用角色一次行動）；cooldown 為舊版相容欄位；只能由自動喝藥機制使用。'};return r;};
   }
-  if(typeof exportableBalance==='function'){
-    EmberwildSteps.wrap('exportableBalance','healing-potions',baseExport=>function(){const out=baseExport();out.notes=[...(out.notes||[]),'items 中 type=healPotion 為治療藥水；healAmount 使用固定 HP，shopAvailable / requiredVip 控制所有商店購買入口，藥水無冷卻，使用時占用角色一次行動。治療藥水沒有手動使用按鈕，只會依角色自動喝藥設定觸發。'];return out;});
-  }
+  EmberwildSteps.wrap('exportableBalance','healing-potions',baseExport=>function(){const out=baseExport();out.notes=[...(out.notes||[]),'items 中 type=healPotion 為治療藥水；healAmount 使用固定 HP，shopAvailable / requiredVip 控制所有商店購買入口，藥水無冷卻，使用時占用角色一次行動。治療藥水沒有手動使用按鈕，只會依角色自動喝藥設定觸發。'];return out;});
 
   const baseInitial=initial;initial=function(...args){const h=baseInitial(...args),n=h.potions||0;h.healingPotions={...(h.healingPotions||{}),heal_small:(h.healingPotions?.heal_small||0)+n};h.potions=0;h.autoPotionId='heal_small';return h;};
   function defaultHealPotionId(){return healPotionItems().find(x=>x.id==='heal_small')?.id||healPotionItems()[0]?.id||'';}
@@ -121,18 +119,17 @@
   globalThis.setHeroAutoPotionThreshold=function(key,value){const h=partyMember(key);if(!h)return;const n=Number(value);h.autoPotionThresholdPct=Number.isFinite(n)?Math.max(1,Math.min(99,Math.round(n))):35;save();render();refreshHealingSettingsModal();};
   globalThis.setHeroRecoveryPotionThreshold=function(key,value){const h=partyMember(key);if(!h)return;const n=Number(value);h.recoveryPotionThresholdPct=Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):50;save();render();refreshHealingSettingsModal();};
   globalThis.setHeroAutoPotionItem=function(key,id){const h=partyMember(key);if(!h||!healPotionItems().some(x=>x.id===id))return;h.autoPotionId=id;save();render();refreshHealingSettingsModal();};
-  globalThis.buyHealingPotion=function(id){const item=healPotionItems().find(x=>x.id===id);if(!item)return;const locked=globalThis.healingPotionShopLock?.(item)||EmberwildHealingPotions.lockReason(item,party?.story?.vip||0);if(locked)return toast(locked);if(state.gold<item.cost)return toast('金幣不足');state.gold-=item.cost;setHealPotionCount(id,healPotionCount(id)+1);save();render();};
 
-  if(typeof resetEncounter==='function'){
+  {
     const baseReset=resetEncounter;
     resetEncounter=function(){const out=baseReset();if(party)for(const h of party.members){normalizeHeroHealingSettings(h);}return out;};
   }
-  if(typeof spawnGroup==='function'){
+  {
     const baseSpawn=spawnGroup;
     spawnGroup=function(){const out=baseSpawn();if(party)for(const h of heroes()){normalizeHeroHealingSettings(h);}return out;};
   }
 
-  if(typeof supplyDetail==='function'){
+  {
     const baseSupplyDetail=supplyDetail;
     supplyDetail=function(item){if(isHealPotion(item))return `恢復 ${item.healAmount} HP · 無冷卻，使用時占用一次行動 · 單價 ${Math.round(item.cost)} 金幣`;return baseSupplyDetail(item);};
   }
@@ -204,8 +201,7 @@
     return `<section class="panel heal-auto-panel" aria-label="自動藥水設定摘要"><div class="heal-auto-title"><h2>自動藥水</h2><span class="heal-auto-state">${enabled}/${deployed.length} 啟用</span><div class="heal-auto-summary">${chips}</div><button class="heal-auto-settings-button" onclick="openHealingSettings()">設定</button></div></section>`;
   }
 
-  if(typeof battleView==='function'){
-    EmberwildSteps.wrap('battleView','healing-potions',baseBattleView=>function(){
+  EmberwildSteps.wrap('battleView','healing-potions',baseBattleView=>function(){
       let html=baseBattleView();
       html=html.replace(/<details><summary>隊伍補給<\/summary>[\s\S]*?<\/details>/g,'');
       html=html.replace(/<label class="auto-potion">[\s\S]*?<\/label>/g,'');
@@ -213,24 +209,9 @@
       const panel=healingControlPanel(),marker='<div class="text-battle-layout">';
       return html.includes(marker)?html.replace(marker,panel+marker):panel+html;
     });
-  }
-  if(typeof shopView==='function'){
-    shopView=function(){
-      ensureHealingPotionState();if(typeof ensureMarket==='function')ensureMarket();const h=pageHero('shop'),inv=healingInventory();
-      const healCards=healPotionItems().map(item=>`<article class="card heal-shop-card"><h3>${esc(item.name)}</h3><p class="item-flavor"><b>說明：</b>${esc(globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('item',item.id)??'')}</p><p class="heal-spec"><b>詳細：</b>恢復 ${item.healAmount} HP · 無冷卻，使用時占用一次行動</p><div class="row"><span>共用 ${healPotionCount(item.id)} 瓶</span><span>${item.cost} 金幣／瓶</span></div><div class="actions">${ownerControls(`<button onclick="buyHealingPotion('${item.id}')" ${h.gold<item.cost?'disabled':''}>購買 1 瓶</button>`,h.job)}</div><p class="heal-no-manual">治療藥水沒有手動使用按鈕；由戰鬥頁的角色自動治療設定觸發。</p></article>`).join('');
-      const supplyCards=SHOP.filter(x=>!isHealPotion(x)).map(item=>`<article class="card"><h3>${esc(item.name)}</h3><p class="item-flavor"><b>說明：</b>${esc(globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('item',item.id)??'')}</p><p class="item-detail small"><b>詳細：</b>${esc(supplyDetail(item))}</p><div class="row"><span>共用 ${h.consumables[item.id]||0} 瓶</span><span>${item.cost} 金幣</span></div><div class="actions">${ownerControls(`<button onclick="buySupply('${item.id}')" ${h.gold<item.cost?'disabled':''}>購買</button><button onclick="useSupply('${item.id}')" ${!h.consumables[item.id]?'disabled':''}>對${esc(characterName(h))}使用</button>`,h.job)}</div></article>`).join('');
-      const market=typeof marketCards==='function'?marketCards():'';
-      const marketHead=party?.market?`<div class="actions market-refresh"><span>素材商品 · 第 ${party.market.serial} 批</span><button onclick="refreshMarket()">刷新商店 · ${MARKET_REFRESH_COST} 金幣</button></div>`:'';
-      return heading('SUPPLIES / 全隊共用','商店')+pageSelector('shop')+`<section class="panel shared-shop-info"><b>道具設定角色：${esc(characterName(h))} · ${h.gold} 金幣</b>${uiHelp('補給說明','治療藥水購買後進入全隊共用庫存，依戰鬥事件與自動治療設定使用；沒有手動喝藥。元素附魔、抗性與增幅藥水仍可手動使用，附魔效果依角色出戰的戰鬥秒數計時，抗性與增幅依現實時間計時。')}<p class="supply-countdown" data-job="${h.job}">${supplyStatus(h)||'目前無持續型消耗品效果'}</p></section>${marketHead}<div class="shared-shop-grid">${healCards}${market}${supplyCards}</div>`;
-    };
-  }
 
-  if(typeof guideView==='function'){
-    const baseGuide=guideView;
-    guideView=function(){return `<section class="panel"><h2>自動治療藥水</h2><p>每名角色可設定自動喝藥開關、HP 百分比門檻與指定治療藥水。藥水沒有冷卻，輪到角色行動時若 HP 低於門檻就喝藥，喝藥占用該次行動。戰鬥外先喝藥到戰鬥外門檻，再休息到尋怪門檻。治療藥水不提供手動使用按鈕。</p></section>`+baseGuide();};
-  }
 
-  if(typeof save==='function'){
+  {
     const baseSave=save;
     save=function(show=false){ensureHealingPotionState();return baseSave(show);};
   }

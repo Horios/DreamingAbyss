@@ -132,8 +132,8 @@
     if(r.layout&&r.account&&r.shared&&r.owner){M.sortBySavedOrder(r.store,r.layout);r.layout=null;}
     return r;
   }
-  if(typeof ensureAccountResources==='function'){const base=ensureAccountResources;ensureAccountResources=function(...args){const out=base.apply(this,args);ensureInventory();return out;};}
-  if(typeof ensureSharedItems==='function'){const base=ensureSharedItems;ensureSharedItems=function(...args){const out=base.apply(this,args);ensureInventory();return out;};}
+  {const base=ensureAccountResources;ensureAccountResources=function(...args){const out=base.apply(this,args);ensureInventory();return out;};}
+  {const base=ensureSharedItems;ensureSharedItems=function(...args){const out=base.apply(this,args);ensureInventory();return out;};}
 
   /* ---------- save ---------- */
   /* Saved data must be plain (structuredClone cannot copy the facades): the per-item totals are written as plain copies. */
@@ -156,9 +156,7 @@
     return out;
   });
   EmberwildSteps.wrap('loadParty','inventory-runtime',baseLoad=>function(...args){const out=baseLoad.apply(this,args);ensureInventory();return out;});
-  if(typeof applyBalanceConfig==='function'){
-    EmberwildSteps.wrap('applyBalanceConfig','inventory-runtime',baseApply=>function(...args){const out=baseApply.apply(this,args);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;});
-  }
+  EmberwildSteps.wrap('applyBalanceConfig','inventory-runtime',baseApply=>function(...args){const out=baseApply.apply(this,args);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;});
 
   /* ---------- unified API ---------- */
   function store(){const r=ensureInventory();if(!r)throw Error('尚未載入隊伍');return r;}
@@ -249,5 +247,5 @@
     ensure:ensureInventory,_debug:()=>parties.get(party)};
   globalThis.EmberwildItems=api;
   /* Existing bag page: show the computed slot usage next to the category tabs. */
-  if(typeof inventoryTabs==='function'){const baseTabs=inventoryTabs;inventoryTabs=function(...args){const html=baseTabs.apply(this,args);let note='';try{const s=slots();note=`<p class="small inventory-slot-usage">背包格數（已開放／上限）：${Object.entries(s.tabs).map(([k,t])=>`<span data-inventory-tab="${k}" data-inventory-slots="${t.used}">${t.label} ${t.used} / ${t.capacity}（上限 ${t.maxCapacity}）</span>`).join('、')}</p>`;}catch{}return html+note;};}
+  {const baseTabs=inventoryTabs;inventoryTabs=function(...args){const html=baseTabs.apply(this,args);let note='';try{const s=slots();note=`<p class="small inventory-slot-usage">背包格數（已開放／上限）：${Object.entries(s.tabs).map(([k,t])=>`<span data-inventory-tab="${k}" data-inventory-slots="${t.used}">${t.label} ${t.used} / ${t.capacity}（上限 ${t.maxCapacity}）</span>`).join('、')}</p>`;}catch{}return html+note;};}
 })();

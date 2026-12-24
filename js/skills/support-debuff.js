@@ -100,25 +100,8 @@
     return `${elementText}目標 ${TARGET_NAMES[sk.target]} · ${supportEffectDescription(sk,value)}${combatText} · 持續 ${Math.round(sk.duration)} 戰鬥回合 · 冷卻 ${cd} 回合 · 需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}`;
   };
 
-  battleBuffRows=function(){
-    const rows=[],row=(who,name,detail,time,clock)=>`<tr><td>${esc(who)}</td><td>${esc(name)}</td><td>${esc(detail)}</td><td class="buff-time">${esc(time)}</td><td>${esc(clock)}</td></tr>`;
-    const names={attack:'攻擊提升',power:'技能威力提升',guard:'傷害減免',fracture:'防禦降低',weaken:'攻擊降低',damageAmp:'受擊傷害增加',critical:'暴擊率提升',regen:'每回合恢復最大生命',followup:'受擊追打',};
-    for(const e of effects.filter(e=>e.until>partyClock)){
-      const h=party.members.find(h=>heroKey(h)===e.target),foe=foes.find(f=>f.id===e.target);if(!h&&!foe)continue;const sk=normalizeSupportDebuffSkill(SUPPORT[e.source]?.[e.skill]),total=Math.max(0,Math.round(sk?.duration??0));
-      let detail=(names[e.kind]||e.kind)+' '+Number((e.value*100).toFixed(1))+'%';
-      if(e.kind==='followup')detail=`受擊時追打 ${Number((e.value*100).toFixed(1))}% 施放者攻擊 · ${ELEMENTS[sk?.element||'physical']}屬性 · 吃防禦／克制／減傷`;
-      rows.push(row(h?characterName(h):foe.name,e.name,detail,Math.max(0,Math.ceil(e.until-partyClock))+' / '+(total||'—')+' 回合','戰鬥回合'));
-    }
-    for(const h of party.members){
-      const who=characterName(h)+(party.active.includes(memberKey(h))?'':'（候補）');
-      for(const key of ['imbue','ward','elementTonic'])for(const b of activeSupplies(h,key)){const d=supplyBuffDetails(b,key);rows.push(row(who,d.name,d.detail,d.time,d.clock));}
-      if(h.shield>0)rows.push(row(who,'護盾','可抵擋所有來源傷害 · 剩餘 '+Math.round(h.shield),'無回合期限','耗盡或戰鬥結束'));
-    }
-    return rows.join('')||'<tr><td colspan="5" class="no-buffs">目前沒有生效中的 BUFF、DEBUFF 或消耗品效果。</td></tr>';
-  };
 
-  if(typeof validateBalanceConfig==='function'){
-    EmberwildSteps.wrap('validateBalanceConfig','support-debuff',debuffValidateBalanceBase=>function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','support-debuff',debuffValidateBalanceBase=>function(input){
       const copy=JSON.parse(JSON.stringify(input));
       const allowedKinds=new Set(['attack','critical','fracture','guard','power','regen','weaken','followup','damageAmp','applyStatus']);
       const allowedTargets=new Set(['allies','enemy','enemies','weakest','rankedAllies','rankedEnemies']);
@@ -136,11 +119,9 @@
       }
       return debuffValidateBalanceBase(copy);
     });
-  }
 
   // Re-normalize support data after every balance import.
-  if(typeof applyBalanceConfig==='function'){
-    EmberwildSteps.wrap('applyBalanceConfig','support-debuff',debuffApplyBalanceBase=>function(input,{persist=true}={}){
+  EmberwildSteps.wrap('applyBalanceConfig','support-debuff',debuffApplyBalanceBase=>function(input,{persist=true}={}){
       const copy=JSON.parse(JSON.stringify(input));
       for(const list of copy.supportSkills||[])for(const sk of list||[])normalizeSupportDebuffSkill(sk);
       const out=debuffApplyBalanceBase(copy,{persist:false});
@@ -149,9 +130,7 @@
       if(state)render();
       return out;
     });
-  }
-  if(typeof exportableBalance==='function'){
-    EmberwildSteps.wrap('exportableBalance','support-debuff',debuffExportBalanceBase=>function(){
+  EmberwildSteps.wrap('exportableBalance','support-debuff',debuffExportBalanceBase=>function(){
       normalizeAllSupportDebuffs();
       const out=debuffExportBalanceBase();
       out.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk})));
@@ -160,7 +139,6 @@
         'followup 為獨立追打，會使用角色暴率／暴傷並疊加輔助技能自身 baseCritRate / baseCritDamage / defensePenetration / defenseIgnore；防禦順序為破甲→防禦無視→固定防穿，且不再次套用 damageAmp。'];
       return out;
     });
-  }
 
   // Runtime checks for manual testing from DevTools without exposing mutable internals.
   window.__EMBERWILD_DEBUFF_MECHANICS={kinds:[...SUPPORT_DEBUFF_KINDS],normalize:normalizeAllSupportDebuffs};

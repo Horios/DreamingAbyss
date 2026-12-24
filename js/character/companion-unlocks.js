@@ -101,7 +101,6 @@
   // Recruitment tickets are listed in the item tab's ticket block (shop-inventory.js).
   accountItemsView=function(){syncUnlocks();return baseInventory();};
 
-  globalThis.accountItemsView=accountItemsView;
   let selectedMail=null;
   const unclaimedMail=()=>party?.mailbox?.messages.filter(m=>!m.claimed)||[];
   globalThis.openMailboxMail=function(id){syncUnlocks();const m=party.mailbox.messages.find(m=>m.id===id);if(!m)return false;const before=m.read;m.read=true;if(!save()){m.read=before;return false;}selectedMail=id;render();return true;};

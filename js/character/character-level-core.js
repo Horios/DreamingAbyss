@@ -248,7 +248,7 @@ learn=function(id){
   const missing=coreMissingRequirements(state,id,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
   setSkillLevel(state,'core',id,1);save();render();toast('已學會 '+sk[0]);
 };
-learnSupport=function(i){
+globalThis.learnSupport=function(i){
   ensureHero(state);if(!Number.isInteger(i)||!SUPPORT[state.job]?.[i])return;
   if(levelAt(state,'support',i))return toast('此技能已學會');
   const missing=supportMissingRequirements(state,i,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
@@ -298,7 +298,7 @@ function gainCharacterXp(h,amount){
   if(after>before){note(`${characterName(h)}・人物等級提升至 Lv.${after}`);globalThis.__EMBERWILD_SKILL_REFRESH?.();}
   return gain;
 }
-if(typeof rewardGroupKill==='function'){
+{
   const levelRewardGroupKillBase=rewardGroupKill;
   rewardGroupKill=function(e){
     const eligible=!!e&&!e.rewarded;

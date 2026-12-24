@@ -58,8 +58,8 @@
     const old=h.board;try{h.board=generate();if(old?.dailyVersion===2&&old.day===h.board.day&&C.validBoard(old)){const kept=old.tasks.filter(q=>!retiredTask(q)).map(q=>{const row=copy(q);row.rewards.materials=row.rewards.materials.filter(x=>!REMOVED_CRAFT_MATERIALS.has(x.key));return row;});h.board.tasks=[...kept,...h.board.tasks.filter(q=>!kept.some(x=>x.templateId===q.templateId))].slice(0,5);h.board.bonusClaimed=old.bonusClaimed;}h.board.tasks.forEach(q=>q.started=true);if(old?.dailyVersion===1&&old.day===h.board.day&&old.tasks[0]){const previous=copy(old.tasks[0]);if(previous.designVersion!==1)Object.assign(previous,legacyTask(previous),{designVersion:1,templateId:'legacy_daily',title:previous.mat+'募集',description:'更新前接取的每日委託。'});previous.started=true;h.board.tasks=[previous,...h.board.tasks.filter(q=>q.templateId!==previous.templateId)].slice(0,5);}if(save()!==true)throw Error('儲存失敗');return true;}catch(e){h.board=old;return false;}
   };
   buildBoard=function(){return ensureBoard();};
-  refreshBoard=confirmRefresh=function(){toast('每天五項選四項完成，台灣時間 00:00 更新');return false;};
-  claimRepeat=function(){toast('常駐募集已改為每日委託');return false;};
+  globalThis.refreshBoard=globalThis.confirmRefresh=function(){toast('每天五項選四項完成，台灣時間 00:00 更新');return false;};
+  globalThis.claimRepeat=function(){toast('常駐募集已改為每日委託');return false;};
   function legacyTask(q){const b=GAMEPLAY_SETTINGS.quests.board;return {objectives:[M.objective(q.source==='potion'?'potion':'material',q.source==='potion'?q.item:q.mat,q.n)],rewards:{...M.reward(),gold:tier(q.map)*Math.round(b.goldPerTier),ore:tier(q.map)*Math.round(b.orePerTier),randomGems:0,gemCounts:q.kind==='gem'&&gemId(q.gem)?{[gemId(q.gem)]:Math.round(b.gemReward)}:{},gear:q.kind==='gear'?[{quantity:1,tier:tier(q.map),slot:q.slot,rar:q.rar,job:q.job,legendaryChance:0}]:[]}};}
   function requirements(q){return q.designVersion===1?q:legacyTask(q);}
   function blocked(q){
@@ -103,7 +103,7 @@
     modal.innerHTML=`<div class="side-quest-dialog"><div class="side-quest-dialog-head"><span class="tag">${badge}</span><span class="small">${esc(q.title)}</span></div><h3 class="side-quest-speaker">${esc(speaker)}</h3><p class="side-quest-line">「${esc(line)}」</p>${mode==='complete'&&rewardSummary?`<p class="side-quest-reward gold">獲得獎勵：${esc(rewardSummary)}</p>`:''}<div class="actions side-quest-dialog-actions"><button class="primary" onclick="closeModal()">${actionLabel}</button></div></div>`;
     if(!modal.open)modal.showModal();
   }
-  if(typeof closeModal==='function'){
+  {
     const baseCloseModal=closeModal;
     closeModal=function(...args){
       const m=typeof document!=='undefined'?document.getElementById('modal'):null;
@@ -111,8 +111,8 @@
       return baseCloseModal(...args);
     };
   }
-  claimBoard=function(id){if(!ensureBoard())return false;const board=playerHero().board,q=board.tasks.find(q=>q.id===id);if(!ready(q))return false;const req=requirements(q);if(!transaction(req,()=>{q.done=true;playerHero().repeat++;}))return false;toast('每日委託完成，已領取素材獎勵');return true;};
-  claimQuest=function(id){
+  globalThis.claimBoard=function(id){if(!ensureBoard())return false;const board=playerHero().board,q=board.tasks.find(q=>q.id===id);if(!ready(q))return false;const req=requirements(q);if(!transaction(req,()=>{q.done=true;playerHero().repeat++;}))return false;toast('每日委託完成，已領取素材獎勵');return true;};
+  globalThis.claimQuest=function(id){
     ensureAccountQuests();const q=design().side.find(q=>q.id===id);if(!sideReady(q)||playerHero().claimed.length>=200)return false;
     const resolved={...q,rewards:resolveRewards(q.rewards,questRegion(playerHero()))};if(blocked(resolved))return false;
     if(!transaction(resolved,()=>playerHero().claimed.push(id)))return false;
@@ -134,7 +134,7 @@
     return list.length?list.join(' · '):'無物品獎勵';
   }
   let sideFilter='available';globalThis.setQuestSideFilter=function(value){if(['available','locked','done','all'].includes(value)){sideFilter=value;render();}};
-  questView=function(){
+  globalThis.questView=function(){
     ensureBoard();const h=playerHero(),board=h.board,tasks=current(board)?board.tasks:[],done=tasks.filter(q=>q.done).length;
     const daily=tasks.map(q=>{const req=requirements(q);return `<article class="card quest-design-card"><span class="tag">${q.done?'今日已完成':'進行中'}</span><h2>${esc(q.title)}</h2><p>${esc(q.description)}</p>${progressHTML(req)}<p class="gold">${esc(rewardText(req.rewards))}</p><button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${q.done?'今日已完成':done>=4?'今日已完成四項':'交付並領獎'}</button></article>`;}).join('');
     return heading('COMMISSIONS / 每日委託','委託')+`<section class="panel"><b>每日委託 · 今日 ${done} / 4（五選四）</b><p class="small">每天隨機五項，最多完成四項，全隊共用。台灣時間 00:00 更新；切換角色、地圖或匯入設計不會重抽。不需接取，達成條件即可交付；擊殺、分解與強化從委託刷新後計算；收集道具交付時會實際扣除。每項隨機素材獎勵已抽定。</p></section><div class="cards">${daily||'<p>目前沒有可接取的每日委託。</p>'}</div>`;

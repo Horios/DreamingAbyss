@@ -111,13 +111,6 @@
   const h=party.members[0],active=S.worn(h).some(item=>item.id===g.id)&&S.learned(h,sk);
   return html+`<section class="equipment-skill-description"><h3>裝備技能${active?' · 可配置':''}</h3>${globalThis.equipmentSkillEntryHTML(sk.description?sk:{...sk,description:detail(sk,h)})}${usableBy(sk,h)?'':`<p class="small equipment-skill-limit">限${esc(skillJobsText(sk))}；目前職業（${esc(CLASSES[h.job]?.name||'')}）無法啟用此裝備技能。</p>`}</section>`;
  };
- globalThis.showWornEquipmentDetail=function(id){
-  const g=findGear(id);if(!g||EmberwildTokens.isToken(g)||!gearWearer(id))return false;
-  const modal=$('modal');
-  modal.innerHTML=`${dialogHead(`裝備詳情 · ${equipmentNameHTML(g)}`)}<p class="small">${esc(gearWearableJobsText(g))} · 裝等 ${gearRequiredLevel(g)} · ${qualityTag(g)}</p><p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML(g)}</p>${globalThis.equipmentAttributeDetailsHTML(g)}`;
-  if(!modal.open)modal.showModal();
-  return true;
- };
  const resetSocketSession=resetSession;
  resetSession=function(){socketSelection=null;return resetSocketSession();};
  const slotBase=gearSlotHTML;gearSlotHTML=function(g,options){

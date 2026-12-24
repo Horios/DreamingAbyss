@@ -30,14 +30,13 @@
   const current=()=>byId[inventoryCategory]||byId.equipment;
 
   /* ---------- tab and category routing ---------- */
-  setInventoryCategory=function(value){
+  globalThis.setInventoryCategory=function(value){
     if(value==='gem')value='gems';
     if(!byId[value])return;
     if(value===inventoryCategory)return;
     const pane=document.querySelector('#app .bag-grid-pane');if(pane)scrolls.set(inventoryCategory,pane.scrollTop);
     inventoryCategory=value;filtersOpen=false;restoreScroll=value;render();
   };
-  globalThis.setInventoryCategory=setInventoryCategory;
   function tabsHTML(usage){
     return `<div class="bag-tabs inventory-category-tabs" role="tablist" aria-label="背包分類">${TABS.map(t=>{const u=usage?.tabs?.[t.tab],on=t.id===inventoryCategory;
       return `<button type="button" role="tab" class="bag-tab${on?' is-active primary':''}" aria-selected="${on}" data-bag-tab="${t.id}" onclick="setInventoryCategory('${t.id}')">${svg(t.glyph,16)}<span>${t.label}</span>${u?`<small>${u.used}</small>`:''}</button>`;}).join('')}</div>`;
@@ -273,7 +272,7 @@
   }
   let tokenSortKey='quality';
   const tokenSortValue=()=>tokenSortKey;
-  if(typeof setTokenSort==='function'){const base=setTokenSort;globalThis.setTokenSort=setTokenSort=function(v){const ok=base(v);if(ok)tokenSortKey=v;return ok;};}
+  {const base=setTokenSort;setTokenSort=function(v){const ok=base(v);if(ok)tokenSortKey=v;return ok;};}
   function stackTools(t){
     const opts={materials:[['kind','種類'],['name','名稱'],['qty','數量']],gems:[['kind','種類'],['tier','等級'],['qty','數量']],items:[['kind','種類'],['name','名稱'],['qty','數量']]}[t.id];
     if(t.id==='gems'&&gemMulti){const c=gemCounts(),n=Object.values(c).reduce((a,b)=>a+b,0),q=n?globalThis.gemSalvageQuote?.(c):null;
@@ -335,23 +334,19 @@
     const n=Number($('bagExpandCount')?.value);
     try{const r=items().expand(expandTab,n);closeModal();render();toast(`已擴充 ${n} 格，花費 ${num(r.gold)} 金幣`);return true;}catch(e){toast(e.message||String(e));return false;}
   };
-  equipmentView=function(){return bagView();};
-  globalThis.equipmentView=equipmentView;
+  globalThis.equipmentView=function(){return bagView();};
   globalThis.__EMBERWILD_BAG_GRID={tabs:TABS,entries:()=>entries(current()),selected,view:bagView};
 
   /* Jumps from other pages that pick a token keep working: the grid selection follows selectInventoryToken. */
-  if(typeof selectInventoryToken==='function'){const base=selectInventoryToken;globalThis.selectInventoryToken=selectInventoryToken=function(id){const ok=base(id);if(ok!==false)selection.set('tokens','g:'+id);return ok;};}
+  {const base=selectInventoryToken;selectInventoryToken=function(id){const ok=base(id);if(ok!==false)selection.set('tokens','g:'+id);return ok;};}
   /* Batch selection mode ends after a confirmed batch, as it does on cancel. */
-  if(typeof confirmGearInventoryBatch==='function'){const base=confirmGearInventoryBatch;globalThis.confirmGearInventoryBatch=function(...args){const ok=base.apply(this,args);if(ok&&G().multi())toggleGearInventoryMulti();return ok;};}
-  if(typeof confirmTokenBatch==='function'){const base=confirmTokenBatch;globalThis.confirmTokenBatch=function(...args){const ok=base.apply(this,args);if(ok&&T().multi())toggleTokenMulti();return ok;};}
+  {const base=confirmGearInventoryBatch;globalThis.confirmGearInventoryBatch=function(...args){const ok=base.apply(this,args);if(ok&&G().multi())toggleGearInventoryMulti();return ok;};}
+  {const base=confirmTokenBatch;globalThis.confirmTokenBatch=function(...args){const ok=base.apply(this,args);if(ok&&T().multi())toggleTokenMulti();return ok;};}
   /* Leaving the bag page or switching tabs ends a batch selection. */
   const tabBase=setTab;setTab=function(...args){if(args[0]!=='equipment'){if(G()?.multi())toggleGearInventoryMulti();if(T()?.multi())toggleTokenMulti();gemMulti=false;gemPicked.clear();}return tabBase(...args);};
-  globalThis.setTab=setTab;
   const categoryBase=setInventoryCategory;setInventoryCategory=function(v){if(v!==inventoryCategory){if(G()?.multi())toggleGearInventoryMulti();if(T()?.multi())toggleTokenMulti();gemMulti=false;gemPicked.clear();}return categoryBase(v);};
-  globalThis.setInventoryCategory=setInventoryCategory;
   /* Tab switches restore each tab's own grid scroll; ordinary redraws keep the current one (SCROLL_REGIONS). */
   const after=globalThis.__EMBERWILD_AFTER_RENDER;
   globalThis.__EMBERWILD_AFTER_RENDER=function(...args){const out=after?.apply(this,args);{/* keep an open bag item dialog in step with the bag; another dialog that replaced it has no .bag-item-dialog-top */const m=$('modal');if(m?.open&&m.querySelector(':scope>.bag-item-dialog-top')){const html=bagItemDialogHTML();if(html){if(m.innerHTML!==html)m.innerHTML=html;}else closeModal();}}if(restoreScroll){const pane=document.querySelector('#app .bag-grid-pane');if(pane){pane.scrollTop=scrolls.get(restoreScroll)||0;restoreScroll=null;}}return out;};
   const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);selection.clear();lastIndex.clear();scrolls.clear();identifyFilter='all';tokenQuality='all';filtersOpen=false;gemMulti=false;gemPicked.clear();gearKindSort=false;tokenKindSort=false;pickSlot='all';pickQuality='all';pickSockets='all';return out;};
-  globalThis.resetSession=resetSession;
 })();

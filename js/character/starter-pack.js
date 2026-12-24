@@ -293,7 +293,7 @@
     };
   };
 
-  if(typeof equipmentNameHTML==='function'){
+  {
     const starterNameHTMLBase=equipmentNameHTML;
     equipmentNameHTML=function(g){
       const html=starterNameHTMLBase(g);
@@ -315,7 +315,7 @@
     return '新手專屬武器可強化，但無法洗鍊詞綴或重鑄基底。';
   }
 
-  if(typeof reroll==='function'){
+  {
     const starterRerollBase=reroll;
     reroll=function(id){
       const g=typeof findGear==='function'?findGear(id):null;
@@ -323,7 +323,7 @@
       return starterRerollBase(id);
     };
   }
-  if(typeof autoReroll==='function'){
+  {
     const starterAutoRerollBase=autoReroll;
     autoReroll=function(id,targetRank){
       const g=typeof findGear==='function'?findGear(id):null;

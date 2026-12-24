@@ -279,7 +279,7 @@
     if(party?.active.length===3&&partyMember(key)&&!party.active.includes(key))return requestMemberReplacement(key);
     return originalToggleMember(key);
   };
-  recruitHero=function(){toast('請在隊伍編成選擇夥伴');};
+  globalThis.recruitHero=function(){toast('請在隊伍編成選擇夥伴');};
   const originalRequestHeroName=requestHeroName;
   requestHeroName=function(job,first=false){if(!first)return toast('請在隊伍編成選擇夥伴');return originalRequestHeroName(job,true);};
   const originalRequestRename=requestRename;
@@ -305,7 +305,7 @@
     const section=(kind,title,view)=>`<section class="companion-roster-${kind}"><h3>${title}</h3><div class="companion-roster-detail-content">${withHero(h,view)}</div></section>`;
     return `<article class="roster-row roster-owned-row" data-member-key="${key}"><details class="companion-roster-entry" ${rosterDetails.get(key)?'open':''} ontoggle="rememberCompanionRosterDetail(${keyLiteral(key)},this.open)"><summary class="roster-member-header"><span class="companion-roster-chevron" aria-hidden="true"></span>${header}</summary><div class="companion-roster-details">${section('ability','夥伴能力',companionCharacterView)}${section('skills','夥伴技能',companionSkillsView)}</div></details></article>`;
   }
-  rosterView=function(){return heading('PARTY / 隊伍編成','隊伍編成',`<span class="tag">上陣 ${heroes().length} / 3 · 現役 ${enlistedHeroes().length} / ${config.activeLimit}</span>`)+`<section class="panel roster-page"><p class="small">調整上陣會放棄目前遭遇。</p><div class="roster-list">${sortedEnlistedHeroes().map(h=>memberRow(h)).join('')}</div></section>`;};
+  globalThis.rosterView=function(){return heading('PARTY / 隊伍編成','隊伍編成',`<span class="tag">上陣 ${heroes().length} / 3 · 現役 ${enlistedHeroes().length} / ${config.activeLimit}</span>`)+`<section class="panel roster-page"><p class="small">調整上陣會放棄目前遭遇。</p><div class="roster-list">${sortedEnlistedHeroes().map(h=>memberRow(h)).join('')}</div></section>`;};
   globalThis.partnerRosterView=function(){
     const companions=party.members.slice(1).filter(h=>companionPlan(h)?.availability!=='hidden').sort(compareMembers),enlisted=companions.filter(isEnlisted).length,limit=Math.max(0,config.activeLimit-Number(isEnlisted(party.members[0])));
     return heading('PARTNER ROSTER / 已取得夥伴','夥伴名冊',`<span class="tag">持有 ${companions.length} · 現役 ${enlisted} / ${limit}</span>`)+`<section class="panel roster-page partner-roster-page"><p class="small">點夥伴名稱展開完整能力與技能。夥伴依固定走向自動成長；移出現役仍保留養成與信物，上陣中的夥伴要先移至後備才能移出現役。</p><p class="small partner-ticket-hint">新夥伴要使用夥伴招募券加入：到背包 → 特殊，點選招募券後按「使用招募券」。</p><div class="roster-list partner-owned-list">${companions.map(h=>memberRow(h,true)).join('')||'<p class="empty partner-roster-empty">尚未招募任何夥伴。使用夥伴招募券後，夥伴會加入名冊。</p>'}</div></section>`;

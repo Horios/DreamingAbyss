@@ -162,8 +162,6 @@ stats=function(h=state){const v=noManaStats(h);delete v.mp;delete v.mpRegen;retu
 solo.stats=stats;
 refillParty=function(){for(const h of party.members){const v=stats(h);h.hp=v.hp;h.shield=0;}effects=[];};
 EmberwildSteps.wrap('packParty','equipment-stat-source',noManaPackParty=>function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(h.consumables)delete h.consumables.mana;}return data;});
-const noManaRecruitHero=recruitHero;
-recruitHero=function(job){const out=noManaRecruitHero(job);stripLegacyManaState();return out;};
 
 stripLegacyManaState();
 if(state){for(const h of party?.members||[state])withHero(h,clampVitals);save();render();}
@@ -193,7 +191,6 @@ stats=function(h=state){
 skillPower=function(id,h=state){const sk=coreSkillById(h.job,id),perLevel=Number.isFinite(sk?.[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.4);return (sk[4]+Math.max(0,(Number(skillLevel(h,'core',id))||0)-1)*perLevel)*(1+bonusFor(id,4,h)/100);};
 procChance=function(id,h=state){const meta=ensureProcSkillMeta(h.job,id);if(!meta)return 0;const level=Math.max(1,Number(skillLevel(h,'core',id))||1),affix=bonusFor(id,5,h)*(GAME_BALANCE.affixes.procChancePerPointPercent/100);return Math.min(GAME_BALANCE.combat.statCaps.crit,Math.max(0,meta.procBaseChance+(level-1)*meta.procChancePerLevel+affix));};
 
-claimTutorial=function(){const t=GAMEPLAY_SETTINGS.quests.tutorial;if(state.tutorial===0&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取新手護甲');let ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),initialSkillLevel(state)>=t.skillLevelRequirement][state.tutorial];if(!ok)return;state.tutorial++;state.gold+=Math.round(t.rewardGold);state.ore+=Math.round(t.rewardOre);if(state.tutorial===1){addGear(gear(Math.max(0,Math.min(3,Math.round(t.armorSlot))),Math.max(0,Math.min(3,Math.round(t.armorQuality))),state.job));}save();render();toast('獲得 '+Math.round(t.rewardGold)+' 金幣與 '+Math.round(t.rewardOre)+' 鍛鐵');};
 
 makeEnemy=function(mi=state.map,h=state,rng=Math.random){let e=makeBaseEnemy(mi,h,rng),mode=h.difficulty||0;Object.assign(e,EmberwildProgression.scaleMonsterStats(GAMEPLAY_SETTINGS,e.lv,e.kind,mode,e));e.maxhp=e.hp;e.difficulty=mode;e.region=mi;const meta=species.get(e.mat)||{element:'physical',race:'beast'};return {...e,...meta};};
 
@@ -206,7 +203,6 @@ enhance=function(id){ensureBoard();const g=findGear(id);if(!g||g.plus>=RULES.enh
 // The setting names are the reverse of the items: the tier/quality/enhancement amount (the ore* settings) is now 粉塵 and the small fixed
 // amount (the dust* settings) is 鍛鐵. Item-specific salvage rules keep exactly what they configure.
 function update12SalvageRewards(g,includeEnhance=true){if(EmberwildTokens.isToken(g))return {dust:Math.max(0,Math.round(3+gearQualityRank(g)*2+(includeEnhance?(g.plus||0):0))),ore:Math.max(0,Math.round(1+gearQualityRank(g)))};return {dust:10*gearRequiredLevel(g),ore:2};}
-salvage=function(id){const g=findGear(id);if(!g||g.locked||gearWearer(g.id)||inlineAffixDrafts.has(affixDraftKey(g)))return;const r=update12SalvageRewards(g,true);state.ore+=r.ore;state.dust+=r.dust;state.bag=state.bag.filter(x=>x.id!==id);pruneGearSelections();save();render();};
 addGear=function(g){
   if(!g)return;
   g.acquiredAt??=Date.now();
@@ -226,8 +222,7 @@ addGear=function(g){
 
 combatSpeed=function(e){const s=GAMEPLAY_SETTINGS.combat.speed;return Math.round(s.enemyBase+e.lv*s.enemyPerLevel+(s.race[e.race]||0)+(s.kind[e.kind]||0)+(e.difficulty||0)*s.difficultyBonus);};
 
-potion=function(quiet=false){if(state.potions<1)return;let v=stats();if(state.hp>=v.hp)return;state.potions--;const f=GS('quests.potion.healFraction',.45);state.hp=Math.min(v.hp,state.hp+v.hp*f);note('使用治療藥水，恢復 '+Math.round(f*10000)/100+'% 生命。');if(!quiet){save();render();}};
-buyPotion=function(){const c=Math.max(0,Math.round(GS('quests.potion.buyCost',75))),q=Math.max(1,Math.round(GS('quests.potion.buyQuantity',5)));if(state.gold<c)return toast('金幣不足');state.gold-=c;state.potions+=q;save();render();};
+function potion(quiet=false){if(state.potions<1)return;let v=stats();if(state.hp>=v.hp)return;state.potions--;const f=GS('quests.potion.healFraction',.45);state.hp=Math.min(v.hp,state.hp+v.hp*f);note('使用治療藥水，恢復 '+Math.round(f*10000)/100+'% 生命。');if(!quiet){save();render();}}
 radiantDropChance=function(kind){return kind==='boss'?GS('rewards.radiant.bossFinal',.01):kind==='normal'||kind==='elite'?GS('rewards.radiant.normalElite',.0005):0;};
 etherDropChance=function(e){const c=GAMEPLAY_SETTINGS.rewards.ether;if(e.kind==='elite')return Math.min(c.eliteCap,c.eliteBase+c.elitePerTier*(regionTier(e.region??party.map)-1));if(e.kind==='boss')return c.bossRepeat;return 0;};
 awardEther=function(e){if(!party)return;let n=0;const c=GAMEPLAY_SETTINGS.rewards.ether,boss=e.kind==='boss',key=(e.region??party.map)+':'+(e.difficulty||0);party.etherBossClaims??=[];if(boss&&!party.etherBossClaims.includes(key)){const min=Math.round(c.firstBossMin),max=Math.max(min,Math.round(c.firstBossMax));n=min+rand(max-min+1);party.etherBossClaims.push(key);}else {if(Math.random()<etherDropChance(e))n=1;}if(n){state.materials['以太鍛鐵']=(state.materials['以太鍛鐵']||0)+n;note('獲得以太鍛鐵 ×'+n,'item');}};
@@ -242,55 +237,25 @@ rewardGroupKill=function(e){
   syncParty();enemy=foes.find(x=>x.hp>0)||null;
 };
 
-claimQuest=function(id){let q=QUESTS.find(q=>q.id===id),idx=QUESTS.indexOf(q),cfg=GAMEPLAY_SETTINGS.quests.side[idx];if(!q||state.claimed.includes(id)||(state.materials[q.mat]||0)<q.n)return;state.materials[q.mat]-=q.n;state.gold+=q.gold;state.ore+=q.ore;for(let i=0;i<Math.max(0,Math.round(cfg?.gem??1));i++)state.gems[rand(3)]++;state.claimed.push(id);save();render();toast('委託完成，已領取獎勵');};
-claimRepeat=function(){const mi=questRegion(),mat=MAPS[mi].mobs[0][2],q=GAMEPLAY_SETTINGS.quests.repeat,need=Math.max(1,Math.round(q.required));if((state.materials[mat]||0)<need)return;state.materials[mat]-=need;state.gold+=Math.round(regionTier(mi)*q.goldPerTier);state.ore+=Math.round(q.ore);state.dust+=Math.round(q.dust);for(let i=0;i<Math.max(0,Math.round(q.gem));i++)state.gems[rand(3)]++;state.repeat++;save();render();};
 boardRefreshCost=function(){return Math.round(regionTier(questRegion())*GS('quests.board.refreshGoldPerTier',150));};
-buildBoard=function(s=state){let mi=s.map,m=MAPS[mi],b=GAMEPLAY_SETTINGS.quests.board;s.board.serial++;s.board.next=Date.now()+BOARD_INTERVAL;s.board.tasks=m.mobs.slice(0,3).map((mob,i)=>({id:uid(),map:mi,mat:mob[2],n:Math.max(1,Math.round(b.taskBase+rand(Math.max(1,Math.round(b.taskRandomRange)))+(regionTier(mi)-1)*b.taskPerTier)),kind:i===2?'gear':'gem',gem:rand(3),slot:rand(4),rar:Math.random()<b.legendaryGearChance?3:2,done:false}));};
-claimBoard=function(id){ensureBoard();let q=state.board.tasks.find(q=>q.id===id),b=GAMEPLAY_SETTINGS.quests.board;if(!q||q.done||(state.materials[q.mat]||0)<q.n)return;if(q.kind==='gear'&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取裝備獎勵');state.materials[q.mat]-=q.n;q.done=true;state.gold+=Math.round(regionTier(q.map)*b.goldPerTier);state.ore+=Math.round(regionTier(q.map)*b.orePerTier);if(q.kind==='gear')addGear(gear(q.slot,q.rar,q.job??rand(4)));else state.gems[q.gem]+=Math.round(b.gemReward);state.repeat++;save();render();toast('委託完成，獎勵已放入背包');};
 
-refreshMarket=function(){ensureMarket();if(state.gold<MARKET_REFRESH_COST)return toast('刷新需要 '+MARKET_REFRESH_COST+' 金幣');const old=party.market;state.gold-=MARKET_REFRESH_COST;party.market=generateMarket();if(!save()){party.market=old;state.gold+=MARKET_REFRESH_COST;return;}render();toast('素材商品已刷新');};
 
 // Settings are normalized again after the validation steps above.
 EmberwildSteps.wrap('validateBalanceConfig','equipment-basic-element',update12FinalValidate=>function(input){const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}});
 const UPDATE12_DEFAULT_BALANCE=JSON.parse(JSON.stringify(typeof UPDATE11_DEFAULT_BALANCE!=='undefined'?UPDATE11_DEFAULT_BALANCE:exportableBalance()));
 UPDATE12_DEFAULT_BALANCE.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS_DEFAULTS);
-resetBalanceJSON=function(){localStorage.removeItem(BALANCE_KEY);applyBalanceConfig(UPDATE12_DEFAULT_BALANCE,{persist:false});toast('已恢復 HTML 內建預設設定');};
+function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);applyBalanceConfig(UPDATE12_DEFAULT_BALANCE,{persist:false});toast('已恢復 HTML 內建預設設定');}
 
 // Re-apply the saved balance once after all compatibility layers exist, so balanceSettings also controls this session.
 try{const raw=balanceSourceText();if(raw)applyBalanceConfig(JSON.parse(raw),{persist:false});else{GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}}catch(e){console.warn('擴充平衡設定載入失敗，使用預設值',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}
 if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
 
 // Controls and summaries show the live balance settings.
-tutorial=function(){if(state.tutorial>=3)return '';const t=GAMEPLAY_SETTINGS.quests.tutorial,texts=[['01 / 初次狩獵',`在無名密林開始自動探索，擊敗 ${Math.round(t.killRequirement)} 隻怪物。`,state.totalKills>=t.killRequirement],['02 / 整理行囊','在裝備視窗開啟「裝備強化」，將任一裝備強化一次。',state.bag.some(g=>g.plus>0)],['03 / 學習技能',`前往「技能」，將初始主動技能提升至 ${Math.round(t.skillLevelRequirement)} 級。`,initialSkillLevel(state)>=t.skillLevelRequirement]][state.tutorial];return `<div class="tutorial"><div><b>${texts[0]}</b><p>${texts[1]}</p></div><button ${texts[2]?'':'disabled'} onclick="claimTutorial()">領取獎勵</button></div>`;};
 
-shopView=function(){ensureMarket();const h=pageHero('shop'),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5));return heading('SUPPLIES / 全隊共用','商店')+pageSelector('shop')+`<section class="panel shared-shop-info"><b>道具使用對象：${esc(characterName(h))} · ${h.gold} 金幣</b>${uiHelp('補給說明','購買扣除帳號金幣，使用效果只施加到選取角色。附魔、抗性、增幅各保留一種；同類覆蓋，不同類可並存。附魔藥水依角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水依現實時間計時。')}<div class="actions">${ownerControls(`<button onclick="buyPotion()" ${h.gold<pc?'disabled':''}>治療藥水 +${pq}／${pc} 金幣</button><button onclick="potion()" ${h.potions<1?'disabled':''}>使用治療藥水（共用 ${h.potions}）</button>`,h.job)}</div><p class="supply-countdown" data-job="${h.job}">${supplyStatus(h)||'目前無消耗品效果'}</p></section><div class="actions market-refresh"><span>素材商品 · 第 ${party.market.serial} 批</span><button onclick="refreshMarket()">刷新商店 · ${MARKET_REFRESH_COST} 金幣</button></div><div class="shared-shop-grid">${marketCards()}${SHOP.map(item=>`<article class="card"><h3>${esc(item.name)}</h3><p class="item-flavor"><b>說明：</b>${esc(item.description||item.desc||'')}</p><p class="item-detail small"><b>詳細：</b>${esc(supplyDetail(item))}</p><div class="row"><span>共用 ${h.consumables[item.id]||0} 瓶</span><span>${item.cost} 金幣</span></div><div class="actions">${ownerControls(`<button onclick="buySupply('${item.id}')" ${h.gold<item.cost?'disabled':''}>購買</button><button onclick="useSupply('${item.id}')" ${!h.consumables[item.id]?'disabled':''}>對${esc(characterName(h))}使用</button>`,h.job)}</div></article>`).join('')}</div>`;};
 
 // Keep the sidebar and guide from displaying stale default values.
 EmberwildSteps.wrap('render','equipment-stat-source',update12RenderBase=>function(){update12RenderBase();});
 
-guideView=function(){
- const g=GAMEPLAY_SETTINGS,e=g.equipment,c=g.combat;
- return heading('FIELD NOTES / 冒險指南','遊戲系統說明')+`<section class="panel guide-scroll">
- <h2>角色成長與隊伍</h2>
- <p>戰力主要來自裝備與人物等級；每擊敗 1 隻怪物，上陣主角與夥伴皆獲得固定經驗（初始上限 Lv.10，擊敗無名密林首領後提升至 Lv.15，擊敗城外荒野首領後提升至 Lv.20），提升人物等級會提供基礎屬性並依序解鎖技能與裝備技能格。最多三人出戰，其他夥伴可以留在候補。</p>
- <p>擊敗地圖首領會開放下一張地圖；地圖標示的推薦等級只是參考，不限制進入。</p>
- <p>金幣、素材、消耗品與背包由隊伍共用；角色的技能與穿戴裝備則可分別設定。</p>
- <h2>探索與戰鬥</h2>
- <p>開始探索後會自動遭遇並攻擊怪物。普通探索的擊殺可累積地區 BOSS 挑戰進度。技能依裝備的技能槽與冷卻時間使用，普攻觸發技能須配置到觸發槽才會生效。火剋風、風剋冰、冰剋火，光與暗互相剋制。</p>
- <p>遭遇結束後全隊恢復生命；戰敗會停止探索並損失 ${Math.round(c.defeatGoldLoss*100)}% 金幣。暫停不會回復生命，停止探索則結束目前的掛機。</p>
- <h2>人物經驗與戰利品</h2>
- <p>擊敗怪物時上陣全員皆會獲得固定人物經驗（一般怪物 1、菁英 3、BOSS 10），經驗加倍券可額外提高收益。</p>
- 
- <p>裝備、素材與其他戰利品依怪物掉落表判定；擊敗怪物取得的裝備會直接放入背包。一般裝備掉率依探索難度不同，詳情可在怪物資訊查看。</p>
- 
- <h2>裝備與養成</h2>
- <p>裝備需符合職業才能穿戴，沒有等級限制。背包最多持有 ${e.bagCapacity} 件裝備，可篩選、排序、鎖定及批次處理。強化最多 +${e.enhance.maxLevel}，能提升裝備能力；洗鍊可重新產生詞條，並選擇採用新結果或保留原詞條。BOSS 專屬裝備可使用對應素材製作；透過「女神恩賜－荒野」與 50,000 金幣，還可在強化工坊將無名密林的技能裝備與 BOSS 製作裝備升級至 Lv.10。</p>
- <h2>任務與製作</h2>
- <p>主線、支線、NPC 任務與每日委託會依各自條件推進並提供獎勵。製作頁可即時製作以太鍛鐵、女神恩賜－荒野與 BOSS 裝備。</p>
- <h2>存檔與離線探索</h2>
- <p>遊戲會自動保存進度，也可以匯出存檔備份或移轉裝置。探索進行中關閉網頁，重新進入後會補算離線期間完成的戰鬥與收益；暫停或停止探索的時間不會產生探索收益。</p>
- </section>`;
-};
 
 // Views that must read the live settings instead of the constants in core-game.js.
 
@@ -300,7 +265,6 @@ function update12QuestMemberView(){
   const sideHtml=`<h2 style="margin-top:28px">支線手札與常駐募集</h2><div class="cards">${QUESTS.map((q,i)=>{const cfg=GAMEPLAY_SETTINGS.quests.side[i]||{gem:1};return `<article class="card"><span class="tag">一次性支線</span><h2 style="margin-top:15px">${q.title}</h2><p>${q.desc}</p><p>${q.mat}　${state.materials[q.mat]||0} / ${q.n}</p><p class="gold">${q.gold} 金幣 · ${q.ore} 鍛鐵 · 隨機寶石 ×${Math.round(cfg.gem)}</p><button class="primary" onclick="claimQuest('${q.id}')" ${state.claimed.includes(q.id)||(state.materials[q.mat]||0)<q.n?'disabled':''}>${state.claimed.includes(q.id)?'已完成':'交付材料'}</button></article>`;}).join('')}<article class="card"><span class="tag">可重複 · ${m.name}</span><h2 style="margin-top:15px">營地物資募集</h2><p>收集本地常見怪物的材料。切換地圖後會更新募集品項。</p><p>${repeatMat}　${state.materials[repeatMat]||0} / ${Math.round(repeat.required)}</p><p class="gold">${Math.round(regionTier(mi)*repeat.goldPerTier)} 金幣 · ${Math.round(repeat.ore)} 鍛鐵 · ${Math.round(repeat.dust)} 粉塵 · 隨機寶石 ×${Math.round(repeat.gem)}</p><button class="primary" onclick="claimRepeat()" ${(state.materials[repeatMat]||0)<repeat.required?'disabled':''}>交付材料</button><p class="small">累計完成 ${state.repeat} 次</p></article></div>`;
   return boardHtml+sideHtml;
 }
-questView=function(){return singlePagePanel('quests','委託手札',update12QuestMemberView);};
 
 // The battle page was composed by earlier wrappers; replace only the stale balance-dependent supply text.
 EmberwildSteps.wrap('battleView','equipment-stat-source',update12BattleViewConsistency=>function(){let html=update12BattleViewConsistency(),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5)),th=Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100;return html.replace(/\+\d+ 瓶／\d+ 金幣/g,`+${pq} 瓶／${pc} 金幣`).replace(/低於\d+(?:\.\d+)?%自動喝藥/g,`低於${th}%自動喝藥`);});

@@ -111,8 +111,7 @@
     return p;
   }
 
-  if(typeof exportableBalance==='function'){
-    EmberwildSteps.wrap('exportableBalance','equipment-identity',identityExportBase=>function(){
+  EmberwildSteps.wrap('exportableBalance','equipment-identity',identityExportBase=>function(){
       normalizeBaseFormsV2();
       const out=stripLegacyReroll(identityExportBase());
       out.equipmentPowerSystem=clone(EQUIPMENT_POWER);
@@ -125,9 +124,7 @@
       out.notes=[...(out.notes||[]),'equipmentPowerSystem schemaVersion=4：v0.215 起沒有 prefixes / suffixes（前後綴系統已移除，舊文件的這兩個欄位會被忽略）。']; 
       return out;
     });
-  }
-  if(typeof applyBalanceConfig==='function'){
-    EmberwildSteps.wrap('applyBalanceConfig','equipment-identity',identityApplyBase=>function(input,{persist=true}={}){
+  EmberwildSteps.wrap('applyBalanceConfig','equipment-identity',identityApplyBase=>function(input,{persist=true}={}){
       const copy=stripLegacyReroll(clone(input));
       const nextPower=validatePowerInput(copy.equipmentPowerSystem);
       copy.equipmentPowerSystem=clone(nextPower);
@@ -142,10 +139,7 @@
       if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
       return out;
     });
-  }
-  if(typeof validateBalanceConfig==='function'){
-    EmberwildSteps.wrap('validateBalanceConfig','equipment-identity',identityValidateBalanceBase=>function(input){const copy=stripLegacyReroll(clone(input));copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);});
-  }
+  EmberwildSteps.wrap('validateBalanceConfig','equipment-identity',identityValidateBalanceBase=>function(input){const copy=stripLegacyReroll(clone(input));copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);});
 
   function rollWeighted(rows){const total=rows.reduce((n,x)=>n+Math.max(0,Number(x.weight)||0),0);if(total<=0)return rows[0]||null;let r=Math.random()*total;for(const x of rows){r-=Math.max(0,Number(x.weight)||0);if(r<=0)return x;}return rows.at(-1)||null;}
   function bossProfileId(g){const group=MAPS[g?.region]?.parallel?'parallel':'legacy',family=Math.max(0,Math.min(5,Number(g?.boss)||0));return group+'_low_'+family;}
@@ -731,12 +725,10 @@
   const identityAutoRerollBase=autoReroll;
   autoReroll=function(id,targetRank){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return identityAutoRerollBase(id,targetRank);};
 
-  if(typeof update12BossMemberView==='function'){
-    update12BossMemberView=function(job=state.job){
-      const mode=state.difficulty||0,b=GAMEPLAY_SETTINGS.equipment.boss,needMat=Math.max(0,Math.round(b.craftMaterialCount));
-      return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,equipmentLevel:i>=1&&typeof mapRecommendedGearLevel==='function'?mapRecommendedGearLevel(i):1,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
-    };
-  }
+  update12BossMemberView=function(job=state.job){
+    const mode=state.difficulty||0,b=GAMEPLAY_SETTINGS.equipment.boss,needMat=Math.max(0,Math.round(b.craftMaterialCount));
+    return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,equipmentLevel:i>=1&&typeof mapRecommendedGearLevel==='function'?mapRecommendedGearLevel(i):1,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
+  };
 
   try{
     const raw=balanceTextToReapply();

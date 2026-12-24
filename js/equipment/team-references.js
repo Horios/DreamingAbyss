@@ -48,7 +48,7 @@
   globalThis.gearReferenceNames=id=>{T.capture();return [...new Set(M.references(T.build(),id).map(p=>p.name))];};
   salvage=id=>dispose([id],'salvage',true,{again:()=>salvage(id)});globalThis.sellGear=id=>dispose([id],'sell',true,{again:()=>sellGear(id)});
   globalThis.sellAllGearByQuality=q=>Number.isInteger(q)&&q>=0&&q<=3&&dispose(state.bag.filter(g=>gearQualityRank(g)===q).map(g=>g.id),'sell',true,{batch:true,again:()=>sellAllGearByQuality(q)});
-  salvageAll=()=>dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined).map(g=>g.id),'salvage',false,{batch:true,again:()=>salvageAll()});
+  globalThis.salvageAll=()=>dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined).map(g=>g.id),'salvage',false,{batch:true,again:()=>salvageAll()});
   const MToken=g=>EmberwildTokens.isToken(g);
 
   // Enhancing or accepting new affixes on an item used by the current encounter
@@ -83,6 +83,5 @@
     else if(refs.length)html+=`<p class="small">此裝備正在其他隊伍或目前未出戰的配置中使用：${refs.map(p=>esc(p.name)).join('、')} · 販售或分解前會再次確認，確認後清空所有引用。</p>`;
     return html;
   };
-  const equipmentBase=equipmentView;equipmentView=function(){let html=equipmentBase();const active=currentBattleGearIds();html=html.replace(/(<button\b[^>]*onclick="salvage\('([^']+)'\)"[^>]*)\sdisabled/g,(full,prefix,id)=>disposable(findGear(id))&&!active.has(id)?prefix:full);return html;};
   globalThis.__EMBERWILD_TEAM_EQUIPMENT={dispose,references:id=>M.references(T.build(),id),currentBattleGearIds,withLiveEquipment};
 })();

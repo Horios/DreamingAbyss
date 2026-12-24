@@ -169,10 +169,6 @@ function devToolHTML(){
     <div class="level-dev-box"><b>戰鬥模擬</b><div class="actions"><label>秒 <input id="dev-sim-rounds" type="number" min="1" max="2000" value="100"></label><button onclick="devLevelSimulate()">模擬</button></div></div>
   </div><div class="divider"></div><b>技能測試開關</b><div class="actions">${CLASSES[state.job].skills.map(sk=>`<button onclick="devLevelToggleCore('${coreSkillId(sk)}')">${learnedCore(coreSkillId(sk))?'取消':'學會'} ${esc(sk[0])}</button>`).join('')}</div><div class="actions">${SUPPORT[state.job].map((sk,i)=>`<button onclick="devLevelToggleSupport(${i})">${learnedSupport(i)?'取消':'學會'} ${esc(sk.name)}</button>`).join('')}</div></details>`;
 }
-skillsView=function(){
-  M.ensureHero(state);
-  return singlePagePanel('skills','技能',()=>{const entries=skillCatalogEntries();if(skillSelectionJob!==memberKey(state)){skillSelectionJob=memberKey(state);skillSelection=null;skillTurn=1;}const visible=entries.filter(x=>x.turn===skillTurn),detail=selectedSkillDetailHTML(entries);return `${skillLoadoutSummaryHTML()}<p class="small skill-board-help">技能依需求人物等級分列；移到圖示上可查看學習條件，點擊圖示可查看詳細資料與配置。</p><div class="skill-layout-split"><div class="skill-tree-pane">${skillLevelBoardHTML(visible)}</div><div class="skill-detail-pane">${detail}</div></div>${devToolHTML()}`;});
-};
 globalThis.__EMBERWILD_SKILL_UI={icon:skillIconHTML,skillIcon:skillIconFor,loadout:skillLoadoutSummaryHTML,devTools:devToolHTML,individual:()=>skillLoadoutSummaryHTML()+coreSkillRows()+procSkillRows()+supportSkillRows()+devToolHTML()};
 
 function stopForDev(){running=false;partyBusy=false;}
@@ -210,11 +206,6 @@ globalThis.devLevelSimulate=function(){
 
 if(GAMEPLAY_SETTINGS.quests?.tutorial)GAMEPLAY_SETTINGS.quests.tutorial.skillLevelRequirement=1;
 if(GAMEPLAY_SETTINGS_DEFAULTS.quests?.tutorial)GAMEPLAY_SETTINGS_DEFAULTS.quests.tutorial.skillLevelRequirement=1;
-tutorial=function(){
-  if(state.tutorial>=3)return '';const t=GAMEPLAY_SETTINGS.quests.tutorial;
-  const texts=[['01 / 初次狩獵',`在無名密林開始自動探索，擊敗 ${Math.round(t.killRequirement)} 隻怪物。`,state.totalKills>=t.killRequirement],['02 / 整理行囊','在裝備視窗開啟「裝備強化」，將任一裝備強化一次。',state.bag.some(g=>g.plus>0)],['03 / 技能配置','前往「技能」確認初始技能，並開始累積人物經驗。',initialSkillLevel(state)>0]][state.tutorial];
-  return `<div class="tutorial"><div><b>${texts[0]}</b><p>${texts[1]}</p></div><button ${texts[2]?'':'disabled'} onclick="claimTutorial()">領取獎勵</button></div>`;
-};
 
 const levelCharacterViewBase=characterView;
 characterView=function(){

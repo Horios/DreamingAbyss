@@ -122,7 +122,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // Update 12 redefined initial() after the party-system wrapper, which left
   // newly recruited heroes without supportLevels/supportSlots. Re-attach the
   // party initializer to the final character factory.
-  if(typeof initial==='function'&&typeof initHero==='function'){
+  {
     const finalInitialBase=initial;
     initial=function(job){const h=initHero(finalInitialBase(job));if(typeof syncHeroSkillArrays==='function')syncHeroSkillArrays(h);return h;};
   }
@@ -155,7 +155,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   }
   globalThis.EmberwildAutoRetry={afterWipe:autoRetryAfterWipe};
 
-  if(typeof resetSession==='function'){
+  {
     const finalInventoryResetSessionBase=resetSession;
     resetSession=function(){
       const result=finalInventoryResetSessionBase();
@@ -201,24 +201,10 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
 
   // Tutorial/board rewards expose a quality in the balance JSON and UI. Make
   // that quality exact under the final affix-based equipment quality model.
-  claimTutorial=function(){
-    const t=GAMEPLAY_SETTINGS.quests.tutorial;
-    if(state.tutorial===0&&state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再領取新手護甲');
-    const ok=[state.totalKills>=t.killRequirement,state.bag.some(g=>g.plus>0),initialSkillLevel(state)>=t.skillLevelRequirement][state.tutorial];
-    if(!ok)return;
-    state.tutorial++;state.gold+=Math.round(t.rewardGold);state.ore+=Math.round(t.rewardOre);
-    let armor=null;
-    if(state.tutorial===1){
-      const slot=Math.max(0,Math.min(3,Math.round(t.armorSlot))),quality=clampQualityRank(t.armorQuality);
-      armor=forceGearQuality(gear(slot,0,state.job),quality);addGear(armor);
-    }
-    save();render();
-    toast(armor?`獲得 ${AFFIX_RANK[gearQualityRank(armor)]} ${equipmentDisplayName(armor)}、${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`:`獲得 ${Math.round(t.rewardGold)} 金幣與 ${Math.round(t.rewardOre)} 鍛鐵`);
-  };
 
   // Configured ordinary equipment drops also describe "fine/rare" quality.
   // Preserve all non-equipment reward behavior and only repair this mapping.
-  if(typeof grantConfiguredDrop==='function'){
+  {
     const auditedGrantConfiguredDropBase=grantConfiguredDrop;
     grantConfiguredDrop=function(rule,e,rng=Math.random){
       if(rule?.type!=='gear')return auditedGrantConfiguredDropBase(rule,e,rng);
@@ -234,19 +220,17 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
 
   // Battle descriptions must report the same configurable group size and pacing
   // that spawnGroup()/tick() actually use.
-  if(typeof battleView==='function'){
-    EmberwildSteps.wrap('battleView','ui-text-config',auditedBattleViewBase=>function(){
+  EmberwildSteps.wrap('battleView','ui-text-config',auditedBattleViewBase=>function(){
       let html=auditedBattleViewBase();
       const gs=GAMEPLAY_SETTINGS.combat.groupSize,min=Math.max(1,Math.round(gs.min)),max=Math.max(min,Math.round(gs.max)),group=min===max?String(min):`${min}～${max}`;
       const seconds=Math.max(0,Number(GS('combat.pacing.roundMinimumMs',6000))||0)/1000,sec=Number.isInteger(seconds)?String(seconds):String(+seconds.toFixed(2));
       html=html.replace(/群怪 · \d+～\d+ 隻/g,`群怪 · ${group} 隻`).replace(/開始探索，遭遇\d+～\d+隻敵人。/g,`開始探索，遭遇${group}隻敵人。`).replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒/g,`1倍速每回合至少 ${sec} 秒`);
       return html;
     });
-  }
 
   // Final-boss completion text should follow configurable level caps as the
   // actual progression code does.
-  if(typeof note==='function'){
+  {
     const auditedNoteBase=note;
     note=function(text,type){
       if(text==='噬日者已倒下！LV30 成員解鎖 LV60，其他成員達 LV30 時解鎖。')text='噬日者已倒下！通關後區域已開放。';

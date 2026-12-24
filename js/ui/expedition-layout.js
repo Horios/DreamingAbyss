@@ -35,17 +35,6 @@
     if(!count)return '目前沒有 BUFF／DEBUFF 或消耗品效果';
     return `${count} 項效果作用中 · 點「查看」檢視剩餘時間與能力變化`;
   }
-  globalThis.showBattleEffects=function(){
-    if(!party)return;
-    const modal=$('modal');
-    modal.innerHTML=`<h2>生效效果與持續時間</h2><p class="small">此視窗只顯示狀態，不會改變主戰場尺寸。</p><div class="effects-modal-scroll"><table class="effects-modal-table"><thead><tr><th>對象</th><th>效果</th><th>能力變化</th><th>持續時間</th><th>計時方式</th></tr></thead><tbody id="battle-effect-modal-rows">${rowsHtml()}</tbody></table></div><button onclick="closeModal()">關閉</button>`;
-    modal.showModal();
-  };
-  if(typeof battleBuffPanel==='function'){
-    battleBuffPanel=function(){
-      return `<section class="panel battle-buffs battle-effects-bar"><div class="effects-bar-inner"><b>生效效果</b><span id="battle-effect-summary" class="effects-summary">${effectSummaryText()}</span><button onclick="showBattleEffects()" title="查看目前 BUFF、DEBUFF、護盾與消耗品效果">查看</button></div></section>`;
-    };
-  }
   refreshBattleBuffTimers=function(){
     if(!party)return;
     const summary=$('battle-effect-summary');if(summary)summary.textContent=effectSummaryText();
@@ -55,8 +44,7 @@
 
   /* The previous compacting pass generated the control card as a main-level sibling.
      Move that exact card into .text-battle-layout so its height can no longer resize the whole page. */
-  if(typeof battleView==='function'){
-    EmberwildSteps.wrap('battleView','expedition-layout',stableBattleViewBase=>function(){
+  EmberwildSteps.wrap('battleView','expedition-layout',stableBattleViewBase=>function(){
       let html=stableBattleViewBase();
       const match=html.match(/<section class="panel battle-map-column expedition-control-card">[\s\S]*?<\/section>/);
       if(match){
@@ -66,6 +54,5 @@
       }
       return html;
     });
-  }
-  if(typeof render==='function'&&typeof party!=='undefined'&&party)render();
+  if(typeof party!=='undefined'&&party)render();
 })();

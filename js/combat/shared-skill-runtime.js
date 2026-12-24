@@ -198,15 +198,11 @@
     if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
     if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
   }
-  if(typeof learn==='function'){const base=learn;learn=function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);};}
-  if(typeof equipSkill==='function'){const base=equipSkill;equipSkill=function(id,slot){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物使用');return base(id,slot);};}
-  if(typeof slotProcSkill==='function'){const base=slotProcSkill;slotProcSkill=function(id,slot){if(id!==null&&!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物使用');return base(id,slot);};}
-  if(typeof validProcSkill==='function'){const base=validProcSkill;validProcSkill=function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);};}
-  if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
+  {const base=learn;learn=function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);};}
+  {const base=validProcSkill;validProcSkill=function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);};}
+  {const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
 
-  if(typeof exportableBalance==='function'){
-    EmberwildSteps.wrap('exportableBalance','shared-skill-runtime',base=>function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;});
-  }
+  EmberwildSteps.wrap('exportableBalance','shared-skill-runtime',base=>function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;});
 
   // Startup imports persisted balance before this late module exists. Reapply once after
   // shared IDs/scopes are installed so monster assignments remain stable after reload.

@@ -33,7 +33,7 @@
     if(raw&&(!globalThis.__EMBERWILD_BALANCE_SOURCE||globalThis.__EMBERWILD_BALANCE_READY)){
       const parsed=JSON.parse(raw),fallbackStats=party?.battleStatistics;
       loadParty(migrateWorldSave(parsed));
-      if(!parsed.battleStatistics&&fallbackStats&&typeof normalizeBattleStatistics==='function')party.battleStatistics=normalizeBattleStatistics(fallbackStats);
+      if(!parsed.battleStatistics&&fallbackStats)party.battleStatistics=normalizeBattleStatistics(fallbackStats);
       save();delete globalThis.__EMBERWILD_PRE_CONTROL_SAVE_RAW;
       delete globalThis.__EMBERWILD_DEFERRED_CUSTOM_FORM_SAVE;
       globalThis.__EMBERWILD_BOOT_SAVE_ERROR=null;
@@ -252,29 +252,12 @@
     return html;
   };
 
-  if(typeof battleBuffRows==='function'){
-    const controlBuffRowsBase=battleBuffRows;
-    battleBuffRows=function(){
-      const extra=[];
-      for(const e of foes.filter(x=>x.hp>0)){
-        const s=stateFor(e.id,false);if(!s)continue;
-        if(s.polymorph)extra.push('<tr><td>'+esc(e.name)+'</td><td>變形</td><td>無法行動；護盾 '+Math.round(s.polymorph.shield)+'</td><td class="buff-time">'+s.polymorph.turns+' / '+s.polymorph.total+' 回合</td><td>自身行動</td></tr>');
-        if(s.freeze)extra.push('<tr><td>'+esc(e.name)+'</td><td>冰凍</td><td>無法行動</td><td class="buff-time">'+s.freeze.turns+' / '+s.freeze.total+' 回合</td><td>自身行動</td></tr>');
-        if(s.frost)extra.push('<tr><td>'+esc(e.name)+'</td><td>結霜</td><td>速度 -'+Math.round(s.frost.slowPct*100)+'%</td><td class="buff-time">遭遇期間</td><td>解除／轉冰凍</td></tr>');
-        if(s.rage)extra.push('<tr><td>'+esc(e.name)+'</td><td>狂暴</td><td>禁用技能；普攻 +'+Math.round(s.rage.basicAttackBonus*100)+'%</td><td class="buff-time">'+s.rage.turns+' / '+s.rage.total+(Number.isInteger(s.rage.tauntHeroJob)?' 次行動':' 回合')+'</td><td>自身行動</td></tr>');
-        if(s.fear)extra.push('<tr><td>'+esc(e.name)+'</td><td>畏懼</td><td>傷害 -'+Math.round(s.fear.damageReduction*100)+'%；'+Math.round(s.fear.skipChance*100)+'% 不行動</td><td class="buff-time">'+s.fear.turns+' / '+s.fear.total+' 回合</td><td>自身行動</td></tr>');
-      }
-      const base=controlBuffRowsBase();return extra.length?extra.join('')+(base.includes('no-buffs')?'':base):base;
-    };
-  }
 
-  if(typeof battleView==='function'){
-    EmberwildSteps.wrap('battleView','control-status-summon',controlBattleViewBase=>function(){
+  EmberwildSteps.wrap('battleView','control-status-summon',controlBattleViewBase=>function(){
       let html=controlBattleViewBase();if(!combatSummons.length)return html;
       const summonHtml='<section class="control-summons"><h3>召喚物 <small>'+combatSummons.filter(x=>x.hp>0).length+'</small></h3>'+combatSummons.filter(x=>x.hp>0).map(x=>'<article data-combat-id="'+x.id+'" class="unit"><div class="unit-title"><b>'+esc(x.name)+'</b><span>召喚物</span></div><div class="unit-numbers"><span>生命 <b>'+x.hp+' / '+x.maxhp+'</b></span><span>'+esc(characterName(partyMember(x.ownerKey??x.ownerJob)))+' 的陷阱</span></div></article>').join('')+'</section>';
       return html.replace('<section class="squad-enemies">',summonHtml+'<section class="squad-enemies">');
     });
-  }
 
   if(!document.getElementById('control-summon-style')){
     const style=document.createElement('style');style.id='control-summon-style';style.textContent='.control-summons{display:grid;gap:6px;align-content:start}.control-summons h3{margin:0}.control-summons .unit{min-height:0}';document.head.appendChild(style);
@@ -313,7 +296,7 @@
     return out;
   });
 
-  if(typeof resetBalanceJSON==='function'){
+  {
     const controlResetBalanceBase=resetBalanceJSON;
     resetBalanceJSON=function(){const out=controlResetBalanceBase();if(state)render();return out;};
   }

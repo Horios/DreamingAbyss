@@ -88,7 +88,7 @@
     const key=autoRerollJobKey(id);if(autoRerollJobs.has(key))return toast('請先停止自動洗鍊');
     return skillRerollResolveBase(id,accept);
   };
-  if(typeof resetSession==='function'){
+  {
     const skillRerollResetBase=resetSession;
     resetSession=function(...args){for(const job of autoRerollJobs.values())job.stopped=true;autoRerollJobs.clear();return skillRerollResetBase(...args);};
   }

@@ -30,13 +30,6 @@
   const bossBase=bossCraftView;
   bossCraftView=function(){return `<div class="readability-page boss-reading-page">${bossBase()}</div>`;};
 
-  const guideBase=guideView;
-  guideView=function(){
-    let html=labelledModeTables(guideBase());
-    const header=html.match(/<div class="heading"><div><div class="eyebrow">[\s\S]*?<\/h1><\/div>(?:<span\b[^>]*>[\s\S]*?<\/span>)?<\/div>/)?.[0];
-    if(header)html=header+html.replace(header,'');
-    return `<div class="readability-page guide-reading-page">${html}</div>`;
-  };
 
   if(state)render();
 })();

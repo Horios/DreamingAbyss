@@ -11,8 +11,8 @@
   };
   const openGearWindow=id=>{if(!findGear(id))return false;if(typeof globalThis.openUnifiedGearModal==='function')return globalThis.openUnifiedGearModal(id);return false;};
   globalThis.moveToWorkshop=openGearWindow;
-  openForge=openGearWindow;
-  chooseForge=openGearWindow;
+  globalThis.openForge=openGearWindow;
+  globalThis.chooseForge=openGearWindow;
   // Any old link to the workshop page lands on the backpack.
   const tabBase=setTab;setTab=function(id,...rest){return tabBase.call(this,id==='forge'?'equipment':id,...rest);};
 })();

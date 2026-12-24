@@ -1,7 +1,6 @@
 'use strict';
 // Battle journal presentation and scroll helpers, moved intact from core-game.js.
 // Note/render/resetSession wrappers stay in core to preserve installation order.
-function sharedBattleJournal(){if(!party)return '';const paused=$('modal').open;return `<section id="globalBattleJournal" class="global-battle-journal" aria-label="全隊共通戰報"><div class="global-journal-head"><div class="row"><h2>全隊戰報</h2><span class="tag">${running?(paused?'視窗暫停':'探索中'):'已暫停'} · ${battleRate}×</span></div><p>${esc(MAPS[party.map].name)} · ${MODES[party.difficulty||0].name}<br>存活隊員 ${living().length}/${heroes().length} · 敵人 ${foes.filter(e=>e.hp>0).length}/${foes.length}</p><button onclick="toggleBattle()">${running?'暫停戰鬥':'開始探索'}</button> <button onclick="setTab('battle')">查看戰場</button></div><div id="liveLog" role="log" aria-label="即時戰鬥紀錄">${logContent()}</div><section class="journal-loot"><h3>累積戰利品 · 擊敗 ${expeditionLoot.kills} 隻</h3><div class="small">本次開啟遊戲累計</div><div id="journalLootList" class="journal-loot-list">${[...expeditionLoot.items].map(([name,item])=>`<div class="journal-loot-row"><span class="loot-rarity-${item.rar??0}">${esc(name)}</span><b>+${(item.count??item).toLocaleString()}</b></div>`).join('')||'<p class="small">尚無戰利品。</p>'}</div></section></section>`;}
 
 function isEditingControl(){return !!document.activeElement?.matches?.('input,select,textarea,[contenteditable="true"]');}
 function refreshGlobalJournal(){

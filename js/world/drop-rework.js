@@ -18,7 +18,7 @@
 
   /* ---------- balance documents ---------- */
   const settingsDefaults=()=>GAMEPLAY_SETTINGS_DEFAULTS.equipment.exclusiveEnhance;
-  if(typeof normalizeGameplaySettings==='function'){
+  {
     const base=normalizeGameplaySettings;
     normalizeGameplaySettings=function(input,...args){
       const src=D.migrateDocument(input);
@@ -45,7 +45,7 @@
 
   /* ---------- unidentified monster loot ---------- */
   let lootContext=null;
-  if(typeof rollConfiguredDrops==='function'){
+  {
     const base=rollConfiguredDrops;
     rollConfiguredDrops=function(e,...args){
       const previous=lootContext;
@@ -66,16 +66,16 @@
 
   /* ---------- presentation: slot and level only ---------- */
   const baseDisplay=equipmentDisplayName;equipmentDisplayName=function(g,...args){return hidden(g)?unidentifiedName(g):baseDisplay.call(this,g,...args);};
-  if(typeof equipmentNameHTML==='function'){const base=equipmentNameHTML;equipmentNameHTML=function(g,...args){return hidden(g)?`<span class="gear-unidentified-name">${esc(unidentifiedName(g))}</span>`:base.call(this,g,...args);};}
-  if(typeof equipmentNameClass==='function'){const base=equipmentNameClass;equipmentNameClass=function(g,...args){return hidden(g)?'gear-unidentified-name':base.call(this,g,...args);};}
-  if(typeof gearDesc==='function'){const base=gearDesc;gearDesc=function(g,...args){return hidden(g)?'尚未鑑定':base.call(this,g,...args);};}
+  {const base=equipmentNameHTML;equipmentNameHTML=function(g,...args){return hidden(g)?`<span class="gear-unidentified-name">${esc(unidentifiedName(g))}</span>`:base.call(this,g,...args);};}
+  {const base=equipmentNameClass;equipmentNameClass=function(g,...args){return hidden(g)?'gear-unidentified-name':base.call(this,g,...args);};}
+  {const base=gearDesc;gearDesc=function(g,...args){return hidden(g)?'尚未鑑定':base.call(this,g,...args);};}
   for(const name of ['equipmentTotalSummaryHTML','equipmentAttributeDetailsHTML']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(g,...args){return hidden(g)?'':base.call(this,g,...args);};}
   function unidentifiedDetail(g){
     const u=g.unidentified;
     return `<div class="gear-unidentified-detail" data-unidentified-gear="${esc(g.id)}"><p><b>${esc(unidentifiedName(g))}</b> · <span class="tag">未鑑定</span></p><p>部位：${esc(SLOT_NAMES[u.slot]||'—')} · 裝等 ${esc(u.level??'—')}</p><p class="small">鑑定後才會顯示名稱、品質、能力、詞條、孔位與技能。鑑定必定成功，不會改變裝備內容。</p><div class="actions"><button type="button" class="primary" onclick="identifyGear('${esc(g.id)}')">鑑定</button></div></div>`;
   }
-  if(typeof inventoryGearDetail==='function'){const base=inventoryGearDetail;inventoryGearDetail=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
-  if(typeof inlineInventoryView==='function'){
+  {const base=inventoryGearDetail;inventoryGearDetail=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
+  {
     const base=inlineInventoryView;
     inlineInventoryView=function(...args){
       const n=(state?.bag||[]).filter(hidden).length;
@@ -86,10 +86,10 @@
   /* ---------- actions blocked before identification ---------- */
   const refuse=()=>{toast('請先鑑定這件裝備');return false;};
   const byId=id=>typeof findGear==='function'?findGear(id):null;
-  if(typeof eligibleWearers==='function'){const base=eligibleWearers;eligibleWearers=function(g,...args){return hidden(g)?[]:base.call(this,g,...args);};}
+  {const base=eligibleWearers;eligibleWearers=function(g,...args){return hidden(g)?[]:base.call(this,g,...args);};}
   const guard=(name,pick=args=>byId(args[0]))=>{const base=globalThis[name];if(typeof base!=='function')return;globalThis[name]=function(...args){return hidden(pick(args))?refuse():base.apply(this,args);};};
   for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','moveToWorkshop','socketEquipmentGem','openInventoryWear','extractGearSkill'])guard(name);
-  if(typeof canEnhance==='function'){const base=canEnhance;canEnhance=function(g,...args){return !hidden(g)&&base.call(this,g,...args);};globalThis.canEnhance=canEnhance;}
+  {const base=canEnhance;canEnhance=function(g,...args){return !hidden(g)&&base.call(this,g,...args);};}
   /* Bulk sale and salvage never include unidentified gear: they are set aside for the call and put back in place. */
   function withoutUnidentified(fn){
     const all=state.bag,keep=all.filter(hidden);if(!keep.length)return fn();

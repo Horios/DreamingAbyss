@@ -138,9 +138,7 @@
     return `<button type="button" class="item-track-button${on?' is-tracked':''}" aria-pressed="${on}" ${full?`title="最多追蹤 ${MAX_TRACKED} 種"`:''} onclick="toggleItemTracking('${safe(id)}')">${on?'★ 取消追蹤':'☆ 追蹤'}<span class="small"> ${tracked().length}/${MAX_TRACKED}</span></button>`;
   };
   globalThis.trackedItemsMax=()=>MAX_TRACKED;
-  if(typeof validateParty==='function'){
-    EmberwildSteps.wrap('validateParty','side-docks',validateBase=>function(data){const p=validateBase(data);const list=normalizeTracked(data?.trackedItems);if(list.length)p.trackedItems=list;else delete p.trackedItems;return p;});
-  }
+  EmberwildSteps.wrap('validateParty','side-docks',validateBase=>function(data){const p=validateBase(data);const list=normalizeTracked(data?.trackedItems);if(list.length)p.trackedItems=list;else delete p.trackedItems;return p;});
 
   /* ---------- folded sections of 總覽 (kept for this browser) ---------- */
   const FOLD_KEY='dreamingAbyss.dockFolds',folds={};

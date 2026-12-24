@@ -81,12 +81,6 @@
     const summary=current?`<p>技能沒有技能點成本；符合取得方式後可學習。</p><div class="actions"><button onclick="resetSkills()" ${T.busy()?'disabled':''}>重置本隊技能</button></div>${globalThis.__EMBERWILD_SKILL_UI.loadout()}`:`<p>檢視此職業的主角技能與取得方式。要學習或裝配，請到隊伍編成選擇本隊主角職業。</p><button onclick="setTab('roster')">前往隊伍編成</button>`;
     return classTabs(job)+`<section class="panel player-class-skills" data-player-skill-class="${job}"><h2>${esc(CLASSES[job].name)} · 主角技能</h2>${summary}</section>`+withHero(h,()=>teamSkillRows(job,h,current))+(current?globalThis.__EMBERWILD_SKILL_UI.devTools():'');
   };
-  const skillsBase=skillsView;
-  skillsView=function(){
-    if(!T.build())return skillsBase();
-    const h=T.player();pageHeroSelection.set('skills',memberKey(h));
-    return heading('PLAYER SKILLS / 主角技能','主角技能',`<span class="tag">${esc(characterName(h))}</span>`)+`<div class="player-skill-page">${ownerControls(withHero(h,globalThis.individualSkillsView),memberKey(h))}</div>`;
-  };
   const rosterBase=rosterView;// The warning shows only while exploring or in an encounter; otherwise the line is removed.
   rosterView=function(){const busy=!!(running||(typeof partyBusy!=='undefined'&&partyBusy)||foes.some(e=>e.hp>0));return panel()+rosterBase().replace('<p class="small">調整上陣會放棄目前遭遇。</p>',busy?'<p class="small">探索中調整的上陣名單會在下一場戰鬥生效。</p>':'');};
   EmberwildSteps.wrap('battleView','team-builds',battleBase=>function(){return T.plan()?.job===null?`<section class="panel"><h2>建立此隊的探索配置</h2>${playerProgressView('team')}<p>尚未選擇主角職業。先選擇職業，再配置能力、技能、裝備及夥伴。</p><button onclick="setTab('roster')">前往隊伍編成</button></section>`:battleBase();});

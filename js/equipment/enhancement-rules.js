@@ -69,10 +69,8 @@
   const tokenGainText=(g,plus)=>{const now=tokenGain(plus),next=tokenGain(plus+1),has=new Set((g.snapshot?.effects||[]).map(e=>e.key));return [['flatAttack','攻擊'],['flatHp','生命'],['flatDefense','防禦']].filter(([k])=>has.has(k)&&next[k]>now[k]).map(([k,l])=>l+' +'+(next[k]-now[k])).join(' / ')||'這一級沒有增加基礎白值';};
 
   upgradeMaterials=function(g){return costOf(g);};
-  globalThis.upgradeMaterials=upgradeMaterials;
   const have=c=>state.dust>=c.dust&&state.ore>=c.ore&&(state.materials['以太鍛鐵']||0)>=c.ether&&(!c.exclusive||(state.materials[c.exclusive.material]||0)>=c.exclusive.quantity);
   canEnhance=function(g){return enhanceable(g)&&(g.plus||0)<itemMax(g)&&have(costOf(g));};
-  globalThis.canEnhance=canEnhance;
 
   function destroy(g){
     const T=globalThis.__EMBERWILD_TEAMS,M=globalThis.EmberwildTeams;

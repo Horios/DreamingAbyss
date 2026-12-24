@@ -1,7 +1,5 @@
 
 /* Validation hardening for monster/drop editor round-trip. */
-const update16NormalizeGameplayBase=normalizeGameplaySettings;
-normalizeGameplaySettings=function(input){validateMonsterDropDynamicInput({balanceSettings:input});return update16NormalizeGameplayBase(input);};
 const update16ValidateGameplayBase=validateGameplaySettings;
 validateGameplaySettings=function(cfg){
   cfg=update16ValidateGameplayBase(cfg);
@@ -11,7 +9,6 @@ validateGameplaySettings=function(cfg){
   return cfg;
 };
 // Rebind the normalizer after wrapping the validator above.
-normalizeGameplaySettings=function(input){validateMonsterDropDynamicInput({balanceSettings:input});return validateGameplaySettings(mergeGameplayShape(GAMEPLAY_SETTINGS_DEFAULTS,input||{}));};
 
 // Compatibility fields stay importable, but exported documentation names their effective replacements.
 const balanceSourceReferenceBase=balanceReference;

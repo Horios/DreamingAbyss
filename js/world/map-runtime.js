@@ -25,14 +25,6 @@
     save();
   };solo.victory=victory;
 
-  if(typeof showRegionBestiary==='function'){
-    showRegionBestiary=function(){
-      const mi=party.map,m=MAPS[mi],mc=typeof worldMapConfig==='function'?worldMapConfig(mi):null;
-      const normalRows=m.mobs.map(x=>`<p><b>${esc(x[0])}</b> · ${ELEMENTS[species.get(x[2])?.element||'physical']}／${RACES[species.get(x[2])?.race||'beast']}<br>專屬掉落：${esc(x[2])}</p>`).join('');
-      const bossEnabled=mc?.bossEnabled!==false,bossRow=m.boss?.[0]?`<p><b>${esc(m.boss[0])}</b> · ${ELEMENTS[species.get(m.boss[2])?.element||'physical']}／${RACES[species.get(m.boss[2])?.race||'beast']} ${bossEnabled?'':'<span class="tag">遭遇已停用</span>'}<br>專屬掉落：${esc(m.boss[2])}</p>`:'';
-      $('modal').innerHTML=`<h2>${esc(m.name)} · 怪物與掉落</h2>${normalRows}${bossRow}<button onclick="closeModal()">關閉</button>`;$('modal').showModal();
-    };
-  }
 
   if(state&&party){resetEncounter();save();render();}
 })();

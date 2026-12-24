@@ -46,24 +46,14 @@
 
   showBattleEffects=function(){if(!party)return;const modal=$('modal');modal.innerHTML=`<h2>生效效果與持續時間</h2><p class="small">增益、減益與附魔依戰鬥秒數計時；抗性、屬性增幅依現實時間計時，可在探索控制區獨立停用；暫停、停止與關閉頁面仍會扣時。</p><div class="effects-modal-scroll"><table class="effects-modal-table"><thead><tr><th>對象</th><th>效果</th><th>能力變化</th><th>剩餘／總時間</th><th>計時方式</th></tr></thead><tbody id="battle-effect-modal-rows">${battleBuffRows()}</tbody></table></div><button onclick="closeModal()">關閉</button>`;modal.showModal();};
 
-  if(typeof guideView==='function'){
-    const turnDurationGuideBase=guideView;
-    guideView=function(){return `<section class="panel"><h2>BUFF／DEBUFF 與消耗品計時</h2><p>增益、減益與控制依戰鬥秒數倒數。持續回復與持續傷害依各自的觸發間隔結算。附魔藥水依該角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水使用現實分鐘，暫停、停止或關閉頁面仍會扣時。同名且同效果的藥水累加剩餘時間；不同倍率、屬性或能力加成各自保留狀態並獨立計時。每個狀態最多累積 24 小時，超過時提醒且不消耗道具。</p><p>一般探索勝利後保留護盾與技能冷卻。護盾在耗盡、全隊戰敗或特殊關卡結束時消失。</p></section>`+turnDurationGuideBase();};
-  }
 
-  if(typeof exportableBalance==='function'){
-    EmberwildSteps.wrap('exportableBalance','turn-duration',turnDurationExportBase=>function(){const out=turnDurationExportBase();out.timeUnits={...(out.timeUnits||{}),...TIME_UNITS,elementPotionDuration:'realMinutes'};out.notes=[...(out.notes||[]),'supportSkills[].duration 與附魔 items[].duration 為舊格式時間（戰鬥回合）；遊戲依 combat.seconds.durationReferenceSeconds 換算成 timing.durationSeconds，實際以秒數計時。','ward / elementTonic 使用 items[].durationMinutes（現實分鐘）與 effectPercent（百分比）；duration=0。同名同效果累加時間，不同倍率狀態各自計時；單一狀態上限 24 小時，超過時不消耗道具；暫停、停止與離線仍會扣時。'];return out;});
-  }
-  if(typeof validateBalanceConfig==='function'){
-    EmberwildSteps.wrap('validateBalanceConfig','turn-duration',turnDurationValidateBase=>function(input){const copy=normalizeTurnConfig(input),out=turnDurationValidateBase(copy);for(const [job,list] of (out.supportSkills||[]).entries())for(const [i,sk] of (list||[]).entries()){if(!Number.isInteger(sk.duration)||sk.duration<0)throw Error(`輔助技能持續時間（舊格式）無效：${job}-${i}`);if(!Number.isInteger(sk.cooldown)||sk.cooldown<0)throw Error(`輔助技能冷卻（舊格式）無效：${job}-${i}`);}for(const item of out.items||[])if(!Number.isInteger(item.duration)||item.duration<0)throw Error('道具持續時間（舊格式）無效：'+(item.id||'未知'));out.timeUnits={...(out.timeUnits||{}),...TIME_UNITS};return out;});
-  }
-  if(typeof balanceReference==='function'){
+  EmberwildSteps.wrap('exportableBalance','turn-duration',turnDurationExportBase=>function(){const out=turnDurationExportBase();out.timeUnits={...(out.timeUnits||{}),...TIME_UNITS,elementPotionDuration:'realMinutes'};out.notes=[...(out.notes||[]),'supportSkills[].duration 與附魔 items[].duration 為舊格式時間（戰鬥回合）；遊戲依 combat.seconds.durationReferenceSeconds 換算成 timing.durationSeconds，實際以秒數計時。','ward / elementTonic 使用 items[].durationMinutes（現實分鐘）與 effectPercent（百分比）；duration=0。同名同效果累加時間，不同倍率狀態各自計時；單一狀態上限 24 小時，超過時不消耗道具；暫停、停止與離線仍會扣時。'];return out;});
+  EmberwildSteps.wrap('validateBalanceConfig','turn-duration',turnDurationValidateBase=>function(input){const copy=normalizeTurnConfig(input),out=turnDurationValidateBase(copy);for(const [job,list] of (out.supportSkills||[]).entries())for(const [i,sk] of (list||[]).entries()){if(!Number.isInteger(sk.duration)||sk.duration<0)throw Error(`輔助技能持續時間（舊格式）無效：${job}-${i}`);if(!Number.isInteger(sk.cooldown)||sk.cooldown<0)throw Error(`輔助技能冷卻（舊格式）無效：${job}-${i}`);}for(const item of out.items||[])if(!Number.isInteger(item.duration)||item.duration<0)throw Error('道具持續時間（舊格式）無效：'+(item.id||'未知'));out.timeUnits={...(out.timeUnits||{}),...TIME_UNITS};return out;});
+  {
     const turnDurationReferenceBase=balanceReference;
     balanceReference=function(){const r=turnDurationReferenceBase();r.units??={};r.units.duration='增益、減益與附魔為戰鬥秒數（timing.durationSeconds）；抗性／屬性增幅為現實分鐘';r.units.cooldown='技能冷卻為戰鬥秒數（timing.cooldownSeconds）';r.balancePaths={...(r.balancePaths||{}),'items[].effectPercent':'抗性或屬性增幅百分比，各道具獨立設定。'};return r;};
   }
-  if(typeof applyBalanceConfig==='function'){
-    EmberwildSteps.wrap('applyBalanceConfig','turn-duration',turnDurationApplyBase=>function(input,{persist=true}={}){const copy=normalizeTurnConfig(input),result=turnDurationApplyBase(copy,{persist:false});if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return result;});
-  }
+  EmberwildSteps.wrap('applyBalanceConfig','turn-duration',turnDurationApplyBase=>function(input,{persist=true}={}){const copy=normalizeTurnConfig(input),result=turnDurationApplyBase(copy,{persist:false});if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return result;});
 
   /* Migrate an already loaded old balance/save once. Support duration numbers are
      preserved because the old runtime already advanced them by partyClock rounds. */

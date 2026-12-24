@@ -100,11 +100,11 @@
       '<p class="small combat-contribution-note">僅統計目前出戰成員；更換出戰隊伍會自動重置。減傷只計護盾實際抵擋的傷害。</p></div>';
   };
 
-  if(typeof save==='function'){
+  {
     const baseSave=save;
     save=function(show=false){persist();return baseSave(show);};
   }
-  if(typeof newGame==='function'){
+  {
     const baseNewGame=newGame;
     newGame=function(){cache=null;cacheKey='';selectedMetric='damage';return baseNewGame();};
   }
