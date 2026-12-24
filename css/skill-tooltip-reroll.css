@@ -1,6 +1,0 @@
-
-.auto-reroll-running{border-color:#8fa7aa;background:#142024}
-.auto-reroll-running h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.auto-reroll-running .auto-reroll-status{color:var(--gold);font-size:12px;font-weight:400}
-.auto-reroll-running .actions{align-items:center}
-.auto-reroll-running .actions .small{max-width:420px}

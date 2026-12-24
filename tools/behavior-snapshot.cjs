@@ -23,6 +23,8 @@ let u=0;if(globalThis.crypto)crypto.randomUUID=()=>'00000000-0000-4000-8000-'+St
 
 const PAGE=()=>{
  const X=globalThis.__SNAP={};
+ // 首領集氣直接寫入存檔欄位，key 為地圖 id。
+ X.chargeBoss=charges=>{party.bossProgress??={};party.bossProgress[worldMapConfig(0).id]={progress:1e6,charges};};
  // 獨立的亂數來源，改壞資料時不動到遊戲的亂數。
  const rng=seed=>{let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};};
  const slots=(o,out=[],p=[])=>{if(o&&typeof o==='object')for(const k of Object.keys(o)){out.push([o,k,[...p,k].join('.')]);slots(o[k],out,[...p,k]);}return out;};
@@ -105,7 +107,7 @@ async function take(root){
   for(const ms of [300,1000,3000,6000]){await p.clock.runFor(ms);await shot('explore '+ms);}
   await p.evaluate(()=>{const X=__SNAP;X.refused=X.attempt(()=>applyBalanceConfig(exportableBalance(),{persist:false}));});
   r.applyWhileRunning=await p.evaluate(()=>[__SNAP.refused??null,running]);
-  await p.evaluate(()=>{__reseed(32);if(running)toggleBattle();bossProgressEntry(0).progress=1e6;bossProgressEntry(0).charges=1;__SNAP.attempt(()=>startBossChallenge(0));});
+  await p.evaluate(()=>{__reseed(32);if(running)toggleBattle();__SNAP.chargeBoss(1);__SNAP.attempt(()=>startBossChallenge(0));});
   for(const ms of [500,3000,6000]){await p.clock.runFor(ms);await shot('boss '+ms);}
   await p.evaluate(()=>{if(running)toggleBattle();});await p.clock.runFor(500);
   step(name,'戰鬥');
@@ -144,7 +146,7 @@ async function take(root){
   await p.evaluate(c=>{SIM.build(c);SIM.quietOff();delete globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;closeModal();continueFromTitle?.();render();},config);
   await p.clock.fastForward(1100000);await p.clock.runFor(3000);
   await p.evaluate(([seed,all])=>{closeModal();redeemTestCode('781206');closeModal();for(const k of GEMS.keys())state.gems[k]+=5;for(let i=0;i<12;i++)awardEther?.({kind:'boss',lv:5});
-   bossProgressEntry(0).progress=1e6;bossProgressEntry(0).charges=5;save();render();__SNAP.clicker(seed,all);},[config.job*10+round,TABS]);
+   __SNAP.chargeBoss(5);save();render();__SNAP.clicker(seed,all);},[config.job*10+round,TABS]);
   for(let i=0;i<40;i++){rows.push(...await p.evaluate(()=>__SNAP.click(15)));await p.clock.runFor(400);}
   rows.push(await p.evaluate(()=>({view:__SNAP.view(),save:party?__SNAP.save():null})));
   step(name,'隨機操作 '+round);await close(g,'clicks-'+name+'-'+round);

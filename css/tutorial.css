@@ -4,13 +4,11 @@
 .tutorial-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tutorial-card-actions button{font-size:13px;padding:6px 10px}
 #tutorial-notices{position:fixed;right:16px;bottom:16px;z-index:57;display:grid;gap:8px;width:min(320px,calc(100vw - 32px))}
-.tutorial-notice{padding:12px 14px;border:1px solid #a18457;border-left:3px solid #e0bd79;border-radius:8px;background:#1f2136;box-shadow:0 8px 24px #0008;font-size:13px}
+.tutorial-notice{padding:12px 14px;background:#1f2136;font-size:13px}
 .tutorial-notice p{margin:4px 0;font-size:13px;line-height:1.6}
-.tutorial-review-steps{margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.8;color:var(--muted)}
-.tutorial-review .actions{margin-top:0}
 @media(max-width:640px){#tutorial-notices{right:8px;left:8px;bottom:72px;width:auto}}
 /* v0.176: guide popup (說明彈窗), centred since v0.316.01. Not a dialog: it never takes focus and the page stays usable. */
-#tutorial-tip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:58;box-sizing:border-box;width:min(380px,calc(100vw - 32px));max-height:min(60vh,480px);overflow:auto;padding:14px 16px;border:1px solid #a18457;border-left:3px solid #e0bd79;border-radius:8px;background:linear-gradient(135deg,#26243c,#181e30);color:#eceaf4;box-shadow:0 12px 32px #000a;font-size:13px}
+#tutorial-tip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:58;box-sizing:border-box;width:min(380px,calc(100vw - 32px));max-height:min(60vh,480px);overflow:auto;padding:14px 16px;background:linear-gradient(135deg,#26243c,#181e30);font-size:13px}
 #tutorial-tip[hidden]{display:none}
 .tutorial-tip-steps{margin:8px 0;padding:0;list-style:none;display:grid;gap:8px}
 .tutorial-tip-steps p{margin:2px 0 0;line-height:1.6}

@@ -2,28 +2,28 @@
 (() => {
   'use strict';
 
-  const getParty = () => (typeof party !== 'undefined' ? party : globalThis.party);
-  const getState = () => (typeof state !== 'undefined' ? state : globalThis.state);
-  const getSettings = () => (typeof GAMEPLAY_SETTINGS !== 'undefined' ? GAMEPLAY_SETTINGS : globalThis.GAMEPLAY_SETTINGS);
+  const getParty = () => (party);
+  const getState = () => (state);
+  const getSettings = () => (GAMEPLAY_SETTINGS);
 
   function isUniqueSkillGear(g) {
     if (!g || typeof g !== 'object') return false;
-    if (globalThis.EmberwildTokens?.isToken?.(g)) return false;
+    if (EmberwildTokens.isToken(g)) return false;
     return !!(g.skillId || Number(g.formJob) === 4 || g.boss !== undefined);
   }
 
   function characterLevel(h) {
-    const hero = h || (typeof playerHero === 'function' ? playerHero() : getState());
+    const hero = h || playerHero();
     if (!hero) return 1;
-    if (typeof globalThis.characterLevel === 'function') return Math.max(1, Number(globalThis.characterLevel(hero)) || 1);
+    return Math.max(1, Number(globalThis.characterLevel(hero)) || 1);
     return Math.max(1, Number(hero.lv) || 1);
   }
 
   function characterLevelProgress(h) {
-    const hero = h || (typeof playerHero === 'function' ? playerHero() : getState());
+    const hero = h || playerHero();
     if (!hero) return { level: 1, maxLevel: 10, current: 0, next: 120, capped: false, pct: 0 };
-    const xp = typeof characterXp === 'function' ? characterXp(hero) : 0;
-    const p = globalThis.__EMBERWILD_CHARACTER_LEVEL?.levelProgress?.(xp) || { level: 1, max: 10, current: 0, next: 120 };
+    const xp = characterXp(hero);
+    const p = __EMBERWILD_CHARACTER_LEVEL.levelProgress(xp) || { level: 1, max: 10, current: 0, next: 120 };
     const maxLevel = Math.max(1, Number(p.max ?? 10));
     const level = Math.min(maxLevel, Math.max(1, Number(p.level) || 1));
     const capped = p.level >= p.max || level >= maxLevel;
@@ -81,7 +81,7 @@
 
   function hasAnyUniqueGearOrExtracted(p = getParty()) {
     const items = allOwnedGear(p);
-    return items.some(g => isUniqueSkillGear(g) || (globalThis.EmberwildTokens?.isToken?.(g) && !!g.extractedSkillId));
+    return items.some(g => isUniqueSkillGear(g) || (EmberwildTokens.isToken(g) && !!g.extractedSkillId));
   }
 
   function status(p = getParty()) {
@@ -150,7 +150,7 @@
   }
 
   function lockIconSVG(size = 14) {
-    if (globalThis.__EMBERWILD_SKILL_ICONS?.svgFor) {
+    if (__EMBERWILD_SKILL_ICONS.svgFor) {
       return globalThis.__EMBERWILD_SKILL_ICONS.svgFor('lucide:lock', [], { size });
     }
     return '<span aria-hidden="true">🔒</span>';
@@ -158,13 +158,13 @@
 
   function lockBadgeHTML(feature, { compact = false } = {}) {
     const req = requirementText(feature);
-    const safe = typeof esc === 'function' ? esc(req) : req;
+    const safe = esc(req);
     return `<span class="stage-lock-badge ${compact ? 'is-compact' : ''}" data-stage-lock="${feature}">${lockIconSVG(compact ? 12 : 14)}<span>${safe}</span></span>`;
   }
 
   function isSkillExtractedToToken(skillId, p = getParty()) {
     if (!skillId) return false;
-    return allOwnedGear(p).some(item => globalThis.EmberwildTokens?.isToken?.(item) && item.extractedSkillId === skillId);
+    return allOwnedGear(p).some(item => EmberwildTokens.isToken(item) && item.extractedSkillId === skillId);
   }
 
   globalThis.EmberwildStages = Object.freeze({

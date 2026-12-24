@@ -13,12 +13,12 @@
   let slotShowLocked=true;try{slotShowLocked=localStorage.getItem('emberwild.skillSlotShowLocked')!=='0';}catch{}
   let slotPreview=null;
   const attr=v=>esc(String(v??''));
-  const svg=(glyph,size=20)=>globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+glyph,[],{size})||'';
+  const svg=(glyph,size=20)=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+glyph,[],{size})||'';
   const hero=()=>party?.members?.[0];
   const slotType=sk=>S().slotType(sk);
   const sourceText=sk=>[...new Set((sk.sources||[]).map(s=>SOURCE[s.type]||s.type))].join('／');
   const oneLine=sk=>String(sk.description||'').split(/[。\n]/)[0];
-  const pending=()=>!!globalThis.EmberwildBattleConfiguration?.pending?.();
+  const pending=()=>!!EmberwildBattleConfiguration.pending();
 
   globalThis.setSkillPage=function(id){if(!PAGES.some(p=>p.id===id)&&id!=='growth')return false;page=id;render();return true;};
   function tabs(){
@@ -26,8 +26,8 @@
     return `<div class="skill-page-tabs" role="tablist" aria-label="技能頁">${PAGES.map(p=>`<button type="button" role="tab" class="skill-page-tab${p.id===page?' is-active':''}" aria-selected="${p.id===page}" data-skill-page="${p.id}" onclick="${p.id==='catalog'?'openSkillCatalog()':`setSkillPage('${p.id}')`}">${p.label}</button>`).join('')}</div>`;
   }
   function header(h){
-    const lv=globalThis.EmberwildStages?.characterLevel?.(h)??(typeof characterLevel==='function'?characterLevel(h):1);
-    const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)??1;
+    const lv=EmberwildStages.characterLevel(h)??characterLevel(h);
+    const cap=EmberwildStages.equipmentSkillSlotCap(h)??1;
     return `<div class="skill-page-head"><div><b>${attr(CLASSES[h.job]?.name||'')}</b><span class="small">${attr(characterName(h))}</span></div><span class="small">人物等級 Lv.${lv} · 裝備技能格上限 ${cap}</span></div>`;
   }
 
@@ -49,11 +49,11 @@
     return `<section class="skill-new-guide" role="status"><b>學會新技能 <span class="quest-new" aria-hidden="true">N</span></b><ul>${fresh.map(id=>{const sk=S().byId(id);return `<li>${U().icon(sk)}<b>${attr(sk.name)}</b> <span class="tag">${TYPE[slotType(sk)]||''}</span> <button type="button" onclick="equipNewSkill('${attr(id)}')">裝配</button></li>`;}).join('')}</ul><button type="button" onclick="dismissNewSkills()">知道了</button></section>`;
   }
   function gearSkillSlotsPanel(h){
-    const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)??1;
+    const cap=EmberwildStages.equipmentSkillSlotCap(h)??1;
     const slotted=S().gearSkillSlots?.(h)||[];
     const wornIds=S().wornGearSkillIds?.(h)||[];
-    const unlocked=!globalThis.EmberwildStages||EmberwildStages.isUnlocked('gearSkillSlot');
-    const lockHTML=!unlocked&&globalThis.EmberwildStages?EmberwildStages.lockBadgeHTML('gearSkillSlot'):'';
+    const unlocked=EmberwildStages.isUnlocked('gearSkillSlot');
+    const lockHTML=!unlocked?EmberwildStages.lockBadgeHTML('gearSkillSlot'):'';
     const cards=wornIds.map(id=>{
       const sk=S().byId(id);if(!sk)return '';
       const active=slotted.includes(id);
@@ -115,7 +115,7 @@
 
   /* ---------- 技能圖鑑 ---------- */
   globalThis.setSkillCatalogFilter=function(key,value){if(!Object.hasOwn(catalogFilter,key))return false;catalogFilter[key]=String(value);render();return true;};
-  globalThis.openSkillCatalog=function(id){if(id!==undefined)catalogSelected=id;if(typeof tab!=='undefined'&&tab!=='skills')setTab('skills');page='catalog';render();return true;};
+  globalThis.openSkillCatalog=function(id){if(id!==undefined)catalogSelected=id;if(tab!=='skills')setTab('skills');page='catalog';render();return true;};
   globalThis.selectSkillCatalog=function(id){catalogSelected=id;render();return true;};
   function catalogPage(h){
     const all=U().catalog(h),got=sk=>U().acquired(sk,h),f=catalogFilter;
@@ -134,7 +134,7 @@
 
   /* ---------- 人物成長 ---------- */
   function growthPage(h){
-    const panel=globalThis.__EMBERWILD_CHARACTER_LEVEL_UI?.panelHTML?.()||'';
+    const panel=__EMBERWILD_CHARACTER_LEVEL_UI.panelHTML()||'';
     const rule=S().system().classRules.find(r=>r.job===h.job);
     const nativeRows=(rule?.initial||[]).map(row=>{
       const sk=S().byId(row.skillId);if(!sk)return '';
@@ -146,7 +146,7 @@
   }
 
   EmberwildSteps.wrap('skillsView','skill-page',base=>function(){
-    const h=hero();if(!h||__EMBERWILD_TEAMS?.plan?.()?.job===null)return base();
+    const h=hero();if(!h||__EMBERWILD_TEAMS?.plan()?.job===null)return base();
     return withHero(h,()=>{S().refreshHero(h);const body=page==='catalog'?catalogPage(h):page==='growth'?growthPage(h):loadout(h);
       return heading('SKILLS / 技能','技能')+`<section class="panel skill-page" data-skill-page-view="${page}">${header(h)}${tabs()}<div class="skill-page-body">${body}</div></section>`;});
   });

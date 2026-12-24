@@ -40,7 +40,7 @@
   if(l?.pending){try{if(!committed){localStorage.setItem(KEY,l.pending);globalThis.__EMBERWILD_BOOT_SAVE_RAW=l.pending;}localStorage.setItem(ledgerKey(party),JSON.stringify({day:l.day,used:l.used,txId:l.txId}));}catch{}}
   return out;
  });
- function notify(){if(globalThis.EmberwildOffline?.busy)return;const s=ensure();if(!s?.unlocked||s.notified)return;s.notified=true;if(save()!==true){s.notified=false;return;}note('許願湖永久解鎖：每天可投入物品，等待湖泊回贈。','item');toast('已發現特殊地點：許願湖');}
+ function notify(){if(EmberwildOffline.busy)return;const s=ensure();if(!s?.unlocked||s.notified)return;s.notified=true;if(save()!==true){s.notified=false;return;}note('許願湖永久解鎖：每天可投入物品，等待湖泊回贈。','item');toast('已發現特殊地點：許願湖');}
  EmberwildSteps.wrap('recordMapClear','wishing-lake',clearBase=>function(...args){const out=clearBase(...args);notify();return out;});
  function held(r){return r.kind==='material'?materialCount(r.key):r.kind==='item'?stock().count(r.key):0;}
  function setHeld(r,n){if(r.kind==='material'){setMaterialCount(r.key,n);return true;}return stock().set(r.key,n);}
@@ -60,7 +60,7 @@
  function current(){const rows=choices();return rows.find(r=>r.choice===selection)||null;}
  globalThis.selectLakeOffering=function(id){const r=choices().find(r=>r.choice===id);selection=r?.choice||'';quantity=r?.min||0;refresh();};
  globalThis.setLakeQuantity=function(n){quantity=Number(n);refresh();};
- function historyText(x){return x.type==='gold'?esc(x.amount)+' G':x.type==='item'?esc((x.kind==='item'?(typeof SHOP!=='undefined'?SHOP.find(i=>i.id===x.key)?.name:null):null)||x.key)+' ×'+esc(x.quantity):esc(x.name||'裝備');}
+ function historyText(x){return x.type==='gold'?esc(x.amount)+' G':x.type==='item'?esc((x.kind==='item'?(SHOP.find(i=>i.id===x.key)?.name):null)||x.key)+' ×'+esc(x.quantity):esc(x.name||'裝備');}
  function historyHTML(r){const list=(ensure()?.history?.[r.id]||[]).slice().reverse();
   return '<div class="lake-history"><h3>最近五次回贈</h3>'+(list.length?'<ol>'+list.map(x=>'<li><span>'+historyText(x)+'</span><small>'+esc(x.day||'')+'</small></li>').join('')+'</ol>':'<p class="small">無</p>')+'</div>';}
  function resultHTML(r){if(!r)return '<p class="small">湖面平靜，尚未收到回贈。</p>';
@@ -85,8 +85,8 @@
  globalThis.openWishingLake=function(){if(!party||!state||isEmberwildTitleOpen())return false;notify();const modal=$('modal');modal.dataset.view='wishing-lake';modal.classList.add('utility-dialog');modal.setAttribute('aria-label','許願湖');lastHTML='';if(!modal.open)modal.showModal();refresh();return true;};
  globalThis.confirmLakeOffering=function(){
   if(busy||!party||!state||partyBusy||globalThis.__EMBERWILD_SAVE_OWNER===false||!saveReady||!globalThis.__EMBERWILD_BALANCE_READY)return false;
-  globalThis.EmberwildOffline?.sync();
-  if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed){toast('請先完成離線收益結算');return false;}
+  EmberwildOffline.sync();
+  if(EmberwildOffline.busy||EmberwildOffline.failed){toast('請先完成離線收益結算');return false;}
   let before=null,oldJournal=null,key=null;
   busy=true;
   try{

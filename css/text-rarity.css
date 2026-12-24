@@ -1,8 +1,6 @@
 /* Shared text rarity effects; mirrored in the balance editor. */
 .text-rarity-name{vertical-align:baseline}
 .text-rarity-name.tr-frame{position:relative;display:inline-block;padding:2px 6px;border:1px solid var(--tr-border,transparent);border-radius:6px}
-.tr-rarity-row{position:relative}
-.tr-rarity-row[style*="--tr-row-bg"]{background-color:var(--tr-row-bg)!important}
 .text-rarity-name .tr-motion{display:inline-block;vertical-align:baseline}
 .text-rarity-name .tr-text.tr-custom-color{color:var(--tr-color)!important;-webkit-text-fill-color:var(--tr-color)!important;background-clip:border-box!important;-webkit-background-clip:border-box!important}
 .text-rarity-name .effect-rainbow.tr-custom-color:not([class*="tr-fill-"]){background-image:none!important}
@@ -43,55 +41,6 @@
   .text-rarity-name .tr-fill-plasma{background-image:linear-gradient(105deg,#512cff,#52e7ff,#ff6fe5,#ffe06e,#512cff)!important;animation:tr-text-flow 3.5s linear infinite}
   .text-rarity-name .tr-fill-cosmic{background-image:linear-gradient(105deg,#20104f,#6e54df,#e078d2,#79dfff,#291362,#20104f)!important;animation:tr-text-flow 6.5s ease-in-out infinite}
 }
-.tr-rarity-row.tr-block-gradient{background-image:linear-gradient(120deg,transparent,rgba(255,255,255,.2),transparent)}
-.tr-rarity-row.tr-block-stripes{background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.12) 5px 9px)}
-.tr-rarity-row.tr-block-inset::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 8px rgba(255,255,255,.26)}
-.tr-rarity-row.tr-block-glass{background-image:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14))}.tr-rarity-row.tr-block-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.45)}
-.tr-rarity-row.tr-block-grid{background-image:linear-gradient(rgba(105,225,255,.19) 1px,transparent 1px),linear-gradient(90deg,rgba(105,225,255,.19) 1px,transparent 1px);background-size:12px 12px}
-.tr-rarity-row.tr-block-scanlines{background-image:repeating-linear-gradient(0deg,transparent 0 4px,rgba(126,222,255,.19) 4px 5px);background-size:100% 12px}
-.tr-rarity-row.tr-block-dots{background-image:radial-gradient(rgba(255,255,255,.27) 1px,transparent 1.5px);background-size:9px 9px}
-.tr-rarity-row.tr-block-carbon{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.23) 0 3px,transparent 3px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 7px)}
-.tr-rarity-row.tr-block-aurora{background-image:linear-gradient(110deg,rgba(60,225,193,.35),rgba(112,114,255,.3),rgba(232,94,222,.33),rgba(60,225,193,.35));background-size:250% 100%}
-.tr-rarity-row.tr-block-shimmer{background-image:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.33) 48%,transparent 70%);background-size:250% 100%}
-.tr-rarity-row.tr-block-spotlight{background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.32),transparent 70%)}
-.tr-rarity-row.tr-block-checker{background-image:linear-gradient(45deg,rgba(255,255,255,.14) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.14) 75%),linear-gradient(45deg,rgba(255,255,255,.14) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.14) 75%);background-size:12px 12px;background-position:0 0,6px 6px}
-.tr-rarity-row.tr-block-radial{background-image:radial-gradient(circle at 35% 35%,rgba(255,255,255,.34),transparent 55%)}
-.tr-rarity-row.tr-block-vignette{background-image:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.55) 100%)}
-.tr-rarity-row.tr-block-diagonal{background-image:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.24) 35%,transparent 50%);background-size:220% 100%}
-.tr-rarity-row.tr-block-crosshatch{background-image:repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.09) 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,rgba(255,255,255,.09) 7px 8px)}
-.tr-rarity-row.tr-block-hex{background-image:linear-gradient(30deg,rgba(255,255,255,.1) 12%,transparent 12.5%,transparent 87%,rgba(255,255,255,.1) 87.5%),linear-gradient(150deg,rgba(255,255,255,.1) 12%,transparent 12.5%,transparent 87%,rgba(255,255,255,.1) 87.5%),linear-gradient(30deg,rgba(255,255,255,.1) 12%,transparent 12.5%,transparent 87%,rgba(255,255,255,.1) 87.5%);background-size:22px 38px;background-position:0 0,0 0,11px 19px}
-.tr-rarity-row.tr-block-circuit{background-image:linear-gradient(90deg,rgba(84,234,255,.18) 1px,transparent 1px),linear-gradient(rgba(84,234,255,.18) 1px,transparent 1px),radial-gradient(circle,rgba(124,245,255,.5) 1.5px,transparent 2px);background-size:24px 24px,24px 24px,24px 24px}
-.tr-rarity-row.tr-block-rings{background-image:repeating-radial-gradient(circle at 30% 50%,rgba(255,255,255,.15) 0 1px,transparent 2px 10px)}
-.tr-rarity-row.tr-block-stars{background-image:radial-gradient(circle at 15% 30%,#fff9 0 1px,transparent 1.5px),radial-gradient(circle at 68% 60%,#fff7 0 1px,transparent 1.5px),radial-gradient(circle at 42% 15%,#fff5 0 1px,transparent 1.5px);background-size:78px 54px,92px 68px,110px 72px}
-.tr-rarity-row.tr-block-sparkle{background-image:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 55%,#fff8 0 1.5px,transparent 2.5px),radial-gradient(circle at 48% 75%,#fff6 0 1px,transparent 2px);background-size:70px 70px}
-.tr-rarity-row.tr-block-prism{background-image:linear-gradient(120deg,rgba(255,85,125,.22),rgba(255,222,100,.2),rgba(105,238,174,.2),rgba(103,190,255,.22),rgba(187,125,255,.22),rgba(255,85,125,.22));background-size:250% 100%}
-.tr-rarity-row.tr-block-rainbow{background-image:linear-gradient(110deg,rgba(255,72,94,.28),rgba(255,202,78,.25),rgba(95,225,142,.24),rgba(91,177,255,.26),rgba(185,106,255,.26),rgba(255,72,94,.28));background-size:260% 100%}
-.tr-rarity-row.tr-block-holo{background-image:linear-gradient(115deg,rgba(144,255,239,.22),rgba(248,183,255,.24),rgba(159,196,255,.23),rgba(241,255,188,.21),rgba(144,255,239,.22));background-size:260% 100%}
-.tr-rarity-row.tr-block-chrome{background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(84,101,112,.15) 43%,rgba(255,255,255,.36) 52%,rgba(35,48,59,.25) 65%,rgba(255,255,255,.24))}
-.tr-rarity-row.tr-block-brushed{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,rgba(0,0,0,.05) 1px 3px,transparent 3px 6px),linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.12))}
-.tr-rarity-row.tr-block-gold{background-image:linear-gradient(120deg,rgba(102,57,8,.45),rgba(255,217,113,.42),rgba(255,246,185,.38),rgba(157,91,21,.42),rgba(255,213,98,.36))}
-.tr-rarity-row.tr-block-silver{background-image:linear-gradient(120deg,rgba(75,91,103,.35),rgba(230,245,255,.38),rgba(155,177,190,.35),rgba(255,255,255,.38),rgba(82,97,109,.35))}
-.tr-rarity-row.tr-block-bronze{background-image:linear-gradient(120deg,rgba(86,48,25,.42),rgba(205,142,87,.4),rgba(240,186,132,.34),rgba(116,65,34,.42))}
-.tr-rarity-row.tr-block-magma{background-image:radial-gradient(circle at 15% 70%,rgba(255,209,70,.42),transparent 18%),radial-gradient(circle at 70% 35%,rgba(255,77,20,.42),transparent 24%),linear-gradient(110deg,rgba(67,8,7,.42),rgba(179,37,17,.35),rgba(68,9,8,.45));background-size:160% 140%}
-.tr-rarity-row.tr-block-frost{background-image:linear-gradient(135deg,rgba(225,255,255,.32) 0 2%,transparent 2% 22%,rgba(112,218,255,.18) 22% 24%,transparent 24% 46%,rgba(255,255,255,.24) 46% 48%,transparent 48%),linear-gradient(45deg,rgba(95,163,255,.16),transparent 60%)}
-.tr-rarity-row.tr-block-ocean{background-image:radial-gradient(ellipse at 20% 120%,rgba(125,245,255,.25) 0 25%,transparent 26%),radial-gradient(ellipse at 60% 120%,rgba(84,160,255,.2) 0 24%,transparent 25%);background-size:80px 35px}
-.tr-rarity-row.tr-block-toxic{background-image:radial-gradient(circle at 20% 40%,rgba(196,255,83,.32),transparent 18%),radial-gradient(circle at 70% 65%,rgba(53,255,123,.26),transparent 20%),radial-gradient(circle at 45% 20%,rgba(221,255,95,.2),transparent 12%);background-size:120px 70px}
-.tr-rarity-row.tr-block-void{background-image:radial-gradient(circle at 28% 40%,rgba(160,86,255,.35),transparent 26%),radial-gradient(circle at 75% 55%,rgba(70,32,150,.42),transparent 32%),linear-gradient(110deg,rgba(6,3,15,.48),rgba(31,10,56,.36),rgba(5,3,15,.48));background-size:150% 130%}
-.tr-rarity-row.tr-block-plasma{background-image:radial-gradient(circle at 25% 50%,rgba(78,224,255,.32),transparent 28%),radial-gradient(circle at 65% 45%,rgba(255,82,222,.3),transparent 30%),linear-gradient(110deg,rgba(77,51,255,.22),rgba(255,196,67,.16),rgba(77,51,255,.22));background-size:220% 120%}
-.tr-rarity-row.tr-block-electric{background-image:repeating-linear-gradient(110deg,transparent 0 18px,rgba(112,236,255,.36) 19px 21px,transparent 22px 36px),linear-gradient(90deg,rgba(72,112,255,.13),rgba(194,85,255,.13));background-size:72px 100%,100% 100%}
-.tr-rarity-row.tr-block-matrix{background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(88,255,128,.18) 10px,transparent 11px 18px),repeating-linear-gradient(0deg,rgba(87,255,125,.14) 0 2px,transparent 2px 13px);background-size:54px 40px}
-.tr-rarity-row.tr-block-glitch{background-image:linear-gradient(0deg,transparent 0 25%,rgba(255,66,128,.2) 25% 31%,transparent 31% 62%,rgba(82,225,255,.2) 62% 68%,transparent 68%),linear-gradient(90deg,transparent 0 72%,rgba(255,255,255,.12) 72% 75%,transparent 75%);background-size:140% 100%}
-.tr-rarity-row.tr-block-warning{background-image:repeating-linear-gradient(135deg,rgba(255,203,52,.25) 0 12px,rgba(0,0,0,.24) 12px 24px)}
-.tr-rarity-row.tr-block-pulse{background-image:radial-gradient(ellipse at center,rgba(255,255,255,.34),transparent 65%);background-size:100% 100%;background-position:center}
-.tr-rarity-row.tr-block-movingStripes{background-image:repeating-linear-gradient(135deg,transparent 0 12px,rgba(255,255,255,.18) 12px 18px,transparent 18px 30px);background-size:42px 42px}
-.tr-rarity-row.tr-block-waves{background-image:radial-gradient(ellipse at 0 100%,transparent 0 45%,rgba(255,255,255,.18) 46% 49%,transparent 50%),radial-gradient(ellipse at 50% 100%,transparent 0 45%,rgba(255,255,255,.12) 46% 49%,transparent 50%);background-size:80px 35px}
-.tr-rarity-row.tr-block-noise{background-image:radial-gradient(rgba(255,255,255,.16) .7px,transparent .8px),radial-gradient(rgba(0,0,0,.15) .7px,transparent .8px);background-size:5px 5px,7px 7px;background-position:0 0,2px 3px}
-.tr-rarity-row.tr-block-mesh{background-image:radial-gradient(circle at 15% 25%,rgba(92,218,255,.28),transparent 30%),radial-gradient(circle at 55% 75%,rgba(198,97,255,.24),transparent 34%),radial-gradient(circle at 88% 20%,rgba(255,210,94,.2),transparent 28%);background-size:180% 140%}
-.tr-rarity-row.tr-block-sunset{background-image:linear-gradient(110deg,rgba(255,95,75,.32),rgba(255,178,83,.28),rgba(133,88,224,.3),rgba(73,66,161,.32))}
-.tr-rarity-row.tr-block-emerald{background-image:linear-gradient(110deg,rgba(19,96,67,.34),rgba(50,218,139,.28),rgba(181,255,218,.22),rgba(13,120,79,.32));background-size:240% 100%}
-.tr-rarity-row.tr-block-blood{background-image:radial-gradient(ellipse at 35% 50%,rgba(255,61,61,.32),transparent 35%),linear-gradient(110deg,rgba(61,5,10,.4),rgba(145,15,27,.3),rgba(48,4,8,.4));background-size:130% 120%}
-.tr-rarity-row.tr-block-holy{background-image:radial-gradient(ellipse at 40% 45%,rgba(255,251,205,.42),transparent 45%),linear-gradient(110deg,rgba(255,215,93,.18),rgba(255,255,255,.12),rgba(255,215,93,.18));background-size:120% 120%}
-.tr-rarity-row.tr-block-shadow{background-image:linear-gradient(110deg,rgba(0,0,0,.42),rgba(86,45,118,.26),rgba(0,0,0,.46),rgba(48,24,78,.28));background-size:240% 100%}
 .text-rarity-name.tr-border-glow{border-color:var(--tr-border,currentColor);box-shadow:0 0 9px var(--tr-border,currentColor)}
 .text-rarity-name.tr-border-dashed{border-style:dashed;border-color:var(--tr-border,currentColor)}
 .text-rarity-name.tr-border-double{border-width:3px;border-style:double;border-color:var(--tr-border,currentColor)}
@@ -223,5 +172,5 @@
 @keyframes tr-border-pulse{0%,100%{box-shadow:0 0 2px var(--tr-border,currentColor)}50%{box-shadow:0 0 14px 3px var(--tr-border,currentColor)}}
 @keyframes tr-border-electric{0%,89%,94%,100%{box-shadow:0 0 3px var(--tr-border,#79dfff)}90%,93%{box-shadow:2px -1px 8px var(--tr-border,#79dfff),-2px 1px 7px #ff7edb}91%,92%{box-shadow:-2px 1px 12px var(--tr-border,#79dfff),2px -1px 5px #ff7edb}}
 @keyframes tr-border-march{to{background-position:10px 0,-10px 100%,0 -10px,100% 10px}}
-@media(prefers-reduced-motion:reduce){.tr-rarity-row,.text-rarity-name,.text-rarity-name .tr-motion,.text-rarity-name .tr-text,.text-rarity-name::after,.text-rarity-name .tr-text::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.text-rarity-name,.text-rarity-name .tr-motion,.text-rarity-name .tr-text,.text-rarity-name::after,.text-rarity-name .tr-text::after{animation:none!important}}
 @media(forced-colors:active){.text-rarity-name .tr-text[class*="tr-fill-"],.text-rarity-name .tr-text[class*="tr-special-gallery"]{background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important;clip-path:none!important;-webkit-text-stroke:0!important}.text-rarity-name.tr-frame{border-color:CanvasText}.text-rarity-name.tr-border-march::after,.text-rarity-name .tr-text.tr-special-galleryScan::after{display:none}}

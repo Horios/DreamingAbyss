@@ -8,12 +8,12 @@
  function draft(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');}catch{return null;}}
  function writeDraft(d){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(d));return true;}catch{toast('無法儲存進度');return false;}}
  function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch{}}
- const creating=()=>!state&&!!Q()&&!!globalThis.__EMBERWILD_TITLE?.creatingCharacter();
- const runningGuide=()=>!!party&&!globalThis.__EMBERWILD_TITLE?.open()&&!!R()&&!R().done;
+ const creating=()=>!state&&!!Q()&&!!__EMBERWILD_TITLE.creatingCharacter();
+ const runningGuide=()=>!!party&&!__EMBERWILD_TITLE.open()&&!!R()&&!R().done;
  const active=()=>creating()||runningGuide();
  const stage=()=>creating()?(draft()?.name?'calling':'creation'):runningGuide()?R().current:null;
  const worn=()=>{const h=playerHero();return h.bag.some(g=>g.starterPack&&h.equipped.includes(g.id));};
- const charmWorn=()=>{const h=playerHero();if(!h)return false;const list=globalThis.__EMBERWILD_SKILLS?.worn?.(h);return list?list.some(g=>g.storyRewardKey==='initiation_charm'):(h.bag||[]).some(g=>g.storyRewardKey==='initiation_charm'&&(h.equipped||[]).includes(g.id));};
+ const charmWorn=()=>{const h=playerHero();if(!h)return false;const list=__EMBERWILD_SKILLS.worn(h);return list?list.some(g=>g.storyRewardKey==='initiation_charm'):(h.bag||[]).some(g=>g.storyRewardKey==='initiation_charm'&&(h.equipped||[]).includes(g.id));};
  const guideTarget=s=>s?.id==='charm'&&charmWorn()?'skills':(s?.guides?.[0]||'');
  const guideDescription=s=>s?.id==='charm'&&charmWorn()?'已穿戴「啟程護符」，請前往技能頁將附帶的「追擊」裝進觸發槽。':(s?.description||'');
  const priest=()=>party?.members.slice(1).find(h=>h.companionId==='irene'||h.job===3&&!['prologue-helper','story-ally-1','story-ally-2','story-ally-3'].includes(h.companionId));
@@ -54,8 +54,8 @@
    }
    if(c?.done&&!partyMember('lorne')&&!companionTicketCount('lorne')){grantCompanionTicket('lorne');story.flags.caravan_warrior_notice=true;}
    // Temporary story actors are no longer needed; their inventory is returned by the existing removal routine.
-   globalThis.__EMBERWILD_PROLOGUE_HELPER?.remove();
-   for(const id of ['story-ally-1','story-ally-2','story-ally-3'])globalThis.__EMBERWILD_TEMP_ALLY?.remove(id);
+   __EMBERWILD_PROLOGUE_HELPER.remove();
+   for(const id of ['story-ally-1','story-ally-2','story-ally-3'])__EMBERWILD_TEMP_ALLY.remove(id);
    if(party.questChallenge?.key?.startsWith('prologue/')){party.questChallenge=null;running=false;}
    story.flags.opening_v2=true;
   });
@@ -98,7 +98,7 @@
  function draw(){
   const W=globalThis.EmberwildStoryWindow;if(creating()){const start=document.getElementById('app').querySelector?.('.start');if(start)start.hidden=true;W.render(creationView());if(stage()!=='calling')startIntro();return;}
   if(introDone||introTimer){clearTimeout(introTimer);introTimer=null;introDone=false;}
-  if(runningGuide()&&!busy&&!globalThis.EmberwildOffline?.busy){
+  if(runningGuide()&&!busy&&!EmberwildOffline.busy){
    busy=true;try{
     for(let i=0;i<8&&runningGuide()&&satisfied();i++){
      const id=stage();if(!completeStoryStage('prologue','',id))break;
@@ -120,7 +120,7 @@
     if(!host.querySelector('.prologue-task'))host.insertAdjacentHTML('afterbegin',`<aside class="prologue-task" data-stage="${s.id}" data-guide="${esc(target)}"><div><b>新手引導 · ${esc(s.name)}</b><p>${esc(guideDescription(s))}</p></div><button onclick="prologueOpenTask()">${esc(label)}</button></aside>`);
    }
   }
-  if(party&&!globalThis.__EMBERWILD_TITLE?.open()&&R()?.done&&!party.story.flags.onboarding_story_notice){
+  if(party&&!__EMBERWILD_TITLE.open()&&R()?.done&&!party.story.flags.onboarding_story_notice){
    if(S().transaction(()=>{party.story.flags.onboarding_story_notice=true;}))toast('主線任務「商隊遇襲」已開啟，可隨時前往救援，也能繼續自由探索。');
   }
   if(party?.story?.flags?.caravan_warrior_notice){if(S().transaction(()=>{delete party.story.flags.caravan_warrior_notice;}))toast('獲得夥伴招募券 - 洛恩，到背包 → 特殊使用');}

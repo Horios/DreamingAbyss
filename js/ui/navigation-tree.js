@@ -49,7 +49,7 @@
   }
   let design=normalize(),openState=new Map();
   function orderedGroups(){return design.groups;}
-  function storyType(){return globalThis.currentStoryCategory?.()||'main';}
+  function storyType(){return currentStoryCategory()||'main';}
   function active(page,current){
     if(page.id.startsWith('story-'))return current==='story'&&storyType()===page.id.slice(6);
     if(page.id==='town')return TOWN_SUBVIEWS.has(current);
@@ -82,7 +82,7 @@
     try{localStorage.setItem(MEMORY_KEY,JSON.stringify(Object.fromEntries(lastPage)));}catch{}
   }
   const taskPages=new Set(['story-main','story-side','story-npc','quests','wishingLake']);
-  function taskStatus(id){return id.startsWith('story-')?globalThis.storyCategoryReminder?.(id.slice(6)):id==='quests'?globalThis.dailyQuestReminder?.():id==='wishingLake'?globalThis.wishingLakeReminder?.():null;}
+  function taskStatus(id){return id.startsWith('story-')?storyCategoryReminder(id.slice(6)):id==='quests'?dailyQuestReminder():id==='wishingLake'?wishingLakeReminder():null;}
   function taskBadge(status){
     if(!status)return '';
     if(status.new)return '<span class="quest-new" aria-label="有未開始任務">N</span>';
@@ -92,7 +92,7 @@
   globalThis.taskReminderHTML=id=>taskBadge(taskStatus(id));
   function pageReminder(page){
     if(page.id==='town'){
-      const lake=globalThis.wishingLakeReminder?.()?.ready||0;
+      const lake=wishingLakeReminder()?.ready||0;
       const count=lake;
       return {isNew:false,count,html:count?`<span class="number-badge" aria-label="城鎮提醒 ${count}">${count}</span>`:''};
     }
@@ -100,8 +100,8 @@
       const status=taskStatus(page.id);
       return {isNew:!!status?.new,count:status?.new?0:Math.max(0,Number(status?.ready)||0),html:taskBadge(status)};
     }
-    if(globalThis.pageNewReminder?.(page.id))return {isNew:true,count:0,html:'<span class="quest-new" aria-label="有新內容">N</span>'};
-    return {isNew:false,count:globalThis.numberReminderCount?.(page.id)||0,html:globalThis.numberBadgeHTML?.(page.id)||''};
+    if(pageNewReminder(page.id))return {isNew:true,count:0,html:'<span class="quest-new" aria-label="有新內容">N</span>'};
+    return {isNew:false,count:numberReminderCount(page.id)||0,html:numberBadgeHTML(page.id)||''};
   }
   function groupBadge(pages){
     const hasNew=pages.some(({reminder})=>reminder.isNew),count=pages.reduce((sum,{reminder})=>sum+reminder.count,0);

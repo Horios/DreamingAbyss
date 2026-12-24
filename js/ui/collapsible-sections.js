@@ -2,7 +2,7 @@
    the page scrolls as one column. Fold state is kept per page and title for the session. */
 (function(){
   const folded=new Set();
-  const pageKey=()=>{try{return String(typeof tab!=='undefined'?tab:'')+'/'+String(globalThis.currentTownSubMode?.()||'');}catch{return '';}};
+  const pageKey=()=>{try{return String(tab)+'/'+String(currentTownSubMode()||'');}catch(error){console.warn('頁面識別讀取失敗',error);return '';}};
   const keyOf=h=>pageKey()+'|'+h.textContent.trim();
   function panels(main){
     return [...main.querySelectorAll('.panel')].filter(p=>p.firstElementChild?.tagName==='H2'&&!p.parentElement.closest('.panel,dialog,.modal,#modal')&&p.tagName!=='DETAILS');

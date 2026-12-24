@@ -76,7 +76,7 @@
   const passiveSubsets=new WeakMap();
   function systemPassives(S){const defs=S.system().definitions;let list=passiveSubsets.get(defs);if(!list){list=defs.filter(d=>d.type==='passive');passiveSubsets.set(defs,list);}return list;}
   function allPassivesFor(h){const S=globalThis.__EMBERWILD_SKILLS;if(S&&h===party?.members[0])return systemPassives(S).filter(d=>S.learned(h,d));return (companionPlan(h)?.passives||[]).map(id=>passiveDefinitions.find(d=>d.id===id)).filter(Boolean);}
-  function skillDisabled(h,kind,id){if(globalThis.__EMBERWILD_SKILLS)return false;return !!companionPlan(h)&&!!h.disabledCompanionSkills?.[kind]?.includes(id);}
+  function skillDisabled(h,kind,id){return false;return !!companionPlan(h)&&!!h.disabledCompanionSkills?.[kind]?.includes(id);}
   function validateDisabledSkills(raw){
     if(raw===undefined)return {core:[],support:[],passive:[]};
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>!['core','support','passive'].includes(k)))throw Error('夥伴技能啟用設定無效');
@@ -87,7 +87,7 @@
     }return out;
   }
   globalThis.companionSkillDisabled=skillDisabled;
-  function passivesFor(h){return allPassivesFor(h).filter(d=>(h===party?.members[0]||d.partnerId===h.companionId)&&globalThis.__EMBERWILD_SKILLS?.passiveEnabled(h,d.id)!==false&&!globalThis.__EMBERWILD_SKILLS?.byId(d.id)?.disabled&&levelRequirementMet(h,d.requiredLevel)&&!skillDisabled(h,'passive',d.id));}
+  function passivesFor(h){return allPassivesFor(h).filter(d=>(h===party?.members[0]||d.partnerId===h.companionId)&&__EMBERWILD_SKILLS.passiveEnabled(h,d.id)!==false&&!__EMBERWILD_SKILLS.byId(d.id)?.disabled&&levelRequirementMet(h,d.requiredLevel)&&!skillDisabled(h,'passive',d.id));}
   function passiveEffectsFor(h){
     const out=passivesFor(h).filter(d=>d.target==='self').flatMap(d=>d.effects);
     if(party?.active.includes(memberKey(h)))for(const owner of heroes().filter(x=>x.hp>0))out.push(...passivesFor(owner).filter(d=>d.target==='allies').flatMap(d=>d.effects));
@@ -148,7 +148,7 @@
     while(h.procSlots.length<PROC_SLOT_COUNT)h.procSlots.push(null);
     h.supportSlots=plan.support.filter(i=>levelAt(h,'support',i)&&!skillDisabled(h,'support',i)).slice(-2).map(i=>skillIdAt(h.job,'support',i));
     while(h.supportSlots.length<2)h.supportSlots.push(null);
-    globalThis.__EMBERWILD_SKILLS?.refreshHero(h);
+    __EMBERWILD_SKILLS.refreshHero(h);
     for(const [sid,gem] of Object.entries(h.sockets||{}))if(!skillLevel(h,'core',sid)){h.gems[gem]++;delete h.sockets[sid];}
     if(fullHealth)h.hp=stats(h).hp;else h.hp=Math.min(h.hp,stats(h).hp);
   }
@@ -187,23 +187,23 @@
         h.procSlots=(h.procSlots||Array(PROC_SLOT_COUNT).fill(null)).map(id=>id!==null&&skillLevel(h,'core',id)?id:null);
         h.supportSlots=h.supportSlots.map(id=>id!==null&&skillLevel(h,'support',id)?id:null);
       }
-      globalThis.__EMBERWILD_SKILLS?.refreshHero(h);
+      __EMBERWILD_SKILLS.refreshHero(h);
       for(const [sid,gem] of Object.entries(h.sockets||{}))if(!skillLevel(h,'core',sid)){h.gems[gem]++;delete h.sockets[sid];}
       h.hp=wasDead?0:fullHealth?stats(h).hp:Math.min(h.hp,stats(h).hp);
     }
   }
   EmberwildSteps.wrap('syncParty','companions',originalSyncParty=>function(){originalSyncParty();syncCompanionLevels();});
   window.recruitCompanion=function(id,{persist=true}={}){
-    if(globalThis.__EMBERWILD_PROLOGUE?.running()&&!party.members.slice(1).some(h=>h.companionId==='irene'||h.job===3)&&id!=='irene')return toast('請先招募新手牧師艾琳');
-    if(persist&&id==='irene'&&globalThis.__EMBERWILD_PROLOGUE?.running()){
+    if(__EMBERWILD_PROLOGUE.running()&&!party.members.slice(1).some(h=>h.companionId==='irene'||h.job===3)&&id!=='irene')return toast('請先招募新手牧師艾琳');
+    if(persist&&id==='irene'&&__EMBERWILD_PROLOGUE.running()){
       let h;const ok=globalThis.__EMBERWILD_STORY.transaction(()=>{h=recruitForStory(id,{persist:false});if(!h)throw Error('牧師未能加入');});
       if(!ok)return false;render();toast('牧師艾琳已加入隊伍');return h;
     }
-    const plan=plans.find(p=>p.id===id);if(!party||!plan||plan.availability==='hidden'||!globalThis.companionUnlocked?.(id)||partyMember(id)||party.members.length>=513)return;
+    const plan=plans.find(p=>p.id===id);if(!party||!plan||plan.availability==='hidden'||!companionUnlocked(id)||partyMember(id)||party.members.length>=513)return;
     ensureSharedGear();ensureAccountResources();ensureSharedItems();ensureAccountQuests();ensureRoster(party);
     const full=party.active.length>=3;
     // During an encounter the new companion joins the lineup from the next encounter (battle configuration freezes the lineup).
-    const deferRoster=!!globalThis.EmberwildBattleConfiguration?.pending();if(!deferRoster)resetEncounter();const h=initial(plan.job);h.companionId=id;
+    const deferRoster=!!EmberwildBattleConfiguration.pending();if(!deferRoster)resetEncounter();const h=initial(plan.job);h.companionId=id;
     h.name=party.companionNames[id];h.companionLevel={xp:0};
     h.won=!!party.cleared;
     h.bag=[];h.equipped=Array(5).fill(null);h.tokenId=null;
@@ -263,7 +263,7 @@
     const incoming=partyMember(inKey),index=party.active.indexOf(outKey);
     if(!incoming||!isEnlisted(incoming)||!partyMember(outKey)||party.active.length!==3||party.active.includes(inKey)||index<0)return closeModal();
     if(!mapUnlocked(party.map,incoming)){closeModal();return toast('此角色未達目前地圖門檻，請先切換較低級地圖');}
-    const deferRoster=!!globalThis.EmberwildBattleConfiguration?.pending();if(!deferRoster)resetEncounter();party.active[index]=inKey;closeModal();save();if(deferRoster)EmberwildBattleConfiguration.notify();render();
+    const deferRoster=!!EmberwildBattleConfiguration.pending();if(!deferRoster)resetEncounter();party.active[index]=inKey;closeModal();save();if(deferRoster)EmberwildBattleConfiguration.notify();render();
   };
   EmberwildSteps.wrap('toggleMember','companions',originalToggleMember=>function(key){
     // The protagonist always fights; only companions move between the lineup and the reserve.
@@ -288,7 +288,7 @@
   globalThis.rememberCompanionRosterDetail=function(key,open){if(partyMember(key))rosterDetails.set(key,!!open);};
   function memberRow(h,manage=false){
     const key=memberKey(h),plan=companionPlan(h),player=h===party.members[0];
-    const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h));const maxLevel=Math.max(1,Number(p.max||10)),level=Math.min(maxLevel,Math.max(1,Number(p.level)));return {level,maxLevel,current:p.current,next:p.next,capped:p.level>=p.max};})();
+    const lp=EmberwildStages.characterLevelProgress(h)||(()=>{const p=__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h));const maxLevel=Math.max(1,Number(p.max||10)),level=Math.min(maxLevel,Math.max(1,Number(p.level)));return {level,maxLevel,current:p.current,next:p.next,capped:p.level>=p.max};})();
     const levelText=`<p class="small companion-level-progress" data-character-level="${lp.level}">人物等級 Lv.${lp.level} / ${lp.maxLevel} · ${lp.capped?'已達上限':'經驗 '+lp.current.toLocaleString()+' / '+lp.next.toLocaleString()}</p>`;
     const actions=`<div class="roster-member-actions">${manage?`<button onclick="setPartnerEnlisted(${keyLiteral(key)},${!isEnlisted(h)})" ${party.active.includes(key)?'disabled':''}>${isEnlisted(h)?'移出現役':'編入現役'}</button>`:(player?'':`<button onclick="toggleMember(${keyLiteral(key)})">${party.active.includes(key)?'移至後備':'加入上陣'}</button>`)}${player?`<button onclick="requestRename(${keyLiteral(key)})">改名</button>`:''}</div>`;
     const header=`<div><div class="member-identity">${manage?'':EmberwildAvatars.control(h)}<b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</div>${levelText}${plan?`<p class="small">${esc(plan.description)}</p>`:''}</div>${actions}`;
@@ -348,7 +348,7 @@
     const h=state,plan=companionPlan(h),v=stats(h);
     const percentage=n=>Math.round((n||0)*100);
     const detail=(items,labels)=>Object.entries(items||{}).map(([key,value])=>`${esc(labels[key]||key)} +${percentage(value)}%`).join(' / ');
-    return `<p class="companion-ability-intro">${esc(plan?.description||'原有隊員')} ${plan?'<span>依人物等級自動解鎖技能。</span>':''}</p><div class="companion-key-stats"><span>生命 <b>${v.hp}</b></span><span>攻擊 <b>${v.atk}</b></span><span>防禦 <b>${v.def}</b></span><span>暴擊 <b>${percentage(v.crit)}%</b></span>${typeof speedPanelHTML==='function'?speedPanelHTML(h):''}</div><details class="companion-ability-extra"><summary>查看進階詳細屬性</summary><div class="companion-extra-stats"><span>暴擊傷害 ${percentage(v.critDamage)}%</span><span>防禦穿透 ${Number((v.pierce||0).toFixed(1))}</span><span>防禦無視 ${percentage(v.defenseIgnore)}%</span><span>生命竊取 ${percentage(v.lifesteal)}%</span><span>閃避 ${percentage(v.evasion)}%</span><span>武器屬性 ${esc(ELEMENTS[weaponElement(h)])}</span><span>全屬性增傷 ${percentage(v.elementBonus)}%</span></div><p>${detail(v.elementDamage,ELEMENTS)}</p><p>${detail(v.raceDamage,RACES)}</p><p>${Object.entries(v.resist||{}).map(([key,value])=>`${esc(ELEMENTS[key]||key)}抗性 ${percentage(value)}%`).join(' / ')}</p></details>`;
+    return `<p class="companion-ability-intro">${esc(plan?.description||'原有隊員')} ${plan?'<span>依人物等級自動解鎖技能。</span>':''}</p><div class="companion-key-stats"><span>生命 <b>${v.hp}</b></span><span>攻擊 <b>${v.atk}</b></span><span>防禦 <b>${v.def}</b></span><span>暴擊 <b>${percentage(v.crit)}%</b></span>${speedPanelHTML(h)}</div><details class="companion-ability-extra"><summary>查看進階詳細屬性</summary><div class="companion-extra-stats"><span>暴擊傷害 ${percentage(v.critDamage)}%</span><span>防禦穿透 ${Number((v.pierce||0).toFixed(1))}</span><span>防禦無視 ${percentage(v.defenseIgnore)}%</span><span>生命竊取 ${percentage(v.lifesteal)}%</span><span>閃避 ${percentage(v.evasion)}%</span><span>武器屬性 ${esc(ELEMENTS[weaponElement(h)])}</span><span>全屬性增傷 ${percentage(v.elementBonus)}%</span></div><p>${detail(v.elementDamage,ELEMENTS)}</p><p>${detail(v.raceDamage,RACES)}</p><p>${Object.entries(v.resist||{}).map(([key,value])=>`${esc(ELEMENTS[key]||key)}抗性 ${percentage(value)}%`).join(' / ')}</p></details>`;
   }
   function companionCard(def,h,status,on,notes,data){
     const U=globalThis.__EMBERWILD_SKILL_SYSTEM_UI,type=U.labels[globalThis.__EMBERWILD_SKILLS.slotType(def)]||'';
@@ -373,7 +373,7 @@
     }).filter(Boolean).join('');
     // Heroes from saves older than the companion system cannot use class skills yet; list them as 等待解鎖.
     const legacy=!plan&&h.companionId===undefined&&h!==party?.members?.[0];
-    const waiting=legacy?(globalThis.__EMBERWILD_SKILLS?.system()?.definitions||[]).filter(sk=>!sk.disabled&&sk.partnerId==null&&sk.type!=='passive'&&sk.jobs?.includes(h.job)).map(sk=>`<article class="companion-skill-card is-waiting" data-companion-skill-waiting="${esc(sk.id)}"><div class="skill-list-title"><b>${esc(sk.name)}</b><span class="skill-state locked">等待解鎖</span><span>${({active:'主動',proc:'普攻觸發',support:'輔助'})[sk.type]||''}</span></div>${sk.description?`<p class="small">${esc(sk.description)}</p>`:''}</article>`).join(''):'';
+    const waiting=legacy?(__EMBERWILD_SKILLS.system()?.definitions||[]).filter(sk=>!sk.disabled&&sk.partnerId==null&&sk.type!=='passive'&&sk.jobs?.includes(h.job)).map(sk=>`<article class="companion-skill-card is-waiting" data-companion-skill-waiting="${esc(sk.id)}"><div class="skill-list-title"><b>${esc(sk.name)}</b><span class="skill-state locked">等待解鎖</span><span>${({active:'主動',proc:'普攻觸發',support:'輔助'})[sk.type]||''}</span></div>${sk.description?`<p class="small">${esc(sk.description)}</p>`:''}</article>`).join(''):'';
     const rows=legacy?waiting:skillRows('core',core)+skillRows('support',support);
     const passiveRows=allPassivesFor(h).map(d=>{const def=__EMBERWILD_SKILLS.byId(d.id),met=levelRequirementMet(h,d.requiredLevel);return def?companionCard(def,h,!met?'未解鎖':skillDisabled(h,'passive',d.id)?'已禁用':'已啟用',met,['需求人物等級 Lv.'+Math.max(1,Number(d.requiredLevel)||1)+' · '+(d.target==='self'?'解鎖後常時生效':'上陣且存活時提供光環')+' · 不占技能槽'],`data-companion-passive="${esc(d.id)}"`):'';}).join('');
     return `<p class="small companion-skill-note">${plan?'技能達到需求人物等級後自動解鎖，所有已解鎖技能都會自動使用。':legacy?'原有隊員目前不能使用職業技能，等待解鎖。':'保留原有隊員的技能與配置。'}</p><div class="companion-skill-list">${rows||'<p class="small">此夥伴尚無技能。</p>'}</div><h3>常駐被動</h3><div class="companion-skill-list">${passiveRows||'<p class="small">此夥伴尚無被動。</p>'}</div>`;

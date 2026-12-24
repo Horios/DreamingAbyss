@@ -22,7 +22,7 @@
   globalThis.setItemDisplayMode=function(id){
     if(!validDisplayMode(id))return false;
     displayMode=id;document.documentElement.dataset.itemDisplay=id;refreshDisplayChoices();
-    try{localStorage.setItem(displayStorageKey,id);}catch{globalThis.toast?.('顯示方式已套用，但瀏覽器無法保存，下次開啟需重新選擇。');}
+    try{localStorage.setItem(displayStorageKey,id);}catch{toast('顯示方式已套用，但瀏覽器無法保存，下次開啟需重新選擇。');}
     return true;
   };
   globalThis.itemDisplayOptionsView=function(){
@@ -34,15 +34,15 @@
     document.documentElement.dataset.itemDisplay=displayMode;refreshDisplayChoices();
   });
   const fallback='<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4M12 11v10"/></svg>';
-  function gearIdentity(g){return globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(globalThis.EmberwildTokens?.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job),g.slot,g.form||0)||'form:'+(g.formJob??g.job)+':'+g.slot+':'+(g.form||0))});}
+  function gearIdentity(g){return __EMBERWILD_GEAR_CATALOGUE_KEY(g)||(EmberwildTokens.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(equipmentFormGroup(g),g.slot,g.form||0)||'form:'+(g.formJob??g.job)+':'+g.slot+':'+(g.form||0))});}
   function definition(kind,key){
-    if(kind==='item')return globalThis.__EMBERWILD_INVENTORY_STOCK?.item(key);
+    if(kind==='item')return __EMBERWILD_INVENTORY_STOCK.item(key);
     if(kind==='token')return currentBalance().companionTokens?.catalog?.find(t=>t.id===key);
     return null;
   }
   // Items kept outside the shared stock (for example region vouchers) register name, icon, text and actions here.
-  const virtualItem=(kind,key)=>kind==='item'&&typeof key==='string'&&globalThis.__EMBERWILD_VIRTUAL_ITEM?.(key)||null;
-  const mailIdentity=a=>a.gear?gearIdentity(a.gear):a.type==='companionTicket'?{kind:'item',key:'companion-ticket-'+a.companionId}:globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY?.(a)?{kind:'item',key:globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY(a)}:{kind:a.kind,key:a.key};
+  const virtualItem=(kind,key)=>kind==='item'&&typeof key==='string'&&__EMBERWILD_VIRTUAL_ITEM(key)||null;
+  const mailIdentity=a=>a.gear?gearIdentity(a.gear):a.type==='companionTicket'?{kind:'item',key:'companion-ticket-'+a.companionId}:__EMBERWILD_VIRTUAL_MAIL_KEY(a)?{kind:'item',key:globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY(a)}:{kind:a.kind,key:a.key};
   function rawName(kind,key){
     const virtual=virtualItem(kind,key);if(virtual)return virtual.name;
     if(kind==='gem')return GEMS[gemIndex(key)]?.name||key;
@@ -53,7 +53,7 @@
     }
     return definition(kind,key)?.name||key;
   }
-  function name(kind,key,g){return g?equipmentDisplayName(g):globalThis.__EMBERWILD_ITEM_NAME?.(kind,key,rawName(kind,key))||rawName(kind,key);}
+  function name(kind,key,g){return g?equipmentDisplayName(g):__EMBERWILD_ITEM_NAME(kind,key,rawName(kind,key))||rawName(kind,key);}
   function icon(kind,key,g){
     let glyph=kind==='material'?(/牙|骨/.test(key)?'bone':/翼|羽/.test(key)?'feather':'package'):kind==='gem'?'gem':kind==='token'?'medal':kind==='equipment'?['sword','shirt','shield','gem'][g?.slot??globalThis.EmberwildMonsterDesign?.equipmentRef(key,currentBalance())?.slot??0]:'package';
     const item=kind==='item'?definition(kind,key):null;
@@ -61,8 +61,8 @@
     if(kind==='item')glyph=key==='level_scroll'||key.startsWith('companion-ticket-')||item?.type==='timedBoost'?'ticket':['healPotion','imbue','ward','elementTonic'].includes(item?.type)?'flask-round':item?.type==='gearTierReroll'?'sparkles':glyph;
     const virtual=virtualItem(kind,key);if(virtual)glyph=virtual.glyph||glyph;
     if(kind==='material')glyph=({'鍛鐵':'anvil','粉塵':'sparkles','以太鍛鐵':'anvil','光輝碎塊':'sparkles',})[key]||glyph;
-    const svg=globalThis.__EMBERWILD_INVENTORY_ICON?.(kind,key,'lucide:'+glyph,{size:32})||globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+glyph,[],{size:32})||fallback;
-    return globalThis.__EMBERWILD_GEAR_SKILL_ICON?.(g,svg)||svg;
+    const svg=__EMBERWILD_INVENTORY_ICON(kind,key,'lucide:'+glyph,{size:32})||__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+glyph,[],{size:32})||fallback;
+    return __EMBERWILD_GEAR_SKILL_ICON(g,svg)||svg;
   }
   function refFromNode(node){
     const d=node.dataset,mail=d.itemMail?party?.mailbox?.messages.find(m=>m.id===Number(d.itemMail))?.attachments[Number(d.itemIndex)]:null;
@@ -79,7 +79,7 @@
     const n=unknown?unidentifiedGearName(g):options.displayName||name(kind,key,g),label=n+(options.count!==undefined?' ×'+options.count:'');
     const context=options.context||(options.mailId?'mail':'reference'),quantity=options.detailQuantity??options.count;
     const data=`data-item-kind="${attr(kind)}" data-item-key="${attr(key)}" data-item-context="${attr(context)}"${g?.id?` data-item-gear="${attr(g.id)}"`:''}${options.preview?` data-item-preview="${attr(JSON.stringify(options.preview))}"`:''}${options.mailId?` data-item-mail="${options.mailId}" data-item-index="${options.mailIndex}"`:''}${options.extra?` data-item-extra="${attr(options.extra)}"`:''}${options.displayName?` data-item-display-name="${attr(options.displayName)}"`:''}${quantity!==undefined?` data-item-quantity="${attr(quantity)}"`:''}${options.detailLabel?` data-item-quantity-label="${attr(options.detailLabel)}"`:''}${options.price!==undefined?` data-item-price="${attr(options.price)}"`:''}${options.priceLabel?` data-item-price-label="${attr(options.priceLabel)}"`:''}${options.shopType?` data-item-shop-type="${attr(options.shopType)}"`:''}${options.shopId!==undefined?` data-item-shop-id="${attr(options.shopId)}"`:''}${options.sold?` data-item-sold="true"`:''}${options.soldLabel?` data-item-sold-label="${attr(options.soldLabel)}"`:''}`;
-    const token=globalThis.EmberwildTokens?.isToken(g),wearer=g?gearWearer(g.id):null;
+    const token=EmberwildTokens.isToken(g),wearer=g?gearWearer(g.id):null;
     const content=unknown?`<span class="item-slot-art gear-unidentified-art" aria-hidden="true">${icon(kind,key,{slot:g.unidentified.slot??g.slot})}<span class="gear-unidentified-mark">?</span></span><span class="item-slot-name">${attr(n)} <span class="tag gear-unidentified-tag">未鑑定</span></span>`:`<span class="item-slot-art" aria-hidden="true">${icon(kind,key,g)}</span><span class="item-slot-name">${attr(n)}${token?`<span class="token-slot-meta"><span class="tag token-job-tag">${attr(companionTokenJobLabel(g))}</span>${g.extractedSkillId?'<span class="tag token-skill-tag" title="擁有萃取技能">技</span>':''}${wearer?` <span class="token-wearer">${attr(characterName(wearer))} · 已裝備</span>`:''}</span>`:''}</span>${options.count!==undefined?`<span class="item-slot-count" aria-label="數量 ${attr(options.count)}">×${attr(options.count)}</span>`:''}${g?.plus?`<span class="item-slot-plus" aria-hidden="true">+${g.plus}</span>`:''}${!options.contentOnly&&wearer?'<span class="item-slot-worn" aria-label="已穿戴"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg></span>':''}`;
     const tag=!options.contentOnly&&(options.onclick||context==='inventory')?'button':'span';
     const slot=`<${tag} ${tag==='button'?'type="button" ':''}class="item-slot ${options.className||''}${options.selected?' selected':''}${unknown?' item-unidentified':g?' item-quality-'+gearTierKey(g):''}" ${data} aria-label="${attr(label)}"${tag==='button'?` onclick="${options.onclick||'openItemSlotDetails(this)'}"`:''}${options.selected?' aria-pressed="true"':''}>${content}${options.badge?(options.contentOnly?' ':'')+options.badge:''}</${tag}>`;
@@ -95,7 +95,7 @@
     return `<span class="shop-inline-controls"><span class="small">${attr(o.detailLabel||'商品數量')} ${attr(o.detailQuantity??o.count??1)} · ${price.toLocaleString()} 金幣${poor?' · <span class="shop-poor">金幣不足</span>':''}</span><span class="shop-inline-actions">${action}</span></span>`;
   }
   globalThis.gearSlotHTML=(g,options={})=>itemSlotHTML('equipment','',{...options,gear:g,badge:gearSocketBadge(g,options.contentOnly)});
-  globalThis.itemCostHTML=function(g){const c=upgradeMaterials(g),x=c.exclusive;return '<span class="item-cost-line">'+[['鍛鐵',c.ore],['粉塵',c.dust],['以太鍛鐵',c.ether],...(x?[[x.material,x.quantity]]:[])].filter(([,n])=>n>0).map(([key,count])=>itemSlotHTML('material',key,{count,detailLabel:'所需數量'})).join(' ＋ ')+'</span>'+(x?`<span class="small exclusive-enhance-note">專屬素材「${attr(x.material)}」本次需要 ${x.quantity}，持有 ${state.materials[x.material]||0}；來源：${attr(globalThis.monsterCatalogEntry?.(x.monster)?.name||x.monster)}</span>`:'');};
+  globalThis.itemCostHTML=function(g){const c=upgradeMaterials(g),x=c.exclusive;return '<span class="item-cost-line">'+[['鍛鐵',c.ore],['粉塵',c.dust],['以太鍛鐵',c.ether],...(x?[[x.material,x.quantity]]:[])].filter(([,n])=>n>0).map(([key,count])=>itemSlotHTML('material',key,{count,detailLabel:'所需數量'})).join(' ＋ ')+'</span>'+(x?`<span class="small exclusive-enhance-note">專屬素材「${attr(x.material)}」本次需要 ${x.quantity}，持有 ${state.materials[x.material]||0}；來源：${attr(monsterCatalogEntry(x.monster)?.name||x.monster)}</span>`:'');};
   globalThis.mailAttachmentSlot=function(mailId,index){
     const a=party.mailbox.messages.find(m=>m.id===mailId)?.attachments[index];if(!a)return '';
     const id=mailIdentity(a);
@@ -108,29 +108,29 @@
     return `<span class="mail-title-icon" aria-hidden="true">${icon(id.kind,id.key,a.gear)}</span>`;
   };
   // Shared gear detail body (tier, wearers/level, total stats, attribute sources). Also used by the offline receipt.
-  function gearInfoDetail(g,full){return `${globalThis.EmberwildTokens?.isToken?.(g)?'':`<p><b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b>${full?' · '+(g.affix?.length?'已附詞綴':'尚未洗鍊／無隨機詞綴'):''}</p>`}<p>${globalThis.EmberwildTokens?.isToken(g)?esc(gearDesc(g)):esc((['武器','護甲','副手','飾品'][g.slot]?'部位 '+['武器','護甲','副手','飾品'][g.slot]+' · ':'')+gearWearableJobsText(g)+' · 裝等 '+gearRequiredLevel(g))}</p><p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g)||esc(gearDesc(g))}</p>${equipmentAttributeDetailsHTML(g,{sources:full})}${g.starterPack?'<p>可強化；不可洗鍊詞綴或重鑄基底。</p>':''}`;}
+  function gearInfoDetail(g,full){return `${EmberwildTokens.isToken(g)?'':`<p><b class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</b>${full?' · '+(g.affix?.length?'已附詞綴':'尚未洗鍊／無隨機詞綴'):''}</p>`}<p>${EmberwildTokens.isToken(g)?esc(gearDesc(g)):esc((['武器','護甲','副手','飾品'][g.slot]?'部位 '+['武器','護甲','副手','飾品'][g.slot]+' · ':'')+gearWearableJobsText(g)+' · 裝等 '+gearRequiredLevel(g))}</p><p class="equipment-total-summary">${equipmentTotalSummaryHTML(g)||esc(gearDesc(g))}</p>${equipmentAttributeDetailsHTML(g,{sources:full})}${g.starterPack?'<p>可強化；不可洗鍊詞綴或重鑄基底。</p>':''}`;}
   // Full read-only detail for one gear object (tokens add description, job tag and ability), as in the backpack.
   globalThis.gearInfoHTML=(g,{heading=true}={})=>info({kind:'equipment',key:'',g,context:'preview',full:true,heading});
   function info(ref){
     const virtual=virtualItem(ref.kind,ref.key);if(virtual)return `<h3>${esc(virtual.name)}</h3><p>${esc(virtual.description||'')}</p>${virtual.detail?.(ref)||''}`;
-    const {kind,key,g}=ref,item=definition(kind,key),description=globalThis.EmberwildTokens?.isToken(g)?companionTokenDescription(g):globalThis.__EMBERWILD_ITEM_DESCRIPTION?.(kind,key)||'';
+    const {kind,key,g}=ref,item=definition(kind,key),description=EmberwildTokens.isToken(g)?companionTokenDescription(g):__EMBERWILD_ITEM_DESCRIPTION(kind,key)||'';
     let detail='';
     // Tokens show three lines only: base stats, special effect and wearer.
-    if(g&&globalThis.EmberwildTokens?.isToken(g)){const wearer=gearWearer(g.id);return `${ref.heading===false?'':`<h3>${esc(ref.displayName||name(kind,key,g))}</h3>`}<p>基礎屬性：${esc(gearDesc(g))}</p><p>特殊屬性：${esc(globalThis.companionTokenAbilityText?.(g)||'')}</p><p>${esc(companionTokenJobLabel(g))}：${wearer?esc(characterName(wearer))+'已裝備':'未裝備'}</p>${globalThis.companionTokenExtractedSkillHTML?.(g)||''}${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;}
+    if(g&&EmberwildTokens.isToken(g)){const wearer=gearWearer(g.id);return `${ref.heading===false?'':`<h3>${esc(ref.displayName||name(kind,key,g))}</h3>`}<p>基礎屬性：${esc(gearDesc(g))}</p><p>特殊屬性：${esc(companionTokenAbilityText(g)||'')}</p><p>${esc(companionTokenJobLabel(g))}：${wearer?esc(characterName(wearer))+'已裝備':'未裝備'}</p>${companionTokenExtractedSkillHTML(g)||''}${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;}
     if(g)detail=gearInfoDetail(g,ref.full);
     else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=key.slice(17),p=currentBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
     else if(item&&key!=='level_scroll'&&ref.context!=='shop')detail='<p>'+esc(supplyDetail(item))+'</p>';
     else if(kind==='gem'&&!description)detail='<p>'+esc(GEMS[gemIndex(key)]?.desc||'技能鑲嵌寶石')+'</p>';
     if(ref.context==='inventory'){
-      if(item)detail+='<p>持有 '+(state?__EMBERWILD_INVENTORY_STOCK.count(key):0)+' · 售價 '+(key==='level_scroll'?materialSellPrice('升級卷軸'):typeof itemSellPrice==='function'?itemSellPrice(key):0)+' 金幣／個</p>';
+      if(item)detail+='<p>持有 '+(state?__EMBERWILD_INVENTORY_STOCK.count(key):0)+' · 售價 '+(key==='level_scroll'?materialSellPrice('升級卷軸'):itemSellPrice(key))+' 金幣／個</p>';
       else if(kind==='item'&&key.startsWith('companion-ticket-'))detail+='<p>持有 '+(Number.isFinite(ref.quantity)?ref.quantity.toLocaleString():'0')+'</p>';
-      else if(kind==='gem')detail+='<p>持有 '+(state?state.gems[gemIndex(key)]||0:0)+' · 售價 '+(typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(gemIndex(key)):0)+' 金幣／個</p>';
-      else if(kind==='material'){const sellable=key!=='粉塵'&&globalThis.__EMBERWILD_CAN_SELL?.('material',key)!==false;detail+='<p>材料庫存：'+(state?materialCount(key).toLocaleString():'0')+(sellable?' · 售價 '+(typeof materialSellPrice==='function'?materialSellPrice(key):0)+' 金幣／個':' · 不可販售')+'</p>';}
+      else if(kind==='gem')detail+='<p>持有 '+(state?state.gems[gemIndex(key)]||0:0)+' · 售價 '+(inventoryGemSellPrice(gemIndex(key)))+' 金幣／個</p>';
+      else if(kind==='material'){const sellable=key!=='粉塵'&&__EMBERWILD_CAN_SELL('material',key)!==false;detail+='<p>材料庫存：'+(state?materialCount(key).toLocaleString():'0')+(sellable?' · 售價 '+(materialSellPrice(key))+' 金幣／個':' · 不可販售')+'</p>';}
     }
     if(ref.context==='shop')detail+=`<p>${esc(ref.quantityLabel||'商品數量')}：${Number.isFinite(ref.quantity)?ref.quantity.toLocaleString():'1'} · ${esc(ref.priceLabel||'價格')}：${Number.isFinite(ref.price)?ref.price.toLocaleString():'0'} 金幣</p>`;
     else if(ref.context!=='inventory'&&ref.quantity!==undefined&&Number.isFinite(ref.quantity))detail+=`<p>${esc(ref.quantityLabel||'數量')}：${ref.quantity.toLocaleString()}</p>`;
-    if(g&&globalThis.EmberwildTokens?.isToken(g)){const wearer=gearWearer(g.id);detail+='<p><span class="tag token-job-tag">'+esc(companionTokenJobLabel(g))+'</span>'+ (wearer?' '+esc(characterName(wearer))+' · 已裝備':'')+'</p>';}
-    if(g&&globalThis.EmberwildTokens?.isToken(g))detail+='<p>'+esc(globalThis.companionTokenAbilityText?.(g)||'')+'</p>';
+    if(g&&EmberwildTokens.isToken(g)){const wearer=gearWearer(g.id);detail+='<p><span class="tag token-job-tag">'+esc(companionTokenJobLabel(g))+'</span>'+ (wearer?' '+esc(characterName(wearer))+' · 已裝備':'')+'</p>';}
+    if(g&&EmberwildTokens.isToken(g))detail+='<p>'+esc(companionTokenAbilityText(g)||'')+'</p>';
     return `${ref.heading===false?'':`<h3>${esc(ref.displayName||name(kind,key,g))}</h3>`}${ref.displayName&&ref.displayName!==name(kind,key,g)?'<p class="small">'+esc(name(kind,key,g))+'</p>':''}${description?'<p>'+esc(description)+'</p>':''}${detail}${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;
   }
   function controls(ref){
@@ -138,7 +138,7 @@
     if(!g&&ref.context!=='inventory')return '';
     if(g){
       if(!findGear(g.id))return '';
-      if(globalThis.EmberwildTokens?.isToken(g)){
+      if(EmberwildTokens.isToken(g)){
         const h=gearWearer(g.id),list=party.members.filter(x=>EmberwildTokens.canEquip(g,x));
         return `<div class="actions"><select id="item-detail-token-target" aria-label="信物穿戴對象">${list.map(x=>`<option value="${memberKey(x)}" ${h===x?'selected':''}>${esc(characterName(x))}</option>`).join('')}</select><button onclick="itemDetailsAction(()=>equipCompanionToken('${g.id}',parseMemberKey(document.getElementById('item-detail-token-target').value)))" ${list.length?'':'disabled'}>穿戴</button>${h?`<button onclick="itemDetailsAction(()=>unequipCompanionToken(${keyArg(h)}))">卸下</button>`:''}<button class="primary" onclick="closeItemDetails();openUnifiedGearModal('${g.id}')">信物改造</button><button onclick="itemDetailsAction(()=>toggleGearLock('${g.id}'))">${g.locked?'解除鎖定':'鎖定'}</button><button class="danger" onclick="closeItemDetails();salvage('${g.id}')" ${h||g.locked?'disabled':''}>分解</button></div>`;
       }
@@ -147,23 +147,23 @@
     const virtual=virtualItem(kind,key);if(virtual)return virtual.actions?.(ref)||'';
     const k=attr(JSON.stringify(key)),hero=memberKey(pageHero('equipment')||playerHero());
     // Unsellable materials (粉塵) show no sell controls.
-    if(kind==='material'&&(key==='粉塵'||globalThis.__EMBERWILD_CAN_SELL?.('material',key)===false))return '';
+    if(kind==='material'&&(key==='粉塵'||__EMBERWILD_CAN_SELL('material',key)===false))return '';
     if(kind==='material')return sellRow('material',key,materialCount(key));
-    if(kind==='gem')return globalThis.__EMBERWILD_CAN_SELL?.('gem',key)?sellRow('gem',key,state.gems[gemIndex(key)]||0):'';
-    if(kind==='item'&&key.startsWith('companion-ticket-'))return `<div class="actions"><button onclick="closeItemDetails();useCompanionRecruitmentTicket(${keyLiteral(key.slice(17))})">使用招募券</button>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)?`<button onclick="itemDetailsAction(()=>sellCatalogueRecruitTicket(${keyLiteral(key.slice(17))},1))">賣出 1 張</button>`:''}</div>`;
+    if(kind==='gem')return __EMBERWILD_CAN_SELL('gem',key)?sellRow('gem',key,state.gems[gemIndex(key)]||0):'';
+    if(kind==='item'&&key.startsWith('companion-ticket-'))return `<div class="actions"><button onclick="closeItemDetails();useCompanionRecruitmentTicket(${keyLiteral(key.slice(17))})">使用招募券</button>${__EMBERWILD_CAN_SELL('item',key)?`<button onclick="itemDetailsAction(()=>sellCatalogueRecruitTicket(${keyLiteral(key.slice(17))},1))">賣出 1 張</button>`:''}</div>`;
     if(kind==='item'&&definition(kind,key)){
       const def=definition(kind,key);
       const useBtn=isHealPotion(def)?'':`<button onclick="closeItemDetails();useInventoryItem(${k},${hero})">使用</button>`;
-      return `<div class="actions">${useBtn}</div>${globalThis.__EMBERWILD_CAN_SELL?.('item',key)===false?'':sellRow('item',key,__EMBERWILD_INVENTORY_STOCK.count(key))}`;
+      return `<div class="actions">${useBtn}</div>${__EMBERWILD_CAN_SELL('item',key)===false?'':sellRow('item',key,__EMBERWILD_INVENTORY_STOCK.count(key))}`;
     }
     return '';
   }
   /* One sell row for stacks: 最小 / quantity / 最大 / 賣出; 賣出 asks for confirmation with the quantity and gold. */
   function unitPrice(kind,key){
-    if(kind==='material')return typeof materialSellPrice==='function'?materialSellPrice(key):0;
-    if(kind==='gem')return typeof inventoryGemSellPrice==='function'?inventoryGemSellPrice(gemIndex(key)):0;
-    if(key==='level_scroll')return typeof materialSellPrice==='function'?materialSellPrice('升級卷軸'):0;
-    return typeof itemSellPrice==='function'?itemSellPrice(key):0;
+    if(kind==='material')return materialSellPrice(key);
+    if(kind==='gem')return inventoryGemSellPrice(gemIndex(key));
+    if(key==='level_scroll')return materialSellPrice('升級卷軸');
+    return itemSellPrice(key);
   }
   function sellRow(kind,key,have){
     const k=attr(JSON.stringify(key)),max=Math.max(1,Number(have)||0);

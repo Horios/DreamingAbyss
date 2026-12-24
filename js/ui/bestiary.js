@@ -5,7 +5,7 @@
   let expandedMaps=null;
   const unique=list=>[...new Set(list.filter(Boolean))];
   const isBossKind=k=>k==='boss';
-  function regions(){return (globalThis.explorationMapChoices?.('boss')||MAPS.map((m,i)=>({index:i,name:m.name,unlocked:true}))).filter(x=>x.unlocked);}
+  function regions(){return explorationMapChoices('boss').filter(x=>x.unlocked);}
   function ensureExpanded(rows){
     if(!(expandedMaps instanceof Set)){
       expandedMaps=new Set();
@@ -45,7 +45,7 @@
   function skillIdForForm(info){
     if(!info)return null;
     if(info.form?.skillId)return info.form.skillId;
-    const rules=globalThis.__EMBERWILD_SKILLS?.system?.()?.equipment?.formRules||[];
+    const rules=__EMBERWILD_SKILLS.system()?.equipment?.formRules||[];
     const match=rules.find(r=>r.formId===info.formId);
     return match?.skillId||null;
   }
@@ -60,7 +60,7 @@
           const info=formFromKey(key);if(!info)continue;
           const sid=skillIdForForm(info);if(!sid)continue;
           const dedup=info.formId+':'+sid;if(seen.has(dedup))continue;seen.add(dedup);
-          const sk=globalThis.__EMBERWILD_SKILLS?.byId?.(sid);
+          const sk=__EMBERWILD_SKILLS.byId(sid);
           const skillDesc=sk?(sk.summary||sk.description||sk.desc||''):'';
           out.push({
             gearName:info.form.name||r.name||info.formId,
@@ -80,7 +80,7 @@
   const dropHTML=g=>Object.entries(g).filter(([,v])=>v.length).map(([k,v])=>`<p class="bestiary-drop"><b>${k}</b>${v.map(x=>esc(x)).join('、')}</p>`).join('')||'<p class="bestiary-drop">沒有額外掉落。</p>';
   function card(m){
     const e={name:m.name,monsterId:m.id,mat:m.material||m.mat,element:m.element,race:m.race,kind:m.kind};
-    const art=globalThis.EmberwildBattleSummary?.artwork?.(e)||'';
+    const art=EmberwildBattleSummary.artwork(e)||'';
     const trait=globalThis.EmberwildMonsterTraits?.[m.id];
     const EL=typeof ELEMENTS==='object'?ELEMENTS:{},RC=typeof RACES==='object'?RACES:{};
     const idHTML=`<p class="bestiary-identity"><span class="tag bestiary-elem bestiary-elem-${esc(m.element||'physical')}">${esc(EL[m.element]||'無屬性')}</span><span class="tag bestiary-race">${esc(RC[m.race]||m.race||'未知')}</span></p>`;
@@ -100,7 +100,7 @@
     const list=monsters(x.index);
     const normalMonsters=list.filter(m=>!isBossKind(m.kind));
     const bossMonsters=list.filter(m=>isBossKind(m.kind));
-    const recLv=typeof mapRecommendedGearLevel==='function'?mapRecommendedGearLevel(x.index):null;
+    const recLv=mapRecommendedGearLevel(x.index);
     const isCurrent=x.index===party.map;
     const groupsHTML=[];
     if(normalMonsters.length){
@@ -174,8 +174,8 @@
   EmberwildSteps.wrap('render','bestiary',renderBase=>function(...args){
     if(!(state&&party&&tab==='bestiary'))return renderBase.apply(this,args);
     tab='battle';renderBase.apply(this,args);tab='bestiary';
-    const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(globalThis.gameSubtabsHTML?.('bestiary')||'')+view();
+    const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(gameSubtabsHTML('bestiary')||'')+view();
     // The page borrows the battle layout; the side menu must still mark its category as current.
-    const nav=document.querySelector('#app .layout>aside nav');if(nav&&globalThis.gameNavigationHTML)nav.innerHTML=gameNavigationHTML('bestiary');
+    const nav=document.querySelector('#app .layout>aside nav');if(nav)nav.innerHTML=gameNavigationHTML('bestiary');
   });
 })();

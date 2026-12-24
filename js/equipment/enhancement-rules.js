@@ -21,7 +21,7 @@
   // The global cap: maxLevel, but never past the last row with gains.
   const maxLevel=()=>{const cap=Math.max(0,Math.min(levels().length,Math.floor(Number(RULES.enhanceMax)||0)));let n=0;while(n<cap&&levels()[n]?.stats)n++;return n;};
   // An item's cap: the global cap, lowered by the item's or its template's maxEnhanceLevel.
-  const itemMax=g=>{const own=[g?.maxEnhanceLevel,typeof itemForm==='function'&&g&&g.boss===undefined&&Number.isInteger(g.form)?itemForm(g)?.maxEnhanceLevel:undefined].filter(Number.isInteger);return Math.max(0,Math.min(maxLevel(),...own));};
+  const itemMax=g=>{const own=[g?.maxEnhanceLevel,g&&g.boss===undefined&&Number.isInteger(g.form)?itemForm(g)?.maxEnhanceLevel:undefined].filter(Number.isInteger);return Math.max(0,Math.min(maxLevel(),...own));};
   EmberwildSteps.wrap('validateGameplaySettings','enhancement-rules',validate=>function(cfg){
     const out=validate(cfg),e=out.equipment.enhance,rows=e.levels;
     if(!Number.isInteger(e.costLevelStep)||e.costLevelStep<1||e.costLevelStep>999)throw Error('強化材料倍增的裝等間隔必須是 1 以上的整數');
@@ -41,11 +41,11 @@
     if(out.equipment.exclusiveEnhance&&out.equipment.exclusiveEnhance.quantityByLevel.length!==rows.length)throw Error('專屬素材消耗量的列數必須與強化表相同');
     return out;
   });
-  const isToken=g=>!!g&&globalThis.EmberwildTokens?.isToken(g);
+  const isToken=g=>!!g&&EmberwildTokens.isToken(g);
   const row=level=>{const n=Math.floor(Number(level)||0);return n>=1&&n<=levels().length?tableRow(levels()[n-1]):null;};
   const enhanceable=g=>!!g&&g.canEnhance!==false;
   // Cost multiplier from the item level (裝等): 1～5 ×1, 6～10 ×2, 11～15 ×3...
-  const levelMultiplier=g=>Math.max(1,Math.ceil((Number(typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g?.equipmentLevel)||1)/Math.max(1,Number(settings().costLevelStep)||5)));
+  const levelMultiplier=g=>Math.max(1,Math.ceil((Number(gearRequiredLevel(g))||1)/Math.max(1,Number(settings().costLevelStep)||5)));
   /* Monster-exclusive equipment (catalogue key form:4:* or a BOSS template boss:<region>) also spends the material
      bound to it in balanceSettings.equipment.exclusiveEnhance.bindings, quantityByLevel[target-1] per attempt. */
   const exclusiveKey=g=>!g||isToken(g)?null:g.boss!==undefined?'boss:'+g.boss:g.formJob===4&&Number.isInteger(g.form)?(EmberwildDropRework.formKey(4,g.slot,g.form)||'form:4:'+g.slot+':'+g.form):null;
@@ -73,7 +73,7 @@
     const T=globalThis.__EMBERWILD_TEAMS,M=globalThis.EmberwildTeams;
     if(T&&M)M.clearReferences(T.build(),[g.id]);
     for(const x of party.members){x.equipped=(x.equipped||[]).map(id=>id===g.id?null:id);if(x.tokenId===g.id)x.tokenId=null;}
-    globalThis.__EMBERWILD_EQUIPMENT_SKILLS?.refund?.(g,playerHero());
+    __EMBERWILD_EQUIPMENT_SKILLS.refund(g,playerHero());
     state.bag=state.bag.filter(x=>x.id!==g.id);
     for(const x of party.members)x.hp=Math.min(x.hp,stats(x).hp);
   }
@@ -88,7 +88,7 @@
     const snap={ore:state.ore,dust:state.dust,ether:state.materials['以太鍛鐵']||0,exclusive:c.exclusive?state.materials[c.exclusive.material]||0:0,plus,bag:state.bag,members:party.members.map(x=>({equipped:[...(x.equipped||[])],tokenId:x.tokenId,hp:x.hp})),build:T&&M?M.copy(T.build()):null,gems:[...(playerHero().gems||[])],progress:party.progressStats?JSON.parse(JSON.stringify(party.progressStats)):null,board:JSON.parse(JSON.stringify(playerHero().board||null))};
     state.dust-=c.dust;state.ore-=c.ore;if(c.ether)state.materials['以太鍛鐵']=snap.ether-c.ether;if(c.exclusive)state.materials[c.exclusive.material]=snap.exclusive-c.exclusive.quantity;
     const ok=Math.random()<r.rate;let result;
-    if(ok){g.plus=target;result='success';globalThis.recordEnhancement?.(g.plus);}
+    if(ok){g.plus=target;result='success';recordEnhancement(g.plus);}
     else if(r.fail==='destroy'){destroy(g);result='destroyed';}
     else{g.plus=r.fail;result='failed';}
     if(save()===false){

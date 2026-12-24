@@ -18,9 +18,9 @@
     box[stat]=(box[stat]||0)+value;
    }
   }
-  const result={base,ratios};if(!globalThis.EmberwildBattleConfiguration?.active)cache.set(h,result);return result;
+  const result={base,ratios};if(!EmberwildBattleConfiguration.active)cache.set(h,result);return result;
  }
- const effectsFor=h=>globalThis.EmberwildBattleConfiguration?.active?globalThis.EmberwildBattleConfiguration.equipmentEffects(h,()=>refresh(h)):cache.get(h)||refresh(h);
+ const effectsFor=h=>EmberwildBattleConfiguration.active?globalThis.EmberwildBattleConfiguration.equipmentEffects(h,()=>refresh(h)):cache.get(h)||refresh(h);
  EmberwildSteps.wrap('equipmentAbilitySummary','equipment-skill-runtime',summaryBase=>function(g){
   const out=summaryBase(g);
   for(const id of g.skillSockets?.gems||[]){
@@ -35,7 +35,7 @@
   if(force){delete g.skillSockets;delete g.skillId;}
   if(g.skillSockets)return g;
   M.gear(g,{source,system:rules(),random:preview?()=>0:Math.random});
-  const original=typeof itemForm==='function'?itemForm(g):null,formId=original?.id||`job${g.formJob??g.job}-slot${g.slot}-form${g.form??0}`,form={...original,...rules().equipment.formRules?.find(r=>r.formId===formId)},fixed=form?.skillId;
+  const original=itemForm(g),formId=original?.id||`job${g.formJob??g.job}-slot${g.slot}-form${g.form??0}`,form={...original,...rules().equipment.formRules?.find(r=>r.formId===formId)},fixed=form?.skillId;
   if(fixed&&S.byId(fixed)&&(!form.dropOnly||grantingDrop))g.skillId=fixed;
   return g;
  }
@@ -59,7 +59,7 @@
  function transaction(change){
   if(!party)return false;
   const p=owner(),before=copy(packParty()),oldState=memberKey(state);
-  try{change();S.refreshAll();if(!globalThis.EmberwildBattleConfiguration?.pending())for(const h of party.members)h.hp=Math.min(h.hp,stats(h).hp);if(save()===false)throw Error(saveFailureText());globalThis.EmberwildBattleConfiguration?.notify();render();return true;}
+  try{change();S.refreshAll();if(!EmberwildBattleConfiguration.pending())for(const h of party.members)h.hp=Math.min(h.hp,stats(h).hp);if(save()===false)throw Error(saveFailureText());EmberwildBattleConfiguration.notify();render();return true;}
   catch(e){loadParty(before);state=partyMember(oldState)||p;toast('操作未保存：'+e.message);return false;}
  }
  globalThis.socketEquipmentGem=function(id,n,type){

@@ -1,7 +1,7 @@
 /* Independent event/status layers leave the actor border, elite badge and numbering intact. */
 .battle-fx{--fx-color:#ff796f;--fx-rgb:255,121,111;--fx-accent:#8a94a3;--fx-accent-rgb:138,148,163;--fx-time:950ms;--fx-angle:0deg;position:absolute;inset:3px 1px 7px;z-index:3;border:1px solid var(--fx-color);border-radius:7px;color:var(--fx-color);pointer-events:none;contain:layout style;animation:var(--fx-motion,fx-ring) var(--fx-time) ease-in-out both!important}
 .battle-fx>svg{position:absolute;inset:-1px;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px currentColor);animation:var(--fx-glyph,fx-impact) var(--fx-time) ease-in-out both!important}
-.battle-fx>b{position:absolute;top:12px;left:-3px;right:-3px;text-align:center;font-size:10px;line-height:16px;color:var(--fx-color);text-shadow:0 1px 3px #000,0 0 5px #000;background:#121725d9}
+.battle-fx>b{position:absolute;left:-3px;right:-3px;text-align:center;line-height:16px;color:var(--fx-color)}
 .battle-fx-slash,.battle-fx-tpl-slash:not(.battle-fx-cast):not(.battle-fx-attack){border-color:transparent}
 .battle-fx-slash,.battle-fx-tpl-slash{--fx-glyph:fx-slash}
 .battle-fx-slash>svg,.battle-fx-tpl-slash>svg{transform:scaleX(var(--fx-direction));filter:drop-shadow(0 0 3px currentColor)}
@@ -34,7 +34,6 @@
 .battle-fx-projectile[data-projectile="holy"]{width:13px;height:7px;border-radius:99px;background:radial-gradient(ellipse,var(--fx-accent) 25%,currentColor 75%);box-shadow:0 0 8px currentColor,0 0 4px var(--fx-accent);animation-name:fx-projectile-oriented!important}
 .battle-fx[data-detail="simple"]>svg{filter:none;--fx-glyph:fx-pulse}.battle-fx[data-detail="simple"]:not(.battle-fx-slash):not(.battle-fx-ranged):not(.battle-fx-tpl-arrow):not(.battle-fx-tpl-holy):not(.battle-fx-heal)>svg{opacity:.55}
 /* The older HP-sampling flash must not create an extra animation or override gold. */
-#battleEnemyIcons .battle-enemy-icon[data-effect],#battleAllyIcons .battle-enemy-icon[data-effect]{animation:none}
 @keyframes fx-ring{0%{opacity:0;box-shadow:0 0 0 transparent}30%{opacity:.88;box-shadow:0 0 5px currentColor}68%{opacity:.58;box-shadow:0 0 3px currentColor}100%{opacity:0;box-shadow:0 0 0 transparent}}
 @keyframes fx-impact{0%{opacity:0;transform:scale(.62)}32%{opacity:.95;transform:scale(1.02)}68%{opacity:.78;transform:scale(1.06)}100%{opacity:0;transform:scale(1.12)}}
 @keyframes fx-impact-heavy{0%{opacity:0;transform:scale(.5) rotate(-6deg)}32%{opacity:.95;transform:scale(1.08) rotate(0deg)}68%{opacity:.78;transform:scale(1.12) rotate(2deg)}100%{opacity:0;transform:scale(1.18) rotate(4deg)}}
@@ -64,19 +63,15 @@
 /* Mirror each resolved event on the unit's HP information area. The frame and
    color wash expand across the card; glyphs retain their aspect ratio. */
 .squad-field .unit[data-combat-id]{position:relative;isolation:isolate}
-.squad-field .unit>.battle-fx-health{inset:1px 1px auto;height:76px;max-height:100%;z-index:1;border-width:2px;border-radius:5px;overflow:hidden}
-.squad-field .unit>.battle-fx-health>svg{inset:1px 12px auto auto;width:62px;height:calc(100% - 4px);max-height:62px;max-width:28%;opacity:.8}
-.squad-field .unit>.battle-fx-health>b{inset:3px 14px auto auto;left:auto;min-width:34px;font-size:11px;background:var(--panel)}
-.squad-field .unit>.battle-fx-health .battle-fx-projectile{left:auto;right:36px;top:30px}
+.squad-field .unit>.battle-fx-health{z-index:1;border-width:2px;border-radius:5px;overflow:hidden}
+.squad-field .unit>.battle-fx-health>b{inset:3px 14px auto auto;min-width:34px}
 .squad-field .unit>.unit-title,.squad-field .unit>.unit-numbers,.squad-field .unit>.battle-health-bar,.squad-field .unit>.seconds-face>.unit-title,.squad-field .unit>.seconds-face>.unit-numbers,.squad-field .unit>.seconds-face>.battle-health-bar{position:relative;z-index:2}
-.squad-field .unit>.battle-fx-health.battle-fx-hit{background:rgba(var(--fx-rgb),0.169)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-slash:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(135deg,rgba(var(--fx-rgb),0.14),rgba(var(--fx-accent-rgb),0.12) 55%,transparent 85%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-arrow:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(125deg,rgba(var(--fx-rgb),0.16),rgba(var(--fx-accent-rgb),0.09) 60%,transparent 90%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-holy:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(180deg,rgba(var(--fx-accent-rgb),0.18),rgba(var(--fx-rgb),0.14) 55%,transparent 92%)}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental:not(.battle-fx-cast):not(.battle-fx-attack){background:linear-gradient(90deg,rgba(var(--fx-rgb),0.065),rgba(var(--fx-rgb),0.16) 65%,rgba(var(--fx-accent-rgb),0.1))}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental.battle-fx-fire{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.063),rgba(var(--fx-rgb),0.149))}
 .squad-field .unit>.battle-fx-health.battle-fx-tpl-elemental.battle-fx-ice{background:linear-gradient(90deg,rgba(var(--fx-rgb),0.031),rgba(var(--fx-rgb),0.137))}
-@media(max-width:900px){.squad-field .unit>.battle-fx-health{height:94px}.squad-field .unit>.battle-fx-health>svg{top:12px}}
 
 /* Effects occupy separate semantic layers and leave text above the color wash. */
 #battleAllyIcons .battle-enemy-icon[data-effect],#battleEnemyIcons .battle-enemy-icon[data-effect]{animation:none}
@@ -87,9 +82,7 @@
 .battle-enemy-icon:has(>.battle-fx-hit[data-fx-weight="basic"]):not(:has(>.battle-fx-hit[data-fx-weight="skill"]))>.enemy-icon-art{animation:fx-portrait-hit-light var(--fx-portrait-time,500ms) ease-out!important}
 .battle-enemy-icon:has(>.battle-fx-evade)>.enemy-icon-art{animation:fx-portrait-evade var(--fx-portrait-time,500ms) ease-out!important}
 .squad-field .unit>.battle-fx-health{inset:1px;height:auto;max-height:none;grid-area:auto;position:absolute}
-.squad-field .unit>.battle-fx-health>svg{width:42px;height:42px;max-width:22%;top:2px;right:52px;opacity:.45}
-.squad-allies .unit>.battle-fx-health>svg{right:4px}
-.squad-field .unit>.battle-fx-health>b{top:auto;bottom:2px;right:6px;max-width:65%;font-size:10px;background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.squad-field .unit>.battle-fx-health>b{top:auto;bottom:2px;max-width:65%;background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .squad-field .unit>.battle-fx-health.battle-fx-hit{background:rgba(var(--fx-rgb),0.169)}
 .battle-fx[data-fx-weight="basic"]{opacity:.78;border-width:1px;box-shadow:none}
 .battle-fx[data-fx-weight="basic"]>svg{filter:drop-shadow(0 0 1px currentColor);opacity:.82}

@@ -6,11 +6,11 @@
   const M=globalThis.EmberwildPageTrailModel;
   if(!M||typeof history==='undefined'||typeof history.pushState!=='function')return;
   const STATE='dreamingAbyssDepth',main=()=>document.querySelector('#app>.layout>main:not(.side-dock)');
-  const playing=()=>typeof state!=='undefined'&&!!state&&!!party&&!globalThis.isEmberwildTitleOpen?.();
+  const playing=()=>!!state&&!!party&&!isEmberwildTitleOpen();
   let trail=[],current=null,restore=null,drawn=null,depth=Math.max(0,Number(history.state?.[STATE])||0),moving=0,queued=false;
 
   function view(){
-    const sub=tab==='town'?globalThis.currentTownSubMode?.()||'shop':tab==='story'?globalThis.currentStoryCategory?.()||'main':'';
+    const sub=tab==='town'?currentTownSubMode()||'shop':tab==='story'?currentStoryCategory()||'main':'';
     return {key:sub?tab+'/'+sub:tab,tab,sub,top:0};
   }
   function track(){
@@ -99,7 +99,7 @@
     settleScroll();
   }
   function settleScroll(){
-    if(!restore||globalThis.isEmberwildUIInteracting?.())return;
+    if(!restore||isEmberwildUIInteracting())return;
     const target=restore;if(view().key!==target.key){restore=null;return;}
     const el=main();if(!el)return;
     el.scrollTop=target.top||0;restore=null;
@@ -141,7 +141,7 @@
     const before=playing()&&main()?view().key:null,shown=drawn,top=main()?.scrollTop||0;
     const out=renderBase.apply(this,args);
     globalThis.EmberwildPageMarks?.sync();
-    globalThis.applyCollapsibleSections?.();
+    applyCollapsibleSections();
     const el=main(),now=playing()&&el?view():null;
     if(now&&!restore){if(shown===now.key&&before===now.key)el.scrollTop=top;else if(now.tab==='town')el.scrollTop=0;}
     drawn=now?.key||null;

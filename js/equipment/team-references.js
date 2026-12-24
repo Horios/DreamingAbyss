@@ -5,7 +5,7 @@
   const disposable=g=>g&&!g.locked&&!inlineAffixDrafts.has(affixDraftKey(g));
 
   // Combat owns the persisted snapshot; inventory and comparisons read live gear.
-  function withLiveEquipment(read){return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.editable(read):read();}
+  function withLiveEquipment(read){return EmberwildBattleConfiguration.editable(read);}
   function currentBattleGearIds(){
     const ids=new Set();
     if(!party||!T.busy())return ids;
@@ -16,7 +16,7 @@
   function dispose(ids,mode,includeEnhance=true,options={}){
     if(!party)return false;
     ensureBoard();T.capture();
-    let items=[...new Set(ids)].map(findGear).filter(g=>disposable(g)&&!globalThis.__EMBERWILD_STORY?.protectedGear(g)&&(mode!=='sell'||globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false)&&(!options.batch||!gearWearer(g.id)&&!M.references(T.build(),g.id).length));if(!items.length)return false;
+    let items=[...new Set(ids)].map(findGear).filter(g=>disposable(g)&&!__EMBERWILD_STORY.protectedGear(g)&&(mode!=='sell'||__EMBERWILD_CAN_SELL_GEAR(g)!==false)&&(!options.batch||!gearWearer(g.id)&&!M.references(T.build(),g.id).length));if(!items.length)return false;
     const verb=mode==='sell'?'販售':mode==='extract'?'萃取':'分解',activeIds=currentBattleGearIds(),blocked=items.filter(g=>activeIds.has(g.id));
     items=items.filter(g=>!activeIds.has(g.id));
     if(!items.length){toast('目前戰鬥隊伍正在使用的裝備無法'+verb);return false;}
@@ -32,10 +32,10 @@
     try{
       M.clearReferences(T.build(),[...removed]);
       for(const x of party.members){x.equipped=x.equipped.map(id=>removed.has(id)?null:id);if(removed.has(x.tokenId))x.tokenId=null;}
-      for(const g of items){globalThis.__EMBERWILD_EQUIPMENT_SKILLS?.refund(g,h);if(mode==='extract')continue;if(mode==='sell'){const price=equipmentSellPrice(g);h.gold+=price;total+=price;}else grantSalvageRewards(g,includeEnhance);}
+      for(const g of items){__EMBERWILD_EQUIPMENT_SKILLS.refund(g,h);if(mode==='extract')continue;if(mode==='sell'){const price=equipmentSellPrice(g);h.gold+=price;total+=price;}else grantSalvageRewards(g,includeEnhance);}
       // A skill extraction moves the skill onto a token inside this same transaction (rolled back with it).
       if(mode==='extract')options.apply?.();
-      state.bag=bag.filter(g=>!removed.has(g.id));if(mode==='salvage')globalThis.recordDailyProgress?.('salvage','',items.length);
+      state.bag=bag.filter(g=>!removed.has(g.id));if(mode==='salvage')recordDailyProgress('salvage','',items.length);
       for(const x of party.members)x.hp=Math.min(x.hp,stats(x).hp);
       if(save()===false)throw Error('儲存失敗');
     }catch(e){h.board=oldBoard;party.buildSystem=b;state.bag=bag;for(const k of Object.keys(resource))h[k]=resource[k];const inv=healingInventory();for(const k of Object.keys(inv))delete inv[k];Object.assign(inv,healingPotions);party.selected=selected;state=partyMember(selected)||h;party.members.forEach((x,i)=>{x.equipped=copy(memberGear[i].equipped);x.tokenId=memberGear[i].tokenId;x.hp=hp[i];});toast('操作未保存：'+e.message);return false;}

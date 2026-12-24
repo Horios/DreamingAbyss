@@ -9,7 +9,7 @@
  // Beam size. 小 is the original size; 中 and 大 scale the beam, glow, flight trail and arrival flash.
  const sizeKey='emberwild-battle-effects.loot-size',SIZES={small:1,medium:1.6,large:2.2},SIZE_NAMES={small:'小',medium:'中',large:'大'};
  let size='small';try{const saved=localStorage.getItem(sizeKey);if(saved in SIZES)size=saved;}catch{}
- const live=()=>!!party&&tab==='battle'&&!document.hidden&&!$('modal')?.open&&!globalThis.isEmberwildTitleOpen?.()&&!globalThis.EmberwildOffline?.busy&&!party.offlineExploration?.receipt;
+ const live=()=>!!party&&tab==='battle'&&!document.hidden&&!$('modal')?.open&&!isEmberwildTitleOpen()&&!EmberwildOffline.busy&&!party.offlineExploration?.receipt;
  function rect(node){if(!node?.isConnected)return null;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&s.visibility!=='hidden'&&s.display!=='none'?r:null;}
  function clear(){for(const n of active)n.remove();active.clear();slots.clear();layer?.remove();layer=null;pending.clear();encounter=null;owner=null;}
  function safe(fn){try{return fn();}catch(error){clear();console.warn('戰利品演出已清理',error);}}

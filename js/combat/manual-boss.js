@@ -2,7 +2,7 @@
 /* Normal-map bosses are manual fixed stages unlocked by kill progress. */
 (function installManualBossChallengeSystem(){
   const clone=v=>JSON.parse(JSON.stringify(v));
-  const mapConfig=mi=>typeof worldMapConfig==='function'?worldMapConfig(mi):GAMEPLAY_SETTINGS?.maps?.catalog?.[mi];
+  const mapConfig=mi=>worldMapConfig(mi);
   const mapKey=mi=>mapConfig(mi)?.id??null;
 
   GAMEPLAY_SETTINGS_DEFAULTS.monsters.bossMeter ??={normalProgress:1,eliteMultiplier:1.5,progressPerCharge:100,maxCharges:100,maxStageEnemies:20};
@@ -122,7 +122,7 @@
     if(!ch.stagePaid){if(entry.charges<1){party.bossChallenge=null;clearEncounter();return false;}ch.stagePaid=true;note(`進入 ${MAPS[mi].name} BOSS 關卡（戰敗不扣金幣與次數，目前持有 ${entry.charges} 次）。`);}
     const weak=heroes()[0],rows=configuredBossStageRows(mi);refillParty();clearEncounter();
     for(const spec of rows)for(let i=0;i<spec.count;i++){const e=enemyFromStageRow(spec.row,mi,weak,spec.kind,spec.order);e.id='foe-'+uid();e.rewarded=false;foes.push(e);}
-    enemy=foes.find(e=>e.hp>0)||null;if(typeof beginBattleStatistics==='function')beginBattleStatistics();note(`BOSS 關卡開始：${foes.length} 隻敵人。`);return true;
+    enemy=foes.find(e=>e.hp>0)||null;beginBattleStatistics();note(`BOSS 關卡開始：${foes.length} 隻敵人。`);return true;
   }
   {EmberwildSteps.wrap('spawnGroup','manual-boss',base=>function(){if(party?.bossChallenge?.active&&spawnBossStage())return;return base();});}
 
@@ -139,7 +139,7 @@
   function completeAttempt(){
     const ch=party?.bossChallenge;if(!ch?.active||!ch.stagePaid)return;const mi=ch.mapIndex,entry=bossProgressEntry(mi);
     if(entry.charges>0)entry.charges--;
-    globalThis.recordMapClear?.(mi);ch.stagePaid=false;refillParty();clearEncounter();
+    recordMapClear(mi);ch.stagePaid=false;refillParty();clearEncounter();
     if(entry.charges>0){running=true;note(`BOSS 關卡勝利！扣除 1 次挑戰（剩餘 ${entry.charges} 次），將自動進入下一場。`);}else{party.bossChallenge=null;running=true;note('BOSS 關卡勝利！挑戰次數已用完，返回目前地圖繼續一般探索。');}
     save();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();
   }

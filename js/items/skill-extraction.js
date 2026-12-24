@@ -9,7 +9,7 @@
   const S=()=>globalThis.__EMBERWILD_SKILLS,isToken=g=>!!g&&EmberwildTokens.isToken(g);
   function gearSkill(g){if(!g||isToken(g)||!g.skillId)return null;const sk=S()?.byId(g.skillId);return sk&&!sk.disabled&&sk.sources.some(s=>s.type==='equipment')?sk:null;}
   // The prefix is the first two characters of the gear form's name (凝膠護符 → 凝膠).
-  function prefixFor(g){const name=String((typeof itemForm==='function'&&itemForm(g)?.name)||g.name||'').trim();return name.slice(0,2);}
+  function prefixFor(g){const name=String((itemForm(g)?.name)||g.name||'').trim();return name.slice(0,2);}
   function candidates(){return (state?.bag||[]).filter(g=>gearSkill(g));}
   const kindLabel=sk=>({active:'主動',proc:'觸發',support:'主動',passive:'被動'}[sk.type]||sk.type);
   // `again` repeats the caller's own action after the confirmation, so its follow-up steps run too.
@@ -23,7 +23,7 @@
     g.locked=false;
     const ok=globalThis.__EMBERWILD_DISPOSE_GEAR([gearId],'extract',false,{reviewed:true,again,message:`已萃取：「${sk.name}」轉移到 ${prefix} ${t.snapshot.name}`,apply:()=>{t.extractedSkillId=sk.id;t.extractedPrefix=prefix;}});
     if(!ok){g.locked=wasLocked;if(before.id===undefined){delete t.extractedSkillId;delete t.extractedPrefix;}else{t.extractedSkillId=before.id;t.extractedPrefix=before.prefix;}return false;}
-    globalThis.__EMBERWILD_SKILL_REFRESH?.();closeModal();render();return true;
+    __EMBERWILD_SKILL_REFRESH();closeModal();render();return true;
   }
   globalThis.extractSkillToToken=extract;
   globalThis.openSkillExtraction=function(tokenId){

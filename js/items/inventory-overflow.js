@@ -9,13 +9,13 @@
   const items=()=>globalThis.EmberwildItems;
   const copy=x=>JSON.parse(JSON.stringify(x));
   const isOverflow=m=>typeof m?.rewardKey==='string'&&KEY.test(m.rewardKey);
-  const gearBag=()=>{if(typeof ensureSharedGear==='function')ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];};
-  const worn=g=>typeof gearWearer==='function'&&!!gearWearer(g.id);
-  const gearTab=g=>globalThis.EmberwildTokens?.isToken(g)?'token':'equipment';
+  const gearBag=()=>{ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];};
+  const worn=g=>!!gearWearer(g.id);
+  const gearTab=g=>EmberwildTokens.isToken(g)?'token':'equipment';
   const tabOf=id=>{const d=items().definition(id);return d.occupiesSlot?d.tab:null;};
 
   /* ---------- capacity helpers shared with purchases and mail claims ---------- */
-  function usage(){try{return items()?.slots()?.tabs||null;}catch{return null;}}
+  function usage(){try{return items()?.slots()?.tabs||null;}catch(error){console.warn('背包用量讀取失敗',error);return null;}}
   // Tabs that are over their open slots and grew compared with `before` (a usage() result).
   function grownOver(before,after=usage()){
     if(!before||!after)return [];
@@ -33,19 +33,16 @@
     const name=p.kind==='gem'?(GEMS[gemIndex(p.key)]?.name||'寶石'):p.kind==='item'?(SHOP.find(x=>x.id===p.key)?.name||p.key):p.key;
     return {type:'catalogue',kind:p.kind,key:p.key,name,quantity};
   }
-  const isUniqueGear=g=>!globalThis.EmberwildTokens?.isToken?.(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
+  const isUniqueGear=g=>!EmberwildTokens.isToken(g)&&!!(EmberwildStages.isUniqueSkillGear(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
   function autoDismantleOrdinaryGear(g){
-    if(!g||worn(g)||g.locked||globalThis.EmberwildTokens?.isToken?.(g)||isUniqueGear(g))return null;
+    if(!g||worn(g)||g.locked||EmberwildTokens.isToken(g)||isUniqueGear(g))return null;
     let dust=0,ore=0,gold=0;
-    if(typeof grantSalvageRewards==='function'){
+    {
       const res=grantSalvageRewards(g,true)||{};
       dust=Math.max(0,Number(res.dust)||0);
       ore=Math.max(0,Number(res.ore)||0);
-    }else if(state){
-      dust=Math.max(1,gearQualityRank(g)+1);
-      state.dust=(Number(state.dust)||0)+dust;
     }
-    const price=typeof equipmentSellPrice==='function'?equipmentSellPrice(g):Math.max(2,(gearQualityRank(g)+1)*4);
+    const price=equipmentSellPrice(g);
     if(state&&price>0&&(Number(state.gold)||0)+price<=1e12){state.gold=(Number(state.gold)||0)+price;gold=price;}
     return {dust,ore,gold};
   }
@@ -73,14 +70,14 @@
       for(const g of fresh){
         if(isUniqueGear(g)&&!g.locked)g.locked=true;
         if(used()+1<=limit){bag.push(g);continue;}
-        if(tab==='equipment'&&!isUniqueGear(g)&&!g.locked&&!globalThis.EmberwildTokens?.isToken?.(g)){
+        if(tab==='equipment'&&!isUniqueGear(g)&&!g.locked&&!EmberwildTokens.isToken(g)){
           const r=autoDismantleOrdinaryGear(g);
           if(r){autoCount++;autoDust+=r.dust;autoOre+=r.ore;autoGold+=r.gold;continue;}
         }
-        out.push({type:'gear',name:typeof equipmentDisplayName==='function'?equipmentDisplayName(g):g.name,quantity:1,gear:copy(g)});
+        out.push({type:'gear',name:equipmentDisplayName(g),quantity:1,gear:copy(g)});
       }
     }
-    if(autoCount&&typeof note==='function'){
+    if(autoCount){
       const parts=[];
       if(autoDust)parts.push(`${autoDust} 粉塵`);
       if(autoOre)parts.push(`${autoOre} 鍛鐵`);
@@ -105,7 +102,7 @@
       }
       m.attachments.push(copy(a));
     }
-    if(typeof note==='function')note(`背包格數不足，${attachments.length} 項戰利品已寄到信箱（${HOURS} 小時內領取）。`,'item');
+    note(`背包格數不足，${attachments.length} 項戰利品已寄到信箱（${HOURS} 小時內領取）。`,'item');
     return m.id;
   }
   // Every kill's loot is granted inside victory (rewardGroupKill runs it for the receiving hero). Region vouchers

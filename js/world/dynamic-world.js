@@ -130,34 +130,17 @@
     }
     const cat=Array.isArray(bs.monsters?.catalog)?resolveMonsterMaps(bs.monsters.catalog.map(r=>({...r})),maps):bs.monsters?.catalog;
     if(cat!==undefined){
-      if(!Array.isArray(cat)||!cat.length)throw Error('怪物設計清單不可為空');
-      const ids=new Set(),elements=new Set(Object.keys(ELEMENTS)),races=new Set(Object.keys(RACES)),kinds=new Set(['normal','elite','boss']);
-      for(const [i,raw] of cat.entries()){
-        const m=extendMonsterRow({...raw});
-        if(!m||typeof m.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(m.id)||ids.has(m.id))throw Error('怪物 ID 無效或重複：'+i);ids.add(m.id);
-        if(typeof m.name!=='string'||!m.name.trim()||!Number.isInteger(m.mapIndex)||m.mapIndex<0||m.mapIndex>=maps.length||!kinds.has(m.kind)||typeof m.material!=='string'||!m.material.trim()||!elements.has(m.element)||!races.has(m.race)||!Number.isInteger(m.maxDrops)||m.maxDrops<0||m.maxDrops>100)throw Error('怪物設計資料無效：'+m.id);
+      validateMonsterRows(Array.isArray(cat)?cat.map(raw=>extendMonsterRow({...raw})):cat,maps.length,m=>{
         if(!m.baseStats||!Number.isFinite(m.baseStats.hp)||m.baseStats.hp<0||!Number.isFinite(m.baseStats.attack)||m.baseStats.attack<0||!Number.isFinite(m.baseStats.defense)||m.baseStats.defense< -1)throw Error('怪物個別基礎能力無效：'+m.id);
         if(typeof m.enabled!=='boolean'||typeof m.eliteEnabled!=='boolean'||!Number.isFinite(m.spawnWeight)||m.spawnWeight<=0||!Number.isFinite(m.hpMultiplier)||m.hpMultiplier<=0||!Number.isFinite(m.attackMultiplier)||m.attackMultiplier<=0||!Number.isFinite(m.defenseMultiplier)||m.defenseMultiplier<=0)throw Error('怪物生成／能力倍率無效：'+m.id);
-      }
+      });
       for(let mi=0;mi<maps.length;mi++){
         const bossRows=cat.filter(m=>m.mapIndex===mi&&m.kind==='boss'),normals=cat.filter(m=>m.mapIndex===mi&&EmberwildMonsterDesign.roaming(m));
         if(maps[mi].bossEnabled!==false&&!bossRows.length)throw Error(`地圖 ${maps[mi].name} 必須有 BOSS 資料`);
         if(!normals.length)throw Error('地圖 '+maps[mi].name+' 至少需要 1 個啟用中的普通怪物');
       }
     }
-    const drops=bs.drops?.entries;
-    if(drops!==undefined){
-      if(!Array.isArray(drops))throw Error('掉落表必須是陣列');if(!Array.isArray(cat)||!cat.length)throw Error('掉落表需要有效怪物設計清單');
-      const monsterById=new Map(cat.map(m=>[m.id,m])),dropIds=new Set(),types=new Set(['sourceMaterial','material','ore','gem','item','bossGear','equipment','token','monsterGear','gemPool']),encKinds=new Set(['normal','elite','boss']);
-      for(const [i,d] of drops.entries()){
-        const potionIssues=EmberwildHealingPotions.dropIssues(d);if(potionIssues.length)throw Error(potionIssues.join('；'));
-        if(!d||typeof d.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(d.id)||dropIds.has(d.id))throw Error('掉落規則 ID 無效或重複：'+i);dropIds.add(d.id);
-        if(typeof d.name!=='string'||!d.name.trim()||typeof d.enabled!=='boolean'||!types.has(d.type)||!Array.isArray(d.kinds)||!d.kinds.length||d.kinds.some(k=>!encKinds.has(k))||!Array.isArray(d.chanceByDifficulty)||d.chanceByDifficulty.length!==3||d.chanceByDifficulty.some(v=>!Number.isFinite(v)||v<0||v>1)||!Number.isInteger(d.quantityMin)||!Number.isInteger(d.quantityMax)||d.quantityMin<1||d.quantityMax<d.quantityMin||d.quantityMax>999||!Array.isArray(d.sources)||!d.sources.length||d.sources.some(id=>!monsterById.has(id)))throw Error('掉落規則資料無效：'+d.id);{const formsForValidate=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS||(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[]);const poolIssues=EmberwildDropRework.ruleIssues(d,{forms:formsForValidate,formExists:ref=>!!formsForValidate[ref.job]?.[ref.slot]?.[ref.index]});if(poolIssues.length)throw Error(poolIssues.join('；'));}
-        if(d.type==='material'&&(typeof d.key!=='string'||!d.key.trim()))throw Error('材料掉落需要材料名稱：'+d.id);
-        if(d.type==='gem'&&gemIndex(d.key)<0)throw Error('寶石掉落 key 需為寶石 id（隨機寶石掉落已移除，請改用地圖寶石池）：'+d.id);if(d.type==='item'&&!(globalThis.__EMBERWILD_VALIDATE_ITEM_IDS||new Set(SHOP.map(x=>x.id))).has(d.key))throw Error('商店道具掉落 key 無效：'+d.id);
-        const ruleKinds=new Set(d.kinds);for(const id of d.sources){const m=monsterById.get(id),compatible=m.kind==='normal'?['normal','elite']:[m.kind];if(!compatible.some(k=>ruleKinds.has(k)))throw Error('掉落規則來源與遭遇種類不相容：'+d.id+' → '+id);}
-      }
-    }
+    if(bs.drops?.entries!==undefined)validateDropRules(bs.drops.entries,cat);
   };
 
   EmberwildSteps.wrap('validateGameplaySettings','dynamic-world',worldValidateGameplayBase=>function(cfg){

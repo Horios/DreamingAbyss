@@ -1,36 +1,4 @@
-
-.inventory-control-fold{margin:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#151d20}
-.inventory-control-fold+ .inventory-control-fold{margin-top:-1px}
-.inventory-control-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;min-height:30px;padding:4px 8px;color:#d9dfdc;font-size:12px;font-weight:600;user-select:none}
-.inventory-control-fold>summary::-webkit-details-marker{display:none}
-.inventory-control-fold>summary::before{content:"▸";width:12px;color:var(--muted)}
-.inventory-control-fold[open]>summary::before{content:"▾"}
-.inventory-control-fold[open]>summary{border-bottom:1px solid var(--line);background:#182124}
-.inventory-control-fold-body{padding:6px 9px 8px}
-.inventory-control-fold-body>.filters{margin:0}
-.inventory-control-fold-body>.small:first-child{margin-top:0}
-.inventory-control-fold-body>.ui-help:last-child{margin-bottom:0}
-
 /* Keep common controls visible; advanced controls share a compact disclosure row. */
-.compact-inventory-panel{container-type:inline-size;padding:10px;border:0;background:transparent}
-.page-owner-panel:has(.compact-inventory-panel){padding:0}
-.page-owner-content:has(>.compact-inventory-panel){padding-top:0}
-.compact-inventory-panel .inventory-master-detail{grid-template-columns:minmax(170px,32%) minmax(0,1fr);height:clamp(320px,55dvh,540px);min-height:320px;margin-top:8px;padding-top:0;border:0}
-.compact-inventory-panel .inventory-master-pane,.compact-inventory-panel .inventory-detail-wrap{border:0;min-width:0}
-.compact-inventory-panel .inventory-master-pane{border-right:1px solid var(--line)}
-.compact-inventory-panel .inventory-master-heading{padding:6px 8px;background:transparent}
-.compact-inventory-panel .inventory-detail-pane{padding:10px 14px}
-.compact-inventory-panel .inventory-detail-heading{gap:8px;padding-bottom:8px}
-.compact-inventory-panel .inventory-detail-heading h2{font-size:17px;margin:0}
-.compact-inventory-panel .inventory-detail-section{padding:10px 0}
-.compact-inventory-panel .inventory-detail-meta{padding:8px 0}
-@container(max-width:620px){
-  .compact-inventory-panel .inventory-master-detail{grid-template-columns:minmax(0,1fr);grid-template-rows:200px auto;height:auto;min-height:0}
-  .compact-inventory-panel .inventory-master-pane{height:200px;border-right:0;border-bottom:1px solid var(--line)}
-  .compact-inventory-panel .inventory-detail-wrap{min-height:0}
-}
-.compact-inventory-panel .inventory-sort-row label{min-width:0;flex-wrap:wrap}
-.compact-inventory-panel .inventory-sortbar select,.compact-inventory-panel .filters select{min-width:0;max-width:100%}
 
 /* Backpack: keep one document scroll and the long gear list scroll;
    do not stack a scrolling character panel around a scrolling detail pane. */

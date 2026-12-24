@@ -12,7 +12,7 @@
   EmberwildSteps.wrap('grantConfiguredDrop','monster-design-runtime',baseGrant=>function(rule,e,rng=Math.random){
     if(!['equipment','token'].includes(rule.type))return baseGrant(rule,e,rng);
     const qty=randomQuantity(rule,rng),doc=currentBalance(),ref=rule.type==='equipment'?M.equipmentRef(rule.key,doc):null;
-    if(rule.type==='equipment'&&(!ref||globalThis.__EMBERWILD_STORY?.isRewardForm(ref.form?.id)))return null;
+    if(rule.type==='equipment'&&(!ref||__EMBERWILD_STORY.isRewardForm(ref.form?.id)))return null;
     if(rule.type==='token'){
       const definition=doc.companionTokens?.catalog?.find(t=>t.id===rule.key);if(!definition)return null;
       for(let i=0;i<qty;i++)globalThis.grantConfiguredToken(rule.key,rng);
@@ -22,7 +22,7 @@
       else{
         const quality=GAMEPLAY_SETTINGS.rewards.equipmentQuality,rar=rng()<quality.rareChance?2:rng()<quality.fineConditionalChance?1:0;
         const jobs=(ref.form.wearableJobs||[ref.job]).filter(j=>Number.isInteger(j)&&CLASSES[j]),owner=jobs.includes(state.job)?state.job:jobs[0]??0;
-        g=gear(ref.slot,rar,owner);g.formJob=ref.job;g.form=ref.index;{const mi=e.region??state.map;if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);}{const f=typeof itemForm==='function'?itemForm(g):null;if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,e.difficulty||0);
+        g=gear(ref.slot,rar,owner);g.formJob=ref.job;g.form=ref.index;{const mi=e.region??state.map;if(mi>=1)g.equipmentLevel=mapRecommendedGearLevel(mi);}{const f=itemForm(g);if(f?.weaponType)g.weaponType=f.weaponType;}g.name=gearName(g);modeAffixes(g,e.difficulty||0);
       }
       addGear(g);
     }

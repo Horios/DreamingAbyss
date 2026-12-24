@@ -3,11 +3,10 @@
 .bestiary-toolbar-actions{display:flex;gap:6px;flex-shrink:0}
 .bestiary-hint{margin:0}
 .bestiary-accordions{display:flex;flex-direction:column;gap:10px}
-.bestiary-map-accordion{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);overflow:hidden}
+.bestiary-map-accordion{border-radius:10px;background:rgba(255,255,255,.02);overflow:hidden}
 .bestiary-map-accordion.is-current-map{border-color:rgba(212,178,118,.55)}
-.bestiary-map-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;cursor:pointer;user-select:none;background:rgba(255,255,255,.025);transition:background-color .15s ease}
+.bestiary-map-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;cursor:pointer;user-select:none;transition:background-color .15s ease}
 .bestiary-map-summary::-webkit-details-marker{display:none}
-.bestiary-map-summary:hover{background:rgba(255,255,255,.05)}
 .bestiary-map-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
 .bestiary-map-chevron{display:inline-block;width:14px;text-align:center;color:var(--gold);transition:transform .16s ease}
 .bestiary-map-accordion[open] .bestiary-map-chevron{transform:rotate(90deg)}
@@ -22,9 +21,9 @@
 .bestiary-group-head h3{margin:0;font-size:14px;letter-spacing:.04em;color:var(--muted)}
 .bestiary-group-boss .bestiary-group-head h3{color:var(--gold)}
 .bestiary-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
-.bestiary-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(15,18,28,.45)}
-.bestiary-card.bestiary-boss{border-color:var(--gold);background:rgba(212,178,118,.06)}
-.bestiary-art{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.04)}
+.bestiary-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px;background:rgba(15,18,28,.45)}
+.bestiary-card.bestiary-boss{background:rgba(212,178,118,.06)}
+.bestiary-art{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
 .bestiary-art svg{width:48px!important;height:48px!important}
 .bestiary-art{overflow:hidden}
 .bestiary-art img,.bestiary-art img.monster-img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain;display:block}

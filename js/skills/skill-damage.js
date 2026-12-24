@@ -3,7 +3,7 @@
 (()=>{
   'use strict';
   let basicDepth=0;
-  function skillDamageBonus(h){if(!h)return 0;const n=Number(globalThis.equipmentIdentityEffectNumber?.(h,'skillDamagePct'))||0;return n/100;}
+  function skillDamageBonus(h){if(!h)return 0;const n=Number(equipmentIdentityEffectNumber(h,'skillDamagePct'))||0;return n/100;}
   function multiplier(h,element,{basic=false}={}){return basic?1:1+skillDamageBonus(h);}
   const isHero=h=>!!h&&Array.isArray(party?.members)&&party.members.includes(h);
   EmberwildSteps.wrap('resolveHit','skill-damage',baseHit=>function(e,amount,h,element,crit,options={},...rest){

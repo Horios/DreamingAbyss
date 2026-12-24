@@ -1,7 +1,6 @@
 /* Page spacing is shared; list panes and the battlefield retain their own scroll and card geometry. */
 .layout>main>.panel,.companion-management-page>.roster-page,.skill-system-page>.panel,.statistics-layout>.panel{padding:var(--panel-padding)}
 /* The inventory wrapper only frames its own padded inventory panel; keep it flush so the two paddings do not stack. */
-.layout>main>.page-owner-panel:has(.compact-inventory-panel){padding:0}
 .layout>main>.game-subtabs,.layout>main>.inventory-category-tabs,.layout>main>.shop-category-tabs,.layout>main>.team-plan-panel{margin:0}
 .layout>main>.heading>div,.companion-management-page>.heading>div{min-width:0;overflow-wrap:anywhere}
 .layout>main[data-holds~="page-list"]>*{flex-shrink:0}
@@ -20,7 +19,6 @@
 .readability-page>.heading{margin:0 0 var(--section-gap);min-height:0;max-height:none;flex-wrap:wrap;gap:var(--control-gap)}
 .readability-page .heading h1{font-size:21px;line-height:1.4}
 .readability-page .heading>div{min-width:0}
-.readability-page .code{white-space:normal;overflow-wrap:anywhere}
 .readability-page .panel,.readability-page .card{overflow:visible;min-height:0;max-height:none}
 .readability-page .equipment-attribute-list{max-height:none;overflow:visible}
 .readability-page p,.readability-page .ui-help{font-size:15px;line-height:1.8}
@@ -53,35 +51,15 @@
 .boss-reading-page .recipe-cost{gap:12px;flex-wrap:wrap;font-size:14px;line-height:1.6;margin:16px 0}
 
 /* Guide panels stay in normal flow, including fully opened disclosures. */
-.guide-reading-page{display:grid;gap:var(--section-gap)}
-.guide-reading-page>.heading{margin:0}
-.guide-reading-page>.panel{height:auto;flex:none;overflow:visible;padding:var(--panel-padding);margin:0}
-.guide-reading-page h2{font-size:19px;line-height:1.5;margin:0 0 12px}
-.guide-reading-page h3{font-size:17px;line-height:1.6;margin:18px 0 8px}
-.guide-reading-page p{margin:10px 0;color:#c2ccca}
-.guide-reading-page .guide-scroll{height:auto;min-height:0;max-height:none;flex:none;overflow:visible}
-.guide-reading-page .guide-scroll>.ui-help{padding:14px 0;margin:0}
-.guide-reading-page .guide-scroll>.ui-help>summary{font-size:17px;color:var(--gold)}
-.guide-reading-page .mode-table{width:100%;table-layout:fixed;font-size:14px;line-height:1.7;margin:12px 0;overflow-wrap:anywhere}
-.guide-reading-page .mode-table th,.guide-reading-page .mode-table td{padding:10px 8px;vertical-align:top}
 
 @media(max-width:1100px){
   .worn-single-player .worn-loadout-grid{grid-template-columns:minmax(0,1fr)}
   .worn-reading-page .worn-candidate-pane{position:static;border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
 }
-@media(max-width:900px){
-  .guide-reading-page .mode-table thead{display:none}
-  .guide-reading-page .mode-table tbody{display:grid;gap:12px}
-  .guide-reading-page .mode-table tr{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:5px}
-  .guide-reading-page .mode-table td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 0;border:0}
-  .guide-reading-page .mode-table td::before{content:attr(data-reading-label);color:var(--muted)}
-}
 @media(max-width:700px){
   .layout>main>.readability-page{padding-bottom:12px}
   .readability-page .heading h1{font-size:20px}
   .readability-page .panel,.readability-page .card{padding:14px}
-  .guide-reading-page{gap:16px}
-  .guide-reading-page>.panel{padding:16px}
   .readability-page .heading{flex-wrap:wrap}
   .boss-reading-page .boss-recipes{grid-template-columns:minmax(0,1fr)}
 }
@@ -98,15 +76,11 @@
 .character-reading-page h3{margin:16px 0 10px}
 .character-reading-page .stat-grid{gap:8px;margin:12px 0}
 .character-reading-page .stat-grid>span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:4px}
-.character-reading-page .class-level-grid>div{padding:10px 12px;border:1px solid var(--line);border-radius:4px}
-.character-reading-page .class-level-grid p{margin:4px 0 0}
 .character-reading-page .page-owner-summary{align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px}
 @media(max-width:700px){.character-reading-page .page-owner-content>.grid{grid-template-columns:minmax(0,1fr)}.character-reading-page .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:620px){.character-reading-page .page-owner-content>.grid{grid-template-columns:minmax(0,1fr)}}
 @container(max-width:420px){
   .character-reading-page .stat-grid{grid-template-columns:minmax(0,1fr)}
 }
-.character-reading-page .class-level-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
 /* The adventure guide opens as a header dialog; keep its reading sizes there too. */
 #modal .readability-page p,#modal .readability-page .ui-help{font-size:15px;line-height:1.8}
-#modal .guide-reading-page .mode-table{font-size:14px}

@@ -2,7 +2,7 @@
    Party, combat cursor and pending receipt are committed by one KEY setItem. */
 (()=>{
  'use strict';
- const voucherMinutes=()=>globalThis.EmberwildIdleStatistics?.voucherSettings?.().ticketMinutes||30;
+ const voucherMinutes=()=>EmberwildIdleStatistics.voucherSettings().ticketMinutes||30;
  const copy=v=>v==null?v:JSON.parse(JSON.stringify(v)),api=EmberwildTimedBoosts;
  const hooks=()=>[EmberwildControlCombatState,EmberwildEnemyCombatState,EmberwildStatusCombatState,EmberwildTokenCombatState];
  const transient=['eventPassiveCooldowns','hp','mp','shield','healPotionCooldownRemaining','manaPotionCooldownRemaining'];
@@ -12,11 +12,11 @@
  // lost on close. Only commit()/successful save moves the durable checkpoint.
  const checkpointIntervalMs=1000,maxOfflineMs=24*60*60*1000;
  let settlementProgress=null,bootResumePending=!!globalThis.__EMBERWILD_BOOT_SAVE_RAW;
- const atTitle=()=>!!globalThis.isEmberwildTitleOpen?.();
+ const atTitle=()=>!!isEmberwildTitleOpen();
  // System clocks can step back slightly (time sync); a small step means no time has passed yet.
  const CLOCK_SLACK_MS=5000;
  const nowReal=Date.now.bind(Date);
- const active=()=>!!party&&running&&!$('modal')?.open&&!globalThis.isEmberwildTitleOpen?.();
+ const active=()=>!!party&&running&&!$('modal')?.open&&!isEmberwildTitleOpen();
  const clock=()=>party?.offlineExploration;
  function fresh(){return {version:3,startedAt:nowReal(),lastAt:nowReal(),status:'stopped',nextAt:0,combat:null,receipt:null,pendingReceipt:null};}
  function migrate(c){
@@ -31,17 +31,17 @@
   return c;
  }
  function ensure(){if(party&&!party.offlineExploration)party.offlineExploration=fresh();return clock()?migrate(clock()):null;}
- function snapshot(){return copy({seconds:globalThis.DreamingAbyssSecondsCombat?.pack()??null,configuration:globalThis.EmberwildBattleConfiguration?.pack()??null,foes,enemyId:enemy?.id,partyClock,effects,actorCooldowns,supportCooldowns,activeBattleStat,questChallenge:party.questChallenge||null,states:hooks().map(h=>h.pack()),heroes:party.members.map(h=>Object.fromEntries(transient.filter(k=>h[k]!==undefined).map(k=>[k,h[k]])))});}
+ function snapshot(){return copy({seconds:DreamingAbyssSecondsCombat.pack()??null,configuration:EmberwildBattleConfiguration.pack()??null,foes,enemyId:enemy?.id,partyClock,effects,actorCooldowns,supportCooldowns,activeBattleStat,questChallenge:party.questChallenge||null,states:hooks().map(h=>h.pack()),heroes:party.members.map(h=>Object.fromEntries(transient.filter(k=>h[k]!==undefined).map(k=>[k,h[k]])))});}
  function hydrate(c){
   migrate(c);
   nextActionAt=c.nextAt;
   running=c.status==='running';lastMode=running;
-  const b=c.combat;if(!b){globalThis.EmberwildBattleConfiguration?.restore(null);if(c.version!==3)DreamingAbyssSecondsCombat.migrateLegacy();return;}
+  const b=c.combat;if(!b){EmberwildBattleConfiguration.restore(null);if(c.version!==3)DreamingAbyssSecondsCombat.migrateLegacy();return;}
   foes=copy(b.foes);enemy=foes.find(e=>e.id===b.enemyId)||null;partyClock=b.partyClock;effects=copy(b.effects);
   actorCooldowns=copy(b.actorCooldowns);supportCooldowns=copy(b.supportCooldowns);activeBattleStat=copy(b.activeBattleStat);party.questChallenge=copy(b.questChallenge);
   hooks().forEach((h,i)=>h.restore(copy(b.states[i])));
   party.members.forEach((h,i)=>{for(const k of transient){if(b.heroes[i]?.[k]===undefined)delete h[k];else h[k]=b.heroes[i][k];}});
-  globalThis.EmberwildBattleConfiguration?.restore(b.configuration);
+  EmberwildBattleConfiguration.restore(b.configuration);
   running=c.status==='running';lastMode=running;
   if(b.seconds)DreamingAbyssSecondsCombat.restore(b.seconds);else DreamingAbyssSecondsCombat.migrateLegacy();c.version=3;
  }
@@ -61,10 +61,10 @@
   if(![1,2,3].includes(c.version)||!validTime(c.lastAt)||!validTime(c.startedAt)||!['running','paused','stopped'].includes(c.status)||![c.nextAt,...(c.roundAt===undefined?[]:[c.roundAt])].every(n=>Number.isFinite(n)&&n>=0))throw Error('離線探索時間或狀態無效');
   if(c.offlineWindow!=null&&(!validTime(c.offlineWindow.capAt)||!validTime(c.offlineWindow.untilAt)))throw Error('離線結算上限資料無效');
   if(c.combat){const b=c.combat;if(!Array.isArray(b.foes)||!Array.isArray(b.states)||b.states.length!==4||!Array.isArray(b.heroes)||!Array.isArray(b.effects)||!(c.version===3?Number.isFinite(b.partyClock)&&b.partyClock>=0:Number.isSafeInteger(b.partyClock)))throw Error('離線戰鬥進度無效');
-   if(b.seconds)globalThis.DreamingAbyssSecondsCombat?.validateSnapshot(b.seconds);
+   if(b.seconds)DreamingAbyssSecondsCombat.validateSnapshot(b.seconds);
    if(b.heroes.length!==members.length||b.heroes.some(h=>!Number.isFinite(h.hp)||h.hp<0||!Number.isFinite(h.shield)||h.shield<0)||b.foes.some(e=>!e||typeof e.id!=='string'||!Number.isFinite(e.hp)||e.hp<0||!Number.isFinite(e.maxhp)||e.maxhp<=0))throw Error('離線戰鬥角色資料無效');
    if(b.questChallenge&&(typeof b.questChallenge.key!=='string'||typeof b.questChallenge.name!=='string'||!Number.isInteger(b.questChallenge.mapIndex)))throw Error('離線任務關卡無效');
-   validateCombat(b,members);globalThis.EmberwildBattleConfiguration?.validate(b.configuration,members);
+   validateCombat(b,members);EmberwildBattleConfiguration.validate(b.configuration,members);
   }
   for(const r of [c.receipt,c.pendingReceipt].filter(Boolean)){if(!validTime(r.start)||!validTime(r.end)||r.end<r.start||typeof r.id!=='string'||typeof r.complete!=='boolean'||!Array.isArray(r.levels)||!Array.isArray(r.gear)||!r.items||!r.boosts||![r.effectiveMs,r.kills,r.xp,r.goldGained,r.goldSpent].every(n=>Number.isFinite(n)&&n>=0))throw Error('離線收益紀錄無效');
    if(c.version===2&&((r===c.receipt&&!r.complete)||(r===c.pendingReceipt&&r.complete)))throw Error('離線收益紀錄狀態無效');
@@ -74,7 +74,7 @@
   function finite(v){if(typeof v==='number'&&!Number.isFinite(v))throw Error('離線存檔包含無效數值');if(v&&typeof v==='object')for(const x of Object.values(v))finite(x);}finite(c);
   return migrate(c);
  }
- EmberwildSteps.wrap('validateParty','offline-exploration',baseValidate=>function(raw){raw=repairMemberVitals(raw);const c=validate(raw?.offlineExploration,raw?.members),p=baseValidate(raw);if(c){for(const r of [c.receipt,c.pendingReceipt])if(Array.isArray(r?.gear))globalThis.migrateSlimEquipmentForms?.(r.gear);p.offlineExploration=c;}return p;});
+ EmberwildSteps.wrap('validateParty','offline-exploration',baseValidate=>function(raw){raw=repairMemberVitals(raw);const c=validate(raw?.offlineExploration,raw?.members),p=baseValidate(raw);if(c){for(const r of [c.receipt,c.pendingReceipt])if(Array.isArray(r?.gear))migrateSlimEquipmentForms(r.gear);p.offlineExploration=c;}return p;});
  EmberwildSteps.wrap('loadParty','offline-exploration',baseLoad=>function(raw){
   if(job&&!restoring)throw Error('離線結算進行中，請完成後再讀取存檔');
   restoring=true;try{const out=baseLoad(raw);const c=ensure();hydrate(c);failed=false;lastCheck=nowReal();renderedReceipt=null;return out;}finally{restoring=false;}
@@ -211,7 +211,7 @@
    // Publish a captured impact before advancing again, or the single pending
    // visual frame is overwritten and some targets lose their HP/icon effects.
    // Offline replay still processes its full batch without presentation waits.
-   if(foreground&&globalThis.EmberwildBattleEffects?.pendingEvents.length||at===target)break;
+   if(foreground&&EmberwildBattleEffects.pendingEvents.length||at===target)break;
   }});
   c.status=running?'running':foes.length?'paused':'stopped';return c.lastAt<target;
  }
@@ -362,7 +362,7 @@
     // being overdue on the following tick. Keep the unpainted-event guard until
     // rendering finishes; replay never enters this foreground publication path.
     const serial=actionSerial;
-    if(tab==='battle'){if(!globalThis.refreshBattleStage?.())render();}else refreshGlobalJournal();
+    if(tab==='battle'){if(!refreshBattleStage())render();}else refreshGlobalJournal();
     lastRendered=serial;
    }
   }

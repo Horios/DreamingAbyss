@@ -3731,3 +3731,17 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 修正「破甲怒吼」持續時間顯示錯誤（原顯示 8，實際 48 秒）與任務教學的鑲嵌指引（原本指向已移除的按鈕）。
 - 重繪不再於存檔建立空的首領進度與敵人狀態。
 - 刪除沒有使用的程式：舊技能面板與測試面板、舊工坊入口、`balance-runtime.js`、`balance-diff.js`、`skill-presentation-metadata.js`、`forge-navigation.js`。
+
+## v0.368 存在判斷、死樣式與重複檢查清除
+
+- 模組之間約 750 處 `globalThis.X?.()`、`typeof X==='function'` 判斷移除，改為直接呼叫。移除前以標記版跑完整流程，確認這些判斷從未為假；唯一曾為假的 `itemSellPrice` 啟動判斷保留。
+- 8 段由模組插入的樣式移到 `css/module-styles.css`，刪除只剩樣式的 `expedition-layout`、`expedition-density`、`journal-split`。
+- 刪除選不到任何元素的樣式與被後面規則完全蓋過的宣告，樣式總量由 621KB 降到 493KB，空檔併入 `module-styles.css`。以 6 種寬度比對 69,400 個元素的計算後樣式，沒有差異。
+- `validateMonsterRows`、`validateDropRules` 成為怪物清單與掉落規則的唯一檢查，`dynamic-world` 與 `monster-drop-tables` 共用。
+- 受傷後處理改為全域函式 `afterHeroDamage`，以 `EmberwildSteps` 登記；`skill-art` 不再改寫技能圖示函式。
+- 時間軸新增 `has(id)`。戰鬥畫面原本每次重繪都靠丟出再吞掉例外判斷單位有沒有行動資料，改為先查詢。
+- 26 處無聲吞掉的錯誤改為 `console.warn`。
+- 啟動完成旗標只在 `published-loader.js` 設定一次，不再於 `core-game.js` 提早設定。
+- 平衡模擬工具與快照工具改用 `bossProgressOf` 與存檔欄位（v0.367 收回 `bossProgressEntry` 後模擬工具無法執行）。
+- 刪除沒有引用的截圖與一次性腳本：`ov-night.png`、`ov-paper.png`、`battle-feedback-review/`、`run-gameplay-audit.cjs`、`prune-to-first-map.py`、`material-economy-audit.cjs`。
+- 新增 `docs/README.md` 索引，標明哪些文件是歷史紀錄。`CLAUDE.md`、`AGENTS.md` 內容統一並加上 S6～S8。

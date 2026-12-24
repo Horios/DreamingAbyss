@@ -23,7 +23,7 @@
     const stats=[['hp','生命'],['atk','攻擊'],['def','防禦']].filter(([k])=>b[k]>0).map(([k,n])=>n+' +'+Math.round(b[k]*10)/10);
     return stats.length?'人物等級基礎加成 '+stats.join('、'):'無';}
   function headHTML(h){
-    const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=M.levelProgress(characterXp(h));return {level:p.level,maxLevel:p.max,current:p.current,next:p.next,capped:p.level>=p.max,pct:p.level>=p.max?100:Math.round(p.current/Math.max(1,p.next)*100)};})(),job=CLASSES[h.job].name,full=lp.capped,width=Math.round(lp.pct);
+    const lp=EmberwildStages.characterLevelProgress(h)||(()=>{const p=M.levelProgress(characterXp(h));return {level:p.level,maxLevel:p.max,current:p.current,next:p.next,capped:p.level>=p.max,pct:p.level>=p.max?100:Math.round(p.current/Math.max(1,p.next)*100)};})(),job=CLASSES[h.job].name,full=lp.capped,width=Math.round(lp.pct);
     return `<div class="class-skill-head"><div><h2>${esc(job)} · 人物等級 <b>Lv.${lp.level}</b> <small>/ ${lp.maxLevel}</small></h2><p class="small">${esc(bonusText(h))}</p></div><div class="class-level-bar" role="progressbar" aria-label="人物等級經驗" aria-valuemin="0" aria-valuemax="${full?1:lp.next}" aria-valuenow="${full?1:lp.current}"><span style="width:${width}%"></span><small>${full?'已達上限':`${lp.current} / ${lp.next}`}</small></div></div>`;
   }
   function detailHTML(h,n,state){
@@ -47,7 +47,7 @@
   globalThis.classSkillTreeHTML=h=>{try{return panelHTML(h||party.members[0]);}catch(e){console.warn('技能列表顯示失敗',e);return '';}};
   EmberwildSteps.wrap('skillsView','class-skill-tree',viewBase=>function(){
     const html=viewBase(),h=party?.members?.[0];
-    if(!h||__EMBERWILD_TEAMS?.plan?.()?.job===null||!html.includes('<div class="skill-system-page">'))return html;
+    if(!h||__EMBERWILD_TEAMS?.plan()?.job===null||!html.includes('<div class="skill-system-page">'))return html;
     // Below the slot configuration, so the slots (and the prologue's skill lesson) keep their place on phones.
     return html+classSkillTreeHTML(h);
   });

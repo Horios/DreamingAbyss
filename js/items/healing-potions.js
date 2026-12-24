@@ -52,7 +52,7 @@
   function normalizeHeroHealingSettings(h){
     if(!h)return;
     if(typeof h.autoPotion!=='boolean')h.autoPotion=true;
-    if(!Number.isFinite(h.autoPotionThresholdPct))h.autoPotionThresholdPct=Math.round((typeof GS==='function'?GS('combat.autoPotionThreshold',.35):.35)*100);
+    if(!Number.isFinite(h.autoPotionThresholdPct))h.autoPotionThresholdPct=Math.round((GS('combat.autoPotionThreshold',.35))*100);
     h.autoPotionThresholdPct=Math.max(1,Math.min(99,Math.round(h.autoPotionThresholdPct)));
     // 戰鬥外喝藥門檻: out of combat a hero drinks while HP is below this percent, then rests to the 尋怪門檻.
     if(!Number.isFinite(h.recoveryPotionThresholdPct))h.recoveryPotionThresholdPct=50;
@@ -110,7 +110,7 @@
   const manaItems=()=>manaProvider?.items?.()||[];
   function manaSettings(h){h.autoManaPotion??=false;h.autoManaPotionThresholdPct=Number.isFinite(h.autoManaPotionThresholdPct)?Math.max(1,Math.min(99,h.autoManaPotionThresholdPct)):35;h.autoManaPotionPriority=Array.isArray(h.autoManaPotionPriority)?[...new Set(h.autoManaPotionPriority.filter(validId))]:[];h.manaPotionCooldownRemaining=Math.max(0,Number(h.manaPotionCooldownRemaining)||0);}
   function useAutoManaPotion(h){manaSettings(h);const C=globalThis.DreamingAbyssSecondsCombat;if(!C?.active||!manaProvider||!h.autoManaPotion||h.hp<=0||false)return false;const max=C.resourceProfile(h).maxMp,current=C.timeline?.actors.some(a=>a.definition.id===heroKey(h))?C.timeline.actor(heroKey(h)).mp:h.mp??max;if(current>=max||current/max>h.autoManaPotionThresholdPct/100)return false;const item=h.autoManaPotionPriority.map(id=>manaItems().find(x=>x.id===id)).find(x=>x&&manaProvider.count(x.id)>0);if(!item||!Number.isFinite(item.restoreMp)||item.restoreMp<=0||manaProvider.consume(item.id)===false)return false;h.mp=Math.min(max,current+item.restoreMp);if(C.timeline?.actors.some(a=>a.definition.id===heroKey(h)))C.timeline.setMp(heroKey(h),h.mp);note(characterName(h)+'自動使用'+item.name+' · 恢復 '+(h.mp-current)+' MP');return true;}
-  globalThis.EmberwildAutoPotions={useMana:useAutoManaPotion,configureMana(key,{enabled,threshold,priority}){const h=partyMember(key);if(!h||typeof enabled!=='boolean'||!Number.isFinite(threshold)||threshold<1||threshold>99||!Array.isArray(priority)||priority.some(id=>!validId(id)))return false;globalThis.EmberwildOffline?.sync();if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed)return false;Object.assign(h,{autoManaPotion:enabled,autoManaPotionThresholdPct:threshold,autoManaPotionPriority:[...new Set(priority)]});manaSettings(h);save();return true;},configureHealingPriority(key,ids){const h=partyMember(key);if(!h||!Array.isArray(ids)||ids.some(id=>!healPotionItems().some(x=>x.id===id)))return false;globalThis.EmberwildOffline?.sync();if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed)return false;h.autoPotionPriority=[...new Set(ids)];save();return true;}};
+  globalThis.EmberwildAutoPotions={useMana:useAutoManaPotion,configureMana(key,{enabled,threshold,priority}){const h=partyMember(key);if(!h||typeof enabled!=='boolean'||!Number.isFinite(threshold)||threshold<1||threshold>99||!Array.isArray(priority)||priority.some(id=>!validId(id)))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;Object.assign(h,{autoManaPotion:enabled,autoManaPotionThresholdPct:threshold,autoManaPotionPriority:[...new Set(priority)]});manaSettings(h);save();return true;},configureHealingPriority(key,ids){const h=partyMember(key);if(!h||!Array.isArray(ids)||ids.some(id=>!healPotionItems().some(x=>x.id===id)))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;h.autoPotionPriority=[...new Set(ids)];save();return true;}};
   globalThis.setHeroAutoPotion=function(key,on){const h=partyMember(key);if(!h)return;h.autoPotion=!!on;save();render();refreshHealingSettingsModal();};
   globalThis.setHeroAutoPotionThreshold=function(key,value){const h=partyMember(key);if(!h)return;const n=Number(value);h.autoPotionThresholdPct=Number.isFinite(n)?Math.max(1,Math.min(99,Math.round(n))):35;save();render();refreshHealingSettingsModal();};
   globalThis.setHeroRecoveryPotionThreshold=function(key,value){const h=partyMember(key);if(!h)return;const n=Number(value);h.recoveryPotionThresholdPct=Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):50;save();render();refreshHealingSettingsModal();};
@@ -141,12 +141,12 @@
     for(const id of (h.skillLoadout?.active||[]))push(S.byId?.(id));
     for(const id of (h.active||[]))if(id!==null&&id!==undefined)push(S.byId?.(id));
     for(const id of (h.supportSlots||[]))if(id!==null&&id!==undefined)push(S.byId?.(id));
-    const tokenSkillId=globalThis.__EMBERWILD_TOKEN_SKILL?.(h);
+    const tokenSkillId=__EMBERWILD_TOKEN_SKILL(h);
     if(tokenSkillId)push(S.byId?.(tokenSkillId));
     return list;
   }
   function recoveryHealingSetting(h){const skills=equippedRecoveryHealSkills(h);return `<label class="heal-recovery-skill"><input type="checkbox" ${h.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${keyArg(h)},this.checked)">戰鬥外使用治療技能回血<span class="small">${skills.length?'已配置：'+esc(skills.map(sk=>sk.name).join('、')):'目前沒有配置治療技能'}</span></label>`;}
-  globalThis.setHeroRecoveryHealing=function(key,on){const h=partyMember(key);if(!h)return false;h.recoveryHealing=!!on;save();refreshHealingSettingsModal();if(globalThis.isAdventureConfigOpen?.())render();return true;};
+  globalThis.setHeroRecoveryHealing=function(key,on){const h=partyMember(key);if(!h)return false;h.recoveryHealing=!!on;save();refreshHealingSettingsModal();if(isAdventureConfigOpen())render();return true;};
   // The fallback list stays open across the redraw that a checkbox or arrow causes.
   const fallbackOpen=new Set();
   globalThis.toggleHealingFallbackOpen=function(key,open){if(open)fallbackOpen.add(key);else fallbackOpen.delete(key);};

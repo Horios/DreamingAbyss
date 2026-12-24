@@ -38,7 +38,7 @@
  // Price of one consumed unit, using the shop definitions (legacy potions are the standard heal potion).
  function unitPrice(key){
   const [kind,id]=key.split(/:(.+)/);if(kind!=='item')return 0;
-  const item=SHOP.find(x=>x.id===(id==='legacy-potion'?'heal_small':id))||globalThis.__EMBERWILD_INVENTORY_STOCK?.item?.(id);
+  const item=SHOP.find(x=>x.id===(id==='legacy-potion'?'heal_small':id))||__EMBERWILD_INVENTORY_STOCK.item(id);
   return Math.max(0,Number(item?.cost??item?.price)||0);
  }
  function itemName(key){
@@ -46,7 +46,7 @@
   if(kind==='gem')return GEMS[gemIndex(id)]?.name||'寶石';
   if(kind==='material')return id;
   if(id==='legacy-potion')return '治療藥水';
-  return SHOP.find(x=>x.id===id)?.name||globalThis.__EMBERWILD_INVENTORY_STOCK?.item?.(id)?.name||id;
+  return SHOP.find(x=>x.id===id)?.name||__EMBERWILD_INVENTORY_STOCK.item(id)?.name||id;
  }
  // ---------------------------------------------------------------- ledger
  function emptyLedger(){return {version:RULES.version,serial:0,remainders:{},stacks:[],history:[],xpTickets:0};}
@@ -162,7 +162,7 @@
    }
    m.claimed=true;m.read=true;
   }}catch(error){restoreClaim();toast(error.message);return false;}
-  let saved=false;try{saved=save()===true;}catch{}
+  let saved=false;try{saved=save()===true;}catch(error){console.warn('信箱儲存失敗',error);}
   if(!saved){restoreClaim();toast('儲存失敗，附件保留在信箱');return false;}
   return out;
  }
@@ -210,7 +210,7 @@
  // Rolls loot of the locked enemies with the existing rules into a scratch copy of the inventory, so the
  // results can be mailed instead of granted. The real inventory, bag and journal are restored untouched.
  function rollLoot(rolls){
-  const h=party.members[0],saved={ore:h.ore,dust:h.dust,potions:h.potions,gems:[...h.gems],materials:{...h.materials},healingPotions:{...h.healingPotions},consumables:{...h.consumables},bag:h.bag},inventory=globalThis.EmberwildItems?.snapshot(),claims=party.etherBossClaims;
+  const h=party.members[0],saved={ore:h.ore,dust:h.dust,potions:h.potions,gems:[...h.gems],materials:{...h.materials},healingPotions:{...h.healingPotions},consumables:{...h.consumables},bag:h.bag},inventory=EmberwildItems.snapshot(),claims=party.etherBossClaims;
   h.gems=[...h.gems];h.materials={...h.materials};h.healingPotions={...h.healingPotions};h.consumables={...h.consumables};h.bag=[];party.etherBossClaims=[...(claims||[])];
   const before=stock(h),items={};
   try{EmberwildSteps.during({note:()=>()=>{}},()=>withHero(h,()=>{for(const stack of rolls)for(const e of enemies(stack))rollEnemyItemLoot(e,{voucher:true});}));
@@ -220,11 +220,11 @@
  }
  // One member's estimated kill XP for one ticket: the locked enemy distribution x the current kill XP settings.
  function memberXp(v){
-  const cfg=globalThis.__EMBERWILD_CHARACTER_LEVEL?.levelSettings?.()||{};let xp=0;
+  const cfg=__EMBERWILD_CHARACTER_LEVEL.levelSettings()||{};let xp=0;
   for(const [key,n] of Object.entries(v.enemies||{})){const kind=key.split('|')[1];xp+=n*Math.max(0,Number(kind==='boss'?cfg.bossKillXp:kind==='elite'?cfg.eliteKillXp:cfg.monsterKillXp)||0);}
   return xp;
  }
- const teamSize=()=>Math.max(1,typeof heroes==='function'?heroes().length:party?.active?.length||1);
+ const teamSize=()=>Math.max(1,heroes().length);
  // Per-ticket plan: locked gold, XP of the active party size, and the enemy rolls for items. No over-level rule.
  function plan(requests){
   const l=ledger(),team=teamSize(),out={tickets:0,full:0,overlevel:0,xp:0,xpTickets:0,team,gold:0,potionCost:0,items:{},gear:0,rows:[],rolls:[]};
@@ -248,7 +248,7 @@
  // Uses tickets: removes them and mails XP/gold and items/gear, all in one save. Returns the summary or false.
  function redeem(requests){
   if(!party||globalThis.__EMBERWILD_SAVE_OWNER===false){toast('存檔已由另一分頁使用');return false;}
-  if(globalThis.EmberwildOffline?.busy){toast('離線收益結算中，請稍候再使用收益券');return false;}
+  if(EmberwildOffline.busy){toast('離線收益結算中，請稍候再使用收益券');return false;}
   const p=plan(requests);if(!p.tickets)return false;
   const backup={vouchers:copy(ledger()),mailbox:copy(party.mailbox),dropPacing:copy(party.dropPacing)},l=ledger();
   try{
@@ -337,12 +337,12 @@
  // Adds XP without timed boosts: companions through their own record, the protagonist to the current class only.
  function grantXp(h,amount){
   const L=LV();
-  if(h!==party.members[0]){const got=globalThis.__EMBERWILD_COMPANION_XP_GAIN?.(h,amount)||0;return got;}
+  if(h!==party.members[0]){const got=__EMBERWILD_COMPANION_XP_GAIN(h,amount)||0;return got;}
   L.ensureHero(h);const before=L.characterXp(h),lvBefore=L.characterLevel(h),want=Math.min(amount,Math.max(0,L.maxCharacterXp()-before));
-  globalThis.__EMBERWILD_TEAM_GAIN?.(h,want);
+  __EMBERWILD_TEAM_GAIN(h,want);
   const gain=L.characterXp(h)-before,lvAfter=L.characterLevel(h);
   if(gain>0)for(const fn of globalThis.__EMBERWILD_LEVEL_LISTENERS||[])fn(h,gain,lvBefore,lvAfter);
-  if(lvAfter>lvBefore){note(`${characterName(h)}・人物等級提升至 Lv.${lvAfter}`);globalThis.__EMBERWILD_SKILL_REFRESH?.();}
+  if(lvAfter>lvBefore){note(`${characterName(h)}・人物等級提升至 Lv.${lvAfter}`);__EMBERWILD_SKILL_REFRESH();}
   return gain;
  }
  function useXp(key,count){

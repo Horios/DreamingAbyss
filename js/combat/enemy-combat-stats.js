@@ -8,7 +8,7 @@
   function profileForEnemy(e){
     const row=rowForEnemy(e),cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE,profiles=cache?(cache.enemyProfiles??=new Map()):null;
     if(profiles?.has(row))return profiles.get(row);
-    const raw=typeof normalizeMonsterCombatStats==='function'?normalizeMonsterCombatStats(row?.combatStats):row?.combatStats||{};
+    const raw=normalizeMonsterCombatStats(row?.combatStats);
     const profile={
       crit:Number.isFinite(raw.crit)?raw.crit:0,
       critDamage:Number.isFinite(raw.critDamage)?raw.critDamage:Number(GS('combat.baseCritDamage',1.5))||1.5,

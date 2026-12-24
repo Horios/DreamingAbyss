@@ -1,18 +1,15 @@
 :root{--item-slot-width:240px;--item-slot-height:48px}
-.item-slot{
-  position:relative;display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;
-  width:var(--item-slot-width);max-width:100%;min-width:0;min-height:var(--item-slot-height);flex:0 1 auto;padding:7px 10px;box-sizing:border-box;
-  border:1px solid var(--line);border-radius:6px;background:var(--panel,#17221c);
-  color:var(--text,#dfe8de);text-align:left;vertical-align:middle;cursor:pointer;overflow:hidden
+.item-slot{display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;
+  width:var(--item-slot-width);max-width:100%;min-width:0;min-height:var(--item-slot-height);flex:0 1 auto;box-sizing:border-box;background:var(--panel,#17221c);text-align:left;vertical-align:middle;cursor:pointer;overflow:hidden
 }
 .item-slot-art,.item-slot-art>span{display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px}
 .item-slot svg{width:28px;height:28px;max-width:100%;flex:none}
 .item-slot-name{min-width:0;flex:1;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
-.item-slot-count{flex:none;margin-left:auto;padding:1px 5px;border-radius:3px;background:var(--inset,#111c);font-size:11px;font-weight:700;line-height:18px;white-space:nowrap}
+.item-slot-count{flex:none;margin-left:auto;padding:1px 5px;border-radius:3px;font-size:11px;font-weight:700;line-height:18px;white-space:nowrap}
 .item-slot-plus{display:none}
-.item-slot-worn{display:flex;align-items:center;justify-content:center;flex:none;color:#88d09d}
+.item-slot-worn{display:flex;align-items:center;justify-content:center;flex:none}
 .item-slot-worn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
-.item-slot-empty{cursor:default;opacity:.4}
+.item-slot-empty{cursor:default}
 .item-slot.selected,.item-slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .item-quality-0{--item-quality-color:var(--muted)}
 .item-quality-1{--item-quality-color:#669e8a}.item-quality-2{--item-quality-color:#64aaf0}.item-quality-3{--item-quality-color:#b9a46b}
@@ -28,13 +25,13 @@
 :root[data-item-display="name"] .inventory-item-icon,
 :root[data-item-display="name"] .item-detail-art{display:none!important}
 
-.inventory-list-scroll,.forge-gear-list,.account-item-list,.account-sell-list,.account-gem-slots,.token-inventory-list,.worn-candidate-list{
+.account-item-list,.worn-candidate-list{
   display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:6px;padding:5px
 }
-.inventory-list-item.item-slot,.forge-gear-item.item-slot,.worn-candidate.item-slot,.token-inventory-row.item-slot{
+.inventory-list-item.item-slot,.worn-candidate.item-slot,.token-inventory-row.item-slot{
   display:flex;width:var(--item-slot-width);max-width:100%;height:auto;min-height:var(--item-slot-height);padding:7px 10px;gap:10px
 }
-.account-item-row.icon-only-row,.account-material-row.icon-only-row{display:block;min-width:0}
+.account-material-row.icon-only-row{display:block;min-width:0}
 
 .mailbox-attachments{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;max-width:480px;margin:12px 0 20px}
 .mailbox-attachment.item-slot{display:flex;width:var(--item-slot-width);max-width:100%;height:auto;min-height:var(--item-slot-height);padding:7px 10px;aspect-ratio:auto;overflow:hidden}
@@ -50,26 +47,24 @@
 .shop-product-stock b{font-size:11px;color:var(--text);font-weight:600}
 .shop-product-label{display:none}
 .shop-product-grid>.shop-empty{grid-column:1/-1}
-.account-gem-list .actions{margin-top:14px}
-.forge-action .item-cost-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 .worn-slot-choice .item-slot{pointer-events:auto}
 .item-cost-line{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
 .item-cost-line .item-slot,.boss-recipe .recipe-cost .item-slot{width:var(--item-slot-width);max-width:100%;min-width:0;min-height:var(--item-slot-height);padding:7px 10px}
 .boss-recipe>.item-slot{margin:12px 0}
 
-.item-hover-tooltip{position:fixed;inset:auto;margin:0;z-index:2147483647;width:min(340px,calc(100vw - 16px));max-height:min(520px,calc(100dvh - 16px));overflow:auto;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#17221c);color:var(--text,#e0e8df);box-shadow:0 8px 30px #0008;pointer-events:none;text-align:left;font-size:12px;line-height:1.5}
+.item-hover-tooltip{position:fixed;inset:auto;margin:0;z-index:2147483647;width:min(340px,calc(100vw - 16px));max-height:min(520px,calc(100dvh - 16px));overflow:auto;padding:14px;background:var(--panel,#17221c);pointer-events:none;text-align:left;font-size:12px;line-height:1.5}
 .item-hover-tooltip[hidden]{display:none}.item-hover-tooltip h3{margin:0 0 8px;font-size:14px}.item-hover-tooltip p{margin:6px 0}.item-hover-tooltip details{display:block}.item-hover-tooltip details>*{display:block!important}.item-hover-tooltip summary{display:none}.item-hover-tooltip::backdrop{background:transparent}
 #item-detail-dialog{width:min(580px,calc(100vw - 28px));max-height:85dvh;padding:20px;overflow:auto}#item-detail-dialog .actions{flex-wrap:wrap}#item-detail-dialog input{width:95px;max-width:100%}.item-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.item-detail-art svg{width:44px;height:44px}.item-detail-top button{flex:none}
 
 @media(max-width:700px){
-  .inventory-list-scroll,.forge-gear-list,.account-item-list,.account-sell-list,.account-gem-slots,.token-inventory-list,.worn-candidate-list,.shop-product-grid{gap:5px;padding:3px}
-  .item-slot,.inventory-list-item.item-slot,.forge-gear-item.item-slot,.worn-candidate.item-slot,.token-inventory-row.item-slot,.mailbox-attachment.item-slot{min-height:var(--item-slot-height);padding:7px 10px;gap:10px}
+  .account-item-list,.worn-candidate-list,.shop-product-grid{gap:5px;padding:3px}
+  .item-slot,.inventory-list-item.item-slot,.worn-candidate.item-slot,.token-inventory-row.item-slot,.mailbox-attachment.item-slot{min-height:var(--item-slot-height);padding:7px 10px;gap:10px}
   .mailbox-attachments{max-width:none}
 }
 
 /* Mobile legacy list rules must not enlarge shared item slots. */
-@media(max-width:700px){#app .inventory-list-item.item-slot,#app .forge-gear-item.item-slot{min-height:var(--item-slot-height);padding:7px 10px;gap:10px;align-items:center}}
+@media(max-width:700px){#app .inventory-list-item.item-slot{min-height:var(--item-slot-height);padding:7px 10px;gap:10px;align-items:center}}
 
 /* Reference slots keep hover information without opening another dialog. */
 .item-slot:not(button){cursor:default}.shop-inline-controls{display:flex;flex-direction:column;gap:6px;min-width:0;margin-top:6px}.shop-inline-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.shop-inline-actions input{width:64px;min-width:0}.shop-inline-actions button{min-height:32px}
@@ -85,9 +80,6 @@
 .item-slot[data-item-kind="gem"][data-item-key="2"] .item-slot-art,
 .item-slot[data-item-kind="gem"][data-item-key="7"] .item-slot-art,
 .item-slot[data-item-kind="gem"][data-item-key="12"] .item-slot-art { color: #ae83ec; }
-.item-slot[data-item-kind="gem"][data-item-key="3"] .item-slot-art,
-.item-slot[data-item-kind="gem"][data-item-key="8"] .item-slot-art,
-.item-slot[data-item-kind="gem"][data-item-key="13"] .item-slot-art { color: #e8edf7; }
 .item-slot[data-item-kind="gem"][data-item-key="4"] .item-slot-art,
 .item-slot[data-item-kind="gem"][data-item-key="9"] .item-slot-art,
 .item-slot[data-item-kind="gem"][data-item-key="14"] .item-slot-art { color: #64aaf0; }
@@ -102,7 +94,6 @@
 :root:not(#tier-override) .effect-quality-1{color:#7fd69a}
 :root:not(#tier-override) .effect-quality-2{color:#7cb8ff}
 :root:not(#tier-override) .effect-quality-3{color:#f0cc6a}
-.shop-poor{color:#e08a7a}
 /* BOSS recipe card: equipment and region on the first line, details, cost line, then the button. */
 #app .boss-recipe{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 14px}
 #app .boss-recipe>*{margin:0}

@@ -52,3 +52,8 @@ test('步驟表在所有登記步驟的檔案之前載入',()=>{
  const files=scriptOrder(),first=Math.min(...scanSteps().map(s=>files.indexOf(s.file)));
  assert(files.indexOf('js/core/step-order.js')<files.indexOf('js/core/steps.js'));assert(files.indexOf('js/core/steps.js')<first);
 });
+test('只有啟動畫面可以在執行時插入樣式',()=>{
+ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'../js');
+ const files=fs.readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.js')&&/createElement\(['"]style['"]\)/.test(fs.readFileSync(path.join(root,f),'utf8')));
+ assert.deepEqual(files.map(f=>f.replaceAll('\\','/')),['balance/published-loader.js']);
+});

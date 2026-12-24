@@ -20,7 +20,7 @@
   const stackSort={materials:'kind',gems:'kind',items:'kind'};
   let identifyFilter='all',filtersOpen=false,tokenQuality='all',restoreScroll=null,gearKindSort=false,tokenKindSort=false,pickSlot='all',pickQuality='all',pickSockets='all',gemMulti=false,gemTier='all';
   const gemPicked=new Set();
-  const svg=(glyph,size=18)=>globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+glyph,[],{size})||'';
+  const svg=(glyph,size=18)=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+glyph,[],{size})||'';
   const P=()=>globalThis.__EMBERWILD_ITEM_PRESENTATION;
   const items=()=>globalThis.EmberwildItems;
   const G=()=>globalThis.__EMBERWILD_GEAR_INVENTORY;
@@ -36,7 +36,7 @@
   }
 
   /* ---------- cells ---------- */
-  function gearKey(g){return globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(globalThis.EmberwildTokens?.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:''});}
+  function gearKey(g){return __EMBERWILD_GEAR_CATALOGUE_KEY(g)||(EmberwildTokens.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:''});}
   const lockSvg='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
   function gearCell(g,{picked=false,disabled=false}={}){
     const ref='g:'+g.id,sel=selected()===ref;
@@ -45,18 +45,18 @@
       const slot=g.unidentified.slot??g.slot,name='未鑑定'+(SLOT_NAMES[slot]||'裝備');
       return cell(ref,`<span class="bag-cell-art bag-cell-unknown">${P().icon('equipment','',{slot})}<span class="bag-cell-q">?</span></span>`,'is-unidentified',`${name}，裝等 ${g.unidentified.level??'—'}`,sel,picked,disabled);
     }
-    const id=gearKey(g),token=globalThis.EmberwildTokens?.isToken(g),q=token?Math.max(0,Math.min(3,Number(g.rar)||0)):gearQualityRank(g);
+    const id=gearKey(g),token=EmberwildTokens.isToken(g),q=token?Math.max(0,Math.min(3,Number(g.rar)||0)):gearQualityRank(g);
     // Same socket rule as the existing badge (skill-system-ui.js): one circle per socket, filled with the gem's colour.
     const gems=g.skillSockets?.count>0?g.skillSockets.gems.slice(0,g.skillSockets.count):[];
     const socketLabel=gems.map((x,i)=>'第 '+(i+1)+' 孔：'+(GEMS[x]?.name||'空孔')).join('、');
     const sockets=gems.length?`<span class="bag-cell-br bag-sockets equipment-socket-badge" role="img" aria-label="${attr(socketLabel)}">${gems.map(x=>{const c=GEMS[x]?.color;return c?`<span class="gem-socket-pip is-filled" style="--socket-gem:${attr(c)}" aria-hidden="true"></span>`:`<span class="gem-socket-pip is-empty" aria-hidden="true"></span>`;}).join('')}</span>`:'';
     const plus=g.plus>0?`<span class="bag-cell-tl">+${g.plus}</span>`:'';
     const lock=g.locked?`<span class="bag-cell-tr bag-lock">${lockSvg}</span>`:'';
-    const isUnique=!!globalThis.EmberwildStages?.isUniqueSkillGear?.(g);
+    const isUnique=!!EmberwildStages.isUniqueSkillGear(g);
     const tokenSkill=token&&!!g.extractedSkillId;
     const extractDot=tokenSkill?'<span class="inventory-cell-extracted-dot" title="擁有萃取技能">技</span>':'';
     // Same rule as the 背包 number badge (utility-navigation.js): an unconfirmed 洗鍊 result on this gear.
-    const draft=(typeof inlineAffixDrafts!=='undefined'&&typeof affixDraftKey==='function'&&inlineAffixDrafts.has(affixDraftKey(g)))||(typeof pendingAffix!=='undefined'&&pendingAffix?.id===g.id);
+    const draft=(inlineAffixDrafts.has(affixDraftKey(g)))||(pendingAffix?.id===g.id);
     const draftDot=draft?'<span class="bag-cell-draft-dot" title="有尚未確認的洗鍊結果">!</span>':'';
     const label=equipmentDisplayName(g)+(draft?'，有尚未確認的洗鍊結果':'')+(g.plus>0?' +'+g.plus:'')+(tokenSkill?'，擁有萃取技能':'')+(gems.length?'，'+socketLabel:'')+(g.locked?'，已鎖定':'');
     return cell(ref,`<span class="bag-cell-art">${P().icon(id.kind,id.key,g)}</span>${plus}${extractDot}${draftDot}${lock}${sockets}`,'item-quality-'+(token?q:gearTierKey(g))+(isUnique?' inventory-cell-unique-ring':''),label,sel,picked,disabled,` data-item-kind="${attr(id.kind)}" data-item-key="${attr(id.key)}" data-item-gear="${attr(g.id)}" data-item-context="reference"`);
@@ -92,9 +92,9 @@
   function stackEntries(t){
     const I=items(),list=I.stacks().filter(st=>st.definition.tab===t.tab).map((st,order)=>({ref:'s:'+st.uid,id:st.item,kind:st.definition.kind,key:st.definition.key,qty:st.qty,def:st.definition,order}));
     if(t.id==='items'){
-      const v=globalThis.EmberwildRegionVouchers?.ledger?.()?.stacks||[],cap=I.definition('item:region-voucher').maxStack;
+      const v=EmberwildRegionVouchers.ledger()?.stacks||[],cap=I.definition('item:region-voucher').maxStack;
       for(const s of v)chunks(s.count,cap).forEach((n,i)=>list.push({ref:'v:'+s.id+':'+i,id:'item:region-voucher',kind:'item',key:'region-voucher:'+s.id,qty:n,total:s.count,def:{name:s.mapName+' '+s.minutes+' 分鐘收益券',category:'consumable'},order:1e6+list.length}));
-      const xp=globalThis.EmberwildRegionVouchers?.ledger?.()?.xpTickets||0;
+      const xp=EmberwildRegionVouchers.ledger()?.xpTickets||0;
       chunks(xp,I.definition('item:xp-voucher').maxStack).forEach((n,i)=>list.push({ref:'x:'+i,id:'item:xp-voucher',kind:'item',key:'xp-voucher',qty:n,total:xp,def:{name:'經驗券（100 經驗）',category:'consumable'},order:1e6+list.length}));
     }
     if(t.id==='special'){
@@ -144,14 +144,14 @@
     if(t.id==='equipment'&&ref.startsWith('g:')){
       const id=ref.slice(2);
       selectInventoryGear(id);
-      if(typeof openUnifiedGearModal==='function')openUnifiedGearModal(id);
+      openUnifiedGearModal(id);
       return true;
     }
     if(t.id==='tokens'&&ref.startsWith('g:')){
       const id=ref.slice(2);
       setSelected(t,ref);
       render();
-      if(typeof openUnifiedGearModal==='function')openUnifiedGearModal(id);
+      openUnifiedGearModal(id);
       return true;
     }
     if(t.id==='gems'&&gemMulti){if(!entries(t).some(x=>x.ref===ref))return false;if(gemPicked.has(ref))gemPicked.delete(ref);else gemPicked.add(ref);render();return true;}
@@ -176,16 +176,16 @@
   function emptyDetail(t){return `<div class="inventory-detail-empty bag-detail-empty">${t.id==='equipment'||t.id==='tokens'?'點擊格子查看裝備詳細資訊與操作。':'點擊格子查看道具詳細資訊與操作。'}</div>`;}
   /* The existing comparison (responsive-shell.js): a third column on wide screens, a fold in the detail pane otherwise. */
   const wide=matchMedia('(min-width:1600px)');
-  wide.addEventListener('change',()=>{if(typeof tab!=='undefined'&&tab==='equipment')render();});
+  wide.addEventListener('change',()=>{if(tab==='equipment')render();});
   function stackDetail(t,e){
     const p=P(),ref={kind:e.kind,key:e.key,context:'inventory',quantity:e.total??e.qty};
-    if(e.kind==='material'){const maps=[...(globalThis.inventoryMaterialRegions?.().get(e.key)||[])].sort((a,b)=>a-b);ref.extra='取得地區：'+(maps.length?maps.map(i=>MAPS[i].name).join('、'):'非地區來源／未指定');}
+    if(e.kind==='material'){const maps=[...(inventoryMaterialRegions().get(e.key)||[])].sort((a,b)=>a-b);ref.extra='取得地區：'+(maps.length?maps.map(i=>MAPS[i].name).join('、'):'非地區來源／未指定');}
     let body=p.info(ref),actions=p.controls(ref);
     if(e.kind==='gem'){
       actions+=`<p class="small">寶石的升級與分解請到城鎮的素材製作。</p><div class="actions"><button type="button" onclick="if(document.getElementById('modal')?.open)closeModal();openTownHub('materials')">前往素材製作</button></div>`;
     }
     const stack='';/* The per-slot quantity / stack limit line is gone (it repeated the stock line) */
-    return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${e.ref.startsWith('s:')&&e.id?globalThis.itemTrackButtonHTML?.(e.id)||'':''}${actions}</div></div>`;
+    return `<div class="inventory-detail-pane bag-item-detail"><div class="bag-detail-head"><span class="bag-detail-art">${p.icon(e.kind,e.key)}</span></div>${body}${stack}<div class="bag-detail-actions">${e.ref.startsWith('s:')&&e.id?itemTrackButtonHTML(e.id)||'':''}${actions}</div></div>`;
   }
   function detailHTML(t,e){
     if(!e)return emptyDetail(t);
@@ -256,17 +256,17 @@
   {EmberwildSteps.wrap('setTokenSort','inventory-grid',base=>function(v){const ok=base(v);if(ok)tokenSortKey=v;return ok;});}
   function stackTools(t){
     const opts={materials:[['kind','種類'],['name','名稱'],['qty','數量']],gems:[['kind','種類'],['tier','等級'],['qty','數量']],items:[['kind','種類'],['name','名稱'],['qty','數量']]}[t.id];
-    if(t.id==='gems'&&gemMulti){const c=gemCounts(),n=Object.values(c).reduce((a,b)=>a+b,0),q=n?globalThis.gemSalvageQuote?.(c):null;
+    if(t.id==='gems'&&gemMulti){const c=gemCounts(),n=Object.values(c).reduce((a,b)=>a+b,0),q=n?gemSalvageQuote(c):null;
       return batchBar('批次分解寶石',{count:`${long('批次分解 · ')}已選 ${n}${long(' 顆')}${q?` · ${q.dust}${long(' 寶石')}粉塵`:''}`,
         conditions:choose('依等級',gemTier,[anyOption('等級','全部等級'),['1','1 階'],['2','2 階'],['3','3 階']],'setGemBatchTier(this.value)')+batchButton(`選取${long('符合條件')}`,'pickGemBatch(false)')+batchButton('全選','pickGemBatch(true)'),
         actions:batchButton('清除','clearGemBatch()',{off:!n})+batchButton(`${long('批次')}分解`,'requestGemBatchSalvage()',{off:!n,danger:true})+batchButton('取消','toggleGemBatch()'),
         note:'選取的格子整格分解；分解前會顯示明細並確認。'});}
     let html=opts?`<div class="bag-actions">${t.id==='gems'?'<button type="button" onclick="openTownHub(\'materials\')">寶石製作／分解</button>':''}${choose('排序',stackSort[t.id],opts,'setBagStackSort(this.value)')}`:'<div class="bag-actions">';
     if(t.id==='items'){
-      const target=pageHero('equipment')||party.members[0],heroes=typeof enlistedHeroes==='function'?enlistedHeroes():party.members;
+      const target=pageHero('equipment')||party.members[0],heroes=enlistedHeroes();
       if(heroes.length>1)html+=`<label class="bag-field"><span>使用角色</span><select aria-label="使用角色" onchange="selectPageHero('equipment',parseMemberKey(this.value))">${heroes.map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${attr(characterName(h))}</option>`).join('')}</select></label>`;
       html+=`<span class="small bag-supply">${attr(characterName(target))}目前藥水效果：<span class="supply-countdown" data-job="${memberKey(target)}">${attr(supplyStatus(target)||'無')}</span></span>`;
-      const v=globalThis.EmberwildRegionVouchers?.ledger?.()?.stacks||[];if(v.length>1)html+=`<button type="button" onclick="useRegionVouchers('all')">一鍵使用全部收益券</button>`;
+      const v=EmberwildRegionVouchers.ledger()?.stacks||[];if(v.length>1)html+=`<button type="button" onclick="useRegionVouchers('all')">一鍵使用全部收益券</button>`;
     }
     return html+'</div>';
   }
@@ -295,7 +295,7 @@
     const side=cmp?`<section class="inventory-compare-pane bag-compare-pane" aria-label="與目前穿戴比較" data-key="${attr([e.g.id,e.g.plus||0,party.members[0].equipped.join(',')].join('|'))}"><h3>與目前穿戴比較</h3>${cmp}</section>`:'';
     const note=filtered?`<p class="small bag-filter-note">篩選中：顯示 ${list.length} 格</p>`:'';
     // The only general way into the enhancement window, so it stands in the page heading on every bag tab.
-    const enhance=typeof openEnhanceWindow==='function'?`<button type="button" class="primary bag-enhance-open" onclick="openEnhanceWindow(${e?.g?`'${attr(e.g.id)}'`:''})">${svg('hammer',20)}<span>強化</span></button>`:'';
+    const enhance=`<button type="button" class="primary bag-enhance-open" onclick="openEnhanceWindow(${e?.g?`'${attr(e.g.id)}'`:''})">${svg('hammer',20)}<span>強化</span></button>`;
     return heading('INVENTORY / 全隊共用','背包',enhance)+`<section class="panel bag-panel gear-management-panel" data-bag-category="${t.id}">${tabsHTML(usage)}<div class="bag-toolbar"><div class="bag-meta">${usageHTML(t,usage)}<span class="bag-gold">◈ ${num(state.gold)} 金幣</span></div>${tools}</div>${full}${note}<div class="bag-layout${side?' has-compare':''}${floating?' is-full':''}"><div class="bag-grid-pane"><div class="bag-grid${batch?' is-batch':''}" role="group" aria-label="${t.label}格子">${cells}${empty(pad)}</div>${!list.length&&filtered?'<p class="empty">沒有符合條件的道具。</p>':''}</div>${floating?'':`<section class="inventory-detail-wrap bag-detail" aria-label="道具詳細資訊">${detailHTML(t,e)}</section>`}${side}</div></section>`;
   }
   /* ---------- gold slot expansion (10 slots per step, up to 1000 per tab) ---------- */

@@ -32,7 +32,7 @@
       if(pendingRender){
         pendingRender=false;pendingJournal=false;
         render();
-        globalThis.__EMBERWILD_AFTER_RENDER?.();
+        __EMBERWILD_AFTER_RENDER();
       }else if(pendingJournal){
         pendingJournal=false;
         refreshGlobalJournal();

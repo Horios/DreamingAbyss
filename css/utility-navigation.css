@@ -4,11 +4,10 @@
 #app .seconds-battle-header .seconds-toolbar-actions{flex-wrap:nowrap!important;width:100%;justify-content:stretch}
 #app .seconds-battle-header .seconds-toolbar-actions>button{flex:1 1 auto;min-width:0;padding:3px 4px!important;font-size:11px!important;gap:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .seconds-battle-header .seconds-toolbar-actions>button svg{width:14px!important;height:14px!important;flex-shrink:0}
-#app .inventory-category-tabs,#app .player-skill-class-tabs,#app .boss-class-tabs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-#app .inventory-category-tabs>button,#app .player-skill-class-tabs>button,#app .boss-class-tabs>button{min-height:44px!important;padding:4px 2px!important;white-space:nowrap}
+#app .inventory-category-tabs,#app .boss-class-tabs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#app .inventory-category-tabs>button,#app .boss-class-tabs>button{min-height:44px!important;padding:4px 2px!important;white-space:nowrap}
 #app .team-plan-panel .team-plan-card>.actions,#app .inventory-detail-actions,#app .worn-slot .actions{display:flex!important;flex-wrap:nowrap!important;gap:3px}
 #app .team-plan-panel .team-plan-card>.actions>button,#app .inventory-detail-actions>button,#app .worn-slot .actions>button{flex:1 1 auto;width:auto!important;min-width:0;grid-column:auto!important;padding:4px 3px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#app .gear-management-top .gear-management-toolbar{flex:1 1 100%;justify-content:stretch;gap:6px}#app .gear-management-toolbar button{flex:1 1 0;min-width:0;white-space:nowrap;margin-inline-start:0}
 }
 /* Pages adds a fixed version badge at the top right. Keep desktop utility
    buttons outside its footprint; phones already place the badge in normal flow. */

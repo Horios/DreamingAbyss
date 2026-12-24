@@ -11,15 +11,15 @@
  const key=e=>{if(e.id!=null)return String(e.id);if(!fallbackIds.has(e))fallbackIds.set(e,'visual-'+(++serial));return fallbackIds.get(e);};
  const finite=n=>Number.isFinite(Number(n))?Number(n):0;
  const NUMBER_FORMAT=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:1}),fmt=n=>NUMBER_FORMAT.format(n);
- function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;globalThis.EmberwildBattleEffects?.clear({keepFrame:true});}
+ function clear(){terminal=null;retainedField=null;previous.clear();flashes.clear();owner=party;openingAction=lastActionOrder.at(-1)||null;EmberwildBattleEffects.clear({keepFrame:true});}
  function finish(result){
   // Keep the actual array, including its final HP, even if result cleanup clears
   // the global foes binding. This is O(1), including during offline simulation.
   terminal={owner:party,units:foes,name:currentExplorationName(),result};
-  globalThis.__EMBERWILD_COMPANION_BATTLE_XP?.(result);
-  globalThis.__EMBERWILD_LEVEL_BATTLE_NOTE?.();
+  __EMBERWILD_COMPANION_BATTLE_XP(result);
+  __EMBERWILD_LEVEL_BATTLE_NOTE();
  }
- function snapshot(){return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.combat(snapshotCore):snapshotCore();}
+ function snapshot(){return EmberwildBattleConfiguration.combat(snapshotCore);}
  function snapshotCore(){
   if(owner!==party)clear();
   const ended=terminal?.owner===party&&(!foes.length||terminal.units===foes)?terminal:null;
@@ -42,7 +42,7 @@
  const MONSTER_PAINTINGS=new Set(['moss-slime','forest-wolf','lost-treant','ancient-warden','desert-viper','road-bandit','sand-vulture','ruin-golem']);
  function artwork(e){
   if(artworkOwner!==party){monsterArtwork.clear();usedArtwork.clear();artworkOwner=party;}
-  if(globalThis.EmberwildAvatars?.style==='artwork'){const id=String(e.monsterId||''),boss=e.kind==='boss';
+  if(EmberwildAvatars.style==='artwork'){const id=String(e.monsterId||''),boss=e.kind==='boss';
    if(MONSTER_PAINTINGS.has(id)){const file=id+(e.kind==='elite'&&!boss&&id!=='ancient-warden'&&id!=='ruin-golem'?'-elite':'');return `<img class="monster-img" src="data/art/monsters/${file}.webp?v=20261214-v0321" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r='1';this.src=this.src.split('?')[0]+'?v=20261214-v0321&r='+Date.now();}">`;}}
   const name=baseMonsterName(e);if(monsterArtwork.has(name))return monsterArtwork.get(name);
   let html=enemyArt(e);
@@ -90,7 +90,7 @@
    const name=ally?characterName(e):e.name+(names.get(e.name)>1?num:'');
    let node=nodes.get(row.id);
    if(!node){node=document.createElement('button');node.type='button';node.onclick=event=>{event?.stopPropagation();globalThis.EmberwildBattleSummary.showUnit(row.id,ally?'ally':'enemy');};node.dataset[attribute]=row.id;node.className='battle-enemy-icon'+(ally?' battle-ally-icon':'');node.innerHTML='<span class="enemy-icon-art"></span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">'+__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})+'</span>';}
-   const artKey=ally?EmberwildAvatars.resolvedId(e):[baseMonsterName(e),e.monsterId,e.kind,e.mat,e.element,e.icon,e.race,globalThis.EmberwildAvatars?.style].join('|');
+   const artKey=ally?EmberwildAvatars.resolvedId(e):[baseMonsterName(e),e.monsterId,e.kind,e.mat,e.element,e.icon,e.race,EmberwildAvatars.style].join('|');
    if(node.dataset.artKey!==artKey){node.querySelector('.enemy-icon-art').innerHTML=ally?EmberwildAvatars.battleArt(e):artwork(e);node.dataset.artKey=artKey;}
    const flash=ally?null:flashes.get(row.id),state=row.alive?(row.acting?'目前行動':'存活'):ally?'倒下':'已擊敗';
    node.classList.toggle('is-dead',!row.alive);node.classList.toggle('is-acting',row.acting);node.classList.toggle('is-boss',!ally&&e.kind==='boss');
@@ -110,14 +110,14 @@
   if(globalThis.__EMBERWILD_OFFLINE_SILENT||document.hidden)return;
   const summary=document.getElementById('battleSummary'),roster=document.getElementById('battleEnemyIcons'),allies=document.getElementById('battleAllyIcons'),journalIcons=document.getElementById('journalEnemyIcons');
   if(!party||!summary?.isConnected&&!roster?.isConnected&&!allies?.isConnected)return;
-  const s=globalThis.EmberwildBattleEffects?.present(snapshot())||snapshot(),event=sample(s,animate);
-  if(tab==='battle'&&!globalThis.EmberwildBattleEffects?.holdingEncounter&&foes.length){
+  const s=EmberwildBattleEffects.present(snapshot())||snapshot(),event=sample(s,animate);
+  if(tab==='battle'&&!EmberwildBattleEffects.holdingEncounter&&foes.length){
    const expected=[...s.allies,...s.units].map(r=>r.id).sort().join('|'),actual=[...document.querySelectorAll('.squad-field :is(.squad-allies,.squad-enemies) > .unit[data-combat-id]')].map(n=>n.dataset.combatId).sort().join('|');
    // The input guard may defer a page redraw until the current click/scroll
    // finishes. It already queues that redraw; recursively requesting it here
    // would keep observing the previous page and overflow the stack.
    // One redraw per mismatch: if the drawn units still differ afterwards, a second render would only repeat it.
-   if(actual!==expected){if(!resyncing&&!globalThis.isEmberwildUIInteracting?.()){resyncing=true;try{render();}finally{resyncing=false;}}return;}
+   if(actual!==expected){if(!resyncing&&!isEmberwildUIInteracting()){resyncing=true;try{render();}finally{resyncing=false;}}return;}
   }
   const status=s.result==='victory'?'戰鬥勝利':s.result==='wipe'?'戰鬥失敗':!s.total?(running?'搜尋敵人':'尚未探索'):!running?'戰鬥暫停':$('modal')?.open?'視窗暫停':event||'戰鬥中';
   if(summary){
@@ -134,7 +134,7 @@
   if(roster)updateRoster(roster,s);
   if(allies)updateRoster(allies,s,true);
   if(journalIcons)updateRoster(journalIcons,s);
-  globalThis.EmberwildBattleEffects?.sync(s);
+  EmberwildBattleEffects.sync(s);
  }
  // The inspector reads the exact combat unit, never a catalogue-only replacement.
  const pct=n=>fmt(finite(n)*100)+'%';
@@ -192,7 +192,7 @@
    const unit=!party?null:ally?heroes().find(h=>heroKey(h)===String(id)):(ended?.units||foes).find(e=>key(e)===String(id));
    return unit&&finite(unit.hp)>0?{shield:Math.max(0,finite(unit.shield)),statuses:statusList({id:String(id),unit},ally)}:null;
   };
-  return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.combat(read):read();
+  return EmberwildBattleConfiguration.combat(read);
  }
  function statusGroups(id,side){
   const d=statusUnit(id,side);if(!d)return [];
@@ -248,7 +248,7 @@
  // The statuses shown on one unit. inspect() adds its stats and skill texts; the status icons need only this list.
  function statusList(row,ally){
   const u=row.unit,statuses=[];
-  for(const h of heroes())for(const sk of globalThis.EmberwildCompanionRuntime?.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
+  for(const h of heroes())for(const sk of EmberwildCompanionRuntime.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
    statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h),sourceType:'passive',passiveId:sk.id,passiveEffects:sk.effects||[]});
   }
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
@@ -260,11 +260,11 @@
     :(effectLabels[e.kind]||e.kind)+' '+valText;
    statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup','poison','blind'].includes(e.kind)?'debuff':'buff',detail,remaining:Number.isFinite(e.actionsLeft)?null:Math.max(0,e.until-partyClock),time:Number.isFinite(e.actionsLeft)?(e.kind==='blind'?'剩 '+e.actionsLeft+' 次普攻':'剩 '+e.actionsLeft+' 次行動'):null,actions:Number.isFinite(e.actionsLeft)?e.actionsLeft:undefined,source:source?characterName(source):(e.sourceName||''),sourceType:'effect',effectKind:e.kind});
   }
-  for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
+  for(const e of EmberwildStatusCombatState.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
    const api=globalThis.EmberwildStatuses;
    statuses.push({name:e.name,polarity:api.polarity(e.definition),detail:api.tooltip(e.definition),remaining:e.definition.permanent?null:api.remainingTurns(e),time:e.definition.permanent?'永久':null,uses:e.remainingUses,source:e.sourceName,sourceType:'custom',statusId:e.statusId,definition:e.definition});
   }
-  if(!ally)for(const [kind,c] of Object.entries(globalThis.EmberwildControlState?.states?.[u.id]||{}))if(c&&(c.turns===undefined||c.turns>0)){
+  if(!ally)for(const [kind,c] of Object.entries(EmberwildControlState.states?.[u.id]||{}))if(c&&(c.turns===undefined||c.turns>0)){
    const bits=[];if(c.shield!==undefined)bits.push('變形護盾 '+fmt(c.shield));if(c.slowPct!==undefined)bits.push('速度降低 '+pct(c.slowPct));if(c.damageReduction!==undefined)bits.push('傷害降低 '+pct(c.damageReduction));if(c.skipChance!==undefined)bits.push('無法行動機率 '+pct(c.skipChance));if(c.basicAttackBonus!==undefined)bits.push('普攻加成 '+pct(c.basicAttackBonus));
    const taunted=kind==='rage'&&Number.isInteger(c.tauntHeroJob),byActions=taunted||kind==='polymorph';
    const T=globalThis.EmberwildControlText,full=kind==='frost'&&T?T.frost(c.slowPct):kind==='freeze'&&T?T.freeze():'';
@@ -288,9 +288,9 @@
     const a=EmberwildSkillSystem.adapterFor(sk,u.job),configured=(sk.type==='support'?u.supportSlots:sk.type==='proc'?u.procSlots:u.active)?.includes(sk.id),box=sk.type==='support'?supportCooldowns:actorCooldowns;
     skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||EmberwildSecondsUI.detail(sk,u)),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
    }
-   for(const sk of globalThis.EmberwildCompanionRuntime?.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
+   for(const sk of EmberwildCompanionRuntime.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
   }else{
-   const assignment=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===u.monsterId)?.skillAssignments||[],box=globalThis.EmberwildEnemyCombatState?.pack()?.[u.id]||{};
+   const assignment=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===u.monsterId)?.skillAssignments||[],box=EmberwildEnemyCombatState.pack()?.[u.id]||{};
    for(const a of assignment){
     const sk=sharedSkillById(a.skillId);if(!sk)continue;
     const configured=sk.meta?.partnerId==null&&u.lv>=(sk.requiredLevel||0)+1&&sharedSkillScopeAllowsEnemy(sk.usageScope,u.kind);
@@ -300,7 +300,7 @@
    if(trait)skills.push({id:trait.id,name:trait.title,type:'passive',configured:true,remaining:0,cooldown:0,detail:trait.summary});
   }
   statuses.push(...statusList(row,ally));
-  const controls=globalThis.EmberwildControlState?.states?.[u.id]||{},max=ally?v.hp:row.max,hp=Math.max(0,Math.min(max,finite(u.hp)));
+  const controls=EmberwildControlState.states?.[u.id]||{},max=ally?v.hp:row.max,hp=Math.max(0,Math.min(max,finite(u.hp)));
   const same=rows.filter(x=>x.unit.name===u.name),name=ally?characterName(u):u.name+(same.length>1?same.indexOf(row)+1:'');
   return {id:row.id,side:ally?'ally':'enemy',name,level:u.lv,kind:ally?(u.companionId===undefined?'主角':'夥伴'):({normal:'普通怪物',elite:'菁英怪物',boss:'BOSS',final:'最終 BOSS'}[u.kind]||'怪物'),alive:hp>0,hp,max,shield:Math.max(0,finite(u.shield)),controlShield:Math.max(0,finite(controls.polymorph?.shield)),element:ally?weaponElement(u):u.element,race:ally?null:u.race,stats:{...v},skills,statuses};
  }
@@ -313,7 +313,7 @@
   // Allies show attack speed percent with the resulting interval and frequency; enemies keep their speed.
   const ally=d.side==='ally',statNames={atk:'攻擊力',def:'防禦力',...(ally?{}:{speed:'速度'}),crit:'暴擊率',critDamage:'暴擊傷害',pierce:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避率',elementBonus:'全屬性增傷',bossDamage:'BOSS 增傷'},ratios=new Set(['crit','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage']);
   const statRows=Object.entries(statNames).map(([k,n])=>[n,ratios.has(k)?pct(d.stats[k]):fmt(finite(d.stats[k]))]);
-  if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h&&typeof heroSpeedSummary==='function'){const a=heroSpeedSummary(h);statRows.splice(2,0,['速度',EmberwildActionSpeed.formatPct(a.bonusPct)],['行動間隔',a.intervalSeconds.toFixed(3)+' 秒'],['行動頻率',a.actionsPerSecond.toFixed(3)+' 次／秒'],['最小行動間隔',a.minIntervalSeconds.toFixed(3)+' 秒']);}}
+  if(ally){const h=party?.members.find(x=>heroKey(x)===d.id);if(h){const a=heroSpeedSummary(h);statRows.splice(2,0,['速度',EmberwildActionSpeed.formatPct(a.bonusPct)],['行動間隔',a.intervalSeconds.toFixed(3)+' 秒'],['行動頻率',a.actionsPerSecond.toFixed(3)+' 次／秒'],['最小行動間隔',a.minIntervalSeconds.toFixed(3)+' 秒']);}}
   for(const [k,label,names] of [['elementDamage','屬性增傷',ELEMENTS],['resist','屬性抗性',ELEMENTS],['raceDamage','種族增傷',RACES]])for(const [target,value] of Object.entries(d.stats[k]||{}))statRows.push([(names[target]||target)+' · '+label,pct(value)]);
   const labels={active:'主動',proc:'普攻觸發',support:'主動',passive:'被動'},polarity={buff:'增益',debuff:'減益',neutral:'狀態'};
   const modal=$('modal');modal.classList.remove('battle-status-dialog');modal.classList.add('battle-unit-dialog');
@@ -329,7 +329,7 @@
  // Moves the old cards' portraits and running effect nodes into a freshly built field.
  function adoptField(oldField,freshField){
   if(!freshField||!oldField)return;
-  if(globalThis.EmberwildBattleEffects?.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length){if(freshField!==oldField)freshField.replaceWith(oldField);return;}
+  if(EmberwildBattleEffects.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length){if(freshField!==oldField)freshField.replaceWith(oldField);return;}
   const cards=new Map([...oldField.querySelectorAll('.unit[data-combat-id]')].map(n=>[n.dataset.combatId,n]));
   for(const fresh of freshField.querySelectorAll('.unit[data-combat-id]')){
    const old=cards.get(fresh.dataset.combatId);if(!old||old===fresh)continue;
@@ -359,7 +359,7 @@
   const effectNodes=[...old.childNodes].filter(n=>!now.includes(n));old.replaceChildren(...next,...effectNodes);
  }
  function patchField(oldField,freshField){
-  if(globalThis.EmberwildBattleEffects?.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length)return true;
+  if(EmberwildBattleEffects.holdingEncounter||terminal?.owner===party&&!foes.length&&terminal.units.length)return true;
   if(unitIds(oldField)!==unitIds(freshField))return false;
   patchNode(oldField,freshField);return true;
  }
@@ -382,7 +382,7 @@
  const liveParts=rest=>LIVE_PARTS.map(([part])=>rest.match(part)?.[0]||'');
  const stageStatic=rest=>LIVE_PARTS.reduce((html,[part])=>html.replace(part,m=>m.match(LEVEL)?.[0]||''),rest.replace(HEADING_CLOCK,'$1').replace(STAGE_PACING,''));
  let stageLive=[];
- const stageKey=()=>{try{const rest=tab==='battle'&&party?splitBattleView(battleView()).rest:null;stageLive=rest===null?[]:liveParts(rest);return rest===null?null:stageStatic(rest);}catch{return null;}};
+ const stageKey=()=>{try{const rest=tab==='battle'&&party?splitBattleView(battleView()).rest:null;stageLive=rest===null?[]:liveParts(rest);return rest===null?null:stageStatic(rest);}catch(error){console.warn('戰鬥畫面產生失敗',error);return null;}};
  function patchLiveParts(parts){
   let changed=false;
   parts.forEach((html,i)=>{
@@ -391,7 +391,7 @@
    const box=document.createElement('template');box.innerHTML=html;node.replaceWith(box.content);changed=true;
   });
   stageLive=parts;
-  if(changed){globalThis.refreshDropPacingStatus?.();globalThis.refreshSideDock?.();}
+  if(changed){refreshDropPacingStatus();refreshSideDock();}
  }
  EmberwildSteps.wrap('render','battle-summary',renderBase=>function(...args){
   if(globalThis.__EMBERWILD_OFFLINE_SILENT)return renderBase(...args);
@@ -410,9 +410,9 @@
  // redrawing the whole app. A full redraw took 50–90ms per action, which froze the damage numbers and
  // charge bars on every hit. Any change elsewhere on the battle page falls back to render().
  globalThis.refreshBattleStage=function(){
-  if(globalThis.__EMBERWILD_OFFLINE_SILENT||tab!=='battle'||!party||stageRest===null||globalThis.isEmberwildUIInteracting?.())return false;
+  if(globalThis.__EMBERWILD_OFFLINE_SILENT||tab!=='battle'||!party||stageRest===null||isEmberwildUIInteracting())return false;
   const oldField=document.querySelector('#app .squad-field');if(!oldField)return false;
-  let parts;try{parts=splitBattleView(battleView());}catch{return false;}
+  let parts;try{parts=splitBattleView(battleView());}catch(error){console.warn('戰鬥畫面產生失敗',error);return false;}
   if(parts){const clock=parts.rest.match(HEADING_CLOCK);parts.live=liveParts(parts.rest);parts.rest=stageStatic(parts.rest);parts.clock=clock?.[0]?.replace(/<[^>]+>/g,'')??null;}
   if(!parts||parts.rest!==stageRest)return false;
   const template=document.createElement('template');template.innerHTML=parts.field;
@@ -436,5 +436,5 @@
  function refreshJournalOnly(){skipJournalSync=true;try{refreshGlobalJournal();}finally{skipJournalSync=false;}}
  // The shared timeline publishes each visible event through render/journal.
  // Do not rescan all portraits on its idle 50ms scheduling checks.
- EmberwildSteps.wrap('tick','battle-summary',tickBase=>function(...args){const out=tickBase(...args);if(!globalThis.EmberwildOffline)sync();return out;});
+ EmberwildSteps.wrap('tick','battle-summary',tickBase=>function(...args){const out=tickBase(...args);return out;});
 })();

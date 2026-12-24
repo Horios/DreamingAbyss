@@ -63,7 +63,7 @@ function migrateEquipmentManaAffixes(list){
 }
 function migrateCurrentEquipmentMana(){
   if(state?.bag)migrateEquipmentManaAffixes(state.bag);
-  if(typeof inlineAffixDrafts!=='undefined')for(const [key,list] of inlineAffixDrafts){
+  for(const [key,list] of inlineAffixDrafts){
     const id=String(key).replace(/^shared:/,''),g=state?.bag?.find(x=>x.id===id);
     inlineAffixDrafts.set(key,list.map(a=>convertLegacyManaAffix(a,g)));
   }
@@ -94,7 +94,7 @@ globalThis.equipmentComparison=function(h,g,position=null){
   return rows;
   };
   // Compare current inventory values, even while combat uses its encounter snapshot.
-  return globalThis.__EMBERWILD_TEAM_EQUIPMENT?.withLiveEquipment(compare)??compare();
+  return __EMBERWILD_TEAM_EQUIPMENT.withLiveEquipment(compare)??compare();
 };
 
 // Test JSON accepts fixedEffects (1–5 rows) and transparently migrates legacy exclusive / mana / form fields.
@@ -143,7 +143,7 @@ globalThis.modeAffixes=function(g,mode){if(mode===0)return;const c=GAMEPLAY_SETT
 globalThis.bossGear=function(mi,job=state.job,mode=state.difficulty||0){let family=regionFamily(mi),ranks=GS('equipment.boss.affixRankByDifficulty',[2,2,3]),g=gear(bossEquipmentSlot(family),mode===2?3:2,job);delete g.form;delete g.formJob;delete g.weaponType;/* 與讀檔時的整理一致：首領裝備沒有外型資料 */g.boss=family;g.region=mi;g.difficulty=mode;g.name=gearName(g);g.affix[0]={type:4,rank:ranks[mode]??2,skill:family,value:(GS('equipment.boss.skillEffectByDifficulty',[30,40,55])[mode]??30)};return g;};
 globalThis.craftBoss=function(mi,job=state.job){if(!Number.isInteger(job)||!CLASSES[job]||!canVisit(mi))return;let mode=state.difficulty||0,mat=bossMaterial(mi,mode),cost=Math.round(GS('equipment.boss.craftGold',250)*(mode+1)),needMat=Math.max(0,Math.round(GS('equipment.boss.craftMaterialCount',5)));if(state.gold<cost||(state.materials[mat]||0)<needMat)return toast('金幣或對應難度的 BOSS 素材不足');if(state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再製作');state.gold-=cost;state.materials[mat]=(state.materials[mat]||0)-needMat;addGear(bossGear(mi,job,mode));save();render();toast('已製作'+MODES[mode].name+' BOSS 專屬裝備');};
 
-function enhance(id){ensureBoard();const g=findGear(id);if(!g||g.plus>=RULES.enhanceMax)return;if(!canEnhance(g))return toast('材料不足：'+upgradeCostText(g));const c=upgradeMaterials(g),ether=state.materials['以太鍛鐵']||0;state.ore-=c.ore;state.dust-=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether-c.ether;const oldProgress=party?.progressStats?JSON.parse(JSON.stringify(party.progressStats)):null,oldBoard=JSON.parse(JSON.stringify(playerHero().board));g.plus++;globalThis.recordEnhancement?.(g.plus);if(!save()){if(oldProgress)party.progressStats=oldProgress;playerHero().board=oldBoard;g.plus--;state.ore+=c.ore;state.dust+=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether;return;}render();toast('已強化至 +'+g.plus);}
+function enhance(id){ensureBoard();const g=findGear(id);if(!g||g.plus>=RULES.enhanceMax)return;if(!canEnhance(g))return toast('材料不足：'+upgradeCostText(g));const c=upgradeMaterials(g),ether=state.materials['以太鍛鐵']||0;state.ore-=c.ore;state.dust-=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether-c.ether;const oldProgress=party?.progressStats?JSON.parse(JSON.stringify(party.progressStats)):null,oldBoard=JSON.parse(JSON.stringify(playerHero().board));g.plus++;recordEnhancement(g.plus);if(!save()){if(oldProgress)party.progressStats=oldProgress;playerHero().board=oldBoard;g.plus--;state.ore+=c.ore;state.dust+=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether;return;}render();toast('已強化至 +'+g.plus);}
 
 // The setting names are the reverse of the items: the tier/quality/enhancement amount (the ore* settings) is now 粉塵 and the small fixed
 // amount (the dust* settings) is 鍛鐵. Item-specific salvage rules keep exactly what they configure.

@@ -9,12 +9,12 @@
   function panelHTML() {
     const h = playerHero();
     if (!h || h.companionId !== undefined) return '';
-    const lp = globalThis.EmberwildStages?.characterLevelProgress?.(h) || { level: 1, maxLevel: 10, current: 0, next: 120, capped: false, pct: 0 };
-    const cap = globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h) || 1;
+    const lp = EmberwildStages.characterLevelProgress(h) || { level: 1, maxLevel: 10, current: 0, next: 120, capped: false, pct: 0 };
+    const cap = EmberwildStages.equipmentSkillSlotCap(h) || 1;
     const rows = GAMEPLAY_SETTINGS.progression?.characterLevel?.classBonus || [];
     const perLevel = rows[h.job] || { hp: 5, atk: 1, def: 1 };
-    const totalBonus = typeof characterLevelBonus === 'function' ? characterLevelBonus(h) : { hp: 0, atk: 0, def: 0 };
-    const slotted = globalThis.__EMBERWILD_SKILLS?.gearSkillSlots?.(h) || [];
+    const totalBonus = characterLevelBonus(h);
+    const slotted = __EMBERWILD_SKILLS.gearSkillSlots(h) || [];
     const mCfg = GAMEPLAY_SETTINGS.progression?.characterLevel || {};
     const normalXp = Math.max(0, Math.floor(Number(mCfg.monsterKillXp ?? 1)));
     const eliteXp = Math.max(0, Math.floor(Number(mCfg.eliteKillXp ?? 3)));

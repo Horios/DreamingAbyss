@@ -5,7 +5,7 @@
   const isActive=()=>!!party&&running&&!$('modal')?.open;
   function session(){if(!party)return null;return party.combatSession??={idleTimeMs:0,reportPaused:false,filter:'all'};}
   function syncCombatClock(now=Date.now()){
-    if(globalThis.EmberwildOffline)return EmberwildOffline.sync(now);
+    return EmberwildOffline.sync(now);
     if(clockParty===party&&wasActive&&party){const s=session(),elapsed=Math.max(0,now-lastClockAt);s.idleTimeMs=Math.min(Number.MAX_SAFE_INTEGER,s.idleTimeMs+elapsed);const elemental=party.members.map(h=>api.ELEMENTAL_TYPES.flatMap(k=>api.buffRows(h[k])).filter(b=>b.enabled));api.consume(party,elapsed);party.members.forEach((h,i)=>{if(elemental[i].some(b=>!b.enabled))withHero(h,clampVitals);});}
     const active=isActive();
     if(clockParty===party){
@@ -86,7 +86,7 @@
       if(time)time.textContent=timeText(api.remainingMs(b));if(status)status.textContent=boostState(b);
       if(button){button.disabled=api.remainingMs(b)<=0;button.textContent=b.enabled?'停用':'啟用';button.setAttribute('aria-pressed',String(!!b.enabled));button.setAttribute('onclick',"setTimedBoostEnabled('"+key+"',"+!b.enabled+")");}
     }
-    globalThis.refreshExplorationStatus?.();
+    refreshExplorationStatus();
   }
   // Persist the last settled cursor; the offline runtime retains wall-clock debt.
   addEventListener('pagehide',()=>{syncCombatClock();save();wasActive=false;});

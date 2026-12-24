@@ -33,7 +33,7 @@
  const OPTIONAL_LIMITS={averageMinutes:['無樣本時平均試算分鐘數',60,720]};
  const VOUCHER_LIMITS={ticketMinutes:['每張收益券分鐘數',5,240],sampleMinutes:['收益樣本分鐘數',10,240],maxGapMinutes:['樣本中斷容許分鐘數',1,60]};
  function voucherSettings(){
-  const raw=typeof GS==='function'?GS('rewards.regionVouchers',null):null,out={...VOUCHER_DEFAULTS};
+  const raw=GS('rewards.regionVouchers',null),out={...VOUCHER_DEFAULTS};
   if(raw&&typeof raw==='object'){for(const k of [...Object.keys(VOUCHER_LIMITS),...Object.keys(OPTIONAL_LIMITS)])if(Number.isInteger(raw[k]))out[k]=raw[k];if(typeof raw.chargePotions==='boolean')out.chargePotions=raw.chargePotions;}
   return out;
  }
@@ -73,7 +73,7 @@
  }
  // One key per distinct gear outcome: kind | slot | tier | quality rank | power tier | job | boss item | skill | sockets.
  function gearKey(g){
-  const token=!!globalThis.EmberwildTokens?.isToken(g);
+  const token=!!EmberwildTokens.isToken(g);
   return [token?'token':'gear',g.slot??'',token?(g.rar??0):gearQualityRank(g),g.job??'',g.boss!==undefined?'boss':'',g.skillId?'skill':'',g.skillSockets?.count||0].join('|');
  }
  // Enough of a defeated enemy to roll its item loot again: catalog id | kind | level | source material.
@@ -85,8 +85,8 @@
  // 'online' records totals and samples; 'offline' only samples the first 30 minutes of one absence
  // (identified by its offline window) when the region lacks 30 minutes of online records.
  function mode(key){
-  if(!party||globalThis.isEmberwildTitleOpen?.())return null;
-  if(!globalThis.EmberwildOffline?.replaying)return 'online';
+  if(!party||isEmberwildTitleOpen())return null;
+  if(!EmberwildOffline.replaying)return 'online';
   const window=party.offlineExploration?.offlineWindow?.capAt??null;
   if(window===null)return null;
   if(P().averageWindow===window)return 'average';

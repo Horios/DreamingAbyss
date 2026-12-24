@@ -6,6 +6,7 @@ function runtime({saveFails=false,renderFails=false}={}){
  const ctx={state:hero,party:{members:[hero],selected:0},equipment:()=>[],inlineAffixDrafts:new Map(),affixDraftKey:g=>g.id,
   __EMBERWILD_TEAMS:{capture(){},build:()=>build,player:()=>hero,busy:()=>false},
   EmberwildTeams:{copy:structuredClone,references:()=>[],clearReferences(){}},
+  __EMBERWILD_STORY:{protectedGear:()=>false},__EMBERWILD_CAN_SELL_GEAR:()=>true,__EMBERWILD_EQUIPMENT_SKILLS:{refund(){}},
   ensureBoard(){},findGear:id=>hero.bag.find(g=>g.id===id),equipmentSellPrice:()=>10,healingInventory:()=>inv,
   partyMember:()=>hero,stats:()=>({hp:10}),toast(){},confirm:()=>true,
   save(){if(saveFails)return false;persisted=structuredClone(hero);return true;},render(){if(renderFails)throw Error('render failed');}};

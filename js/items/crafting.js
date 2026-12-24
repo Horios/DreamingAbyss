@@ -5,11 +5,11 @@
  // 重繪後保留捲動位置（頁面與主欄）。
  const keepRender=()=>{const sel=()=>[document.scrollingElement,...document.querySelectorAll('.layout>main,#app main,#modal')];const tops=sel().map(e=>e?e.scrollTop:0);render();sel().forEach((e,i)=>{if(e&&tops[i]!=null&&e.scrollTop!==tops[i])e.scrollTop=tops[i];});};
  function quote(n=amount){const r=recipe(),h=playerHero(),max=Math.max(0,Math.min(Math.floor((h?.dust||0)/r.dust),Math.floor((h?.ore||0)/r.ore),Math.floor((LIMIT-(h?.materials?.['以太鍛鐵']||0))/r.quantity)));return {max,n,dust:r.dust*n,ore:r.ore*n,output:r.quantity*n,ok:Number.isSafeInteger(n)&&n>0&&n<=max};}
- globalThis.setCraftingSection=v=>{if(!['materials','boss'].includes(v))return;if(v==='boss'&&globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('bossCraft')){toast(EmberwildStages.requirementText('bossCraft'));return;}section=v;keepRender();};
+ globalThis.setCraftingSection=v=>{if(!['materials','boss'].includes(v))return;if(v==='boss'&&!EmberwildStages.isUnlocked('bossCraft')){toast(EmberwildStages.requirementText('bossCraft'));return;}section=v;keepRender();};
  globalThis.setCraftingAmount=v=>{const n=v==='max'?quote().max:Number(v);amount=Number.isSafeInteger(n)&&n>=1?n:1;keepRender();};
  globalThis.craftEtherIron=function(n=amount){
   if(busy||!party||!state)return false;const q=quote(Number(n));if(!q.ok){toast('材料不足、製作數量無效或產物庫存已達上限');return false;}
-  busy=true;const h=playerHero(),before={dust:h.dust,ore:h.ore,materials:{...h.materials},inventory:globalThis.EmberwildItems?.snapshot()};
+  busy=true;const h=playerHero(),before={dust:h.dust,ore:h.ore,materials:{...h.materials},inventory:EmberwildItems.snapshot()};
   try{h.dust-=q.dust;h.ore-=q.ore;h.materials['以太鍛鐵']=(h.materials['以太鍛鐵']||0)+q.output;if(save()!==true)throw Error('製作結果未能儲存，材料已還原');}
   catch(e){if(before.inventory)EmberwildItems.restore(before.inventory);h.dust=before.dust;h.ore=before.ore;for(const k of Object.keys(h.materials))delete h.materials[k];Object.assign(h.materials,before.materials);toast(e.message);return false;}finally{busy=false;}
   keepRender();toast('製作完成：以太鍛鐵 ×'+q.output);return true;
@@ -17,8 +17,8 @@
  /* Gem craft and salvage: pick a gem from a bag-style picker, then an amount (same layout as 以太鍛鐵). */
  const gemCraft={up:{gem:null,tier:2,amount:1},sal:{gem:null,amount:1}};
  const gemHave=i=>state.gems[i]||0;
- function gemMax(kind,i){if(kind==='up')return i===null?0:(globalThis.gemCraftQuote?.(i,gemCraft.up.tier,1)?.max||0);if(i===null||!(gemHave(i)>0))return 0;return gemHave(i);}
- function gemValid(kind,i){if(kind==='up')return i!==null&&i>=0&&i<GEM_KINDS;if(i===null||!(gemHave(i)>0))return false;return (globalThis.gemSalvageQuote?.({[i]:1})?.dust||0)>0;}
+ function gemMax(kind,i){if(kind==='up')return i===null?0:(gemCraftQuote(i,gemCraft.up.tier,1)?.max||0);if(i===null||!(gemHave(i)>0))return 0;return gemHave(i);}
+ function gemValid(kind,i){if(kind==='up')return i!==null&&i>=0&&i<GEM_KINDS;if(i===null||!(gemHave(i)>0))return false;return (gemSalvageQuote({[i]:1})?.dust||0)>0;}
  function gemSync(kind){const c=gemCraft[kind];if(!gemValid(kind,c.gem))c.gem=null;const m=gemMax(kind,c.gem);if(c.amount>Math.max(1,m))c.amount=Math.max(1,m);}
  globalThis.openCraftGemPicker=function(kind){
   if(!gemCraft[kind])return false;const up=kind==='up',list=up?GEMS.map((g,i)=>i).filter(i=>i<GEM_KINDS):GEMS.map((g,i)=>i).filter(i=>gemValid(kind,i));
@@ -53,7 +53,7 @@
  ];
  let blessingAmount=1;
  function blessingQuote(n=blessingAmount){
-  const have=k=>typeof materialCount==='function'?materialCount(k):Number(playerHero()?.materials?.[k])||0;
+  const have=k=>materialCount(k);
   const maxByMat=Math.min(...BLESSING_RECIPE.map(r=>Math.floor(have(r.material)/r.qty)));
   const max=Math.max(0,Math.min(maxByMat,Math.floor(LIMIT-have(BLESSING_ITEM))));
   const valid=Number.isSafeInteger(n)&&n>0&&n<=max;
@@ -68,13 +68,13 @@
   const q=blessingQuote(Number(n));
   if(!q.ok){toast('荒野素材不足、製作數量無效或庫存已達上限');return false;}
   busy=true;
-  const h=playerHero(),before={materials:{...h.materials},inventory:globalThis.EmberwildItems?.snapshot?.()};
+  const h=playerHero(),before={materials:{...h.materials},inventory:EmberwildItems.snapshot()};
   try{
    for(const r of q.rows)h.materials[r.material]=Math.max(0,(h.materials[r.material]||0)-r.needTotal);
    h.materials[BLESSING_ITEM]=(h.materials[BLESSING_ITEM]||0)+q.output;
    if(save()!==true)throw Error('製作結果未能儲存，素材已還原');
   }catch(e){
-   if(before.inventory&&globalThis.EmberwildItems)EmberwildItems.restore(before.inventory);
+   if(before.inventory)EmberwildItems.restore(before.inventory);
    for(const k of Object.keys(h.materials))delete h.materials[k];
    Object.assign(h.materials,before.materials);
    toast(e.message);return false;

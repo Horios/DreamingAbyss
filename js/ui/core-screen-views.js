@@ -4,7 +4,7 @@ function battleShieldValue(target){
   if(!target)return 0;
   if(target===state)return Math.max(0,Number(state.shield)||0);
   const own=Math.max(0,Number(target.shield)||0);
-  const polymorph=Math.max(0,Number(globalThis.EmberwildControlState?.states?.[target.id]?.polymorph?.shield)||0);
+  const polymorph=Math.max(0,Number(EmberwildControlState.states?.[target.id]?.polymorph?.shield)||0);
   return Math.max(own,polymorph);
 }
 function battleHealthMeter(hp,max,shield=0){
@@ -31,10 +31,10 @@ function creationSkillPreview(job){
 
 function renderPage(){if(!state){$('app').innerHTML=`<section class="start"><span class="eyebrow">DREAMING ABYSS · 選擇你的遠征者</span><div class="cards">${CLASSES.map((c,i)=>`<article class="card"><div class="class-art">${pixel(i)}</div><h2>${c.name}</h2><span class="tag">${c.main}</span><p>${c.desc}</p>${creationSkillPreview(i)}<button class="primary" onclick="requestHeroName(${i},true)">選擇${c.name}</button></article>`).join('')}</div></section>`;return;}
 $('wallet').textContent=`◈ ${state.gold.toLocaleString()} 金幣`;
-const legacyNavigation=[['battle','荒野探索'],['statistics','戰鬥統計'],['roster','隊伍編成'],['partnerRoster','夥伴名冊'],['character','角色能力'],['skills','技能'],['equipment','背包'],['worn','裝備與信物'],['crafting','製作'],['story','主要任務'],['quests','委託'],['shop','商店'],['guide','冒險指南']].map(([id,name])=>`<button data-page="${id}" class="${tab===id?'active':''}" onclick="setTab('${id}')"><span>${name}</span>${globalThis.numberBadgeHTML?.(id)||''}</button>`).join('');
-const navigationHTML=globalThis.gameNavigationHTML?.(tab)||legacyNavigation;
+const legacyNavigation=[['battle','荒野探索'],['statistics','戰鬥統計'],['roster','隊伍編成'],['partnerRoster','夥伴名冊'],['character','角色能力'],['skills','技能'],['equipment','背包'],['worn','裝備與信物'],['crafting','製作'],['story','主要任務'],['quests','委託'],['shop','商店'],['guide','冒險指南']].map(([id,name])=>`<button data-page="${id}" class="${tab===id?'active':''}" onclick="setTab('${id}')"><span>${name}</span>${numberBadgeHTML(id)||''}</button>`).join('');
+const navigationHTML=gameNavigationHTML(tab)||legacyNavigation;
 const view={battle:battleView,roster:rosterView,partnerRoster:globalThis.partnerRosterView,character:characterView,skills:skillsView,talents:globalThis.talentTreeView,equipment:equipmentView,worn:wornEquipmentView,crafting:globalThis.craftingView,story:globalThis.storyView,quests:questView,achievements:globalThis.achievementsView,mailbox:globalThis.mailboxView,shop:shopView,guide:guideView,options:globalThis.optionsView||guideView}[tab]||battleView;
-$('app').innerHTML=`<div class="layout"><aside><section class="adventurer-summary" aria-label="主角進度"><h2>${esc(characterName(playerHero()))}</h2><p class="small">${esc(CLASSES[playerHero().job].name)}</p>${playerProgressView('sidebar')}</section><nav>${navigationHTML}</nav><div class="aside-foot">累計擊敗 ${state.totalKills} 隻<br>自動儲存 · 每 5 秒</div></aside><main>${globalThis.gameSubtabsHTML?.(tab)||''}${tutorial()}${view()}</main>${sharedBattleJournal()}</div>`;globalThis.EmberwildPageMarks?.sync();}
+$('app').innerHTML=`<div class="layout"><aside><section class="adventurer-summary" aria-label="主角進度"><h2>${esc(characterName(playerHero()))}</h2><p class="small">${esc(CLASSES[playerHero().job].name)}</p>${playerProgressView('sidebar')}</section><nav>${navigationHTML}</nav><div class="aside-foot">累計擊敗 ${state.totalKills} 隻<br>自動儲存 · 每 5 秒</div></aside><main>${gameSubtabsHTML(tab)||''}${tutorial()}${view()}</main>${sharedBattleJournal()}</div>`;globalThis.EmberwildPageMarks?.sync();}
 function setTab(t){tab=t;render();}
 function heading(k,t,right=''){return `<div class="heading"><div><div class="eyebrow">${k}</div><h1>${t}</h1></div>${right}</div>`;}
 
@@ -55,8 +55,8 @@ function modePicker(){if(DIFFICULTY_OPEN.length<2)return '';let mode=state.diffi
 // Unified Character Level progress bar.
 function playerProgressView(context){
  const h=playerHero();if(!h)return '';
- const lp=globalThis.EmberwildStages?.characterLevelProgress?.(h)||(()=>{const p=globalThis.__EMBERWILD_CHARACTER_LEVEL?.levelProgress?.(characterXp(h))||{level:1,max:10,current:0,next:120};return {level:p.level,maxLevel:p.max,current:p.current,next:p.next,capped:p.level>=p.max,pct:p.level>=p.max?100:Math.min(100,(p.current/Math.max(1,p.next))*100)};})();
- const cap=globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h)||1;
+ const lp=EmberwildStages.characterLevelProgress(h)||(()=>{const p=__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h))||{level:1,max:10,current:0,next:120};return {level:p.level,maxLevel:p.max,current:p.current,next:p.next,capped:p.level>=p.max,pct:p.level>=p.max?100:Math.min(100,(p.current/Math.max(1,p.next))*100)};})();
+ const cap=EmberwildStages.equipmentSkillSlotCap(h)||1;
  const label=lp.capped?'人物等級已達上限':`${lp.current.toLocaleString()} / ${lp.next.toLocaleString()} EXP`;
  return `<div class="player-progress player-progress-${context}" data-character-level="${lp.level}"><span class="player-progress-level" title="人物等級與裝備技能格上限">人物等級 Lv.${lp.level} · 技能格 ${cap}</span><div class="player-exp-bar" role="progressbar" aria-label="人物等級經驗" aria-valuemin="0" aria-valuemax="${lp.capped?1:Math.max(1,lp.next)}" aria-valuenow="${lp.capped?1:Math.min(lp.current,lp.next)}" aria-valuetext="${label}"><div class="player-exp-fill" style="width:${lp.pct}%"></div><span class="player-exp-text">${label}</span></div></div>`;
 }

@@ -23,8 +23,8 @@
   return true;
  }
  function gearSkillCap(h){
-  if(globalThis.EmberwildStages?.equipmentSkillSlotCap)return EmberwildStages.equipmentSkillSlotCap(h);
-  const lv=Math.max(1,typeof characterLevel==='function'?Number(characterLevel(h)):1);
+  if(EmberwildStages.equipmentSkillSlotCap)return EmberwildStages.equipmentSkillSlotCap(h);
+  const lv=Math.max(1,Number(characterLevel(h)));
   return lv>=20?3:lv>=10?2:1;
  }
  function wornGearSkillIds(h){
@@ -52,9 +52,9 @@
   if(!sk||sk.disabled||!sk.jobs.includes(h.job)||sk.partnerId!=null&&sk.partnerId!==h.companionId)return false;
   if(legacyMember(h))return false;
   // A skill extracted onto a companion's worn token is usable by that companion, whatever its class.
-  if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h)===sk.id)return true;
+  if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&__EMBERWILD_TOKEN_SKILL(h)===sk.id)return true;
   const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
-  if(companion(h)){const p=globalThis.EmberwildCompanionRuntime?.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
+  if(companion(h)){const p=EmberwildCompanionRuntime.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
   const adapter=M.adapterFor(sk,h.job),key=`${h.job}:${adapter.kind}:${adapter.kind==='core'?sk.id:adapter.index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
   const gates=sk.unlockConditions||{};
   if(!unlocked&&(gates.characterLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;
@@ -63,7 +63,7 @@
   if(row&&treeRowMet(h,r,row))return true;
   for(const src of sk.sources){
    if(src.level&&!levelRequirementMet(h,src.level))continue;
-   if(src.type==='quest'){if(src.rewardOnly){if(h.acquiredSkillIds?.includes(sk.id))return true;continue;}const qs=src.questIds||sk.unlockConditions?.quests||['tutorial'];const required=qs.length?qs:['tutorial'];if(required.every(q=>q==='tutorial'?player()?.tutorial>=3||party?.story?.quests?.goddess_intro?.done||!!globalThis.__EMBERWILD_STORY?.tutorialDone?.():player()?.claimed?.includes(q)||party?.story?.quests?.[q]?.done)||h.acquiredSkillIds?.includes(sk.id))return true;}
+   if(src.type==='quest'){if(src.rewardOnly){if(h.acquiredSkillIds?.includes(sk.id))return true;continue;}const qs=src.questIds||sk.unlockConditions?.quests||['tutorial'];const required=qs.length?qs:['tutorial'];if(required.every(q=>q==='tutorial'?player()?.tutorial>=3||party?.story?.quests?.goddess_intro?.done||!!__EMBERWILD_STORY.tutorialDone():player()?.claimed?.includes(q)||party?.story?.quests?.[q]?.done)||h.acquiredSkillIds?.includes(sk.id))return true;}
    if(src.type==='equipment'&&worn(h).some(g=>g.skillId===sk.id)){
     const slotted=Array.isArray(h.gearSkillSlots)?h.gearSkillSlots:syncGearSkillSlots(h);
     if(slotted.includes(sk.id))return true;
@@ -102,7 +102,7 @@
   wornCache.delete(h);
   h.passiveEnabled??={};
   if(companion(h)){for(const sk of system.definitions)if(sk.type==='passive'&&learned(h,sk)&&!Object.hasOwn(h.passiveEnabled,sk.id))h.passiveEnabled[sk.id]=true;delete h.disabledCompanionSkills;return projectHero(h);}
-  globalThis.__EMBERWILD_EQUIPMENT_SKILLS?.refresh(h);
+  __EMBERWILD_EQUIPMENT_SKILLS.refresh(h);
   syncGearSkillSlots(h);
   const first=!h.skillLoadout;h.skillLoadout??=legacyLoadout(h);
   const slots=emptyLoadout(h),seen=new Set();
@@ -178,7 +178,7 @@
  // Skills unlock by character level; gaining a level refreshes the projection (cached while simulating).
  globalThis.__EMBERWILD_SKILL_REFRESH=function(){
   const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;
-  const key=cache?JSON.stringify([party.members.map(h=>[memberKey(h),h.job,h.advanced,h.equipped,h.acquiredSkillIds,globalThis.characterLevel?.(h)??1]),T()?.build()?.permanent.unlocks]):null;
+  const key=cache?JSON.stringify([party.members.map(h=>[memberKey(h),h.job,h.advanced,h.equipped,h.acquiredSkillIds,characterLevel(h)??1]),T()?.build()?.permanent.unlocks]):null;
   if(!cache||cache.skillParty!==party||cache.skillProjection!==key){refreshAll();if(cache){cache.skillParty=party;cache.skillProjection=key;}}
  };
  EmberwildSteps.wrap('save','skill-system-runtime',oldSave=>function(...args){refreshAll();return oldSave(...args);});
@@ -187,14 +187,14 @@
   const sk=byId.get(id);if(id!==null&&(!sk||slotType(sk)!==type||!learned(h,sk)||(M.adapterFor(sk,h.job).kind==='core'?oldCoreMissing(h,sk.id,true):oldSupportMissing(h,M.adapterFor(sk,h.job).index,true)).length))return false;
   const old=copy(h.skillLoadout);for(const list of Object.values(h.skillLoadout))for(let n=0;n<list.length;n++)if(id!==null&&list[n]===id)list[n]=null;
   h.skillLoadout[type][slot]=id;projectHero(h);
-  if(save()===false){h.skillLoadout=old;projectHero(h);T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;
+  if(save()===false){h.skillLoadout=old;projectHero(h);T()?.capture();return false;}EmberwildBattleConfiguration.notify();render();return true;
  };
- globalThis.setPassiveSkillEnabled=function(id,enabled){const h=party?.members[0],sk=byId.get(id);if(!h||sk?.type!=='passive'||!learned(h,sk)||typeof enabled!=='boolean')return false;h.passiveEnabled??={};const old=h.passiveEnabled[id],hp=h.hp;h.passiveEnabled[id]=enabled;if(!globalThis.EmberwildBattleConfiguration?.pending())h.hp=Math.min(h.hp,stats(h).hp);if(save()===false){h.hp=hp;if(old===undefined)delete h.passiveEnabled[id];else h.passiveEnabled[id]=old;T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;};
+ globalThis.setPassiveSkillEnabled=function(id,enabled){const h=party?.members[0],sk=byId.get(id);if(!h||sk?.type!=='passive'||!learned(h,sk)||typeof enabled!=='boolean')return false;h.passiveEnabled??={};const old=h.passiveEnabled[id],hp=h.hp;h.passiveEnabled[id]=enabled;if(!EmberwildBattleConfiguration.pending())h.hp=Math.min(h.hp,stats(h).hp);if(save()===false){h.hp=hp;if(old===undefined)delete h.passiveEnabled[id];else h.passiveEnabled[id]=old;T()?.capture();return false;}EmberwildBattleConfiguration.notify();render();return true;};
  
  globalThis.socket=()=>false;
  globalThis.toggleGearSkillSlot=function(skillId){
   const h=player();if(!h||companion(h))return false;
-  if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('gearSkillSlot')){toast(EmberwildStages.requirementText('gearSkillSlot'));return false;}
+  if(!EmberwildStages.isUnlocked('gearSkillSlot')){toast(EmberwildStages.requirementText('gearSkillSlot'));return false;}
   const available=wornGearSkillIds(h);
   if(!available.includes(skillId)){toast('需先穿戴附帶此技能的裝備');return false;}
   const cap=gearSkillCap(h);
@@ -210,7 +210,7 @@
   h.gearSkillSlots=next;h.gearSkillSlotsManual=true;
   refreshHero(h);
   if(save()===false){h.gearSkillSlots=oldSlots;h.gearSkillSlotsManual=oldManual;refreshHero(h);return false;}
-  globalThis.EmberwildBattleConfiguration?.notify?.();
+  EmberwildBattleConfiguration.notify();
   render();
   toast(idx>=0?'已卸下裝備技能':'已裝載至裝備技能格');
   return true;

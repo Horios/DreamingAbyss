@@ -20,7 +20,7 @@
     if(!valid(id))return false;
     selected=id;document.documentElement.dataset.uiTheme=id;
     refreshChoices();
-    try{localStorage.setItem(storageKey,id);}catch{globalThis.toast?.('配色已套用，但瀏覽器無法保存，下次開啟需重新選擇。');}
+    try{localStorage.setItem(storageKey,id);}catch{toast('配色已套用，但瀏覽器無法保存，下次開啟需重新選擇。');}
     return true;
   };
   globalThis.uiThemeOptionsView=function(){

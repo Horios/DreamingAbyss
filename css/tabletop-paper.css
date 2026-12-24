@@ -141,8 +141,7 @@ header{
 #wallet{color:var(--gold)!important;font-weight:700}
 
 #app>.layout>aside,
-:root[data-menu-position] #app>.layout>aside,
-.party-picker{
+:root[data-menu-position] #app>.layout>aside{
   background-color:var(--chrome)!important;
   background-image:
     linear-gradient(180deg,rgba(255,252,244,.35),rgba(0,0,0,.04)),
@@ -193,12 +192,6 @@ body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{
   color:var(--gold)!important;
   border:1.5px solid var(--gold)!important;
   box-shadow:0 2px 6px rgba(58,42,22,.18)!important;
-}
-.journal-toolbar-tip{
-  background:var(--panel)!important;
-  color:var(--text)!important;
-  border:1.5px solid var(--line-strong)!important;
-  box-shadow:0 6px 18px rgba(48,36,20,.22)!important;
 }
 
 /* ============================================================================
@@ -441,17 +434,12 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 #app .bag-detail,
 #app .bag-filters,
 #app .inventory-compare-pane,
-:root .inventory-master-pane,
 :root .inventory-detail-wrap{
   background-color:var(--surface)!important;
   background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
   background-size:320px 320px!important;
   border:1.5px solid var(--line-strong)!important;
   box-shadow:inset 0 2px 5px rgba(68,52,32,.12)!important;
-}
-:root .inventory-master-heading{
-  background:var(--chrome)!important;
-  border-bottom:1.5px solid var(--line-strong)!important;
 }
 
 /* Worn Equipment Slot Housing & Die-Cut Equipment Plaques (「裝備材質」) */
@@ -566,7 +554,6 @@ button.item-slot:not(.item-slot-empty):hover,
 .skill-gem-icon .item-art-img{width:28px;height:28px}
 .enhance-item-frame .item-art-img{width:64px;height:64px}
 .enhance-target .enhance-item-frame .item-art-img{width:46px;height:46px}
-.enhance-worn button .item-art-img{width:30px;height:30px}
 .enhance-pick .item-art-img{width:36px;height:36px}
 .enhance-gem .item-art-img,
 .enhance-socket .item-art-img{width:36px;height:36px}
@@ -694,13 +681,11 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 #app .skill-cell-proc{--skill-color:#9e6218}
 #app .skill-cell-passive{--skill-color:#266b43}
-#app .skill-slot,
 .skill-available-item,
 .skill-pick,
 .passive-manager-row,
 #app .skill-page .skill-new-guide,
 #app .skill-catalog-page .skill-catalog-detail,
-.skill-list-row,
 .team-skill-row,
 .team-plan-card{
   background-color:var(--surface)!important;
@@ -716,8 +701,7 @@ button.item-slot:not(.item-slot-empty):hover,
   color:var(--text-soft)!important;
   border:1.5px solid var(--line-strong)!important;
 }
-.player-skill-class-tabs{background:transparent!important}
-.skill-icon-tooltip,.lv-icon-tooltip,.skill-rules-help::after{
+.skill-rules-help::after{
   background:var(--panel)!important;
   color:var(--text)!important;
   border:1.5px solid var(--line-strong)!important;
@@ -725,9 +709,7 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 
 /* Forge, Enhance Window & Crafting Altar Sockets */
-.forge-preview,.forge-action,.forge-detail-pane,.forge-power-reroll,.inline-affix-comparison,
-.lv-card,.level-dev-box,.skill-level-row,.lv-icon-box,.heal-auto-row,
-.inventory-control-fold,.inventory-control-fold[open]>summary{
+.heal-auto-row{
   background-color:var(--surface)!important;
   background-image:url('../data/art/ui/tabletop-parchment.webp')!important;
   background-size:320px 320px!important;
@@ -743,7 +725,7 @@ button.item-slot:not(.item-slot-empty):hover,
   border-bottom:1.5px solid var(--line-strong)!important;
   color:var(--text)!important;
 }
-.enhance-side-block,.enhance-box{
+.enhance-box{
   background:var(--panel)!important;
   border:1.5px solid var(--line)!important;
 }
@@ -763,14 +745,12 @@ button.item-slot:not(.item-slot-empty):hover,
   border-style:solid!important;
   border-color:var(--item-quality-color)!important;
 }
-.enhance-item-name,.enhance-stars,.enhance-step{
+.enhance-item-name,.enhance-step{
   background:var(--panel)!important;
   border:1px solid var(--line)!important;
   border-radius:5px!important;
   color:var(--text)!important;
 }
-.enhance-stars span{color:var(--line)!important}
-.enhance-stars span.is-on{color:var(--gold)!important;text-shadow:none!important}
 .enhance-step{color:var(--gold)!important}
 .enhance-delta b,.enhance-rate li:first-child b{color:var(--positive)!important}
 .enhance-rate li:last-child b,.enhance-owned li.is-short b{color:var(--negative)!important}
@@ -812,7 +792,6 @@ button.item-slot:not(.item-slot-empty):hover,
 
 /* Stat Boxes, Tracked Items, Daily Commissions, Shop, Wishing Lake, Quests, Achievements, Save Slots */
 .stat-grid span,
-.detail-stat,
 .companion-key-stats span,
 .companion-extra-stats span,
 .companion-skill-slot-group,
@@ -821,7 +800,6 @@ button.item-slot:not(.item-slot-empty):hover,
 #app .tracked-items>li.tracked-item,
 #app .tracked-quests>li.tracked-quest,
 .shop-product-row,
-.account-item-row,
 .account-material-row,
 .equipment-shop-stage,
 .achievement-row,
@@ -945,23 +923,19 @@ button.item-slot:not(.item-slot-empty):hover,
   border:1px solid color-mix(in srgb,var(--line-strong) 55%,transparent)!important;
   border-image:none!important;
   border-radius:5px!important;
-  padding:3px 10px!important;
   color:var(--text)!important;
   font-weight:700;
   text-shadow:none!important;
   box-shadow:0 1px 3px rgba(42,30,16,.14);
 }
-#app .seconds-battlefield .seconds-field-foot,
-#app .seconds-battlefield .seconds-party-hp{
+#app .seconds-battlefield .seconds-field-foot{
   background:color-mix(in srgb,var(--panel) 88%,transparent)!important;
   border:1px solid color-mix(in srgb,var(--line-strong) 50%,transparent)!important;
   border-radius:6px!important;
-  padding:5px 10px!important;
   color:var(--text)!important;
   text-shadow:none!important;
 }
-#app .seconds-battlefield .seconds-side-note,
-#app .seconds-battlefield .seconds-party-hp small{
+#app .seconds-battlefield .seconds-side-note{
   color:var(--text-soft)!important;
   text-shadow:none!important;
 }
@@ -1089,10 +1063,6 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 
 /* Card inner padding gives generous breathing room inside the double cardstock border */
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{
-  padding:11px 13px 8px!important;
-  gap:5px!important;
-}
 
 /* Card Nameplate Header (centered printed tabletop banner cartouche) */
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title{
@@ -1101,13 +1071,10 @@ button.item-slot:not(.item-slot-empty):hover,
   flex:0 0 auto!important;
   flex-basis:auto!important;
   height:auto!important;
-  min-height:29px!important;
   max-height:none!important;
   align-items:center!important;
   justify-content:space-between!important;
   gap:6px!important;
-  margin:2px 0 4px!important;
-  padding:5px 10px!important;
   line-height:1.25!important;
   overflow:visible!important;
   border-radius:5px!important;
@@ -1139,21 +1106,18 @@ button.item-slot:not(.item-slot-empty):hover,
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img),
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-elite,
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-acting{
-  margin:2px auto 4px!important;
   background:
     radial-gradient(ellipse at 50% 42%,rgba(255,253,247,.75),rgba(224,210,182,.92) 100%),
     url('../data/art/ui/cardstock-linen.webp')!important;
   background-size:100% 100%,140px 140px!important;
   border:1.5px solid color-mix(in srgb,var(--card-accent,#6e5b41) 66%,#52402c)!important;
   border-radius:7px!important;
-  padding:4px!important;
   box-shadow:
     inset 0 2px 5px rgba(52,38,22,.24),
     inset 0 0 0 1px rgba(255,253,248,.65),
     0 1px 0 rgba(255,253,248,.92)!important;
 }
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:not(:has(img)){
-  margin:2px auto 4px!important;
   background:linear-gradient(180deg,#f5eedf 0%,#e5d9c0 100%)!important;
   border:1.5px solid #6e5b41!important;
   border-radius:7px!important;
@@ -1295,21 +1259,10 @@ button.item-slot:not(.item-slot-empty):hover,
 #app .unit-status-turns.is-actions{color:#9e4b14!important}
 #app .unit-status-turns.is-seconds{color:#1d5d8f!important}
 .battle-status-detail-item[data-polarity="debuff"] .battle-status-detail-row span{color:var(--negative)!important}
-.seconds-state{
-  background:var(--surface)!important;
-  color:var(--text-soft)!important;
-  border:1px solid var(--line)!important;
-}
-.seconds-state.buff{
-  color:var(--gold)!important;
-  border-color:var(--gold)!important;
-  background:color-mix(in srgb,var(--gold) 12%,var(--panel))!important;
-}
 
 /* --- CHARACTER CARDS ON OTHER PAGES (Class Select, Party, Companions, Bestiary) --- */
 .start .card,
 .companion-character-card,
-.roster-team-slot,
 .bestiary-card{
   background-color:var(--paper-card)!important;
   background-image:
@@ -1478,16 +1431,12 @@ button.item-slot:not(.item-slot-empty):hover,
 
 :root:not(#tabletop-none) .effect-quality-none{color:#72685b!important}
 :root:not(#tabletop-none) .effect-quality-0,
-:root:not(#tabletop-none) .rank-0,
 :root:not(#tabletop-none) .loot-rarity-0{color:#3c3226!important}
 :root:not(#tabletop-none) .effect-quality-1,
-:root:not(#tabletop-none) .rank-1,
 :root:not(#tabletop-none) .loot-rarity-1{color:#1f6b41!important}
 :root:not(#tabletop-none) .effect-quality-2,
-:root:not(#tabletop-none) .rank-2,
 :root:not(#tabletop-none) .loot-rarity-2{color:#1d5aa0!important}
 :root:not(#tabletop-none) .effect-quality-3,
-:root:not(#tabletop-none) .rank-3,
 :root:not(#tabletop-none) .loot-rarity-3{color:#966212!important}
 
 /* White gem icon contrast on light paper */
@@ -1501,11 +1450,8 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 
 /* Elements & Ratings */
-.element-fire,.event-damage{color:#9e3c1f!important}
-.element-ice{color:#1e5d87!important}
-.element-wind{color:#216840!important}
-.element-light,.event-loot{color:#8f6012!important}
-.element-shadow{color:#663c8c!important}
+.event-damage{color:#9e3c1f!important}
+.event-loot{color:#8f6012!important}
 .shop-poor{color:var(--negative)!important}
 .member-tags .member-rating-d{color:#6e6559!important}
 .member-tags .member-rating-c{color:#3d3428!important}
@@ -1520,7 +1466,6 @@ button.item-slot:not(.item-slot-empty):hover,
 /* Battle log rows & charts on parchment */
 .battle-log-line{color:var(--text)!important}
 .battle-log-line:not(.battle-log-empty)::before{box-shadow:none!important}
-.battle-log-line.log-kind-system{--vs-log:#7d7160}
 .battle-log-line.log-kind-encounter{--vs-log:#3f6382}
 .battle-log-line.log-kind-skill{--vs-log:#2b5fa3}
 .battle-log-line.log-kind-kill{--vs-log:#246e44}
@@ -1554,7 +1499,6 @@ button.item-slot:not(.item-slot-empty):hover,
   border-radius:3px;
 }
 .bar i{background:var(--progress-fill)!important}
-.bar.red i{background:#a84238!important}
 .bar.gold i{background:#a87822!important}
 .player-exp-bar{
   background:var(--progress-track)!important;
@@ -1563,20 +1507,20 @@ button.item-slot:not(.item-slot-empty):hover,
 .player-exp-fill{background:var(--progress-fill)!important}
 .player-exp-text{color:var(--progress-text)!important;font-weight:700}
 
-.buff-table th,.mode-table th,.equip-delta-table th{
+.equip-delta-table th{
   background:var(--chrome)!important;
   color:var(--text)!important;
   border-bottom:1.5px solid var(--line-strong)!important;
 }
-.buff-table td,.mode-table td,.equip-delta-table td{
+.equip-delta-table td{
   border-bottom:1px solid var(--ink-rule)!important;
 }
 
 /* Hover / Selected rows */
-.inventory-row:hover,.forge-gear-item:hover,.worn-character-item:hover,:root .inventory-list-item:hover{
+:root .inventory-list-item:hover{
   background:var(--control-hover)!important;
 }
-.map.selected,.map-list-row.selected,.forge-gear-item.selected,.worn-character-item.selected,:root .inventory-list-item.selected{
+.map.selected,:root .inventory-list-item.selected{
   background:var(--selected)!important;
   color:var(--text)!important;
   border-color:var(--primary)!important;
@@ -1655,7 +1599,6 @@ button.item-slot:not(.item-slot-empty):hover,
   color:var(--text)!important;
   box-shadow:inset 0 1px 3px rgba(64,48,28,.16);
 }
-.lv-bar-track,
 .class-level-bar,
 .boss-meter{
   background:var(--progress-track)!important;
@@ -1694,8 +1637,7 @@ button.item-slot:not(.item-slot-empty):hover,
   background-size:28px 28px,28px 28px,100% 100%,100% 100%!important;
 }
 :root[data-ui-theme="night"] header,
-:root[data-ui-theme="night"] #app>.layout>aside,
-:root[data-ui-theme="night"] .party-picker{
+:root[data-ui-theme="night"] #app>.layout>aside{
   background-color:var(--chrome)!important;
   background-image:linear-gradient(180deg,rgba(218,184,124,.07),rgba(0,0,0,.22))!important;
   border-color:var(--line-strong)!important;
@@ -1730,7 +1672,6 @@ button.item-slot:not(.item-slot-empty):hover,
     0 8px 22px rgba(0,0,0,.42)!important;
 }
 :root[data-ui-theme="night"] .stat-grid span,
-:root[data-ui-theme="night"] .detail-stat,
 :root[data-ui-theme="night"] .companion-key-stats span,
 :root[data-ui-theme="night"] .companion-extra-stats span,
 :root[data-ui-theme="night"] .companion-skill-slot-group,
@@ -1739,7 +1680,6 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] #app .tracked-items>li.tracked-item,
 :root[data-ui-theme="night"] #app .tracked-quests>li.tracked-quest,
 :root[data-ui-theme="night"] .shop-product-row,
-:root[data-ui-theme="night"] .account-item-row,
 :root[data-ui-theme="night"] .account-material-row,
 :root[data-ui-theme="night"] .equipment-shop-stage,
 :root[data-ui-theme="night"] .achievement-row,
@@ -1761,29 +1701,15 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] #app .bag-detail,
 :root[data-ui-theme="night"] #app .bag-filters,
 :root[data-ui-theme="night"] #app .inventory-compare-pane,
-:root[data-ui-theme="night"] .inventory-master-pane,
 :root[data-ui-theme="night"] .inventory-detail-wrap,
-:root[data-ui-theme="night"] #app .skill-slot,
 :root[data-ui-theme="night"] .skill-available-item,
 :root[data-ui-theme="night"] .skill-pick,
 :root[data-ui-theme="night"] .passive-manager-row,
 :root[data-ui-theme="night"] #app .skill-page .skill-new-guide,
 :root[data-ui-theme="night"] #app .skill-catalog-page .skill-catalog-detail,
-:root[data-ui-theme="night"] .skill-list-row,
 :root[data-ui-theme="night"] .team-skill-row,
 :root[data-ui-theme="night"] .team-plan-card,
-:root[data-ui-theme="night"] .forge-preview,
-:root[data-ui-theme="night"] .forge-action,
-:root[data-ui-theme="night"] .forge-detail-pane,
-:root[data-ui-theme="night"] .forge-power-reroll,
-:root[data-ui-theme="night"] .inline-affix-comparison,
-:root[data-ui-theme="night"] .lv-card,
-:root[data-ui-theme="night"] .level-dev-box,
-:root[data-ui-theme="night"] .skill-level-row,
-:root[data-ui-theme="night"] .lv-icon-box,
 :root[data-ui-theme="night"] .heal-auto-row,
-:root[data-ui-theme="night"] .inventory-control-fold,
-:root[data-ui-theme="night"] .inventory-control-fold[open]>summary,
 :root[data-ui-theme="night"] .mailbox-attachment,
 :root[data-ui-theme="night"] .bestiary-map-accordion,
 :root[data-ui-theme="night"] .story-window,
@@ -1896,7 +1822,6 @@ button.item-slot:not(.item-slot-empty):hover,
 }
 :root[data-ui-theme="night"] .start .card,
 :root[data-ui-theme="night"] .companion-character-card,
-:root[data-ui-theme="night"] .roster-team-slot,
 :root[data-ui-theme="night"] .bestiary-card,
 :root[data-ui-theme="night"] .character-full-portrait,
 :root[data-ui-theme="night"] #app .talent-root{
@@ -1954,16 +1879,12 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-2{--item-quality-color:#78b7f5}
 :root[data-ui-theme="night"]:not(#tabletop-none) .item-quality-3{--item-quality-color:#e8be62}
 :root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-0,
-:root[data-ui-theme="night"]:not(#tabletop-none) .rank-0,
 :root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-0{color:#e6dcc8!important}
 :root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-1,
-:root[data-ui-theme="night"]:not(#tabletop-none) .rank-1,
 :root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-1{color:#74cc92!important}
 :root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-2,
-:root[data-ui-theme="night"]:not(#tabletop-none) .rank-2,
 :root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-2{color:#78b7f5!important}
 :root[data-ui-theme="night"]:not(#tabletop-none) .effect-quality-3,
-:root[data-ui-theme="night"]:not(#tabletop-none) .rank-3,
 :root[data-ui-theme="night"]:not(#tabletop-none) .loot-rarity-3{color:#e8be62!important}
 :root[data-ui-theme="night"] .item-slot[data-item-kind="gem"][data-item-key="3"] .item-slot-art,
 :root[data-ui-theme="night"] .item-slot[data-item-kind="gem"][data-item-key="8"] .item-slot-art,
@@ -1973,11 +1894,8 @@ button.item-slot:not(.item-slot-empty):hover,
 :root[data-ui-theme="night"] .bag-cell[data-item-kind="gem"][data-item-key="13"] .bag-cell-art{
   color:#e8edf7!important;
 }
-:root[data-ui-theme="night"] .element-fire,:root[data-ui-theme="night"] .event-damage{color:#f08866!important}
-:root[data-ui-theme="night"] .element-ice{color:#7ec2f0!important}
-:root[data-ui-theme="night"] .element-wind{color:#78cc98!important}
-:root[data-ui-theme="night"] .element-light,:root[data-ui-theme="night"] .event-loot{color:#ebbf65!important}
-:root[data-ui-theme="night"] .element-shadow{color:#caa0f0!important}
+:root[data-ui-theme="night"] .event-damage{color:#f08866!important}
+:root[data-ui-theme="night"] .event-loot{color:#ebbf65!important}
 :root[data-ui-theme="night"] .member-tags .member-rating-d{color:#b9b0a2!important}
 :root[data-ui-theme="night"] .loot-fx-name{
   background-color:#2a221a!important;
@@ -2230,7 +2148,7 @@ button.item-slot:not(.item-slot-empty):hover,
     background:var(--panel)!important;
     border-color:var(--line-strong)!important;
   }
-  .mobile-journal-toggle,.mobile-loot-toggle{
+  .mobile-journal-toggle{
     background:var(--surface)!important;
     color:var(--text)!important;
     border-color:var(--line-strong)!important;
@@ -2334,10 +2252,9 @@ button.item-slot:not(.item-slot-empty):hover,
   padding-right:48px!important;
 }
 
-
 /* v0.312 探索區塊緊湊化：外觀不變，只收縮卡片內距、間距與標題列高度，讓戰場不需上下捲動。 */
 :root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit.seconds-stack>.seconds-face{padding:4px 13px 2px!important;gap:2px!important}
-:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title{min-height:22px!important;padding:2px 8px!important;margin:0 0 2px!important}
+:root:not(#tabletop-none) #app .seconds-battlefield .seconds-unit .unit-title{margin:0 0 2px!important}
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img),
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-elite,
 :root:not(#tabletop-none) #app .seconds-battlefield .battle-enemy-icon:has(img).is-acting,

@@ -11,7 +11,7 @@
   'use strict';
   const D=EmberwildDropRework,SLOT_NAMES=['武器','護甲','副手','飾品'];
   const clone=v=>JSON.parse(JSON.stringify(v));
-  const isToken=g=>!!globalThis.EmberwildTokens?.isToken(g);
+  const isToken=g=>!!EmberwildTokens.isToken(g);
   const hidden=g=>!!g?.unidentified;
   const unidentifiedName=g=>'未鑑定'+(SLOT_NAMES[g?.unidentified?.slot??g?.slot]||'裝備');
   globalThis.unidentifiedGearName=unidentifiedName;
@@ -41,15 +41,15 @@
   {
     EmberwildSteps.wrap('rollConfiguredDrops','drop-rework',base=>function(e,...args){
       const previous=lootContext;
-      lootContext={monsterId:e?.monsterId||(typeof resolveMonsterCatalogId==='function'?resolveMonsterCatalogId(e):null)||null,kind:e?.kind||'normal',difficulty:e?.difficulty||0,region:e?.region??party?.map??0,level:e?.lv??null};
+      lootContext={monsterId:e?.monsterId||(resolveMonsterCatalogId(e))||null,kind:e?.kind||'normal',difficulty:e?.difficulty||0,region:e?.region??party?.map??0,level:e?.lv??null};
       try{return base.call(this,e,...args);}finally{lootContext=previous;}
     });
   }
-  const isUniqueSkillGear=g=>!isToken(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
+  const isUniqueSkillGear=g=>!isToken(g)&&!!(EmberwildStages.isUniqueSkillGear(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
   EmberwildSteps.wrap('addGear','drop-rework',baseAddGear=>function(g,...args){
     if(g&&isUniqueSkillGear(g)&&!g.locked)g.locked=true;
     if(!lootContext||!g||hidden(g)||isToken(g))return baseAddGear.call(this,g,...args);
-    g.unidentified={version:1,slot:g.slot,level:typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g.equipmentLevel??null,source:{...lootContext},at:Date.now()};
+    g.unidentified={version:1,slot:g.slot,level:gearRequiredLevel(g),source:{...lootContext},at:Date.now()};
     // Journal lines written while the item is added name only the slot, never the quality or the item.
     const slotOnly=base=>(text,...rest)=>base(/背包已滿/.test(String(text))?text:'獲得 '+unidentifiedName(g),...rest);
     return EmberwildSteps.during({note:slotOnly},()=>baseAddGear.call(this,g,...args));
@@ -71,7 +71,7 @@
 
   /* ---------- actions blocked before identification ---------- */
   const refuse=()=>{toast('請先鑑定這件裝備');return false;};
-  const byId=id=>typeof findGear==='function'?findGear(id):null;
+  const byId=id=>findGear(id);
   {EmberwildSteps.wrap('eligibleWearers','drop-rework',base=>function(g,...args){return hidden(g)?[]:base.call(this,g,...args);});}
   const guard=(name,pick=args=>byId(args[0]))=>EmberwildSteps.wrap(name,'drop-rework',base=>function(...args){return hidden(pick(args))?refuse():base.apply(this,args);});
   for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','socketEquipmentGem','openInventoryWear'])guard(name);
@@ -90,7 +90,7 @@
     if(!list.length)return {count:0,byQuality:[0,0,0,0],exclusive:0};
     const saved=list.map(g=>[g,g.unidentified,!!g.locked]);
     for(const g of list){delete g.unidentified;g.identifiedAt=Date.now();if(isUniqueSkillGear(g))g.locked=true;}
-    if(save()===false){for(const [g,u,wasLocked] of saved){g.unidentified=u;delete g.identifiedAt;g.locked=wasLocked;}toast(typeof saveFailureText==='function'?saveFailureText():'無法儲存，未鑑定');return null;}
+    if(save()===false){for(const [g,u,wasLocked] of saved){g.unidentified=u;delete g.identifiedAt;g.locked=wasLocked;}toast(saveFailureText());return null;}
     const byQuality=[0,0,0,0];let exclusive=0;
     for(const g of list){byQuality[Math.max(0,Math.min(3,gearQualityRank(g)))]++;if(g.boss!==undefined||g.formJob===4||g.skillId)exclusive++;}
     return {count:list.length,byQuality,exclusive};

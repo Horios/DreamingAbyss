@@ -6,7 +6,7 @@
      in and out of battle, through EmberwildBattleEffects.quiet.
    - 古木之心 (passive effect key 'lowHpFullHeal', value = HP % threshold): when the wearer's HP falls below the threshold
      (including a hit that would be lethal) it is restored to full at once; the skill then waits timing.cooldownSeconds (60 s).
-     Checked after every enemy hit (EmberwildTokenRuntime.afterDamage) and on each tick for other damage sources.
+     Checked after every enemy hit (afterHeroDamage) and on each tick for other damage sources.
    Who has a gear skill: the wearer of an item whose skillId is that skill, or a companion whose token carries it
    (globalThis.__EMBERWILD_TOKEN_SKILL, installed by skill-extraction.js). */
 (()=>{
@@ -16,7 +16,7 @@
   function gearSkillIds(h){
     const out=new Set();if(!h)return out;
     for(const g of S()?.worn?.(h)||[])if(g?.skillId)out.add(g.skillId);
-    const token=globalThis.__EMBERWILD_TOKEN_SKILL?.(h);if(token)out.add(token);
+    const token=__EMBERWILD_TOKEN_SKILL(h);if(token)out.add(token);
     return out;
   }
   function regenPerSecond(h){
@@ -26,7 +26,7 @@
       if(S().passiveEnabled?.(h,id)===false)continue;
       for(const e of sk.effects||[])if(e.key==='regenPerSecond')total+=Number(e.value)||0;
     }
-    return total*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1);
+    return total*(Number(__EMBERWILD_TALENT_GEAR_SKILL_SCALE(h))||1);
   }
   // 古木之心: the strongest threshold among worn gear skills, and the cooldown of that skill.
   function revival(h){
@@ -34,7 +34,7 @@
     for(const id of gearSkillIds(h)){
       const sk=S()?.byId(id);if(!sk||sk.disabled||sk.type!=='passive')continue;
       if(S().passiveEnabled?.(h,id)===false)continue;
-      for(const e of sk.effects||[])if(e.key==='lowHpFullHeal'&&(!best||e.value>best.threshold))best={id,name:sk.name,threshold:Math.min(100,(Number(e.value)||0)*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1)),cooldown:Math.max(0,Number(sk.timing?.cooldownSeconds)||0)};
+      for(const e of sk.effects||[])if(e.key==='lowHpFullHeal'&&(!best||e.value>best.threshold))best={id,name:sk.name,threshold:Math.min(100,(Number(e.value)||0)*(Number(__EMBERWILD_TALENT_GEAR_SKILL_SCALE(h))||1)),cooldown:Math.max(0,Number(sk.timing?.cooldownSeconds)||0)};
     }
     return best;
   }
@@ -47,8 +47,7 @@
     note(characterName(h)+'・'+r.name+'：生命降到 '+r.threshold+'% 以下，立即恢復為滿血（冷卻 '+r.cooldown+' 秒）');
     return true;
   }
-  const tokenRuntime=globalThis.EmberwildTokenRuntime;
-  if(tokenRuntime?.afterDamage){const after=tokenRuntime.afterDamage;tokenRuntime.afterDamage=function(h,e,before,hp){const out=after.apply(this,arguments);if(before>0)checkRevival(h);return out;};}
+  EmberwildSteps.wrap('afterHeroDamage','gear-skills',base=>function(h,e,before,hp){base(h,e,before,hp);if(before>0)checkRevival(h);});
   globalThis.__EMBERWILD_GEAR_REGEN=function(delta){
     if(!party||!(delta>0))return;
     const apply=()=>{for(const h of heroes()){if(!(h.hp>0))continue;checkRevival(h);const r=regenPerSecond(h);if(r>0)h.hp=Math.min(stats(h).hp,h.hp+r*delta);}};
@@ -63,13 +62,13 @@
       if(S().passiveEnabled?.(h,id)===false)continue;
       for(const e of sk.effects||[])if(e.key==='smallPotionHealPct')total+=Number(e.value)||0;
     }
-    return total*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1);
+    return total*(Number(__EMBERWILD_TALENT_GEAR_SKILL_SCALE(h))||1);
   }
   globalThis.__EMBERWILD_SMALL_POTION_HEAL_PCT=smallPotionHealPct;
 
   function bind(e){
-    const T=globalThis.DreamingAbyssSecondsCombat?.timeline;
-    try{T.resetBar(e.id);return true;}catch{return false;}
+    const T=DreamingAbyssSecondsCombat.timeline;
+    if(!T?.has(e.id))return false;T.resetBar(e.id);return true;
   }
   const unitIdOf=x=>x&&(Object.hasOwn(x,'job')?heroKey(x):x.id);
   function applyPoison(target,{name='中毒',skill='poison',source=null,sourceKey=null,sourceName='',duration=5,flatDamage=0,maxHpPct=0,maxDamage=Infinity,tickInterval=1}={}){
@@ -138,13 +137,13 @@
     if(!e||!h||!(h.hp>0))return;
     if(e.monsterId==='desert-viper'){
       if(Math.random()<0.5){
-        applyPoison(h,{name:'中毒',skill:'enemy-viper-poison',source:e.id,sourceName:globalThis.combatEnemyName?.(e)||e.name,duration:5,flatDamage:1,tickInterval:1});
-        note((globalThis.combatEnemyName?.(e)||e.name)+' 的毒液使 '+characterName(h)+' 中毒（每秒 1 點傷害，持續 5 秒）','enemyDamage');
+        applyPoison(h,{name:'中毒',skill:'enemy-viper-poison',source:e.id,sourceName:combatEnemyName(e)||e.name,duration:5,flatDamage:1,tickInterval:1});
+        note((combatEnemyName(e)||e.name)+' 的毒液使 '+characterName(h)+' 中毒（每秒 1 點傷害，持續 5 秒）','enemyDamage');
       }
     }else if(e.monsterId==='sand-vulture'){
       if(Math.random()<0.3){
-        applyBlind(h,{name:'致盲',skill:'enemy-vulture-blind',source:e.id,sourceName:globalThis.combatEnemyName?.(e)||e.name,actionsLeft:1});
-        note((globalThis.combatEnemyName?.(e)||e.name)+' 揚起風沙，使 '+characterName(h)+' 陷入致盲（下次普攻不造成傷害）','enemyDamage');
+        applyBlind(h,{name:'致盲',skill:'enemy-vulture-blind',source:e.id,sourceName:combatEnemyName(e)||e.name,actionsLeft:1});
+        note((combatEnemyName(e)||e.name)+' 揚起風沙，使 '+characterName(h)+' 陷入致盲（下次普攻不造成傷害）','enemyDamage');
       }
     }
   };
@@ -156,7 +155,7 @@
     for(const h of heroes()){
       if(!gearSkillIds(h).has('pickpocket'))continue;
       if(S().passiveEnabled?.(h,'pickpocket')===false)continue;
-      const scale=Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1;
+      const scale=Number(__EMBERWILD_TALENT_GEAR_SKILL_SCALE(h))||1;
       const goldEff=(sk.effects||[]).find(x=>x.key==='killBonusGoldChance');
       const matEff=(sk.effects||[]).find(x=>x.key==='killBonusMaterialChance');
       const goldChance=Math.max(0,Math.min(1,((Number(goldEff?.value)||30)*scale)/100));
@@ -175,13 +174,13 @@
   EmberwildSteps.wrap('performHeroBasic','gear-skills',basicBase=>function(h){
     if(h&&h.hp>0&&consumeBlind(heroKey(h))){
       const target=foes.find(enemyAvailableForSingleTarget)||null;
-      globalThis.EmberwildBattleEffects?.result('evade',target||h,h,{label:'致盲・未命中'});
+      EmberwildBattleEffects.result('evade',target||h,h,{label:'致盲・未命中'});
       note(characterName(h)+' 因致盲，普通攻擊未造成傷害（致盲解除）','playerDamage');
       return;
     }
     return basicBase(h);
   });
-  const gearSkillScale=h=>Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1;
+  const gearSkillScale=h=>Number(__EMBERWILD_TALENT_GEAR_SKILL_SCALE(h))||1;
   EmberwildSteps.wrap('castPartySkill','gear-skills',castBase=>function(h,id,v){
     const sk=S()?.byId?.(id);
     if(!sk||!['haste','bind','poison','blind','partyShield'].includes(sk.systemEffect))return castBase(h,id,v);
@@ -189,14 +188,14 @@
     const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
     if(sk.systemEffect==='haste'){
       const key=heroKey(h);effects=effects.filter(e=>!(e.target===key&&e.kind===HASTE&&e.skill===sk.id));
-      const pct=EmberwildActionSpeed.checkPct(Math.round(sk.speedPct*(Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1)*100)/100);
+      const pct=EmberwildActionSpeed.checkPct(Math.round(sk.speedPct*(Number(__EMBERWILD_TALENT_GEAR_SKILL_SCALE(h))||1)*100)/100);
       effects.push({source:memberKey(h),skill:sk.id,target:key,kind:HASTE,value:pct,until:partyClock+sk.duration,name:HASTE_NAME});
       note(characterName(h)+'・'+sk.name+'：獲得「'+HASTE_NAME+'」，速度 +'+pct+'%，持續 '+sk.duration+' 秒');
     }else if(sk.systemEffect==='bind'){
       const e=alive[Math.floor(Math.random()*alive.length)];bind(e);
-      note(characterName(h)+'・'+sk.name+' → '+(globalThis.combatEnemyName?.(e)||e.name)+' 被綑綁，普通攻擊重新蓄力');
+      note(characterName(h)+'・'+sk.name+' → '+(combatEnemyName(e)||e.name)+' 被綑綁，普通攻擊重新蓄力');
     }else if(sk.systemEffect==='poison'){
-      const pool=typeof singleTargetEnemyPool==='function'?singleTargetEnemyPool():alive;
+      const pool=singleTargetEnemyPool();
       const target=pool[0];if(!target)return false;
       const profileV=v||battleStats(h);
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
@@ -205,9 +204,9 @@
       if(target.hp>0){
         applyPoison(target,{name:'中毒',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),duration:dur,maxHpPct:poisonPct,maxDamage:poisonCap,tickInterval:1});
       }
-      note(characterName(h)+'・'+sk.name+' → '+(globalThis.combatEnemyName?.(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（中毒 '+dur+' 秒，每秒 '+Number((poisonPct*100).toFixed(2))+'% 最大生命、上限 '+poisonCap+' 點）':''),'playerDamage');
+      note(characterName(h)+'・'+sk.name+' → '+(combatEnemyName(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（中毒 '+dur+' 秒，每秒 '+Number((poisonPct*100).toFixed(2))+'% 最大生命、上限 '+poisonCap+' 點）':''),'playerDamage');
     }else if(sk.systemEffect==='blind'){
-      const pool=typeof singleTargetEnemyPool==='function'?singleTargetEnemyPool():alive;
+      const pool=singleTargetEnemyPool();
       const target=pool[0];if(!target)return false;
       const profileV=v||battleStats(h);
       const crit=Math.random()<((Number(profileV.crit)||0)+(Number(sk.baseCritRate)||0));
@@ -215,14 +214,14 @@
       if(target.hp>0){
         applyBlind(target,{name:'致盲',skill:sk.id,source:memberKey(h),sourceKey:memberKey(h),sourceName:characterName(h),actionsLeft:1});
       }
-      note(characterName(h)+'・'+sk.name+' → '+(globalThis.combatEnemyName?.(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（附加致盲 ×1）':''),'playerDamage');
+      note(characterName(h)+'・'+sk.name+' → '+(combatEnemyName(target)||target.name)+' '+combatHitText(target,dealt,crit)+(target.hp>0?'（附加致盲 ×1）':''),'playerDamage');
     }else if(sk.systemEffect==='partyShield'){
       const allies=living();if(!allies.length)return false;
       const profileV=v||battleStats(h);
       const SY=EmberwildSkillSystem,amount=Math.max(SY.SHIELD_MIN,Math.round((profileV.atk*(Number(sk.power)||0)+profileV.hp*SY.SHIELD_HP_RATIO)*gearSkillScale(h)));
       for(const ally of allies){
         applyPureShield(ally,amount);
-        globalThis.EmberwildBattleEffects?.result?.('shield',ally,h,{amount});
+        EmberwildBattleEffects.result('shield',ally,h,{amount});
       }
       note(characterName(h)+'・'+sk.name+' → 全隊獲得護盾 '+amount);
     }

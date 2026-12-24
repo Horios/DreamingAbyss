@@ -9,16 +9,16 @@
 const REMOVED_CRAFT_MATERIALS=new Set(['紅色草','藍色草','紅色草泥','小蟲','清水','藥水瓶']);
 const SLIM_REMOVED_FORM_IDS=new Set(['job0-slot0-form1','job0-slot1-form1','job1-slot0-form1','job1-slot1-form1','job2-slot0-form2','job2-slot1-form1','job3-slot0-form1','job3-slot0-form2','job3-slot1-form0','job3-slot1-form1']);
 const SLIM_ARMOR_BY_CLASS=['iron-armor','cloth-robe','leather-vest','cloth-robe'];
-function slimFormRef(id){if(typeof ITEM_FORMS==='undefined')return null;for(let group=0;group<ITEM_FORMS.length;group++)for(let slot=0;slot<(ITEM_FORMS[group]||[]).length;slot++){const index=(ITEM_FORMS[group][slot]||[]).findIndex(f=>f?.id===id);if(index>=0)return {group,slot,index,form:ITEM_FORMS[group][slot][index]};}return null;}
+function slimFormRef(id){for(let group=0;group<ITEM_FORMS.length;group++)for(let slot=0;slot<(ITEM_FORMS[group]||[]).length;slot++){const index=(ITEM_FORMS[group][slot]||[]).findIndex(f=>f?.id===id);if(index>=0)return {group,slot,index,form:ITEM_FORMS[group][slot][index]};}return null;}
 function slimEquipmentTarget(g,wearerJob){
  if(!g||typeof g!=='object'||g.boss!==undefined||g.tokenId!==undefined||g.devWeaponTypeOverride||!Number.isInteger(g.form)||!Number.isInteger(g.slot))return null;
  const group=Number.isInteger(g.formJob)?g.formJob:Number(g.job);
  // v0.323: 凝膠護甲 (shared group 4, armor slot) was removed; old copies become the wearer's class armor.
- if(group===4&&g.slot===1&&g.form===0&&!(typeof ITEM_FORMS!=='undefined'&&ITEM_FORMS[4]?.[1]?.[0]))return SLIM_ARMOR_BY_CLASS[Number.isInteger(wearerJob)?wearerJob:Number(g.job)]||SLIM_ARMOR_BY_CLASS[0];
+ if(group===4&&g.slot===1&&g.form===0&&!(ITEM_FORMS[4]?.[1]?.[0]))return SLIM_ARMOR_BY_CLASS[Number.isInteger(wearerJob)?wearerJob:Number(g.job)]||SLIM_ARMOR_BY_CLASS[0];
  if(!Number.isInteger(group)||group<0||group>3)return null;
  // Only gear whose stored index no longer names a template (or names a different template than the one it was made from)
  // is moved; templates added later at new indexes are left alone.
- const current=typeof ITEM_FORMS!=='undefined'?ITEM_FORMS[group]?.[g.slot]?.[g.form]:null;
+ const current=ITEM_FORMS[group]?.[g.slot]?.[g.form];
  if(g.slot===1){
   if(!current)return SLIM_ARMOR_BY_CLASS[group];
   const jobs=Array.isArray(current.wearableJobs)?current.wearableJobs:null;
@@ -36,7 +36,7 @@ function slimEquipmentTarget(g,wearerJob){
  return 'scepter';
 }
 function migrateSlimEquipmentForms(list,{wearerJob=null,worn=null}={}){
- if(!Array.isArray(list)||typeof ITEM_FORMS==='undefined')return list;
+ if(!Array.isArray(list))return list;
  const forms=ITEM_FORMS.flat(2);if(forms.some(f=>SLIM_REMOVED_FORM_IDS.has(f?.id))||!forms.some(f=>f?.id==='great-axe'))return list;
  const wornIds=new Set(Array.isArray(worn)?worn.filter(Boolean):[]);
  for(const g of list){
@@ -50,7 +50,7 @@ function migrateSlimEquipmentForms(list,{wearerJob=null,worn=null}={}){
 }
 // The armor template a class wears in the slim catalogue ({group,index}), or null when another catalogue is loaded.
 globalThis.slimArmorFor=function(job){
- if(typeof ITEM_FORMS==='undefined')return null;const forms=ITEM_FORMS.flat(2);if(forms.some(f=>SLIM_REMOVED_FORM_IDS.has(f?.id)))return null;
+ const forms=ITEM_FORMS.flat(2);if(forms.some(f=>SLIM_REMOVED_FORM_IDS.has(f?.id)))return null;
  const ref=slimFormRef(SLIM_ARMOR_BY_CLASS[job]);return ref?{group:ref.group,index:ref.index}:null;
 };
 function migrateLegacyEquipmentSlotsInSave(s){
@@ -146,7 +146,7 @@ function validateSave(input,{companion=false}={}) {
   for(const k of ['advanced','won','autoPotion'])if(typeof s[k]!=='boolean')fail('角色狀態無效');
   if(!int(s.tutorial,0,3))fail('角色進度無效');
   if(!companion&&!s.advanced&&learnedIds(s,'core').some(id=>skillRequiresAdvanced(coreSkillById(s.job,id))))fail('尚未解鎖的技能');
-  if(!array(s.active,(s.skillLoadout||companion)?globalThis.__EMBERWILD_SKILLS?.slotCounts(s).active??2:2)||!s.active.every(id=>id===null||skillLevel(s,'core',id)>0&&coreSkillById(s.job,id)?.[1]==='active')||new Set(s.active.filter(i=>i!==null)).size!==s.active.filter(i=>i!==null).length)fail('主動槽無效');
+  if(!array(s.active,(s.skillLoadout||companion)?__EMBERWILD_SKILLS.slotCounts(s).active??2:2)||!s.active.every(id=>id===null||skillLevel(s,'core',id)>0&&coreSkillById(s.job,id)?.[1]==='active')||new Set(s.active.filter(i=>i!==null)).size!==s.active.filter(i=>i!==null).length)fail('主動槽無效');
   // Unknown trailing active slots belong to late-installed skills. Do not expose them
   // to early renderers; the original boot bytes are rehydrated after those skills exist.
   if(!object(s.sockets)||Object.keys(s.sockets).length>MAX_SAVE_SKILLS||Object.entries(s.sockets).some(([id,v])=>!int(v,0,GEMS.length-1)||!(skillLevel(s,'core',id)>0)))fail('寶石插槽無效');

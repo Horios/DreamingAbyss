@@ -5,7 +5,7 @@
   const folded=['achievements','options','save','guide'];
   const container=document.getElementById('utilityNavigation');
   if(!container)return;
-  const icon=name=>globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+name,[],{size:20})||'';
+  const icon=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:20})||'';
   let open=false,more=null,menu=null;
   function build(){
     if(more)return;
@@ -79,7 +79,7 @@
   function syncSheet(rendered){
     if(!sheet)return;
     const config=SHEETS[sheet],panel=document.querySelector(config.panel);
-    if(!phone.matches||!panel&&rendered&&!globalThis.isEmberwildUIInteracting?.()){sheet='';delete document.body.dataset.sheet;return;}
+    if(!phone.matches||!panel&&rendered&&!isEmberwildUIInteracting()){sheet='';delete document.body.dataset.sheet;return;}
     if(!panel)return;
     if(!panel.querySelector(':scope>.sheet-head'))panel.insertAdjacentHTML('afterbegin',`<div class="sheet-head"><b>${config.title}</b><button type="button" class="sheet-close" aria-label="${config.back||'關閉詳情'}" onclick="closeDetailSheet()">${config.back?'返回':'關閉'}</button></div>`);
     if(sheet==='worn'){
@@ -96,7 +96,7 @@
     const cards=[...list.querySelectorAll(':scope>.boss-recipe')],regions=[...new Set(cards.map(card=>card.querySelector(':scope>.tag')?.textContent.trim()).filter(Boolean))];
     let filter=list.previousElementSibling?.classList.contains('boss-region-filter')?list.previousElementSibling:null;
     if(!phone.matches||regions.length<2){filter?.remove();for(const card of cards)card.hidden=false;return;}
-    if(bossRegion===null){const here=typeof MAPS!=='undefined'&&typeof party!=='undefined'?MAPS[party?.map]?.name:'';bossRegion=regions.includes(here)?here:regions[0];}
+    if(bossRegion===null){const here=MAPS[party?.map]?.name;bossRegion=regions.includes(here)?here:regions[0];}
     if(bossRegion!==''&&!regions.includes(bossRegion))bossRegion=regions[0];
     if(!filter){filter=document.createElement('label');filter.className='boss-region-filter';filter.innerHTML='<span>地區</span><select aria-label="BOSS 製作地區" onchange="setBossCraftRegion(this.value)"></select>';list.before(filter);}
     const select=filter.querySelector('select'),options=[['','全部地區'],...regions.map(name=>[name,name])],html=options.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('');

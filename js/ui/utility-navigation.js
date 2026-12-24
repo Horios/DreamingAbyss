@@ -68,7 +68,7 @@
   EmberwildSteps.wrap('render','utility-navigation',baseRender=>function(...args){
     const previousBuilding=buildingPage,previousCounts=pageCounts,previousRefreshed=pageRefreshed;
     buildingPage=true;pageCounts=null;pageRefreshed=false;
-    try{const out=baseRender(...args);if(!pageRefreshed&&!globalThis.isEmberwildUIInteracting?.()){refreshBadges();refreshDialog();}return out;}
+    try{const out=baseRender(...args);if(!pageRefreshed&&!isEmberwildUIInteracting()){refreshBadges();refreshDialog();}return out;}
     finally{buildingPage=previousBuilding;pageCounts=previousCounts;pageRefreshed=previousRefreshed;}
   });
   EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','utility-navigation',after=>function(...args){after(...args);refreshBadges();refreshDialog();if(buildingPage)pageRefreshed=true;});
@@ -81,6 +81,6 @@
   let refreshQueued=false;
   function queueBadgeRefresh(){if(refreshQueued)return;refreshQueued=true;queueMicrotask(()=>{refreshQueued=false;refreshBadges();});}
   EmberwildSteps.wrap('save','utility-navigation',baseSave=>function(...args){const out=baseSave(...args);queueBadgeRefresh();return out;});
-  setInterval(()=>{if(!globalThis.isEmberwildUIInteracting?.())refreshBadges();},500);
+  setInterval(()=>{if(!isEmberwildUIInteracting())refreshBadges();},500);
   refreshBadges();
 })();

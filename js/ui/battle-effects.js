@@ -33,14 +33,14 @@
  const NUMBER_SIZES={large:[28,38],medium:[22,30],small:[16,22]},numberSizeKey=storageKey+'.numberSize';let numberSize='medium';
  try{const saved=localStorage.getItem(numberSizeKey);if(Object.hasOwn(NUMBER_SIZES,saved))numberSize=saved;}catch{}
  const id=u=>u?.job!==undefined?heroKey(u):u?.id;
- const visible=()=>!!party&&tab==='battle'&&!document.hidden&&!$('modal')?.open&&!globalThis.isEmberwildTitleOpen?.()&&!globalThis.EmberwildOffline?.busy&&!party.offlineExploration?.receipt;
+ const visible=()=>!!party&&tab==='battle'&&!document.hidden&&!$('modal')?.open&&!isEmberwildTitleOpen()&&!EmberwildOffline.busy&&!party.offlineExploration?.receipt;
  const mode=()=>preference==='full'&&(motion.matches||battleRate>2)?'simple':preference;
- const control=u=>globalThis.EmberwildControlState?.states?.[u.id]||{};
+ const control=u=>EmberwildControlState.states?.[u.id]||{};
  function shields(u){const proxy=frame?.context?.shieldProxy;return Math.max(0,Number(u.shield)||0)+Math.max(0,Number(proxy?.target===u?proxy.unit.hp:control(u).polymorph?.shield)||0);}
  function statuses(){
   const rows=new Map(),add=(key,target,polarity,ref,kind)=>rows.set(key,{target,polarity,ref,kind});
   for(const e of effects)if(e.until>partyClock)add(e,e.target,['weaken','fracture','damageAmp','followup','skillTaunt','slow','skillSlow'].includes(e.kind)?'debuff':'buff',e);
-  for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.expiresClock>partyClock&&(e.remainingUses===null||e.remainingUses>0)){
+  for(const e of EmberwildStatusCombatState.pack().active||[])if(e.expiresClock>partyClock&&(e.remainingUses===null||e.remainingUses>0)){
    add(e.id,e.targetKey,globalThis.EmberwildStatuses.polarity(e.definition),e);
   }
   for(const u of foes)for(const [kind,v] of Object.entries(control(u)))if(v&&(v.turns===undefined||v.turns>0))add(u.id+':'+kind,u.id,kind==='rage'?'buff':'debuff',v,kind);
@@ -378,7 +378,7 @@
   for(const row of [...s.allies,...s.units]){
    const card=[...document.querySelectorAll('.squad-field .unit[data-combat-id]')].find(n=>n.dataset.combatId===String(row.id));if(!card)continue;
    const before=staged&&!staged.impacted&&staged.delay?staged.initial.get(row.unit):null;
-   const liveAlly=!before&&row.unit?.job!==undefined?globalThis.EmberwildSecondsUI?.displayHp?.(row.unit):null;
+   const liveAlly=!before&&row.unit?.job!==undefined?EmberwildSecondsUI.displayHp(row.unit):null;
    const hp=liveAlly?liveAlly.hp:(before?.hp??row.hp??row.unit.hp),max=liveAlly?liveAlly.max:(row.max??stats(row.unit).hp),shield=before?.shield??row.shield??shields(row.unit);
    const safeMax=Math.max(1,Number(max)||1),safeHp=Math.max(0,Math.min(safeMax,Number(hp)||0)),safeShield=Math.max(0,Number(shield)||0);
    const maxInt=Math.ceil(safeMax),shownHp=liveAlly?liveAlly.shown:(safeHp<=0?0:safeHp>=safeMax-1e-6?maxInt:Math.min(Math.max(0,maxInt-1),Math.max(1,Math.ceil(safeHp))));
@@ -407,7 +407,7 @@
 
  // ref：核心技能為技能 id，輔助技能為技能池位置。
  function skillScope(h,kind,ref){
-  const id=kind==='core'?ref:skillIdAt(h?.job,kind,ref),def=globalThis.__EMBERWILD_SKILLS?.byId?.(id)||null;
+  const id=kind==='core'?ref:skillIdAt(h?.job,kind,ref),def=__EMBERWILD_SKILLS.byId(id)||null;
   const raw=kind==='core'?coreSkillById(h?.job,id):SUPPORT[h?.job]?.[ref];
   const effect=def?.effect||def?.kind||(kind==='core'?raw?.[5]:raw?.kind)||'';
   const element=kind==='core'?coreSkillElement(h.job,id):(def?.element||raw?.element||null);

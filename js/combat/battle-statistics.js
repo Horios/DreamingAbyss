@@ -70,7 +70,7 @@ function battleDeathMoveName(){return '普通攻擊';}
 function battleStatLootSnapshot(){
   const h=party?.members?.[0];
   if(!h)return null;
-  return {ore:h.ore,dust:h.dust,potions:h.potions,healingPotions:typeof healingInventory==='function'?{...healingInventory()}:null,gems:[...h.gems],materials:{...h.materials}};
+  return {ore:h.ore,dust:h.dust,potions:h.potions,healingPotions:{...healingInventory()},gems:[...h.gems],materials:{...h.materials}};
 }
 function collectBattleStatLootDiff(before,after){
   if(!before||!after)return;
@@ -88,7 +88,7 @@ EmberwildSteps.wrap('newGame','battle-statistics',battleStatsNewGameBase=>functi
 EmberwildSteps.wrap('resetEncounter','battle-statistics',battleStatsResetEncounterBase=>function(){activeBattleStat=null;return battleStatsResetEncounterBase();});
 // The battle's XP column counts character XP earned by the party during the encounter.
 (globalThis.__EMBERWILD_LEVEL_LISTENERS??=[]).push((h,amount)=>{if(activeBattleStat&&party?.members?.includes(h))activeBattleStat.xp+=Math.max(0,Math.floor(Number(amount)||0));});
-EmberwildSteps.wrap('addGear','battle-statistics',battleStatsAddGearBase=>function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(globalThis.EmberwildTokens?.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);});
+EmberwildSteps.wrap('addGear','battle-statistics',battleStatsAddGearBase=>function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(EmberwildTokens.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);});
 EmberwildSteps.wrap('rewardGroupKill','battle-statistics',battleStatsRewardGroupKillBase=>function(e){if(e?.rewarded)return;const before=battleStatLootSnapshot();statsRewardingKill=true;try{return battleStatsRewardGroupKillBase(e);}finally{statsRewardingKill=false;collectBattleStatLootDiff(before,battleStatLootSnapshot());}});
 
 function aggregateCurrentMapStatistics(){
@@ -102,7 +102,7 @@ function aggregateCurrentMapStatistics(){
 // The session-only 累積戰利品 list duplicated 掉落道具 (same kill drops, narrower scope), so only 掉落道具 is shown.
 function statisticsCombatDataPanel(){
   const fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
-  const rows=globalThis.combatContributionData?.()||[],metrics=[['damage','傷害'],['taken','承傷'],['healing','治療'],['mitigation','減傷']];
+  const rows=combatContributionData()||[],metrics=[['damage','傷害'],['taken','承傷'],['healing','治療'],['mitigation','減傷']];
   const chart=metrics.map(([key,label])=>{const max=Math.max(0,...rows.map(r=>r[key]));return `<div class="combat-chart-metric" data-metric="${key}"><h3>${label}</h3>${rows.map(r=>{const width=max>0?Math.max(r[key]>0?2:0,r[key]/max*100):0;return `<div class="combat-chart-row"><span class="combat-chart-name" title="${esc(r.name)}">${esc(r.name)}</span><span class="combat-chart-track" role="img" aria-label="${esc(r.name)} ${label} ${fmt(r[key])}"><i class="combat-chart-fill metric-${key}" style="width:${width.toFixed(1)}%"></i></span><b class="combat-chart-value">${fmt(r[key])}</b></div>`;}).join('')}</div>`;}).join('');
   return `<section class="panel statistics-combat-data"><div class="statistics-panel-head"><h2>戰鬥數據</h2><button type="button" onclick="resetCombatContribution()" ${rows.some(r=>r.damage||r.taken||r.healing||r.mitigation)?'':'disabled'}>重置</button></div>${rows.length?`<div class="combat-chart">${chart}</div><p class="small">統計目前出戰的主角與夥伴；承傷包含護盾吸收。更換出戰隊伍會自動重置。</p>`:'<p class="statistics-empty">組成出戰隊伍後開始統計。</p>'}</section>`;
 }
@@ -138,7 +138,7 @@ function ensureStatisticsNavButton(){
 EmberwildSteps.wrap('render','battle-statistics',battleStatisticsRenderBase=>function(){
   if(state&&party&&tab==='statistics'){
     tab='battle';battleStatisticsRenderBase();tab='statistics';
-    const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(globalThis.gameSubtabsHTML?.('statistics')||'')+statisticsView();
+    const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(gameSubtabsHTML('statistics')||'')+statisticsView();
     ensureStatisticsNavButton();return;
   }
   battleStatisticsRenderBase();ensureStatisticsNavButton();

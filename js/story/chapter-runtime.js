@@ -9,7 +9,7 @@
  const S=()=>globalThis.__EMBERWILD_STORY,ALLY=()=>globalThis.__EMBERWILD_TEMP_ALLY;
  let cursor=null,busy=false;
  const flags=()=>party?.story?.flags||{},unlocks=()=>party?.story?.unlocks||{};
- const ready=()=>!!party&&!!state&&!globalThis.__EMBERWILD_TITLE?.open()&&!S()?.prologueRunning?.()&&!globalThis.__EMBERWILD_PROLOGUE?.active?.();
+ const ready=()=>!!party&&!!state&&!__EMBERWILD_TITLE.open()&&!S()?.prologueRunning?.()&&!__EMBERWILD_PROLOGUE.active();
  // The chapter being played: started (its record exists), not finished.
  function current(){
   if(!ready())return null;
@@ -28,7 +28,7 @@
  const playerText=t=>String(t).replaceAll('{player}',characterName(playerHero()));
  const speaker=l=>l.kind==='player'?characterName(playerHero()):l.kind==='narrator'?'':playerText(l.speaker);
  const scene=(q,s)=>q.chapter.scenes.find(x=>x.id===s.chapter.scene)||{name:s.name,place:''};
- const offlineBusy=()=>{if(globalThis.EmberwildOffline?.busy){toast('正在整理進度，請稍候再試一次');return true;}return false;};
+ const offlineBusy=()=>{if(EmberwildOffline.busy){toast('正在整理進度，請稍候再試一次');return true;}return false;};
 
  function markRead(q,s){if(linesRead(q,s))return true;return S().transaction(()=>{party.story.flags[readKey(q,s)]=true;});}
  function complete(q,s,choice=''){
@@ -39,7 +39,7 @@
  }
  function recruit(q){
   const id=q.chapter.companion;if(!party||partyMember(id))return;
-  globalThis.__EMBERWILD_RECRUIT_FOR_STORY?.(id);
+  __EMBERWILD_RECRUIT_FOR_STORY(id);
   if(!partyMember(id))throw Error('夥伴未能加入隊伍，請稍後再試');
  }
  // Fight allies join the lineup next to the player; the player stays first.
@@ -178,11 +178,11 @@
   const c=current();if(!c){return;}
   const {q,s,r}=c;
   // A render from inside a combat round sees the frozen battle lineup; story changes wait for the next ordinary render.
-  const frozen=!!globalThis.EmberwildBattleConfiguration?.active;
+  const frozen=!!EmberwildBattleConfiguration.active;
   if(!linesRead(q,s)||s.choices.length)return;
   if(!isTask(s)){if(!busy&&!frozen){busy=true;try{complete(q,s);}finally{busy=false;}}return;}
   // A task stage whose objective is met moves on by itself, except a button-driven one.
-  if(s.chapter.action!=='talk'&&!frozen&&S().met(s.conditions,r)&&!party.questChallenge&&!document.getElementById('modal')?.open&&!busy&&!globalThis.EmberwildOffline?.busy){
+  if(s.chapter.action!=='talk'&&!frozen&&S().met(s.conditions,r)&&!party.questChallenge&&!document.getElementById('modal')?.open&&!busy&&!EmberwildOffline.busy){
    busy=true;try{if(running)stopTeamExploration();complete(q,s);}finally{busy=false;}return;
   }
   const app=document.getElementById('app'),host=app?.querySelector?.('.layout>main');
@@ -191,11 +191,11 @@
 
  EmberwildSteps.wrap('render','chapter-runtime',baseRender=>function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;});
  EmberwildSteps.wrap('setTab','chapter-runtime',baseSetTab=>function(id){
-  if(gated()){const page=id==='story'?'story-'+(globalThis.currentStoryCategory?.()||'main'):id;if(!pageOpen(page)){toast(ui('locked'));return false;}}
+  if(gated()){const page=id==='story'?'story-'+(currentStoryCategory()||'main'):id;if(!pageOpen(page)){toast(ui('locked'));return false;}}
   return baseSetTab(id);
  });
  EmberwildSteps.wrap('setStoryCategory','chapter-runtime',baseCategory=>function(type){if(gated()&&!pageOpen('story-'+type)){toast(ui('locked'));return false;}return baseCategory(type);});
- EmberwildSteps.wrap('openStory','chapter-runtime',baseOpenStory=>function(id='',type=''){const t=S()?.questType(id)||type||globalThis.currentStoryCategory?.()||'main';if(gated()&&!pageOpen('story-'+t)){toast(ui('locked'));return false;}return baseOpenStory(id,type);});
+ EmberwildSteps.wrap('openStory','chapter-runtime',baseOpenStory=>function(id='',type=''){const t=S()?.questType(id)||type||currentStoryCategory()||'main';if(gated()&&!pageOpen('story-'+t)){toast(ui('locked'));return false;}return baseOpenStory(id,type);});
  EmberwildSteps.wrap('openUtilityPanel','chapter-runtime',baseUtility=>function(id){if(gated()&&['mailbox','achievements'].includes(id)&&!pageOpen(id)){toast(ui('locked'));return false;}return baseUtility(id);});
  EmberwildSteps.wrap('chooseMap','chapter-runtime',baseChoose=>function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return false;}return baseChoose(mi);});
  EmberwildSteps.wrap('selectExplorationMap','chapter-runtime',baseSelect=>function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return render();}return baseSelect(mi);});

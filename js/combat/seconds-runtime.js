@@ -14,7 +14,7 @@
  const statusList=()=>EmberwildStatusCombatState.seconds.instances(),statusDefs=()=>EmberwildStatusCombatState.seconds.definitions();
  // Each hero and companion has its own base action interval and minimum interval (the speed cap). A companion
  // plan may override its class values (actionTiming); otherwise the class row of combat.seconds.classes applies.
- const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?globalThis.EmberwildCompanionRuntime?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
+ const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?EmberwildCompanionRuntime.companionPlan(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
  const actorInterval=h=>actorTiming(h).baseIntervalSeconds;
  const monsterTiming=x=>source.balanceSettings.monsters.catalog.find(m=>m.id===x.monsterId)?.timing||{};
  // Emergency skills only fire when their condition holds and take the action before any other ready skill.
@@ -35,13 +35,13 @@
   return {maxMp:Math.max(1,(h.mana?.maxMp??c.maxMp)+extras.reduce((n,x)=>n+(Number(x.maxMp)||0),0)),regen:Math.max(0,(h.mana?.regenPerSecond??c.regenPerSecond)+extras.reduce((n,x)=>n+(Number(x.regenPerSecond)||0),0)),cost:Math.max(0,(h.mana?.costMultiplier??c.costMultiplier)-extras.reduce((n,x)=>n+(Number(x.costReduction)||0),0))};
  }
  // 天賦樹 fixed cuts (seconds) apply after every other reduction and never go below the minimum action interval.
- function skillCooldownSeconds(h,s){const base=reducedCooldown(h,s),cut=Number(globalThis.__EMBERWILD_TALENT_COOLDOWN_CUT?.(h,s))||0;return cut>0?Math.max(Math.min(base,config().minimumActionIntervalSeconds||0),base-cut):base;}
+ function skillCooldownSeconds(h,s){const base=reducedCooldown(h,s),cut=Number(__EMBERWILD_TALENT_COOLDOWN_CUT(h,s))||0;return cut>0?Math.max(Math.min(base,config().minimumActionIntervalSeconds||0),base-cut):base;}
  // The total speed bonus of a hero or companion (percent points), from the finished battle stats.
  function heroSpeedPct(h){return EmberwildActionSpeed.checkPct(battleStats(h).speedPct??0);}
  const engineConfig=()=>({minimumActionIntervalSeconds:config().minimumActionIntervalSeconds,referenceSpeed:config().referenceSpeed,speed:copy(config().speedRule)});
  function definition(x){
   const hero=Object.hasOwn(x,'job'),m=mana(x);
-  const rows=hero?[...x.active.filter(id=>id!==null).map(id=>S.byId(id)),...x.supportSlots.filter(id=>id!==null).map(id=>S.byId(id)),...(globalThis.__EMBERWILD_TOKEN_SKILL?.(x)?[S.byId(globalThis.__EMBERWILD_TOKEN_SKILL(x))]:[])].filter(s=>s&&['active','support'].includes(s.type)&&!s.disabled&&S.learned(x,s)):
+  const rows=hero?[...x.active.filter(id=>id!==null).map(id=>S.byId(id)),...x.supportSlots.filter(id=>id!==null).map(id=>S.byId(id)),...(__EMBERWILD_TOKEN_SKILL(x)?[S.byId(globalThis.__EMBERWILD_TOKEN_SKILL(x))]:[])].filter(s=>s&&['active','support'].includes(s.type)&&!s.disabled&&S.learned(x,s)):
    (GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===x.monsterId)?.skillAssignments||[]).map(r=>skill(r.skillId)).filter(s=>s?.type==='active'&&!s.disabled&&x.lv>=(s.requiredLevel||1)&&sharedSkillScopeAllowsEnemy(s.usageScope||'character',x.kind));
   const skills=[...new Map(rows.map(s=>[s.id,s])).values()].map(s=>{const t=timing(s);return {id:s.id,type:'active',cooldownSeconds:hero?skillCooldownSeconds(x,s):t.cooldownSeconds,initialReadyInSeconds:Schema.initialCooldownSeconds(s.timing?s:{...s,timing:t}),castSeconds:t.castSeconds,actionCostSeconds:t.actionCostSeconds,mpCost:t.mpCost,priority:t.priority,emergency:emergencySkill(s,t)};});
   const own=hero?actorTiming(x):monsterTiming(x);
@@ -61,7 +61,7 @@
   if(!h||!Object.hasOwn(h,'job')||h.hp<=0)return null;
   if(recoveryTargetMet(h))return restWhileWaiting(h)?'rest':null;
   const max=stats(h).hp,potionLine=Math.min(thresholds().minimumHpRatio,(h.recoveryPotionThresholdPct??50)/100);
-  if(h.hp<potionLine*max-1e-9&&globalThis.healingPotionWanted?.(h,{ignoreThreshold:true}))return 'potion';
+  if(h.hp<potionLine*max-1e-9&&healingPotionWanted(h,{ignoreThreshold:true}))return 'potion';
   return 'rest';
  }
  // 等待隊友時繼續休息：自己已達尋怪門檻但 HP 或 MP 未滿，且仍有隊友未達門檻時，休息而不是待命。
@@ -75,7 +75,7 @@
   const action=recoveryAction(h);if(!action)return false;
   if(action==='potion'&&useAutoHealingPotion(h,{ignoreThreshold:true})){recordAction(key(h),characterName(h),'喝藥');return true;}
   const r=config().recovery,max=stats(h).hp,m=heroMp(h);
-  const bonus=globalThis.restRecoveryBonus?.(h)||{hp:0,mp:0};const restHpMul=1+(globalThis.EmberwildCompanionRuntime?.passivesFor?.(h)||[]).flatMap(d=>d.target==='self'?d.effects:[]).filter(e=>e.key==='restHpPct').reduce((n,e)=>n+e.value/100,0);const apply=()=>{h.hp=Math.min(max,h.hp+(max*(r.restHpFraction??.05)+bonus.hp)*restHpMul);if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)+bonus.mp));h.mp=engine.actor(key(h)).mp;}};
+  const bonus=restRecoveryBonus(h)||{hp:0,mp:0};const restHpMul=1+(EmberwildCompanionRuntime.passivesFor(h)||[]).flatMap(d=>d.target==='self'?d.effects:[]).filter(e=>e.key==='restHpPct').reduce((n,e)=>n+e.value/100,0);const apply=()=>{h.hp=Math.min(max,h.hp+(max*(r.restHpFraction??.05)+bonus.hp)*restHpMul);if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)+bonus.mp));h.mp=engine.actor(key(h)).mp;}};
   const fx=globalThis.EmberwildBattleEffects;if(fx?.quiet)fx.quiet(apply);else apply();
   recordAction(key(h),characterName(h),'休息');
   return true;
@@ -83,7 +83,7 @@
  // In combat a hero at or below the potion threshold drinks instead of acting (potions have no cooldown).
  function combatPotionAction(h){
   if(!Object.hasOwn(h,'job')||h.hp<=0)return false;
-  if(globalThis.healingPotionWanted?.(h)&&useAutoHealingPotion(h)){recordAction(key(h),characterName(h),'喝藥');return true;}
+  if(healingPotionWanted(h)&&useAutoHealingPotion(h)){recordAction(key(h),characterName(h),'喝藥');return true;}
   if(h.autoManaPotion&&EmberwildAutoPotions.useMana(h)){recordAction(key(h),characterName(h),'喝藥');return true;}
   return false;
  }
@@ -93,7 +93,7 @@
   if(phase==='recovery'&&!foes.some(e=>e.hp>0)){if(!recoveryHealer(x)||!['heal','regen'].includes(effect)||!living().some(h=>recoveryAction(h)&&h.hp<thresholds().minimumHpRatio*stats(h).hp-1e-9))return false;return !!S.learned(x,d)&&!__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.type==='support'?adapter(x,d).index:d.id,true).length;}
   if((t.minTargets||1)>(hero?foes:living()).filter(e=>e.hp>0).length)return false;
   if(t.requiredTargetStatusId&&!statusList().some(s=>s.statusId===t.requiredTargetStatusId&&unit(s.targetKey)?.hp>0&&(hero?foes:living()).some(x=>key(x)===s.targetKey)))return false;
-  if(!hero){const c=EmberwildControlState.states[x.id];if(c?.rage||!living().length)return false;if(effect==='revive')return foes.some(e=>e.hp<=0);if(effect==='summonAllies')return !globalThis.enemySummonsAlive?.(x);if(t.condition==='injured')return foes.some(e=>e.hp>0&&e.hp/e.maxhp<config().healThreshold);if(t.condition==='missingEffect'&&effect==='shield')return x.shield<x.atk*(d.power||0);return true;}
+  if(!hero){const c=EmberwildControlState.states[x.id];if(c?.rage||!living().length)return false;if(effect==='revive')return foes.some(e=>e.hp<=0);if(effect==='summonAllies')return !enemySummonsAlive(x);if(t.condition==='injured')return foes.some(e=>e.hp>0&&e.hp/e.maxhp<config().healThreshold);if(t.condition==='missingEffect'&&effect==='shield')return x.shield<x.atk*(d.power||0);return true;}
   if(!S.learned(x,d)||__EMBERWILD_CHARACTER_LEVEL?.[d.type==='support'?'supportMissingRequirements':'coreMissingRequirements'](x,d.type==='support'?adapter(x,d).index:d.id,true).length)return false;
   if(['revive'].includes(effect))return heroes().some(h=>h.hp<=0);
   // 任一存活隊友（含自己）的嘲諷仍在任一存活敵人身上時，不再施放嘲諷。
@@ -202,7 +202,7 @@
   // and hid the effect of real regen ticks such as 晨光祝福).
   // Gear and token passives that restore a fixed amount of HP per second (regenPerSecond), in and out of battle, quietly.
   if(delta>0)globalThis.__EMBERWILD_GEAR_REGEN?.(delta);
-  globalThis.EmberwildTokenRuntime?.scanDeaths?.();
+  EmberwildTokenRuntime.scanDeaths();
   for(const h of heroes()){h.healPotionCooldownRemaining=Math.max(0,(h.healPotionCooldownRemaining||0)-delta);h.manaPotionCooldownRemaining=Math.max(0,(h.manaPotionCooldownRemaining||0)-delta);for(const id of Object.keys(h.eventPassiveCooldowns||{}))h.eventPassiveCooldowns[id]=Math.max(0,h.eventPassiveCooldowns[id]-delta);const b=h.imbue;if(b?.remainingTurns){b.remainingTurns=Math.max(0,b.remainingTurns-delta);if(!b.remainingTurns)h.imbue=null;}}
   for(const c of Object.values(EmberwildControlState.states))for(const s of Object.values(c))if(s.secondsUntil!==undefined)s.turns=Math.max(0,s.secondsUntil-at);
  }
@@ -210,7 +210,7 @@
   const p=event.payload,x=unit(event.actorId);if(!p)return;
   if(event.type==='statusExpire'){
    if(p.kind==='supply')automaticSupplies();else if(p.kind==='control')EmberwildControlState.clear(x,p.control);
-   else if(p.kind==='effect'){globalThis.EmberwildTokenRuntime?.expireEffect?.(effects.find(f=>f.secondsId===p.id),x);effects=effects.filter(f=>f.secondsId!==p.id);}
+   else if(p.kind==='effect'){EmberwildTokenRuntime.expireEffect(effects.find(f=>f.secondsId===p.id),x);effects=effects.filter(f=>f.secondsId!==p.id);}
    else if(p.kind==='statusExpiry')EmberwildStatusCombatState.seconds.replaceInstances(statusList().filter(s=>s.id!==p.id));
    return;
   }
@@ -226,16 +226,16 @@
     if(dmg>0){
      x.hp=Math.max(0,Number((x.hp-dmg).toFixed(2)));
      const dealt=Math.max(0,before-x.hp);
-     globalThis.EmberwildBattleEffects?.result('resolved',x,caster||null,{label:'中毒'});
+     EmberwildBattleEffects.result('resolved',x,caster||null,{label:'中毒'});
      if(caster&&dealt>0&&!Object.hasOwn(x,'job'))recordCombatContribution(caster,'damage',dealt);
      if(Object.hasOwn(x,'job')){
       const src=foes.find(e=>e.id===fx.source)||null;
-      globalThis.EmberwildTokenRuntime?.afterDamage?.(x,src,before,x.hp);
+      afterHeroDamage(x,src,before,x.hp);
       note(characterName(x)+' 因中毒受到 '+Number(dealt.toFixed(2))+' 點傷害','enemyDamage');
      }else{
-      note((globalThis.combatEnemyName?.(x)||x.name)+' 因中毒受到 '+Number(dealt.toFixed(2))+' 點傷害','playerDamage');
+      note((combatEnemyName(x)||x.name)+' 因中毒受到 '+Number(dealt.toFixed(2))+' 點傷害','playerDamage');
      }
-     if(x.hp<=0&&!Object.hasOwn(x,'job')){globalThis.EmberwildTokenRuntime?.scanDeaths?.();if(!x.rewarded)rewardGroupKill(x);}
+     if(x.hp<=0&&!Object.hasOwn(x,'job')){EmberwildTokenRuntime.scanDeaths();if(!x.rewarded)rewardGroupKill(x);}
     }
    }
   }else if(p.kind==='token'){
@@ -269,7 +269,7 @@
  }
  // 變形 lasts a number of the enemy's actions: each action it would take is spent, while its bar keeps running.
  function polymorphAction(x,st){
-  const p=st.polymorph;p.turns--;globalThis.EmberwildBattleEffects?.result('skip',x,x,{label:'變形・無法行動'});
+  const p=st.polymorph;p.turns--;EmberwildBattleEffects.result('skip',x,x,{label:'變形・無法行動'});
   note(combatEnemyName(x)+' 因變形無法行動'+(p.turns>0?'（剩 '+p.turns+' 次）':'，變形解除')+'。');
   if(p.turns<=0)EmberwildControlState.clear(x,'polymorph');
  }
@@ -325,7 +325,7 @@
   if(activeBattleStat)finalizeBattleStatistics(victory?'victory':'wipe');
   if(quest)EmberwildQuestEncounter.complete(quest);else if(victory&&party.bossChallenge?.active)EmberwildBossEncounter.complete();
   // Quest eligibility is taken before its completion hook runs.
-  if(!victory&&!quest)globalThis.EmberwildAutoRetry?.afterWipe();
+  if(!victory&&!quest)EmberwildAutoRetry.afterWipe();
   return true;
  }
  function thresholds(){return {...config().recovery,...party.explorationRecovery};}
@@ -437,7 +437,7 @@
  function statusTiming(d){return d.timing||source.statusDefinitions.find(s=>s.id===d.id)?.timing||{durationSeconds:d.permanent?null:d.duration*config().durationReferenceSeconds,periodicIntervalSeconds:config().periodicIntervalSeconds,triggerIntervalSeconds:config().triggerIntervalSeconds};}
  globalThis.DreamingAbyssSecondsCombat={active:true,controlSeconds,supportSeconds,statusTiming,/* Monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // The action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
-  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},sync:syncResources,
+  previewNextAction(id,atSeconds){if(!engine?.has(id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch(error){console.warn('下一個行動預覽失敗',error);return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},
   // The encounter size range for the deployed team (seconds-schema encounterByTeamSize).
   encounterRange(){return Schema.encounterRange(config().encounterByTeamSize,heroes().length);},

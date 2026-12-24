@@ -25,7 +25,7 @@
   }
   function applyPolymorph(e,shield,meta){
     if(!e||e.hp<=0)return false;
-    if(isBossEnemy(e)){globalThis.EmberwildBattleEffects?.result('resist',e,null,{label:'免疫',status:'polymorph'});note(combatEnemyName(e)+' 對變形免疫。');return true;}
+    if(isBossEnemy(e)){EmberwildBattleEffects.result('resist',e,null,{label:'免疫',status:'polymorph'});note(combatEnemyName(e)+' 對變形免疫。');return true;}
     meta=normalizeControlMeta(meta,'polymorph');
     const s=stateFor(e.id),amount=Math.max(1,Math.round(Number(shield)||1));
     s.polymorph={turns:Math.max(1,meta.duration),total:Math.max(1,meta.duration),shield:amount,maxShield:amount};
@@ -35,7 +35,7 @@
   function applyFreeze(e,meta,forcedTurns=null){
     if(!e||e.hp<=0)return false;meta=normalizeControlMeta(meta,'freeze');
     const turns=forcedTurns===null?(isBossEnemy(e)?meta.bossDuration:meta.duration):Math.max(1,int0(forcedTurns,1));
-    if(turns<=0){globalThis.EmberwildBattleEffects?.result('resist',e,null,{status:'freeze'});return true;}
+    if(turns<=0){EmberwildBattleEffects.result('resist',e,null,{status:'freeze'});return true;}
     const s=stateFor(e.id);s.freeze={turns,total:turns};
     note(combatEnemyName(e)+' 冰凍 '+DreamingAbyssSecondsCombat.controlSeconds(turns,isBossEnemy(e))+' 秒。');return true;
   }
@@ -48,7 +48,7 @@
   const TAUNT_ACTIONS=2;
   function applyRage(e,meta,tauntHeroJob=null){
     if(!e||e.hp<=0)return false;meta=normalizeControlMeta(meta,'rage');
-    const taunted=Number.isInteger(tauntHeroJob),turns=taunted?TAUNT_ACTIONS:isBossEnemy(e)?meta.bossDuration:meta.duration;if(turns<=0){globalThis.EmberwildBattleEffects?.result('resist',e,null,{status:'taunt'});return true;}
+    const taunted=Number.isInteger(tauntHeroJob),turns=taunted?TAUNT_ACTIONS:isBossEnemy(e)?meta.bossDuration:meta.duration;if(turns<=0){EmberwildBattleEffects.result('resist',e,null,{status:'taunt'});return true;}
     const s=stateFor(e.id);s.rage={turns,total:turns,basicAttackBonus:meta.basicAttackBonus,tauntHeroJob:Number.isInteger(tauntHeroJob)?tauntHeroJob:null};
     note(combatEnemyName(e)+' 狂暴 '+(taunted?turns+' 次行動':DreamingAbyssSecondsCombat.controlSeconds(turns,isBossEnemy(e))+' 秒')+'：無法使用技能，普攻傷害 +'+Math.round(meta.basicAttackBonus*100)+'%。');return true;
   }
@@ -63,7 +63,7 @@
     const hp=kind==='summonFreezeTrap'?Math.max(1,meta.trapHp):1;
     const trap={id:'summon-'+uid(),name:kind==='summonFreezeTrap'?'冰凍陷阱':'變形陷阱',kind,ownerJob:owner.job,ownerKey:memberKey(owner),hp,maxhp:hp,summonedAt:Number(partyClock)||0,power:Math.max(0,skillPower(coreSkillId(CLASSES[owner.job].skills.find(sk=>sk?.[6]?.controlId===meta.controlId)),owner)||0),meta:{...meta},__controlSummon:true};
     // 我方戰場上限 5 格，英雄最多 3 名，其餘格子給召喚物；滿了就替換最舊的召喚物。
-    const summonCap=Math.max(1,5-(typeof heroes==='function'?heroes().length:3));
+    const summonCap=Math.max(1,5-(heroes().length));
     combatSummons=combatSummons.filter(x=>x.hp>0);while(combatSummons.length>=summonCap)combatSummons.shift();
     combatSummons.push(trap);note(characterName(owner)+' 召喚 '+trap.name+'（生命 '+hp+'）。');return true;
   }
@@ -120,7 +120,7 @@
       target=candidates.find((x,i)=>(roll-=weights[i])<0)||candidates[candidates.length-1];
     }
     if(globalThis.__EMBERWILD_CONSUME_BLIND?.(e.id)){
-      globalThis.EmberwildBattleEffects?.result('evade',target,e,{label:'致盲・未命中'});
+      EmberwildBattleEffects.result('evade',target,e,{label:'致盲・未命中'});
       note(combatEnemyName(e)+' 因致盲，普通攻擊未造成傷害（致盲解除）','enemyDamage');
       return;
     }
@@ -136,20 +136,20 @@
     const elementBonus=(ev.elementDamage[e.element]||0)+(e.element==='physical'?0:ev.elementBonus);
     if(elementBonus)hit=Math.max(minimumDamage,Math.round(hit*(1+elementBonus)));
     hit=Math.max(minimumDamage,Math.round(hit*(1-Math.min(c.caps.guard,effectTotal(heroKey(h),'guard')))));
-    if(Math.random()<v.evasion){globalThis.EmberwildBattleEffects?.result('evade',h,e);note(combatEnemyName(e)+' → '+characterName(h)+' 閃避','enemyDamage');return;}
+    if(Math.random()<v.evasion){EmberwildBattleEffects.result('evade',h,e);note(combatEnemyName(e)+' → '+characterName(h)+' 閃避','enemyDamage');return;}
     const resist=Math.min(c.caps.resistance,(v.resist[e.element]||0)+supplyEffect(h,'ward',e.element));
     hit=Math.max(minimumDamage,Math.round(hit*(1-resist)));const absorb=Math.min(h.shield,hit);h.shield-=absorb;
-    if(absorb>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'mitigation',absorb);
+    if(absorb>0)recordCombatContribution(h,'mitigation',absorb);
     const hpDamage=Math.max(0,hit-absorb);h.hp=Math.max(0,h.hp-hpDamage);
-    globalThis.EmberwildBattleEffects?.result('resolved',h,e,{critical});
-    if(typeof recordCombatContribution==='function')recordCombatContribution(h,'taken',absorb+Math.max(0,beforeHp-h.hp));
-    if(critical&&beforeHp>h.hp)globalThis.EmberwildBattleEffects?.result('critical',h,e);
-    globalThis.EmberwildTokenRuntime?.afterDamage(h,e,beforeHp,h.hp);
+    EmberwildBattleEffects.result('resolved',h,e,{critical});
+    recordCombatContribution(h,'taken',absorb+Math.max(0,beforeHp-h.hp));
+    if(critical&&beforeHp>h.hp)EmberwildBattleEffects.result('critical',h,e);
+    afterHeroDamage(h,e,beforeHp,h.hp);
     if(ev.lifesteal>0)e.hp=Math.min(e.maxhp,e.hp+Math.round((beforeHp-h.hp)*ev.lifesteal));
     if(absorb>0&&hpDamage===0)note(combatEnemyName(e)+' → '+characterName(h)+' 的護盾 '+absorb+' 傷害'+(critical?'（暴擊）':'')+'（剩餘 '+Math.round(h.shield)+'）','enemyDamage');
     else note(combatEnemyName(e)+' → '+characterName(h)+' '+hpDamage+' 傷害'+(critical?'（暴擊）':'')+(absorb?'（護盾吸收 '+absorb+'，剩餘 '+Math.round(h.shield)+'）':''),'enemyDamage');
     if(h.hp>0)globalThis.__EMBERWILD_ON_ENEMY_BASIC_HIT?.(e,h);
-    if(beforeHp>0&&h.hp<=0&&typeof recordBattleDeath==='function')recordBattleDeath(h,e,battleDeathMoveName(e));
+    if(beforeHp>0&&h.hp<=0)recordBattleDeath(h,e,battleDeathMoveName(e));
   };
 
   function consumeTauntAction(e){
@@ -166,7 +166,7 @@
     else if(freeze&&freeze.turns>0)skip='冰凍';
     else if(!e.__secondsFearChecked&&fear&&fear.turns>0&&Math.random()<fear.skipChance)skip='畏懼';
     const oldAtk=e.atk;
-    if(skip){e.__controlSkip=skip;globalThis.EmberwildBattleEffects?.result('skip',e,e,{label:skip+'・無法行動'});}
+    if(skip){e.__controlSkip=skip;EmberwildBattleEffects.result('skip',e,e,{label:skip+'・無法行動'});}
     else{
       const fearMul=fear&&fear.turns>0?1-clamp01(fear.damageReduction,.20):1;
       const rageMul=rage&&rage.turns>0?1+clamp01(rage.basicAttackBonus,.20):1;
@@ -180,7 +180,7 @@
 
   EmberwildSteps.wrap('castPartySkill','control-status-summon',controlCastBase=>function(h,id,v){
     const sk=coreSkillById(h.job,id),effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCastBase(h,id,v);
-    const meta=normalizeControlMeta(sk[6],effect),targets=typeof coreSkillTargets==='function'?coreSkillTargets(sk,h):foes.filter(e=>e.hp>0).slice(0,1),profileV=v||battleStats(h);
+    const meta=normalizeControlMeta(sk[6],effect),targets=coreSkillTargets(sk,h),profileV=v||battleStats(h);
     let success=false;
     if(effect==='polymorph'){const e=targets[0];if(e)success=applyPolymorph(e,profileV.atk*skillPower(id,h),meta);}
     else if(effect==='freeze'){for(const e of targets)applyFreeze(e,meta);success=targets.length>0;}
@@ -195,10 +195,6 @@
     }
     return success;
   });
-
-  if(!document.getElementById('control-summon-style')){
-    const style=document.createElement('style');style.id='control-summon-style';style.textContent='.control-summons{display:grid;gap:6px;align-content:start}.control-summons h3{margin:0}.control-summons .unit{min-height:0}';document.head.appendChild(style);
-  }
 
   EmberwildSteps.wrap('resetEncounter','control-status-summon',controlResetBase=>function(){controlStates=Object.create(null);combatSummons=[];return controlResetBase();});
   EmberwildSteps.wrap('spawnGroup','control-status-summon',controlSpawnBase=>function(...args){controlStates=Object.create(null);combatSummons=[];return controlSpawnBase(...args);});

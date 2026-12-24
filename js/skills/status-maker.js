@@ -63,16 +63,16 @@ function statusApplyShieldAwareDamage(target,amount,bypassShield=false){
   return visual?.capturing?visual.scope({mode:'damage'},deal):deal();
 }
 function dealStatusDamage(target,amount,bypassShield){
-  amount=Math.max(0,Math.round(amount));if(amount<=0){globalThis.EmberwildBattleEffects?.result('resolved',target,null,{critical:false});return 0;}
+  amount=Math.max(0,Math.round(amount));if(amount<=0){EmberwildBattleEffects.result('resolved',target,null,{critical:false});return 0;}
   const before=Math.max(0,Number(target.hp)||0);let hpDamage=amount;
   if(!bypassShield&&statusIsHero(target)){
-    const absorb=Math.min(Math.max(0,Number(target.shield)||0),amount);target.shield=Math.max(0,(Number(target.shield)||0)-absorb);hpDamage=Math.max(0,amount-absorb);if(absorb>0&&typeof recordCombatContribution==='function')recordCombatContribution(target,'mitigation',absorb);
+    const absorb=Math.min(Math.max(0,Number(target.shield)||0),amount);target.shield=Math.max(0,(Number(target.shield)||0)-absorb);hpDamage=Math.max(0,amount-absorb);if(absorb>0)recordCombatContribution(target,'mitigation',absorb);
   }else if(!bypassShield&&!statusIsHero(target)){
     const api=globalThis.EmberwildControlState,p=api?.states?.[target.id]?.polymorph;
     if(p?.shield>0){const absorb=Math.min(p.shield,amount);p.shield=Math.max(0,p.shield-absorb);hpDamage=Math.max(0,amount-absorb);if(p.shield<=0){delete api.states[target.id].polymorph;note(combatEnemyName(target)+' 的變形護盾被持續效果打破，變形解除。');}}
     const absorb=Math.min(Math.max(0,Number(target.shield)||0),hpDamage);target.shield=Math.max(0,(Number(target.shield)||0)-absorb);hpDamage-=absorb;
   }
-  target.hp=Math.max(0,before-hpDamage);globalThis.EmberwildBattleEffects?.result('resolved',target,null,{critical:false});const dealt=Math.max(0,before-target.hp);if(statusIsHero(target)){globalThis.EmberwildTokenRuntime?.afterDamage(target,null,before,target.hp);if(typeof recordCombatContribution==='function')recordCombatContribution(target,'taken',amount-hpDamage+dealt);}return dealt;
+  target.hp=Math.max(0,before-hpDamage);EmberwildBattleEffects.result('resolved',target,null,{critical:false});const dealt=Math.max(0,before-target.hp);if(statusIsHero(target)){afterHeroDamage(target,null,before,target.hp);recordCombatContribution(target,'taken',amount-hpDamage+dealt);}return dealt;
 }
 function statusTargetsForSkill(h,meta){
   const mode=STATUS_TARGETS.includes(meta?.statusTarget)?meta.statusTarget:'enemy';
@@ -130,7 +130,7 @@ EmberwildSteps.wrap('applyBalanceConfig','status-maker',statusApplyBase=>functio
 EmberwildSteps.wrap('exportableBalance','status-maker',statusExportBase=>function(){const out=statusExportBase();out.statusDefinitions=deepClone(statusDefinitions);for(let job=0;job<(out.classes||[]).length;job++)for(const sk of out.classes[job]?.skills||[]){const runtime=coreRowFor(job,sk?.id);if(runtime?.[5]==='applyStatus'){sk.effect='applyStatus';sk.statusId=runtime[6]?.statusId||'';sk.statusTarget=STATUS_TARGETS.includes(runtime[6]?.statusTarget)?runtime[6].statusTarget:'enemy';}}out.notes=[...(out.notes||[]),'statusDefinitions 為自訂狀態製作器資料；技能 effect=applyStatus 時以 statusId 引用，statusTarget 決定套用目標。','自訂狀態最多 3 個傷害擴散效果，可加上事件觸發；duration 1～99。'];return out;});
 
 EmberwildSteps.wrap('resetEncounter','status-maker',statusResetEncounterBase=>function(){advancedStatusSerial=0;advancedSpreadContext=null;activeStatuses=[];lastStatusTickClock=-1;return statusResetEncounterBase();});
-EmberwildSteps.wrap('spawnGroup','status-maker',statusSpawnBase=>function(...args){if(!globalThis.DreamingAbyssSecondsCombat?.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);});
+EmberwildSteps.wrap('spawnGroup','status-maker',statusSpawnBase=>function(...args){if(!DreamingAbyssSecondsCombat.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);});
 
 /* Ranked targets and counted statuses. */
 const ADVANCED_STATUS_TARGET_STATS=['attack','defense','maxHp','currentHp','missingHp','shield','level','crit'];
@@ -152,7 +152,7 @@ function applyCustomStatus(defOrId,source,target){
   const inst={id:def.id+'@'+targetKey+'@'+(++advancedStatusSerial),statusId:def.id,name:def.name,sourceJob,sourceKey,sourceName:source?(statusIsHero(source)?characterName(source):combatEnemyName(source)):'未知來源',targetKey,appliedClock:partyClock,duration:def.duration,expiresClock:def.triggers&&(def.permanent||def.durationClock!=='battle')?Number.MAX_SAFE_INTEGER:partyClock+def.duration,remainingTurns:def.duration,remainingUses:def.uses>0?def.uses:null,definition:deepClone(def)};
   activeStatuses.push(inst);
   note((source?(statusIsHero(source)?characterName(source):combatEnemyName(source))+' → ':'')+(statusIsHero(target)?characterName(target):combatEnemyName(target))+' 獲得狀態「'+def.name+'」· '+(def.permanent?'永久':DreamingAbyssSecondsCombat.statusTiming(def).durationSeconds+' 秒')+(inst.remainingUses===null?'':' · '+inst.remainingUses+' 次'));
-  globalThis.DreamingAbyssSecondsCombat?.statusApplied(inst);
+  DreamingAbyssSecondsCombat.statusApplied(inst);
   return true;
 }
 function consumeCustomStatusUse(instanceId,count=1){const inst=activeStatuses.find(x=>x.id===instanceId);if(!inst||inst.remainingUses===null)return false;inst.remainingUses=Math.max(0,inst.remainingUses-Math.max(1,Math.floor(Number(count)||1)));if(inst.remainingUses<=0)activeStatuses=activeStatuses.filter(x=>x.id!==instanceId);return true;}
@@ -175,7 +175,7 @@ EmberwildSteps.wrap('resolveHit','status-maker',advancedResolveHitBase=>function
 function endStatusSkillCast(h,id,result){
   const ctx=advancedSpreadContext;if(!ctx||ctx.caster!==h||ctx.skillId!==id)return;advancedSpreadContext=null;if(result===false)return;
   for(const entry of ctx.entries){
-    if(ctx.primary&&ctx.damage>0){for(const m of entry.mods){const amount=Math.max(0,Math.round(ctx.damage*Math.max(0,Number(m.value)||0))),targets=shuffleCopy(foes.filter(e=>e.hp>0&&e!==ctx.primary)).slice(0,Math.max(1,Math.floor(m.targets||1)));for(const target of targets){const dealt=statusApplyShieldAwareDamage(target,amount,false);if(dealt>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'damage',dealt);if(dealt>0)note(entry.inst.name+'・傷害擴散 → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');}}}
+    if(ctx.primary&&ctx.damage>0){for(const m of entry.mods){const amount=Math.max(0,Math.round(ctx.damage*Math.max(0,Number(m.value)||0))),targets=shuffleCopy(foes.filter(e=>e.hp>0&&e!==ctx.primary)).slice(0,Math.max(1,Math.floor(m.targets||1)));for(const target of targets){const dealt=statusApplyShieldAwareDamage(target,amount,false);if(dealt>0)recordCombatContribution(h,'damage',dealt);if(dealt>0)note(entry.inst.name+'・傷害擴散 → '+combatEnemyName(target)+' '+dealt+' 傷害','playerDamage');}}}
     consumeCustomStatusUse(entry.inst.id,1);
   }
 }

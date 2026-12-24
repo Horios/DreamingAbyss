@@ -1,5 +1,5 @@
 .journal-realtime-status{font-size:12px;line-height:1.65;border-top:1px solid var(--line);padding-top:5px;margin:5px 0}
-.journal-boost-row{display:flex;gap:3px;align-items:baseline;flex-wrap:wrap}
+.journal-boost-row{display:flex;align-items:baseline;flex-wrap:wrap}
 .journal-boost-row small{font-size:10px;color:var(--muted)}
 .journal-boost-row details{width:100%;color:var(--muted);font-size:10px}
 .journal-boost-row summary{cursor:pointer}

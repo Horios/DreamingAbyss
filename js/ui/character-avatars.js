@@ -55,7 +55,7 @@
       if(modal.open)return;
       // The pointer guard may still have a redraw queued after the dialog closes.
       // Restore focus only after that redraw has replaced the original trigger.
-      if(globalThis.isEmberwildUIInteracting?.()){requestAnimationFrame(focusTrigger);return;}
+      if(isEmberwildUIInteracting()){requestAnimationFrame(focusTrigger);return;}
       document.querySelector(`.character-avatar-picker-row button`)?.focus({preventScroll:true});
     });
   }

@@ -11,7 +11,7 @@
   const isPlayer=h=>!!h&&h===player();
   const isCompanion=h=>!!h&&h.companionId!==undefined&&!!party?.members?.includes(h);
   const plan=()=>T()?.build?.()?T().plan():null;
-  function level(){const h=player();return h?Math.max(1,Math.floor(Number(globalThis.characterLevel?.(h))||1)):1;}
+  function level(){const h=player();return h?Math.max(1,Math.floor(Number(characterLevel(h))||1)):1;}
   function allocation(){const p=plan();return !p||p.job===null?M.empty():M.fit(p.talents,level());}
   let cacheKey='',cacheValue=null;
   function fx(){
@@ -23,7 +23,7 @@
   // ---- monster gear: BOSS gear and the monster-drop forms that carry a gear skill ----
   function isMonsterGear(g){
     if(!g||EmberwildTokens.isToken(g))return false;if(g.boss!==undefined)return true;
-    const id=typeof itemForm==='function'?itemForm(g)?.id:null;
+    const id=itemForm(g)?.id;
     return !!id&&(S()?.system()?.equipment?.formRules||[]).some(r=>r.formId===id&&r.dropOnly===true&&r.skillId);
   }
   const wornByPlayer=g=>!!g&&!!player()?.equipped?.includes(g.id);
@@ -76,10 +76,10 @@
   let ctx=null,followDepth=0,hitDepth=0,blessingUsed=false,regens=[];
   const deaths=new WeakSet();
   function abnormal(e){
-    const c=globalThis.EmberwildControlState?.states?.[e.id];
+    const c=EmberwildControlState.states?.[e.id];
     if(c&&Object.values(c).some(r=>r&&typeof r==='object'&&(r.turns===undefined||r.turns>0)))return true;
-    if((globalThis.EmberwildStatusCombatState?.seconds?.instances?.()||[]).some(i=>i.targetKey===e.id&&i.definition?.polarity==='debuff'))return true;
-    return (typeof effects!=='undefined'&&Array.isArray(effects)?effects:[]).some(x=>x.target===e.id&&ABNORMAL_EFFECTS.has(x.kind)&&!(x.until<=partyClock));
+    if((EmberwildStatusCombatState.seconds?.instances?.()||[]).some(i=>i.targetKey===e.id&&i.definition?.polarity==='debuff'))return true;
+    return (Array.isArray(effects)?effects:[]).some(x=>x.target===e.id&&ABNORMAL_EFFECTS.has(x.kind)&&!(x.until<=partyClock));
   }
   globalThis.__EMBERWILD_TALENT_DAMAGE=(e,h)=>{
     if(!party||!e||!h)return 1;const f=fx();let m=1;
@@ -112,17 +112,17 @@
   let transferDepth=0;
   function enemyDied(e){if(e)deaths.add(e);}
   function curseTransfer(e,lost){
-    const p=player();if(transferDepth||!(lost>0)||!p||!fx().flags.curseBurst||!globalThis.cursedEnemy||globalThis.cursedEnemy(e))return;
+    const p=player();if(transferDepth||!(lost>0)||!p||!fx().flags.curseBurst||globalThis.cursedEnemy(e))return;
     const cursed=foes.filter(x=>x!==e&&x.hp>0&&globalThis.cursedEnemy(x));if(!cursed.length)return;
     transferDepth++;
     try{for(const x of cursed){const hp=x.hp;x.hp=Math.max(0,hp-lost*CURSE_TRANSFER_SHARE);const dealt=hp-x.hp;if(!(dealt>0))continue;
-      globalThis.recordCombatContribution?.(p,'damage',dealt);note(characterName(p)+'・詛咒加深 → '+combatEnemyName(x)+' 受到 '+Math.round(dealt)+' 轉移傷害');if(x.hp<=0)enemyDied(x);}}
+      recordCombatContribution(p,'damage',dealt);note(characterName(p)+'・詛咒加深 → '+combatEnemyName(x)+' 受到 '+Math.round(dealt)+' 轉移傷害');if(x.hp<=0)enemyDied(x);}}
     finally{transferDepth--;}
   }
   // 法力湧動: each basic attack of the player cuts every remaining skill cooldown by 1 second.
   function manaSurge(h){
     if(!isPlayer(h)||h.hp<=0||!fx().flags.manaSurge)return;
-    if(globalThis.DreamingAbyssSecondsCombat?.reduceCooldownSeconds?.(h,1))note(characterName(h)+'・法力湧動 → 技能冷卻減少 1 秒');
+    if(DreamingAbyssSecondsCombat.reduceCooldownSeconds(h,1))note(characterName(h)+'・法力湧動 → 技能冷卻減少 1 秒');
   }
   EmberwildSteps.wrap('resolveHit','talent-tree',baseHit=>function(e,amount,h,element,crit,options={},...rest){
     const before=e?.hp;hitDepth++;let out;
@@ -169,18 +169,17 @@
   function blessing(x,before){
     const p=player();if(!party||blessingUsed||!p||p.hp<=0||!x||!(x.hp>0)||!(before>x.hp)||!fx().flags.blessing)return;
     const max=stats(x).hp;if(!(x.hp/max<BLESSING_RATIO))return;
-    blessingUsed=true;const power=typeof skillPower==='function'&&coreSkillById(p.job,SKILL.mending)?skillPower(SKILL.mending,p):1,amount=Math.max(1,Math.round(healingAmount(p,battleStats(p).atk*power))),hp=x.hp;
-    x.hp=Math.min(max,x.hp+amount);const healed=Math.max(0,x.hp-hp);if(healed>0)globalThis.recordCombatContribution?.(p,'healing',healed);
+    blessingUsed=true;const power=coreSkillById(p.job,SKILL.mending)?skillPower(SKILL.mending,p):1,amount=Math.max(1,Math.round(healingAmount(p,battleStats(p).atk*power))),hp=x.hp;
+    x.hp=Math.min(max,x.hp+amount);const healed=Math.max(0,x.hp-hp);if(healed>0)recordCombatContribution(p,'healing',healed);
     note(characterName(p)+'・庇佑 → '+characterName(x)+' 恢復 '+Math.round(healed)+' 生命');
   }
-  const runtime=globalThis.EmberwildTokenRuntime;
-  if(runtime?.afterDamage){const base=runtime.afterDamage;runtime.afterDamage=function(h,e,before){const out=base.apply(this,arguments);try{blessing(h,before);}catch(err){console.warn('庇佑結算失敗',err);}return out;};}
+  EmberwildSteps.wrap('afterHeroDamage','talent-tree',base=>function(h,e,before,hp){base(h,e,before,hp);blessing(h,before);});
   // Per-second work on the combat clock: 癒合 regeneration and enemy deaths that no hit reported.
   EmberwildSteps.wrap('__EMBERWILD_GEAR_REGEN','talent-tree',baseRegen=>function(delta){
     const out=baseRegen?.apply(this,arguments);if(!party||!(delta>0))return out;
     for(const e of foes)if(e.hp<=0&&!deaths.has(e))enemyDied(e);
     if(regens.length){
-      const apply=()=>{for(const r of regens){const x=partyMember(r.key),dt=Math.min(delta,r.left);r.left-=dt;if(!x||!(x.hp>0))continue;const hp=x.hp;x.hp=Math.min(stats(x).hp,x.hp+r.perSecond*dt);const c=partyMember(r.caster);if(c&&x.hp>hp)globalThis.recordCombatContribution?.(c,'healing',x.hp-hp);}regens=regens.filter(r=>r.left>1e-9);};
+      const apply=()=>{for(const r of regens){const x=partyMember(r.key),dt=Math.min(delta,r.left);r.left-=dt;if(!x||!(x.hp>0))continue;const hp=x.hp;x.hp=Math.min(stats(x).hp,x.hp+r.perSecond*dt);const c=partyMember(r.caster);if(c&&x.hp>hp)recordCombatContribution(c,'healing',x.hp-hp);}regens=regens.filter(r=>r.left>1e-9);};
       const q=globalThis.EmberwildBattleEffects;if(q?.quiet)q.quiet(apply);else apply();
     }
     return out;
@@ -273,7 +272,7 @@
     const h=player(),lv=level(),t=allocation(),f=fx(),left=M.available(lv)-M.spent(t),busy=T().busy(),job=p.job;
     const branch=route=>{const n=t[route],title=routeTitle(route,job);
       return `<section class="talent-branch talent-branch-${route}" data-talent-route="${route}"><header><b>${esc(title)}</b><span class="talent-count">${n} / ${M.OPEN_LAYER_CAP}</span><span class="talent-buttons"><button aria-label="${esc(title)}退回 1 點" onclick="removeTalentPoint('${route}')" ${busy||!M.canRemove(t,route)?'disabled':''}>－</button><button class="primary" aria-label="${esc(title)}投入 1 點" onclick="addTalentPoint('${route}')" ${busy||!M.canAdd(t,route,lv)?'disabled':''}>＋</button></span></header><ol class="talent-line ${n>0?'started':''}">${M.layout(route,job).map(r=>nodeHTML(route,r,n,job)).join('')}</ol><p class="small talent-layer-note">第 11～30 點：後續版本開放</p></section>`;};
-    const avatar=globalThis.EmberwildAvatars?.control(h)||'';
+    const avatar=EmberwildAvatars.control(h)||'';
     return heading('TALENTS / 天賦樹','天賦樹',`<span class="tag">${esc(p.name)} · ${esc(CLASSES[job].name)}</span>`)+
       `<div class="talent-page"><section class="panel talent-tree"><div class="talent-root lit"><div class="talent-avatar">${avatar}</div><div><b>${esc(characterName(h))}</b><span class="small">Lv.${lv} · 可用 ${left} 點 · 已投入 ${M.spent(t)} / ${M.available(lv)}</span></div></div><div class="talent-fork" aria-hidden="true"></div>${routeTabs(t,job)}<div class="talent-branches" data-phone-route="${phoneRoute}">${branch('class')}${branch('monster')}${branch('companion')}</div><div class="actions talent-actions"><button class="danger" onclick="resetTalents()" ${busy||!M.spent(t)?'disabled':''}>重置天賦</button>${busy?'<span class="small">探索或遭遇中無法調整天賦，請先停止探索。</span>':'<span class="small">天賦配置跟著目前的隊伍方案存檔。</span>'}</div></section><aside class="talent-side"><section class="panel talent-detail">${detail(job,t)}</section><section class="panel"><h2>目前效果</h2>${summary(f)}</section>${tokenPanel(f)}</aside></div>`;
   };

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const svg = (name, size = 18) => globalThis.__EMBERWILD_SKILL_ICONS?.svgFor?.('lucide:' + name, [], { size }) || '';
+  const svg = (name, size = 18) => __EMBERWILD_SKILL_ICONS.svgFor('lucide:' + name, [], { size }) || '';
 
   // 城鎮 has no page of its own; it opens on the shop. 'shop', 'materials' = crafting materials, 'boss' = boss crafting.
   const TOWN_DEFAULT = 'shop';
@@ -11,13 +11,13 @@
   globalThis.currentTownSubMode = () => townSubMode;
 
   globalThis.openTownHub = function (mode = TOWN_DEFAULT) {
-    if (mode === 'boss' && globalThis.EmberwildStages && !EmberwildStages.isUnlocked('bossCraft')) {
+    if (mode === 'boss' && !EmberwildStages.isUnlocked('bossCraft')) {
       toast(EmberwildStages.requirementText('bossCraft'));
       return false;
     }
     townSubMode = ['materials', 'boss'].includes(mode) ? mode : TOWN_DEFAULT;
     tab = 'town';
-    if (townSubMode !== 'shop' && typeof setCraftingSection === 'function') setCraftingSection(townSubMode);
+    if (townSubMode !== 'shop') setCraftingSection(townSubMode);
     else render();
     return true;
   };
@@ -25,14 +25,14 @@
   // The facilities are tabs, so one opens straight from another. 許願湖 is a window and opens over the current page.
   // 強化工坊 is opened from the bag heading. A locked facility keeps its tab, greyed out; pressing it shows the requirement.
   function townTabsHTML(current) {
-    const locked = feature => !!feature && !!globalThis.EmberwildStages && !EmberwildStages.isUnlocked(feature);
+    const locked = feature => !!feature && !EmberwildStages.isUnlocked(feature);
     const tabs = [
       ['shop', 'store', '商店', "openTownHub('shop')"],
       ['materials', 'anvil', '素材製作', "openTownHub('materials')"],
       ['boss', 'skull', 'BOSS 鍛造', "openTownHub('boss')", 'bossCraft'],
       ['wishingLake', 'waves', '許願湖', 'openWishingLake()', 'wishingLake']
     ].map(row => [...row.slice(0, 4), row[4], locked(row[4])]).sort((a, b) => a[5] - b[5]);
-    return `<nav class="game-subtabs town-tabs" aria-label="城鎮設施">${tabs.map(([id, icon, label, action, feature, lock]) => `<button type="button" data-town-tab="${id}" class="${lock ? 'is-locked' : id === current ? 'active' : ''}" onclick="${lock ? `toast(EmberwildStages.requirementText('${feature}'))` : action}" ${lock ? `aria-label="${label}，尚未解鎖"` : id === current ? 'aria-current="page"' : ''}><span class="game-nav-label">${svg(lock ? 'lock' : icon, 18)}${label}</span>${id === 'wishingLake' && !lock ? globalThis.taskReminderHTML?.('wishingLake') || '' : ''}</button>`).join('')}</nav>`;
+    return `<nav class="game-subtabs town-tabs" aria-label="城鎮設施">${tabs.map(([id, icon, label, action, feature, lock]) => `<button type="button" data-town-tab="${id}" class="${lock ? 'is-locked' : id === current ? 'active' : ''}" onclick="${lock ? `toast(EmberwildStages.requirementText('${feature}'))` : action}" ${lock ? `aria-label="${label}，尚未解鎖"` : id === current ? 'aria-current="page"' : ''}><span class="game-nav-label">${svg(lock ? 'lock' : icon, 18)}${label}</span>${id === 'wishingLake' && !lock ? taskReminderHTML('wishingLake') || '' : ''}</button>`).join('')}</nav>`;
   }
 
   globalThis.townView = function () {
@@ -45,7 +45,7 @@
   const isStatsModalOpen = () => !!($('modal')?.open && $('modal').dataset.view === 'battle-statistics');
 
   function buildBattleStatisticsModalHTML() {
-    const statsPart = typeof globalThis.statisticsView === 'function' ? globalThis.statisticsView() : '';
+    const statsPart = globalThis.statisticsView();
     return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()" aria-label="關閉戰鬥統計">關閉</button></div>` +
       `<div class="battle-stats-modal-stack">${statsPart}</div>`;
   }
@@ -70,8 +70,8 @@
       const out = baseRender(...args);
       const main = document.querySelector('#app > .layout > main');
       if (main && prevTab === 'town') {
-        const subtabs = globalThis.gameSubtabsHTML?.(tab) || '';
-        const tut = typeof tutorial === 'function' ? tutorial() : '';
+        const subtabs = gameSubtabsHTML(tab) || '';
+        const tut = tutorial();
         main.innerHTML = subtabs + townTabsHTML(townSubMode) + tut + townView();
         globalThis.EmberwildPageMarks?.sync();
       }
@@ -97,7 +97,7 @@
   });
 
   globalThis.openBattleStatisticsModal = function () {
-    if (!party || !state || globalThis.isEmberwildTitleOpen?.()) return false;
+    if (!party || !state || isEmberwildTitleOpen()) return false;
     const modal = $('modal');
     modal.dataset.view = 'battle-statistics';
     modal.classList.add('utility-dialog', 'battle-stats-modal');

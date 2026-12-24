@@ -91,7 +91,7 @@ function levelSettings(){
   return GAMEPLAY_SETTINGS.progression.characterLevel;
 }
 function effectiveMaxLevel(baseMax=levelSettings().maxLevel){
-  return EmberwildProgression.levelCap(baseMax,typeof party!=='undefined'&&party?party.mapClears:null);
+  return EmberwildProgression.levelCap(baseMax,party?party.mapClears:null);
 }
 // XP needed to go from `level` to the next one (level counts from 1).
 function levelStepCost(level){
@@ -118,7 +118,7 @@ function characterXp(h){
   if(isCompanionHero(h))return Math.max(0,Math.floor(Number(h.companionLevel?.xp)||0));
   // Any protagonist projection (including temporary copies for other team plans) reads the permanent class record;
   // while a save is being restored that record is the incoming save's, not the party on screen.
-  const restoring=globalThis.__EMBERWILD_SKILLS?.restoringBuild?.(),c=(restoring||globalThis.__EMBERWILD_TEAMS?.build?.())?.permanent?.classes?.[h.job];
+  const restoring=__EMBERWILD_SKILLS.restoringBuild(),c=(restoring||__EMBERWILD_TEAMS.build())?.permanent?.classes?.[h.job];
   if(c&&(restoring||h===party?.members?.[0]||h.playerId!==undefined&&h.playerId===party?.members?.[0]?.playerId))return Math.max(0,Math.floor(Number(c.xp)||0));
   return 0;
 }
@@ -168,7 +168,7 @@ migrateWeaponCatalog();
 
 function ensureGearWeaponType(g){
   if(!g||Number(g.slot)!==0)return g;
-  const form=typeof itemForm==='function'?itemForm(g):null;
+  const form=itemForm(g);
   // The equipment form is authoritative. Starter gear is created through gear() first
   // and then its form is replaced, so an already-valid weaponType can otherwise be
   // left pointing at the randomly-created form (for example 闊刃劍 carrying "axe").
@@ -212,10 +212,10 @@ EmberwildSteps.wrap('initial','character-level-core',levelInitialBase=>function(
 
 function currentWeapon(h){
   if(!h)return null;
-  const list=typeof equipment==='function'?equipment(h):[];
+  const list=equipment(h);
   return list.find(g=>Number(g?.slot)===0)||null;
 }
-function currentWeaponType(h){if(h?.companionId!==undefined)return globalThis.EmberwildCompanionRuntime?.companionPlan(h)?.weapon||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.weapon||null;return ensureGearWeaponType(currentWeapon(h))?.weaponType||null;}
+function currentWeaponType(h){if(h?.companionId!==undefined)return EmberwildCompanionRuntime.companionPlan(h)?.weapon||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.weapon||null;return ensureGearWeaponType(currentWeapon(h))?.weaponType||null;}
 function skillWeaponAllowed(h,meta){
   const types=Array.isArray(meta?.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[];
   return !types.length||types.includes(currentWeaponType(h));
@@ -224,16 +224,16 @@ function coreMissingRequirements(h,id,forUse=false){
   const sk=coreSkillById(h.job,id);if(!sk)return ['技能不存在'];
   const meta=runtimeCoreMetaOf(sk),reasons=[];
   // A skill extracted onto the companion's worn token is usable by that companion (no protagonist/partner restriction).
-  const tokenSkill=isCompanionHero(h)&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h),viaToken=!!tokenSkill&&globalThis.__EMBERWILD_SKILLS?.byId?.(id)?.id===tokenSkill;
-  if(!viaToken&&typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(h,meta))reasons.push(meta?.partnerId==null?'主角專屬':'指定夥伴專屬');
-  if(forUse&&globalThis.companionSkillDisabled?.(h,'core',id))reasons.push('技能已禁用');
+  const tokenSkill=isCompanionHero(h)&&__EMBERWILD_TOKEN_SKILL(h),viaToken=!!tokenSkill&&__EMBERWILD_SKILLS.byId(id)?.id===tokenSkill;
+  if(!viaToken&&!skillAllowedForPartner(h,meta))reasons.push(meta?.partnerId==null?'主角專屬':'指定夥伴專屬');
+  if(forUse&&companionSkillDisabled(h,'core',id))reasons.push('技能已禁用');
   if((isCompanionHero(h)||!forUse)&&!levelRequirementMet(h,sk[2]))reasons.push(`人物等級 Lv.${Number(sk[2])}`);
   if(!skillWeaponAllowed(h,meta))reasons.push(`武器 ${meta.weaponTypes.map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
 function supportMissingRequirements(h,i,forUse=false){
-  const sk=SUPPORT[h.job]?.[i];if(!sk)return ['技能不存在'];const reasons=[];if(typeof skillAllowedForPartner==='function'&&!skillAllowedForPartner(h,sk))reasons.push(sk.partnerId==null?'主角專屬':'指定夥伴專屬');
-  if(forUse&&globalThis.companionSkillDisabled?.(h,'support',i))reasons.push('技能已禁用');
+  const sk=SUPPORT[h.job]?.[i];if(!sk)return ['技能不存在'];const reasons=[];if(!skillAllowedForPartner(h,sk))reasons.push(sk.partnerId==null?'主角專屬':'指定夥伴專屬');
+  if(forUse&&companionSkillDisabled(h,'support',i))reasons.push('技能已禁用');
   if((isCompanionHero(h)||!forUse)&&!levelRequirementMet(h,sk.level))reasons.push(`人物等級 Lv.${Number(sk.level)}`);
   if(!skillWeaponAllowed(h,sk))reasons.push(`武器 ${(sk.weaponTypes||[]).map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
@@ -282,14 +282,14 @@ globalThis.__EMBERWILD_LEVEL_BATTLE_NOTE=function(){
 function gainCharacterXp(h,amount){
   const raw=Math.max(0,Math.floor(Number(amount)||0));
   if(!h||!raw)return 0;
-  if(isCompanionHero(h)){delete h.mastery;const got=globalThis.__EMBERWILD_COMPANION_XP_GAIN?.(h,boostedXp(h,raw))||0;logXpGain(h,got);return got;}
+  if(isCompanionHero(h)){delete h.mastery;const got=__EMBERWILD_COMPANION_XP_GAIN(h,boostedXp(h,raw))||0;logXpGain(h,got);return got;}
   ensureHero(h);const requested=boostedXp(h,raw);if(!requested)return 0;
   const before=characterLevel(h),gain=Math.min(requested,Math.max(0,maxCharacterXp()-characterXp(h)));
-  globalThis.__EMBERWILD_TEAM_GAIN?.(h,gain);
+  __EMBERWILD_TEAM_GAIN(h,gain);
   if(gain>0)logXpGain(h,gain);
   const after=characterLevel(h);
   if(gain>0)for(const fn of globalThis.__EMBERWILD_LEVEL_LISTENERS||[])fn(h,gain,before,after);
-  if(after>before){note(`${characterName(h)}・人物等級提升至 Lv.${after}`);globalThis.__EMBERWILD_SKILL_REFRESH?.();}
+  if(after>before){note(`${characterName(h)}・人物等級提升至 Lv.${after}`);__EMBERWILD_SKILL_REFRESH();}
   return gain;
 }
 {

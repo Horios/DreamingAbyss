@@ -33,10 +33,10 @@
   for(const c of doc?.classes||[])if(c&&store.classes[c.id])c.cardColor=store.classes[c.id];
   return doc;
  });
- function mapRow(map){return typeof worldMapConfig==='function'?worldMapConfig(map):null;}
+ function mapRow(map){return worldMapConfig(map);}
  function battlefield(map=party?.map){const m=mapRow(map);return (m&&store.maps[m.id])||(ok(m?.color)?m.color.toLowerCase():FIELD_DEFAULT);}
  function monster(e){
-  const row=e&&typeof monsterCatalogEntry==='function'?monsterCatalogEntry(e.monsterId):null;
+  const row=e?monsterCatalogEntry(e.monsterId):null;
   return (row&&store.monsters[String(row.id)])||ELEMENT_DEFAULTS[row?.element||e?.element]||MONSTER_DEFAULT;
  }
  // 職業以 id 對應顏色；呼叫端可傳職業 id 或執行期職業位置。

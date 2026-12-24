@@ -327,8 +327,7 @@ window.SIM = (() => {
       resetFor(mi);
       begin(opt.log);
       const c0 = potionCount();
-      bossProgressEntry(mi).charges = 5;
-      bossProgressEntry(mi).progress = 0;
+      (party.bossProgress ??= {})[worldMapConfig(mi).id] = { progress: 0, charges: 5 };
       running = true;
       party.bossChallenge = { active: true, mapIndex: mi, mapId: GAMEPLAY_SETTINGS.maps.catalog[mi].id, stagePaid: false };
       const t0 = partyClock,
@@ -343,7 +342,7 @@ window.SIM = (() => {
         if (!cnt.wipe && foes.some((e) => e.kind === 'boss')) {
           opt.__b = foes.find((e) => e.kind === 'boss');
         }
-        const e = bossProgressEntry(mi);
+        const e = bossProgressOf(mi);
         if (e.charges < 5) {
           done = 'win';
           break;

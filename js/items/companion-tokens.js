@@ -43,13 +43,13 @@
   function ensureBattle(h){if(!companion(h)||h.hp<=0||!foes.some(e=>e.hp>0))return;runtime(h).started=true;}
   function battleTimer(h){const a=item(h)?.snapshot.ability;return a?.permanentAfterSeconds??null;}
   // Seconds after the encounter start at which the token's timer fires (狂戰's permanent buff), or null.
-  function afterDamage(h,e,before,after){
+  globalThis.afterHeroDamage=function(h,e,before,after){
     if(!companion(h)||before<=0)return;if(after<=0){clear(h);return;}if(after>=before)return;
     ensureBattle(h);triggerBuff(h,'receivedHit');shieldProc(h);
-  }
+  };
   // 狂戰 reacts to every enemy death, whatever caused it (hits, poison and other damage over time); each foe counts once.
   function scanDeaths(){if(!party)return;for(const e of foes)if(e.hp<=0&&!e.__tokenDeathSeen){e.__tokenDeathSeen=true;for(const h of party.members.filter(x=>companion(x)&&x.hp>0))triggerBuff(h,'enemyDeath');}}
-  globalThis.EmberwildTokenRuntime={afterDamage,expireEffect,scanDeaths,ensureBattle,battleTimer,makePermanent};
+  globalThis.EmberwildTokenRuntime={expireEffect,scanDeaths,ensureBattle,battleTimer,makePermanent};
   EmberwildSteps.wrap('resolveHit','companion-tokens',baseResolve=>function(e,amount,h,element,crit,options={}){
     if(!e||!h)return 0;ensureBattle(h);const before=e.hp;
     const dealt=baseResolve(e,amount,h,element,crit,options);
@@ -125,7 +125,7 @@
   EmberwildSteps.wrap('gearEquipPositions','companion-tokens',basePositions=>function(g){return M.isToken(g)?[]:basePositions(g);});EmberwildSteps.wrap('gearWearableJobs','companion-tokens',baseJobs=>function(g){return M.isToken(g)?[]:baseJobs(g);});
   EmberwildSteps.wrap('equipmentDisplayName','companion-tokens',baseDisplay=>function(g){return M.isToken(g)?`+${g.plus} ${tokenRarityName(g)}${g.extractedPrefix?g.extractedPrefix+' ':''}${g.snapshot.name}`:baseDisplay(g);});
   // Tokens of different base quality have different values: the name carries the rarity (普通／精良／稀有／傳說).
-  function tokenRarityName(g){return ((typeof AFFIX_RANK!=='undefined'?AFFIX_RANK:['普通','精良','稀有','傳說'])[g.rar]||'普通')+' ';}
+  function tokenRarityName(g){return ((AFFIX_RANK)[g.rar]||'普通')+' ';}
   EmberwildSteps.wrap('equipmentNameHTML','companion-tokens',baseNameHTML=>function(g){return M.isToken(g)?`<span class="effect-quality-${g.rar}">${esc(equipmentDisplayName(g))}</span>`:baseNameHTML(g);});
   EmberwildSteps.wrap('gearDesc','companion-tokens',baseDesc=>function(g){return M.isToken(g)?tokenStatsText(g):baseDesc(g);});
   for(const name of ['reroll','autoReroll','setAffixLock'])EmberwildSteps.wrap(name,'companion-tokens',base=>function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);});
@@ -161,27 +161,27 @@
     }
     return parts.join(' · ');
   }
-  function tokenDescription(g){return (globalThis.__EMBERWILD_ITEM_DESCRIPTION?.('token',g.tokenId)??'').replace(/(?:所有)?夥伴通用的?單一信物[。]?/g,'').replace(/^[^：]*：\s*$/,'').trim();}
+  function tokenDescription(g){return (__EMBERWILD_ITEM_DESCRIPTION('token',g.tokenId)??'').replace(/(?:所有)?夥伴通用的?單一信物[。]?/g,'').replace(/^[^：]*：\s*$/,'').trim();}
   globalThis.companionTokenJobLabel=g=>g.snapshot.job===undefined||g.snapshot.job==='all'?'通用':CLASSES[g.snapshot.job].name;
 
   globalThis.companionTokenDescription=tokenDescription;
   globalThis.companionTokenAbilityText=abilityText;
   function tokenIcon(g){
     const key=({berserk:'swords',guardian:'shield',prayer:'hand-heart'})[g.tokenId]||'medal';
-    return `<span class="inventory-item-icon effect-quality-${g.rar}" aria-hidden="true">${globalThis.__EMBERWILD_INVENTORY_ICON?.('token',g.tokenId,'lucide:'+key,{size:26})||__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+key,[],{size:26})}</span>`;
+    return `<span class="inventory-item-icon effect-quality-${g.rar}" aria-hidden="true">${__EMBERWILD_INVENTORY_ICON('token',g.tokenId,'lucide:'+key,{size:26})||__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+key,[],{size:26})}</span>`;
   }
   function tokenIdentity(g){return `<div class="token-identity">${tokenIcon(g)}<b>${equipmentNameHTML(g)}</b><span class="tag token-job-tag">${esc(companionTokenJobLabel(g))}</span>${g.extractedSkillId?'<span class="tag token-skill-tag" title="擁有萃取技能">技</span>':''}${gearWearer(g.id)?`<span class="small token-wearer">${esc(characterName(gearWearer(g.id)))} · 已裝備</span>`:''}</div>`;}
-  function extractedSkillHTML(g){const sk=g?.extractedSkillId&&globalThis.__EMBERWILD_SKILLS?.byId(g.extractedSkillId);if(!sk)return '';return `<section class="token-extracted-skill equipment-skill-description" data-token-skill="${esc(sk.id)}">${globalThis.equipmentSkillEntryHTML?.(sk,{title:'萃取技能'})||esc(sk.name)}<p class="small">穿戴的夥伴可不受職業限制使用此技能</p></section>`;}
+  function extractedSkillHTML(g){const sk=g?.extractedSkillId&&__EMBERWILD_SKILLS.byId(g.extractedSkillId);if(!sk)return '';return `<section class="token-extracted-skill equipment-skill-description" data-token-skill="${esc(sk.id)}">${equipmentSkillEntryHTML(sk,{title:'萃取技能'})||esc(sk.name)}<p class="small">穿戴的夥伴可不受職業限制使用此技能</p></section>`;}
   globalThis.companionTokenExtractedSkillHTML=extractedSkillHTML;
   function detail(g){const description=tokenDescription(g);return `${tokenIdentity(g)}${description?`<p>${esc(description)}</p>`:''}<p class="small">${esc(gearDesc(g))}</p><p class="token-special">${esc(abilityText(g))}</p>${extractedSkillHTML(g)}`;}
   globalThis.companionTokenCards=function(){return `<section class="panel companion-token-panel"><h2>夥伴信物</h2><p class="small">夥伴只使用一件信物；後備與名冊夥伴保留穿戴。探索中更換或卸下信物，下一場戰鬥生效。</p><div class="token-grid">${party.members.filter(companion).map(h=>{const g=item(h);return `<article class="card token-slot" data-token-owner="${memberKey(h)}"><h3>${esc(characterName(h))} · ${esc(CLASSES[h.job].name)}</h3>${g?gearSlotHTML(g):'<p class="empty">未穿戴信物</p>'}<div class="actions"><button onclick="showCompanionTokens(${keyArg(h)})">更換信物</button>${g?`<button onclick="unequipCompanionToken(${keyArg(h)})">卸下</button><button type="button" onclick="showWornTokenDetail('${g.id}')">詳情</button>`:''}</div></article>`;}).join('')||'<p>招募夥伴後可使用信物。</p>'}</div></section>`;};
-  globalThis.showWornTokenDetail=function(id){const g=findGear(id);if(!M.isToken(g)||!gearWearer(id))return false;if(typeof globalThis.openUnifiedGearModal==='function')return globalThis.openUnifiedGearModal(id);const modal=$('modal');modal.innerHTML=`${dialogHead('信物詳情')}${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus} · ${esc(companionTokenJobLabel(g))}</p>`;if(!modal.open)modal.showModal();return true;};
+  globalThis.showWornTokenDetail=function(id){const g=findGear(id);if(!M.isToken(g)||!gearWearer(id))return false;return globalThis.openUnifiedGearModal(id);const modal=$('modal');modal.innerHTML=`${dialogHead('信物詳情')}${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus} · ${esc(companionTokenJobLabel(g))}</p>`;if(!modal.open)modal.showModal();return true;};
   globalThis.showCompanionTokens=function(key){const h=partyMember(key);if(!companion(h))return;const current=item(h);const candidates=state.bag.map((g,index)=>({g,index})).filter(({g})=>g!==current&&M.canEquip(g,h)&&!gearWearer(g.id)).sort((a,b)=>(b.g.rar||0)-(a.g.rar||0)||(b.g.plus||0)-(a.g.plus||0)||a.index-b.index).map(({g})=>g);$('modal').innerHTML=`${dialogHead(`${esc(characterName(h))} · 信物管理`)}${current?detail(current):'<p>目前未穿戴信物</p>'}<div class="token-grid">${candidates.map(g=>`<article class="card">${detail(g)}${comparison(h,g)}<button data-token-id="${g.id}" onclick="if(equipCompanionToken('${g.id}',${keyLiteral(key)}))closeModal()">穿戴</button></article>`).join('')||'<p>背包目前沒有其他可穿戴的信物。</p>'}</div>`;$('modal').showModal();};
   function comparison(h,g){const before=stats(h),after=stats({...h,tokenId:g.id});return `<p class="small">換裝比較：${['hp','atk','def','crit','critDamage','speedPct','pierce','defenseIgnore','lifesteal','evasion'].filter(k=>(before[k]||0)!==(after[k]||0)).map(k=>`${({hp:'HP',atk:'攻擊',def:'防禦',crit:'暴擊',critDamage:'暴傷',speedPct:'速度 %',pierce:'穿透',defenseIgnore:'無視',lifesteal:'竊取',evasion:'閃避'})[k]} ${Number((before[k]||0).toFixed(3))} → ${Number((after[k]||0).toFixed(3))}`).join(' / ')||'面板相同，請比較特殊效果'}</p>`;}
   const tokenDefaults=()=>({name:'',job:'all',quality:'all',locked:'all',worn:'all',plusMin:'',plusMax:'',stat:'',op:'gte',value:'',upper:''});
   let tokenFilter=tokenDefaults(),tokenSort='quality',tokenDirection='desc',tokenMulti=false,tokenSelected=new Set(),tokenReview=null;
-  const tokenOwned=g=>!!gearWearer(g.id)||!!globalThis.__EMBERWILD_TEAM_EQUIPMENT?.references(g.id).length;
-  const tokenActionable=(g,mode)=>M.isToken(g)&&!g.locked&&!tokenOwned(g)&&(mode!=='sell'||globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false);
+  const tokenOwned=g=>!!gearWearer(g.id)||!!__EMBERWILD_TEAM_EQUIPMENT.references(g.id).length;
+  const tokenActionable=(g,mode)=>M.isToken(g)&&!g.locked&&!tokenOwned(g)&&(mode!=='sell'||__EMBERWILD_CAN_SELL_GEAR(g)!==false);
   const tokenBound=(n,v,lower)=>v===''||Number.isFinite(Number(v))&&(lower?n>=Number(v):n<=Number(v));
   function tokenNumeric(g){
     const totals={atk:0,hp:0,def:0,speedPct:0},flat={flatAttack:'atk',flatHp:'hp',flatDefense:'def',speedPct:'speedPct'};
@@ -247,11 +247,11 @@
     const ok=equipToken(g.id,memberKey(h));
     if(!ok)return false;
     if($('modal')?.open)closeModal();
-    if(!globalThis.EmberwildBattleConfiguration?.pending?.())toast(`已為 ${characterName(h)} 穿戴 ${equipmentDisplayName(g)}`);
+    if(!EmberwildBattleConfiguration.pending())toast(`已為 ${characterName(h)} 穿戴 ${equipmentDisplayName(g)}`);
     return true;
   };
   globalThis.openTokenEnhanceWorkshop=function(id){
-    const g=findGear(id);if(!M.isToken(g)||typeof globalThis.openEnhanceWindow!=='function')return false;
+    const g=findGear(id);if(!M.isToken(g))return false;
     if($('modal')?.open)closeModal();
     return globalThis.openEnhanceWindow(g.id,'enhance');
   };
@@ -261,9 +261,7 @@
     const wearControls=wearer
       ? `<button type="button" onclick="if(unequipCompanionToken(${keyArg(wearer)}))closeModal()">從 ${esc(characterName(wearer))} 卸下</button>`
       : `${targets.length?`<select id="token-detail-owner" aria-label="信物穿戴對象">${targets.map(h=>`<option value="${memberKey(h)}">${esc(characterName(h))}</option>`).join('')}</select>`:''}<button type="button" class="primary" onclick="wearInventoryToken('${g.id}',parseMemberKey(document.getElementById('token-detail-owner')?.value))" ${targets.length?'':'disabled'}>穿戴</button>`;
-    const enhanceBtn=typeof globalThis.openEnhanceWindow==='function'
-      ? `<button type="button" onclick="openTokenEnhanceWorkshop('${g.id}')" title="前往強化工坊並直接指定此信物為強化目標">放入強化工坊</button>`
-      : '';
+    const enhanceBtn=`<button type="button" onclick="openTokenEnhanceWorkshop('${g.id}')" title="前往強化工坊並直接指定此信物為強化目標">放入強化工坊</button>`;
     return `<div class="inventory-detail-pane">${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus}${g.locked?' · 已鎖定':''}</p><div class="actions token-detail-actions">${wearControls}${enhanceBtn}<button type="button" onclick="toggleGearLock('${g.id}')">${g.locked?'解除鎖定':'鎖定'}</button><button type="button" onclick="sellGear('${g.id}')" ${tokenActionable(g,'sell')?'':'disabled'}>出售 ${equipmentSellPrice(g)} 金幣</button><button type="button" class="danger" onclick="salvage('${g.id}')" ${can?'':'disabled'}>分解</button></div>${tokenOwned(g)?'<p class="small">已裝備或隊伍配置使用中的信物不會被批次出售或分解。</p>':''}</div>`;
   }
   EmberwildSteps.wrap('resetSession','companion-tokens',tokenReset=>function(){const out=tokenReset();tokenFilter=tokenDefaults();tokenSort='quality';tokenDirection='desc';tokenMulti=false;tokenSelected.clear();tokenReview=null;return out;});

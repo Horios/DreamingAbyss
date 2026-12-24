@@ -25,7 +25,7 @@
     return settings===doc?nextSettings:{...doc,balanceSettings:nextSettings};
   }
   // 一般裝備引用：資料寫 form:<外型id>；舊資料 form:<職業>:<部位>:<序號> 仍可讀。回傳外型在裝備表內的位置。
-  const liveForms=()=>typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:null;
+  const liveForms=()=>ITEM_FORMS;
   function formRefById(id,forms=liveForms()){
     for(const [job,slots] of (Array.isArray(forms)?forms:[]).entries())for(const [slot,list] of (Array.isArray(slots)?slots:[]).entries())for(const [index,f] of (Array.isArray(list)?list:[]).entries())if(f?.id===id)return {job,slot,index};
     return null;

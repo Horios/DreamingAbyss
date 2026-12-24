@@ -6,7 +6,7 @@
   function classIds(doc){
     const fromDoc=arr(doc?.classes).map(c=>c?.id);
     if(fromDoc.length&&fromDoc.every(id=>typeof id==='string'))return fromDoc;
-    const live=typeof CLASSES!=='undefined'?CLASSES.map(c=>c?.id):[];
+    const live=CLASSES.map(c=>c?.id);
     return live.length&&live.every(id=>typeof id==='string')?live:null;
   }
   // 每個欄位：取得物件清單與欄位名稱；欄位值可以是單一職業或職業陣列。

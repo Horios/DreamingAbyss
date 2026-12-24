@@ -92,17 +92,21 @@
   #app>.layout>main summary::-webkit-details-marker{display:none}
 
   /* Text is at least 12px; only count badges and tier chips stay smaller. */
-  #app>.layout>main .small,#app>.layout>main small,#app>.layout>main label,#app>.layout>main .tag,#app>.layout>main .member-tag,#app>.layout>main .skill-type-tag,
-  #app>.layout>main .player-exp-text,#app>.layout>main .item-slot-count,#app>.layout>main .gear-management-meta,#app>.layout>main .gear-management-meta span,
-  #app>.layout>main .equipment-attribute-line b,#app>.layout>main .slot-label,#app>.layout>main .shop-refresh-meta span,#app>.layout>main .shop-product-stock b,
-  #app>.layout>main .inventory-supply-status,#app>.layout>main .inventory-supply-status span,#app>.layout>main .gear-sort-controls button,#app>.layout>main .lv-bar-head>*{font-size:var(--fs-xs)}
+  #app>.layout>main .small,
+#app>.layout>main small,
+#app>.layout>main label,
+#app>.layout>main .tag,
+#app>.layout>main .member-tag,
+#app>.layout>main .player-exp-text,
+#app>.layout>main .item-slot-count,
+#app>.layout>main .equipment-attribute-line b,
+#app>.layout>main .slot-label,
+#app>.layout>main .shop-refresh-meta span,
+#app>.layout>main .shop-product-stock b{font-size:var(--fs-xs)}
 }
 
 /* ── v0.120 Exploration page ─────────────────────────────────────────────── */
 /* The long rules text is folded on every screen size. */
-#app .seconds-field-help{display:block;margin-top:4px}
-#app .seconds-field-help>summary{display:inline-flex;align-items:center;min-height:0;cursor:pointer;color:var(--muted);font-size:var(--fs-xs)}
-#app .seconds-field-help>small{display:block;margin-top:4px;color:var(--muted);line-height:1.6}
 #app .seconds-battlefield .seconds-side-head{height:auto;min-height:0}
 
 @media(max-width:700px){
@@ -113,9 +117,6 @@
   #app .seconds-destination-bar .seconds-destination-types>button{min-height:44px;padding:4px 10px;font-size:var(--fs-sm)}
   #app .seconds-destination-bar>select{flex:1 1 0;min-width:0;max-width:none;margin-left:0;min-height:44px}
 
-  /* Auto potion settings stay reachable from 冒險配置 → 自動藥水. */
-  #app>.layout>main[data-holds~="seconds-battle-header"]>.heal-auto-panel{display:none!important}
-
   /* Title, level and gold on one line; the level bar below. */
   #app .seconds-battle-header{padding:8px 10px!important;gap:4px}
   #app .seconds-battle-header>.seconds-battle-title{flex:1 1 100%;flex-wrap:nowrap;gap:2px 10px;align-items:flex-start}
@@ -123,7 +124,6 @@
   #app .seconds-battle-title h2{font-size:var(--fs-lg)}
   #app .seconds-battle-xp{flex:1 1 0;min-width:0;flex-wrap:wrap;gap:4px 8px;padding-top:2px}
   #app .seconds-battle-xp>progress{flex:1 1 60px}
-  #app .seconds-battle-xp>.lv-bar-row{order:5;flex:1 1 100%}
 
   /* 暫停／重置／切換／冒險配置 stay above the bottom navigation. .layout is the containing block (container-type:size). */
   #app>.layout>main[data-holds~="seconds-battle-header"]{padding-bottom:calc(24px + 58px)}
@@ -151,7 +151,7 @@
   #app .seconds-battlefield .seconds-unit .unit-title{flex-direction:column!important;align-items:center!important;gap:0!important;text-align:center}
   #app .seconds-battlefield .seconds-unit .unit-title b{font-size:var(--fs-sm)!important}
   #app .seconds-battlefield .seconds-unit .unit-numbers{flex-direction:column;align-items:center!important;justify-content:flex-start!important;gap:0;text-align:center!important}
-  #app .seconds-battlefield .seconds-unit .unit-numbers,#app .seconds-battlefield .seconds-unit .unit-title>span,#app .seconds-battlefield .seconds-unit .seconds-mp>small,#app .seconds-battlefield .seconds-charge-name,#app .seconds-battlefield .seconds-charge-time,#app .seconds-battlefield .seconds-state,#app .seconds-state-empty,#app .seconds-battlefield .seconds-face-title>span{font-size:var(--fs-xs)!important}
+  #app .seconds-battlefield .seconds-unit .unit-numbers,#app .seconds-battlefield .seconds-unit .unit-title>span,#app .seconds-battlefield .seconds-unit .seconds-mp>small,#app .seconds-battlefield .seconds-charge-name,#app .seconds-battlefield .seconds-charge-time,#app .seconds-state-empty,#app .seconds-battlefield .seconds-face-title>span{font-size:var(--fs-xs)!important}
   #app .seconds-battlefield .seconds-unit .seconds-mp>small{text-align:center}
   /* v0.347: "104 / 104" stays on one line in the narrow cards: the spaces around the slash close up. */
   #app .seconds-battlefield .seconds-unit .unit-numbers b,#app .seconds-battlefield .seconds-unit .seconds-mp>small{white-space:nowrap!important}
@@ -175,7 +175,6 @@
 /* Desktop screens up to 860px high (1366×768 laptops): both sides of the battlefield are visible without scrolling. */
 @media(min-width:901px) and (max-height:860px){
   #app>.layout>main[data-holds~="seconds-battlefield"]{gap:12px;padding-top:10px}
-  #app>.layout>main[data-holds~="seconds-battlefield"]>.heal-auto-panel{order:5}
   #app>.layout>main[data-holds~="seconds-battlefield"]>.text-battle-layout{order:4}
   #app .party-combat .squad-field.seconds-battlefield{gap:6px!important;padding:6px 10px!important}
   #app .seconds-battlefield>.seconds-divider{display:none}
@@ -186,19 +185,14 @@
 @media(max-width:360px){#app .seconds-battle-header .seconds-toolbar-actions>button svg{display:none}}
 
 /* ── v0.121 Phone detail sheets, folded filters, full-screen dialogs ──────── */
-.sheet-head,.token-filter-toggle{display:none}
+.sheet-head{display:none}
 @media(max-width:700px){
-  /* Lists use the page scroll; no small scrolling pane inside the page. */
-  #app>.layout>main .inventory-master-pane{height:auto;max-height:none}
-  #app>.layout>main .inventory-list-scroll,#app>.layout>main .forge-gear-list{height:auto;max-height:none;overflow:visible}
   /* The lock moves into the detail sheet; a locked row says so in its text. */
-  #app .gear-management-row>.gear-lock{display:none}
-  #app .gear-management-row:has(>.gear-lock[aria-pressed="true"]) .gear-management-meta::after{content:" · 已鎖定";color:var(--gold)}
-  #app .gear-management-row>.gear-management-item,#app .gear-management-row .inventory-list-item{width:100%;max-width:none}
+  #app .gear-management-row .inventory-list-item{width:100%;max-width:none}
 
   /* Detail panes wait for a tap, then rise from the bottom navigation. */
-  #app .inventory-detail-wrap,#app .token-inventory-detail,#app .forge-detail-pane,#app .worn-candidate-pane{display:none!important}
-  body[data-sheet="gear"] #app .inventory-detail-wrap,body[data-sheet="token"] #app .token-inventory-detail,body[data-sheet="forge"] #app .forge-detail-pane,body[data-sheet="worn"] #app .worn-candidate-pane{display:block!important;position:fixed;z-index:25;left:0;right:0;top:auto;bottom:calc(var(--mobile-nav-height) + var(--mobile-safe-bottom));width:auto;height:auto!important;min-height:0!important;max-height:min(74%,620px)!important;margin:0;padding:0 14px 14px!important;overflow:auto!important;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 0 0 100vmax #000a}
+  #app .inventory-detail-wrap,#app .token-inventory-detail,#app .worn-candidate-pane{display:none!important}
+  body[data-sheet="gear"] #app .inventory-detail-wrap,body[data-sheet="token"] #app .token-inventory-detail,body[data-sheet="worn"] #app .worn-candidate-pane{display:block!important;position:fixed;z-index:25;left:0;right:0;top:auto;bottom:calc(var(--mobile-nav-height) + var(--mobile-safe-bottom));width:auto;height:auto!important;min-height:0!important;max-height:min(74%,620px)!important;margin:0;padding:0 14px 14px!important;overflow:auto!important;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 0 0 100vmax #000a}
   .sheet-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;margin:0 -14px 10px;padding:4px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
   .sheet-head>b{font-size:var(--fs-lg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sheet-head>.sheet-close{flex:0 0 auto;min-width:64px}
@@ -216,14 +210,9 @@
   #app .worn-loadout-grid .worn-slot .item-slot{width:100%;max-width:none;min-width:0}
   #app .worn-loadout-grid .worn-slot:has(>:not(.worn-slot-choice):not(.actions)){grid-column:1/-1}
 
-  /* Token filters open on request. */
-  #app .token-management-panel>.gear-management-controls>.token-filter-toggle{display:block;width:100%}
-  body:not(.token-filters-open) #app .token-management-panel>.gear-management-controls>.gear-basic-filters,body:not(.token-filters-open) #app .token-management-panel>.gear-management-controls>details{display:none}
-
   /* Utility dialogs fill the screen; 關閉 stays at the top right, on the title's row. */
   #modal.utility-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border:0;border-radius:0}
-  #modal.utility-dialog>.utility-dialog-controls{position:sticky;top:0;z-index:5;height:0;margin:0;overflow:visible}
-  #modal.utility-dialog>.utility-dialog-controls>button{position:absolute;top:0;right:0;min-width:64px}
+  #modal.utility-dialog>.utility-dialog-controls>button{top:0;right:0}
   dialog#modal.utility-dialog.battle-stats-modal{width:100%;max-height:100dvh}
   #modal.utility-dialog>.heading{min-height:44px;padding-right:76px;align-items:center}
   #modal.utility-dialog>.heading>.tag{font-size:var(--fs-xs)}
@@ -283,19 +272,15 @@
   #app>.layout>aside nav button.game-menu-item.active{border-top:0;background:#293631;color:var(--gold)}
   #app>.layout>aside nav button .number-badge,#app>.layout>aside nav button .quest-new{position:absolute;top:2px;right:2px}
   /* Fixed phone parts start to the right of the rail. */
-  #app .seconds-battle-header .seconds-toolbar-actions,body[data-sheet] #app .inventory-detail-wrap,body[data-sheet] #app .token-inventory-detail,body[data-sheet] #app .forge-detail-pane,body[data-sheet] #app .worn-candidate-pane{left:calc(var(--rail-width) + env(safe-area-inset-left,0px))}
+  #app .seconds-battle-header .seconds-toolbar-actions,body[data-sheet] #app .inventory-detail-wrap,body[data-sheet] #app .token-inventory-detail,body[data-sheet] #app .worn-candidate-pane{left:calc(var(--rail-width) + env(safe-area-inset-left,0px))}
 }
 
 /* Tablets (701–900px): lists and their details sit side by side again; cards use two columns. */
 @media(min-width:701px) and (max-width:900px){
-  #app>.layout>main .inventory-master-detail{display:grid;grid-template-columns:minmax(310px,46%) minmax(0,1fr);grid-template-rows:none;align-items:start;gap:12px}
-  #app>.layout>main .inventory-master-pane{height:auto;max-height:calc(100dvh - 240px);overflow:hidden}
-  #app>.layout>main .forge-layout{display:block}
-  #app>.layout>main .forge-preview,#app>.layout>main .forge-controls{max-height:none}
-  #app .shop-product-grid,#app>.layout>main .cards,#app>.layout>main .shared-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .shop-product-grid,#app>.layout>main .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   #app .squad-field{grid-template-columns:none}
   #app .seconds-battlefield #battleEnemyIcons.seconds-enemies,#app .seconds-battlefield #battleAllyIcons.seconds-allies{grid-template-columns:repeat(auto-fit,minmax(150px,190px))!important;gap:14px 12px!important}
-  #app .inventory-category-tabs,#app .player-skill-class-tabs,#app .boss-class-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app .inventory-category-tabs,#app .boss-class-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
 /* v0.160: the wide-screen page zoom (v0.122) was removed. Tooltips, the tutorial and lesson spotlights and the item
@@ -307,12 +292,9 @@
   /* The button is added after each report redraw, so it is placed outside the flow: the log's height never changes under it. */
   #app>.layout>#globalBattleJournal{position:relative;padding-top:30px!important}
   #globalBattleJournal>.journal-collapse-toggle{display:block;position:absolute;top:2px;right:6px;width:auto;min-height:26px;margin:0;padding:2px 8px;font-size:var(--fs-xs);color:var(--muted);background:transparent;border:0;box-shadow:none}
-  body.journal-collapsed{--journal-width:0px}
-  body.journal-collapsed #app>.layout>#globalBattleJournal{display:none!important}
 }
 
 /* Narrow desktop windows (901–1100px): the forge detail keeps its natural height. */
-@media(min-width:901px) and (max-width:1100px){#app>.layout>main .forge-layout{display:block;height:auto}#app>.layout>main .forge-preview,#app>.layout>main .forge-controls{max-height:none}}
 
 /* ── v0.125 Second pass on phone pages ───────────────────────────────────── */
 .intro-clamp-toggle{display:none}
@@ -362,11 +344,6 @@
 
 /* ── v0.127 Desktop third pass ───────────────────────────────────────────── */
 @media(min-width:901px){
-  /* Material and stock lists fill the width instead of one narrow column. */
-  #app>.layout>main .account-sell-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));justify-items:stretch;gap:8px;align-items:start}
-  #app>.layout>main .account-sell-list>.empty{grid-column:1/-1;justify-self:start}
-  #app>.layout>main .account-sell-list>*{width:auto;max-width:none;min-width:0;margin:0}
-  #app>.layout>main .account-sell-list .item-slot{width:100%;max-width:none;min-width:0}
   /* BOSS recipe cost: the ingredient takes the row; 持有 and the gold cost stay on one line each. */
   #app .boss-reading-page .recipe-cost{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}
   #app .boss-reading-page .recipe-cost>span:first-child{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
@@ -375,18 +352,10 @@
 }
 
 /* Desktop token backpack: filters fold behind 信物篩選 like the equipment page's filter button; sorting stays visible. */
-@media(min-width:701px){
-  #app .token-management-panel>.gear-management-controls{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px}
-  #app .token-management-panel>.gear-management-controls>.token-filter-toggle{display:block;order:2;width:auto;min-width:96px;margin:0}
-  #app .token-management-panel>.gear-management-controls>.gear-sort-controls{order:1;flex:1 1 auto;margin:0}
-  #app .token-management-panel>.gear-management-controls>.gear-basic-filters,#app .token-management-panel>.gear-management-controls>details{order:3;flex:1 1 100%}
-  body:not(.token-filters-open) #app .token-management-panel>.gear-management-controls>.gear-basic-filters,body:not(.token-filters-open) #app .token-management-panel>.gear-management-controls>details{display:none}
-}
 
 /* Desktop utility dialogs: 關閉 floats at the top right on the title's row instead of taking a row of its own. */
 @media(min-width:701px){
-  #modal.utility-dialog>.utility-dialog-controls{position:sticky;top:0;z-index:5;height:0;margin:0;overflow:visible}
-  #modal.utility-dialog>.utility-dialog-controls>button{position:absolute;top:0;right:0}
+  #modal.utility-dialog>.utility-dialog-controls>button{top:0;right:0}
   #modal.utility-dialog>.heading,#modal.utility-dialog>section>h1:first-child,#modal.utility-dialog>.lake-panel>.eyebrow:first-child{padding-right:84px}
   #modal.utility-dialog>.heading{min-height:36px}
 }
@@ -426,10 +395,8 @@
 /* Wide screens: list, detail and a comparison with the worn item. */
 .inventory-compare-pane{display:none}
 @media(min-width:1600px){
-  #app>.layout>main .gear-management-panel .inventory-master-detail:has(>.inventory-compare-pane){grid-template-columns:minmax(300px,32%) minmax(0,1fr) minmax(260px,30%)}
-  #app .inventory-compare-pane{display:block;min-width:0;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--inset,transparent)}
+  #app .inventory-compare-pane{display:block;min-width:0;overflow:auto;padding:12px 14px;border-radius:8px;background:var(--inset,transparent)}
   #app .inventory-compare-pane>h3{margin:0 0 8px;font-size:var(--fs-md)}
-  #app .inventory-compare-pane .inventory-compare-current{margin:0 0 10px;line-height:1.6}
   #app .inventory-compare-pane .equip-delta-table{width:100%;margin:0 0 10px;font-size:var(--fs-sm);border-collapse:collapse}
   #app .inventory-compare-pane .equip-delta-table th,#app .inventory-compare-pane .equip-delta-table td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--line)}
   #app .inventory-compare-pane .equip-delta-table th:first-child,#app .inventory-compare-pane .equip-delta-table td:first-child{text-align:left}
@@ -467,12 +434,10 @@
 /* ── v0.133 Desktop: narrow windows ─────────────────────────────── */
 @media(min-width:901px){
   /* The folded report strip reads clearly. */
-  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{font-size:var(--fs-sm);font-weight:700;line-height:1.5;padding:10px calc(50% - .5em)!important}
   body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}
 }
 /* Narrow desktop windows: the backpack list takes about half the width so item names stay on one line. */
 @media(min-width:901px) and (max-width:1100px){
-  #app>.layout>main .gear-management-panel .inventory-master-detail{grid-template-columns:minmax(0,50%) minmax(0,1fr)}
   #app>.layout>main .gear-management-row .inventory-list-item{width:100%;max-width:none}
 }
 
@@ -508,8 +473,6 @@
   #app .story-card>.row:first-child>.tag{margin-left:auto}
   /* Long action labels keep one line instead of the shared 112px width. */
   #app>.layout>main .actions>button[onclick^="craftGem"]{width:auto!important;min-width:112px;white-space:nowrap;padding-inline:14px}
-  /* A panel holding only a one-line hint reads as plain text under the heading. */
-  #app>.layout>main>section.panel:has(>.inventory-item-controls:only-child){padding:0 2px;border:0;background:none;box-shadow:none}
 }
 @media(min-width:901px){
   /* Worn slots: the equipped item fills its slot box. */
@@ -535,11 +498,10 @@
 /* Desktop game info area: fixed bounded width across every page so wide viewports and compact pages avoid excessive blank space. */
 @media(min-width:901px){
   :root{--game-main-width:1040px}
-  #app>.layout{grid-template-columns:var(--rail-width,72px) minmax(0,var(--game-main-width)) var(--journal-width,clamp(260px,22vw,320px))!important;justify-content:center}
+  #app>.layout{justify-content:center}
   #app>.layout>aside{border-left:1px solid var(--line)}
   #app>.layout>main{width:100%;max-width:var(--game-main-width);margin-inline:0}
   #app>.layout>#globalBattleJournal{border-right:1px solid var(--line)}
-  #app .workshop-shell{width:100%;max-width:none}
 
   /* Configurable game menu position: top / bottom horizontal bar on desktop. */
   :root[data-menu-position="top"] #app>.layout,
@@ -593,15 +555,13 @@
   :root[data-menu-position="bottom"] #app>.layout>aside nav button .number-badge,
   :root[data-menu-position="bottom"] #app>.layout>aside nav button .quest-new{position:static;margin-left:2px}
   :root[data-menu-position="top"] #app .seconds-battle-header .seconds-toolbar-actions,
-  :root[data-menu-position="top"] body[data-sheet] #app .inventory-detail-wrap,
-  :root[data-menu-position="top"] body[data-sheet] #app .token-inventory-detail,
-  :root[data-menu-position="top"] body[data-sheet] #app .forge-detail-pane,
-  :root[data-menu-position="top"] body[data-sheet] #app .worn-candidate-pane,
-  :root[data-menu-position="bottom"] #app .seconds-battle-header .seconds-toolbar-actions,
-  :root[data-menu-position="bottom"] body[data-sheet] #app .inventory-detail-wrap,
-  :root[data-menu-position="bottom"] body[data-sheet] #app .token-inventory-detail,
-  :root[data-menu-position="bottom"] body[data-sheet] #app .forge-detail-pane,
-  :root[data-menu-position="bottom"] body[data-sheet] #app .worn-candidate-pane{left:0}
+:root[data-menu-position="top"] body[data-sheet] #app .inventory-detail-wrap,
+:root[data-menu-position="top"] body[data-sheet] #app .token-inventory-detail,
+:root[data-menu-position="top"] body[data-sheet] #app .worn-candidate-pane,
+:root[data-menu-position="bottom"] #app .seconds-battle-header .seconds-toolbar-actions,
+:root[data-menu-position="bottom"] body[data-sheet] #app .inventory-detail-wrap,
+:root[data-menu-position="bottom"] body[data-sheet] #app .token-inventory-detail,
+:root[data-menu-position="bottom"] body[data-sheet] #app .worn-candidate-pane{left:0}
 }
 
 /* Phone portrait: support placing the navigation bar at the top under the header when selected. */
@@ -611,10 +571,9 @@
   :root[data-menu-position="top"] #app>.layout>aside nav>button.active{border-top:0;border-bottom:3px solid var(--gold)}
   :root[data-menu-position="top"] #app>.layout>aside nav .mobile-more-pages{bottom:auto;top:100%;box-shadow:0 12px 32px #0007}
   :root[data-menu-position="top"] #app .seconds-battle-header .seconds-toolbar-actions,
-  :root[data-menu-position="top"] body[data-sheet="gear"] #app .inventory-detail-wrap,
-  :root[data-menu-position="top"] body[data-sheet="token"] #app .token-inventory-detail,
-  :root[data-menu-position="top"] body[data-sheet="forge"] #app .forge-detail-pane,
-  :root[data-menu-position="top"] body[data-sheet="worn"] #app .worn-candidate-pane{bottom:var(--mobile-safe-bottom)}
+:root[data-menu-position="top"] body[data-sheet="gear"] #app .inventory-detail-wrap,
+:root[data-menu-position="top"] body[data-sheet="token"] #app .token-inventory-detail,
+:root[data-menu-position="top"] body[data-sheet="worn"] #app .worn-candidate-pane{bottom:var(--mobile-safe-bottom)}
   :root[data-menu-position="top"] #toast{bottom:calc(var(--mobile-safe-bottom) + 20px)}
 }
 
@@ -622,20 +581,13 @@
    and 收合 folds the battle report away completely; a small tab on the right edge brings it back. */
 @media(min-width:901px){
   body.journal-collapsed{--journal-width:0px}
-  body.journal-collapsed #app>.layout>#globalBattleJournal{padding:0!important;border:0!important;overflow:visible!important;min-width:0;width:0}
-  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{position:fixed!important;inset:auto!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:30;width:30px!important;min-height:0!important;height:auto!important;padding:10px 7px!important;box-sizing:border-box!important;display:block!important;border-radius:8px 0 0 8px!important;border-right:0!important;background:var(--panel,#1e1c26)!important;font-size:13px!important;line-height:1.35!important;white-space:normal!important;word-break:break-all!important;text-align:center!important}
+  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{width:30px!important;min-height:0!important;height:auto!important;padding:10px 7px!important;box-sizing:border-box!important;border-radius:8px 0 0 8px!important;font-size:13px!important;line-height:1.35!important;white-space:normal!important;word-break:break-all!important;text-align:center!important}
   /* Backpack: the grid, the detail and the comparison share the width; the detail keeps room for a one-line title. */
   #app .bag-panel .bag-layout{grid-template-columns:minmax(0,1fr) minmax(320px,40%)}
 }
 
 /* 戰報 button beside 冒險配置, with a one-time tip. */
-.journal-toolbar-wrap{position:relative;display:inline-flex}
-.journal-toolbar-tip{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:220px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--text,#eee);background:var(--surface,#1d1a24);border:1px solid var(--gold,#c9a24a);border-radius:8px;box-shadow:0 4px 14px #0008;white-space:normal}
-.journal-toolbar-tip::before{content:"";position:absolute;top:-6px;right:18px;width:10px;height:10px;background:inherit;border-left:1px solid var(--gold,#c9a24a);border-top:1px solid var(--gold,#c9a24a);transform:rotate(45deg)}
-.journal-toolbar-tip>button{display:block;margin:6px 0 0 auto;min-height:24px!important;padding:2px 10px!important;font-size:12px}
-@media(max-width:900px){.journal-toolbar-wrap{display:none}}
 /* Narrow desktop: the open report column leaves little room, so the button shows its icon only. */
-@media(min-width:901px) and (max-width:1100px){body:not(.journal-collapsed) .journal-toggle-label{display:none}}
 
 /* v0.305: on phones the exploration toolbar is fixed above the bottom menu. The page blocks used to shrink inside the flex column
    and the battlefield overflowed past the bottom padding; they keep their height now and a spacer keeps the last line (「戰鬥說明」) reachable above the toolbar. */

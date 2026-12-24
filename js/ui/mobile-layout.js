@@ -34,7 +34,7 @@
     if(nav){
       nav.classList.toggle('mobile-menu-open',menuOpen);
       const more=nav.querySelector('.mobile-more-toggle');
-      if(more){more.setAttribute('aria-expanded',String(menuOpen));const label=menuOpen?'收起':'更多';if(more.dataset.label!==label){more.dataset.label=label;more.innerHTML='<span class="game-nav-label">'+(globalThis.__EMBERWILD_SKILL_ICONS?.svgFor('lucide:'+(menuOpen?'chevron-down':'ellipsis'),[],{size:18})||'')+label+'</span>';}more.classList.toggle('active',!shortcuts().includes(groupOf(tab)));}
+      if(more){more.setAttribute('aria-expanded',String(menuOpen));const label=menuOpen?'收起':'更多';if(more.dataset.label!==label){more.dataset.label=label;more.innerHTML='<span class="game-nav-label">'+(__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+(menuOpen?'chevron-down':'ellipsis'),[],{size:18})||'')+label+'</span>';}more.classList.toggle('active',!shortcuts().includes(groupOf(tab)));}
       // When every page already has a shortcut the 更多 list is empty: the toggle is hidden instead of opening a blank row.
       const extra=nav.querySelector('.mobile-more-pages')?.children.length||0;if(more){more.hidden=!extra;nav.classList.toggle('mobile-more-empty',!extra);if(!extra&&menuOpen){menuOpen=false;nav.classList.remove('mobile-menu-open');more.setAttribute('aria-expanded','false');}}
       for(const b of nav.querySelectorAll('[data-page]')){

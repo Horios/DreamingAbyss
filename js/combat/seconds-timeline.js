@@ -99,6 +99,7 @@
         a.retryAt=Object.create(null);a.readyArchive=Object.create(null);for(const s of a.definition.skills)a.ready[s.id]=safeAdd(this.now,time(s.initialReadyInSeconds??0));
       }
     }
+    has(actorId){return this.actors.some(a=>a.definition.id===actorId);}
     find(actorId){return this.actors.find(a=>a.definition.id===actorId)||fail('unknown actor '+actorId);}
     syncActors(definitions){
       if(this.executing)fail('cannot change roster inside event callback');

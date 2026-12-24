@@ -3,13 +3,14 @@
  'use strict';
  const C=DreamingAbyssSecondsCombat,S=__EMBERWILD_SKILLS,NUMBER_FORMAT=new Intl.NumberFormat('zh-TW'),fmt=n=>NUMBER_FORMAT.format(Number(Math.max(0,n||0).toFixed(1)));
  // Enemies use the summary's key, so an enemy without an id gets the same fallback id in both views.
- const id=x=>Object.hasOwn(x,'job')?heroKey(x):globalThis.EmberwildBattleSummary?.key?.(x)??x.id;
+ const id=x=>Object.hasOwn(x,'job')?heroKey(x):EmberwildBattleSummary.key(x)??x.id;
  const t=s=>s?.timing||C.source.skillSystem.definitions.find(x=>x.id===s?.id)?.timing;
  const hero=x=>!!x&&Object.hasOwn(x,'job');
  const title=x=>hero(x)?characterName(x):combatEnemyName(x);
- function view(x){try{return C.timeline?.actor(id(x));}catch{return null;}}
+ // 已倒下、尚未排入時間軸的單位沒有行動資料。
+ function view(x){const e=C.timeline,key=id(x);return e?.has(key)?e.actor(key):null;}
  // Full redraws between scheduler events must use the same presentation time as sync(), or bars jump back for a frame.
- function viewElapsed(){const e=C.timeline;if(!e||!party)return 0;try{return Math.max(0,viewTime()-e.now/1e6);}catch{return 0;}}
+ function viewElapsed(){const e=C.timeline;return e&&party?Math.max(0,viewTime()-e.now/1e6):0;}
  // The next action a unit will take when its action bar runs out. The timeline's own decision rule answers
  // (DreamingAbyssSecondsCombat.previewNextAction), looked up again on every sync, so a hit, a death, a status change or a
  // skill coming off cooldown during the bar changes the label at once, and the action taken matches what was shown.
@@ -28,7 +29,7 @@
   // A horizontal charge row: the bar fills as the action becomes ready. The action bar row names the next action.
   return `<div class="seconds-charge ${s?'seconds-charge-skill':'seconds-charge-action'}${reserve?' is-reserve':''}" data-seconds-actor="${esc(id(x))}" data-seconds-skill="${esc(s?.id||'action')}" data-duration="${total}" title="${esc(s?.name||'行動間隔讀條')}"><span class="seconds-charge-name">${s?esc(s.name):'<b class="seconds-next-action" data-next-action="'+esc(id(x))+'">'+esc(next||'—')+'</b>'}</span><small class="seconds-charge-time">${reserve?'候補':remaining>0?fmt(remaining)+'s':'就緒'}</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(${Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))})"></span></span></div>`;
  }
- function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.battleArt(x):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
+ function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,EmberwildAvatars.style].join('|');const art=isHero?EmberwildAvatars.battleArt(x):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
  const showCooldowns=true;
  const svg=(name,size=18)=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size});
  // Each battle card is a stack of three faces; remember the face per unit across redraws.
@@ -66,7 +67,7 @@
  }
  function syncStatusStrips(){
   // A card shows its statuses twice (icon strip and status face); both use one lookup.
-  const found=new Map(),groupsOf=(unitId,side)=>{const k=side+'|'+unitId;if(!found.has(k))found.set(k,EmberwildBattleSummary.statusGroups?.(unitId,side)||[]);return found.get(k);};
+  const found=new Map(),groupsOf=(unitId,side)=>{const k=side+'|'+unitId;if(!found.has(k))found.set(k,EmberwildBattleSummary.statusGroups(unitId,side)||[]);return found.get(k);};
   for(const strip of document.querySelectorAll('[data-status-strip],[data-status-face]')){
    const compact=strip.hasAttribute('data-status-strip'),unitId=compact?strip.dataset.statusStrip:strip.dataset.statusFace,side=strip.dataset.statusSide||'enemy';
    const groups=groupsOf(unitId,side),sig=statusSignature(groups);
@@ -77,18 +78,18 @@
  }
  // Card and battlefield colors come from the balance editor (js/ui/visual-colors.js); values are validated #RRGGBB.
  const cardColor=(x,h)=>{const V=globalThis.EmberwildVisualColors;return V?(h?V.cls(x.job):V.monster(x)):'#3f6a56';};
- const fieldColor=()=>globalThis.EmberwildVisualColors?.battlefield(party.map)||'#34483a';
+ const fieldColor=()=>EmberwildVisualColors.battlefield(party.map)||'#34483a';
  const FIELD_BACKGROUNDS=Object.freeze({
   'map-nameless-forest':{normal:'map0',boss:'map0-boss'},
   'map-outer-wilds':{normal:'map1',boss:'map1-boss'}
  });
  function fieldBackground(){
   const mapIdx=party?.map??0;
-  const mapId=typeof worldMapConfig==='function'?worldMapConfig(mapIdx)?.id:null;
+  const mapId=worldMapConfig(mapIdx)?.id;
   const art=FIELD_BACKGROUNDS[mapId];
   if(!art)return null;
   const bossActive=!!(party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mapIdx)||foes.some(e=>e.kind==='boss');
-  const bossPreview=!running&&!foes.length&&globalThis.selectedExplorationCategory?.()==='boss'&&(globalThis.selectedExplorationMap?.()??mapIdx)===mapIdx;
+  const bossPreview=!running&&!foes.length&&selectedExplorationCategory()==='boss'&&(selectedExplorationMap()??mapIdx)===mapIdx;
   const boss=bossActive||bossPreview;
   const key=boss?art.boss:art.normal;
   return {key,url:`data/art/backgrounds/${key}.webp`,boss};
@@ -107,7 +108,7 @@
  }
  function displayMpById(actorId,elapsed=viewElapsed(),fallbackMp=null){
   const e=C.timeline;let v=null,a=null;
-  if(e){try{v=e.actor(actorId);a=e.find(actorId);}catch{}}
+  if(e?.has(actorId)){v=e.actor(actorId);a=e.find(actorId);}
   const maxMp=Math.max(1,v?.maxMp||C.config().mana.maxMp);
   const base=v?.mp??fallbackMp??maxMp;
   const raw=Math.max(0,Math.min(maxMp,a&&a.alive?base+elapsed*a.definition.mpRegenPerSecond:base));
@@ -119,7 +120,7 @@
   const h=hero(x),mp=view(x),hpInfo=displayHp(x),mpInfo=displayMp(x);
   const definitions=h?[...x.active.filter(id=>id!==null).map(id=>S.byId(id)),...x.supportSlots.filter(id=>id!==null).map(id=>S.byId(id))].filter(s=>s&&!s.disabled&&['active','support'].includes(s.type)&&S.learned(x,s)):(mp?.skills||[]).map(a=>S.byId(a.id)).filter(Boolean);
   const kind=h?(x.hp<=0?'倒下':(CLASSES[x.job]?.name||'')+(!heroes().includes(x)?' · 候補':'')):x.kind==='elite'?'菁英':x.kind==='boss'?'BOSS':'普通',showMp=h||mp?.skills.length;
-  const face=currentFace(id(x)),label=esc(title(x)),side=h?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups?.(id(x),side)||[],sig=esc(statusSignature(groups));
+  const face=currentFace(id(x)),label=esc(title(x)),side=h?'ally':'enemy',groups=EmberwildBattleSummary.statusGroups(id(x),side)||[],sig=esc(statusSignature(groups));
   return `<article class="unit seconds-unit seconds-stack ${h&&Number.isInteger(x.job)?'seconds-job-'+x.job:''} ${main?'seconds-protagonist':''} ${x.hp<=0?'fallen':''} ${h&&!heroes().includes(x)?'seconds-reserve':''}" style="--vs-card:${cardColor(x,h)}" data-combat-id="${esc(id(x))}" data-face="${face}" role="button" tabindex="0" aria-label="${label}，${FACE_NAMES[face]}，點擊切換卡片" onclick="EmberwildSecondsUI.cycle('${esc(id(x))}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();EmberwildSecondsUI.cycle('${esc(id(x))}');}"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${esc(title(x))}</b><span>${esc(kind)}</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label" data-cast-actor="${esc(id(x))}"></span></div>${portrait(x)}<div class="unit-numbers"><span>HP <b>${hpInfo.shown} / ${Math.ceil(hpInfo.max)}</b></span><span>護盾 <b>${Math.round(x.shield||0)}</b></span></div>${battleHealthMeter(hpInfo.hp,hpInfo.max,battleShieldValue(x))}${showMp?`<div class="seconds-mp" data-mp-actor="${esc(id(x))}"><small>MP ${Math.floor(mpInfo.shown)} / ${Math.floor(mpInfo.maxMp)}</small><i class="seconds-mp-track" aria-hidden="true"><span style="width:${mpInfo.pct}%"></span></i></div>`:''}${x.hp>0?charge(x):''}<div class="unit-status-strip" data-status-strip="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}" role="group" aria-label="${label}目前狀態">${statusIconHTML(id(x),side,title(x),groups,{compact:true})}</div></div><div class="seconds-face seconds-face-charges" data-face-index="1"><div class="seconds-face-title"><b>${label}</b><span>冷卻</span></div><div class="seconds-charge-list">${charge(x)}${[...new Map(definitions.map(s=>[s.id,s])).values()].map(s=>charge(x,s)).join('')}</div></div><div class="seconds-face seconds-face-states" data-face-index="2"><div class="seconds-face-title"><b>${label}</b><span>生效中</span></div><div class="unit-effects seconds-states" data-status-face="${esc(id(x))}" data-status-side="${side}" data-status-label="${label}" data-status-sig="${sig}">${statusIconHTML(id(x),side,title(x),groups,{compact:false})}</div></div><span class="seconds-face-dots" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n===face?'on':''}${n===1&&!showCooldowns?' off':''}"></i>`).join('')}</span></article>`;
  }
  // 召喚物卡：與人物卡同尺寸，所有召喚物共用。有血條與行動條。
@@ -135,7 +136,7 @@
   summonMorphTrap:{art:'data/art/skills/sk_polymorph_trap.webp',status:{key:'morph',title:'變形',icon:'rabbit',tone:'control'},
    items:x=>[{name:'觸發條件',detail:'被擊破時，使最後一次攻擊它的敵人變形並獲得護盾；變形期間無法行動。',time:'剩餘生命 '+x.hp+' / '+x.maxhp},{name:'誘敵',detail:'此單位受到攻擊機率增加 100%。',time:'持續至陷阱消失'}]}
  };
- function liveSummons(){return (globalThis.EmberwildControlState?.summons||[]).filter(x=>x&&x.hp>0);}
+ function liveSummons(){return (EmberwildControlState.summons||[]).filter(x=>x&&x.hp>0);}
  function summonSignature(){return liveSummons().map(x=>x.id+':'+x.hp+'/'+x.maxhp).join('|');}
  function summonCard(x){
   const k=SUMMON_KINDS[x.kind]||{status:{key:'summon',title:'召喚',icon:'sparkles',tone:'special-buff'},items:()=>[]};
@@ -143,7 +144,7 @@
   const art=k.art?`<img class="monster-img" src="${esc(k.art)}" alt="" decoding="async" draggable="false">`:'';
   return `<article class="unit seconds-unit seconds-stack seconds-summon" data-summon-id="${esc(x.id)}" data-face="0" aria-label="${label}，召喚物"><div class="seconds-face seconds-face-main" data-face-index="0"><div class="unit-title"><b>${label}</b><span>召喚物</span></div><div class="seconds-cast-slot"><span class="seconds-cast-label"></span></div><span class="battle-enemy-icon battle-summon-icon"><span class="enemy-icon-art">${art}</span></span><div class="unit-numbers"><span>HP <b>${hp} / ${max}</b></span><span>護盾 <b>0</b></span></div>${battleHealthMeter(hp,max,0)}<div class="seconds-charge seconds-charge-action is-idle" data-summon-charge="${esc(x.id)}" data-summon-start="${Number(x.summonedAt)||0}" title="召喚物行動條依戰鬥秒數讀條；冰凍陷阱讀滿時不行動"><span class="seconds-charge-name"><b class="seconds-next-action">待命</b></span><small class="seconds-charge-time">—</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(0)"></span></span></div><div class="unit-status-strip" role="group" aria-label="${label}目前狀態"><button type="button" class="unit-status-icon tone-${esc(st.tone)}" data-status-key="${esc(st.key)}" title="${esc(st.title)} · 點擊查看詳情" aria-label="${label} · ${esc(st.title)}，點擊查看詳情" onclick="event.stopPropagation();EmberwildSecondsUI.showSummonStatus('${esc(x.id)}')">${statusGlyph(st.icon,14)}</button></div></div></article>`;
  }
- function summonInterval(){try{return Math.max(.1,Number(C.config?.().actionReferenceSeconds)||1);}catch{return 1;}}
+ function summonInterval(){return Math.max(.1,Number(C.config().actionReferenceSeconds)||1);}
  function paintSummonCharges(now){
   const total=summonInterval();
   for(const node of document.querySelectorAll('[data-summon-charge]')){
@@ -177,7 +178,7 @@
   if(__EMBERWILD_TEAMS.plan()?.job===null)return '';
   const r=C.thresholds();
   const recoveryHealerRows=heroes().map(member=>{
-    const skills=typeof globalThis.equippedRecoveryHealSkills==='function'?globalThis.equippedRecoveryHealSkills(member):[];
+    const skills=globalThis.equippedRecoveryHealSkills(member);
     if(!skills.length)return '';
     const mk=memberKey(member);
     return `<label class="seconds-recovery-healer-row" data-recovery-healer="${esc(mk)}"><input type="checkbox" ${member.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${keyArg(member)},this.checked)"><span>${esc(characterName(member))}</span><span class="tag">${esc(skills.map(sk=>sk.name).join('、'))}</span></label>`;
@@ -187,7 +188,7 @@
   return `<section class="panel battle-map-column expedition-control-card"><div class="control-head"><h2>藥水與索敵標準</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div>${control}${explorationCompactSupply()}${timedBoostManagement()}</section>`;
  }
  function toolbar(){
-  const h=playerHero(),lp=h&&globalThis.EmberwildStages?.characterLevelProgress?.(h),mp=h?__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h)):null,lv=lp?.level??(mp?.level??1),xp=lp?lp.pct:(mp?(mp.next?Math.min(100,mp.current/mp.next*100):100):0);
+  const h=playerHero(),lp=h&&EmberwildStages.characterLevelProgress(h),mp=h?__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h)):null,lv=lp?.level??(mp?.level??1),xp=lp?lp.pct:(mp?(mp.next?Math.min(100,mp.current/mp.next*100):100):0);
   return `<section class="seconds-adventure-toolbar seconds-battle-header" aria-label="冒險狀態與快捷操作"><div class="seconds-battle-title"><h2>${esc(MAPS[party.map]?.name||'荒野')}</h2><div class="seconds-battle-xp" title="${lp&&!lp.capped?`人物等級經驗 ${lp.current.toLocaleString()} / ${lp.next.toLocaleString()}`:'人物等級已達上限'}"><b>${esc(characterName(h))} · 人物等級 Lv.${lv}</b><progress aria-label="人物等級經驗" value="${xp}" max="100"></progress><span class="seconds-party-gold" data-party-gold>金幣 ${(party.members[0].gold||0).toLocaleString()}</span></div></div><div class="seconds-toolbar-actions">${explorationControlButtons(false,'重置')}<button type="button" data-battle-stats-btn onclick="openBattleStatisticsModal()" title="查看傷害貢獻度、戰鬥統計與戰利品紀錄">${svg('chart-no-axes-combined',16)}戰鬥統計</button><button type="button" data-adventure-config onclick="openAdventureConfig()">${svg('sliders-horizontal')}冒險配置</button></div></section>`;
  }
  /* 戰鬥頁：工具列、目的地、標題、人物經驗、戰場。 */
@@ -200,13 +201,13 @@
  globalThis.battleView=()=>toolbar()+destinationBar()+EmberwildBattleConfiguration.combat(stageHTML);
  let configShown='';
  // Daily hunting bonus and the next starter milestone (js/world/drop-pacing.js); hidden when neither applies.
- function dropPacingLine(){const html=globalThis.dropPacingStatusHTML?.()||'';return `<div class="drop-pacing-status" data-drop-pacing${html?'':' hidden'}>${html}</div>`;}
+ function dropPacingLine(){const html=dropPacingStatusHTML()||'';return `<div class="drop-pacing-status" data-drop-pacing${html?'':' hidden'}>${html}</div>`;}
  function destinationBar(){
-  const category=globalThis.selectedExplorationCategory?.()||'explore',map=globalThis.selectedExplorationMap?.()??party.map,choices=globalThis.explorationMapChoices?.(category==='boss'?'boss':'explore')||[],locked=category==='quest';
+  const category=selectedExplorationCategory()||'explore',map=selectedExplorationMap()??party.map,choices=explorationMapChoices(category==='boss'?'boss':'explore')||[],locked=category==='quest';
   // Phones hide the 地圖 suffix so the three types and the map list share one row.
   // 任務地圖 is started from the quest page; BOSS地圖 shows the BOSS meter.
   const buttons=[['explore','一般'],['boss','BOSS']].map(([id,name])=>`<button type="button" data-destination-category="${id}" aria-pressed="${category===id}" aria-label="${name}地圖" class="${category===id?'primary':''}" onclick="setExplorationCategory('${id}')">${name}<span class="destination-suffix">地圖</span></button>`).join('');
-  return `<section class="seconds-destination-bar" aria-label="探索目的地"><div class="seconds-destination-types" role="group" aria-label="關卡分類">${buttons}</div><button type="button" class="destination-bestiary" title="查看這張地圖的怪物與掉落" onclick="showRegionBestiary(${map})">圖鑑</button><select aria-label="探索地圖" ${locked?'disabled title="任務地圖依任務關卡決定，請在冒險配置選擇關卡"':''} onchange="selectExplorationMap(Number(this.value))">${choices.map(c=>`<option value="${c.index}" ${c.index===map?'selected':''}>${esc(c.name)} · 推薦 Lv.${c.recommendedGearLevel}${c.unlocked?'':' · 未解鎖'}</option>`).join('')}</select>${difficultyPanel()}${category==='explore'?dropPacingLine():''}</section>`+(()=>{const result=globalThis.expeditionChallengeResult;return result?`<div class="exploration-result seconds-challenge-result" role="status">${esc(result.name)} · ${result.success?'挑戰成功':'挑戰失敗'}${result.key?`<button onclick="openStory('${esc(result.key.split('/')[0])}')">查看任務</button>`:''}</div>`:'';})()+((running||globalThis.EmberwildOffline?.busy)&&map!==party.map&&category==='explore'?'<p class="small seconds-pending-note">選擇其他目的地僅供準備，停止後再開始才會切換。</p>':'')+(category==='boss'?`<section class="panel seconds-boss-meter" aria-label="BOSS 進度">${globalThis.explorationBossBlock?.(map)||''}</section>`:'');
+  return `<section class="seconds-destination-bar" aria-label="探索目的地"><div class="seconds-destination-types" role="group" aria-label="關卡分類">${buttons}</div><button type="button" class="destination-bestiary" title="查看這張地圖的怪物與掉落" onclick="showRegionBestiary(${map})">圖鑑</button><select aria-label="探索地圖" ${locked?'disabled title="任務地圖依任務關卡決定，請在冒險配置選擇關卡"':''} onchange="selectExplorationMap(Number(this.value))">${choices.map(c=>`<option value="${c.index}" ${c.index===map?'selected':''}>${esc(c.name)} · 推薦 Lv.${c.recommendedGearLevel}${c.unlocked?'':' · 未解鎖'}</option>`).join('')}</select>${difficultyPanel()}${category==='explore'?dropPacingLine():''}</section>`+(()=>{const result=globalThis.expeditionChallengeResult;return result?`<div class="exploration-result seconds-challenge-result" role="status">${esc(result.name)} · ${result.success?'挑戰成功':'挑戰失敗'}${result.key?`<button onclick="openStory('${esc(result.key.split('/')[0])}')">查看任務</button>`:''}</div>`:'';})()+((running||EmberwildOffline.busy)&&map!==party.map&&category==='explore'?'<p class="small seconds-pending-note">選擇其他目的地僅供準備，停止後再開始才會切換。</p>':'')+(category==='boss'?`<section class="panel seconds-boss-meter" aria-label="BOSS 進度">${explorationBossBlock(map)||''}</section>`:'');
  }
  // Map difficulty with what it changes (monster stats, rewards and drop rates) and the buttons to change it.
  const pct=v=>{const n=(Number(v)||0)*100;return (n>=10?Math.round(n):n>=1?Math.round(n*10)/10:Math.round(n*100)/100)+'%';};
@@ -233,7 +234,7 @@
  // Redraws keep which sections the player expanded and where the dialog was scrolled.
  function refreshConfig(){if(!configOpen())return;const html=configView();if(html===configShown)return;const modal=$('modal'),key=d=>d.id||d.querySelector(':scope>summary')?.textContent.trim()||'',open=new Map([...modal.querySelectorAll('details')].map(d=>[key(d),d.open])),top=modal.scrollTop;modal.innerHTML=html;configShown=html;for(const d of modal.querySelectorAll('details'))if(open.has(key(d)))d.open=open.get(key(d));modal.scrollTop=top;}
  globalThis.openAdventureConfig=function(){
-  if(!party||!state||globalThis.isEmberwildTitleOpen?.())return false;
+  if(!party||!state||isEmberwildTitleOpen())return false;
   if(tab!=='battle')setTab('battle');else render();
   const modal=$('modal');modal.dataset.view='adventure-config';modal.classList.add('utility-dialog');modal.setAttribute('aria-label','冒險配置');configShown='';
   if(!modal.open)modal.showModal();refreshConfig();return true;
@@ -259,8 +260,8 @@
  // Charge bars follow the display refresh rate; the tick only runs every 50ms, which made the bars step at 20fps.
  function paintChargeBars(){
   requestAnimationFrame(paintChargeBars);
-  if(!showCooldowns||tab!=='battle'||!party||document.hidden||!C.timeline||globalThis.EmberwildOffline?.busy||globalThis.__EMBERWILD_OFFLINE_SILENT)return;
-  let now;try{now=viewTime();}catch{return;}for(const node of document.querySelectorAll('[data-seconds-actor][data-charge-ready-at]'))paintChargeBar(node,now);paintSummonCharges(now);
+  if(!showCooldowns||tab!=='battle'||!party||document.hidden||!C.timeline||EmberwildOffline.busy||globalThis.__EMBERWILD_OFFLINE_SILENT)return;
+  const now=viewTime();for(const node of document.querySelectorAll('[data-seconds-actor][data-charge-ready-at]'))paintChargeBar(node,now);paintSummonCharges(now);
  }
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(paintChargeBars);
  function sync(){
@@ -269,7 +270,7 @@
   faceButtons();
   const e=C.timeline;if(!e)return;const now=viewTime(),elapsed=Math.max(0,now-e.now/1e6);
   for(const node of showCooldowns?document.querySelectorAll('[data-seconds-actor]'):[]){
-   let v;try{v=e.actor(node.dataset.secondsActor);}catch{continue;}
+   if(!e.has(node.dataset.secondsActor))continue;const v=e.actor(node.dataset.secondsActor);
    const s=node.dataset.secondsSkill==='action'?null:v.skills.find(s=>s.id===node.dataset.secondsSkill),remaining=Math.max(0,(s?s.readyInSeconds:v.actionReadyInSeconds)-elapsed),total=s?s.cooldownSeconds:v.actionTotalSeconds,resource=s&&v.mp<s.mpCost*(e.find(v.id).mpCostMultiplier||0);
    if(!s){const label=node.querySelector('[data-next-action]');if(label&&!node.classList.contains('is-reserve')){const text=nextActionLabel(v.id,now);if(label.textContent!==text)label.textContent=text;}}
    // transform keeps the per-frame bar update off layout; text is written only when it changes.
@@ -291,7 +292,7 @@
    }
   }
   for(const node of document.querySelectorAll('[data-mp-actor]')){const mpInfo=displayMpById(node.dataset.mpActor,elapsed);if(!mpInfo)continue;const fill=node.querySelector('span');if(fill)fill.style.width=mpInfo.pct+'%';setText(node.querySelector('small'),'MP '+Math.floor(mpInfo.shown)+' / '+Math.floor(mpInfo.maxMp));}
-  for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){let v;try{v=e.actor(node.dataset.enemyTimer||node.dataset.castActor);}catch{continue;}const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);setText(node,cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds-elapsed))+'s':'');}
+  for(const node of document.querySelectorAll('[data-enemy-timer],[data-cast-actor]')){const key=node.dataset.enemyTimer||node.dataset.castActor;if(!e.has(key))continue;const v=e.actor(key);const cast=v.casting;if(node.dataset.castActor)node.closest('.seconds-unit')?.classList.toggle('seconds-casting',!!cast);setText(node,cast?'施放 '+(S.byId(cast.skillId)?.name||'技能')+' · '+fmt(Math.max(0,cast.remainingSeconds-elapsed))+'s':node.dataset.enemyTimer?'行動充能 '+fmt(Math.max(0,v.actionReadyInSeconds-elapsed))+'s':'');}
   syncStatusStrips();
   paintSummonCharges(now);
   const allyRow=$('battleAllyIcons');
@@ -306,7 +307,6 @@
   }
   for(const n of document.querySelectorAll('[data-seconds-phase]'))setText(n,running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停');
  }
- globalThis.battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  EmberwildSteps.wrap('tick','seconds-battle',baseTick=>function(...args){const out=baseTick(...args);sync();return out;});
  // Active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}

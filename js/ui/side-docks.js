@@ -11,7 +11,7 @@
   const VIEWS={overview:()=>overviewHTML()};
   let dock='overview',scrollTop=0;
   const desktop=matchMedia(`(min-width:${MIN_VIEWPORT}px)`);
-  const safe=s=>typeof esc==='function'?esc(String(s)):String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+  const safe=s=>esc(String(s));
   // The journal's width is cached from a ResizeObserver: measuring it on every render forced a layout right after each redraw.
   let observedJournal=null,observedWidth=0,observedViewport=0;
   const journalObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const e of entries)if(e.target===observedJournal){observedWidth=e.borderBoxSize?.[0]?.inlineSize??e.target.getBoundingClientRect().width;observedViewport=innerWidth;}}):null;
@@ -26,12 +26,12 @@
     return observedWidth;
   }
   function available(){
-    if(!desktop.matches||typeof state==='undefined'||!state)return false;
+    if(!desktop.matches||!state)return false;
     return innerWidth-journalWidth()-sizes.dock>=MIN_MAIN+24;
   }
   function centrePage(){
-    if(typeof tab==='undefined')return '';
-    if(tab==='town')return globalThis.currentTownSubMode?.()==='shop'?'shop':'town';
+    
+    if(tab==='town')return currentTownSubMode()==='shop'?'shop':'town';
     return tab;
   }
 
@@ -102,33 +102,33 @@
   /* ---------- item tracking ---------- */
   const validItemId=id=>typeof id==='string'&&/^[a-z]+:.{1,80}$/.test(id);
   function tracked(){
-    if(typeof party==='undefined'||!party)return [];
+    if(!party)return [];
     return Array.isArray(party.trackedItems)?party.trackedItems:[];
   }
   function normalizeTracked(raw){
     if(!Array.isArray(raw))return [];
     return [...new Set(raw.filter(validItemId))].slice(0,MAX_TRACKED);
   }
-  function itemCount(id){try{return globalThis.EmberwildItems?.count(id)||0;}catch{return 0;}}
+  function itemCount(id){try{return EmberwildItems.count(id)||0;}catch(error){console.warn('側欄物品數量讀取失敗',error);return 0;}}
   function itemName(id){
-    try{const d=globalThis.EmberwildItems?.definition(id);if(d&&globalThis.__EMBERWILD_ITEM_PRESENTATION?.name)return __EMBERWILD_ITEM_PRESENTATION.name(d.kind,d.key);return d?.name||id.split(':').slice(1).join(':');}
-    catch{return id.split(':').slice(1).join(':');}
+    try{const d=EmberwildItems.definition(id);if(d&&__EMBERWILD_ITEM_PRESENTATION.name)return __EMBERWILD_ITEM_PRESENTATION.name(d.kind,d.key);return d?.name||id.split(':').slice(1).join(':');}
+    catch(error){console.warn('側欄物品名稱讀取失敗',error);return id.split(':').slice(1).join(':');}
   }
   function itemIcon(id){
-    try{const d=globalThis.EmberwildItems?.definition(id);return d&&globalThis.__EMBERWILD_ITEM_PRESENTATION?.icon?__EMBERWILD_ITEM_PRESENTATION.icon(d.kind,d.key):'';}catch{return '';}
+    try{const d=EmberwildItems.definition(id);return d&&__EMBERWILD_ITEM_PRESENTATION.icon?__EMBERWILD_ITEM_PRESENTATION.icon(d.kind,d.key):'';}catch(error){console.warn('側欄物品圖示產生失敗',error);return '';}
   }
   globalThis.isItemTracked=id=>tracked().includes(id);
   globalThis.toggleItemTracking=function(id){
     if(!validItemId(id))return false;
     const list=tracked(),at=list.indexOf(id);
-    if(typeof party==='undefined'||!party)return false;
+    if(!party)return false;
     if(!Array.isArray(party.trackedItems))party.trackedItems=list;
     if(at>=0){list.splice(at,1);if(!list.length)delete party.trackedItems;}
     else{
-      if(list.length>=MAX_TRACKED){globalThis.toast?.(`最多追蹤 ${MAX_TRACKED} 種物品，請先取消其他追蹤。`);return false;}
+      if(list.length>=MAX_TRACKED){toast(`最多追蹤 ${MAX_TRACKED} 種物品，請先取消其他追蹤。`);return false;}
       list.push(id);
     }
-    try{globalThis.save?.();}catch{}
+    try{save();}catch(error){console.warn('側欄設定儲存失敗',error);}
     render();return true;
   };
   globalThis.itemTrackButtonHTML=function(id){
@@ -151,23 +151,23 @@
   };
 
   function overviewHTML(){
-    const h=typeof playerHero==='function'?playerHero():null;
-    const name=h&&typeof characterName==='function'?characterName(h):'';
+    const h=playerHero();
+    const name=h?characterName(h):'';
     const job=h&&globalThis.CLASSES?.[h.job]?.name||'';
     let bag='';
-    try{const tabs=globalThis.EmberwildItems?.slots?.()?.tabs||{};bag=Object.values(tabs).map(t=>`<li><span>${safe(t.label)}</span><b>${(t.used||0).toLocaleString()} / ${(t.capacity||0).toLocaleString()}</b></li>`).join('');}catch{}
+    try{const tabs=EmberwildItems.slots()?.tabs||{};bag=Object.values(tabs).map(t=>`<li><span>${safe(t.label)}</span><b>${(t.used||0).toLocaleString()} / ${(t.capacity||0).toLocaleString()}</b></li>`).join('');}catch(error){console.warn('側欄背包用量產生失敗',error);}
     const list=tracked();
     const rows=list.map(id=>`<li class="tracked-item"><span class="tracked-item-art">${itemIcon(id)}</span><span class="tracked-item-name">${safe(itemName(id))}</span><b class="tracked-item-count" data-tracked-count="${safe(id)}">${itemCount(id).toLocaleString()}</b><button type="button" class="tracked-item-remove" aria-label="取消追蹤 ${safe(itemName(id))}" onclick="toggleItemTracking('${safe(id)}')">✕</button></li>`).join('');
     return `<section class="dock-overview" aria-label="人物簡要">
       <div class="dock-overview-hero"><b>${safe(name)}</b><span class="small">${safe(job)}</span></div>
-      ${typeof playerProgressView==='function'?playerProgressView('sidebar'):''}
+      ${playerProgressView('sidebar')}
       <div class="dock-overview-gold">◈ ${(state?.gold||0).toLocaleString()} 金幣</div>
       <h3>追蹤物品 <span class="small">${list.length} / ${MAX_TRACKED}</span></h3>
       ${rows?`<ul class="tracked-items">${rows}</ul>`:'<p class="small">在背包點選有數量的物品，按「☆ 追蹤」可在這裡看到目前數量。</p>'}
       ${bag?`<h3>背包空間</h3><ul class="dock-overview-bag">${bag}</ul>`:''}
-      <h3>追蹤任務 <span class="small">${(party?.trackedQuests||[]).length} / ${globalThis.trackedQuestsMax?.()||0}</span></h3>
-      ${(()=>{try{return globalThis.trackedQuestSummaryHTML?.()||'';}catch(e){console.warn(e);return '';}})()}
-      ${(()=>{try{const html=globalThis.dailyCommissionSummaryHTML?.()||'';return html?`<details class="dock-fold" data-fold="daily" ${folds.daily?'':'open'} ontoggle="setDockFold('daily',!this.open)">${html}</details>`:'';}catch(e){console.warn(e);return '';}})()}
+      <h3>追蹤任務 <span class="small">${(party?.trackedQuests||[]).length} / ${trackedQuestsMax()||0}</span></h3>
+      ${(()=>{try{return trackedQuestSummaryHTML()||'';}catch(e){console.warn(e);return '';}})()}
+      ${(()=>{try{const html=dailyCommissionSummaryHTML()||'';return html?`<details class="dock-fold" data-fold="daily" ${folds.daily?'':'open'} ontoggle="setDockFold('daily',!this.open)">${html}</details>`:'';}catch(e){console.warn(e);return '';}})()}
     </section>`;
   }
 
@@ -216,7 +216,7 @@
   globalThis.refreshSideDock=()=>{if(document.body.classList.contains('dock-left'))apply(true);};
   EmberwildSteps.wrap('render','side-docks',renderBase=>function(...args){
     const out=renderBase.apply(this,args);
-    if(typeof state==='undefined'||!state)return out;
+    if(!state)return out;
     apply(available());placeHandles();return out;
   });
   globalThis.returnToExploration=function(){return setTab('battle');};

@@ -153,29 +153,11 @@
   function renderLegacySkillIcon(job,kind,index){
     const raw=kind==='core'?globalThis.CLASSES?.[job]?.skills?.[index]:kind==='support'?globalThis.SUPPORT?.[job]?.[index]:null;
     if(!raw)return '';
-    const meta=kind==='core'?globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMeta?.(job,skillIdAt(job,'core',index)):raw;
+    const meta=kind==='core'?__EMBERWILD_CHARACTER_LEVEL.coreMeta(job,skillIdAt(job,'core',index)):raw;
     if(hasCustomEditorSvg(meta))return '';
     const name=kind==='core'?raw[0]:raw.name;
     const type=kind==='core'?(raw[1]==='proc'?'proc':'active'):'support';
     return imgHTML(resolveFile({name,type,element:raw?.element}),toneOf({type}),true);
-  }
-
-  // Hook canonical skill system UI (技能配置, 技能圖鑑, 被動管理, 裝備技能格, 夥伴技能)
-  const SUI=globalThis.__EMBERWILD_SKILL_SYSTEM_UI;
-  if(SUI&&typeof SUI.icon==='function'){
-    const baseIcon=SUI.icon;
-    SUI.icon=function(sk){
-      return renderSkillIcon(sk,false)||baseIcon(sk);
-    };
-  }
-
-  // Hook legacy/team skill UI (隊伍配置、舊版夥伴技能清單)
-  const UI=globalThis.__EMBERWILD_SKILL_UI;
-  if(UI&&typeof UI.skillIcon==='function'){
-    const baseSkillIcon=UI.skillIcon;
-    UI.skillIcon=function(job,kind,index,options={}){
-      return renderLegacySkillIcon(job,kind,index)||baseSkillIcon(job,kind,index,options);
-    };
   }
 
   globalThis.EmberwildSkillArt={

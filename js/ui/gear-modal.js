@@ -10,29 +10,29 @@
   let activeSocketIndex = 0;
   let lastRenderedHTML = '';
 
-  const isToken = g => !!g && !!globalThis.EmberwildTokens?.isToken?.(g);
+  const isToken = g => !!g && !!EmberwildTokens.isToken(g);
   const isModalOpen = () => !!($('modal')?.open && $('modal').dataset.view === 'unified-gear');
 
   function stageUnlocked(feature) {
-    return globalThis.EmberwildStages ? EmberwildStages.isUnlocked(feature) : true;
+    return EmberwildStages.isUnlocked(feature);
   }
 
   function lockBadge(feature) {
-    return globalThis.EmberwildStages ? EmberwildStages.lockBadgeHTML(feature, { compact: true }) : '';
+    return EmberwildStages.lockBadgeHTML(feature, { compact: true });
   }
 
   function isUnique(g) {
-    return globalThis.EmberwildStages ? EmberwildStages.isUniqueSkillGear(g) : !!g?.skillId;
+    return EmberwildStages.isUniqueSkillGear(g);
   }
 
   function skillOfGear(g) {
     if (!g || isToken(g) || !g.skillId) return null;
-    return globalThis.__EMBERWILD_SKILLS?.byId?.(g.skillId) || null;
+    return __EMBERWILD_SKILLS.byId(g.skillId) || null;
   }
 
   function isExtracted(skillId) {
-    return !!globalThis.EmberwildStages?.isSkillExtractedToToken?.(skillId) ||
-      !!globalThis.__EMBERWILD_SKILL_EXTRACTION?.isSkillExtracted?.(skillId);
+    return !!EmberwildStages.isSkillExtractedToToken(skillId) ||
+      !!__EMBERWILD_SKILL_EXTRACTION.isSkillExtracted(skillId);
   }
 
   function primaryActionsHTML(g) {
@@ -57,16 +57,16 @@
       } else if (eligibleWearers(g).includes(h)) {
         actions.push(`<button type="button" class="primary" onclick="unifiedGearWear('${esc(g.id)}')">穿戴</button>`);
       }
-      if (g.canEnhance !== false && typeof globalThis.openEnhanceWindow === 'function') {
+      if (g.canEnhance !== false) {
         actions.push(`<button type="button" onclick="unifiedGearEnhance('${esc(g.id)}')" title="開啟強化工坊並直接指定此裝備為強化目標">放入強化工坊</button>`);
       }
     }
 
     actions.push(`<button type="button" onclick="unifiedGearAction(()=>toggleGearLock('${esc(g.id)}'))">${g.locked ? '解除鎖定' : '鎖定保護'}</button>`);
 
-    const canDispose = !wearer && !g.locked && !g.lock && !globalThis.__EMBERWILD_STORY?.protectedGear?.(g);
+    const canDispose = !wearer && !g.locked && !g.lock && !__EMBERWILD_STORY.protectedGear(g);
     if (!g.unidentified) {
-      const price = typeof equipmentSellPrice === 'function' ? equipmentSellPrice(g) : 0;
+      const price = equipmentSellPrice(g);
       actions.push(`<button type="button" onclick="unifiedGearDispose('sell','${esc(g.id)}')" ${canDispose ? '' : 'disabled'}>出售 ${price}◈</button>`);
       actions.push(`<button type="button" class="danger" onclick="unifiedGearDispose('salvage','${esc(g.id)}')" ${canDispose ? '' : 'disabled'}>分解</button>`);
     }
@@ -82,7 +82,7 @@
     const unlocked = stageUnlocked('gearSkillSlot');
     const S = globalThis.__EMBERWILD_SKILLS;
     const slots = S?.gearSkillSlots?.(h) || [];
-    const cap = globalThis.EmberwildStages?.equipmentSkillSlotCap?.(h) || 1;
+    const cap = EmberwildStages.equipmentSkillSlotCap(h) || 1;
     const isSlotted = slots.includes(sk.id);
     const isWorn = !!gearWearer(g.id);
     const kindLabel = ({ active: '主動', proc: '觸發', support: '輔助', passive: '被動' })[sk.type] || sk.type;
@@ -111,16 +111,16 @@
 
   // The enhancement window's 光輝碎塊 checkbox: the next 洗鍊 keeps the affix rarity (see reroll in core-game.js).
   function radiantShardHTML(curAffix) {
-    const n = globalThis.radiantShardCount?.() || 0, on = !!globalThis.rerollKeepsRank?.() && n > 0;
+    const n = radiantShardCount() || 0, on = !!rerollKeepsRank() && n > 0;
     const rank = curAffix ? (AFFIX_RANK[curAffix.rank ?? 0] || '普通') : '';
     return `<label class="reforge-radiant"><input type="checkbox" ${on ? 'checked' : ''} ${n > 0 && curAffix ? '' : 'disabled'} onchange="setRerollKeepRank(this.checked)">使用光輝碎塊（持有 ${n}）：下次洗鍊稀有度不低於目前${rank ? '的「' + esc(rank) + '」' : ''}</label>`;
   }
   function reforgeDrawerHTML(g, bare) {
     if (g.unidentified || isToken(g)) return '';
     const unlocked = stageUnlocked('reforge');
-    const key = typeof affixDraftKey === 'function' ? affixDraftKey(g) : ('shared:' + g.id);
-    const draft = typeof inlineAffixDrafts !== 'undefined' ? inlineAffixDrafts.get(key) : null;
-    const cost = typeof rerollCostFor === 'function' ? rerollCostFor(g) : { gold: 0, dust: 0 };
+    const key = affixDraftKey(g);
+    const draft = inlineAffixDrafts.get(key);
+    const cost = rerollCostFor(g);
     const h = playerHero();
     const canAfford = (h?.gold || 0) >= (cost.gold || 0) && (h?.dust || 0) >= (cost.dust || 0);
     const ready = unlocked && (!!draft || canAfford);
@@ -217,7 +217,7 @@
     if (!unlocked) {
       body = `<p class="small">${lockBadge('tokenExtraction')}</p>`;
     } else if (token) {
-      const cur = g.extractedSkillId && globalThis.__EMBERWILD_SKILLS?.byId?.(g.extractedSkillId);
+      const cur = g.extractedSkillId && __EMBERWILD_SKILLS.byId(g.extractedSkillId);
       body = `<p class="small">夥伴信物固定 1 格跨職業萃取技能：${cur ? `<b>${esc(cur.name)}</b>` : '尚未萃取'}</p>` +
         (skillGears.length
           ? skillGears.map(item => {
@@ -232,7 +232,7 @@
       body = `<p class="small">將「<b>${esc(sk.name)}</b>」永久萃取至任一夥伴信物（跨職業無限制；原裝備將消耗）。</p>` +
         (tokens.length
           ? tokens.map(t => {
-              const cur = t.extractedSkillId && globalThis.__EMBERWILD_SKILLS?.byId?.(t.extractedSkillId);
+              const cur = t.extractedSkillId && __EMBERWILD_SKILLS.byId(t.extractedSkillId);
               const wearer = gearWearer(t.id);
               return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06)">
                 <span><b>${esc(equipmentDisplayName(t))}</b>${wearer ? `（${esc(characterName(wearer))}穿戴）` : ''} · ${cur ? `目前：${esc(cur.name)}` : '空槽'}</span>
@@ -258,15 +258,15 @@
     const summaryHTML = g.unidentified
       ? '<p class="small">尚未鑑定，鑑定後可檢視完整屬性、附加能力與專屬技能。</p>'
       : (token
-        ? (globalThis.__EMBERWILD_TOKEN_INVENTORY?.detail?.(g) || `<p class="small">${esc(equipmentDisplayName(g))}</p>`)
+        ? (__EMBERWILD_TOKEN_INVENTORY.detail(g) || `<p class="small">${esc(equipmentDisplayName(g))}</p>`)
         // 上方的專屬技能區已說明技能，這裡只列屬性來源。
         : `<p class="equipment-total-summary">${equipmentTotalSummaryHTML(g)}</p>${equipmentAttributeDetailsHTML(g, { skill: false })}`);
 
     const iconHTML = g.unidentified
       ? ''
-      : (globalThis.__EMBERWILD_ITEM_PRESENTATION?.icon?.(
+      : (__EMBERWILD_ITEM_PRESENTATION.icon(
           token ? 'token' : 'equipment',
-          token ? g.tokenId : (globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)?.key || ''),
+          token ? g.tokenId : (__EMBERWILD_GEAR_CATALOGUE_KEY(g)?.key || ''),
           g
         ) || '');
 
@@ -338,7 +338,7 @@
 
   globalThis.unifiedGearSelectSocket = function (idx) {
     activeSocketIndex = Number(idx) || 0;
-    globalThis.enhanceWindowRefresh?.();
+    enhanceWindowRefresh();
     lastRenderedHTML = '';
     refreshModal();
   };
@@ -347,12 +347,12 @@
     try { fn(); } catch (e) { console.warn(e); }
     lastRenderedHTML = '';
     refreshModal();
-    globalThis.enhanceWindowRefresh?.();
+    enhanceWindowRefresh();
   };
 
   globalThis.unifiedGearEnhance = function (gearId) {
     const g = findGear(gearId);
-    if (!g || g.unidentified || typeof globalThis.openEnhanceWindow !== 'function') return false;
+    if (!g || g.unidentified) return false;
     closeModal();
     return globalThis.openEnhanceWindow(g.id, 'enhance');
   };
@@ -390,7 +390,7 @@
   globalThis.unifiedGearDispose = function (kind, gearId) {
     const g = findGear(gearId);
     if (!g) return;
-    const plans = globalThis.gearReferenceNames?.(g.id) || [];
+    const plans = gearReferenceNames(g.id) || [];
     // The item's window stays open under the question, so 取消 returns to it.
     if (globalThis.EmberwildGearInventory?.needsDisposeConfirm({ rank: gearQualityRank(g), plus: g.plus }) || g.boss !== undefined || plans.length) return confirmDispose(kind, g, plans);
     closeModal();
@@ -408,11 +408,11 @@
 
   globalThis.unifiedGearExtract = function (gearId, tokenId) {
     if (!stageUnlocked('tokenExtraction')) {
-      toast(globalThis.EmberwildStages?.requirementText?.('tokenExtraction') || '尚未解鎖信物萃取');
+      toast(EmberwildStages.requirementText('tokenExtraction') || '尚未解鎖信物萃取');
       return false;
     }
     const ok = extractSkillToToken(gearId, tokenId, () => unifiedGearExtract(gearId, tokenId));
-    if (ok) globalThis.enhanceWindowExtracted?.(gearId, tokenId);
+    if (ok) enhanceWindowExtracted(gearId, tokenId);
     if (ok && findGear(activeGearId)) {
       lastRenderedHTML = '';
       refreshModal();

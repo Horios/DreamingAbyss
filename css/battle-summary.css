@@ -1,5 +1,5 @@
 /* The same shared journal stays mounted on every game page. */
-.battle-summary{position:relative;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:12px;overflow-anchor:none;font-variant-numeric:tabular-nums}
+.battle-summary{position:relative;min-width:0;padding:9px;background:var(--panel);font-size:12px;overflow-anchor:none;font-variant-numeric:tabular-nums}
 .battle-summary-heading,.battle-summary-hp,.battle-summary-foot{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-width:0}
 .battle-summary-heading{margin-bottom:7px;font-size:12px}
 .battle-summary-heading>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -10,7 +10,6 @@
 .battle-health-bar>.battle-health-fill,.battle-health-bar>.battle-shield-fill{transition:none}
 .battle-summary[data-result="victory"] [data-summary-state]{color:var(--green)}
 .battle-summary-foot{flex-wrap:wrap;font-size:12px;color:var(--muted)}
-#app .battle-summary .battle-details-toggle{width:auto;min-height:26px;height:auto;padding:2px 5px;font-size:11px;margin-left:auto}
 .battle-enemy-icons{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;flex:0 0 auto;min-height:62px;max-height:132px;overflow:auto;overflow-anchor:none;padding:3px;order:0}
 .battle-enemy-icon{position:relative;width:44px;height:54px;flex:0 0 44px;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;background:var(--panel)}
 .battle-enemy-icon .enemy-icon-art{display:block;width:36px;height:36px;line-height:1}
@@ -53,17 +52,14 @@
  #app .global-battle-journal .global-journal-head{flex:none}
  #app .global-battle-journal .mobile-journal-body{display:flex;flex:1;min-height:0}
  #app .global-battle-journal #liveLog{flex:1;min-width:0}
- #app .global-battle-journal>.battle-summary,#app .global-battle-journal>.journal-resizer{flex:none}
- #app .global-battle-journal>.mobile-journal-loot{display:block;flex:none;min-height:0;max-height:var(--journal-loot-height);overflow:hidden}
- #app .global-battle-journal .mobile-loot-body{display:block;height:100%;min-height:0}
+ #app .global-battle-journal>.battle-summary{flex:none}
  #app .global-battle-journal.journal-details-collapsed>.mobile-journal-report{display:none}
 }
 @media(max-width:900px){
  #app .global-battle-journal>.battle-summary{display:block;height:108px;box-sizing:border-box;margin:0;border-radius:0;padding:6px 10px;font-size:11px}
  .battle-summary-heading{margin-bottom:3px}.battle-summary-meter{height:7px;margin:4px 0}
- #app .battle-summary .battle-details-toggle{display:none}
  /* Reserve the summary's height when sizing the existing phone drawers. */
- #app .mobile-journal-open .mobile-journal-body,#app .mobile-loot-open .mobile-loot-body{max-height:min(30dvh,max(20px,calc(100cqh - 368px)))}
+ #app .mobile-journal-open .mobile-journal-body{max-height:min(30dvh,max(20px,calc(100cqh - 368px)))}
  .battle-enemy-icons{max-height:116px;min-height:54px;gap:4px}
  .battle-enemy-icon{width:38px;height:48px;flex-basis:38px}.battle-enemy-icon .enemy-icon-art{width:32px;height:32px}
  .battle-enemy-icon.is-acting:before{left:13px}
@@ -80,8 +76,8 @@
  .battle-summary-heading{margin:0;font-size:10px;line-height:12px}
  .battle-summary-hp,.battle-summary-foot{font-size:10px;line-height:12px}
  .battle-summary-meter{height:5px;margin:2px 0}
- #app .global-battle-journal .mobile-journal-toggle,#app .global-battle-journal .mobile-loot-toggle{min-height:30px;padding:3px 10px}
- #app .mobile-journal-open .mobile-journal-body,#app .mobile-loot-open .mobile-loot-body{max-height:min(50px,max(18px,calc(100cqh - 272px)))}
+ #app .global-battle-journal .mobile-journal-toggle{min-height:30px;padding:3px 10px}
+ #app .mobile-journal-open .mobile-journal-body{max-height:min(50px,max(18px,calc(100cqh - 272px)))}
 }
 @media(prefers-reduced-motion:reduce){.battle-summary-meter>span,.battle-health-bar>.battle-health-fill,.battle-health-bar>.battle-shield-fill{transition:none}.battle-enemy-icon{animation:none!important}}
 

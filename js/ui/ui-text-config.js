@@ -66,48 +66,6 @@ let inventorySelectedGearId=null;
 function selectInventoryGear(id){inventorySelectedGearId=id;render();}
 // The bag never lists worn equipment; worn items are managed on 裝備與信物 and in the forge.
 
-(function installCompactInventoryStyles(){
-  const style=document.createElement('style');
-  style.textContent=`
-  .compact-inventory-panel{overflow:hidden}
-  .inventory-master-detail{display:grid;grid-template-columns:minmax(290px,36%) minmax(0,1fr);gap:10px;height:min(620px,62dvh);min-height:390px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
-  .inventory-master-pane,.inventory-detail-wrap{min-height:0;border:1px solid var(--line);background:#141c1f}
-  .inventory-master-pane{display:grid;grid-template-rows:38px minmax(0,1fr);overflow:hidden}
-  .inventory-master-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line);background:#182124}
-  .inventory-sortbar{display:grid;gap:7px;margin-top:7px}
-  .inventory-sort-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .inventory-sortbar label{display:flex;align-items:center;gap:5px;font-size:12px}
-  .inventory-sortbar select{min-width:108px}
-  .inventory-sortbar button{padding:4px 8px;font-size:11px}
-  .inventory-visibility-filters{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-  .inventory-visibility-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .inventory-visibility-group>.small{min-width:max-content}
-  .inventory-visibility-group label{color:#d9dfdc}
-  .inventory-visibility-group input{margin:0}
-  .inventory-list-scroll{display:block;margin:0;overflow:auto;min-height:0;scrollbar-gutter:stable}
-  .inventory-list-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:22px 18px;width:100%;height:48px;padding:4px 8px;text-align:left;border:0;border-bottom:1px solid #2e3b3f;border-radius:0;background:transparent;gap:0 8px;overflow:hidden}
-  .inventory-list-item:hover{background:#202c30}.inventory-list-item.selected{background:#2a383c;box-shadow:inset 3px 0 var(--green)}
-  .inventory-list-name{grid-column:1;grid-row:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;align-self:end}.inventory-list-name .enhanced-name{font-size:13px}
-  .inventory-list-meta{grid-column:1/-1;grid-row:2;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-size:10px;line-height:16px}
-  .inventory-list-quality{grid-column:2;grid-row:1;align-self:end;justify-self:end;min-width:max-content;font-size:10px;white-space:nowrap;padding-left:6px}
-  .inventory-list-empty{padding:18px;color:var(--muted)}
-  .inventory-detail-wrap{overflow:auto;scrollbar-gutter:stable}
-  .inventory-detail-pane{padding:16px 18px;min-height:100%}
-  .inventory-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-  .inventory-detail-heading h2{font-size:21px;margin:3px 0 0}.inventory-detail-heading .tag{margin-top:2px;flex-shrink:0}
-  .inventory-detail-meta{font-size:12px;color:var(--muted);padding:9px 0}
-  .inventory-detail-section{padding:12px 0;border-top:1px solid #2d393d}.inventory-detail-section:first-of-type{border-top:0}
-  .inventory-detail-section h3{font-size:13px;margin:0 0 7px;color:#dedfd7}.inventory-detail-section .row h3{margin:0}
-  .inventory-detail-stats{font-size:14px;color:#e7e5dc;margin:0;line-height:1.7}
-  .inventory-detail-affixes{font-size:13px;line-height:1.75}.inventory-detail-affixes .affix{font-size:13px}
-  .inventory-detail-actions{margin-top:4px}.inventory-detail-actions button{font-size:12px;padding:5px 9px}
-  .inventory-detail-pane>.inline-affix-comparison{margin-top:12px}
-  .inventory-detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center;color:var(--muted)}
-  @media(max-width:900px){.inventory-master-detail{grid-template-columns:1fr;grid-template-rows:230px minmax(360px,1fr);height:auto;min-height:0}.inventory-master-pane{height:230px}.inventory-detail-wrap{min-height:360px}}
-  `;
-  document.head.appendChild(style);
-})();
-
 // Later reward/combat wrappers had replaced the pending-loot wrapper and the
 // defeat branch stopped exploration. Keep these behaviors attached to the final
 // installed functions so future view-only overrides do not bypass them.
@@ -116,7 +74,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // newly recruited heroes without supportLevels/supportSlots. Re-attach the
   // party initializer to the final character factory.
   {
-    EmberwildSteps.wrap('initial','ui-text-config',finalInitialBase=>function(job){const h=initHero(finalInitialBase(job));if(typeof syncHeroSkillArrays==='function')syncHeroSkillArrays(h);return h;});
+    EmberwildSteps.wrap('initial','ui-text-config',finalInitialBase=>function(job){const h=initHero(finalInitialBase(job));syncHeroSkillArrays(h);return h;});
   }
 
   // Shared by the legacy round cursor and the seconds timeline: an ordinary

@@ -64,7 +64,7 @@
   EmberwildSteps.wrap('castPartySkill','skill-effect-runtime',baseCast=>function(h,id,v){
     const runtime=coreSkillById(h?.job,id),meta=runtime?.[6]||{},sk=runtime?{name:runtime[0],activation:runtime[1],effect:runtime[5],element:coreSkillElement(h.job,id),maxTargets:meta.maxTargets}:null;
     if(!configured({...meta,effect:sk?.effect}))return baseCast(h,id,v);
-    if(!h||h.hp<=0||!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;
+    if(!h||h.hp<=0||!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,id,true).length)return false;
     v=v||battleStats(h);
     const tracker=status();tracker?.beginSkillCast?.(h,id);let ok=false;
     try{

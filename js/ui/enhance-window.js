@@ -11,8 +11,8 @@
   let gearId=null,drag=null;
   const E=()=>globalThis.__EMBERWILD_ENHANCE;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const isToken=g=>globalThis.EmberwildTokens?.isToken(g)===true;
-  const unlocked=()=>globalThis.EmberwildStages?EmberwildStages.isUnlocked('enhance'):true;
+  const isToken=g=>EmberwildTokens.isToken(g)===true;
+  const unlocked=()=>EmberwildStages.isUnlocked('enhance');
   function dialog(){
     let d=document.getElementById('enhance-window');
     if(!d){d=document.createElement('dialog');d.id='enhance-window';d.className='enhance-window';d.setAttribute('aria-label','裝備強化');document.body.appendChild(d);
@@ -28,7 +28,7 @@
     const up=()=>{drag=null;removeEventListener('pointermove',move);removeEventListener('pointerup',up);};
     addEventListener('pointermove',move);addEventListener('pointerup',up);
   }
-  function icon(g){const P=globalThis.__EMBERWILD_ITEM_PRESENTATION,id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:''});try{return P&&id?P.icon(id.kind,id.key,g):'';}catch{return '';}}
+  function icon(g){const P=globalThis.__EMBERWILD_ITEM_PRESENTATION,id=__EMBERWILD_GEAR_CATALOGUE_KEY(g)||(isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:''});try{return P&&id?P.icon(id.kind,id.key,g):'';}catch(error){console.warn('強化視窗圖示產生失敗',error);return '';}}
   function statDelta(g){
     if(isToken(g)){const t=E().tokenGainText(g,g.plus||0);return t.includes('+')?t.split(' / ').map(x=>x.split(' ')):[];}
     const a=gearStatBreakdown(g).total,b=gearStatBreakdown({...g,plus:(g.plus||0)+1}).total;
@@ -54,23 +54,23 @@
     if(isToken(g))rows=String(gearDesc(g)||'').split(' / ').filter(Boolean).map(v=>{const m=v.match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',v];});
     // The same totals as the gear details window (body, enhancement, affix and gems together), so the two
     // windows show the same numbers; the affix line names its rarity.
-    else{let values=[];try{values=globalThis.equipmentAbilitySummary?.(g)?.values||[];}catch{}
+    else{let values=[];try{values=equipmentAbilitySummary(g)?.values||[];}catch(error){console.warn('裝備能力摘要產生失敗',error);}
       if(values.length)rows=values.map(v=>{const m=String(v).match(/^(.*?)\s*([+\-−][^\s]*)$/);return m?[m[1],m[2]]:['',String(v)];});
       else{const t=gearStatBreakdown(g).total;rows=Object.keys(STAT_LABELS).filter(k=>t[k]).map(k=>[STAT_LABELS[k],t[k]]);}
-      if(!values.length)for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=typeof affixLabel==='function'?affixLabel(a,g):'';}catch{}if(label)rows.push(['附加（'+(AFFIX_RANK[a.rank??0]||'普通')+'）',label]);}
+      if(!values.length)for(const a of Array.isArray(g.affix)?g.affix:[]){if(!a)continue;let label='';try{label=affixLabel(a,g);}catch(error){console.warn('詞條文字產生失敗',error);}if(label)rows.push(['附加（'+(AFFIX_RANK[a.rank??0]||'普通')+'）',label]);}
       const sock=g.skillSockets;if(sock?.count){const gems=(sock.gems||[]).filter(x=>x!==null&&x!==undefined);rows.push(['鑲嵌孔',`${gems.length} / ${sock.count}`]);if(!values.length)for(const id of gems)if(GEMS[id])rows.push([GEMS[id].name,GEMS[id].desc||'']);}}
     return `<section class="enhance-box enhance-gear-stats"><h3>裝備屬性（總計）</h3>${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="small">沒有數值屬性</p>'}</section>`;
   }
   function enhanceBody(g){
     const max=E().max,plus=g.plus||0,target=plus+1,r=plus<max?E().row(target):null;
     let body;
-    if(!unlocked())body=`<p class="enhance-note">${globalThis.EmberwildStages?.lockBadgeHTML?.('enhance',{compact:true})||'尚未解鎖裝備強化'}</p>`;
+    if(!unlocked())body=`<p class="enhance-note">${EmberwildStages.lockBadgeHTML('enhance',{compact:true})||'尚未解鎖裝備強化'}</p>`;
     else if(!r)body=`<p class="enhance-note gold">已達強化上限 +${max}</p>`;
     else{
       const delta=statDelta(g),ready=typeof canEnhance==='function'?canEnhance(g):false,rate=Math.round((r.rate??1)*10000)/100;
       body=`<section class="enhance-box"><h3>上升數值</h3>${delta.length?`<ul class="enhance-delta">${delta.map(([k,v])=>`<li><span>${k}</span><b>${v}</b></li>`).join('')}</ul>`:'<p class="small">數值無變化</p>'}</section>
         <section class="enhance-box"><h3>成功機率</h3><ul class="enhance-rate"><li><span>成功</span><b>${rate.toFixed(2)}%</b></li><li><span>失敗</span><b>${(100-rate).toFixed(2)}%</b></li></ul><p class="small">${failText(r)}</p></section>
-        <section class="enhance-box"><h3>使用材料</h3><div class="enhance-cost">${typeof itemCostHTML==='function'?itemCostHTML(g):''}</div>${ownedHTML(g)}</section>
+        <section class="enhance-box"><h3>使用材料</h3><div class="enhance-cost">${itemCostHTML(g)}</div>${ownedHTML(g)}</section>
         <div class="enhance-go"><button type="button" class="primary" onclick="enhanceWindowEnhance()" ${ready?'':'disabled'}>強化</button>${ready?'':'<p class="small">材料不足</p>'}</div>`;
     }
     return `<div class="enhance-step"><span>★ +${plus}</span>${r?`<span class="enhance-arrow">›››</span><span>★ +${target}</span>`:''}</div>${body}`;
@@ -78,21 +78,21 @@
   // Owned amount of each material this enhance needs.
   function ownedHTML(g){
     if(typeof upgradeMaterials!=='function')return '';
-    const c=upgradeMaterials(g),x=c.exclusive,have=k=>typeof materialCount==='function'?materialCount(k):Number(state?.materials?.[k])||0;
+    const c=upgradeMaterials(g),x=c.exclusive,have=k=>materialCount(k);
     const list=[['鍛鐵',c.ore],['粉塵',c.dust],['以太鍛鐵',c.ether],...(x?[[x.material,x.quantity]]:[])].filter(([,n])=>n>0);
     if(!list.length)return '';
     return `<ul class="enhance-owned">${list.map(([k,n])=>{const h=have(k);return `<li class="${h<n?'is-short':''}"><span>${esc(k)}</span><b>${h.toLocaleString()} / ${Number(n).toLocaleString()}</b></li>`;}).join('')}</ul>`;
   }
   const ROMAN=['','I','II','III','IV','V','VI'];
   // Item hover description (the shared item tooltip reads these attributes).
-  function hoverData(x){const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(x)||(isToken(x)?{kind:'token',key:x.tokenId}:{kind:'equipment',key:''});return `data-item-kind="${esc(id.kind)}" data-item-key="${esc(id.key)}" data-item-gear="${esc(x.id)}" data-item-context="reference"`;}
+  function hoverData(x){const id=__EMBERWILD_GEAR_CATALOGUE_KEY(x)||(isToken(x)?{kind:'token',key:x.tokenId}:{kind:'equipment',key:''});return `data-item-kind="${esc(id.kind)}" data-item-key="${esc(id.key)}" data-item-gear="${esc(x.id)}" data-item-context="reference"`;}
   function gemIcon(idx,{count,cls='',onclick='',disabled=false,label=''}={}){
-    const gem=GEMS[idx];if(!gem)return '';let svg='';try{svg=globalThis.__EMBERWILD_ITEM_PRESENTATION?.icon('gem',String(idx))||'';}catch{}
+    const gem=GEMS[idx];if(!gem)return '';let svg='';try{svg=__EMBERWILD_ITEM_PRESENTATION.icon('gem',String(idx))||'';}catch(error){console.warn('寶石圖示產生失敗',error);}
     return `<button type="button" class="enhance-gem ${cls}" style="--gem-color:${esc(gem.color||'#ccc')}" data-item-kind="gem" data-item-key="${idx}" data-item-context="reference" aria-label="${esc(label||gem.name)}：${esc(gem.desc||'')}" ${onclick?`onclick="${onclick}"`:''} ${disabled?'disabled':''}>${svg}<span class="enhance-gem-tier">${ROMAN[gem.tier]||gem.tier}</span>${count!==undefined?`<span class="enhance-gem-count">${count}</span>`:''}</button>`;
   }
   let sockIdx=0;
   function socketBody(g){
-    if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('socket'))return `<section class="enhance-box enhance-op enhance-op-socket"><p class="small">${EmberwildStages.lockBadgeHTML('socket',{compact:true})}</p></section>`;
+    if(!EmberwildStages.isUnlocked('socket'))return `<section class="enhance-box enhance-op enhance-op-socket"><p class="small">${EmberwildStages.lockBadgeHTML('socket',{compact:true})}</p></section>`;
     const sock=g.skillSockets,h=playerHero();if(sockIdx>=sock.count)sockIdx=0;
     const slots=sock.gems.map((id,n)=>id===null||id===undefined?`<button type="button" class="enhance-socket${n===sockIdx?' is-active':''}" onclick="enhanceWindowSocket(${n})" aria-label="第 ${n+1} 孔：空孔">空</button>`:gemIcon(id,{cls:'enhance-socket'+(n===sockIdx?' is-active':''),onclick:`enhanceWindowSocket(${n})`,label:`第 ${n+1} 孔：${GEMS[id]?.name}`})).join('');
     const owned=GEMS.map((gem,idx)=>({idx,count:h?.gems?.[idx]||0})).filter(x=>x.count>0);
@@ -102,17 +102,17 @@
       ${cur!==null&&cur!==undefined?`<div class="enhance-go"><button type="button" onclick="enhanceWindowGem(-1)">拆除第 ${sockIdx+1} 孔寶石</button></div>`:''}</section>`;
   }
   let targetId=null,pickFor='main';
-  const skillOf=g=>!g||isToken(g)||!g.skillId?null:globalThis.__EMBERWILD_SKILLS?.byId?.(g.skillId)||null;
+  const skillOf=g=>!g||isToken(g)||!g.skillId?null:__EMBERWILD_SKILLS.byId(g.skillId)||null;
   const sharedBag=()=>party?.sharedGear?.items||state?.bag||[];
   // Extraction pairs the item in the window with a token (or, for a token, with a skill gear) picked the same way.
   const targetFits=g=>{return !!g&&!g.unidentified&&isToken(g);};
   function extractBody(g){
-    if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('tokenExtraction'))return `<section class="enhance-box enhance-op enhance-op-extract"><p class="small">${EmberwildStages.lockBadgeHTML('tokenExtraction',{compact:true})}</p></section>`;
+    if(!EmberwildStages.isUnlocked('tokenExtraction'))return `<section class="enhance-box enhance-op enhance-op-extract"><p class="small">${EmberwildStages.lockBadgeHTML('tokenExtraction',{compact:true})}</p></section>`;
     let t=targetId?findGear(targetId):null;if(t&&!targetFits(t)){t=null;targetId=null;}
     const token=isToken(g),src=token?t:g,tok=token?g:t,sk=skillOf(src);
     const label=token?'技能裝備':'夥伴信物';
     const frame=t?`<button type="button" class="enhance-item-frame enhance-target-frame item-quality-${gearTierKey(t)}" ${hoverData(t)} onclick="enhanceWindowOpenPicker('target')" aria-label="更換${label}">${icon(t)}</button>`:`<button type="button" class="enhance-item-frame enhance-target-frame is-empty" onclick="enhanceWindowOpenPicker('target')" aria-label="選擇${label}">＋</button>`;
-    const cur=tok?.extractedSkillId&&globalThis.__EMBERWILD_SKILLS?.byId?.(tok.extractedSkillId);
+    const cur=tok?.extractedSkillId&&__EMBERWILD_SKILLS.byId(tok.extractedSkillId);
     return `<section class="enhance-box enhance-op enhance-op-extract"><h3>萃取對象：${label}</h3>
       <p class="enhance-warning" role="note">注意：萃取後技能裝備會被破壞，無法復原。</p>
       <div class="enhance-target">${frame}<div><div class="enhance-item-name">${t?esc(equipmentDisplayName(t)):'點擊選擇'+label}</div><p class="enhance-hint">點擊左側格子選擇${label}</p></div></div>
@@ -136,7 +136,7 @@
   function blessingBody(g){
     const info=blessingAPI()?.previewWilderness?.(g);
     if(!info)return `<section class="enhance-box"><p class="small">女神恩賜系統尚未就緒。</p></section>${blessingGuideHTML()}`;
-    const matSlot=typeof itemSlotHTML==='function'?itemSlotHTML('material',info.recipe.name,{count:info.needMaterial,detailLabel:'所需數量'}):`<span>${esc(info.recipe.name)} ×${info.needMaterial}</span>`;
+    const matSlot=itemSlotHTML('material',info.recipe.name,{count:info.needMaterial,detailLabel:'所需數量'});
     const shortMat=info.haveMaterial<info.needMaterial,shortGold=info.haveGold<info.needGold;
     const shortReason=shortMat&&shortGold?'素材與金幣不足':shortMat?`缺少 ${info.recipe.name}`:`金幣不足（需 ${info.needGold.toLocaleString()} 金幣）`;
     let body;
@@ -162,7 +162,7 @@
     if(op==='socket')return socketBody(g);
     if(op==='extract')return extractBody(g);
     if(op==='blessing')return blessingBody(g);
-    const html=globalThis.__EMBERWILD_GEAR_OPS?.[op]?.(g)||'';
+    const html=__EMBERWILD_GEAR_OPS[op]?.(g)||'';
     return `<section class="enhance-box enhance-op enhance-op-${op}">${html||'<p class="small">這件道具不能進行此操作。</p>'}</section>`;
   }
   function mainHTML(g){
@@ -175,7 +175,7 @@
       return `<section class="enhance-main">${head}<div class="enhance-item"><button type="button" class="enhance-item-frame is-empty" onclick="enhanceWindowOpenPicker()" aria-label="選擇裝備">＋</button><div class="enhance-item-name">點擊放入裝備</div><p class="enhance-hint">點擊中央裝備格選擇要改造的裝備</p></div>${candidates().length?'':`<p class="enhance-note small">${emptyNote}</p>`}${op==='blessing'?blessingGuideHTML():''}</section>`;
     }
     const name=esc(equipmentDisplayName(g)),q=gearTierKey(g);
-    const quality=isToken(g)?'夥伴信物':(typeof qualityTag==='function'?qualityTag(g):'');
+    const quality=isToken(g)?'夥伴信物':qualityTag(g);
     return `<section class="enhance-main">${head}
       <div class="enhance-item"><button type="button" class="enhance-item-frame item-quality-${q}" onclick="enhanceWindowOpenPicker()" aria-label="更換裝備" title="點擊更換裝備">${icon(g)}</button><div class="enhance-item-name">${name}</div><p class="enhance-hint">點擊中央裝備格可更換裝備</p></div>
       <div class="enhance-quality effect-quality-${q}">${esc(quality)}</div>
@@ -189,12 +189,12 @@
     if(d.dataset.html!==html){d.innerHTML=html;d.dataset.html=html;}
     return true;
   }
-  function wornList(){const h=typeof playerHero==='function'?playerHero():null;return h?(h.equipped||[]).map(id=>findGear(id)).filter(Boolean):[];}
+  function wornList(){const h=playerHero();return h?(h.equipped||[]).map(id=>findGear(id)).filter(Boolean):[];}
   function candidates(){const seen=new Set();return [...wornList(),...(state?.bag||[])].filter(g=>fit(g)&&!seen.has(g.id)&&seen.add(g.id));}
   // Tokens sort by rarity (high first), then kind, then enhancement level, after other items (which keep their order).
   function tokenOrder(a,b){if(!isToken(a)||!isToken(b))return isToken(a)-isToken(b);return (b.rar||0)-(a.rar||0)||String(a.tokenId).localeCompare(String(b.tokenId))||(b.plus||0)-(a.plus||0);}
   function companionTokenGroups(){
-    const lead=typeof playerHero==='function'?playerHero():null,members=(party?.members||[]).filter(h=>h!==lead&&h.tokenId!==undefined);
+    const lead=playerHero(),members=(party?.members||[]).filter(h=>h!==lead&&h.tokenId!==undefined);
     const tokens=hs=>hs.map(h=>h.tokenId&&findGear(h.tokenId)).filter(Boolean),active=new Set(party?.active||[]);
     return [tokens(members.filter(h=>active.has(memberKey(h)))),tokens(members.filter(h=>!active.has(memberKey(h))))];
   }
@@ -207,7 +207,7 @@
   }
   function pickerHTML(){
     const worn=new Set(wornList().map(g=>g.id));
-    const wornAny=g=>worn.has(g.id)||(typeof gearWearer==='function'&&!!gearWearer(g.id));
+    const wornAny=g=>worn.has(g.id)||(!!gearWearer(g.id));
     // Main picker's worn tab: the protagonist's gear, then the two active companions' tokens, then the reserve companions' tokens, each group on its own row.
     const groups=pickFor==='target'?[sharedBag().filter(g=>targetFits(g)&&(pickTab==='worn')===wornAny(g)).sort(tokenOrder)]:pickTab==='worn'?[wornList().filter(fit),...companionTokenGroups().map(l=>l.filter(fit))]:[(state?.bag||[]).filter(g=>fit(g)&&!wornAny(g)).sort(tokenOrder)];
     const cell=x=>{const q=gearTierKey(x);return `<button type="button" class="enhance-pick item-quality-${q}${x.id===(pickFor==='target'?targetId:gearId)?' is-current':''}" data-gear-id="${esc(x.id)}" ${hoverData(x)} onclick="enhanceWindowPick('${esc(x.id)}')" aria-label="${esc(equipmentDisplayName(x))} +${x.plus||0}">${icon(x)}<span class="enhance-pick-plus">+${x.plus||0}</span></button>`;};
@@ -249,8 +249,8 @@
     draw();return ok;};
   globalThis.enhanceWindowBless=function(){
     if(!gearId)return false;
-    const ok=globalThis.applyGoddessBlessingWilderness?.(gearId);
-    draw();if(typeof render==='function')render();
+    const ok=applyGoddessBlessingWilderness(gearId);
+    draw();render();
     return !!ok;
   };
   // Opened from the bag heading or the gear window; without an id it starts on the first item that fits.
@@ -269,7 +269,7 @@
   };
   globalThis.closeEnhanceWindow=function(){enhanceWindowClosePicker();const d=document.getElementById('enhance-window');gearId=null;if(d?.open)d.close();if(d)delete d.dataset.html;};
   globalThis.enhanceWindowRefresh=function(){if(document.getElementById('enhance-window')?.open)draw();};
-  globalThis.enhanceWindowEnhance=function(){if(!gearId)return false;const id=gearId;const out=enhance(id);if(!findGear(id))gearId=null;draw();if(typeof render==='function')render();return out;};
+  globalThis.enhanceWindowEnhance=function(){if(!gearId)return false;const id=gearId;const out=enhance(id);if(!findGear(id))gearId=null;draw();render();return out;};
   // Extracting uses up the source item: follow the token that received the skill.
   globalThis.enhanceWindowExtracted=function(from,to){if(gearId===String(from))gearId=null;enhanceWindowRefresh();};
   // The five operations are tabs of this window.

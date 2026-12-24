@@ -9,9 +9,6 @@
   gap: 5px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(148, 163, 184, 0.12);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  color: var(--muted, #9aa4b2);
   font-size: 12px;
   line-height: 1.35;
 }
@@ -24,15 +21,8 @@
   opacity: 0.85;
 }
 
-.is-stage-locked {
-  opacity: 0.72;
-  filter: grayscale(0.45);
-}
-
 /* Muted / collapsed secondary operations when required materials are 0 */
 .gear-op-drawer {
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-  border-radius: 8px;
   background: rgba(255, 255, 255, 0.02);
   margin-top: 8px;
   transition: border-color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
@@ -55,7 +45,6 @@
   border-style: dashed;
 }
 .gear-op-drawer.is-ready {
-  border-color: rgba(217, 179, 108, 0.55);
   background: rgba(217, 179, 108, 0.06);
 }
 .gear-op-drawer.is-locked {
@@ -135,16 +124,6 @@ dialog#modal.gear-unified-dialog {
   font-weight: 600;
   border: 1px solid transparent;
 }
-.gear-extract-badge.is-extracted {
-  background: rgba(52, 211, 153, 0.16);
-  border-color: rgba(52, 211, 153, 0.45);
-  color: #6ee7b7;
-}
-.gear-extract-badge.is-unextracted {
-  background: rgba(148, 163, 184, 0.12);
-  border-color: rgba(148, 163, 184, 0.3);
-  color: var(--muted, #9aa4b2);
-}
 .gear-unique-badge {
   display: inline-flex;
   align-items: center;
@@ -153,16 +132,11 @@ dialog#modal.gear-unified-dialog {
   border-radius: 5px;
   font-size: 11px;
   font-weight: 600;
-  background: rgba(245, 158, 11, 0.16);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #fcd34d;
 }
 .gear-modal-section {
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .gear-modal-section h3 {
   margin: 0 0 6px;
@@ -181,8 +155,6 @@ dialog#modal.gear-unified-dialog {
 .gear-modal-skill-box {
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(245, 158, 11, 0.35);
   background: rgba(245, 158, 11, 0.06);
 }
 .gear-modal-skill-box-head {
@@ -196,9 +168,7 @@ dialog#modal.gear-unified-dialog {
   display: grid;
   gap: 6px;
   padding: 8px 10px;
-  border-radius: 6px;
   background: rgba(217, 179, 108, 0.09);
-  border: 1px solid rgba(217, 179, 108, 0.35);
 }
 .gear-modal-socket-row {
   display: flex;
@@ -229,14 +199,11 @@ dialog#modal.gear-unified-dialog {
 }
 .char-milestone-card {
   padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
   background: rgba(255, 255, 255, 0.02);
   display: grid;
   gap: 4px;
 }
 .char-milestone-card.is-reached {
-  border-color: rgba(217, 179, 108, 0.6);
   background: rgba(217, 179, 108, 0.08);
 }
 .char-milestone-card b {
@@ -251,8 +218,6 @@ dialog#modal.gear-unified-dialog {
 .gear-skill-slot-panel {
   margin-bottom: 16px;
   padding: 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(245, 158, 11, 0.35);
   background: rgba(245, 158, 11, 0.04);
   display: grid;
   gap: 10px;
@@ -271,14 +236,11 @@ dialog#modal.gear-unified-dialog {
 }
 .gear-skill-slot-card {
   padding: 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
   background: rgba(0, 0, 0, 0.14);
   display: grid;
   gap: 6px;
 }
 .gear-skill-slot-card.is-active {
-  border-color: rgba(52, 211, 153, 0.55);
   background: rgba(52, 211, 153, 0.07);
 }
 
@@ -311,8 +273,6 @@ dialog#modal.gear-unified-dialog {
   display: grid;
   gap: 4px;
   padding: 7px 9px;
-  border-radius: 7px;
-  border: 1px solid rgba(245, 158, 11, 0.28);
   background: rgba(245, 158, 11, 0.05);
   margin-top: 6px;
 }
@@ -326,7 +286,6 @@ dialog#modal.gear-unified-dialog {
 .bestiary-unique-gear-skill {
   font-size: 12px;
   line-height: 1.45;
-  color: var(--text, #e6eaf2);
 }
 
 /* === Backpack cell extracted indicator === */
@@ -360,9 +319,4 @@ dialog#modal.battle-stats-modal {
 }
 
 /* === Stage Progress Strip in Sidebar === */
-.stage-progress-note {
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--muted, #9aa4b2);
-}
 .bag-cell-draft-dot{position:absolute;bottom:2px;left:2px;z-index:3;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#e0484f;color:#fff;font-size:10px;font-weight:700;line-height:14px;text-align:center;box-shadow:0 0 0 1px rgba(0,0,0,.4)}

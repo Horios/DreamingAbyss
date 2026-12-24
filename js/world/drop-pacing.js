@@ -72,5 +72,5 @@
     return rows.join('');
   };
   globalThis.refreshDropPacingStatus=function(){const html=dropPacingStatusHTML();for(const n of document.querySelectorAll('[data-drop-pacing]')){if(n.innerHTML!==html)n.innerHTML=html;n.hidden=!html;}};
-  EmberwildSteps.wrap('rewardGroupKill','drop-pacing',rewardBase=>function(...args){const out=rewardBase.apply(this,args);if(!globalThis.EmberwildOffline?.busy)refreshDropPacingStatus();return out;});
+  EmberwildSteps.wrap('rewardGroupKill','drop-pacing',rewardBase=>function(...args){const out=rewardBase.apply(this,args);if(!EmberwildOffline.busy)refreshDropPacingStatus();return out;});
 })();

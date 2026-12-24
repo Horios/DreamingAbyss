@@ -12,7 +12,7 @@
  EmberwildSteps.wrap('validateBalanceConfig','apply-guard-speed',baseValidate=>function(input,...rest){return baseValidate(migrate(input),...rest);});
  EmberwildSteps.wrap('applyBalanceConfig','apply-guard-speed',base0=>function(input,...rest){return base0(migrate(input),...rest);});
  EmberwildSteps.wrap('applyBalanceConfig','apply-guard-rollback',base=>function(input){
-  const unsafe=!!party&&!!globalThis.__EMBERWILD_TEAMS?.busy?.(),running=unsafe?exportableBalance():null;
+  const unsafe=!!party&&!!__EMBERWILD_TEAMS.busy(),running=unsafe?exportableBalance():null;
   const out=base(input);
   if(out===false&&running)base(running);
   return out;

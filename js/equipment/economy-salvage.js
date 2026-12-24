@@ -59,8 +59,8 @@
   for(const item of SHOP)if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));
 
   function economySettings(){return GAMEPLAY_SETTINGS.economy;}
-  function equipmentSellPrice(g){const identity=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g),custom=identity&&globalThis.__EMBERWILD_ITEM_DETAILS?.(identity.kind,identity.key)?.sellPrice;if(custom!==undefined)return custom;const q=Math.max(0,Math.min(3,gearQualityRank(g)));return Math.max(0,Math.round(Number(economySettings().equipmentSellPriceByQuality[q])||0));}
-  function materialSellPrice(key){const custom=globalThis.__EMBERWILD_ITEM_DETAILS?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)?.sellPrice;if(custom!==undefined)return custom;const e=economySettings(),row=(e.materialPrices||[]).find(x=>x.key===key);return Math.max(0,Math.round(Number(row?.sellPrice??e.materialDefaultSellPrice)||0));}
+  function equipmentSellPrice(g){const identity=__EMBERWILD_GEAR_CATALOGUE_KEY(g),custom=identity&&__EMBERWILD_ITEM_DETAILS(identity.kind,identity.key)?.sellPrice;if(custom!==undefined)return custom;const q=Math.max(0,Math.min(3,gearQualityRank(g)));return Math.max(0,Math.round(Number(economySettings().equipmentSellPriceByQuality[q])||0));}
+  function materialSellPrice(key){const custom=__EMBERWILD_ITEM_DETAILS(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)?.sellPrice;if(custom!==undefined)return custom;const e=economySettings(),row=(e.materialPrices||[]).find(x=>x.key===key);return Math.max(0,Math.round(Number(row?.sellPrice??e.materialDefaultSellPrice)||0));}
   function itemSellPrice(id){const custom=globalThis.__EMBERWILD_ITEM_DETAILS?.('item',id)?.sellPrice;if(custom!==undefined)return custom;if(id==='__potion__')return Math.max(0,Math.round(Number(economySettings().potionSellPrice)||0));const item=SHOP.find(x=>x.id===id);return Math.max(0,Math.round(Number(item?.sellPrice)||0));}
   globalThis.equipmentSellPrice=equipmentSellPrice;globalThis.materialSellPrice=materialSellPrice;globalThis.itemSellPrice=itemSellPrice;
 
@@ -79,7 +79,7 @@
     else if(type==='gem'){for(let i=0;i<n;i++){const gi=key==='random'?EmberwildGemIds.randomKind():gemIndex(key);if(GEMS[gi])state.gems[gi]=(state.gems[gi]||0)+1;}}
   }
   function salvageRewardPlan(g,includeEnhance=true){
-    const identity=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g),custom=identity&&globalThis.__EMBERWILD_ITEM_DETAILS?.(identity.kind,identity.key)?.salvageRewards;
+    const identity=__EMBERWILD_GEAR_CATALOGUE_KEY(g),custom=identity&&__EMBERWILD_ITEM_DETAILS(identity.kind,identity.key)?.salvageRewards;
     if(EmberwildTokens.isToken(g)&&custom!==undefined)return custom.map(x=>({...x}));
     const r=update12SalvageRewards(g,includeEnhance),others=(custom??salvageExtraRules(g)).filter(x=>!['ore','dust'].includes(x.type)&&!(x.type==='material'&&['鍛鐵','粉塵'].includes(x.key)));
     return [{type:'ore',key:'',quantity:r.ore},{type:'dust',key:'',quantity:r.dust},...others.map(x=>({...x}))];
@@ -91,7 +91,7 @@
   globalThis.salvageRewardPlan=salvageRewardPlan;
   globalThis.grantSalvageRewards=grantSalvageRewards;
 
-  function sellMaterial(key,qty){if(key==='粉塵')return toast('此素材不可販售');if(globalThis.__EMBERWILD_CAN_SELL?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)===false)return toast('此素材不可販售');const have=materialCount(key),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const unit=materialSellPrice(key),gold=state.gold;if(!Number.isSafeInteger(unit*n)||gold+unit*n>1e12)return toast('金幣已達上限，素材已保留');setMaterialCount(key,have-n);state.gold+=unit*n;if(!save()){setMaterialCount(key,have);state.gold=gold;return;}render();toast(`已販售 ${key} ×${n}，獲得 ${unit*n} 金幣`);}
+  function sellMaterial(key,qty){if(key==='粉塵')return toast('此素材不可販售');if(__EMBERWILD_CAN_SELL(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)===false)return toast('此素材不可販售');const have=materialCount(key),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const unit=materialSellPrice(key),gold=state.gold;if(!Number.isSafeInteger(unit*n)||gold+unit*n>1e12)return toast('金幣已達上限，素材已保留');setMaterialCount(key,have-n);state.gold+=unit*n;if(!save()){setMaterialCount(key,have);state.gold=gold;return;}render();toast(`已販售 ${key} ×${n}，獲得 ${unit*n} 金幣`);}
   globalThis.sellMaterial=sellMaterial;
   function materialRegions(){
     const out=new Map(),catalog=new Map(monsterCatalog().map(m=>[m.id,m]));

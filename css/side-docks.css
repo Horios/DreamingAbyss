@@ -28,7 +28,7 @@
   /* v0.347: title, state and fold button share one row. */
   body:not(.journal-collapsed) #app>.layout>#globalBattleJournal{padding-top:4px!important}
   body:not(.journal-collapsed) #globalBattleJournal .journal-title-row{min-height:32px;padding-right:74px}
-  body:not(.journal-collapsed) #globalBattleJournal>.journal-collapse-toggle{top:6px!important;right:8px!important;min-height:28px!important;padding:3px 12px!important;font-size:var(--fs-sm)!important;font-weight:700;color:var(--gold)!important;border:1px solid var(--gold)!important;border-radius:6px;background:color-mix(in srgb,var(--gold) 12%,transparent)!important}
+  body:not(.journal-collapsed) #globalBattleJournal>.journal-collapse-toggle{top:6px!important;right:8px!important;min-height:28px!important;padding:3px 12px!important;font-size:var(--fs-sm)!important;font-weight:700;border-radius:6px}
   body:not(.journal-collapsed) #globalBattleJournal>.journal-collapse-toggle:hover{background:color-mix(in srgb,var(--gold) 24%,transparent)!important}
 }
 @media(min-width:901px){
@@ -52,11 +52,11 @@
 @media(min-width:901px){
   body.journal-collapsed #app>.layout>#globalBattleJournal{display:block!important;width:0!important;min-width:0;padding:0!important;border:0!important;overflow:visible!important}
   body.journal-collapsed #app>.layout>#globalBattleJournal>:not(.journal-collapse-toggle){display:none!important}
-  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{display:block!important;position:fixed!important;inset:auto!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:30;font-weight:700;color:var(--gold)!important;border:1px solid var(--gold)!important;border-right:0!important;border-radius:8px 0 0 8px;background:var(--panel,#111a15)!important;box-shadow:0 4px 14px #0007}
+  body.journal-collapsed #globalBattleJournal>.journal-collapse-toggle{display:block!important;position:fixed!important;inset:auto!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:30;font-weight:700;border-radius:8px 0 0 8px}
 }
 /* v0.286: tracked items get room between icon, name, count and the remove button (applies everywhere the list shows). */
 #app .tracked-items,#app .dock-overview-bag{list-style:none!important;margin:0;padding:0!important;display:grid;gap:6px}
-#app .tracked-items>li.tracked-item{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto 30px;align-items:center;column-gap:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inset,transparent);list-style:none!important}
+#app .tracked-items>li.tracked-item{display:grid!important;grid-template-columns:32px minmax(0,1fr) auto 30px;align-items:center;column-gap:12px;padding:6px 10px;background:var(--inset,transparent);list-style:none!important}
 #app .tracked-items>li.tracked-item::marker{content:none}
 #app .tracked-item-art{display:grid;place-items:center}
 #app .tracked-item-art svg{width:26px;height:26px}
@@ -97,11 +97,11 @@
   .side-dock-body .worn-loadout-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 @container (min-width:520px){
-  .side-dock-body .token-grid,.side-dock-body .shop-grid,.side-dock-body .quest-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
+  .side-dock-body .token-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}
 }
 /* Daily commissions on the 總覽 page: one compact row per task, sized for the narrow column. */
 #app .dock-daily{list-style:none!important;margin:0;padding:0!important;display:grid;gap:8px}
-.dock-daily-item{border:1px solid var(--line,#3a3a48);border-radius:6px;padding:8px;display:grid;gap:4px}
+.dock-daily-item{padding:8px;display:grid;gap:4px}
 .dock-daily-item.is-done{opacity:.6}
 .dock-daily-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 #app .dock-daily .quest-objectives{margin:0;padding:0!important;list-style:none!important}
@@ -115,7 +115,7 @@
 #app .dock-fold:not([open])>summary>h3::before{content:'▸ '}
 #app .dock-fold[open]>summary{margin-bottom:6px}
 #app .tracked-quests{list-style:none!important;margin:0;padding:0!important;display:grid;gap:8px}
-#app .tracked-quests>li.tracked-quest{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inset,transparent)}
+#app .tracked-quests>li.tracked-quest{display:grid;gap:6px;padding:8px 10px;background:var(--inset,transparent)}
 #app .tracked-quests>li.tracked-quest.is-ready{border-color:var(--gold,#d7b46a)}
 #app .tracked-quest-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 #app .tracked-quest-items{display:grid;gap:4px}

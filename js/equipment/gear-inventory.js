@@ -22,7 +22,7 @@
     return null;
   }
   const owned=g=>!!gearWearer(g.id)||!!T()?.references(g.id).length;
-  const actionable=(g,mode)=>!!g&&!g.unidentified&&!g.locked&&!owned(g)&&!inlineAffixDrafts.has(affixDraftKey(g))&&(mode!=='sell'||globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false);
+  const actionable=(g,mode)=>!!g&&!g.unidentified&&!g.locked&&!owned(g)&&!inlineAffixDrafts.has(affixDraftKey(g))&&(mode!=='sell'||__EMBERWILD_CAN_SELL_GEAR(g)!==false);
   const bound=(value,limit,lower)=>limit===''||Number.isFinite(Number(limit))&&(lower?value>=Number(limit):value<=Number(limit));
   function acquiredTime(g){
     if(g.acquiredAt!==undefined)return g.acquiredAt;
@@ -139,7 +139,7 @@
   const quickRules=()=>({common:{maxRank:0},fine:{maxRank:1},level:{belowLevel:quickLevel}});
   function quickQuote(key){
     const rule=quickRules()[key],battle=T().currentBattleGearIds();
-    const items=state.bag.filter(g=>!EmberwildTokens.isToken(g)&&actionable(g,'sell')&&!battle.has(g.id)&&!globalThis.__EMBERWILD_STORY?.protectedGear(g)&&M.quickSaleMatch({rank:gearQualityRank(g),plus:g.plus||0,level:gearRequiredLevel(g)},rule));
+    const items=state.bag.filter(g=>!EmberwildTokens.isToken(g)&&actionable(g,'sell')&&!battle.has(g.id)&&!__EMBERWILD_STORY.protectedGear(g)&&M.quickSaleMatch({rank:gearQualityRank(g),plus:g.plus||0,level:gearRequiredLevel(g)},rule));
     const q=quote(items,'sell');return {ids:items.map(g=>g.id),count:q.count,text:q.count?`賣出 ${q.count} 件裝備，${q.text}`:'沒有符合的裝備',signature:JSON.stringify([items.map(g=>g.id),q.gold])};
   }
   function quickRow(key,label){const q=quickQuote(key);quickShown[key]=q.signature;return `<div class="gear-quick-row"><div><b>${label}</b><span class="small" id="gear-quick-${key}">${esc(q.text)}</span></div><button type="button" class="danger" id="gear-quick-${key}-sell" onclick="confirmGearQuickSale('${key}')" ${q.count?'':'disabled'}>賣出</button></div>`;}
@@ -171,7 +171,7 @@
     if(gearWearer(g.id))return true;
     if(!eligibleWearers(g).includes(h)){toast('此裝備不符合目前職業需求');return false;}
     if(inlineAffixDrafts.has(affixDraftKey(g))){toast('此裝備有待確認詞綴，請先完成洗鍊');return false;}
-    if(typeof globalThis.unifiedGearWear==='function')return !!globalThis.unifiedGearWear(g.id);
+    return !!globalThis.unifiedGearWear(g.id);
     equipSharedGear(g.id,memberKey(h),position);
     return true;
   };

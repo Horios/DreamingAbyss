@@ -4,7 +4,7 @@ test('inventory detail and list retain independent positions when full renders r
  const source=fs.readFileSync(path.join(__dirname,'../js/core/core-game.js'),'utf8');
  const code=source.slice(source.indexOf('let previousViewKey=null;'),source.indexOf('// Elemental equipment, parallel regions and expedition supplies.'));
  let regions=[];
- const selectors=['.layout>main .inventory-list-scroll','.layout>main .inventory-detail-wrap'];
+ const selectors=['.layout>main .bag-grid-pane','.layout>main .inventory-detail-wrap'];
  const ctx={state:{job:0},party:null,tab:'equipment',document:{querySelectorAll(selector){
   if(selector==='.layout main details')return [];
   return regions.filter(el=>selector.split(',').some(s=>el.matches(s)));

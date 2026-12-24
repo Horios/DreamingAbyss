@@ -173,7 +173,7 @@
       if(!k&&g&&!g.id&&g.form===undefined&&g.boss===undefined)return 'item_unidentified';
       if(EQUIPMENT_ART[k])return EQUIPMENT_ART[k];
       if(g){
-        const derived=g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job??0),g.slot,g.form||0)||'form:'+(g.formJob??g.job??0)+':'+g.slot+':'+(g.form||0));
+        const derived=g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(equipmentFormGroup(g),g.slot,g.form||0)||'form:'+(g.formJob??g.job??0)+':'+g.slot+':'+(g.form||0));
         if(EQUIPMENT_ART[derived])return EQUIPMENT_ART[derived];
         const boss=bossFallback(derived);if(boss)return boss;
         if(g.slot===0&&g.weaponType&&WEAPON_FALLBACK[g.weaponType])return WEAPON_FALLBACK[g.weaponType];
@@ -192,7 +192,7 @@
   }
 
   function hasCustomEditorSvg(kind,key){
-    const row=globalThis.__EMBERWILD_ITEM_DETAILS?.(kind,key);
+    const row=__EMBERWILD_ITEM_DETAILS(kind,key);
     return typeof row?.iconType==='string'&&row.iconType.startsWith('custom:');
   }
 
@@ -211,7 +211,7 @@
       const file=resolveFile(kind,key,g);
       if(file){
         const html=imgHTML(file);
-        return globalThis.__EMBERWILD_GEAR_SKILL_ICON?.(g,html)||html;
+        return __EMBERWILD_GEAR_SKILL_ICON(g,html)||html;
       }
       return baseIcon(kind,key,g);
     };

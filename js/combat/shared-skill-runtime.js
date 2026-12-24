@@ -23,7 +23,7 @@
   function scopeAllowsHero(scope){return scope==='character'||scope==='shared';}
   globalThis.sharedSkillScopeAllowsEnemy=scopeAllowsEnemy;
   function assignments(e){return (monsterRow(e)?.skillAssignments||[]).map(a=>sharedSkillById(a?.skillId)).filter(Boolean).filter(sk=>sk.meta?.partnerId==null&&e.lv>=sk.requiredLevel&&scopeAllowsEnemy(sk.usageScope,e.kind));}
-  function cdBox(e){return enemySharedCooldowns[e.id]??=(Object.create(null));}
+  function cdBox(e){return enemySharedCooldowns[e.id]??=Object.create(null);}
   function tickCooldowns(e){const box=cdBox(e);for(const k of Object.keys(box))box[k]=Math.max(0,Math.floor(Number(box[k])||0)-1);}
   function activeReady(e,previewTick=false){const box=cdBox(e);return assignments(e).find(sk=>sk.activation==='active'&&BASIC_EFFECTS.has(sk.effect)&&Math.max(0,(box[sk.id]||0)-(previewTick?1:0))<=0)||null;}
   function heroTargets(sk){
@@ -46,7 +46,7 @@
   }
   function damageHero(e,h,amount,element,sk){
     const ev=enemyBattleStats(e),hv=battleStats(h),profile=enemySkillProfile(e,sk),c=GAMEPLAY_SETTINGS.combat,formula=c.damageFormula||{},atkCoef=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defCoef=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:(c.defenseEffectiveness??.55),min=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
-    if(Math.random()<hv.evasion){globalThis.EmberwildBattleEffects?.result('evade',h,e);note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(h)+' 閃避','enemyDamage');return 0;}
+    if(Math.random()<hv.evasion){EmberwildBattleEffects.result('evade',h,e);note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(h)+' 閃避','enemyDamage');return 0;}
     const ignore=Math.min(.95,profile.defenseIgnore),effectiveDef=Math.max(0,hv.def*(1-ignore)-profile.pierce);
     let hit=Math.max(min,amount*atkCoef-effectiveDef*defCoef);
     hit=globalThis.EmberwildDamageVariance?Math.max(min,hit*EmberwildDamageVariance.factor()):hit;
@@ -55,11 +55,11 @@
     hit*=1-Math.min(c.caps?.guard??.75,effectTotal(heroKey(h),'guard'));
     const resist=Math.min(c.caps?.resistance??.75,(hv.resist?.[element]||0)+supplyEffect(h,'ward',element));
     hit=Math.max(min,Math.round(hit*(1-resist)));
-    const absorb=Math.min(h.shield,hit);h.shield-=absorb;if(absorb>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'mitigation',absorb);
+    const absorb=Math.min(h.shield,hit);h.shield-=absorb;if(absorb>0)recordCombatContribution(h,'mitigation',absorb);
     const hpDamage=Math.max(0,hit-absorb),before=h.hp;h.hp=Math.max(0,h.hp-hpDamage);
-    globalThis.EmberwildBattleEffects?.result('resolved',h,e,{critical:crit});
-    const dealt=Math.max(0,before-h.hp);if(typeof recordCombatContribution==='function')recordCombatContribution(h,'taken',absorb+dealt);if(crit&&dealt>0)globalThis.EmberwildBattleEffects?.result('critical',h,e);globalThis.EmberwildTokenRuntime?.afterDamage(h,e,before,h.hp);
-    if(before>0&&h.hp<=0&&typeof recordBattleDeath==='function')recordBattleDeath(h,e,sk.name);
+    EmberwildBattleEffects.result('resolved',h,e,{critical:crit});
+    const dealt=Math.max(0,before-h.hp);recordCombatContribution(h,'taken',absorb+dealt);if(crit&&dealt>0)EmberwildBattleEffects.result('critical',h,e);afterHeroDamage(h,e,before,h.hp);
+    if(before>0&&h.hp<=0)recordBattleDeath(h,e,sk.name);
     return dealt;
   }
   globalThis.sharedEnemySkillDamage=damageHero;
@@ -77,26 +77,26 @@
      summonAllies: summonMonsterId, summonCount, summonKind ('normal'/'elite'). Nothing is summoned while an earlier summon of the
      same caster is still alive; summoned monsters grant no rewards (no farming by stalling the boss).
      resetBasic: one random living hero's action bar starts over. */
-  const definitionOf=sk=>globalThis.__EMBERWILD_SKILLS?.byId?.(sk.id)||{};
+  const definitionOf=sk=>__EMBERWILD_SKILLS.byId(sk.id)||{};
   globalThis.enemySummonsAlive=e=>foes.some(f=>f.hp>0&&f.summonedBy===e?.id);
   function summonAllies(e,sk){
     const d=definitionOf(sk),row=(GAMEPLAY_SETTINGS?.monsters?.catalog||[]).find(m=>m.id===d.summonMonsterId);if(!row||enemySummonsAlive(e))return false;
     const kind=d.summonKind==='normal'?'normal':'elite',mi=Number.isInteger(e.region)&&MAPS[e.region]?e.region:party.map,map=MAPS[mi],mode=e.difficulty??party.difficulty??0;
     // Fallen summons of this caster leave the field first, so the encounter stays within its foe limit.
     foes=foes.filter(f=>f.hp>0||f.summonedBy!==e.id);
-    const cap=Math.max(1,Number(globalThis.DreamingAbyssSecondsCombat?.maxEncounterSize)||5),n=Math.max(0,Math.min(Math.max(1,Math.floor(d.summonCount||1)),cap-foes.length));if(!n)return false;
+    const cap=Math.max(1,Number(DreamingAbyssSecondsCombat.maxEncounterSize)||5),n=Math.max(0,Math.min(Math.max(1,Math.floor(d.summonCount||1)),cap-foes.length));if(!n)return false;
     const names=[];
     for(let i=0;i<n;i++){
      const lv=map.min+Math.floor(Math.random()*Math.max(1,map.max-map.min+1)),v=EmberwildProgression.monsterStats(GAMEPLAY_SETTINGS,lv,kind,mode,row);
      const m={id:'foe-'+uid(),monsterId:row.id,name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,...v,maxhp:v.hp,kind,turn:0,rewarded:true,summonedBy:e.id,element:row.element,race:row.race,maxDrops:row.maxDrops,difficulty:mode,region:mi};
      foes.push(m);cdBox(m);names.push(m.name);
     }
-    globalThis.DreamingAbyssSecondsCombat?.rosterChanged?.();
+    DreamingAbyssSecondsCombat.rosterChanged();
     note(combatEnemyName(e)+'・'+sk.name+' → 召喚 '+names.join('、'));return true;
   }
   function resetHeroBasic(e,sk){
     const t=heroTargets({...sk,maxTargets:1,meta:{...sk.meta,target:'enemy'}})[0];if(!t)return false;
-    globalThis.DreamingAbyssSecondsCombat?.resetActionBar?.(heroKey(t));
+    DreamingAbyssSecondsCombat.resetActionBar(heroKey(t));
     note(combatEnemyName(e)+'・'+sk.name+' → '+characterName(t)+' 的行動讀條重新計時');return true;
   }
   function castEnemySharedSkillEffect(e,sk){
@@ -122,7 +122,7 @@
   const castEnemySharedSkill=castEnemySharedSkillEffect;
   globalThis.castEnemySharedSkill=castEnemySharedSkill;
   function procChance(sk){const m=sk.meta||{},base=Number(m.procBaseChance);return Math.max(0,Math.min(1,Number.isFinite(base)?base:Number(GS('skills.proc.baseChance',.22))||.22));}
-  function enemyControlState(e){return globalThis.EmberwildControlState?.states?.[e?.id]||null;}
+  function enemyControlState(e){return EmberwildControlState.states?.[e?.id]||null;}
   globalThis.performSharedEnemyAction=function(e){
     if(e.__secondsBasic){performEnemyBasic(e);for(const proc of assignments(e).filter(x=>x.activation==='proc'&&BASIC_EFFECTS.has(x.effect)))if(Math.random()<procChance(proc))castEnemySharedSkill(e,proc);return 'attack';}
     const control=enemyControlState(e);
@@ -176,14 +176,14 @@
     const scopes=(prepared?.classes||[]).map(c=>(c.skills||[]).map(sk=>SHARED_USAGE_SCOPES.has(sk?.usageScope)?sk.usageScope:'character'));
     const out=applyBase(prepared);
     for(let job=0;job<ids.length;job++)for(let i=0;i<ids[job].length;i++){const sk=CLASSES[job]?.skills?.[i];if(sk){sk[6]??={};sk[6].sharedId=ids[job][i];sk[6].usageScope=scopes[job][i];}}
-    if(typeof syncAllHeroSkillArrays==='function')syncAllHeroSkillArrays();
+    syncAllHeroSkillArrays();
     if(party?.members)for(const h of party.members)cleanHeroSkillSlots(h);else cleanHeroSkillSlots(state);
     return out;
   });
   for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}
 
   globalThis.coreSkillUsageScope=function(job,id){const meta=coreSkillById(job,id)?.[6];return ['character','monster','elite','boss','shared'].includes(meta?.usageScope)?meta.usageScope:'character';};
-  globalThis.coreSkillAvailableToHero=function(job,id,h=state){return scopeAllowsHero(coreSkillUsageScope(job,id))&&(typeof skillAllowedForPartner!=='function'||skillAllowedForPartner(h,coreSkillById(job,id)?.[6]));};
+  globalThis.coreSkillAvailableToHero=function(job,id,h=state){return scopeAllowsHero(coreSkillUsageScope(job,id))&&(skillAllowedForPartner(h,coreSkillById(job,id)?.[6]));};
   function cleanHeroSkillSlots(h){
     if(!h)return;
     if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
@@ -191,7 +191,7 @@
   }
   {EmberwildSteps.wrap('learn','shared-skill-runtime',base=>function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);});}
   {EmberwildSteps.wrap('validProcSkill','shared-skill-runtime',base=>function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);});}
-  {EmberwildSteps.wrap('castPartySkill','shared-skill-runtime',base=>function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);});}
+  {EmberwildSteps.wrap('castPartySkill','shared-skill-runtime',base=>function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||__EMBERWILD_CHARACTER_LEVEL.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);});}
 
   EmberwildSteps.wrap('exportableBalance','shared-skill-runtime',base=>function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;});
 })();

@@ -5,12 +5,12 @@
  let layer=null,currentGear=null;
  // Enhancing happens in the floating enhancement window; the text shows over it.
  const gearWindow=()=>{const w=document.getElementById('enhance-window');if(w?.open)return w;const m=document.getElementById('modal');return m?.open&&m.dataset.view==='unified-gear'?m:null;};
- const visible=()=>!!party&&!!gearWindow()&&!document.hidden&&!globalThis.isEmberwildTitleOpen?.();
+ const visible=()=>!!party&&!!gearWindow()&&!document.hidden&&!isEmberwildTitleOpen();
  function clear(){layer?.remove();layer=null;currentGear=null;}
  function present(result){
   if(!result||!['success','failure','destroyed'].includes(result.outcome)||!visible())return false;
   const success=result.outcome==='success';
-  if(success&&(!Number.isInteger(result.level)||result.level<1||result.level>(typeof RULES!=='undefined'&&RULES.enhanceMax||12)))return false;
+  if(success&&(!Number.isInteger(result.level)||result.level<1||result.level>(RULES.enhanceMax||12)))return false;
   clear();currentGear=String(result.gearId);layer=document.createElement('div');layer.className='forge-enhance-layer '+(success?'forge-enhance-success':'forge-enhance-failure');layer.setAttribute('role','status');layer.dataset.outcome=result.outcome;layer.dataset.gearId=currentGear;
   layer.textContent=success?'強化成功！':'失敗 ...';
   layer.style.setProperty('--enhance-lifetime',lifetimeMs+'ms');

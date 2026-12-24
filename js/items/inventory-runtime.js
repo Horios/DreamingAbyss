@@ -14,7 +14,7 @@
   let defCache=new Map(),ctxCache=null;
 
   /* ---------- definitions ---------- */
-  const gameplaySettingsRef=()=>typeof GAMEPLAY_SETTINGS!=='undefined'?GAMEPLAY_SETTINGS:null;
+  const gameplaySettingsRef=()=>GAMEPLAY_SETTINGS;
   function settings(){return M.normalizeSettings(gameplaySettingsRef()?.inventory);}
   function context(){
     if(ctxCache)return ctxCache;
@@ -22,25 +22,25 @@
     ctxCache={bossMaterials:new Set(monsters.filter(m=>m.kind==='boss'&&m.material).map(m=>m.material)),monsterMaterials:new Set(monsters.filter(m=>m.material).map(m=>m.material))};
     return ctxCache;
   }
-  const details=(kind,key)=>globalThis.__EMBERWILD_ITEM_DETAILS?.(kind,key);
-  function healIds(){try{return new Set((typeof healPotionItems==='function'?healPotionItems():[]).map(x=>x.id));}catch{return new Set();}}
+  const details=(kind,key)=>__EMBERWILD_ITEM_DETAILS(kind,key);
+  function healIds(){try{return new Set((healPotionItems()).map(x=>x.id));}catch(error){console.warn('治療藥水清單讀取失敗',error);return new Set();}}
   function itemName(p){
     if(p.kind==='gem')return GEMS?.[gemIndex(p.key)]?.name||('寶石 '+p.key);
     if(p.kind==='material')return p.key;
-    const shop=(typeof SHOP!=='undefined'?SHOP:[]).find(x=>x.id===p.key);if(shop)return shop.name;
+    const shop=(SHOP).find(x=>x.id===p.key);if(shop)return shop.name;
     const t=p.key.match(/^companion-ticket-[a-z0-9-]{1,60}$/);return t?'夥伴招募券':p.key;
   }
   function definition(id){
     if(defCache.has(id))return defCache.get(id);
     const p=M.parseId(id);if(!p)throw Error('物品識別碼無效：'+id);
-    const name=globalThis.__EMBERWILD_ITEM_NAME?.(p.kind,p.key,itemName(p))||itemName(p);
-    let canSell;try{canSell=globalThis.__EMBERWILD_CAN_SELL?.(p.kind,p.key);}catch{}
+    const name=__EMBERWILD_ITEM_NAME(p.kind,p.key,itemName(p))||itemName(p);
+    let canSell;try{canSell=__EMBERWILD_CAN_SELL(p.kind,p.key);}catch(error){console.warn('物品賣出判斷失敗',error);}
     const d=Object.freeze(M.definition(id,{settings:gameplaySettingsRef()?.inventory,ctx:context(),details,name,
-      description:globalThis.__EMBERWILD_ITEM_DESCRIPTION?.(p.kind,p.key)||'',rarity:p.kind==='gem'?Math.floor(gemIndex(p.key)/5):null,canSell:typeof canSell==='boolean'?canSell:undefined}));
+      description:__EMBERWILD_ITEM_DESCRIPTION(p.kind,p.key)||'',rarity:p.kind==='gem'?Math.floor(gemIndex(p.key)/5):null,canSell:typeof canSell==='boolean'?canSell:undefined}));
     defCache.set(id,d);return d;
   }
   const capOf=id=>definition(id).maxStack;
-  function gearDefinition(g){const token=!!globalThis.EmberwildTokens?.isToken(g);return M.instanceDefinition(g,{isToken:token,details,name:typeof equipmentDisplayName==='function'?equipmentDisplayName(g):g.name});}
+  function gearDefinition(g){const token=!!EmberwildTokens.isToken(g);return M.instanceDefinition(g,{isToken:token,details,name:equipmentDisplayName(g)});}
   function invalidate(){defCache=new Map();ctxCache=null;}
 
   /* ---------- store and facades ---------- */
@@ -161,7 +161,7 @@
   /* ---------- unified API ---------- */
   function store(){const r=ensureInventory();if(!r)throw Error('尚未載入隊伍');return r;}
   function ticketId(id){const m=String(id).match(TICKET);return m?m[1]:null;}
-  function tickets(){if(typeof companionTicketCount==='function')companionTicketCount(0);return party?.achievements?.tickets||{};}
+  function tickets(){companionTicketCount(0);return party?.achievements?.tickets||{};}
   function count(id){
     const t=ticketId(id);if(t!==null)return tickets()[t]||0;
     if(!M.validId(id))throw Error('物品識別碼無效：'+id);return M.total(store().store,id);
@@ -188,8 +188,8 @@
   // Transaction snapshots retain every stack's uid, order and split, including standard layouts omitted from saves.
   function snapshot(){return M.serialize(store().store);}
   function restore(snapshot){const next=M.validateLayout(snapshot);if(!next)throw Error('背包快照無效');const r=store();r.store=next;refreshAll(r);}
-  function wearer(g){return typeof gearWearer==='function'?gearWearer(g.id):null;}
-  function gearBag(){if(typeof ensureSharedGear==='function')ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];}
+  function wearer(g){return gearWearer(g.id);}
+  function gearBag(){ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];}
   function getGear(id){return gearBag().find(g=>g.id===id)||null;}
   function createGear(...args){return gear(...args);}
   function addGearInstance(g){if(!g||typeof g.id!=='string')throw Error('裝備資料無效');if(getGear(g.id))throw Error('裝備識別碼重複：'+g.id);return addGear(g);}
@@ -199,7 +199,7 @@
   /* Six tabs, each opening balanceSettings.inventory.capacities slots (default 100) of maxCapacities (default 3000).
      Enforced; loot beyond the open slots is mailed (inventory-overflow.js), purchases and mail claims are refused. */
   function slots(){
-    const r=store(),loose=gearBag().filter(g=>!wearer(g)),tokens=loose.filter(g=>globalThis.EmberwildTokens?.isToken(g)).length,extra={};
+    const r=store(),loose=gearBag().filter(g=>!wearer(g)),tokens=loose.filter(g=>EmberwildTokens.isToken(g)).length,extra={};
     const add=([tab,n])=>{if(n)extra[tab]=(extra[tab]||0)+n;};
     add(ledgerSlots('item:region-voucher',(party?.regionVouchers?.stacks||[]).map(v=>v?.count)));
     add(ledgerSlots('item:xp-voucher',[party?.regionVouchers?.xpTickets||0]));
@@ -222,12 +222,12 @@
     if(!(Number(state.gold)>=q.gold))throw Error('金幣不足：需要 '+q.gold.toLocaleString()+' 金幣');
     const bought=M.normalizeExpansions(party.bagExpansions);bought[tab]+=count;
     state.gold-=q.gold;party.bagExpansions=bought;
-    if(typeof save==='function')save();
+    save();
     return q;
   }
   function byCategory(category){
     if(!M.CATEGORIES[category])throw Error('未知的物品分類：'+category);
-    if(category==='equipment'||category==='token')return gearBag().filter(g=>!wearer(g)&&!!globalThis.EmberwildTokens?.isToken(g)===(category==='token')).map(g=>({instance:g,definition:gearDefinition(g)}));
+    if(category==='equipment'||category==='token')return gearBag().filter(g=>!wearer(g)&&!!EmberwildTokens.isToken(g)===(category==='token')).map(g=>({instance:g,definition:gearDefinition(g)}));
     const out=[];for(const id of M.items(store().store)){const d=definition(id);if(d.category===category)out.push({id,definition:d,quantity:M.total(store().store,id),stacks:M.stacksOf(store().store,id).map(st=>({...st}))});}
     if(category==='special')for(const [t,n] of Object.entries(tickets()))if(n>0){const id='item:companion-ticket-'+t;out.push({id,definition:definition(id),quantity:n,stacks:[]});}
     return out;

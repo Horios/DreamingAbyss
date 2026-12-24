@@ -63,13 +63,13 @@
  // No timer is used, so the offline settlement's own timer queue is untouched; while it is busy the save waits for the
  // next tutorial check.
  let persistQueued=false,persistPending=false;
- function flush(){persistQueued=false;if(!party||!state)return;if(globalThis.EmberwildOffline?.busy){persistPending=true;return;}persistPending=false;try{save();}catch{}}
+ function flush(){persistQueued=false;if(!party||!state)return;if(EmberwildOffline.busy){persistPending=true;return;}persistPending=false;try{save();}catch(error){console.warn('教學進度儲存失敗',error);}}
  const persist=()=>{if(persistQueued)return true;persistQueued=true;(globalThis.queueMicrotask||(fn=>Promise.resolve().then(fn)))(flush);return true;};
 
  // ---------- conditions ----------
  const hero=()=>party?.members?.[0]||null;
  // Unidentified gear counts once it is identified (it cannot be inspected or worn before).
- const normalGear=g=>!!g&&!g.unidentified&&!g.starterPack&&!g.storyRewardKey&&!globalThis.EmberwildTokens?.isToken?.(g);
+ const normalGear=g=>!!g&&!g.unidentified&&!g.starterPack&&!g.storyRewardKey&&!EmberwildTokens.isToken(g);
  const allGear=()=>party?.sharedGear?.items||hero()?.bag||[];
  const prologueRunning=()=>!!STORY()?.prologueRunning?.()||!!PRO()?.active?.();
  // Only the name and class screens hold tutorials back; the onboarding tasks after them play their own guides.
@@ -89,7 +89,7 @@
    case 'companions':return Math.max(0,party.members.length-1);
    case 'gearOwned':return allGear().filter(normalGear).length;
    case 'itemAcquired':return STORY()?.value?.({type:'acquired',key:c.key,itemType:c.itemType})||0;
-   case 'exploring':return Number(!!globalThis.running||typeof running!=='undefined'&&!!running);
+   case 'exploring':return Number(!!globalThis.running||!!running);
    case 'explorationStarted':case 'gearEquipped':case 'gearAcquired':return t?.events?.[c.type]||0;
    case 'learnedActiveSkills':{const K=globalThis.__EMBERWILD_SKILLS;return K?skillDefs(h).filter(sk=>sk.type==='active'&&K.learned(h,sk)).length:0;}
    case 'activeSkillSlotted':return (h.skillLoadout?.active||[]).filter(Boolean).length;
@@ -97,9 +97,9 @@
    case 'prologueLesson':return prologueLesson(c.key);
    case 'prologueStage':return Number(onboardingStage()===c.key);
    case 'lakeUnlocked':return Number(!!party.wishingLake?.unlocked);
-   case 'companionTicket':return globalThis.companionTicketCount?.(String(c.key))||0;
+   case 'companionTicket':return companionTicketCount(String(c.key))||0;
    // A quest waiting on the quest page (its record exists but was never opened), or a chapter that can be begun.
-   case 'questOffered':{const r=party.story?.quests?.[c.key];return Number(r?!r.started&&!r.done:!!globalThis.__EMBERWILD_CHAPTER?.offerable?.(c.key));}
+   case 'questOffered':{const r=party.story?.quests?.[c.key];return Number(r?!r.started&&!r.done:!!__EMBERWILD_CHAPTER.offerable(c.key));}
    case 'questStarted':return Number(!!party.story?.quests?.[c.key]?.started);
    case 'socketGearWorn':return Number((h.equipped||[]).some(id=>id&&h.bag.find(g=>g.id===id)?.skillSockets?.count>0));
    default:return 0;
@@ -121,7 +121,7 @@
  const live=m=>!!m&&m.enabled&&m.implemented&&m.steps.length>0;
  const unlocked=m=>live(m)&&(met(m.prerequisites)||!!peek(m.id)?.completed||!!peek(m.id)?.triggered);
  function status(m){const r=peek(m.id);if(r?.completed)return 'completed';if(r?.skipped)return 'skipped';if(r?.triggered)return 'started';return 'new';}
- const playing=()=>!!party&&!!state&&!globalThis.isEmberwildTitleOpen?.()&&!creatingCharacter();
+ const playing=()=>!!party&&!!state&&!isEmberwildTitleOpen()&&!creatingCharacter();
  const blocked=()=>{const layer=document.getElementById('prologue-layer');return !!document.getElementById('modal')?.open&&!dialogPage()||!!layer&&!layer.hidden;};
  // The wishing lake opens as a dialog instead of a page; while it is open it counts as its own page.
  // Pages that open as a dialog (許願湖, 戰鬥統計) count as that page for the guides.
@@ -217,7 +217,7 @@
  function resolve(id){
   if(!id)return {state:'none',el:null};
   let el=document.querySelector?.(`[data-tutorial-target~="${globalThis.CSS?.escape?CSS.escape(id):id}"]`)||null;
-  try{el=el||FIND[id]?.()||null;}catch{el=null;}
+  try{el=el||FIND[id]?.()||null;}catch(error){console.warn('教學找不到目標',error);el=null;}
   if(!el||!el.isConnected)return {state:'missing',el:null};
   const r=el.getBoundingClientRect?.();if(!r||!r.width||!r.height)return {state:'hidden',el};
   if(el.disabled)return {state:'disabled',el};
@@ -226,15 +226,15 @@
 
  // ---------- events from the game's own handlers ----------
  function count(kind){const t=party&&ensure();if(t)t.events[kind]=Math.min(1e9,(t.events[kind]||0)+1);}
- function wrap(name,check){EmberwildSteps.wrap(name,'tutorial-runtime',base=>function(...args){const before=check?.before?.(...args),out=base.apply(this,args);try{if(check?check.after(out,before,...args):out!==false)count(check?.kind||name);}catch{}return out;});}
+ function wrap(name,check){EmberwildSteps.wrap(name,'tutorial-runtime',base=>function(...args){const before=check?.before?.(...args),out=base.apply(this,args);try{if(check?check.after(out,before,...args):out!==false)count(check?.kind||name);}catch(error){console.warn('教學計數失敗',error);}return out;});}
  const wornSignature=()=>party?party.members.map(h=>(h.equipped||[]).join(',')).join('|'):'';
  function installHooks(){
   wrap('startSelectedExploration',{kind:'explorationStarted',after:()=>value({type:'exploring'})>0});
   wrap('selectInventoryGear',{kind:'gearSelected',after:out=>out!==false});
   let wearDepth=0;
-  EmberwildSteps.wrap('openInventoryWear','tutorial-runtime',wearBase=>function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch{}return out;});
+  EmberwildSteps.wrap('openInventoryWear','tutorial-runtime',wearBase=>function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch(error){console.warn('教學計數失敗',error);}return out;});
   // The bag's gear detail dialog wears the item directly: it opens the wear step and equips in one press.
-  EmberwildSteps.wrap('unifiedGearWear','tutorial-runtime',unifiedWear=>function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch{}return out;});
+  EmberwildSteps.wrap('unifiedGearWear','tutorial-runtime',unifiedWear=>function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch(error){console.warn('教學計數失敗',error);}return out;});
   wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>!wearDepth&&wornSignature()!==before});
   wrap('openSkillSlot',{kind:'skillSlotOpened',after:out=>out!==false});
   wrap('setTab',{kind:'explorePageOpened',after:(out,before,page)=>page==='battle'});
@@ -325,7 +325,7 @@
  // Passive completion for condition-type modules the player already finished reading.
  function passiveCompletion(){if(!playing())return;let dirty=false;for(const m of design.modules){if(m.completion.type!=='condition')continue;const r=peek(m.id);if(r?.triggered&&!r.completed&&!r.skipped&&r.step===-1&&met(m.completion.condition)){r.completed=true;r.revision=m.revision;dirty=true;}}if(dirty)persist();}
  // ---------- drawing ----------
- const esc2=s=>typeof esc==='function'?esc(String(s??'')):String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const esc2=s=>esc(String(s??''));
  function layer(id,tag='div'){let n=document.getElementById(id);if(!n){n=document.createElement(tag);n.id=id;n.hidden=true;document.body.appendChild(n);}return n;}
  function draw(){
   if(typeof document.createElement!=='function'||!document.body)return;

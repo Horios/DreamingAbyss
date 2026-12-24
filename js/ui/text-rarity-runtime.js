@@ -69,12 +69,9 @@
     }else id=g.starterPack?.textStyleId||itemForm(g)?.textStyleId||'';
     return textRarityStyleById(id);
   }
+  globalThis.textRarityNameClasses=g=>{const style=styleForGear(g);return style?textRarityPresentation(style).textClasses+' ':'';};
   EmberwildSteps.wrap('equipmentNameHTML','text-rarity-runtime',baseNameHTML=>function(g){
-    const html=baseNameHTML(g),style=styleForGear(g);
-    if(!style)return html;
-    const {textClasses}=textRarityPresentation(style);
-    const named=html.replace(/class="enhanced-name ([^"]*)"/,(_,original)=>`class="enhanced-name ${textClasses} ${original}"`);
-    return textRarityFrameHTML(named,style);
+    const html=baseNameHTML(g),style=styleForGear(g);return style?textRarityFrameHTML(html,style):html;
   });
 
 })();

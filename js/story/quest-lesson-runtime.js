@@ -5,7 +5,7 @@
  'use strict';
  const S=()=>globalThis.__EMBERWILD_STORY,ORDER=['gearWorn','skillSlotted','gearBaseGem'];
  const PAGE={gearWorn:'worn',gearSkillActive:'skills',skillSlotted:'skills',gearSkillGem:'worn',gearBaseGem:'worn'};
- const ready=()=>!!party&&!!state&&!globalThis.__EMBERWILD_TITLE?.open()&&!S()?.prologueRunning?.()&&!globalThis.__EMBERWILD_PROLOGUE?.active?.();
+ const ready=()=>!!party&&!!state&&!__EMBERWILD_TITLE.open()&&!S()?.prologueRunning?.()&&!__EMBERWILD_PROLOGUE.active();
  const rewardGear=key=>{const h=playerHero();return h.bag.find(g=>g.storyRewardKey===key)||null;};
  // The current lesson: the first started, unfinished quest whose stage has an unmet guided condition.
  function current(){
@@ -22,7 +22,7 @@
  }
  function stepText(c){
   if(c.type==='report')return '完成了。按「回報」繼續下一段。';
-  const g=c.type==='skillSlotted'?null:rewardGear(c.key),name=g?gearName(g):'任務裝備',sk=c.type==='skillSlotted'?globalThis.__EMBERWILD_SKILLS?.byId(c.key):null;
+  const g=c.type==='skillSlotted'?null:rewardGear(c.key),name=g?gearName(g):'任務裝備',sk=c.type==='skillSlotted'?__EMBERWILD_SKILLS.byId(c.key):null;
   if(c.type==='gearWorn')return '到「裝備與信物」點選飾品欄位，穿上'+name+'。';
   if(c.type==='skillSlotted')return '點選'+({active:'主動',proc:'觸發',support:'主動'}[sk?.type]||'')+'技能槽，裝入「'+(sk?.name||c.key)+'」。';
   const n=c.slot;
@@ -38,7 +38,7 @@
    return {selector:`[onclick^="previewEquip('${g.id}'"]`,fallback:`[onclick="selectWornSlot(${keyArg(h)},${position})"]`};
   }
   if(c.type==='skillSlotted'){
-   const sk=globalThis.__EMBERWILD_SKILLS?.byId(c.key);if(!sk)return null;const type=globalThis.__EMBERWILD_SKILLS.slotType(sk);
+   const sk=__EMBERWILD_SKILLS.byId(c.key);if(!sk)return null;const type=globalThis.__EMBERWILD_SKILLS.slotType(sk);
    if(open)return {dialog:true,selector:`[onclick^="chooseSkillSlot('${type}',"][onclick*="'${sk.id}'"]`};
    return {selector:`[onclick="openSkillSlot('${type}',0)"]`};
   }
@@ -47,7 +47,7 @@
  }
  function resolve(c){
   const t=target(c);if(!t||typeof document.querySelector!=='function')return null;
-  const q=sel=>{try{return (t.dialog?document.getElementById('modal'):document.getElementById('app')).querySelector(sel);}catch{return null;}};
+  const q=sel=>{try{return (t.dialog?document.getElementById('modal'):document.getElementById('app')).querySelector(sel);}catch(error){console.warn('任務教學找不到目標',error);return null;}};
   if(c.type!=='report'&&PAGE[c.type]!==tab&&!t.dialog)return null;
   return q(t.selector)||(t.fallback?q(t.fallback):null);
  }
@@ -89,5 +89,5 @@
  globalThis.questLessonReport=function(){const l=current();if(!l||l.c.type!=='report')return false;const ok=completeStoryStage(l.q.id,'',l.s.id);if(ok&&!S().record(l.q.id)?.done)readStory(l.q.id);return ok;};
  EmberwildSteps.wrap('render','quest-lesson-runtime',baseRender=>function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;});
  // The selection of a socket or an opened dialog changes the target without a full page change.
- setInterval(()=>{try{const l=current();el=l?resolve(l.c):null;}catch{}},250);
+ setInterval(()=>{try{const l=current();el=l?resolve(l.c):null;}catch(error){console.warn('任務教學更新失敗',error);}},250);
 })();

@@ -8,7 +8,7 @@
   const VALID_AFFIX_RACES=new Set(['beast','plant','undead','construct','demon','spirit']);
 
   function defaultGrowth(){
-    const maxLevel=Math.max(1,Math.floor(Number(typeof RULES!=='undefined'?RULES.maxLevel:60)));
+    const maxLevel=Math.max(1,Math.floor(Number(RULES.maxLevel)));
     return {enabled:false,startLevel:1,maxLevel,effects:[]};
   }
 
@@ -55,7 +55,7 @@
   }
 
   function normalizeStarterEffect(raw,job,{growth=false}={}){
-    const effect=typeof normalizeFixedEquipmentEffect==='function'?normalizeFixedEquipmentEffect(raw):null;
+    const effect=normalizeFixedEquipmentEffect(raw);
     if(!effect)throw Error('starterPacks 的裝備屬性無效');
     if(growth&&effect.key==='basicElement')throw Error('成長屬性不能使用普通攻擊屬性');
     if(effect.key!=='basicElement'&&!Number.isFinite(Number(effect.value)))throw Error('新手禮包裝備屬性數值無效');
@@ -77,7 +77,7 @@
   }
 
   function normalizeGrowth(raw,job){
-    const maxLevel=Math.max(1,Math.floor(Number(typeof RULES!=='undefined'?RULES.maxLevel:60)));
+    const maxLevel=Math.max(1,Math.floor(Number(RULES.maxLevel)));
     const src=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
     const enabled=!!src.enabled;
     const startLevel=Number.isInteger(Number(src.startLevel))?Number(src.startLevel):1;
@@ -132,7 +132,7 @@
     if(!Number.isInteger(ref.group)||!Number.isInteger(ref.slot)||!Number.isInteger(ref.form)||ref.slot!==slot||!formWearableByJob(forms,ref.group,ref.slot,ref.form,job)){
       throw Error(`starterPacks[${job}][${position}] 的${POSITION_NAMES[position]}設定無效`);
     }
-    const enhanceMax=Math.max(0,Math.floor(Number(typeof RULES!=='undefined'?RULES.enhanceMax:10)));
+    const enhanceMax=Math.max(0,Math.floor(Number(RULES.enhanceMax)));
     const plus=raw?.plus===undefined?0:Number(raw.plus);
     if(!Number.isInteger(plus)||plus<0||plus>enhanceMax)throw Error(`starterPacks[${job}][${position}] 的初始強化值無效`);
     const baseAttack=raw?.baseAttack===undefined?GS('equipment.baseStats.weaponAttack',3)+1:Number(raw.baseAttack);
@@ -228,7 +228,7 @@
     meta.growth={
       enabled:!!meta.growth.enabled,
       startLevel:Number.isInteger(Number(meta.growth.startLevel))?Number(meta.growth.startLevel):1,
-      maxLevel:Number.isInteger(Number(meta.growth.maxLevel))?Number(meta.growth.maxLevel):Math.max(1,Math.floor(Number(typeof RULES!=='undefined'?RULES.maxLevel:60))),
+      maxLevel:Number.isInteger(Number(meta.growth.maxLevel))?Number(meta.growth.maxLevel):Math.max(1,Math.floor(Number(RULES.maxLevel))),
       effects:Array.isArray(meta.growth.effects)?meta.growth.effects:[]
     };
     return meta;
@@ -269,30 +269,20 @@
     };
   };
 
-  if(!document.getElementById('starter-pack-runtime-style')){
-    const style=document.createElement('style');
-    style.id='starter-pack-runtime-style';
-    style.textContent=`
-      .starter-equipment-name{color:#55ff73!important;text-shadow:0 0 8px rgba(85,255,115,.22)}
-      .starter-growth-details{margin-top:8px;border-top:1px solid rgba(85,255,115,.22)}
-    `;
-    document.head.appendChild(style);
-  }
-
   function starterLockedMessage(){
     return '新手專屬武器可強化，但無法洗鍊詞綴或重鑄基底。';
   }
 
   {
     EmberwildSteps.wrap('reroll','starter-pack',starterRerollBase=>function(id){
-      const g=typeof findGear==='function'?findGear(id):null;
+      const g=findGear(id);
       if(g?.starterPack)return toast(starterLockedMessage());
       return starterRerollBase(id);
     });
   }
   {
     EmberwildSteps.wrap('autoReroll','starter-pack',starterAutoRerollBase=>function(id,targetRank){
-      const g=typeof findGear==='function'?findGear(id):null;
+      const g=findGear(id);
       if(g?.starterPack)return toast(starterLockedMessage());
       return starterAutoRerollBase(id,targetRank);
     });
@@ -300,11 +290,11 @@
 
   function createStarterGear(job,position,entry){
     const g=gear(entry.slot,0,job);
-    if(globalThis.__EMBERWILD_EQUIPMENT_SKILLS)globalThis.__EMBERWILD_EQUIPMENT_SKILLS.generate(g,{source:'starter',force:true});
+    globalThis.__EMBERWILD_EQUIPMENT_SKILLS.generate(g,{source:'starter',force:true});
     g.job=job;
     g.formJob=entry.group;
     g.form=entry.form;
-    const selectedForm=typeof itemForm==='function'?itemForm(g):null;
+    const selectedForm=itemForm(g);
     if(selectedForm?.weaponType)g.weaponType=selectedForm.weaponType;
     g.rar=0;
     g.plus=entry.plus;

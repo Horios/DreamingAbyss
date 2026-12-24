@@ -1,0 +1,114 @@
+/* 原本由各模組在載入時插入的樣式；放在其他樣式表之後，順序不可任意調整。 */
+
+/* 裝備屬性明細 */
+.equipment-total-summary{margin:3px 0;font-size:12px;color:#e5e7df}
+.equipment-attribute-details{margin:4px 0 0;font-size:12px}
+.equipment-attribute-details>summary{color:#cfd9d3;font-size:12px;line-height:1.6}
+.equipment-attribute-list{margin-top:5px;border-top:1px solid var(--line);max-height:min(460px,48dvh);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain;padding-right:3px}
+.equipment-attribute-line{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.2fr);gap:8px;padding:4px 0;border-bottom:1px solid #2b373b;line-height:1.55;align-items:start}
+.equipment-attribute-line>b{font-size:11px;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+.equipment-attribute-line>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:620px){.equipment-attribute-line{grid-template-columns:1fr;gap:1px}}
+
+/* 背包列表 */
+.inventory-detail-wrap{min-height:0;border:1px solid var(--line);background:#141c1f}
+.inventory-list-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:22px 18px;width:100%;height:48px;padding:4px 8px;text-align:left;border:0;border-bottom:1px solid #2e3b3f;border-radius:0;background:transparent;gap:0 8px;overflow:hidden}
+.inventory-list-item:hover{background:#202c30}.inventory-list-item.selected{background:#2a383c;box-shadow:inset 3px 0 var(--green)}
+.inventory-detail-wrap{overflow:auto;scrollbar-gutter:stable}
+.inventory-detail-pane{padding:16px 18px;min-height:100%}
+.inventory-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.inventory-detail-heading h2{font-size:21px;margin:3px 0 0}.inventory-detail-heading .tag{margin-top:2px;flex-shrink:0}
+.inventory-detail-meta{font-size:12px;color:var(--muted);padding:9px 0}
+.inventory-detail-section{padding:12px 0;border-top:1px solid #2d393d}.inventory-detail-section:first-of-type{border-top:0}
+.inventory-detail-section h3{font-size:13px;margin:0 0 7px;color:#dedfd7}.inventory-detail-section .row h3{margin:0}
+.inventory-detail-stats{font-size:14px;color:#e7e5dc;margin:0;line-height:1.7}
+.inventory-detail-actions{margin-top:4px}.inventory-detail-actions button{font-size:12px;padding:5px 9px}
+.inventory-detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.inventory-detail-wrap{min-height:360px}}
+
+/* 探索控制與戰報 */
+/* Main battle: keep the battlefield dominant and use one compact control card on the lower-right. */
+.party-combat{grid-column:1;grid-row:1}
+.battle-map-column.expedition-control-card{grid-column:2;grid-row:1;align-self:end;max-height:min(520px,72vh);overflow:auto;padding:10px!important}
+.expedition-control-card .control-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.expedition-control-card .control-head h2{font-size:15px;margin:0}
+.expedition-control-card select,.expedition-control-card button{min-width:0;height:30px;padding:3px 7px;font-size:12px}
+.expedition-control-card .icon-help{width:28px!important;min-width:28px!important;padding:0!important;border-radius:999px;font-weight:700}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-compact{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-head b{font-size:12px}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-meter{height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:5px 0}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-meter>span{display:block;height:100%;background:currentColor;opacity:.72}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-meta{display:flex;gap:5px 8px;flex-wrap:wrap;font-size:11px;color:var(--muted);line-height:1.4}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-actions{display:flex;gap:6px;align-items:center;margin-top:7px}
+:is(.expedition-control-card,.seconds-boss-meter) .boss-actions button{flex:1}
+.seconds-destination-bar{position:relative}
+.seconds-pop{position:static;flex:0 0 auto;margin:0}.seconds-pop>summary{display:flex;align-items:center;list-style:none;cursor:pointer;padding:0 10px;min-height:36px;border:1px solid var(--line);border-radius:5px;font-size:13px;white-space:nowrap}
+.seconds-pop>summary::-webkit-details-marker{display:none}.seconds-pop>summary::marker{content:''}.seconds-pop>summary::after{content:'▾';margin-left:4px;font-size:11px}.seconds-pop[open]>summary{border-color:var(--gold)}
+.seconds-pop[open]>.seconds-pop-body{position:absolute;right:0;top:calc(100% + 4px);z-index:60;width:min(560px,100%);box-sizing:border-box;padding:10px 12px;background:var(--panel,#1b1e32);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0008;text-align:left;white-space:normal}
+.seconds-difficulty-modes{display:flex;gap:4px;margin-bottom:8px}.seconds-difficulty-modes>button{min-width:56px;padding:4px 10px}
+@media(max-width:700px){.seconds-pop>summary{min-height:44px;padding:0 8px;font-size:var(--fs-sm,13px)}.seconds-pop .pop-long{display:none}}
+.seconds-difficulty-line{margin:0 0 5px;font-size:12px;line-height:1.5}.seconds-difficulty-line>span{display:inline-block;margin-right:6px;color:var(--gold);font-weight:600}
+.seconds-pop-body>.small{margin:0 0 6px}
+.seconds-boss-meter{flex-shrink:0;overflow:visible;margin:6px 0 0;padding:8px 12px}.seconds-boss-meter .boss-actions button.icon-help{flex:0 0 auto}.seconds-boss-meter .boss-compact{margin-top:0;padding-top:0;border-top:0}
+.expedition-control-card details{margin-top:7px}
+.expedition-control-card details>summary{cursor:pointer;color:var(--muted);font-size:11px}
+.expedition-control-card .supply-list{display:grid;gap:5px;margin-top:6px}
+.expedition-control-card .supply-row{border:1px solid rgba(255,255,255,.08);padding:6px;border-radius:7px;display:grid;gap:5px}
+.expedition-control-card .supply-row-head{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.party-combat>.actions>.icon-help{width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;border-radius:999px;font-size:11px;flex:0 0 28px!important}
+.party-combat>.actions{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.party-combat>.actions>button[onclick="restartExploration()"]{width:auto;white-space:nowrap}
+@media(max-width:700px){.party-combat>.actions{grid-template-columns:minmax(0,1fr) auto auto auto}.party-combat>.actions>.tag{display:none}}
+/* Remove the superseded standalone panels that used to repeat the same controls. */
+.difficulty-panel{display:none!important}
+
+/* Journal: show the useful live log first, move secondary data behind one disclosure. */
+/* 這段樣式排在手機樣式之後，桌面三欄只套用在 901px 以上，手機才會維持單欄。 */
+@media(min-width:901px){#app>.layout{grid-template-columns:150px minmax(0,1fr) clamp(235px,20vw,310px)!important}}
+@media(min-width:901px) and (max-width:1100px){#app>.layout{grid-template-columns:116px minmax(0,1fr) 245px!important}}
+.global-battle-journal{gap:5px!important;padding:7px!important}
+.global-journal-head{max-height:none!important;overflow:visible!important}
+.global-journal-head .journal-title-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.global-journal-head h2{font-size:14px!important}
+.global-journal-head .journal-summary{font-size:12px;color:var(--muted);margin:3px 0 5px;white-space:normal;line-height:1.35}
+.global-journal-head .journal-actions{display:flex;gap:5px}
+.global-journal-head .journal-actions button{height:28px;min-height:28px;width:auto!important;padding:3px 7px;font-size:12px}
+.global-battle-journal #liveLog{overflow:hidden!important}
+.battle-log-stream{--battle-log-visible-rows:8!important;--battle-log-row-height:21px!important}
+@media(max-width:1100px){
+  .battle-map-column.expedition-control-card{grid-column:1;grid-row:2;max-height:none}
+}
+
+/* 戰鬥頁版面 */
+/* The exploration control belongs to the battle grid, not to main's vertical flex stack. */
+.text-battle-layout{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow:hidden!important;grid-template-columns:minmax(0,1.78fr) minmax(250px,.72fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:8px!important}
+.text-battle-layout>.party-combat{grid-column:1!important;grid-row:1!important;min-height:0!important;height:100%!important}
+.text-battle-layout>.expedition-control-card{grid-column:2!important;grid-row:1!important;align-self:stretch!important;height:100%!important;max-height:none!important;min-height:0!important;overflow:auto!important;margin:0!important}
+/* Effects never change the battlefield's allocated height. Full details open in the modal. */
+@media(max-width:1100px){
+  .text-battle-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(220px,1fr) minmax(180px,230px)!important;overflow:hidden!important}
+  .text-battle-layout>.party-combat{grid-column:1!important;grid-row:1!important}
+  .text-battle-layout>.expedition-control-card{grid-column:1!important;grid-row:2!important;height:100%!important;max-height:none!important}
+}
+
+/* 戰報高度 */
+.global-battle-journal{
+  --journal-loot-height:180px;
+  grid-template-rows:auto minmax(0,1fr) 7px var(--journal-loot-height) auto!important;
+}
+.global-battle-journal #liveLog{min-height:0!important;}
+.global-battle-journal .battle-log-stream{
+  height:100%!important;min-height:0!important;max-height:none!important;
+  --battle-log-visible-rows:99!important;
+}
+
+/* 新手裝備 */
+.starter-equipment-name{color:#55ff73!important;text-shadow:0 0 8px rgba(85,255,115,.22)}
+
+/* 說明文字 */
+.status-runtime-note{font-size:11px;color:var(--muted)}
+
+.skill-detail{color:var(--muted);line-height:1.55}.skill-detail b{font-weight:600;margin-right:4px}
+
+.inventory-detail-forge-note{margin:5px 0 0;color:var(--gold);font-size:11px}

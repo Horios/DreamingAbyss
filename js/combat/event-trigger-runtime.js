@@ -7,7 +7,7 @@
  let depth=0,draining=false,queue=[],chainContext=null;
  const passives=h=>{
   const classSkills=S()?.system()?.definitions.filter(s=>s.type==='passive'&&s.eventPassive&&S().learned(h,s)&&S().passiveEnabled(h,s.id))||[];
-  const companion=globalThis.EmberwildCompanionRuntime?.passivesFor(h)||[];
+  const companion=EmberwildCompanionRuntime.passivesFor(h)||[];
   return [...new Map([...classSkills,...companion.filter(s=>s.eventPassive)].map(s=>[s.id,s])).values()];
  };
  function scanDeaths(allowChain=true,chainScale=1){
@@ -100,7 +100,7 @@
  EmberwildSteps.wrap('performHeroBasic','event-trigger-runtime',basic=>function(h,...args){return action(h,()=>basic(h,...args));});
  EmberwildSteps.wrap('performEnemyAction','event-trigger-runtime',enemyAction=>function(e,...args){const out=action(e,()=>enemyAction(e,...args));endTurn(e,out!=='controlled');return out;});
  EmberwildSteps.wrap('resetEncounter','event-trigger-runtime',reset=>function(...args){clear(true);return reset(...args);});
- EmberwildSteps.wrap('spawnGroup','event-trigger-runtime',spawn=>function(...args){clear(false,!!globalThis.DreamingAbyssSecondsCombat?.continuing);return spawn(...args);});
+ EmberwildSteps.wrap('spawnGroup','event-trigger-runtime',spawn=>function(...args){clear(false,!!DreamingAbyssSecondsCombat.continuing);return spawn(...args);});
  status().addDefinition(EmberwildSkillSystem.clearingStatus());
  globalThis.EmberwildCombatEvents={action,endTurn,scanDeaths,drain,clear,emit(event,target,instanceId){scanDeaths();drain();if(target?.hp>0){enqueueStatus(event,target,true,1,instanceId);drain();}}};
 })();

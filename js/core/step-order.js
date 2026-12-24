@@ -153,7 +153,8 @@
   validateGameplaySettings:[
    'equipment-stat-source','enhancement-rules','monster-drop-tables','balance-schema','economy-salvage','dynamic-world','manual-boss',
    'progression-runtime','online-idle-statistics'],
-  openInventoryWear:['tutorial-runtime','drop-rework']
+  openInventoryWear:['tutorial-runtime','drop-rework'],
+  afterHeroDamage:['gear-skills','talent-tree']
  };
  return ORDER;
 });

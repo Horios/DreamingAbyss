@@ -343,7 +343,7 @@ SIM.progress = function (c) {
       party.market.refreshCount = 0;
     }
     manage();
-    const e = bossProgressEntry(map),
+    const e = bossProgressOf(map),
       done = map ? b2T : b1T;
     if (e.charges > 0 && done === null) {
       const key = map + '|' + S().toFixed(0);
@@ -361,8 +361,7 @@ SIM.progress = function (c) {
         tries[map]++;
         const bt = b.time || b.lose;
         T += bt;
-        e.charges = ch;
-        e.progress = pg;
+        party.bossProgress[worldMapConfig(map).id] = { progress: pg, charges: ch };
         if (b.win) {
           log.push({ boss: map + 1, tries: tries[map], sec: bt, surv: b.surv, ...snap(T) });
           if (map === 0) {

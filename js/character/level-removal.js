@@ -50,14 +50,14 @@
      table (balanceSettings.progression.characterLevel.classBonus, no crit). The protagonist counts two classes at a time:
      the main class (the class being played) and one sub-class chosen on the character page (party.subClass, any other
      class already trained; null for none). Switching takes effect at once. A companion counts its own class only. */
-  const classes=()=>globalThis.__EMBERWILD_TEAMS?.build?.()?.permanent?.classes||null;
+  const classes=()=>__EMBERWILD_TEAMS.build()?.permanent?.classes||null;
   const trainedLevel=j=>{const c=classes()?.[j];return c?.activated?__EMBERWILD_CHARACTER_LEVEL.levelFromXp(c.xp||0):1;};
   function subClass(h){const j=party?.subClass;return Number.isInteger(j)&&j!==h?.job&&classes()?.[j]?.activated?j:null;}
   // The classes that count for h, with their levels and per-level rows.
   function characterLevelSources(h){
     if(!h)return [];const rows=GAMEPLAY_SETTINGS.progression?.characterLevel?.classBonus||[],row=j=>({hp:Number(rows[j]?.hp)||0,atk:Number(rows[j]?.atk)||0,def:Number(rows[j]?.def)||0});
     const out=[{job:h.job,role:'main',level:characterLevel(h),perLevel:row(h.job)}];
-    if(h.companionId===undefined&&typeof playerHero==='function'&&h===playerHero()){const s=subClass(h);if(s!==null)out.push({job:s,role:'sub',level:trainedLevel(s),perLevel:row(s)});}
+    if(h.companionId===undefined&&h===playerHero()){const s=subClass(h);if(s!==null)out.push({job:s,role:'sub',level:trainedLevel(s),perLevel:row(s)});}
     return out;
   }
   function characterLevelBonus(h){
@@ -79,7 +79,7 @@
     if(!h)return false;const L=__EMBERWILD_CHARACTER_LEVEL,max=L.levelSettings().maxLevel,l=Math.max(1,Math.min(max,Math.floor(Number(level)||1)));
     let xp=0;for(let i=1;i<l;i++)xp+=L.levelStepCost(i);
     if(h.companionId!==undefined){h.companionLevel={xp};}
-    else{const b=__EMBERWILD_TEAMS?.build?.();if(!b)return false;const c=b.permanent.classes[h.job]??={activated:true,xp:0,advanced:!!h.advanced};c.activated=true;c.xp=xp;__EMBERWILD_TEAMS.refreshUnlocks();}
-    syncParty();globalThis.__EMBERWILD_SKILL_REFRESH?.();return true;
+    else{const b=__EMBERWILD_TEAMS?.build();if(!b)return false;const c=b.permanent.classes[h.job]??={activated:true,xp:0,advanced:!!h.advanced};c.activated=true;c.xp=xp;__EMBERWILD_TEAMS.refreshUnlocks();}
+    syncParty();__EMBERWILD_SKILL_REFRESH();return true;
   };
 })();

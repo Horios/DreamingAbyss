@@ -52,14 +52,14 @@ function skillIconHTML(type,options={},inline=false){
 // currently selected elsewhere. Auto icons stay compact; configured appearance
 // keeps its own size unless a small loadout preview explicitly requests one.
 function skillIconFor(job,kind,index,options={}){
-  const painted=globalThis.EmberwildSkillArt?.skillIconFor?.(job,kind,index);
+  const painted=EmberwildSkillArt.skillIconFor(job,kind,index);
   if(painted)return painted;
   const sk=kind==='core'?CLASSES[job]?.skills?.[index]:kind==='support'?SUPPORT[job]?.[index]:null;
   if(!sk)return '';
   const meta=kind==='core'?M.coreMeta(job,skillIdAt(job,'core',index)):sk;
   const type=kind==='core'?inferredCoreIcon(sk,index,job):inferredSupportIcon(sk,job);
   const size=meta?.iconType&&meta.iconType!=='auto'?{}:{size:24};
-  return skillIconHTML(type,{...size,...options,color:globalThis.__EMBERWILD_ICON_COLOR?.('skill',kind+':'+job+':'+index)||options.color},true);
+  return skillIconHTML(type,{...size,...options,color:__EMBERWILD_ICON_COLOR('skill',kind+':'+job+':'+index)||options.color},true);
 }
 
 globalThis.__EMBERWILD_SKILL_UI={skillIcon:skillIconFor};
