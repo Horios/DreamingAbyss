@@ -7,24 +7,21 @@
   const publishSettings=()=>{globalThis.__EMBERWILD_SHOP_SETTINGS=SHOP_SETTINGS;};
   publishSettings();
 
-  const baseValidate=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','shop-inventory',baseValidate=>function(input){
     // Validate the migrated shop rules: removed items (e.g. retired speed boosts) drop their rules too.
     const copy=clone(input),normalized=normalizeDescriptionBalance(copy),items=normalized.items;
     copy.shopSettings=catalog.validate(normalized.shopSettings,{...catalogOptions(items),equipmentForms:copy.equipmentForms,maps:copy.balanceSettings?.maps?.catalog,classes:copy.classes});
     if(Array.isArray(copy.items))for(const item of copy.items)if(item.shopEnabled!==undefined&&typeof item.shopEnabled!=='boolean')throw Error('商店上架設定必須為布林值：'+item.id);
     const out=baseValidate(copy);out.shopSettings=copy.shopSettings;return out;
-  };
-  const baseApply=applyBalanceConfig;
-  applyBalanceConfig=function(input,{persist=true}={}){
+  });
+  EmberwildSteps.wrap('applyBalanceConfig','shop-inventory',baseApply=>function(input,{persist=true}={}){
     const copy=validateBalanceConfig(input),oldRandom=JSON.stringify(SHOP_SETTINGS.randomOffers);
     const out=baseApply(copy,{persist:false});SHOP_SETTINGS=clone(copy.shopSettings);publishSettings();
     if(party&&state&&oldRandom!==JSON.stringify(SHOP_SETTINGS.randomOffers))party.market=generateMarket();
     if(persist){localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(party&&state)save();}
     if(state)render();return out;
-  };
-  const baseExport=exportableBalance;
-  exportableBalance=function(){
+  });
+  EmberwildSteps.wrap('exportableBalance','shop-inventory',baseExport=>function(){
     const out=baseExport();out.shopSettings=clone(SHOP_SETTINGS);
     const fixedIds=catalog.fixedItemIds(SHOP_SETTINGS);
     if(Array.isArray(out.items))for(const item of out.items)item.shopEnabled=fixedIds.has(item.id);
@@ -34,7 +31,7 @@
       '商品 type=item 的 key 引用 items[].id；unitPrice=null 沿用 items[].cost。名稱與說明留空時沿用道具本身；實際效果由結構化能力自動產生。',
       'items[].shopEnabled 僅用於舊 JSON 遷移；新版商店由 shopSettings 控制。');
     return out;
-  };
+  });
   const baseReference=balanceReference;
   balanceReference=function(){const out=baseReference();out.balancePaths={...(out.balancePaths||{}),'shopSettings.randomOffers.entries':'隨機商品池：抽選規則、數量、單價與顯示說明。','shopSettings.fixedOffers.entries':'固定商品池：上架項目、數量、單價與顯示說明。'};return out;};
   try{const raw=balanceSourceText();if(raw){const parsed=JSON.parse(raw);SHOP_SETTINGS=catalog.validate(parsed.shopSettings,{...catalogOptions(parsed.items),equipmentForms:parsed.equipmentForms||ITEM_FORMS,maps:parsed.balanceSettings?.maps?.catalog||GAMEPLAY_SETTINGS.maps.catalog,classes:parsed.classes||CLASSES});publishSettings();}}catch(e){console.warn('商店設定載入失敗，使用內建預設值',e);}

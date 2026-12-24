@@ -187,16 +187,14 @@
     starterPacks=defaultStarterPacks();
   }
 
-  const starterValidateBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','starter-pack',starterValidateBase=>function(input){
     const data=starterValidateBase(input);
     data.starterPacks=normalizeStarterPacks(data.starterPacks,data);
     data.starterPackItems=normalizeStarterItems(data.starterPackItems,data);
     return data;
-  };
+  });
 
-  const starterExportBase=exportableBalance;
-  exportableBalance=function(){
+  EmberwildSteps.wrap('exportableBalance','starter-pack',starterExportBase=>function(){
     const data=starterExportBase();
     data.starterPacks=clone(starterPacks);
     data.starterPackItems=clone(starterPackItems);
@@ -206,10 +204,9 @@
       '新手武器可強化，不可洗鍊；growth 只允許依角色等級增加固定屬性。'
     ];
     return data;
-  };
+  });
 
-  const starterApplyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,options={}){
+  EmberwildSteps.wrap('applyBalanceConfig','starter-pack',starterApplyBase=>function(input,options={}){
     const copy=clone(input);
     const next=normalizeStarterPacks(copy.starterPacks,copy);
     copy.starterPacks=clone(next);
@@ -226,7 +223,7 @@
       starterPackItems=previousItems;
       throw error;
     }
-  };
+  });
 
   const starterResetBase=resetBalanceJSON;
   resetBalanceJSON=function(){

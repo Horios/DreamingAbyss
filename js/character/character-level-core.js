@@ -418,8 +418,7 @@ function validateLevelFields(doc){
 }
 
 const EMPTY_UNLOCK=()=>({characterLevel:0,quests:[],materials:[],bossKills:[],eliteKills:[],bossEquipment:[]});
-const levelValidateBalanceBase=validateBalanceConfig;
-validateBalanceConfig=function(input){
+EmberwildSteps.wrap('validateBalanceConfig','character-level-core',levelValidateBalanceBase=>function(input){
   const full=normalizeLevelDocument(input);validateLevelFields(full);const clean=clone(full);
   for(const cls of clean.classes||[])for(const sk of cls.skills||[]){delete sk.prerequisites;delete sk.prerequisiteSkill;delete sk.prerequisiteLevel;sk.powerPerLevel=0;if(sk.activation==='proc')sk.procChancePerLevel=0;}
   for(const list of clean.supportSkills||[])for(const sk of list||[]){delete sk.prerequisites;delete sk.prerequisiteSkill;delete sk.prerequisiteLevel;sk.effectPerLevel=0;}
@@ -438,7 +437,7 @@ validateBalanceConfig=function(input){
   }
   for(let job=0;job<(out.equipmentForms||[]).length;job++)for(let i=0;i<(out.equipmentForms[job]?.[0]||[]).length;i++)out.equipmentForms[job][0][i].weaponType=full.equipmentForms[job][0][i].weaponType;
   return out;
-};
+});
 
 function applyLevelMeta(doc){
   ensureLevelSettings(GAMEPLAY_SETTINGS);
@@ -454,18 +453,16 @@ function applyLevelMeta(doc){
   migrateWeaponCatalog();migrateAllKnownWeapons();
   for(const h of party?.members||[])ensureHero(h);if(state)ensureHero(state);
 }
-const levelApplyBalanceBase=applyBalanceConfig;
-applyBalanceConfig=function(input,{persist=true}={}){
+EmberwildSteps.wrap('applyBalanceConfig','character-level-core',levelApplyBalanceBase=>function(input,{persist=true}={}){
   const full=validateBalanceConfig(input),out=levelApplyBalanceBase(full,{persist:false});
   customSkillIcons=clone(full.skillIcons);
   ensureLevelSettings(GAMEPLAY_SETTINGS);applyLevelMeta(full);
   if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
   if(state)render();
   return out;
-};
+});
 
-const levelExportBalanceBase=exportableBalance;
-exportableBalance=function(){
+EmberwildSteps.wrap('exportableBalance','character-level-core',levelExportBalanceBase=>function(){
   const out=normalizeLevelDocument({...levelExportBalanceBase(),skillIcons:customSkillIcons});ensureLevelSettings(out.balanceSettings);
   for(let job=0;job<(out.classes||[]).length;job++)for(const sk of out.classes[job]?.skills||[]){
     const meta=coreRowFor(job,sk?.id)?.[6]||{};
@@ -480,7 +477,7 @@ exportableBalance=function(){
   out.notes=(out.notes||[]).filter(x=>!/技能等級|每級|skill level|powerPerLevel|procChancePerLevel|effectPerLevel|前置|prerequisite|精通|mastery/i.test(String(x)));
   out.notes.push('技能只有未學／已學；沒有技能點成本，達成永久解鎖條件後可直接學習。','人物等級由 balanceSettings.progression.characterLevel 的經驗曲線計算，從 Lv.1 起算；技能的 requiredLevel、輔助技能的 level 與 unlockConditions.characterLevel 都是人物等級。','weaponTypes 描述技能需要的武器類型。');
   return out;
-};
+});
 
 const levelResetBalanceBase=resetBalanceJSON;
 resetBalanceJSON=function(){customSkillIcons=[];const out=levelResetBalanceBase();ensureLevelSettings(GAMEPLAY_SETTINGS);applyDefaultSkillPlan();migrateWeaponCatalog();migrateAllKnownWeapons();if(state)render();return out;};

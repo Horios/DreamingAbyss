@@ -178,8 +178,7 @@
   }
 
   // Preserve stable IDs from imported balance data even though the compact runtime array itself is positional.
-  const applyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,options={}){
+  EmberwildSteps.wrap('applyBalanceConfig','shared-skill-runtime',applyBase=>function(input,options={}){
     const prepared=validateSharedSkillInput(prepareSharedSkillInput(input));
     const ids=(prepared?.classes||[]).map((c,job)=>(c.skills||[]).map((sk,i)=>sk?.id||`job${job}-core${i}`));
     const scopes=(prepared?.classes||[]).map(c=>(c.skills||[]).map(sk=>SHARED_USAGE_SCOPES.has(sk?.usageScope)?sk.usageScope:'character'));
@@ -189,7 +188,7 @@
     if(party?.members)for(const h of party.members)cleanHeroSkillSlots(h);else cleanHeroSkillSlots(state);
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
-  };
+  });
   for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}
 
   globalThis.coreSkillUsageScope=function(job,id){const meta=coreSkillById(job,id)?.[6];return ['character','monster','elite','boss','shared'].includes(meta?.usageScope)?meta.usageScope:'character';};
@@ -206,8 +205,7 @@
   if(typeof castPartySkill==='function'){const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
 
   if(typeof exportableBalance==='function'){
-    const base=exportableBalance;
-    exportableBalance=function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;};
+    EmberwildSteps.wrap('exportableBalance','shared-skill-runtime',base=>function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;});
   }
 
   // Startup imports persisted balance before this late module exists. Reapply once after

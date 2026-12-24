@@ -1,14 +1,14 @@
 /* Resolve explicit catalogue drops against the existing item definitions. */
 (function(){
-  const M=EmberwildMonsterDesign,baseValidate=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  const M=EmberwildMonsterDesign;
+  EmberwildSteps.wrap('validateBalanceConfig','monster-design-runtime',baseValidate=>function(input){
     for(const d of input.balanceSettings?.drops?.entries||[]){
       if(d.type==='equipment'&&!M.equipmentRef(d.key,input))throw Error('掉落裝備引用不存在：'+d.id);
       if(d.type==='token'&&!input.companionTokens?.catalog?.some(t=>t.id===d.key))throw Error('掉落信物引用不存在：'+d.id);
     }
     const previous=globalThis.__EMBERWILD_VALIDATE_ITEM_IDS;globalThis.__EMBERWILD_VALIDATE_ITEM_IDS=new Set((input.items||[]).map(x=>x.id));
     try{return baseValidate(input);}finally{globalThis.__EMBERWILD_VALIDATE_ITEM_IDS=previous;}
-  };
+  });
   const baseGrant=grantConfiguredDrop;
   grantConfiguredDrop=function(rule,e,rng=Math.random){
     if(!['equipment','token'].includes(rule.type))return baseGrant(rule,e,rng);

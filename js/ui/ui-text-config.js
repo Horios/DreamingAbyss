@@ -46,15 +46,12 @@ function applyUITextDOM(){
 }
 const uiTextRenderBase=render;
 render=function(){const out=uiTextRenderBase();applyUITextDOM();return out;};
-const uiTextExportBase=exportableBalance;
-exportableBalance=function(){const out=uiTextExportBase();out.uiText=structuredClone(UI_TEXT);return out;};
-const uiTextValidateBase=validateBalanceConfig;
-validateBalanceConfig=function(input){
+EmberwildSteps.wrap('exportableBalance','ui-text-config',uiTextExportBase=>function(){const out=uiTextExportBase();out.uiText=structuredClone(UI_TEXT);return out;});
+EmberwildSteps.wrap('validateBalanceConfig','ui-text-config',uiTextValidateBase=>function(input){
   const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
   const out=uiTextValidateBase(copy);out.uiText=copy.uiText;return out;
-};
-const uiTextApplyBase=applyBalanceConfig;
-applyBalanceConfig=function(input,{persist=true}={}){
+});
+EmberwildSteps.wrap('applyBalanceConfig','ui-text-config',uiTextApplyBase=>function(input,{persist=true}={}){
   const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
   const nextText=structuredClone(copy.uiText);
   const result=uiTextApplyBase(copy,{persist:false});
@@ -62,7 +59,7 @@ applyBalanceConfig=function(input,{persist=true}={}){
   if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
   render();
   return result;
-};
+});
 const uiTextResetBase=resetBalanceJSON;
 resetBalanceJSON=function(){const out=uiTextResetBase();UI_TEXT=structuredClone(UI_TEXT_DEFAULTS);render();return out;};
 try{

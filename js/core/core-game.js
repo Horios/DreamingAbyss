@@ -1352,6 +1352,9 @@ data.equipmentForms.forEach((jobs,job)=>{if(!Array.isArray(jobs)||jobs.length!==
  return data;}
 function validateBalanceConfig(data){return validateBalanceConfigCore(data);}
 function applyBalanceConfig(data,{persist=true}={}){data=validateBalanceConfig((globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(data))));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];if(typeof c.id==='string'&&/^[a-z][a-z0-9-]{0,59}$/.test(c.id))target.id=c.id;for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{element:sk.element||'physical',commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
+validateBalanceConfig=EmberwildSteps.define('validateBalanceConfig',validateBalanceConfig);
+applyBalanceConfig=EmberwildSteps.define('applyBalanceConfig',applyBalanceConfig);
+exportableBalance=EmberwildSteps.define('exportableBalance',exportableBalance);
 function exportBalanceJSON(){const blob=new Blob([JSON.stringify(exportableBalance(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='emberwild-balance-test.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已匯出測試設定 JSON');}
 async function importBalanceJSON(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return false;try{if(f.size>4e6)throw Error('檔案過大');const data=JSON.parse(await f.text());if(applyBalanceConfig(data)===false){toast('測試設定未套用：隊伍正在探索或戰鬥中，請先停止後再匯入');return false;}toast('測試設定已套用；重新開啟仍會保留');return true;}catch(e){toast('測試設定匯入失敗：'+e.message);return false;}}
 function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);replaceArray(CLASSES,BASE_BALANCE_SNAPSHOT.classes);replaceArray(SUPPORT,BASE_BALANCE_SNAPSHOT.support);replaceArray(ITEM_FORMS,BASE_BALANCE_SNAPSHOT.itemForms);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(state)render();toast('已恢復 HTML 內建預設設定');}
@@ -1534,10 +1537,8 @@ function validateDescriptionItems(items){
  }
  return items;
 }
-const update11ExportableBalance=exportableBalance;
-exportableBalance=function(){ensureDescriptionMeta();const data=update11ExportableBalance();data.notes=[...(data.notes||[]),'description 為完全手寫的顯示文字，不參與技能或道具效果計算。','技能的倍率、目標數、冷卻、觸發率等「詳細」文字由結構化參數自動產生，不要把這些數值重複寫進 description。','items 為商店消耗道具；description 可自由改寫，實際效果仍依 type / element / duration 等欄位與既有機制執行。'];data.classes.forEach((c,job)=>c.skills.forEach(sk=>sk.description=coreRowFor(job,sk.id)?.[6]?.description||''));data.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,description:sk.description||''})));data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return data;};
-const update11ApplyBalanceConfig=applyBalanceConfig;
-applyBalanceConfig=function(input,{persist=true}={}){const data=normalizeDescriptionBalance(input);validateDescriptionItems(data.items);update11ApplyBalanceConfig(data,{persist:false});data.classes.forEach((c,job)=>c.skills.forEach((source,i)=>{const sk=CLASSES[job]?.skills?.[i];if(!sk)return;if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};sk[6].description=source.description||'';}));SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>{sk.description=data.supportSkills?.[job]?.[i]?.description||'';}));replaceArray(SHOP,data.items.map(item=>{const copy={...item};copy.desc=copy.description||'';return copy;}));if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state)render();};
+EmberwildSteps.wrap('exportableBalance','core-descriptions',update11ExportableBalance=>function(){ensureDescriptionMeta();const data=update11ExportableBalance();data.notes=[...(data.notes||[]),'description 為完全手寫的顯示文字，不參與技能或道具效果計算。','技能的倍率、目標數、冷卻、觸發率等「詳細」文字由結構化參數自動產生，不要把這些數值重複寫進 description。','items 為商店消耗道具；description 可自由改寫，實際效果仍依 type / element / duration 等欄位與既有機制執行。'];data.classes.forEach((c,job)=>c.skills.forEach(sk=>sk.description=coreRowFor(job,sk.id)?.[6]?.description||''));data.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,description:sk.description||''})));data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return data;});
+EmberwildSteps.wrap('applyBalanceConfig','core-descriptions',update11ApplyBalanceConfig=>function(input,{persist=true}={}){const data=normalizeDescriptionBalance(input);validateDescriptionItems(data.items);update11ApplyBalanceConfig(data,{persist:false});data.classes.forEach((c,job)=>c.skills.forEach((source,i)=>{const sk=CLASSES[job]?.skills?.[i];if(!sk)return;if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};sk[6].description=source.description||'';}));SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>{sk.description=data.supportSkills?.[job]?.[i]?.description||'';}));replaceArray(SHOP,data.items.map(item=>{const copy={...item};copy.desc=copy.description||'';return copy;}));if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state)render();});
 const UPDATE11_DEFAULT_BALANCE=JSON.parse(JSON.stringify(exportableBalance()));
 resetBalanceJSON=function(){localStorage.removeItem(BALANCE_KEY);applyBalanceConfig(UPDATE11_DEFAULT_BALANCE,{persist:false});toast('已恢復 HTML 內建預設設定');};
 unlockBalanceTools=function(){const input=$('balance-tools-password');if(!input||input.value!=='781206')return toast('密碼錯誤');$('modal').innerHTML=`<h2>測試設定 JSON</h2><p class="small">可匯出／匯入完整測試設定。<b>balance</b> 會實際改變全域戰鬥與詞條參數，<b>_reference</b> 是中文代碼對照且不參與計算。技能與商店道具的 description 是完全手寫說明。</p><div class="actions"><button onclick="exportBalanceJSON()">匯出測試設定</button><label class="button">匯入測試設定<input type="file" accept=".json" onchange="importBalanceJSON(event)" hidden></label><button onclick="resetBalanceJSON()">恢復預設設定</button><button onclick="closeModal()">關閉</button></div>`;};
@@ -1587,16 +1588,14 @@ function applyGameplaySettingsSideEffects(){
 }
 applyGameplaySettingsSideEffects();
 
-const update12ExportableBalance=exportableBalance;
-exportableBalance=function(){const data=update12ExportableBalance();data.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);data.notes=[...(data.notes||[]),'balanceSettings 為原先寫死在 HTML 的遊戲平衡數值；缺少欄位時使用 HTML 內建預設值。'];return data;};
-const update12ApplyBalanceConfig=applyBalanceConfig;
-applyBalanceConfig=function(input,{persist=true}={}){
+EmberwildSteps.wrap('exportableBalance','core-settings',update12ExportableBalance=>function(){const data=update12ExportableBalance();data.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);data.notes=[...(data.notes||[]),'balanceSettings 為原先寫死在 HTML 的遊戲平衡數值；缺少欄位時使用 HTML 內建預設值。'];return data;});
+EmberwildSteps.wrap('applyBalanceConfig','core-settings',update12ApplyBalanceConfig=>function(input,{persist=true}={}){
   const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}
   const result=update12ApplyBalanceConfig(copy,{persist:false});
   GAMEPLAY_SETTINGS=cloneGameplaySettings(copy.balanceSettings);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
   if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
   if(state)render();return result;
-};
+});
 
 /* Documents and the built-in tables from before v0.150 carry the old default skill levels; they convert once.
    A document already on character levels (balanceSettings.meta.characterLevelVersion) is left alone. */
@@ -1613,8 +1612,7 @@ function applyLegacyRequiredLevelBootstrap(){
   for(const list of SUPPORT){if(Array.isArray(list)&&list.length===3&&list.every((sk,i)=>Number(sk?.level)===LEGACY_SUPPORT_LEVELS[i]))for(let i=0;i<3;i++)list[i].level=LEGACY_SUPPORT_LEVELS_NEXT[i];}
 }
 applyLegacyRequiredLevelBootstrap();
-const legacyLevelApplyBalanceBase=applyBalanceConfig;
-applyBalanceConfig=function(input,options={}){const copy=migrateLegacyRequiredLevelsDocument(JSON.parse(JSON.stringify(input)));return legacyLevelApplyBalanceBase(copy,options);};
+EmberwildSteps.wrap('applyBalanceConfig','core-required-levels',legacyLevelApplyBalanceBase=>function(input,options={}){const copy=migrateLegacyRequiredLevelsDocument(JSON.parse(JSON.stringify(input)));return legacyLevelApplyBalanceBase(copy,options);});
 
 // Load persisted test balance before validating the player save.
 // Late modules add metadata (for example equipment weaponType) that the early core

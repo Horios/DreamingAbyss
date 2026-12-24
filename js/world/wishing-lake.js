@@ -25,9 +25,9 @@
   const l=ledger(p);if(l&&(l.day>s.day||l.day===s.day&&l.used>s.used)){s.day=l.day;s.used=l.used;}
   return s;
  }
- const exportBase=exportableBalance;exportableBalance=()=>({...exportBase(),wishingLake:copy(design)});
- const validateBase=validateBalanceConfig;validateBalanceConfig=function(input){const next=M.normalize(input.wishingLake,input),out=validateBase(input);out.wishingLake=next;return out;};
- const applyBase=applyBalanceConfig;applyBalanceConfig=function(input,options={}){const next=M.normalize(input.wishingLake,input),out=applyBase(input,options);design=next;if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;};
+ EmberwildSteps.wrap('exportableBalance','wishing-lake',exportBase=>()=>({...exportBase(),wishingLake:copy(design)}));
+ EmberwildSteps.wrap('validateBalanceConfig','wishing-lake',validateBase=>function(input){const next=M.normalize(input.wishingLake,input),out=validateBase(input);out.wishingLake=next;return out;});
+ EmberwildSteps.wrap('applyBalanceConfig','wishing-lake',applyBase=>function(input,options={}){const next=M.normalize(input.wishingLake,input),out=applyBase(input,options);design=next;if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;});
  EmberwildSteps.wrap('validateParty','wishing-lake',validatePartyBase=>function(raw){const p=validatePartyBase(raw);p.wishingLake=normalizeState(raw.wishingLake);ensure(p);return p;});
  EmberwildSteps.wrap('packParty','wishing-lake',packBase=>function(){ensure();const out=packBase();out.wishingLake=copy(party.wishingLake);return out;});
  EmberwildSteps.wrap('loadParty','wishing-lake',loadBase=>function(raw,...args){

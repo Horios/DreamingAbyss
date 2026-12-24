@@ -3671,3 +3671,9 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `core-game.js` 內對自己的重複包裝合併成單一函式：`packParty` 6 層、`validateParty` 6 層、`loadParty` 2 層。`validateParty` 依序呼叫 `validateMembers`、`validateSupplies`、`validateMemberNames`、`validateSharedTotals`、`validateEtherClaims`、`validateQuestsAndMarket`。
 - `node tools/override-map.cjs packParty` 會列出步驟與所在行號。新增 `tests/steps.test.cjs` 檢查順序表與程式登記一致。
 - 以 `tools/behavior-snapshot.cjs` 與整理前比較，結果完全相同。未動玩法、數值與存檔格式。
+
+## v0.360 平衡資料的覆寫鏈改為步驟表
+
+- `applyBalanceConfig`、`exportableBalance`、`validateBalanceConfig` 共 114 層包裝改用 `js/core/steps.js` 登記，順序集中在 `ORDER`。
+- 新增 `EmberwildSteps.below(名稱, 步驟)`：取得某一步驟以下的版本。原本有五個模組把中間版本存成變數留到後面使用，改為明確呼叫。
+- 與整理前比較，匯出、驗證、套用、120 份隨機改壞的平衡檔與其錯誤訊息完全相同。未動玩法、數值與存檔格式。

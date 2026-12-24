@@ -149,8 +149,7 @@ balanceReference=function(){const r=dropTableBalanceReferenceBase();r.affixTypes
 
 const dropTableApplySideEffectsBase=applyGameplaySettingsSideEffects;
 applyGameplaySettingsSideEffects=function(){dropTableApplySideEffectsBase();syncMonsterCatalogToMaps();};
-const dropTableExportableBase=exportableBalance;
-exportableBalance=function(){const out=dropTableExportableBase();out.balance=cloneBalance(GAME_BALANCE);out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out._reference=balanceReference();out.notes=[...(out.notes||[]),'怪物由 balanceSettings.monsters.catalog 管理；掉落規則由 balanceSettings.drops.entries 以 monsterId 指定來源。','掉落規則各自獨立判定，再受怪物 maxDrops 限制。掉寶率詞條為乘算加成：基礎率 × (1 + 全隊掉寶率%)，封頂 100%。'];return out;};
+EmberwildSteps.wrap('exportableBalance','monster-drop-tables',dropTableExportableBase=>function(){const out=dropTableExportableBase();out.balance=cloneBalance(GAME_BALANCE);out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out._reference=balanceReference();out.notes=[...(out.notes||[]),'怪物由 balanceSettings.monsters.catalog 管理；掉落規則由 balanceSettings.drops.entries 以 monsterId 指定來源。','掉落規則各自獨立判定，再受怪物 maxDrops 限制。掉寶率詞條為乘算加成：基礎率 × (1 + 全隊掉寶率%)，封頂 100%。'];return out;});
 
 GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
 window.__EMBERWILD_DROP_TEST={monsterCatalog,configuredDropRules,effectiveDropChance,rollConfiguredDrops,partyDropRateBonus,syncMonsterCatalogToMaps};

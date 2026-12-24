@@ -286,28 +286,25 @@
   const controlSpawnBase=spawnGroup;
   spawnGroup=function(...args){controlStates=Object.create(null);combatSummons=[];return controlSpawnBase(...args);};
 
-  const controlValidateBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','control-status-summon',controlValidateBase=>function(input){
     const copy=JSON.parse(JSON.stringify(input));
     for(const c of copy?.classes||[])for(const sk of c?.skills||[])if(CONTROL_EFFECTS.has(sk?.effect)){
       sk.duration=int0(sk.duration,sk.effect==='freeze'?2:3);sk.bossDuration=int0(sk.bossDuration,sk.effect==='freeze'||sk.effect==='rage'||sk.effect==='tauntRage'?1:sk.effect==='polymorph'?0:sk.duration);
       sk.slowPct=clamp01(sk.slowPct,.30);sk.basicAttackBonus=clamp01(sk.basicAttackBonus,.20);sk.skipChance=clamp01(sk.skipChance,.30);sk.bossSkipChance=clamp01(sk.bossSkipChance,.15);sk.damageReduction=clamp01(sk.damageReduction,.20);sk.trapHp=Math.max(1,int0(sk.trapHp,sk.effect==='summonFreezeTrap'?2:1));
     }
     return controlValidateBase(copy);
-  };
+  });
 
-  const controlApplyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,options={}){
+  EmberwildSteps.wrap('applyBalanceConfig','control-status-summon',controlApplyBase=>function(input,options={}){
     const copy=JSON.parse(JSON.stringify(input)),extras=(copy.classes||[]).map(c=>(c.skills||[]).map(sk=>Object.fromEntries(CONTROL_META_KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]]))));
     const out=controlApplyBase(copy,options);
     for(let job=0;job<extras.length;job++)for(let i=0;i<extras[job].length;i++){
       const sk=CLASSES[job]?.skills?.[i];if(!sk)continue;sk[6]??={};Object.assign(sk[6],extras[job][i]);normalizeControlMeta(sk[6],sk[5]);
     }
     if(state)render();return out;
-  };
+  });
 
-  const controlExportBase=exportableBalance;
-  exportableBalance=function(){
+  EmberwildSteps.wrap('exportableBalance','control-status-summon',controlExportBase=>function(){
     const out=controlExportBase();
     out.classes.forEach((c,job)=>c.skills.forEach((sk,i)=>{
       const meta=CLASSES[job]?.skills?.[i]?.[6]||{};if(!CONTROL_EFFECTS.has(CLASSES[job]?.skills?.[i]?.[5]))return;
@@ -315,7 +312,7 @@
     }));
     out.notes=[...(out.notes||[]),'控制狀態依戰鬥秒數計時（技能 timing 設定；BOSS 使用 bossControlDurationSeconds）；結霜持續到遭遇結束或被冰凍陷阱轉為冰凍。','BOSS 對變形免疫；變形期間不會成為單體攻擊、隨機單體或依能力排序的單體指定目標，但仍會被範圍技能擊中；冰凍與狂暴使用 bossDuration；畏懼保留傷害降低與持續時間，但 BOSS 使用較低 bossSkipChance。','陷阱是可被敵方普通攻擊選中的召喚物，陷阱被選中的權重為其他目標的 2 倍；嘲諷中的敵人優先攻擊戰士。'];
     return out;
-  };
+  });
 
   if(typeof resetBalanceJSON==='function'){
     const controlResetBalanceBase=resetBalanceJSON;

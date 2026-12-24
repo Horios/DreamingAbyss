@@ -1,21 +1,21 @@
 /* Optional presentation data shares the published balance document and icon library. */
 (()=>{
-  const M=EmberwildInventoryIcons,baseExport=exportableBalance,baseValidate=validateBalanceConfig,baseApply=applyBalanceConfig;
+  const M=EmberwildInventoryIcons;
   const defaultGemLabels=GEMS.map(g=>({name:g.name,desc:g.desc}));
   // 寶石的格子、離線收益與信件以位置或 id 傳入，道具圖鑑一律以 id 記錄。
   const rowFor=(kind,key)=>lookup.get(kind+':'+(kind==='gem'?gemId(key)??key:String(key)));
   // 沒有自訂說明時，說明由 skillSystem.gems 的實際數值產生。
   function applyGemLabels(gems){for(const [i,g]of GEMS.entries()){const row=rowFor('gem',i);g.name=row?.displayName||defaultGemLabels[i].name;g.desc=row?.description??(EmberwildGemIds.describe(gems,i)||defaultGemLabels[i].desc);}}
-  let templates,definitions=M.migrateDescriptions(baseExport()).inventoryIcons,customIcons=baseExport().skillIcons||[],lookup=new Map(definitions.map(r=>[r.kind+':'+r.key,r]));
+  let templates,definitions=M.migrateDescriptions(exportableBalance()).inventoryIcons,customIcons=exportableBalance().skillIcons||[],lookup=new Map(definitions.map(r=>[r.kind+':'+r.key,r]));
   const saved=balanceSourceText();if(saved){templates=EmberwildIconColors.validate(JSON.parse(saved));EmberwildIconColors.use(templates);definitions=M.validate(M.migrateDescriptions(JSON.parse(saved)),__EMBERWILD_SKILL_ICONS);lookup=new Map((definitions||[]).map(r=>[r.kind+':'+r.key,r]));}
-  exportableBalance=()=>{const out=baseExport();if(templates!==undefined)out.iconColorTemplates=structuredClone(templates);if(definitions!==undefined)out.inventoryIcons=structuredClone(definitions);return M.migrateDescriptions(out);};
-  validateBalanceConfig=input=>{M.validate(input,__EMBERWILD_SKILL_ICONS);return baseValidate(input);};
-  applyBalanceConfig=(input,options={})=>{
+  EmberwildSteps.wrap('exportableBalance','inventory-icons-runtime',baseExport=>()=>{const out=baseExport();if(templates!==undefined)out.iconColorTemplates=structuredClone(templates);if(definitions!==undefined)out.inventoryIcons=structuredClone(definitions);return M.migrateDescriptions(out);});
+  EmberwildSteps.wrap('validateBalanceConfig','inventory-icons-runtime',baseValidate=>input=>{M.validate(input,__EMBERWILD_SKILL_ICONS);return baseValidate(input);});
+  EmberwildSteps.wrap('applyBalanceConfig','inventory-icons-runtime',baseApply=>(input,options={})=>{
     const canonical=M.migrateDescriptions(input,{hydrate:true}),next=M.validate(canonical,__EMBERWILD_SKILL_ICONS),out=baseApply(canonical,options);
     templates=EmberwildIconColors.validate(input);EmberwildIconColors.use(templates);definitions=next;customIcons=structuredClone(input.skillIcons||[]);lookup=new Map((next||[]).map(r=>[r.kind+':'+r.key,r]));applyGemLabels(canonical.skillSystem?.gems);
     if(options.persist!==false){const doc=exportableBalance();localStorage.setItem(BALANCE_KEY,JSON.stringify(doc));if(globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(structuredClone(doc));localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}}
     if(party)render();return out;
-  };
+  });
   globalThis.__EMBERWILD_INVENTORY_ICON=(kind,key,fallback,options={})=>{
     const row=rowFor(kind,key),type=row?.iconType,color=EmberwildIconColors.resolve(row);
     const svg=__EMBERWILD_SKILL_ICONS.svgFor(!type||type==='auto'?fallback:type,customIcons,{...options,color});
@@ -47,7 +47,7 @@
     party.achievements.tickets[id]=held-n;state.gold+=price*n;
     if(save()!==true){party.achievements.tickets[id]=held;state.gold=gold;return false;}render();return true;
   };
-  applyGemLabels(baseExport().skillSystem?.gems);
+  applyGemLabels(EmberwildSteps.below('exportableBalance','inventory-icons-runtime')().skillSystem?.gems);
   const baseItemsView=accountItemsView;
   accountItemsView=function(){let html=baseItemsView();const scroll=lookup.get('item:level_scroll');if(scroll?.displayName)html=html.replaceAll(esc('升級卷軸'),esc(scroll.displayName));return html;};
   const description=(kind,key)=>rowFor(kind,key)?.description??'';

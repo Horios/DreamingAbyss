@@ -44,8 +44,7 @@
     balanceReference=function(){const r=baseReference();r.itemTypes={...(r.itemTypes||{}),healPotion:'治療藥水；healAmount=固定恢復 HP，shopAvailable=商店販售狀態，requiredVip=最低商店 VIP 等級，timing.cooldownSeconds 固定為 0（藥水無冷卻，使用時占用角色一次行動）；cooldown 為舊版相容欄位；只能由自動喝藥機制使用。'};return r;};
   }
   if(typeof exportableBalance==='function'){
-    const baseExport=exportableBalance;
-    exportableBalance=function(){const out=baseExport();out.notes=[...(out.notes||[]),'items 中 type=healPotion 為治療藥水；healAmount 使用固定 HP，shopAvailable / requiredVip 控制所有商店購買入口，藥水無冷卻，使用時占用角色一次行動。治療藥水沒有手動使用按鈕，只會依角色自動喝藥設定觸發。'];return out;};
+    EmberwildSteps.wrap('exportableBalance','healing-potions',baseExport=>function(){const out=baseExport();out.notes=[...(out.notes||[]),'items 中 type=healPotion 為治療藥水；healAmount 使用固定 HP，shopAvailable / requiredVip 控制所有商店購買入口，藥水無冷卻，使用時占用角色一次行動。治療藥水沒有手動使用按鈕，只會依角色自動喝藥設定觸發。'];return out;});
   }
 
   const baseInitial=initial;initial=function(...args){const h=baseInitial(...args),n=h.potions||0;h.healingPotions={...(h.healingPotions||{}),heal_small:(h.healingPotions?.heal_small||0)+n};h.potions=0;h.autoPotionId='heal_small';return h;};

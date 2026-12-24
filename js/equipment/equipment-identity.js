@@ -112,8 +112,7 @@
   }
 
   if(typeof exportableBalance==='function'){
-    const identityExportBase=exportableBalance;
-    exportableBalance=function(){
+    EmberwildSteps.wrap('exportableBalance','equipment-identity',identityExportBase=>function(){
       normalizeBaseFormsV2();
       const out=stripLegacyReroll(identityExportBase());
       out.equipmentPowerSystem=clone(EQUIPMENT_POWER);
@@ -125,11 +124,10 @@
       };
       out.notes=[...(out.notes||[]),'equipmentPowerSystem schemaVersion=4：v0.215 起沒有 prefixes / suffixes（前後綴系統已移除，舊文件的這兩個欄位會被忽略）。']; 
       return out;
-    };
+    });
   }
   if(typeof applyBalanceConfig==='function'){
-    const identityApplyBase=applyBalanceConfig;
-    applyBalanceConfig=function(input,{persist=true}={}){
+    EmberwildSteps.wrap('applyBalanceConfig','equipment-identity',identityApplyBase=>function(input,{persist=true}={}){
       const copy=stripLegacyReroll(clone(input));
       const nextPower=validatePowerInput(copy.equipmentPowerSystem);
       copy.equipmentPowerSystem=clone(nextPower);
@@ -143,11 +141,10 @@
       if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
       if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
       return out;
-    };
+    });
   }
   if(typeof validateBalanceConfig==='function'){
-    const identityValidateBalanceBase=validateBalanceConfig;
-    validateBalanceConfig=function(input){const copy=stripLegacyReroll(clone(input));copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);};
+    EmberwildSteps.wrap('validateBalanceConfig','equipment-identity',identityValidateBalanceBase=>function(input){const copy=stripLegacyReroll(clone(input));copy.equipmentPowerSystem=validatePowerInput(copy.equipmentPowerSystem);return identityValidateBalanceBase(copy);});
   }
 
   function rollWeighted(rows){const total=rows.reduce((n,x)=>n+Math.max(0,Number(x.weight)||0),0);if(total<=0)return rows[0]||null;let r=Math.random()*total;for(const x of rows){r-=Math.max(0,Number(x.weight)||0);if(r<=0)return x;}return rows.at(-1)||null;}

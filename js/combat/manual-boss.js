@@ -163,7 +163,7 @@
       $('modal').innerHTML=`<h2>${esc(m.name)} · 怪物與掉落</h2><h3>一般探索</h3>${roaming||'<p class="small">沒有啟用中的普通怪物。</p>'}<h3>BOSS 關卡${mc?.bossStageMode==='random'?'（隨機候選池，每場 '+mc.bossStageRandomCount+' 隻）':'（固定陣容）'} ${mc?.bossEnabled===false?'<span class="tag">已停用</span>':''}</h3>${stageHtml}<button onclick="closeModal()">關閉</button>`;$('modal').showModal();
     };
   }
-  if(typeof exportableBalance==='function'){const base=exportableBalance;exportableBalance=function(){const out=base();out.notes=[...(out.notes||[]),'一般地圖不再隨機遭遇 BOSS；普通／菁英擊殺累積 monsters.bossMeter 進度，滿 progressPerCharge 後增加 1 次 BOSS 挑戰。','一般地圖 BOSS 關卡以 bossStageCount / bossStageElite / bossStageOrder 自訂隨從；BOSS 可配置多種變體；maps.catalog.bossStageMode=fixed/random，隨機模式以 bossStageRandomCount 決定出場數，依 spawnWeight 抽取且至少包含一名 BOSS。'];return out;};}
+  EmberwildSteps.wrap('exportableBalance','manual-boss',base=>function(){const out=base();out.notes=[...(out.notes||[]),'一般地圖不再隨機遭遇 BOSS；普通／菁英擊殺累積 monsters.bossMeter 進度，滿 progressPerCharge 後增加 1 次 BOSS 挑戰。','一般地圖 BOSS 關卡以 bossStageCount / bossStageElite / bossStageOrder 自訂隨從；BOSS 可配置多種變體；maps.catalog.bossStageMode=fixed/random，隨機模式以 bossStageRandomCount 決定出場數，依 spawnWeight 抽取且至少包含一名 BOSS。'];return out;});
 
   if(typeof guideView==='function'){
     const bossMeterGuideBase=guideView;

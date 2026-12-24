@@ -228,8 +228,7 @@
     return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+`<section class="panel">${resourceLine()}${uiHelp('製作說明',`只有一般地圖中啟用 BOSS 挑戰的地圖會列出。終局地圖不列入製作。每件需要 ${needMat} 份對應難度素材。`)}</section><div class="cards boss-recipes">${rows||'<p class="small">目前沒有啟用中的可製作 BOSS。</p>'}</div>`;
   };
 
-  const worldExportBase=exportableBalance;
-  exportableBalance=function(){const out=worldExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.notes=[...(out.notes||[])];return out;};
+  EmberwildSteps.wrap('exportableBalance','dynamic-world',worldExportBase=>function(){const out=worldExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.notes=[...(out.notes||[])];return out;});
 
   try{
     const saved=balanceSourceText();if(saved){const parsed=JSON.parse(saved);const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(parsed?.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=parsed.equipmentForms;try{if(parsed?.balanceSettings)GAMEPLAY_SETTINGS=normalizeGameplaySettings(parsed.balanceSettings);}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}}else GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);

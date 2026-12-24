@@ -14,8 +14,7 @@
       critDamage:Number.isFinite(Number(own.critDamage))?Number(own.critDamage):Number(GS('combat.baseCritDamage',1.5)),...(Number.isFinite(own.speed)?{speed:own.speed}:{})
     };
   }
-  const classStatsValidateBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','class-growth',classStatsValidateBase=>function(input){
     for(const [job,cls] of (input?.classes||[]).entries())for(const field of ['initialStats']){
       if(cls?.[field]===undefined)continue;
       const values=cls[field];
@@ -25,9 +24,8 @@
     out.classes.forEach(cls=>{delete cls.growthPerLevel;delete cls.growthSteps;});
     for(const [job,cls] of (input?.classes||[]).entries())if(cls?.initialStats!==undefined)out.classes[job].initialStats={...cls.initialStats};
     return out;
-  };
-  const classStatsApplyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,{persist=true}={}){
+  });
+  EmberwildSteps.wrap('applyBalanceConfig','class-growth',classStatsApplyBase=>function(input,{persist=true}={}){
     const checked=validateBalanceConfig(input),out=classStatsApplyBase(checked,{persist:false});
     for(const [job,cls] of checked.classes.entries())for(const field of ['initialStats']){
       if(cls[field]===undefined)delete CLASSES[job][field];else CLASSES[job][field]=copy(cls[field]);
@@ -36,9 +34,8 @@
     if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
-  };
-  const classStatsExportBase=exportableBalance;
-  exportableBalance=function(){
+  });
+  EmberwildSteps.wrap('exportableBalance','class-growth',classStatsExportBase=>function(){
     const out=classStatsExportBase();
     out.classes.forEach((cls,job)=>{cls.initialStats=classInitial(CLASSES[job],job);delete cls.growthPerLevel;delete cls.growthSteps;for(const key of ['hp','atk','def'])cls[key]=cls.initialStats[key];});
     const skills=out.balanceSettings?.skills;
@@ -48,7 +45,7 @@
       for(const key of ['maxLevel','effectPerExtraLevel'])delete skills.support?.[key];
     }
     return out;
-  };
+  });
   const resetBase=resetBalanceJSON;
   resetBalanceJSON=function(){const out=resetBase();CLASSES.forEach((cls,job)=>EmberwildProgression.applyClassDefaults(cls,job));if(state)for(const h of party?.members||[state])withHero(h,clampVitals);render();return out;};
   globalThis.classInitialStats=classInitial;

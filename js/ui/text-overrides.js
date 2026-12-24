@@ -112,20 +112,17 @@ function install(next){
  if(!entries.length&&observer){observer.disconnect();observer=null;}
 }
 
-const exportBase=exportableBalance;
-exportableBalance=function(){const out=exportBase();if(entries.length)out.textOverrides={version:VERSION,entries:entries.map(x=>({...x}))};else delete out.textOverrides;return out;};
-const validateBase=validateBalanceConfig;
-validateBalanceConfig=function(input){
+EmberwildSteps.wrap('exportableBalance','text-overrides',exportBase=>function(){const out=exportBase();if(entries.length)out.textOverrides={version:VERSION,entries:entries.map(x=>({...x}))};else delete out.textOverrides;return out;});
+EmberwildSteps.wrap('validateBalanceConfig','text-overrides',validateBase=>function(input){
  const copy=JSON.parse(JSON.stringify(input)),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
  const out=validateBase(copy);if(overrides.entries.length)out.textOverrides=overrides;return out;
-};
-const applyBase=applyBalanceConfig;
-applyBalanceConfig=function(input,options){
+});
+EmberwildSteps.wrap('applyBalanceConfig','text-overrides',applyBase=>function(input,options){
  const copy=JSON.parse(JSON.stringify(input)),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
  const result=applyBase(copy,options);
  install(overrides);
  return result;
-};
+});
 // v0.229: no reset wrapper. Resetting re-applies the published balance through applyBalanceConfig above, which installs
 // its text overrides; clearing them afterwards dropped published overrides, and a refused reset still lost the custom ones.
 

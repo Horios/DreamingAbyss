@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 function navigation(){
- const ctx={structuredClone,state:null,balanceSourceText:()=>'null',exportableBalance:()=>({}),validateBalanceConfig:x=>x,applyBalanceConfig:()=>true,localStorage:{getItem:()=>null,setItem(){}}};
+ const ctx={structuredClone,EmberwildSteps:{wrap(){}},state:null,balanceSourceText:()=>'null',exportableBalance:()=>({}),validateBalanceConfig:x=>x,applyBalanceConfig:()=>true,localStorage:{getItem:()=>null,setItem(){}}};
  ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(read('js/ui/page-trail-model.js'),ctx);vm.runInContext(read('js/ui/navigation-tree.js'),ctx);return ctx.EmberwildNavigation;
 }
 const plain=x=>JSON.parse(JSON.stringify(x)),ids=d=>d.groups.map(g=>[g.id,g.pages.map(p=>p.id)]);

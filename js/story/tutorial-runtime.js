@@ -367,13 +367,13 @@
 
  // ---------- balance document ----------
  const ctx=d=>({quests:d.story?.quests,items:d.items});
- const exportBase=exportableBalance;exportableBalance=function(){return {...exportBase(),tutorials:copy(design)};};
- const validateBase=validateBalanceConfig;validateBalanceConfig=function(input){const d=validateBase(input);d.tutorials=M.validate(input.tutorials??M.defaults(),ctx(d));return d;};
- const applyBase=applyBalanceConfig;applyBalanceConfig=function(input,options={}){
+ EmberwildSteps.wrap('exportableBalance','tutorial-runtime',exportBase=>function(){return {...exportBase(),tutorials:copy(design)};});
+ EmberwildSteps.wrap('validateBalanceConfig','tutorial-runtime',validateBase=>function(input){const d=validateBase(input);d.tutorials=M.validate(input.tutorials??M.defaults(),ctx(d));return d;});
+ EmberwildSteps.wrap('applyBalanceConfig','tutorial-runtime',applyBase=>function(input,options={}){
   const d=validateBalanceConfig(input),old=design;design=d.tutorials;
   try{const out=applyBase(d,options);if(out===false){design=old;return out;}
    draw();return out;}catch(e){design=old;throw e;}
- };
+ });
  try{const d=JSON.parse(balanceSourceText()||'null');if(d?.tutorials)design=M.validate(d.tutorials,ctx(d));}catch(e){console.warn(e);}
 
  // ---------- save ----------

@@ -75,29 +75,26 @@
     }finally{tracker?.endSkillCast?.(h,id,ok);}
   };
   globalThis.EmberwildSkillEffectRuntime={configured,castEnemy(e,sk){const v=enemyBattleStats(e),power=sk.power*(1+effectTotal(e.id,'power'))*(1-Math.min(GAMEPLAY_SETTINGS.combat.caps.weaken,effectTotal(e.id,'weaken')));return cast(e,sk,options(sk.meta||{}),v,power,null);}};
-  const validateBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','skill-effect-runtime',validateBase=>function(input){
     for(const [job,c] of (input?.classes||[]).entries())for(const [i,sk] of (c.skills||[]).entries()){
       const issues=schema.validateSkill(sk);if(issues.length)throw Error('技能 '+job+'-'+i+'：'+issues.join('；'));
     }
     return validateBase(input);
-  };
-  const exportBase=exportableBalance;
-  exportableBalance=function(){
+  });
+  EmberwildSteps.wrap('exportableBalance','skill-effect-runtime',exportBase=>function(){
     const doc=exportBase();for(const [job,c] of doc.classes.entries())for(const [i,sk] of c.skills.entries()){
       const meta=CLASSES[job]?.skills?.[i]?.[6]||{};for(const k of schema.KEYS)if(meta.commonEffectKeys?.includes(k))sk[k]=copy(meta[k]);
     }
     return doc;
-  };
-  const applyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,{persist=true}={}){
+  });
+  EmberwildSteps.wrap('applyBalanceConfig','skill-effect-runtime',applyBase=>function(input,{persist=true}={}){
     validateBalanceConfig(input);const out=applyBase(input,{persist:false});
     for(const [job,c] of (input.classes||[]).entries())for(const [i,sk] of c.skills.entries()){
       const meta=CLASSES[job]?.skills?.[i]?.[6];if(!meta)continue;meta.commonEffectKeys=[];
       for(const k of schema.KEYS)if(sk[k]!==undefined){meta[k]=copy(sk[k]);meta.commonEffectKeys.push(k);}
     }
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return out;
-  };
+  });
   const detailBase=coreSkillDetail;
   coreSkillDetail=function(job,id,h=state){
     const sk=coreSkillById(job,id),m=sk?.[6]||{};let text=detailBase(job,id,h);

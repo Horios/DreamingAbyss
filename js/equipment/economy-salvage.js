@@ -68,23 +68,21 @@
     if(Array.isArray(data?.items))for(const item of data.items){if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));}
     return data;
   };
-  const economyValidateBalanceBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','economy-salvage',economyValidateBalanceBase=>function(input){
     const copy=normalizeItemSellPrices(JSON.parse(JSON.stringify(input)));
     const out=economyValidateBalanceBase(copy);
     normalizeItemSellPrices(out);
     for(const item of out.items||[])if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)throw Error('道具賣出價格無效：'+(item.id||'未知'));
     return out;
-  };
-  const economyApplyBalanceBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,{persist=true}={}){
+  });
+  EmberwildSteps.wrap('applyBalanceConfig','economy-salvage',economyApplyBalanceBase=>function(input,{persist=true}={}){
     const copy=normalizeItemSellPrices(JSON.parse(JSON.stringify(input)));
     const out=economyApplyBalanceBase(copy,{persist:false});
     for(const item of SHOP)if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state)render();
     return out;
-  };
+  });
   for(const item of SHOP)if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));
 
   // Re-normalize the in-memory settings now that the new economy fields exist.
@@ -206,8 +204,7 @@
   equipmentView=function(){if(inventoryCategory==='items')return inventoryTabs()+accountItemsView();return economyEquipmentViewBase();};
 
   // Ensure exported JSON always contains the new fields, including per-item sell prices.
-  const economyExportBase=exportableBalance;
-  exportableBalance=function(){const out=economyExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,sellPrice:itemSellPrice(item.id),description:item.description||desc||''};});out.notes=[...(out.notes||[]),'economy 控制裝備／材料／治療藥水販售價格；items.sellPrice 控制各商店道具賣價。','equipment.salvage.extraRewards 可依最高詞條品質追加分解產物。'];return out;};
+  EmberwildSteps.wrap('exportableBalance','economy-salvage',economyExportBase=>function(){const out=economyExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,sellPrice:itemSellPrice(item.id),description:item.description||desc||''};});out.notes=[...(out.notes||[]),'economy 控制裝備／材料／治療藥水販售價格；items.sellPrice 控制各商店道具賣價。','equipment.salvage.extraRewards 可依最高詞條品質追加分解產物。'];return out;});
 
   render();
 })();

@@ -31,11 +31,9 @@
       return out;
     };
   }
-  for(const name of ['validateBalanceConfig','applyBalanceConfig']){
-    if(typeof globalThis[name]!=='function')continue;
-    const base=globalThis[name];
-    globalThis[name]=function(input,...args){return base.call(this,D.migrateDocument(input),...args);};
-  }
+  const migrated=base=>function(input,...args){return base.call(this,D.migrateDocument(input),...args);};
+  EmberwildSteps.wrap('validateBalanceConfig','drop-rework',migrated);
+  EmberwildSteps.wrap('applyBalanceConfig','drop-rework',migrated);
 
   /* ---------- labels for drop tables and the bestiary ---------- */
   function formName(key){const r=D.parseForm(key),f=r&&(typeof ITEM_FORMS!=='undefined'?ITEM_FORMS:[])[r.job]?.[r.slot]?.[r.index];return f?.name||key;}

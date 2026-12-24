@@ -123,8 +123,7 @@
 
 
   if(typeof validateBalanceConfig==='function'){
-    const debuffValidateBalanceBase=validateBalanceConfig;
-    validateBalanceConfig=function(input){
+    EmberwildSteps.wrap('validateBalanceConfig','support-debuff',debuffValidateBalanceBase=>function(input){
       const copy=JSON.parse(JSON.stringify(input));
       const allowedKinds=new Set(['attack','critical','fracture','guard','power','regen','weaken','followup','damageAmp','applyStatus']);
       const allowedTargets=new Set(['allies','enemy','enemies','weakest','rankedAllies','rankedEnemies']);
@@ -141,13 +140,12 @@
         if(SUPPORT_DEBUFF_KINDS.has(sk.kind)&&!['enemy','enemies'].includes(sk.target))throw Error(`傷害型 DEBUFF 目標必須是 enemy 或 enemies：${job}-${i}`);
       }
       return debuffValidateBalanceBase(copy);
-    };
+    });
   }
 
   // Re-normalize support data after every balance import.
   if(typeof applyBalanceConfig==='function'){
-    const debuffApplyBalanceBase=applyBalanceConfig;
-    applyBalanceConfig=function(input,{persist=true}={}){
+    EmberwildSteps.wrap('applyBalanceConfig','support-debuff',debuffApplyBalanceBase=>function(input,{persist=true}={}){
       const copy=JSON.parse(JSON.stringify(input));
       for(const list of copy.supportSkills||[])for(const sk of list||[])normalizeSupportDebuffSkill(sk);
       const out=debuffApplyBalanceBase(copy,{persist:false});
@@ -155,11 +153,10 @@
       if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
       if(state)render();
       return out;
-    };
+    });
   }
   if(typeof exportableBalance==='function'){
-    const debuffExportBalanceBase=exportableBalance;
-    exportableBalance=function(){
+    EmberwildSteps.wrap('exportableBalance','support-debuff',debuffExportBalanceBase=>function(){
       normalizeAllSupportDebuffs();
       const out=debuffExportBalanceBase();
       out.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk})));
@@ -167,7 +164,7 @@
         '輔助 DEBUFF 新機制：followup=受擊時以施放者攻擊力%造成可設定屬性的追打，會套用防禦、屬性克制與目標減傷；damageAmp=受到攻擊時該次傷害增加%。',
         'followup 為獨立追打，會使用角色暴率／暴傷並疊加輔助技能自身 baseCritRate / baseCritDamage / defensePenetration / defenseIgnore；防禦順序為破甲→防禦無視→固定防穿，且不再次套用 damageAmp。'];
       return out;
-    };
+    });
   }
 
   // Runtime checks for manual testing from DevTools without exposing mutable internals.

@@ -157,8 +157,7 @@
   });
   EmberwildSteps.wrap('loadParty','inventory-runtime',baseLoad=>function(...args){const out=baseLoad.apply(this,args);ensureInventory();return out;});
   if(typeof applyBalanceConfig==='function'){
-    const baseApply=applyBalanceConfig;
-    applyBalanceConfig=function(...args){const out=baseApply.apply(this,args);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;};
+    EmberwildSteps.wrap('applyBalanceConfig','inventory-runtime',baseApply=>function(...args){const out=baseApply.apply(this,args);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;});
   }
 
   /* ---------- unified API ---------- */

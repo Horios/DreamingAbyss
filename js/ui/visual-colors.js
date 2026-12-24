@@ -20,21 +20,19 @@
   (doc?.classes||[]).forEach((c,i)=>{if(c&&typeof c==='object')take(c.cardColor,`職業「${c.name||i}」卡片顏色`,v=>{if(typeof c.id==='string')out.classes[c.id]=v;});});
   return {out,errors};
  }
- const baseApply=applyBalanceConfig;
- applyBalanceConfig=function(input,...rest){
+ EmberwildSteps.wrap('applyBalanceConfig','visual-colors',baseApply=>function(input,...rest){
   const {out,errors}=read(input);if(errors.length)throw Error(errors.join('；'));
   const previous=store;store=out;
   try{const result=baseApply.call(this,input,...rest);if(result===false)store=previous;return result;}
   catch(error){store=previous;throw error;}
- };
- const baseExport=exportableBalance;
- exportableBalance=function(...args){
+ });
+ EmberwildSteps.wrap('exportableBalance','visual-colors',baseExport=>function(...args){
   const doc=baseExport.apply(this,args);
   for(const m of doc?.balanceSettings?.maps?.catalog||[])if(m&&store.maps[m.id])m.battlefieldColor=store.maps[m.id];
   for(const m of doc?.balanceSettings?.monsters?.catalog||[])if(m&&store.monsters[String(m.id)])m.cardColor=store.monsters[String(m.id)];
   for(const c of doc?.classes||[])if(c&&store.classes[c.id])c.cardColor=store.classes[c.id];
   return doc;
- };
+ });
  function mapRow(map){return typeof worldMapConfig==='function'?worldMapConfig(map):null;}
  function battlefield(map=party?.map){const m=mapRow(map);return (m&&store.maps[m.id])||(ok(m?.color)?m.color.toLowerCase():FIELD_DEFAULT);}
  function monster(e){

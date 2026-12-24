@@ -143,15 +143,12 @@
   }
   globalThis.EmberwildNavigation=Object.freeze({VERSION,PAGES:Object.freeze({...PAGES}),defaults:()=>copy(DEFAULTS),normalize,get design(){return copy(design);},get order(){return orderedGroups().map(g=>g.id);}});
 
-  const exportBase=exportableBalance;
-  exportableBalance=function(){return {...exportBase(),navigation:copy(design)};};
-  const validateBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){const doc=validateBase(input);doc.navigation=normalize(input?.navigation);return doc;};
-  const applyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,options={}){
+  EmberwildSteps.wrap('exportableBalance','navigation-tree',exportBase=>function(){return {...exportBase(),navigation:copy(design)};});
+  EmberwildSteps.wrap('validateBalanceConfig','navigation-tree',validateBase=>function(input){const doc=validateBase(input);doc.navigation=normalize(input?.navigation);return doc;});
+  EmberwildSteps.wrap('applyBalanceConfig','navigation-tree',applyBase=>function(input,options={}){
     const doc=validateBalanceConfig(input),result=applyBase(doc,options);design=copy(doc.navigation);openState=new Map();
     if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state)render();return result;
-  };
+  });
   if(state)render();
 })();

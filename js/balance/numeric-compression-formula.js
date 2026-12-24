@@ -221,8 +221,7 @@
   supplyDetail=function(item){const base=compressionSupplyDetailBase(item),extra=itemStatText(item);return base+(extra?' · 暫時能力：'+extra:'');};
 
   // Preserve new skill/item metadata across the existing balance importer.
-  const compressionValidateBase=validateBalanceConfig;
-  validateBalanceConfig=function(input){
+  EmberwildSteps.wrap('validateBalanceConfig','numeric-compression-formula',compressionValidateBase=>function(input){
     const full=compressDocument(input),clean=clone(full);
     for(const item of clean.items||[])delete item.statEffects;
     const out=compressionValidateBase(clean);
@@ -231,9 +230,8 @@
     out.balanceSettings=clone(full.balanceSettings);out.balance=normalizeRuntimeBalance(full.balance);
     if(full.equipmentPowerSystem)out.equipmentPowerSystem=clone(full.equipmentPowerSystem);
     return out;
-  };
-  const compressionApplyBase=applyBalanceConfig;
-  applyBalanceConfig=function(input,{persist=true}={}){
+  });
+  EmberwildSteps.wrap('applyBalanceConfig','numeric-compression-formula',compressionApplyBase=>function(input,{persist=true}={}){
     const full=compressDocument(input),clean=clone(full),skillExtras=(full.classes||[]).map((cls,job)=>(cls.skills||[]).map(sk=>normalizeSkillExtras(sk))),itemExtras=new Map((full.items||[]).map(x=>[x.id,normalizeStatEffects(x.statEffects)]));
     for(const item of clean.items||[])delete item.statEffects;
     const out=compressionApplyBase(clean,{persist:false});
@@ -243,20 +241,19 @@
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
     return out;
-  };
-  const compressionExportBase=exportableBalance;
-  exportableBalance=function(){
+  });
+  EmberwildSteps.wrap('exportableBalance','numeric-compression-formula',compressionExportBase=>function(){
     const out=compressionExportBase();out.balanceSettings=clone(GAMEPLAY_SETTINGS);out.balance=clone(GAME_BALANCE);
     out.balanceSettings.meta??={};out.balanceSettings.meta.numericCompressionVersion=COMPRESSION_VERSION;
     (out.classes||[]).forEach((cls,job)=>(cls.skills||[]).forEach(sk=>{const m=runtimeSkillMetaOf(coreRowFor(job,sk.id));sk.baseCritRate=m.baseCritRate;sk.baseCritDamage=m.baseCritDamage;sk.defensePenetration=m.defensePenetration;sk.defenseIgnore=m.defenseIgnore;}));
     for(const item of out.items||[]){const live=SHOP.find(x=>x.id===item.id);item.statEffects=normalizeStatEffects(live?.statEffects);}
     out.notes=[...(out.notes||[]),'傷害公式：先套防禦降低，再套百分比防禦無視，最後扣固定防禦穿透；係數位於 balanceSettings.combat.damageFormula。','技能可設定 baseCritRate / baseCritDamage / defensePenetration / defenseIgnore；角色本身的暴擊與裝備效果仍會疊加。','商店道具 statEffects 可在效果持續期間提供主屬性與衍生副屬性。'];
     return out;
-  };
+  });
 
   // Runtime defaults are migrated through the same importer to avoid separate hidden values.
   try{
-    if(!globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING)applyBalanceConfig(compressDocument(compressionExportBase()),{persist:false});
+    if(!globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING)applyBalanceConfig(compressDocument(EmberwildSteps.below('exportableBalance','numeric-compression-formula')()),{persist:false});
     if(!state)render();
   }catch(e){console.error('數據壓縮初始化失敗',e);}
 

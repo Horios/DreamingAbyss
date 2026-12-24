@@ -51,18 +51,15 @@
     for(const boss of doc.equipmentPowerSystem?.bossAffixes||[])check(boss,'BOSS 裝備 '+boss.id);
     for(const item of doc.items||[])check(item,'道具 '+item.id);
   }
-  const baseValidate=validateBalanceConfig;
-  validateBalanceConfig=function(input){const styles=validatedStyles(input?.textStyles);validateReferences(input,styles);const result=baseValidate(input);result.textStyles=styles;return result;};
-  const baseExport=exportableBalance;
-  exportableBalance=function(){const out=baseExport();out.textStyles=structuredClone(current());out.notes=[...(out.notes||[]),'textStyles 以 id 定義顯示樣式；equipmentForms / equipmentPowerSystem.bossAffixes / items 的 textStyleId 選擇套用。省略或空字串時使用原有外觀，既有存檔不會儲存樣式副本。'];return out;};
-  const baseApply=applyBalanceConfig;
-  applyBalanceConfig=function(input,options={}){
+  EmberwildSteps.wrap('validateBalanceConfig','text-rarity-runtime',baseValidate=>function(input){const styles=validatedStyles(input?.textStyles);validateReferences(input,styles);const result=baseValidate(input);result.textStyles=styles;return result;});
+  EmberwildSteps.wrap('exportableBalance','text-rarity-runtime',baseExport=>function(){const out=baseExport();out.textStyles=structuredClone(current());out.notes=[...(out.notes||[]),'textStyles 以 id 定義顯示樣式；equipmentForms / equipmentPowerSystem.bossAffixes / items 的 textStyleId 選擇套用。省略或空字串時使用原有外觀，既有存檔不會儲存樣式副本。'];return out;});
+  EmberwildSteps.wrap('applyBalanceConfig','text-rarity-runtime',baseApply=>function(input,options={}){
     const candidate=validateBalanceConfig(input),out=baseApply(candidate,{...options,persist:false});
     setTextRarityStyles(candidate.textStyles);
     if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state)render();
     return out;
-  };
+  });
   const baseReset=resetBalanceJSON;
   resetBalanceJSON=function(){const out=baseReset();setTextRarityStyles([]);if(state)render();return out;};
 
