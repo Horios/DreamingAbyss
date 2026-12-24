@@ -3,7 +3,6 @@
   let titleOpen=true,choosingCharacter=false,pendingCreation=null,approvedCreation=null,pendingDelete=null;
   globalThis.isEmberwildTitleOpen=()=>titleOpen;
   let lastPlayTick=Date.now(),wasVisible=document.visibilityState!=='hidden',allowTitleSave=false;
-  const gameStart=start,gameSave=save,gameNewGame=newGame,gameAcceptImport=acceptImport;
 
   const playTimeKey=slot=>environmentStorageKey('emberwild-play-time-v1-slot-'+slot);
   function cachedPlayTime(slot){
@@ -94,16 +93,16 @@
     }
     lastPlayTick=now;
   }
-  save=function(show=false){
+  EmberwildSteps.wrap('save','title-screen',gameSave=>function(show=false){
     if(!globalThis.__EMBERWILD_BALANCE_READY)return true;
     if(titleOpen&&!allowTitleSave){if(show)toast('請先選擇存檔欄位');return;}
     tallyPlayTime();
     const result=gameSave(show);
     if(result===true&&party){try{localStorage.setItem(playTimeKey(ACTIVE_SAVE_SLOT),String(party.playTimeMs||0));}catch{}}
     return result;
-  };
-  newGame=function(){try{localStorage.removeItem(playTimeKey(ACTIVE_SAVE_SLOT));}catch{}return gameNewGame();};
-  acceptImport=function(){allowTitleSave=true;try{return gameAcceptImport();}finally{allowTitleSave=false;}};
+  });
+  EmberwildSteps.wrap('newGame','title-screen',gameNewGame=>function(){try{localStorage.removeItem(playTimeKey(ACTIVE_SAVE_SLOT));}catch{}return gameNewGame();});
+  EmberwildSteps.wrap('acceptImport','title-screen',gameAcceptImport=>function(){allowTitleSave=true;try{return gameAcceptImport();}finally{allowTitleSave=false;}});
   document.addEventListener('visibilitychange',()=>{
     tallyPlayTime();wasVisible=document.visibilityState!=='hidden';
     if(!wasVisible&&!titleOpen&&state&&party)save();
@@ -114,7 +113,7 @@
     pendingCreation=null;closeModal();titleOpen=false;choosingCharacter=true;approvedCreation=snapshot;
     lastPlayTick=Date.now();render();
   }
-  start=function(job){
+  EmberwildSteps.wrap('start','title-screen',gameStart=>function(job){
     if(!Number.isInteger(job)||!CLASSES[job])return;
     if(choosingCharacter&&!state){
       const current=slotSnapshot(ACTIVE_SAVE_SLOT);
@@ -126,7 +125,7 @@
       approvedCreation=null;newGame();lastPlayTick=Date.now();
     }
     return gameStart(job);
-  };
+  });
   window.continueFromTitle=function(){
     if(!state||!party)return showLoadFailure(ACTIVE_SAVE_SLOT);
     lastPlayTick=Date.now();titleOpen=false;render();

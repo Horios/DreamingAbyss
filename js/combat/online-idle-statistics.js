@@ -45,7 +45,7 @@
   return v;
  }
  if(typeof GAMEPLAY_SETTINGS_DEFAULTS==='object'&&GAMEPLAY_SETTINGS_DEFAULTS.rewards)GAMEPLAY_SETTINGS_DEFAULTS.rewards.regionVouchers??={...VOUCHER_DEFAULTS};
- {const base=validateGameplaySettings;validateGameplaySettings=function(cfg){cfg=base(cfg);checkVoucherSettings(cfg?.rewards?.regionVouchers);return cfg;};}
+ {EmberwildSteps.wrap('validateGameplaySettings','online-idle-statistics',base=>function(cfg){cfg=base(cfg);checkVoucherSettings(cfg?.rewards?.regionVouchers);return cfg;});}
  const RULES={version:1,get sampleMs(){return voucherSettings().sampleMinutes*60000;},get ticketMs(){return voucherSettings().ticketMinutes*60000;},get maxGapMs(){return voucherSettings().maxGapMinutes*60000;},get averageMs(){return (voucherSettings().averageMinutes||AVERAGE_DEFAULT_MINUTES)*60000;},maxKeys:400};
  const HOUR=3600000,COUNTS=['kills','monsters','enemies','items','consumed','gear'],NUMBERS=['ms','battles','wipes','deaths','xp','gold','goldLost'];
  let rewarding=null;
@@ -187,16 +187,13 @@
  // An offline average keeps its run: wipes, recoveries and setup changes are part of that average.
  const keepAverage=p=>p.run?.mode==='average'&&p.averageWindow===p.run.window?p.run:null;
  const clear=()=>{if(party&&!loading){const p=P();p.current=p.pending=null;p.run=keepAverage(p);}};
- const beginBase=beginBattleStatistics;
- beginBattleStatistics=function(...args){const out=beginBase.apply(this,args);try{if(party)begin();}catch(error){try{clear();}catch{}console.warn('地區收益統計失敗',error);}return out;};
- const finalizeBase=finalizeBattleStatistics;
- finalizeBattleStatistics=function(result,...args){
+ EmberwildSteps.wrap('beginBattleStatistics','online-idle-statistics',beginBase=>function(...args){const out=beginBase.apply(this,args);try{if(party)begin();}catch(error){try{clear();}catch{}console.warn('地區收益統計失敗',error);}return out;});
+ EmberwildSteps.wrap('finalizeBattleStatistics','online-idle-statistics',finalizeBase=>function(result,...args){
   // Record before the base statistics save, so the same write persists this encounter.
   try{if(party){const p=P();if(p.current&&(result==='victory'||result==='wipe'))finish(result);else{p.current=null;p.run=keepAverage(p);}}}catch(error){try{clear();}catch{}console.warn('地區收益統計失敗',error);}
   return finalizeBase.call(this,result,...args);
- };
- const rewardBase=rewardGroupKill;
- rewardGroupKill=function(e){
+ });
+ EmberwildSteps.wrap('rewardGroupKill','online-idle-statistics',rewardBase=>function(e){
   const c=party&&!loading?P().current:null;
   if(!c||!e||e.rewarded)return rewardBase.apply(this,arguments);
   const before=stock(),gold=playerHero().gold,outer=rewarding;rewarding=c;
@@ -208,10 +205,10 @@
     const after=stock();for(const k in after){const n=(after[k]||0)-(before[k]||0);if(n>0)add(c.items,k,n);}
    }
   }
- };
- const gearBase=addGear;addGear=function(g,...args){const out=gearBase.call(this,g,...args);if(rewarding&&g)add(rewarding.gear,gearKey(g),1);return out;};
- const resetBase=resetEncounter;resetEncounter=function(...args){clear();return resetBase.apply(this,args);};
- const createBase=createParty;createParty=function(...args){const p=createBase.apply(this,args);p.idleStatistics=normalize(null);return p;};
+ });
+ EmberwildSteps.wrap('addGear','online-idle-statistics',gearBase=>function(g,...args){const out=gearBase.call(this,g,...args);if(rewarding&&g)add(rewarding.gear,gearKey(g),1);return out;});
+ EmberwildSteps.wrap('resetEncounter','online-idle-statistics',resetBase=>function(...args){clear();return resetBase.apply(this,args);});
+ EmberwildSteps.wrap('createParty','online-idle-statistics',createBase=>function(...args){const p=createBase.apply(this,args);p.idleStatistics=normalize(null);return p;});
  EmberwildSteps.wrap('validateParty','online-idle-statistics',validateBase=>function(data){const p=validateBase(data);p.idleStatistics=normalize(data?.idleStatistics);return p;});
  // Loading resets the encounter, but the saved progress belongs to the saved combat cursor: keep it.
  EmberwildSteps.wrap('loadParty','online-idle-statistics',loadBase=>function(...args){loading=true;try{return loadBase.apply(this,args);}finally{loading=false;}});

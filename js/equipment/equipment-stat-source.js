@@ -48,9 +48,6 @@ delete EXTRA_AFFIX_NAMES[11];
 // A boss item has its own identity. Its hidden random normal form must not grant effects.
 itemForm=function(g){const group=equipmentFormGroup(g);return g&&g.boss===undefined&&Number.isInteger(g.form)?ITEM_FORMS[group]?.[g.slot]?.[g.form]||null:null;};
 
-// Generic job-based armor profiles were another hidden equipment stat source. Remove them.
-armorProfile=function(){return null;};
-
 function convertLegacyManaAffix(a,g){
   if(!a||![10,11].includes(a.type))return a;
   const rank=Math.max(0,Math.min(3,Number(a.rank)||0));
@@ -74,45 +71,12 @@ function migrateCurrentEquipmentMana(){
 
 // New rolls cannot produce max-MP or MP-regen affixes.
 
-const equipmentCleanupAffixLabel=affixLabel;
-affixLabel=function(a,g){
+EmberwildSteps.wrap('affixLabel','equipment-stat-source',equipmentCleanupAffixLabel=>function(a,g){
   if(a?.type===10||a?.type===11){const migrated=convertLegacyManaAffix(a,g);return `攻擊 +${migrated.value}`;}
   return equipmentCleanupAffixLabel(a,g);
-};
-
-function exclusiveEquipmentStats(g){
-  const form=itemForm(g),ex=form?.exclusive||{};
-  return {form,ex};
-}
+});
 
 // Rebuild final stats from explicit sources only: character, base gear, affixes, then declared exclusive effects.
-stats=function(h=state){
-  const v=oldStats(h);
-  Object.assign(v,{critDamage:1.5,pierce:0,lifesteal:0,evasion:0,elementBonus:0,elementDamage:{},raceDamage:{},resist:{}});
-  let totalAttackPct=0;
-  for(const g of equipment(h)){
-    const base=gearBaseStats(g),{ex}=exclusiveEquipmentStats(g);
-    if(ex.gearAtkPct)v.atk+=base.atk*ex.gearAtkPct/100;
-    if(ex.gearHpPct)v.hp+=base.hp*ex.gearHpPct/100;
-    if(ex.gearDefPct)v.def+=base.def*ex.gearDefPct/100;
-    totalAttackPct+=Number(ex.attackPct)||0;
-    if(ex.crit)v.crit+=(Number(ex.crit)||0)/100;
-    for(const k of ['critDamage','pierce','lifesteal','evasion','elementBonus'])v[k]+=(Number(ex[k])||0)/100;
-    for(const a0 of g.affix){
-      const a=convertLegacyManaAffix(a0,g);
-      if(a.type>=6&&a.type<=9)v[{6:'critDamage',7:'pierce',8:'lifesteal',9:'evasion'}[a.type]]+=a.value/100;
-      else if(a.type===12)v.elementDamage[a.element]=(v.elementDamage[a.element]||0)+a.value/100;
-      else if(a.type===13)v.raceDamage[a.race]=(v.raceDamage[a.race]||0)+a.value/100;
-      else if(a.type===14)v.resist[a.element]=(v.resist[a.element]||0)+a.value/100;
-      else if(a.type===15)totalAttackPct+=a.value;
-    }
-  }
-  if(totalAttackPct)v.atk*=1+totalAttackPct/100;
-  v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit);v.pierce=Math.min(GAME_BALANCE.combat.statCaps.pierce,v.pierce);v.evasion=Math.min(GAME_BALANCE.combat.statCaps.evasion,v.evasion);v.lifesteal=Math.min(GAME_BALANCE.combat.statCaps.lifesteal,v.lifesteal);
-  for(const k of ['hp','atk','def'])v[k]=Math.round(v[k]);
-  return v;
-};
-solo.stats=stats;
 
 // Base-stat text stays pure. Immutable extras are always separated and labeled.
 
@@ -157,39 +121,21 @@ function stripLegacyManaState(){
   }
   if(party.sharedItems?.consumables&&Object.prototype.hasOwnProperty.call(party.sharedItems.consumables,'mana'))delete party.sharedItems.consumables.mana;
 }
-const noManaStats=stats;
-stats=function(h=state){const v=noManaStats(h);delete v.mp;delete v.mpRegen;return v;};
-solo.stats=stats;
+
 refillParty=function(){for(const h of party.members){const v=stats(h);h.hp=v.hp;h.shield=0;}effects=[];};
 EmberwildSteps.wrap('packParty','equipment-stat-source',noManaPackParty=>function(){stripLegacyManaState();const data=noManaPackParty();for(const h of data.members||[]){if(h.consumables)delete h.consumables.mana;}return data;});
 
 stripLegacyManaState();
 
 // Runtime hooks installed last on purpose, so every later compatibility layer uses the JSON settings.
-initial=function(job){return migrate({version:1,job,gold:Math.round(GS('progression.starting.gold',150)),ore:Math.round(GS('progression.starting.ore',12)),dust:Math.round(GS('progression.starting.dust',0)),hp:CLASSES[job].hp,shield:0,map:0,advanced:false, skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:{},bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:Math.round(GS('progression.starting.potions',5)),discovered:[],created:Date.now()});};
-solo.initial=initial;
+function initial(job){return migrate({version:1,job,gold:Math.round(GS('progression.starting.gold',150)),ore:Math.round(GS('progression.starting.ore',12)),dust:Math.round(GS('progression.starting.dust',0)),hp:CLASSES[job].hp,shield:0,map:0,advanced:false, skills:[1,0,0,0,0,0],active:[0,null],procSlots:[null,null],gems:Array(GEMS.length).fill(0),sockets:{},bag:[],equipped:[null,null,null,null,null],materials:{},kills:{},totalKills:0,tutorial:0,claimed:[],repeat:0,won:false,autoPotion:true,potions:Math.round(GS('progression.starting.potions',5)),discovered:[],created:Date.now()});}
+
 regionTier=function(mi){if(!MAPS[mi])return 1;return Math.max(1,Math.ceil(MAPS[mi].min/Math.max(1,GS('progression.regionTierLevels',5))));};
-skillCap=function(s=state){return Math.min(RULES.skillMax,Math.max(1,Math.floor(GS('skills.core.initialCap',2))));};
 
-const update12BaseGear=gear;
-gear=function(slot=rand(4),rar=0,job=null){const owner=job??(state?(Math.random()<GS('equipment.lootOwnerSameJobChance',.75)?state.job:rand(CLASSES.length)):0),g=update12BaseGear(slot,rar,owner);g.job=owner;return g;};
-
-stats=function(h=state){
-  const c=CLASSES[h.job],natural=EmberwildProgression.naturalStats(c),v={hp:natural.hp,atk:natural.atk,def:natural.def,crit:h.job===2?GS('progression.baseCrit.archer',.17):GS('progression.baseCrit.default',.07),critDamage:GS('combat.baseCritDamage',1.5),pierce:0,lifesteal:0,evasion:0,elementBonus:0,elementDamage:{},raceDamage:{},resist:{}};
-  let totalAttackPct=0;
-  for(const g of equipment(h)){
-    const base=gearBaseStats(g),{ex}=exclusiveEquipmentStats(g);v.atk+=base.atk;v.hp+=base.hp;v.def+=base.def;
-    if(ex.gearAtkPct)v.atk+=base.atk*ex.gearAtkPct/100;if(ex.gearHpPct)v.hp+=base.hp*ex.gearHpPct/100;if(ex.gearDefPct)v.def+=base.def*ex.gearDefPct/100;
-    totalAttackPct+=Number(ex.attackPct)||0;if(ex.crit)v.crit+=(Number(ex.crit)||0)/100;for(const k of ['critDamage','pierce','lifesteal','evasion','elementBonus'])v[k]+=(Number(ex[k])||0)/100;
-    for(const a0 of g.affix){const a=convertLegacyManaAffix(a0,g);if(a.type<=3){const key=['atk','hp','def','crit'][a.type];v[key]+=a.value/(key==='crit'?100:1);}else if(a.type>=6&&a.type<=9)v[{6:'critDamage',7:'pierce',8:'lifesteal',9:'evasion'}[a.type]]+=a.value/100;else if(a.type===12)v.elementDamage[a.element]=(v.elementDamage[a.element]||0)+a.value/100;else if(a.type===13)v.raceDamage[a.race]=(v.raceDamage[a.race]||0)+a.value/100;else if(a.type===14)v.resist[a.element]=(v.resist[a.element]||0)+a.value/100;else if(a.type===15)totalAttackPct+=a.value;}
-  }
-  if(totalAttackPct)v.atk*=1+totalAttackPct/100;v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit);v.pierce=Math.min(GAME_BALANCE.combat.statCaps.pierce,v.pierce);v.evasion=Math.min(GAME_BALANCE.combat.statCaps.evasion,v.evasion);v.lifesteal=Math.min(GAME_BALANCE.combat.statCaps.lifesteal,v.lifesteal);
-  for(const k of ['hp','atk','def'])v[k]=Math.round(v[k]);return v;
-};solo.stats=stats;
+EmberwildSteps.wrap('gear','equipment-stat-source',update12BaseGear=>function(slot=rand(4),rar=0,job=null){const owner=job??(state?(Math.random()<GS('equipment.lootOwnerSameJobChance',.75)?state.job:rand(CLASSES.length)):0),g=update12BaseGear(slot,rar,owner);g.job=owner;return g;});
 
 skillPower=function(id,h=state){const sk=coreSkillById(h.job,id),perLevel=Number.isFinite(sk?.[6]?.powerPerLevel)?sk[6].powerPerLevel:GS('skills.core.effectPerExtraLevel',.4);return (sk[4]+Math.max(0,(Number(skillLevel(h,'core',id))||0)-1)*perLevel)*(1+bonusFor(id,4,h)/100);};
 procChance=function(id,h=state){const meta=ensureProcSkillMeta(h.job,id);if(!meta)return 0;const level=Math.max(1,Number(skillLevel(h,'core',id))||1),affix=bonusFor(id,5,h)*(GAME_BALANCE.affixes.procChancePerPointPercent/100);return Math.min(GAME_BALANCE.combat.statCaps.crit,Math.max(0,meta.procBaseChance+(level-1)*meta.procChancePerLevel+affix));};
-
 
 makeEnemy=function(mi=state.map,h=state,rng=Math.random){let e=makeBaseEnemy(mi,h,rng),mode=h.difficulty||0;Object.assign(e,EmberwildProgression.scaleMonsterStats(GAMEPLAY_SETTINGS,e.lv,e.kind,mode,e));e.maxhp=e.hp;e.difficulty=mode;e.region=mi;const meta=species.get(e.mat)||{element:'physical',race:'beast'};return {...e,...meta};};
 
@@ -197,12 +143,12 @@ modeAffixes=function(g,mode){if(mode===0)return;const c=GAMEPLAY_SETTINGS.equipm
 bossGear=function(mi,job=state.job,mode=state.difficulty||0){let family=regionFamily(mi),ranks=GS('equipment.boss.affixRankByDifficulty',[2,2,3]),g=gear(bossEquipmentSlot(family),mode===2?3:2,job);delete g.form;delete g.formJob;delete g.weaponType;/* 與讀檔時的整理一致：首領裝備沒有外型資料 */g.boss=family;g.region=mi;g.difficulty=mode;g.name=gearName(g);g.affix[0]={type:4,rank:ranks[mode]??2,skill:family,value:(GS('equipment.boss.skillEffectByDifficulty',[30,40,55])[mode]??30)};return g;};
 craftBoss=function(mi,job=state.job){if(!Number.isInteger(job)||!CLASSES[job]||!canVisit(mi))return;let mode=state.difficulty||0,mat=bossMaterial(mi,mode),cost=Math.round(GS('equipment.boss.craftGold',250)*(mode+1)),needMat=Math.max(0,Math.round(GS('equipment.boss.craftMaterialCount',5)));if(state.gold<cost||(state.materials[mat]||0)<needMat)return toast('金幣或對應難度的 BOSS 素材不足');if(state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理再製作');state.gold-=cost;state.materials[mat]=(state.materials[mat]||0)-needMat;addGear(bossGear(mi,job,mode));save();render();toast('已製作'+MODES[mode].name+' BOSS 專屬裝備');};
 
-enhance=function(id){ensureBoard();const g=findGear(id);if(!g||g.plus>=RULES.enhanceMax)return;if(!canEnhance(g))return toast('材料不足：'+upgradeCostText(g));const c=upgradeMaterials(g),ether=state.materials['以太鍛鐵']||0;state.ore-=c.ore;state.dust-=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether-c.ether;const oldProgress=party?.progressStats?JSON.parse(JSON.stringify(party.progressStats)):null,oldBoard=JSON.parse(JSON.stringify(playerHero().board));g.plus++;globalThis.recordEnhancement?.(g.plus);if(!save()){if(oldProgress)party.progressStats=oldProgress;playerHero().board=oldBoard;g.plus--;state.ore+=c.ore;state.dust+=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether;return;}render();toast('已強化至 +'+g.plus);};
+function enhance(id){ensureBoard();const g=findGear(id);if(!g||g.plus>=RULES.enhanceMax)return;if(!canEnhance(g))return toast('材料不足：'+upgradeCostText(g));const c=upgradeMaterials(g),ether=state.materials['以太鍛鐵']||0;state.ore-=c.ore;state.dust-=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether-c.ether;const oldProgress=party?.progressStats?JSON.parse(JSON.stringify(party.progressStats)):null,oldBoard=JSON.parse(JSON.stringify(playerHero().board));g.plus++;globalThis.recordEnhancement?.(g.plus);if(!save()){if(oldProgress)party.progressStats=oldProgress;playerHero().board=oldBoard;g.plus--;state.ore+=c.ore;state.dust+=c.dust;if(c.ether)state.materials['以太鍛鐵']=ether;return;}render();toast('已強化至 +'+g.plus);}
 
 // The setting names are the reverse of the items: the tier/quality/enhancement amount (the ore* settings) is now 粉塵 and the small fixed
 // amount (the dust* settings) is 鍛鐵. Item-specific salvage rules keep exactly what they configure.
 function update12SalvageRewards(g,includeEnhance=true){if(EmberwildTokens.isToken(g))return {dust:Math.max(0,Math.round(3+gearQualityRank(g)*2+(includeEnhance?(g.plus||0):0))),ore:Math.max(0,Math.round(1+gearQualityRank(g)))};return {dust:10*gearRequiredLevel(g),ore:2};}
-addGear=function(g){
+function addGear(g){
   if(!g)return;
   g.acquiredAt??=Date.now();
   const q=gearQualityRank(g);
@@ -217,45 +163,36 @@ addGear=function(g){
   }
   state.bag.push(g);
   note(`獲得 ${AFFIX_RANK[q]} ${equipmentDisplayName(g)}${g.boss!==undefined?'（BOSS 專屬）':''}`,'item');
-};
+}
 
 combatSpeed=function(e){const s=GAMEPLAY_SETTINGS.combat.speed;return Math.round(s.enemyBase+e.lv*s.enemyPerLevel+(s.race[e.race]||0)+(s.kind[e.kind]||0)+(e.difficulty||0)*s.difficultyBonus);};
 
 function potion(quiet=false){if(state.potions<1)return;let v=stats();if(state.hp>=v.hp)return;state.potions--;const f=GS('quests.potion.healFraction',.45);state.hp=Math.min(v.hp,state.hp+v.hp*f);note('使用治療藥水，恢復 '+Math.round(f*10000)/100+'% 生命。');if(!quiet){save();render();}}
-radiantDropChance=function(kind){return kind==='boss'?GS('rewards.radiant.bossFinal',.01):kind==='normal'||kind==='elite'?GS('rewards.radiant.normalElite',.0005):0;};
 etherDropChance=function(e){const c=GAMEPLAY_SETTINGS.rewards.ether;if(e.kind==='elite')return Math.min(c.eliteCap,c.eliteBase+c.elitePerTier*(regionTier(e.region??party.map)-1));if(e.kind==='boss')return c.bossRepeat;return 0;};
 awardEther=function(e){if(!party)return;let n=0;const c=GAMEPLAY_SETTINGS.rewards.ether,boss=e.kind==='boss',key=(e.region??party.map)+':'+(e.difficulty||0);party.etherBossClaims??=[];if(boss&&!party.etherBossClaims.includes(key)){const min=Math.round(c.firstBossMin),max=Math.max(min,Math.round(c.firstBossMax));n=min+rand(max-min+1);party.etherBossClaims.push(key);}else {if(Math.random()<etherDropChance(e))n=1;}if(n){state.materials['以太鍛鐵']=(state.materials['以太鍛鐵']||0)+n;note('獲得以太鍛鐵 ×'+n,'item');}};
 
-victory=function(){let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],mi=e.region??state.map,tier=regionTier(mi),kindIndex=e.kind==='normal'?0:e.kind==='elite'?1:2,r=GAMEPLAY_SETTINGS.rewards,mult=[r.kindMultiplier.normal,r.kindMultiplier.elite,r.kindMultiplier.boss][kindIndex];state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);let gold=Math.round((r.gold.base+e.lv*r.gold.perLevel)*mult*d.xp);state.gold+=gold;state.ore+=Math.ceil(tier*(kindIndex===0?r.ore.normalKindMultiplier:r.ore.eliteBossKindMultiplier)*d.ore);if(Math.random()<(GAMEPLAY_SETTINGS.difficulty.materialChance[mode]??0)||kindIndex>0){let mat=e.kind==='boss'?bossMaterial(mi,mode):e.mat;state.materials[mat]=(state.materials[mat]||0)+1;note('獲得 '+mat+' ×1');}if(Math.random()<d.equip[kindIndex]){let g=gear(rand(4),Math.random()<r.equipmentQuality.rareChance?2:Math.random()<r.equipmentQuality.fineConditionalChance?1:0);modeAffixes(g,mode);addGear(g);}if(Math.random()<d.rare){let g=gear(rand(4),3);modeAffixes(g,mode);addGear(g);}if(e.kind==='boss'&&Math.random()<d.boss)addGear(bossGear(mi,state.job,mode));if(Math.random()<d.gem[kindIndex]){let i=rand(3);state.gems[i]++;note('獲得 '+GEMS[i].name);}awardEther(e);if(Math.random()<r.potionDropChance)state.potions++;if(Math.random()<radiantDropChance(e.kind)){state.materials['光輝碎塊']=(state.materials['光輝碎塊']||0)+1;note('獲得極稀有道具：光輝碎塊 ×1');}state.hp=Math.min(stats().hp,state.hp+stats().hp*r.postVictoryHeal);state.shield=0;note(`擊敗 ${e.name}（${d.name}）· ${gold} 金幣`);enemy=null;save();};solo.victory=victory;
 rewardGroupKill=function(e){
   if(e.rewarded)return;e.rewarded=true;
   const members=heroes(),receiver=members[rand(members.length)],hp=receiver.hp,shield=receiver.shield;
   enemy=e;partyBusy=true;
-  try{withHero(receiver,()=>solo.victory());}finally{partyBusy=false;receiver.hp=hp;receiver.shield=shield;}
+  try{withHero(receiver,()=>victory());}finally{partyBusy=false;receiver.hp=hp;receiver.shield=shield;}
   for(const h of members){if(h!==receiver){h.totalKills++;h.kills[e.mat]=(h.kills[e.mat]||0)+1;if(!h.discovered.includes(e.mat))h.discovered.push(e.mat);}}
   syncParty();enemy=foes.find(x=>x.hp>0)||null;
 };
-
-
 
 // Settings are normalized again after the validation steps above.
 EmberwildSteps.wrap('validateBalanceConfig','equipment-basic-element',update12FinalValidate=>function(input){const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}});
 const UPDATE12_DEFAULT_BALANCE=JSON.parse(JSON.stringify(typeof UPDATE11_DEFAULT_BALANCE!=='undefined'?UPDATE11_DEFAULT_BALANCE:exportableBalance()));
 UPDATE12_DEFAULT_BALANCE.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS_DEFAULTS);
-function resetBalanceJSON(){localStorage.removeItem(BALANCE_KEY);applyBalanceConfig(UPDATE12_DEFAULT_BALANCE,{persist:false});toast('已恢復 HTML 內建預設設定');}
 
 // Re-apply the saved balance once after all compatibility layers exist, so balanceSettings also controls this session.
 try{const raw=balanceSourceText();if(raw)applyBalanceConfig(JSON.parse(raw),{persist:false});else{GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}}catch(e){console.warn('擴充平衡設定載入失敗，使用預設值',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}
 
 // Controls and summaries show the live balance settings.
 
-
 // Keep the sidebar and guide from displaying stale default values.
-EmberwildSteps.wrap('render','equipment-stat-source',update12RenderBase=>function(){update12RenderBase();});
-
 
 // Views that must read the live settings instead of the constants in core-game.js.
-
 
 // The battle page was composed by earlier wrappers; replace only the stale balance-dependent supply text.
 EmberwildSteps.wrap('battleView','equipment-stat-source',update12BattleViewConsistency=>function(){let html=update12BattleViewConsistency(),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5)),th=Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100;return html.replace(/\+\d+ 瓶／\d+ 金幣/g,`+${pq} 瓶／${pc} 金幣`).replace(/低於\d+(?:\.\d+)?%自動喝藥/g,`低於${th}%自動喝藥`);});
@@ -263,7 +200,6 @@ EmberwildSteps.wrap('battleView','equipment-stat-source',update12BattleViewConsi
 // Roaming equipment attenuation is data; all other loot retains the same rates.
 (()=>{
  GAMEPLAY_SETTINGS_DEFAULTS.equipment.dropLevelGap={enabled:true,freeLevels:5,penaltyPerLevel:.4,minimumMultiplier:.05};
- const normalizeBase=normalizeGameplaySettings;normalizeGameplaySettings=function(input){const cfg=normalizeBase(input);cfg.equipment.dropLevelGap={enabled:true,freeLevels:5,penaltyPerLevel:.4,minimumMultiplier:.05,...input?.equipment?.dropLevelGap};return cfg;};
- const validateBase=validateGameplaySettings;validateGameplaySettings=function(input){const cfg=validateBase(input),v=cfg.equipment.dropLevelGap;if(typeof v.enabled!=='boolean'||!Number.isFinite(v.freeLevels)||v.freeLevels<0||!Number.isFinite(v.penaltyPerLevel)||v.penaltyPerLevel<0||!Number.isFinite(v.minimumMultiplier)||v.minimumMultiplier<0||v.minimumMultiplier>1)throw Error('裝備掉落等級差設定無效');return cfg;};
+ EmberwildSteps.wrap('validateGameplaySettings','equipment-stat-source',validateBase=>function(input){const cfg=validateBase(input),v=cfg.equipment.dropLevelGap;if(typeof v.enabled!=='boolean'||!Number.isFinite(v.freeLevels)||v.freeLevels<0||!Number.isFinite(v.penaltyPerLevel)||v.penaltyPerLevel<0||!Number.isFinite(v.minimumMultiplier)||v.minimumMultiplier<0||v.minimumMultiplier>1)throw Error('裝備掉落等級差設定無效');return cfg;});
  GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);
 })();

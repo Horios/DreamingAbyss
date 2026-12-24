@@ -108,12 +108,11 @@
     return out;
   }
   GAME_BALANCE_DEFAULTS.affixes.poolBySlotRank=defaultAffixPools();
-  const affixPoolNormalizeBase=normalizeRuntimeBalance;
-  normalizeRuntimeBalance=function(input){
+  EmberwildSteps.wrap('normalizeRuntimeBalance','affix-pool',affixPoolNormalizeBase=>function(input){
     const out=affixPoolNormalizeBase(input);
     out.affixes.poolBySlotRank=normalizeAffixPools(input?.affixes?.poolBySlotRank);
     return out;
-  };
+  });
   GAME_BALANCE=normalizeRuntimeBalance(GAME_BALANCE);
   function chanceAffixEntry(pool){
     let roll=Math.random()*100;
@@ -146,13 +145,12 @@
   globalThis.rollAffixFromPool=rollAffixFromPool;
   // opts.minRank (光輝碎塊): the rolled rarity is never below this rank; the type is drawn from that rank's pool.
   rollAffixes=function(g,opts){const min=Number.isInteger(opts?.minRank)?Math.max(0,Math.min(AFFIX_POOL_RANK_COUNT-1,opts.minRank)):null;return [rollAffixFromPool(g,min===null?undefined:Math.max(min,rankRoll()))];};
-  const affixPoolReferenceBase=balanceReference;
-  balanceReference=function(){
+  EmberwildSteps.wrap('balanceReference','affix-pool',affixPoolReferenceBase=>function(){
     const r=affixPoolReferenceBase();
     r.balancePaths['balance.affixes.poolBySlotRank']='實際洗鍊／隨機詞條池；第一層為裝備種類 0武器/1護甲/2副手/3飾品，第二層為詞條稀有度 0普通/1精良/2稀有/3傳說。每筆 type/chance/min/max 控制種類、百分比機率與數值；type 4/5 可用 skill 指定核心技能序號，-1 代表隨機。固定攻擊/生命/防禦的 min/max 會再乘裝備階級。';
     r.affixPoolRule='詞條品質仍由 qualityChance 決定；決定品質後，只會從對應裝備種類＋詞條稀有度的 poolBySlotRank 抽取。每個池的 chance 合計必須固定為 100%；舊版 weight 會在匯入時按比例轉換為 chance。';
     return r;
-  };
+  });
 })();
 
 // 核心技能效果 (type 4) and 核心技能冷卻/觸發 (type 5) affixes are retired. Each class can use only one core

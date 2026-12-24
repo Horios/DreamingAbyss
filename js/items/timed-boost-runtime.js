@@ -32,8 +32,7 @@
     clockParty=party;lastClockAt=Date.now();wasActive=isActive();pacePausedAt=wasActive?null:lastClockAt;
     lastStatusKey='';battleLogGeneration++;
   }
-  const useBase=useSupply;
-  useSupply=function(id){
+  EmberwildSteps.wrap('useSupply','timed-boost-runtime',useBase=>function(id){
     syncCombatClock();const item=SHOP.find(x=>x.id===id);if(!api.isItem(item))return useBase(id);
     if(!party||(state.consumables[id]||0)<1)return;
     api.validateItem(item);expireBoosts();const before=copy(party.timedBoosts||[]),count=state.consumables[id];
@@ -43,18 +42,14 @@
     state.consumables[id]--;
     if(save()===false){party.timedBoosts=before;state.consumables[id]=count;return;}
     render();toast('已使用'+item.name+'；同名同效果累加時間，單一狀態上限 24 小時');
-  };
-  const detailBase=supplyDetail;
-  supplyDetail=function(item){if(!api.isItem(item))return detailBase(item);return api.LABELS[item.boostType]+'＋'+item.bonusPercent+'%'+' · 持續 '+item.durationMinutes+' 分鐘（現實時間） · 同名同效果累加時間；不同倍率獨立計時；單一狀態上限 24 小時';};
-  const dropBase=partyDropRateBonus;
-  partyDropRateBonus=function(){return dropBase()+api.bonus(party,'drop')/100;};
-  const etherBase=etherDropChance;
-  etherDropChance=function(e){return Math.min(1,etherBase(e)*(1+Math.max(0,partyDropRateBonus())));};
+  });
+  EmberwildSteps.wrap('supplyDetail','timed-boost-runtime',detailBase=>function(item){if(!api.isItem(item))return detailBase(item);return api.LABELS[item.boostType]+'＋'+item.bonusPercent+'%'+' · 持續 '+item.durationMinutes+' 分鐘（現實時間） · 同名同效果累加時間；不同倍率獨立計時；單一狀態上限 24 小時';});
+  EmberwildSteps.wrap('partyDropRateBonus','timed-boost-runtime',dropBase=>function(){return dropBase()+api.bonus(party,'drop')/100;});
+  EmberwildSteps.wrap('etherDropChance','timed-boost-runtime',etherBase=>function(e){return Math.min(1,etherBase(e)*(1+Math.max(0,partyDropRateBonus())));});
 
-  function wrapClock(name){const base=globalThis[name];globalThis[name]=function(...args){syncCombatClock();try{return base.apply(this,args);}finally{syncCombatClock();}};}
+  function wrapClock(name){EmberwildSteps.wrap(name,'timed-boost-runtime',base=>function(...args){syncCombatClock();try{return base.apply(this,args);}finally{syncCombatClock();}});}
   for(const name of ['toggleBattle','resetEncounter','restartExploration','closeModal','returnToTitle'])wrapClock(name);
-  const resetBase=resetSession;
-  resetSession=function(){syncCombatClock();const out=resetBase();clockParty=null;wasActive=false;pacePausedAt=null;battleRate=1;battleReportPaused=false;battleLogFilter='all';lastStatusKey='';return out;};
+  EmberwildSteps.wrap('resetSession','timed-boost-runtime',resetBase=>function(){syncCombatClock();const out=resetBase();clockParty=null;wasActive=false;pacePausedAt=null;battleRate=1;battleReportPaused=false;battleLogFilter='all';lastStatusKey='';return out;});
   EmberwildSteps.wrap('loadParty','timed-boost-runtime',loadBase=>function(data){const out=loadBase(data);restoreSession();return out;});
   EmberwildSteps.wrap('packParty','timed-boost-runtime',packBase=>function(){syncCombatClock();expireBoosts();const out=packBase();if(out){const s=session();s.reportPaused=battleReportPaused;s.filter=battleLogFilter;out.timedBoosts=copy(party.timedBoosts);out.combatSession=copy(s);}return out;});
   new MutationObserver(()=>{syncCombatClock();refreshJournalRealtime(true);}).observe($('modal'),{attributes:true,attributeFilter:['open']});
@@ -97,9 +92,8 @@
   addEventListener('pagehide',()=>{syncCombatClock();save();wasActive=false;});
   addEventListener('pageshow',()=>{lastClockAt=Date.now();wasActive=isActive();});
   document.addEventListener('visibilitychange',()=>{syncCombatClock();if(party)save();});
-  const referenceBase=balanceReference;
-  balanceReference=function(){const out=referenceBase();out.itemTypes={...(out.itemTypes||{}),timedBoost:'全隊現實時間增益；boostType=exp/drop，bonusPercent 為加算百分比，durationMinutes 為正整數分鐘；同名同效果累加時間；不同倍率獨立計時；單一狀態上限 24 小時。'};out.units={...(out.units||{}),timedBoostDuration:'現實分鐘；暫停、停止與離線仍會扣時'};out.balancePaths={...(out.balancePaths||{}),'items[].bonusPercent':'各限時來源的加算百分比，人物經驗與掉寶各自先相加。','items[].durationMinutes':'抗性／屬性增幅與限時增益的現實分鐘；元素藥水可輸入小數，不使用 duration 的戰鬥回合。'};out.dropAlgorithm='掉落率 = 基礎機率 × (1 + 全隊裝備加成 + 各有效限時來源加成)，封頂 100%；首殺保底不變。';return out;};
+  EmberwildSteps.wrap('balanceReference','timed-boost-runtime',referenceBase=>function(){const out=referenceBase();out.itemTypes={...(out.itemTypes||{}),timedBoost:'全隊現實時間增益；boostType=exp/drop，bonusPercent 為加算百分比，durationMinutes 為正整數分鐘；同名同效果累加時間；不同倍率獨立計時；單一狀態上限 24 小時。'};out.units={...(out.units||{}),timedBoostDuration:'現實分鐘；暫停、停止與離線仍會扣時'};out.balancePaths={...(out.balancePaths||{}),'items[].bonusPercent':'各限時來源的加算百分比，人物經驗與掉寶各自先相加。','items[].durationMinutes':'抗性／屬性增幅與限時增益的現實分鐘；元素藥水可輸入小數，不使用 duration 的戰鬥回合。'};out.dropAlgorithm='掉落率 = 基礎機率 × (1 + 全隊裝備加成 + 各有效限時來源加成)，封頂 100%；首殺保底不變。';return out;});
   EmberwildSteps.wrap('exportableBalance','timed-boost-runtime',exportBase=>function(){const out=exportBase();out.timeUnits={...(out.timeUnits||{}),timedBoostDuration:'realMinutes',consumableClock:'wall'};out.notes=[...(out.notes||[]),'type=timedBoost 使用 boostType / bonusPercent / durationMinutes；各類來源加算，同名同效果累加剩餘時間，不同倍率狀態各自計時；單一狀態上限 24 小時，超過時不消耗道具。'];return out;});
   restoreSession();
-  globalThis.__EMBERWILD_TIMED_BOOST_TEST={sources,isActive,syncCombatClock,expireBoosts,restoreSession,refreshJournalRealtime};
+  globalThis.EmberwildBoostClock={syncCombatClock,expireBoosts,refreshJournalRealtime};
 })();

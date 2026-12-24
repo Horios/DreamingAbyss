@@ -1,7 +1,6 @@
 
 /* Sale economy and configurable salvage output. */
 (function installEconomyAndSalvageSystem(){
-  const QUALITY_NAMES=(typeof AFFIX_RANK!=='undefined'?AFFIX_RANK:['普通','精良','稀有','傳說']);
   const DEFAULT_GEAR_SELL=[2,6,18,45];
   const defaultMaterialKeys=()=>{
     const set=new Set(['鍛鐵','粉塵','以太鍛鐵','光輝碎塊','升級卷軸']);
@@ -17,31 +16,7 @@
   GAMEPLAY_SETTINGS_DEFAULTS.economy.materialPrices ??=defaultMaterialKeys().map(key=>({key,sellPrice:defaultMaterialPrice(key)}));
   GAMEPLAY_SETTINGS_DEFAULTS.equipment.salvage.extraRewards ??=[];
 
-  const economyDynamicArrays=new Set(['monsters.skills','monsters.catalog','drops.entries','economy.materialPrices','equipment.salvage.extraRewards']);
-  mergeGameplayShape=function mergeGameplayShapeEconomy(def,src,path=''){
-    if(/^drops\.entries\.\d+$/.test(path)&&src&&typeof src==='object')return cloneGameplaySettings(src);
-    if(Array.isArray(def)){
-      const isSourcesKinds=/^(drops\.entries\.\d+\.(sources|kinds))$/.test(path);
-      const dynamic=economyDynamicArrays.has(path)||isSourcesKinds;
-      if(dynamic){
-        if(!Array.isArray(src))return cloneGameplaySettings(def);
-        if(isSourcesKinds||!def.length)return cloneGameplaySettings(src);
-        const template=def[0];
-        return src.map((v,i)=>mergeGameplayShapeEconomy(def[i]===undefined?template:def[i],v,path+'.'+i));
-      }
-      return def.map((v,i)=>mergeGameplayShapeEconomy(v,Array.isArray(src)?src[i]:undefined,path?path+'.'+i:String(i)));
-    }
-    if(def&&typeof def==='object'){
-      const out={};
-      for(const k of Object.keys(def)){const next=path?path+'.'+k:k;out[k]=mergeGameplayShapeEconomy(def[k],src&&typeof src==='object'?src[k]:undefined,next);}
-      return out;
-    }
-    if(typeof def==='number')return typeof src==='number'&&Number.isFinite(src)?src:def;
-    return typeof src===typeof def?src:def;
-  };
-
-  const economyValidateGameplayBase=validateGameplaySettings;
-  validateGameplaySettings=function(cfg){
+  EmberwildSteps.wrap('validateGameplaySettings','economy-salvage',economyValidateGameplayBase=>function(cfg){
     cfg=economyValidateGameplayBase(cfg);
     const e=cfg.economy||{},prices=e.equipmentSellPriceByQuality;
     if(!Array.isArray(prices)||prices.length!==4||prices.some(v=>!Number.isFinite(v)||v<0))throw Error('裝備販售價格必須有普通／精良／稀有／傳說 4 個非負數值');
@@ -61,8 +36,7 @@
       if(r.type==='gem'&&r.key!=='random'&&gemIndex(r.key)<0)throw Error('分解寶石 key 需為 random 或寶石 id：'+i);
     }
     return cfg;
-  };
-  normalizeGameplaySettings=function(input){if(typeof validateMonsterDropDynamicInput==='function')validateMonsterDropDynamicInput({balanceSettings:input});return validateGameplaySettings(mergeGameplayShape(GAMEPLAY_SETTINGS_DEFAULTS,input||{}));};
+  });
 
   const normalizeItemSellPrices=data=>{
     if(Array.isArray(data?.items))for(const item of data.items){if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));}
@@ -125,20 +99,6 @@
   globalThis.salvageRewardPlan=salvageRewardPlan;
   globalThis.grantSalvageRewards=grantSalvageRewards;
 
-  function canDisposeBagGear(g){return !!g&&globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)!==false&&!g.locked&&!gearWearer(g.id)&&!inlineAffixDrafts.has(affixDraftKey(g));}
-  function sellGear(id){
-    const g=findGear(id);if(g&&globalThis.__EMBERWILD_CAN_SELL_GEAR?.(g)===false)return toast('此裝備不可販售');if(!canDisposeBagGear(g))return toast('已穿戴、鎖定或待確認洗鍊的裝備不能販售');
-    const price=equipmentSellPrice(g),bag=state.bag,gold=state.gold;if(gold+price>1e12)return toast('金幣已達上限，裝備已保留');state.gold+=price;state.bag=state.bag.filter(x=>x.id!==id);pruneGearSelections();
-    if(!save()){state.bag=bag;state.gold=gold;return;}render();toast(`已販售 ${equipmentDisplayName(g)}，獲得 ${price} 金幣`);
-  }
-  function sellAllGearByQuality(q){
-    const items=state.bag.filter(g=>gearQualityRank(g)===q&&canDisposeBagGear(g));if(!items.length)return toast('沒有可販售的'+QUALITY_NAMES[q]+'裝備');
-    const ids=new Set(items.map(g=>g.id)),total=items.reduce((n,g)=>n+equipmentSellPrice(g),0);if(state.gold+total>1e12)return toast('金幣已達上限，裝備已保留');if(!askConfirm(`確定販售 ${items.length} 件${QUALITY_NAMES[q]}裝備，獲得 ${total} 金幣？\n已穿戴、鎖定與待確認洗鍊裝備不會販售。`,()=>globalThis.sellAllGearByQuality(q),{title:'販售裝備',ok:'確認販售'}))return;
-    const bag=state.bag,gold=state.gold;state.bag=state.bag.filter(g=>!ids.has(g.id));state.gold+=total;pruneGearSelections();if(!save()){state.bag=bag;state.gold=gold;return;}render();toast(`已販售 ${items.length} 件裝備，獲得 ${total} 金幣`);
-  }
-  globalThis.sellGear=sellGear;globalThis.sellAllGearByQuality=sellAllGearByQuality;
-
-
   function sellMaterial(key,qty){if(key==='粉塵')return toast('此素材不可販售');if(globalThis.__EMBERWILD_CAN_SELL?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)===false)return toast('此素材不可販售');const have=materialCount(key),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const unit=materialSellPrice(key),gold=state.gold;if(!Number.isSafeInteger(unit*n)||gold+unit*n>1e12)return toast('金幣已達上限，素材已保留');setMaterialCount(key,have-n);state.gold+=unit*n;if(!save()){setMaterialCount(key,have);state.gold=gold;return;}render();toast(`已販售 ${key} ×${n}，獲得 ${unit*n} 金幣`);}
   globalThis.sellMaterial=sellMaterial;
   function materialRegions(){
@@ -158,14 +118,7 @@
   }
   globalThis.inventoryMaterialRegions=materialRegions;
 
-  function itemCount(id){return id==='__potion__'?state.potions:(state.consumables[id]||0);}
-  function setItemCount(id,n){n=Math.max(0,Math.floor(n));if(id==='__potion__')state.potions=n;else state.consumables[id]=n;}
-  function sellItem(id,qty){const have=itemCount(id),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const unit=itemSellPrice(id),gold=state.gold;setItemCount(id,have-n);state.gold+=unit*n;if(!save()){setItemCount(id,have);state.gold=gold;return;}render();toast(`已販售 ${id==='__potion__'?'治療藥水':SHOP.find(x=>x.id===id)?.name||id} ×${n}，獲得 ${unit*n} 金幣`);}
-  function sellItemFromControl(btn){const box=btn.closest('[data-item-sell]'),input=box.querySelector('input');sellItem(box.dataset.itemSell,input.value);}
-  function sellAllItemFromControl(btn){const box=btn.closest('[data-item-sell]');sellItem(box.dataset.itemSell,itemCount(box.dataset.itemSell));}
-  globalThis.sellItemFromControl=sellItemFromControl;globalThis.sellAllItemFromControl=sellAllItemFromControl;
-  function accountItemsView(){const rows=[{id:'__potion__',name:'治療藥水'},...SHOP.map(x=>({id:x.id,name:x.name}))];return heading('ITEMS / 帳號共用','道具庫存')+`<section class="panel"><div class="account-sell-list">${rows.map(x=>{const n=itemCount(x.id);return `<div class="account-sell-row"><b>${esc(x.name)}</b><span>× ${n.toLocaleString()}</span><span class="small">${itemSellPrice(x.id)} 金幣／件</span><div class="sell-controls" data-item-sell="${esc(x.id)}"><input type="number" min="1" max="${n}" value="1" ${n<1?'disabled':''}><button onclick="sellItemFromControl(this)" ${n<1?'disabled':''}>賣出</button><button onclick="sellAllItemFromControl(this)" ${n<1?'disabled':''}>全部</button></div></div>`;}).join('')}</div></section>`;}
-  globalThis.accountItemsView=accountItemsView;
+  
 
   inventoryTabs=function(){return `<div class="actions inventory-category-tabs">${[['equipment','裝備'],['materials','材料'],['items','道具']].map(([id,name])=>`<button class="${inventoryCategory===id?'primary':''}" onclick="setInventoryCategory('${id}')">${name}</button>`).join('')}<button onclick="showTestCodes()">兌換碼</button></div>`;};
 

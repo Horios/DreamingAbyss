@@ -105,13 +105,7 @@
   globalThis.openGearInventoryFilters=function(){const modal=$('modal'),scroll=modal.scrollTop;modal.dataset.gearFilters='true';modal.innerHTML='<div class="gear-filter-dialog gear-management-controls">'+filterControls()+'</div>';if(!modal.open)modal.showModal();modal.scrollTop=scroll;return true;};
   globalThis.finishGearInventoryFilters=function(){delete $('modal').dataset.gearFilters;closeModal();render();};
   $('modal').addEventListener('close',()=>{if($('modal').dataset.gearFilters==='true'){delete $('modal').dataset.gearFilters;render();}});
-  function sortControls(){return `<div class="gear-sort-controls"><label>排序<select aria-label="裝備排序" onchange="setGearInventorySort(this.value)">${[['acquired','取得時間'],['level','裝備等級'],['quality','稀有度'],...fields().filter(f=>commonSortFields.includes(f.key)).map(f=>[f.key,f.label]),['price','出售價格']].map(([key,label])=>`<option value="${key}" ${sort===key?'selected':''}>${esc(label)}</option>`).join('')}</select></label><button type="button" onclick="toggleGearInventoryDirection()" aria-label="切換裝備排序方向">${direction==='desc'?'高 → 低':'低 → 高'}</button></div>`;}
-  function controls(){const active=JSON.stringify(filter)!==JSON.stringify(defaults());return `<div class="gear-management-toolbar"><button onclick="toggleGearInventoryMulti()" aria-pressed="${multi}">${multi?'結束多選':'多選裝備'}</button><button type="button" class="gear-filter-button" onclick="openGearInventoryFilters()">裝備篩選${active?' · 已套用':''}</button></div>`;}
   globalThis.setGearInventoryAdvanced=value=>{advanced=!!value;};
-  function item(row){
-    const g=row.g,worn=gearWearer(g.id),can=actionable(g),stats=Object.entries(row.stats).filter(([key,n])=>['atk','def','hp','speedPct'].includes(key)&&n).map(([key,n])=>key==='speedPct'?'速度 +'+n+'%':({atk:'攻',def:'防',hp:'生命'}[key])+' '+n).join(' · ');
-    return `<article class="gear-management-row" data-gear-id="${g.id}">${multi?`<label class="gear-selection"><input type="checkbox" aria-label="選取 ${esc(equipmentDisplayName(g))}" ${selected.has(g.id)?'checked':''} ${can?'':'disabled'} onchange="toggleGearInventorySelected('${g.id}',this.checked)"></label>`:''}<div class="gear-management-item">${gearSlotHTML(g,{selected:g.id===inventorySelectedGearId,className:'inventory-list-item',onclick:`selectInventoryGear('${g.id}')`})}<div class="gear-management-meta">${g.unidentified?`未鑑定 · ${esc(['武器','護甲','副手','飾品'][g.unidentified.slot]||'裝備')} · 裝等 ${esc(g.unidentified.level??'—')}`:`<span class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</span> · 裝等 ${gearRequiredLevel(g)} · ${esc(gearWearableJobsText(g))}${worn?' · '+esc(characterName(worn))+'已裝備':''}<br>${esc(stats||'無面板屬性')}`}</div></div><button class="gear-lock" onclick="toggleGearLock('${g.id}')" aria-pressed="${!!g.locked}" aria-label="${g.locked?'解除鎖定':'鎖定'} ${esc(equipmentDisplayName(g))}">${g.locked?'已鎖定':'鎖定'}</button></article>`;
-  }
   function quote(items,mode){
     if(mode==='sell'){const gold=items.reduce((n,g)=>n+equipmentSellPrice(g),0);return {count:items.length,gold,text:'獲得 '+gold.toLocaleString()+' 金幣'};}
     const totals=new Map();for(const g of items)for(const p of salvageRewardPlan(g,true)){const key=p.type+'/'+(p.key??'');if(!totals.has(key))totals.set(key,{...p,quantity:0});totals.get(key).quantity+=p.quantity;}
@@ -169,12 +163,6 @@
     const ok=T().dispose(q.ids,'sell',true,{batch:true,reviewed:true});
     if(ok)closeModal();return ok;
   };
-  inlineInventoryView=function(){
-    const list=rows(),visible=new Set(list.map(r=>r.g.id));selected=new Set([...selected].filter(id=>visible.has(id)&&actionable(findGear(id))));
-    if(!visible.has(inventorySelectedGearId))inventorySelectedGearId=list[0]?.g.id??null;
-    const current=list.find(r=>r.g.id===inventorySelectedGearId)?.g;
-    return `<section class="panel compact-inventory-panel gear-management-panel"><div class="gear-management-top">${resourceLine()}${controls()}</div>${state.bag.length>=RULES.bagCapacity?'<p class="gear-overflow-note" role="status">背包已滿，後續掉落的裝備會自動分解。</p>':''}<div class="inventory-master-detail"><section class="inventory-master-pane"><div class="inventory-master-heading"><b>裝備列表</b>${sortControls()}<span>顯示 ${list.length} 件</span></div><div class="inline-equipment-list inventory-list-scroll">${list.map(item).join('')||'<p class="empty">沒有符合條件的裝備。</p>'}</div>${multi?`<div class="gear-batch-controls"><b>已選 ${selected.size} 件</b><button onclick="selectVisibleGear()">全選目前結果</button><button onclick="clearSelectedGear()">清除選取</button><button onclick="requestGearInventoryBatch('sell')" ${selected.size?'':'disabled'}>批次出售</button><button onclick="requestGearInventoryBatch('salvage')" ${selected.size?'':'disabled'}>批次分解</button></div>`:''}</section><section class="inventory-detail-wrap">${inventoryGearDetail(current)}</section></div></section>`;
-  };
   let wearTarget=null;
   globalThis.openInventoryWear=function(id){
     const g=findGear(id),h=party?.members[0];if(!g||!h||EmberwildTokens.isToken(g))return false;
@@ -192,14 +180,13 @@
     modal.innerHTML=`${dialogHead('穿戴流程說明')}<ol class="inventory-wear-help-steps"><li>先點選要穿戴的部位，再從右側背包選擇裝備；也可以在背包點裝備穿戴。</li><li>裝備必須符合角色職業；飾品有兩個欄位，請選擇要使用的欄位。</li><li>換裝時先查看能力、詞綴比較，再按「確認穿戴」；原本是空欄位時會直接穿戴。</li><li>若裝備附帶技能，穿戴後可在單一裝備視窗或上方「技能」分頁切換裝備技能格。</li><li>點已穿戴裝備的「強化」可在強化視窗完成強化、洗鍊、寶石鑲嵌與信物萃取。</li></ol>`;
     if(!modal.open)modal.showModal();return true;
   };
-  const wornBase=wornEquipmentView;
-  wornEquipmentView=function(){
+  EmberwildSteps.wrap('wornEquipmentView','gear-inventory',wornBase=>function(){
     const h=party.members[0],g=wearTarget?.owner===party?findGear(wearTarget.id):null,wearer=g&&gearWearer(g.id),valid=g&&eligibleWearers(g).includes(h)&&!inlineAffixDrafts.has(affixDraftKey(g));
     const selected=g?`<div class="inventory-wear-target"><b>${wearer?'已穿戴：':'準備穿戴：'}${equipmentNameHTML(g)}</b>${wearer?'<p>目前由 '+esc(characterName(wearer))+' 穿戴。</p>':!valid?'<p>此裝備不符合目前職業或有待確認詞綴。</p>':gearEquipPositions(g).map(p=>`<button type="button" onclick="previewEquip('${g.id}',${keyArg(h)},${p})">穿戴至${esc(EQUIP_POSITION_NAMES[p])}</button>`).join('')}</div>`:'';
     const guide=`<div class="inventory-wear-toolbar"><button type="button" class="inventory-wear-help" aria-label="穿戴流程說明" title="穿戴流程說明" onclick="openWornWearHelp()">?</button></div>${selected}`;
     return guide+wornBase();
-  };
-  const reset=resetSession;resetSession=function(){const out=reset();wearTarget=null;filter=defaults();sort='quality';direction='desc';multi=false;folds.filters=false;folds.sort=false;advanced=false;selected.clear();review=null;quickLevel=null;quickShown={};return out;};
+  });
+  EmberwildSteps.wrap('resetSession','gear-inventory',reset=>function(){const out=reset();wearTarget=null;filter=defaults();sort='quality';direction='desc';multi=false;folds.filters=false;folds.sort=false;advanced=false;selected.clear();review=null;quickLevel=null;quickShown={};return out;});
   EmberwildSteps.wrap('validateParty','gear-inventory',validate=>data=>validate(EmberwildGearInventory.prepareSave(data)));
   // The canonical addGear overflow path salvages excess drops; a full bag does not halt exploration.
   globalThis.__EMBERWILD_GEAR_INVENTORY={multi:()=>multi,rows,filters:()=>({...filter}),sort:()=>({key:sort,direction}),selection:()=>[...selected],actionable,quote,review:()=>review,limits:inputLimits,folds:()=>({...folds})};

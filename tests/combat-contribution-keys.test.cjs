@@ -6,7 +6,7 @@ test('戰鬥數據依成員 key 分開記錄，夥伴字串 id 也算',()=>{
     localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}},
     memberKey:h=>h?.companionId??h?.job,characterName:h=>String(h.job),
     partyMember(k){return ctx.party.members.find(h=>(h.companionId??h.job)===k);},save(){},render(){},newGame(){}};
-  ctx.globalThis=ctx;vm.createContext(ctx);
+  ctx.globalThis=ctx;ctx.EmberwildSteps=require('../js/core/steps.js').create({},ctx);vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(__dirname+'/../js/combat/combat-contribution.js','utf8'),ctx);
   ctx.recordCombatContribution(hero,'damage',100);
   ctx.recordCombatContribution(partner,'damage',40);

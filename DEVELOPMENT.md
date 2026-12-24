@@ -3704,3 +3704,12 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 刪除約 200 項沒有任何地方使用的函式、變數與測試用匯出。`setSubClass`、`currentSubClass` 是副職功能的入口，存檔已有對應欄位，保留。
 - 修正：輔助技能圖示設定錯誤時，錯誤訊息原本會因為引用不存在的變數而失敗，現在會寫出技能 id。
 - 與整理前比較，結果完全相同。未動玩法、數值與存檔格式。
+
+## v0.365 全域函式只留一個本體，其餘改為步驟
+
+- 所有「先存舊函式再指派新函式」的寫法改用 `EmberwildSteps.wrap` 登記，共約 210 個函式、720 個步驟。有兩個以上步驟的函式，順序集中在新檔 `js/core/step-order.js`。`steps.js` 不再需要 `define`，並支援 `EmberwildBattleSummary.sync` 這類方法名稱與 `during`（只在一段工作期間換掉函式）。
+- 同一檔案內多層改寫的函式直接合併成一個（`resetEncounter`、`note`、`gear`、`gearName`、`affixLabel`、自訂狀態的正規化與目標選取等）。`var 名稱;` 的前置宣告改為直接定義。
+- 正式程式使用的 `*_TEST_API`、`*_TEST` 改名為 `EmberwildStatuses`、`EmberwildCompanionRuntime`、`EmberwildBoostClock`、`EmberwildCompanionUnlocks`，信物併入 `EmberwildTokenRuntime`，並移除沒人用的成員。
+- 刪除舊的 `solo` 物件與因此不再使用的舊版函式；`mergeGameplayShape` 四個版本合為一個。沒有任何地方呼叫、只剩包裝還掛著的 `resetBalanceJSON`、`gearFilters`、`showGearDetail`、`accountItemsView`、`accountGemsView`、`inlineInventoryView`、`chooseForge` 連同步驟刪除，`inventory-controls.js` 因此移除。平衡文件檢查中從未執行的自訂狀態檢查刪除（套用時的驗證已包含）。
+- `tests/steps.test.cjs` 改為檢查全部全域函式：只有一個本體、沒有動態改寫、步驟與順序表一致。取代 `tests/override-guard.test.cjs` 與 `tools/override-baseline.json`（原本只限制覆寫層數）。寫法規則見 `CLAUDE.md` 的 S1～S5。
+- 與整理前比較，結果完全相同。未動玩法、數值與存檔格式。

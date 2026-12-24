@@ -17,7 +17,7 @@
     if(o.type==='item')return h.consumables[o.key]||0;
     if(o.type==='kill')return h.kills[o.key]||0;
     if(o.type==='totalKills')return h.totalKills;
-    if(o.type==='region'){const mi=mapRef(o.key);return Number(!!MAPS[mi]&&solo.canVisit(mi,h));}
+    if(o.type==='region'){const mi=mapRef(o.key);return Number(!!MAPS[mi]&&mapUnlocked(mi,h));}
     const values=party.achievements?.[o.type==='bossKill'?'bossKills':'eliteKills']||{};
     return o.key===-1?Object.values(values).reduce((n,v)=>n+v,0):(values[mapRef(o.key)]||0);
   }
@@ -32,7 +32,7 @@
   function nearMonsters(){
     // Near the current map's level range.
     const h=playerHero(),here=MAPS[questRegion(h)]||MAPS[0],min=Math.max(1,here.min-5),max=here.max+5;
-    const rows=GAMEPLAY_SETTINGS.monsters.catalog.filter(m=>m.kind==='normal'&&m.enabled!==false&&solo.canVisit(m.mapIndex,h)&&MAPS[m.mapIndex].max>=min&&MAPS[m.mapIndex].min<=max);
+    const rows=GAMEPLAY_SETTINGS.monsters.catalog.filter(m=>m.kind==='normal'&&m.enabled!==false&&mapUnlocked(m.mapIndex,h)&&MAPS[m.mapIndex].max>=min&&MAPS[m.mapIndex].min<=max);
     return rows.map(m=>({...m,levelMin:Math.max(min,MAPS[m.mapIndex].min),levelMax:Math.min(max,MAPS[m.mapIndex].max)}));
   }
   function resolveObjectives(q,map){
@@ -101,12 +101,11 @@
     if(!modal.open)modal.showModal();
   }
   {
-    const baseCloseModal=closeModal;
-    closeModal=function(...args){
+    EmberwildSteps.wrap('closeModal','daily-commissions',baseCloseModal=>function(...args){
       const m=typeof document!=='undefined'?document.getElementById('modal'):null;
       if(m)m.classList.remove('side-quest-dialogue-modal');
       return baseCloseModal(...args);
-    };
+    });
   }
   globalThis.claimBoard=function(id){if(!ensureBoard())return false;const board=playerHero().board,q=board.tasks.find(q=>q.id===id);if(!ready(q))return false;const req=requirements(q);if(!transaction(req,()=>{q.done=true;playerHero().repeat++;}))return false;toast('每日委託完成，已領取素材獎勵');return true;};
   globalThis.claimQuest=function(id){
@@ -157,6 +156,6 @@
     return `<h2>一般支線</h2><div class="actions quest-filter">${[['available','可進行'],['locked','未解鎖'],['done','已完成'],['all','全部']].map(([id,label])=>`<button class="${sideFilter===id?'primary':''}" onclick="setQuestSideFilter('${id}')">${label} ${id==='all'?rows.length:counts[id]}</button>`).join('')}</div><div class="cards">${side||'<p>此分類沒有支線。</p>'}</div>`;
   };
   globalThis.__EMBERWILD_QUESTS={design,count,ready,sideReady,resolveRewards,generate};
-  const baseStart=start;start=function(...args){const out=baseStart(...args);ensureBoard();render();return out;};
+  EmberwildSteps.wrap('start','daily-commissions',baseStart=>function(...args){const out=baseStart(...args);ensureBoard();render();return out;});
   EmberwildSteps.wrap('loadParty','daily-commissions',baseLoad=>function(...args){const out=baseLoad(...args);ensureBoard();return out;});
 })();

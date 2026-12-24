@@ -430,8 +430,7 @@
 
   // Enhance inventoryGearDetail to show extracted-to-token badge & open unified modal button (replacing separate workshop jump).
   if (typeof globalThis.inventoryGearDetail === 'function') {
-    const baseInvDetail = globalThis.inventoryGearDetail;
-    globalThis.inventoryGearDetail = function (g) {
+    EmberwildSteps.wrap('inventoryGearDetail','gear-modal',baseInvDetail=>function (g) {
       let html = baseInvDetail(g);
       if (!g || g.unidentified) return html;
       const sk = skillOfGear(g);
@@ -449,11 +448,10 @@
         }
       }
       return html;
-    };
+    });
   }
 
-  const baseCloseModal = closeModal;
-  closeModal = function (...args) {
+  EmberwildSteps.wrap('closeModal','gear-modal',baseCloseModal=>function (...args) {
     const modal = $('modal');
     if (modal?.dataset?.view === 'unified-gear') {
       delete modal.dataset.view;
@@ -462,11 +460,10 @@
       lastRenderedHTML = '';
     }
     return baseCloseModal(...args);
-  };
+  });
 
-  const baseAfter = globalThis.__EMBERWILD_AFTER_RENDER;
-  globalThis.__EMBERWILD_AFTER_RENDER = function (...args) {
-    baseAfter?.(...args);
+  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','gear-modal',baseAfter=>function (...args) {
+    baseAfter(...args);
     if (isModalOpen()) refreshModal();
-  };
+  });
 })();

@@ -84,8 +84,7 @@
     if(trap.hp<=0)combatSummons=combatSummons.filter(x=>x.id!==trap.id);
   }
 
-  const controlResolveHitBase=resolveHit;
-  resolveHit=function(e,amount,h,element,crit,options={}){
+  EmberwildSteps.wrap('resolveHit','control-status-summon',controlResolveHitBase=>function(e,amount,h,element,crit,options={}){
     const polymorph=stateFor(e?.id,false)?.polymorph;
     if(!polymorph||polymorph.shield<=0)return controlResolveHitBase(e,amount,h,element,crit,options);
     const proxy={...e,hp:polymorph.shield,maxhp:polymorph.maxShield,shield:0};
@@ -97,13 +96,12 @@
     };
     const visual=globalThis.EmberwildBattleEffects;
     return visual?.capturing?visual.scope({shieldProxy:{target:e,unit:proxy}},resolve):resolve();
-  };
+  });
 
-  const controlCombatSpeedBase=combatSpeed;
-  combatSpeed=function(e){
+  EmberwildSteps.wrap('combatSpeed','control-status-summon',controlCombatSpeedBase=>function(e){
     const base=controlCombatSpeedBase(e),frost=stateFor(e?.id,false)?.frost;
     return frost?Math.max(1,Math.round(base*(1-clamp01(frost.slowPct,.30)))):base;
-  };
+  });
 
   performEnemyBasic=function(e){
     if(!e||e.hp<=0)return;
@@ -160,8 +158,7 @@
     for(const x of effects)if(x.kind==='skillTaunt'&&x.target===e.id&&Number.isFinite(x.actionsLeft))x.actionsLeft--;
     effects=effects.filter(x=>!(x.kind==='skillTaunt'&&x.target===e.id&&Number.isFinite(x.actionsLeft)&&x.actionsLeft<=0));
   }
-  const controlEnemyActionBase=performEnemyAction;
-  performEnemyAction=function(e){
+  EmberwildSteps.wrap('performEnemyAction','control-status-summon',controlEnemyActionBase=>function(e){
     if(!e||e.hp<=0)return controlEnemyActionBase(e);
     const s=stateFor(e.id,false),polymorph=s?.polymorph,freeze=s?.freeze,fear=s?.fear,rage=s?.rage;
     let skip='';
@@ -179,10 +176,9 @@
     try{out=controlEnemyActionBase(e);}finally{e.atk=oldAtk;delete e.__controlSkip;}
     if(!skip)consumeTauntAction(e);
     return skip?'controlled':out;
-  };
+  });
 
-  const controlCastBase=castPartySkill;
-  castPartySkill=function(h,id,v){
+  EmberwildSteps.wrap('castPartySkill','control-status-summon',controlCastBase=>function(h,id,v){
     const sk=coreSkillById(h.job,id),effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCastBase(h,id,v);
     const meta=normalizeControlMeta(sk[6],effect),targets=typeof coreSkillTargets==='function'?coreSkillTargets(sk,h):foes.filter(e=>e.hp>0).slice(0,1),profileV=v||battleStats(h);
     let success=false;
@@ -198,10 +194,9 @@
       success=summonTrap(h,effect,trapMeta);
     }
     return success;
-  };
+  });
 
-  const controlCoreDetailBase=coreSkillDetail;
-  coreSkillDetail=function(job,id,h=state){
+  EmberwildSteps.wrap('coreSkillDetail','control-status-summon',controlCoreDetailBase=>function(job,id,h=state){
     const sk=coreSkillById(job,id),effect=sk?.[5];if(!sk||!CONTROL_EFFECTS.has(effect))return controlCoreDetailBase(job,id,h);
     const m=normalizeControlMeta(sk[6],effect),cd=sk[1]==='active'?skillCooldown(id,h):0,head=actionTurnElementLabel(coreSkillElement(job,id))+' · 冷卻 '+cd+' 回合 · 需求人物等級 Lv.'+Math.max(1,Number(sk[2])||1);
     if(effect==='polymorph')return head+' · 變形護盾＝攻擊×'+Number(skillPower(id,h).toFixed(2))+' · 無法行動 '+m.duration+' 次行動（行動條照常累積） · 不會成為單體目標 · 護盾破裂立即解除 · BOSS 無效';
@@ -212,10 +207,9 @@
     if(effect==='fear')return head+' · 畏懼 '+m.duration+' 回合 · 傷害 -'+Math.round(m.damageReduction*100)+'% · '+Math.round(m.skipChance*100)+'% 不行動；BOSS '+Math.round(m.bossSkipChance*100)+'%';
     if(effect==='tauntRage')return head+' · 敵方攻擊最高者狂暴 '+TAUNT_ACTIONS+' 次行動· 禁用技能 · 普攻 +'+Math.round(m.basicAttackBonus*100)+'% · 優先攻擊戰士';
     return controlCoreDetailBase(job,id,h);
-  };
+  });
 
-  const controlEffectBadgesBase=effectBadges;
-  effectBadges=function(key){
+  EmberwildSteps.wrap('effectBadges','control-status-summon',controlEffectBadgesBase=>function(key){
     let html=controlEffectBadgesBase(key),s=stateFor(key,false);if(!s)return html;
     if(s.polymorph)html+=combatStatusBadge('變形',s.polymorph.turns,'無法行動，且不會成為單體目標；護盾被打破時消失。剩餘護盾 '+Math.round(s.polymorph.shield)+'。');
     if(s.freeze)html+=combatStatusBadge('冰凍',s.freeze.turns,'無法行動。');
@@ -223,8 +217,7 @@
     if(s.rage){const taunted=Number.isInteger(s.rage.tauntHeroJob);html+=combatStatusBadge(taunted?'嘲諷／狂暴':'狂暴',s.rage.turns,'無法使用技能，普攻傷害增加 '+Math.round(s.rage.basicAttackBonus*100)+'%。'+(taunted?'優先攻擊戰士。':''));}
     if(s.fear)html+=combatStatusBadge('畏懼',s.fear.turns,'傷害降低 '+Math.round(s.fear.damageReduction*100)+'%，每回合 '+Math.round(s.fear.skipChance*100)+'% 機率無法行動。');
     return html;
-  };
-
+  });
 
   EmberwildSteps.wrap('battleView','control-status-summon',controlBattleViewBase=>function(){
       let html=controlBattleViewBase();if(!combatSummons.length)return html;
@@ -236,10 +229,8 @@
     const style=document.createElement('style');style.id='control-summon-style';style.textContent='.control-summons{display:grid;gap:6px;align-content:start}.control-summons h3{margin:0}.control-summons .unit{min-height:0}';document.head.appendChild(style);
   }
 
-  const controlResetBase=resetEncounter;
-  resetEncounter=function(){controlStates=Object.create(null);combatSummons=[];return controlResetBase();};
-  const controlSpawnBase=spawnGroup;
-  spawnGroup=function(...args){controlStates=Object.create(null);combatSummons=[];return controlSpawnBase(...args);};
+  EmberwildSteps.wrap('resetEncounter','control-status-summon',controlResetBase=>function(){controlStates=Object.create(null);combatSummons=[];return controlResetBase();});
+  EmberwildSteps.wrap('spawnGroup','control-status-summon',controlSpawnBase=>function(...args){controlStates=Object.create(null);combatSummons=[];return controlSpawnBase(...args);});
 
   EmberwildSteps.wrap('validateBalanceConfig','control-status-summon',controlValidateBase=>function(input){
     const copy=JSON.parse(JSON.stringify(input));
@@ -270,8 +261,6 @@
   });
 
   {
-    const controlResetBalanceBase=resetBalanceJSON;
-    resetBalanceJSON=function(){const out=controlResetBalanceBase();if(state)render();return out;};
   }
 
   // 結霜／冰凍的完整說明，召喚物卡與敵方狀態詳情共用。

@@ -4,7 +4,7 @@
   const settings=()=>party?(party.numberReminders??=A.numberReminderDefaults()):A.numberReminderDefaults();
   function counts(){
     if(!party||!state)return {mailbox:0,achievements:0,equipment:0,quests:0};
-    __EMBERWILD_COMPANION_UNLOCK_TEST.syncUnlocks();
+    EmberwildCompanionUnlocks.sync();
     const a=party.achievements,read=new Set(a.readCompleted),gearIds=new Set();
     for(const g of party.sharedGear?.items||state.bag||[])if(inlineAffixDrafts.has(affixDraftKey(g))||pendingAffix?.id===g.id)gearIds.add(g.id);
     const quests=questReadyCount();
@@ -32,7 +32,7 @@
   function refreshDialog(){const modal=$('modal');if(!modal.open||!String(modal.dataset.view||'').startsWith('utility-'))return;const id=modal.dataset.view.slice(8),view={mailbox:mailboxView,achievements:achievementsView,options:optionsView,guide:guideView}[id];if(!view)return;const html=`<div class="utility-dialog-controls"><button onclick="closeModal()" aria-label="關閉彈窗">關閉</button></div>`+view();if(html!==lastDialogHTML){modal.innerHTML=html;lastDialogHTML=html;}}
   globalThis.openUtilityPanel=function(id){
     if(!party||!state||!utilityIds.includes(id)||isEmberwildTitleOpen())return false;
-    __EMBERWILD_COMPANION_UNLOCK_TEST.syncUnlocks();
+    EmberwildCompanionUnlocks.sync();
     if(id==='achievements'){const old=[...party.achievements.readCompleted];party.achievements.readCompleted=[...party.achievements.completed];if(!save())party.achievements.readCompleted=old;}
     const modal=$('modal');modal.dataset.view='utility-'+id;modal.classList.add('utility-dialog');modal.setAttribute('aria-label',names[id]);lastDialogHTML='';if(!modal.open)modal.showModal();refreshDialog();refreshBadges();return true;
   };
@@ -64,24 +64,24 @@
       setAttributeIfChanged(button,'aria-label',names[id]+(n?'，'+n+' 項提醒':''));
     }
   }
-  const baseSetTab=setTab;setTab=function(id){if(utilityIds.includes(id))return openUtilityPanel(id);return baseSetTab(id);};
+  EmberwildSteps.wrap('setTab','utility-navigation',baseSetTab=>function(id){if(utilityIds.includes(id))return openUtilityPanel(id);return baseSetTab(id);});
   EmberwildSteps.wrap('render','utility-navigation',baseRender=>function(...args){
     const previousBuilding=buildingPage,previousCounts=pageCounts,previousRefreshed=pageRefreshed;
     buildingPage=true;pageCounts=null;pageRefreshed=false;
     try{const out=baseRender(...args);if(!pageRefreshed&&!globalThis.isEmberwildUIInteracting?.()){refreshBadges();refreshDialog();}return out;}
     finally{buildingPage=previousBuilding;pageCounts=previousCounts;pageRefreshed=previousRefreshed;}
   });
-  const after=globalThis.__EMBERWILD_AFTER_RENDER;globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);refreshBadges();refreshDialog();if(buildingPage)pageRefreshed=true;};
-  const baseClose=closeModal;closeModal=function(...args){clearUtilityMarker();const out=baseClose(...args);refreshBadges();return out;};
+  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','utility-navigation',after=>function(...args){after(...args);refreshBadges();refreshDialog();if(buildingPage)pageRefreshed=true;});
+  EmberwildSteps.wrap('closeModal','utility-navigation',baseClose=>function(...args){clearUtilityMarker();const out=baseClose(...args);refreshBadges();return out;});
   // The close event is dispatched asynchronously. If the dialog was reopened first (closeModal then
   // openUtilityPanel in one task), the stale event must not strip the new utility view's marker.
   $('modal').addEventListener('close',()=>{if(!$('modal').open)clearUtilityMarker();refreshBadges();});
-  const baseCodes=showTestCodes;showTestCodes=function(...args){clearUtilityMarker();return baseCodes(...args);};
-  const baseReturn=returnToTitle;globalThis.returnToTitle=function(...args){closeModal();return baseReturn(...args);};
+  EmberwildSteps.wrap('showTestCodes','utility-navigation',baseCodes=>function(...args){clearUtilityMarker();return baseCodes(...args);});
+  EmberwildSteps.wrap('returnToTitle','utility-navigation',baseReturn=>function(...args){closeModal();return baseReturn(...args);});
   let refreshQueued=false;
   function queueBadgeRefresh(){if(refreshQueued)return;refreshQueued=true;queueMicrotask(()=>{refreshQueued=false;refreshBadges();});}
-  const baseSave=save;save=function(...args){const out=baseSave(...args);queueBadgeRefresh();return out;};
-  const baseTabs=inventoryTabs;inventoryTabs=function(){return baseTabs().replace(/<button\b[^>]*onclick="showTestCodes\(\)"[^>]*>兌換碼<\/button>/g,'');};
+  EmberwildSteps.wrap('save','utility-navigation',baseSave=>function(...args){const out=baseSave(...args);queueBadgeRefresh();return out;});
+  EmberwildSteps.wrap('inventoryTabs','utility-navigation',baseTabs=>function(){return baseTabs().replace(/<button\b[^>]*onclick="showTestCodes\(\)"[^>]*>兌換碼<\/button>/g,'');});
   setInterval(()=>{if(!globalThis.isEmberwildUIInteracting?.())refreshBadges();},500);
   refreshBadges();
 })();

@@ -22,8 +22,7 @@
   const maxLevel=()=>{const cap=Math.max(0,Math.min(levels().length,Math.floor(Number(RULES.enhanceMax)||0)));let n=0;while(n<cap&&levels()[n]?.stats)n++;return n;};
   // An item's cap: the global cap, lowered by the item's or its template's maxEnhanceLevel.
   const itemMax=g=>{const own=[g?.maxEnhanceLevel,typeof itemForm==='function'&&g&&g.boss===undefined&&Number.isInteger(g.form)?itemForm(g)?.maxEnhanceLevel:undefined].filter(Number.isInteger);return Math.max(0,Math.min(maxLevel(),...own));};
-  const validate=validateGameplaySettings;
-  validateGameplaySettings=function(cfg){
+  EmberwildSteps.wrap('validateGameplaySettings','enhancement-rules',validate=>function(cfg){
     const out=validate(cfg),e=out.equipment.enhance,rows=e.levels;
     if(!Number.isInteger(e.costLevelStep)||e.costLevelStep<1||e.costLevelStep>999)throw Error('強化材料倍增的裝等間隔必須是 1 以上的整數');
     if(!Array.isArray(rows)||!rows.length)throw Error('強化表不可為空');
@@ -41,7 +40,7 @@
       if(i<e.maxLevel&&r.tokenBonus===null)throw Error(at+'強化上限以內的等級必須設定信物加成');});
     if(out.equipment.exclusiveEnhance&&out.equipment.exclusiveEnhance.quantityByLevel.length!==rows.length)throw Error('專屬素材消耗量的列數必須與強化表相同');
     return out;
-  };
+  });
   const isToken=g=>!!g&&globalThis.EmberwildTokens?.isToken(g);
   const row=level=>{const n=Math.floor(Number(level)||0);return n>=1&&n<=levels().length?tableRow(levels()[n-1]):null;};
   const bonusAt=plus=>plus>0?row(plus)?.tokenBonus||0:0;
@@ -80,8 +79,7 @@
     state.bag=state.bag.filter(x=>x.id!==g.id);
     for(const x of party.members)x.hp=Math.min(x.hp,stats(x).hp);
   }
-  const baseEnhance=enhance;
-  enhance=function(id){
+  EmberwildSteps.wrap('enhance','enhancement-rules',baseEnhance=>function(id){
     const g=findGear(id);if(!g)return baseEnhance(id);
     if(g.canEnhance===false){toast('此裝備不可強化');return false;}
     const plus=g.plus||0,MAX=itemMax(g);if(plus>=MAX){toast('已達 +'+MAX+' 強化上限');return false;}
@@ -108,7 +106,7 @@
     if(result!=='success'&&typeof dispatchEvent==='function'&&typeof CustomEvent==='function')dispatchEvent(new CustomEvent('emberwild:enhancement-result',{detail:{outcome:result==='failed'?'failure':'destroyed',level:target,gearId:id}}));
     toast(result==='success'?`強化成功：+${target}`:result==='destroyed'?`強化失敗：「${equipmentDisplayName(g)}」已損毀`:`強化失敗：退至 +${g.plus}`);
     return result;
-  };
+  });
 
   // Forge page text for the selected item.
   function controlsHTML(g){

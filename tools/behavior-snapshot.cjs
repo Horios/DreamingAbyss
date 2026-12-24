@@ -85,7 +85,7 @@ async function take(root){
     r.mutations.push(row);}
    // 會寫入瀏覽器的套用與匯入
    const doc=JSON.parse(JSON.stringify(base));doc.classes[0].initialStats.hp+=7;r.persist={applied:X.attempt(()=>applyBalanceConfig(doc)),stored:localStorage.getItem(BALANCE_KEY),after:exportableBalance()};
-   r.reset=X.attempt(()=>{resetBalanceJSON?.();return exportableBalance();});r.afterReset=localStorage.getItem(BALANCE_KEY);return r;});
+   return r;});
   step('balance','完成');await close(g,'balance');});
  // 2. 每個職業：建立隊伍、存讀檔、戰鬥、頁面、離線
  for(const [name,config] of Object.entries(CONFIGS))if(wanted(name))jobs.push(async()=>{

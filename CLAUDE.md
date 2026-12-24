@@ -17,3 +17,13 @@
 - R8 查找用 `skillById`、`mapById`、`monsterById`，不用 `byPosition`。
 
 檢查：`tests/id-contract.test.cjs`、`tests/id-save-shape.test.cjs` 與 `node scripts/check-no-index-refs.cjs`。確實需要索引的行加 `// index-ok: 原因` 註解豁免。
+
+# 全域函式的寫法
+
+- S1 每個全域函式只有一個本體。要改行為就改本體，不另寫一份蓋過去。
+- S2 其他系統要在同一個函式加上自己的工作，用 `EmberwildSteps.wrap('函式名','步驟名',base=>function(...args){…})`（`js/core/steps.js`）。禁止「先存舊函式再指派新函式」。
+- S3 同一個函式有兩個以上步驟時，順序寫在 `js/core/step-order.js`，由內到外；沒列入會直接報錯。
+- S4 需要某一步驟以下的版本用 `EmberwildSteps.below(函式名,步驟名)`；只在一段工作期間換掉函式用 `EmberwildSteps.during`。
+- S5 平衡資料與存檔由 `published-loader.js` 在所有模組載入後處理一次；模組載入時 `party`、`state` 是 null。
+
+查詢：`node tools/override-map.cjs 函式名` 列出本體與每個步驟的位置。檢查：`tests/steps.test.cjs`。

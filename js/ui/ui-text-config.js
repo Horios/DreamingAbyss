@@ -59,8 +59,6 @@ EmberwildSteps.wrap('applyBalanceConfig','ui-text-config',uiTextApplyBase=>funct
   render();
   return result;
 });
-const uiTextResetBase=resetBalanceJSON;
-resetBalanceJSON=function(){const out=uiTextResetBase();UI_TEXT=structuredClone(UI_TEXT_DEFAULTS);render();return out;};
 try{
   const saved=balanceSourceText();
   if(saved){const parsed=JSON.parse(saved);UI_TEXT=normalizeUIText(parsed.uiText);}
@@ -123,8 +121,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // newly recruited heroes without supportLevels/supportSlots. Re-attach the
   // party initializer to the final character factory.
   {
-    const finalInitialBase=initial;
-    initial=function(job){const h=initHero(finalInitialBase(job));if(typeof syncHeroSkillArrays==='function')syncHeroSkillArrays(h);return h;};
+    EmberwildSteps.wrap('initial','ui-text-config',finalInitialBase=>function(job){const h=initHero(finalInitialBase(job));if(typeof syncHeroSkillArrays==='function')syncHeroSkillArrays(h);return h;});
   }
 
   // Shared by the legacy round cursor and the seconds timeline: an ordinary
@@ -156,8 +153,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   globalThis.EmberwildAutoRetry={afterWipe:autoRetryAfterWipe};
 
   {
-    const finalInventoryResetSessionBase=resetSession;
-    resetSession=function(){
+    EmberwildSteps.wrap('resetSession','ui-text-config',finalInventoryResetSessionBase=>function(){
       const result=finalInventoryResetSessionBase();
       if(typeof inventorySelectedGearId!=='undefined')inventorySelectedGearId=null;
       // resetSession() still came from the legacy filter model. Always restore
@@ -165,7 +161,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
       // silently hide BOSS equipment.
       filters={slot:'all',job:'all',boss:'all',effectRank:'all'};
       return result;
-    };
+    });
   }
 })();
 
@@ -205,8 +201,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // Configured ordinary equipment drops also describe "fine/rare" quality.
   // Preserve all non-equipment reward behavior and only repair this mapping.
   {
-    const auditedGrantConfiguredDropBase=grantConfiguredDrop;
-    grantConfiguredDrop=function(rule,e,rng=Math.random){
+    EmberwildSteps.wrap('grantConfiguredDrop','ui-text-config',auditedGrantConfiguredDropBase=>function(rule,e,rng=Math.random){
       if(rule?.type!=='gear')return auditedGrantConfiguredDropBase(rule,e,rng);
       const qty=randomQuantity(rule,rng),mode=e.difficulty||0,r=GAMEPLAY_SETTINGS.rewards;
       for(let q=0;q<qty;q++){
@@ -215,7 +210,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
         forceGearQuality(g,quality);modeAffixes(g,mode);addGear(g);
       }
       return {name:rule.name,count:qty};
-    };
+    });
   }
 
   // Battle descriptions must report the same configurable group size and pacing
@@ -227,16 +222,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
       html=html.replace(/群怪 · \d+～\d+ 隻/g,`群怪 · ${group} 隻`).replace(/開始探索，遭遇\d+～\d+隻敵人。/g,`開始探索，遭遇${group}隻敵人。`).replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒/g,`1倍速每回合至少 ${sec} 秒`);
       return html;
     });
-
-  // Final-boss completion text should follow configurable level caps as the
-  // actual progression code does.
-  {
-    const auditedNoteBase=note;
-    note=function(text,type){
-      if(text==='噬日者已倒下！LV30 成員解鎖 LV60，其他成員達 LV30 時解鎖。')text='噬日者已倒下！通關後區域已開放。';
-      return auditedNoteBase(text,type);
-    };
-  }
 
 })();
 

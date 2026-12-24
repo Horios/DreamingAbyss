@@ -1,7 +1,7 @@
 /* Common optional effects. Old skills delegate to their existing implementation. */
 (()=>{
   'use strict';
-  const schema=EmberwildSkillEffects,copy=x=>JSON.parse(JSON.stringify(x)),status=()=>globalThis.__EMBERWILD_STATUS_TEST_API;
+  const schema=EmberwildSkillEffects,copy=x=>JSON.parse(JSON.stringify(x)),status=()=>globalThis.EmberwildStatuses;
   const configured=def=>schema.EFFECTS.includes(def?.effect)&&(def.effect==='revive'||(def.commonEffectKeys||[]).length>0);
   const options=meta=>({...meta,target:meta.commonEffectKeys?.includes('target')?meta.target:undefined});
   const isHero=t=>t&&Object.prototype.hasOwnProperty.call(t,'job');
@@ -61,8 +61,7 @@
     if(effect==='drain')healing(caster,caster,total);
     return true;
   }
-  const baseCast=castPartySkill;
-  castPartySkill=function(h,id,v){
+  EmberwildSteps.wrap('castPartySkill','skill-effect-runtime',baseCast=>function(h,id,v){
     const runtime=coreSkillById(h?.job,id),meta=runtime?.[6]||{},sk=runtime?{name:runtime[0],activation:runtime[1],effect:runtime[5],element:coreSkillElement(h.job,id),maxTargets:meta.maxTargets}:null;
     if(!configured({...meta,effect:sk?.effect}))return baseCast(h,id,v);
     if(!h||h.hp<=0||!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;
@@ -73,7 +72,7 @@
       
       return ok;
     }finally{tracker?.endSkillCast?.(h,id,ok);}
-  };
+  });
   globalThis.EmberwildSkillEffectRuntime={configured,castEnemy(e,sk){const v=enemyBattleStats(e),power=sk.power*(1+effectTotal(e.id,'power'))*(1-Math.min(GAMEPLAY_SETTINGS.combat.caps.weaken,effectTotal(e.id,'weaken')));return cast(e,sk,options(sk.meta||{}),v,power,null);}};
   EmberwildSteps.wrap('validateBalanceConfig','skill-effect-runtime',validateBase=>function(input){
     for(const [job,c] of (input?.classes||[]).entries())for(const [i,sk] of (c.skills||[]).entries()){
@@ -95,8 +94,7 @@
     }
     if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return out;
   });
-  const detailBase=coreSkillDetail;
-  coreSkillDetail=function(job,id,h=state){
+  EmberwildSteps.wrap('coreSkillDetail','skill-effect-runtime',detailBase=>function(job,id,h=state){
     const sk=coreSkillById(job,id),m=sk?.[6]||{};let text=detailBase(job,id,h);
     if(!configured({...m,effect:sk?.[5]}))return text;
     const targets={self:'自己',weakest:'最低生命隊友',allies:'我方全體',enemy:'敵人',enemies:'敵方全體',fallen:'陣亡隊友',fallenAllies:'全體陣亡隊友'};
@@ -108,5 +106,5 @@
     if(damage&&(m.hitCount??1)>1)text+=' · 每目標 '+m.hitCount+' 段（每段完整倍率）';
     if(sk[5]==='revive')text+=' · 恢復最大生命 '+Math.round((m.reviveHpRatio??.25)*100)+'%';
     return text;
-  };
+  });
 })();

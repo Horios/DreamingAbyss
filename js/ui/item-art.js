@@ -196,13 +196,12 @@
     return typeof row?.iconType==='string'&&row.iconType.startsWith('custom:');
   }
 
-  const baseInventoryIcon=globalThis.__EMBERWILD_INVENTORY_ICON;
-  globalThis.__EMBERWILD_INVENTORY_ICON=function(kind,key,fallback,options={}){
+  EmberwildSteps.wrap('__EMBERWILD_INVENTORY_ICON','item-art',baseInventoryIcon=>function(kind,key,fallback,options={}){
     if(hasCustomEditorSvg(kind,key)&&baseInventoryIcon)return baseInventoryIcon(kind,key,fallback,options);
     const file=resolveFile(kind,key,options?.gear);
     if(file)return imgHTML(file);
     return baseInventoryIcon?baseInventoryIcon(kind,key,fallback,options):'';
-  };
+  });
 
   const P=globalThis.__EMBERWILD_ITEM_PRESENTATION;
   if(P&&typeof P.icon==='function'){

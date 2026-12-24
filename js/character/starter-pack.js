@@ -225,14 +225,6 @@
     }
   });
 
-  const starterResetBase=resetBalanceJSON;
-  resetBalanceJSON=function(){
-    const result=starterResetBase();
-    starterPacks=defaultStarterPacks();
-    starterPackItems=CLASSES.map(()=>[]);
-    return result;
-  };
-
   function starterGearOwner(g){
     if(!g?.starterPack)return null;
     const members=party?.members||[];
@@ -260,8 +252,7 @@
   // Starter gear does not grow with the owner's level.
   function growthLevels(){return 0;}
 
-  const starterItemFormBase=itemForm;
-  itemForm=function(g){
+  EmberwildSteps.wrap('itemForm','starter-pack',starterItemFormBase=>function(g){
     const base=starterItemFormBase(g);
     const meta=normalizeExistingStarterMeta(g);
     if(!base||!meta)return base;
@@ -277,14 +268,14 @@
     }
     out.fixedEffects=effects;
     return out;
-  };
+  });
 
   // Keep growth in the same source ledger as all other equipment effects.
   // Read the original fixed-effect count so grown effects are not counted twice.
   globalThis.equipmentStarterGrowthSources=function(g){
     const meta=normalizeExistingStarterMeta(g);
     if(!meta)return null;
-    const original=starterItemFormBase(g),owner=starterGearOwner(g),growth=meta.growth;
+    const original=EmberwildSteps.below('itemForm','starter-pack')(g),owner=starterGearOwner(g),growth=meta.growth;
     return {
       baseCount:(Array.isArray(meta.fixedEffects)?meta.fixedEffects:original?.fixedEffects||[]).length,
       effects:growth.effects||[],
@@ -294,11 +285,10 @@
   };
 
   {
-    const starterNameHTMLBase=equipmentNameHTML;
-    equipmentNameHTML=function(g){
+    EmberwildSteps.wrap('equipmentNameHTML','starter-pack',starterNameHTMLBase=>function(g){
       const html=starterNameHTMLBase(g);
       return g?.starterPack?html.replace('class="enhanced-name ','class="enhanced-name starter-equipment-name '):html;
-    };
+    });
   }
 
   if(!document.getElementById('starter-pack-runtime-style')){
@@ -316,20 +306,18 @@
   }
 
   {
-    const starterRerollBase=reroll;
-    reroll=function(id){
+    EmberwildSteps.wrap('reroll','starter-pack',starterRerollBase=>function(id){
       const g=typeof findGear==='function'?findGear(id):null;
       if(g?.starterPack)return toast(starterLockedMessage());
       return starterRerollBase(id);
-    };
+    });
   }
   {
-    const starterAutoRerollBase=autoReroll;
-    autoReroll=function(id,targetRank){
+    EmberwildSteps.wrap('autoReroll','starter-pack',starterAutoRerollBase=>function(id,targetRank){
       const g=typeof findGear==='function'?findGear(id):null;
       if(g?.starterPack)return toast(starterLockedMessage());
       return starterAutoRerollBase(id,targetRank);
-    };
+    });
   }
 
   function createStarterGear(job,position,entry){

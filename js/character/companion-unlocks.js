@@ -1,7 +1,7 @@
 /* Catalog rules are global; achievements, tickets and unlocks belong to one player save. */
 (()=>{
   const model=EmberwildCompanionSkills,A=EmberwildAchievements,copy=A.copy||((x)=>JSON.parse(JSON.stringify(x)));
-  const plans=()=>__EMBERWILD_COMPANION_TEST_API.plans,validateProgress=model.validateUnlockProgress;
+  const plans=()=>EmberwildCompanionRuntime.plans,validateProgress=model.validateUnlockProgress;
   const catalog=()=>{const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;if(!cache)return A.catalog(GAMEPLAY_SETTINGS.maps.catalog);return cache.achievements??=A.catalog(GAMEPLAY_SETTINGS.maps.catalog);};
   /* Only the story hands out companion tickets (艾琳 at the start, 洛恩 after the caravan story). Achievements no
      longer mail tickets and the shop no longer offers them, whatever a companion's unlock rule says. Tickets already held
@@ -17,7 +17,7 @@
       const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE,key=cache?JSON.stringify([playerHero().won,party.members.map(h=>[memberKey(h),h.companionId]),progress.unlocked,a.eliteKills,a.bossKills]):null;
       if(cache?.achievementOwner===party&&cache.achievementKey===key)return;
       for(const h of party.members.slice(1))if(h.companionId!==undefined&&!progress.unlocked.includes(h.companionId))progress.unlocked.push(h.companionId);
-      MAPS.forEach((m,i)=>{if(solo.canVisit(i,playerHero())&&!progress.regions.includes(i))progress.regions.push(i);});
+      MAPS.forEach((m,i)=>{if(mapUnlocked(i,playerHero())&&!progress.regions.includes(i))progress.regions.push(i);});
       const completed=new Set(a.completed);
       for(const entry of catalog()){
         const value=entry.kind==='open'?Number(progress.regions.includes(entry.mapIndex)):(entry.kind==='elite'?a.eliteKills:a.bossKills)[entry.mapIndex]||0;
@@ -45,19 +45,16 @@
     for(const [old,id] of Object.entries(LEGACY_TICKETS))if(Object.hasOwn(achievements.tickets,old)){achievements.tickets[id]=Math.min(999,(achievements.tickets[id]||0)+achievements.tickets[old]);delete achievements.tickets[old];}out.companionUnlocks=progress;out.achievements=achievements;out.mailbox=A.validateMailbox(raw?.mailbox);
     for(const m of out.mailbox.messages)for(const item of m.attachments)if(item.type==='gear'){
       globalThis.migrateSlimEquipmentForms?.([item.gear]);
-      solo.validateSave({...copy(out.members[0]),bag:[copy(item.gear)],equipped:Array(5).fill(null)},{companion:true});
+      validateSave({...copy(out.members[0]),bag:[copy(item.gear)],equipped:Array(5).fill(null)},{companion:true});
       const meta=item.gear.starterPack;
       if(meta&&(meta.baseAttack!==undefined&&(!Number.isFinite(meta.baseAttack)||meta.baseAttack<0||meta.baseAttack>10000)))throw Error('信箱武器基礎攻擊無效');
     }
     return out;});
   EmberwildSteps.wrap('packParty','companion-unlocks',basePack=>function(){syncUnlocks();return {...basePack(),companionUnlocks:copy(party.companionUnlocks),achievements:copy(party.achievements),mailbox:copy(party.mailbox)};});
-  const baseSave=save;
-  save=function(...args){syncUnlocks();const result=baseSave(...args);if(result===true)flushMailNotice();return result;};
+  EmberwildSteps.wrap('save','companion-unlocks',baseSave=>function(...args){syncUnlocks();const result=baseSave(...args);if(result===true)flushMailNotice();return result;});
   EmberwildSteps.wrap('loadParty','companion-unlocks',baseLoad=>function(...args){const out=baseLoad(...args);selectedMail=null;announced.clear();for(const m of party?.mailbox?.messages||[])announced.add(m.id);syncUnlocks();return out;});
-  const baseStart=start;
-  start=function(...args){selectedMail=null;announced.clear();return baseStart(...args);};
-  const baseReward=rewardGroupKill;
-  rewardGroupKill=function(e){
+  EmberwildSteps.wrap('start','companion-unlocks',baseStart=>function(...args){selectedMail=null;announced.clear();return baseStart(...args);});
+  EmberwildSteps.wrap('rewardGroupKill','companion-unlocks',baseReward=>function(e){
     if(!e||e.rewarded||!party)return baseReward(e);
     syncUnlocks();const a=party.achievements,before=a.completed.length,beforeMail=party.mailbox.serial,region=e.region??party.map;
     if(Number.isInteger(region)&&MAPS[region]){
@@ -65,7 +62,7 @@
       if(e.kind==='boss')a.bossKills[region]=Math.min(1e12,(a.bossKills[region]||0)+1); // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
     }
     const out=baseReward(e);syncUnlocks();globalThis.__EMBERWILD_TEAMS?.refreshUnlocks?.();if(a.completed.length>before||party.mailbox.serial>beforeMail)save();return out;
-  };
+  });
   /* There is no recruiting page. A companion joins only by using its ticket from the bag (背包 → 特殊): the ticket
      is spent and the companion joins at once. A ticket for a companion already in the party turns into gold. The story
      hands out the first two tickets (艾琳 at the start, 洛恩 after the caravan story); grantCompanionTicket adds one. */
@@ -88,17 +85,12 @@
   };
   const candidates=()=>!EXTRA_TICKET_SOURCES?[]:plans().filter(p=>p.availability==='visible'&&p.unlockCondition.type==='ticket'&&!companionUnlocked(p.id)&&!companionTicketCount(p.id)&&!companionPendingMail(p.id));
   globalThis.hasCompanionRecruitmentOffers=()=>!!party&&candidates().length>0;
-  const baseGenerate=generateMarket;
-  generateMarket=function(){const market=baseGenerate();for(const p of candidates()){if(market.offers.length>=100)break;const c=p.unlockCondition;if(Math.random()<c.chance)market.offers.push({id:`${market.serial}-${market.offers.length}`,kind:'material',key:`夥伴招募券-${p.id}`,qty:1,price:c.price,sold:false,ruleId:`companion-recruit-${p.id}`});}return market;};
+  EmberwildSteps.wrap('generateMarket','companion-unlocks',baseGenerate=>function(){const market=baseGenerate();for(const p of candidates()){if(market.offers.length>=100)break;const c=p.unlockCondition;if(Math.random()<c.chance)market.offers.push({id:`${market.serial}-${market.offers.length}`,kind:'material',key:`夥伴招募券-${p.id}`,qty:1,price:c.price,sold:false,ruleId:`companion-recruit-${p.id}`});}return market;});
   // An offer left in a saved market from before v0.179 is no longer shown or sold.
   function ticketPlan(o){return EXTRA_TICKET_SOURCES&&o?.ruleId?.startsWith('companion-recruit-')?plans().find(p=>p.id===o.ruleId.slice(18)&&p.availability==='visible'&&p.unlockCondition.type==='ticket'&&o.kind==='material'&&o.key===`夥伴招募券-${p.id}`&&o.qty===1&&o.price===p.unlockCondition.price):null;}
-  const baseCards=marketCards;
-  marketCards=function(){const extra=(party.market?.offers||[]).map(o=>{const p=ticketPlan(o);if(!p)return '';const done=o.sold||companionUnlocked(p.id)||companionTicketCount(p.id)||companionPendingMail(p.id);return `<article class="shop-product-row icon-product random-shop-row">${itemSlotHTML('item','companion-ticket-'+p.id,{count:1,context:'shop',detailLabel:'商品數量',price:globalThis.shopPayablePrice?.(o.price)??o.price,shopType:'market',shopId:o.id,sold:done,soldLabel:'已取得'})}</article>`;}).join('');const base=baseCards();return (extra&&base.includes('本批沒有隨機商品')?'':base)+extra;};
-  const baseBuy=buyMarketOffer;
-  buyMarketOffer=function(id){const o=party?.market?.offers.find(o=>o.id===id);if(!o?.ruleId?.startsWith('companion-recruit-'))return baseBuy(id);const p=ticketPlan(o);if(!p||o.sold||companionUnlocked(p.id)||companionTicketCount(p.id)||companionPendingMail(p.id))return;const price=globalThis.shopPayablePrice?.(o.price)??o.price;if(state.gold<price)return toast('金幣不足');const gold=state.gold,old=copy(party.achievements);state.gold-=price;o.sold=true;party.achievements.tickets[p.id]=1;if(!save()){state.gold=gold;o.sold=false;party.achievements=old;return;}render();toast(`${p.name}招募券已放入背包，使用後解鎖`);};
-  const baseInventory=accountItemsView;
+  EmberwildSteps.wrap('marketCards','companion-unlocks',baseCards=>function(){const extra=(party.market?.offers||[]).map(o=>{const p=ticketPlan(o);if(!p)return '';const done=o.sold||companionUnlocked(p.id)||companionTicketCount(p.id)||companionPendingMail(p.id);return `<article class="shop-product-row icon-product random-shop-row">${itemSlotHTML('item','companion-ticket-'+p.id,{count:1,context:'shop',detailLabel:'商品數量',price:globalThis.shopPayablePrice?.(o.price)??o.price,shopType:'market',shopId:o.id,sold:done,soldLabel:'已取得'})}</article>`;}).join('');const base=baseCards();return (extra&&base.includes('本批沒有隨機商品')?'':base)+extra;});
+  EmberwildSteps.wrap('buyMarketOffer','companion-unlocks',baseBuy=>function(id){const o=party?.market?.offers.find(o=>o.id===id);if(!o?.ruleId?.startsWith('companion-recruit-'))return baseBuy(id);const p=ticketPlan(o);if(!p||o.sold||companionUnlocked(p.id)||companionTicketCount(p.id)||companionPendingMail(p.id))return;const price=globalThis.shopPayablePrice?.(o.price)??o.price;if(state.gold<price)return toast('金幣不足');const gold=state.gold,old=copy(party.achievements);state.gold-=price;o.sold=true;party.achievements.tickets[p.id]=1;if(!save()){state.gold=gold;o.sold=false;party.achievements=old;return;}render();toast(`${p.name}招募券已放入背包，使用後解鎖`);});
   // Recruitment tickets are listed in the item tab's ticket block (shop-inventory.js).
-  accountItemsView=function(){syncUnlocks();return baseInventory();};
 
   let selectedMail=null;
   const unclaimedMail=()=>party?.mailbox?.messages.filter(m=>!m.claimed)||[];
@@ -187,5 +179,5 @@
     return heading('ACHIEVEMENTS / 玩家成就','成就',`<span class="tag">達成 ${all.filter(x=>done.has(x.id)).length} / ${all.length}</span>`)+`<section class="panel"><p class="small">各地區獨立計數，各難度合計；菁英與 BOSS 每 50 隻一階，最高 1000。終局首領計入 BOSS。成就僅記錄達成進度。</p><div class="achievement-filters">${select('region',regionFilter,[['all','全部地區'],...MAPS.map((m,i)=>[String(i),m.name])])}${select('kind',kindFilter,[['all','全部類型'],['open','地區開放'],['elite','菁英擊殺'],['boss','BOSS 擊殺']])}${select('status',statusFilter,[['all','全部狀態'],['done','已達成'],['pending','未達成']])}</div><div class="achievement-list">${rows.map(x=>{const count=x.kind==='open'?Number(party.companionUnlocks.regions.includes(x.mapIndex)):(x.kind==='elite'?a.eliteKills:a.bossKills)[x.mapIndex]||0,target=x.kind==='open'?1:x.count;return `<article class="achievement-row ${done.has(x.id)?'done':''}" data-achievement="${x.id}"><div><b>${esc(x.name)}</b><span class="small">${done.has(x.id)?'已達成':'未達成'} · ${Math.min(count,target)} / ${target}</span><progress max="${target}" value="${Math.min(count,target)}" aria-label="${esc(x.name)}進度"></progress></div></article>`;}).join('')||'<p class="empty">沒有符合篩選的成就。</p>'}</div></section>`;
   };
   EmberwildSteps.wrap('applyBalanceConfig','companion-unlocks',baseApply=>function(input,options={}){const before=JSON.stringify(plans().map(p=>[p.id,p.availability,p.unlockCondition])),out=baseApply(input,{persist:false});syncUnlocks();if(party&&before!==JSON.stringify(plans().map(p=>[p.id,p.availability,p.unlockCondition])))party.market=generateMarket();if(options.persist!==false){localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(party)save();}if(state)render();return out;});
-  globalThis.__EMBERWILD_COMPANION_UNLOCK_TEST={validateProgress,syncUnlocks,ticketPlan,catalog};
+  globalThis.EmberwildCompanionUnlocks={sync:syncUnlocks};
 })();

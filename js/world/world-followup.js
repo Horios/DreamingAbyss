@@ -1,15 +1,7 @@
-
-/* Compatibility fixes for dynamic maps with small custom monster pools. */
-(function installWorldRuntimeFollowupFixes(){
-  // The commission board promises three commissions. Custom maps may have only
-  // one or two normal monsters, so cycle the available pool instead of silently
-  // producing fewer tasks.
-
-  // Saves are first hydrated before this late dynamic-world module exists. A save
-  // made while standing on a newly added map would therefore fail the early
-  // MAPS-length validation on the next reload. Migrate map-dependent fields and
-  // hydrate once more after the dynamic map catalog is installed.
-  function migrateWorldSaveForCurrentMaps(raw){
+/* 讀檔前修正存檔中與地圖有關的欄位。 */
+(function(){
+  // 存檔中的地圖可能已不存在或尚未開放，讀檔前先修正與地圖有關的欄位。
+  globalThis.migrateWorldSave=function(raw){
     const d=EmberwildSaveIds.prepareLegacy(JSON.parse(JSON.stringify(raw)),skillSaveTables().maps,skillSaveTables().jobs,skillSaveTables().forms);
     const validMap=i=>Number.isInteger(i)&&i>=0&&i<MAPS.length;
     const validBoardTask=q=>q&&validMap(q.map)&&EmberwildCommissions.validSource(q,MAPS);
@@ -22,12 +14,10 @@
       const hero=Array.isArray(d.members)?d.members[0]:null,usable=i=>validMap(i)&&!!hero&&mapUnlocked(i,hero,d);
       if(!usable(d.map)){const fallback=MAPS.findIndex((_,i)=>usable(i));d.map=fallback>=0?fallback:0;}
       if(Array.isArray(d.members))for(const h of d.members)h.map=d.map;
-
     }else{
       scrubHero(d);if(!validMap(d.map))d.map=0;
     }
     if(Array.isArray(d.pendingGearLoot))d.pendingGearLoot.forEach(scrubGear);
     return d;
-  }
-  migrateWorldSave=migrateWorldSaveForCurrentMaps;
+  };
 })();

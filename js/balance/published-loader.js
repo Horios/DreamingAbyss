@@ -201,9 +201,7 @@
       if(typeof backToTitle==='function')backToTitle();else render();
       if(firstError)toast('存檔未能載入：'+firstError+'；可匯入備份。');
     }
-    const importBase=importBalanceJSON;
-    importBalanceJSON=async ev=>{const result=await importBase(ev);if(result){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(exportableBalance());if(preview)localStorage.setItem(key+'-published-base',version);}return result;};
-    const resetBase=resetBalanceJSON;resetBalanceJSON=()=>{const result=resetBase();if(result!==false){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(published.value)));localStorage.removeItem(key);localStorage.removeItem(key+'-published-base');toast('已恢復目前發布版本的平衡資料');}return result;};
+    EmberwildSteps.wrap('importBalanceJSON','published-loader',importBase=>async ev=>{const result=await importBase(ev);if(result){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(exportableBalance());if(preview)localStorage.setItem(key+'-published-base',version);}return result;});
     globalThis.__EMBERWILD_BALANCE_READY=true;
     if(recoveredBackup)toast('主要存檔無法載入，已讀取上一份備份；原始資料保留');
     else if(recoveredVerified)toast('主要存檔與備份都無法載入，已讀取上次成功開機時的存檔；原始資料保留');

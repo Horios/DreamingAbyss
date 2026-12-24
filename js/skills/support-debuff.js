@@ -43,11 +43,11 @@
   // Keep support effects self-contained so imported JSON immediately gains the new semantics.
   castSupport=function(h,index){
     const sk=normalizeSupportDebuffSkill(SUPPORT[h.job][index]);
-    let targets=sk.target==='allies'?living().map(heroKey):sk.target==='weakest'?[heroKey([...living()].sort((a,b)=>a.hp/solo.stats(a).hp-b.hp/solo.stats(b).hp)[0])]:sk.target==='enemies'?foes.filter(e=>e.hp>0).map(e=>e.id):[foes.find(enemyAvailableForSingleTarget)?.id];
+    let targets=sk.target==='allies'?living().map(heroKey):sk.target==='weakest'?[heroKey([...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0])]:sk.target==='enemies'?foes.filter(e=>e.hp>0).map(e=>e.id):[foes.find(enemyAvailableForSingleTarget)?.id];
     for(const target of targets.filter(Boolean)){
       effects=effects.filter(e=>!((e.sourceKey??e.source)===memberKey(h)&&e.skill===index&&e.target===target));
       effects.push({source:h.job,sourceKey:memberKey(h),skill:index,target,kind:sk.kind,element:sk.element,value:sk.kind==='regen'?healingAmount(h,supportAmount(h.job,index)):supportAmount(h.job,index),until:partyClock+Math.max(0,Math.round(sk.duration)),name:sk.name});
-      if(sk.kind==='regen'){const ally=party.members.find(a=>heroKey(a)===target);if(ally){const before=ally.hp;ally.hp=Math.min(solo.stats(ally).hp,ally.hp+healingAmount(h,solo.stats(ally).hp*supportAmount(h.job,index)));const recovered=Math.max(0,ally.hp-before);if(recovered>0)recordCombatContribution(h,'healing',recovered);}}
+      if(sk.kind==='regen'){const ally=party.members.find(a=>heroKey(a)===target);if(ally){const before=ally.hp;ally.hp=Math.min(stats(ally).hp,ally.hp+healingAmount(h,stats(ally).hp*supportAmount(h.job,index)));const recovered=Math.max(0,ally.hp-before);if(recovered>0)recordCombatContribution(h,'healing',recovered);}}
     }
     note(characterName(h)+'施放 '+sk.name+' · '+Math.round(sk.duration)+' 回合');
   };
@@ -99,7 +99,6 @@
     const combatText=sk.kind==='followup'?` · 基礎暴率 +${Number((sk.baseCritRate*100).toFixed(1))}% · 基礎暴傷 ${Number((sk.baseCritDamage*100).toFixed(1))}% · 防穿 +${Number(sk.defensePenetration.toFixed(2))} · 防無 +${Number((sk.defenseIgnore*100).toFixed(1))}%`:'';
     return `${elementText}目標 ${TARGET_NAMES[sk.target]} · ${supportEffectDescription(sk,value)}${combatText} · 持續 ${Math.round(sk.duration)} 戰鬥回合 · 冷卻 ${cd} 回合 · 需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}`;
   };
-
 
   EmberwildSteps.wrap('validateBalanceConfig','support-debuff',debuffValidateBalanceBase=>function(input){
       const copy=JSON.parse(JSON.stringify(input));

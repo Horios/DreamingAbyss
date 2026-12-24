@@ -26,8 +26,7 @@
   for(const m of GAMEPLAY_SETTINGS.maps?.catalog||[])m.bossChance=0;
 
   {
-    const base=normalizeGameplaySettings;
-    normalizeGameplaySettings=function(input){
+    EmberwildSteps.wrap('normalizeGameplaySettings','manual-boss',base=>function(input){
       const prepared=clone(input||{});prepared.monsters??={};
       prepared.monsters.encounter={...(prepared.monsters.encounter||{}),bossChance:0};
       prepared.monsters.bossMeter={...clone(GAMEPLAY_SETTINGS_DEFAULTS.monsters.bossMeter),...(prepared.monsters.bossMeter||{})};
@@ -37,12 +36,11 @@
       for(const m of cfg.maps?.catalog||[])m.bossChance=0;
       for(const m of cfg.monsters?.catalog||[])normalizeBossStageRow(m);
       return cfg;
-    };
+    });
   }
 
   {
-    const base=validateGameplaySettings;
-    validateGameplaySettings=function(cfg){
+    EmberwildSteps.wrap('validateGameplaySettings','manual-boss',base=>function(cfg){
       cfg=base(cfg);const bm=cfg.monsters?.bossMeter||{};
       if(!Number.isFinite(bm.normalProgress)||bm.normalProgress<=0||!Number.isFinite(bm.eliteMultiplier)||bm.eliteMultiplier<=0||!Number.isFinite(bm.progressPerCharge)||bm.progressPerCharge<=0||!Number.isInteger(bm.maxCharges)||bm.maxCharges<1||bm.maxCharges>1000||!Number.isInteger(bm.maxStageEnemies)||bm.maxStageEnemies<1||bm.maxStageEnemies>100)throw Error('BOSS 進度規則無效');
       for(const row of cfg.monsters?.catalog||[]){
@@ -51,7 +49,7 @@
       }
       const issues=EmberwildMonsterDesign.stageIssues(cfg.maps.catalog,cfg.monsters.catalog,bm.maxStageEnemies);if(issues.length)throw Error(issues.join("\n"));
       return cfg;
-    };
+    });
   }
 
   function normalizeProgressEntry(raw){
@@ -77,15 +75,14 @@
   }
 
   const normalizeDefeatAction=v=>v==='retry'?'retry':'explore';
-  {const base=createParty;createParty=function(hero){const p=base(hero);p.bossProgress={};p.bossChallenge=null;p.bossDefeatAction='explore';return p;};}
+  {EmberwildSteps.wrap('createParty','manual-boss',base=>function(hero){const p=base(hero);p.bossProgress={};p.bossChallenge=null;p.bossDefeatAction='explore';return p;});}
   EmberwildSteps.wrap('validateParty','manual-boss',base=>function(data){const p=base(data);p.bossProgress=normalizeBossProgress(data?.bossProgress);p.bossChallenge=normalizeChallenge(data?.bossChallenge);p.bossDefeatAction=normalizeDefeatAction(data?.bossDefeatAction);return p;});
   EmberwildSteps.wrap('packParty','manual-boss',base=>function(){const out=base();if(party){out.bossProgress=normalizeBossProgress(party.bossProgress);out.bossChallenge=normalizeChallenge(party.bossChallenge);out.bossDefeatAction=normalizeDefeatAction(party.bossDefeatAction);}return out;});
   globalThis.setBossDefeatAction=function(mode){if(!party)return false;party.bossDefeatAction=normalizeDefeatAction(mode);save();render();return true;};
 
   function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
   {
-    const base=makeBaseEnemy;
-    makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){
+    EmberwildSteps.wrap('makeBaseEnemy','manual-boss',base=>function(map=state.map,h=state,rng=Math.random){
       const mc=mapConfig(map);if(!mc)return base(map,h,rng);
       const runtime=MAPS[map],cat=monsterCatalog(),normals=cat.filter(m=>m.mapIndex===map&&EmberwildMonsterDesign.roaming(m)),elites=normals.filter(m=>m.kind==='normal'&&m.eliteEnabled!==false);
       if(!normals.length)throw Error('地圖沒有啟用中的普通怪物：'+runtime.name);
@@ -93,7 +90,7 @@
       const maxLv=runtime.max,lv=runtime.min+Math.floor(rng()*Math.max(1,maxLv-runtime.min+1));
       const {hp,atk,def}=EmberwildProgression.baseMonsterStats(GAMEPLAY_SETTINGS,lv,kind,row);
       return {name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,hp,maxhp:hp,atk,def,kind,turn:0,monsterId:row.id,maxDrops:row.maxDrops,element:row.element,race:row.race};
-    };
+    });
   }
 
   function addBossProgress(e){
@@ -105,7 +102,7 @@
     if(entry.charges>=bm.maxCharges)entry.progress=0;entry.progress=Math.max(0,Math.round(entry.progress*1000)/1000);
     if(gained)note(`BOSS 挑戰次數 +${gained}（目前 ${entry.charges}/${bm.maxCharges}）`);
   }
-  {const base=rewardGroupKill;rewardGroupKill=function(e){const eligible=!!e&&!e.rewarded,result=base(e);if(eligible&&e.rewarded)addBossProgress(e);return result;};}
+  {EmberwildSteps.wrap('rewardGroupKill','manual-boss',base=>function(e){const eligible=!!e&&!e.rewarded,result=base(e);if(eligible&&e.rewarded)addBossProgress(e);return result;});}
 
   function enemyFromStageRow(row,mi,h,kind,order){
     const runtime=MAPS[mi],mode=h.difficulty||0;
@@ -126,7 +123,7 @@
     for(const spec of rows)for(let i=0;i<spec.count;i++){const e=enemyFromStageRow(spec.row,mi,weak,spec.kind,spec.order);e.id='foe-'+uid();e.rewarded=false;foes.push(e);}
     enemy=foes.find(e=>e.hp>0)||null;if(typeof beginBattleStatistics==='function')beginBattleStatistics();note(`BOSS 關卡開始：${foes.length} 隻敵人。`);return true;
   }
-  {const base=spawnGroup;spawnGroup=function(){if(party?.bossChallenge?.active&&spawnBossStage())return;return base();};}
+  {EmberwildSteps.wrap('spawnGroup','manual-boss',base=>function(){if(party?.bossChallenge?.active&&spawnBossStage())return;return base();});}
 
   globalThis.startBossChallenge=function(){
     if(!party||party.bossChallenge?.active)return;const mc=mapConfig(party.map),entry=bossProgressEntry(party.map);
@@ -136,7 +133,7 @@
   globalThis.leaveBossChallenge=function(){
     if(!party?.bossChallenge?.active)return;const mi=party.bossChallenge.mapIndex;party.bossChallenge=null;resetEncounter();refillParty();running=true;note(`已離開 ${MAPS[mi]?.name||'目前地圖'} 的 BOSS 關卡，保留全部挑戰次數並返回一般探索。`);save();render();
   };
-  {const base=chooseMap;chooseMap=function(mi){if(party?.bossChallenge?.active&&mi!==party.map)party.bossChallenge=null;return base(mi);};}
+  {EmberwildSteps.wrap('chooseMap','manual-boss',base=>function(mi){if(party?.bossChallenge?.active&&mi!==party.map)party.bossChallenge=null;return base(mi);});}
 
   function completeAttempt(){
     const ch=party?.bossChallenge;if(!ch?.active||!ch.stagePaid)return;const mi=ch.mapIndex,entry=bossProgressEntry(mi);
@@ -155,7 +152,6 @@
   EmberwildSteps.wrap('battleView','manual-boss',base=>function(){let html=base();if(!party)return html;const active=party.bossChallenge?.active&&party.bossChallenge.mapIndex===party.map;if(active){const total=(mapConfig(party.map).bossStageMode==='random'?mapConfig(party.map).bossStageRandomCount:configuredBossStageRows(party.map,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0));html=html.replace(/群怪 · [^<]+/,`BOSS 關卡 · ${total} 隻`);}const p=panel(party.map),mark='<div class="text-battle-layout">';return html.includes(mark)?html.replace(mark,p+mark):p+html;});
 
   EmberwildSteps.wrap('exportableBalance','manual-boss',base=>function(){const out=base();out.notes=[...(out.notes||[]),'一般地圖不再隨機遭遇 BOSS；普通／菁英擊殺累積 monsters.bossMeter 進度，滿 progressPerCharge 後增加 1 次 BOSS 挑戰。','一般地圖 BOSS 關卡以 bossStageCount / bossStageElite / bossStageOrder 自訂隨從；BOSS 可配置多種變體；maps.catalog.bossStageMode=fixed/random，隨機模式以 bossStageRandomCount 決定出場數，依 spawnWeight 抽取且至少包含一名 BOSS。'];return out;});
-
 
   try{
     GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();

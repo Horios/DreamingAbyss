@@ -68,7 +68,6 @@
     modal.scrollTop = scrollTop;
   }
 
-
   // Hook into render() so tab === 'town' renders townView() and crafting/shop get the facility tabs.
   // page-trail.js, the outermost render wrapper, keeps the scroll position while the same facility is redrawn.
   EmberwildSteps.wrap('render','town-hub',baseRender=>function (...args) {
@@ -98,12 +97,11 @@
   });
 
   // Hook setTab so 'statistics' opens the battlefield statistics modal and 'town' opens its default facility.
-  const baseSetTab = setTab;
-  setTab = function (id, ...rest) {
+  EmberwildSteps.wrap('setTab','town-hub',baseSetTab=>function (id, ...rest) {
     if (id === 'statistics') return openBattleStatisticsModal();
     if (id === 'town') townSubMode = TOWN_DEFAULT;
     return baseSetTab(id, ...rest);
-  };
+  });
 
   // Inject top-right "戰鬥統計" button in the battlefield toolbar & remove duplicate battlefield controls
   // (difficulty lives in destination bar; guide lives in header; auto-heal settings live in 冒險配置).
@@ -126,13 +124,12 @@
 
   // Hide inline combatContributionPanel inside expedition controls (it now lives cleanly inside the top-right 戰鬥統計 modal).
   {
-    const rawContribPanel = combatContributionPanel;
-    combatContributionPanel = function () {
+    EmberwildSteps.wrap('combatContributionPanel','town-hub',rawContribPanel=>function () {
       if (isStatsModalOpen() || globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL) {
         return rawContribPanel();
       }
       return '';
-    };
+    });
     const origBuild = buildBattleStatisticsModalHTML;
     globalThis.openBattleStatisticsModal = function () {
       if (!party || !state || globalThis.isEmberwildTitleOpen?.()) return false;
@@ -154,8 +151,7 @@
     };
   }
 
-  const baseCloseModal = closeModal;
-  closeModal = function (...args) {
+  EmberwildSteps.wrap('closeModal','town-hub',baseCloseModal=>function (...args) {
     const modal = $('modal');
     if (modal?.dataset?.view === 'battle-statistics') {
       delete modal.dataset.view;
@@ -163,14 +159,13 @@
       statsModalHTML = '';
     }
     return baseCloseModal(...args);
-  };
+  });
 
-  const baseAfter = globalThis.__EMBERWILD_AFTER_RENDER;
-  globalThis.__EMBERWILD_AFTER_RENDER = function (...args) {
-    baseAfter?.(...args);
+  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','town-hub',baseAfter=>function (...args) {
+    baseAfter(...args);
     if (isStatsModalOpen()) {
       globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL = true;
       try { refreshBattleStatisticsModal(); } finally { globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL = false; }
     }
-  };
+  });
 })();

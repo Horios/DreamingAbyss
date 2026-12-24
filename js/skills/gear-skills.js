@@ -172,8 +172,7 @@
     }
     return gained;
   };
-  const basicBase=performHeroBasic;
-  performHeroBasic=function(h){
+  EmberwildSteps.wrap('performHeroBasic','gear-skills',basicBase=>function(h){
     if(h&&h.hp>0&&consumeBlind(heroKey(h))){
       const target=foes.find(enemyAvailableForSingleTarget)||null;
       globalThis.EmberwildBattleEffects?.result('evade',target||h,h,{label:'致盲・未命中'});
@@ -181,10 +180,9 @@
       return;
     }
     return basicBase(h);
-  };
+  });
   const gearSkillScale=h=>Number(globalThis.__EMBERWILD_TALENT_GEAR_SKILL_SCALE?.(h))||1;
-  const castBase=castPartySkill;
-  castPartySkill=function(h,id,v){
+  EmberwildSteps.wrap('castPartySkill','gear-skills',castBase=>function(h,id,v){
     const sk=S()?.byId?.(id);
     if(!sk||!['haste','bind','poison','blind','partyShield'].includes(sk.systemEffect))return castBase(h,id,v);
     if(!S().validCast(h,id,'core'))return false;
@@ -229,12 +227,11 @@
       note(characterName(h)+'・'+sk.name+' → 全隊獲得護盾 '+amount);
     }
     return true;
-  };
+  });
   // Timed attack speed effects (狼奔, 疾行, statuses with an speedPct modifier) add to the permanent total.
-  const statsBase=battleStats;
-  battleStats=function(h){
+  EmberwildSteps.wrap('battleStats','gear-skills',statsBase=>function(h){
     const v=statsBase(h);if(!h||!Object.hasOwn(h,'job'))return v;
     v.speedPct=(Number(v.speedPct)||0)+effectTotal(heroKey(h),HASTE);
     return v;
-  };
+  });
 })();

@@ -2,14 +2,12 @@
 (()=>{
   // Saves drop the XP-curve snapshot fields written before v0.161.
   EmberwildSteps.wrap('packParty','progression-runtime',packBase=>function(){const out=packBase();if(out){delete out.progressionCurveVersion;delete out.progressionXpRequirements;}return out;});
-  const validateBase=validateGameplaySettings;
-  validateGameplaySettings=function(cfg){
+  EmberwildSteps.wrap('validateGameplaySettings','progression-runtime',validateBase=>function(cfg){
     const out=validateBase(cfg);
     for(const [k,v] of Object.entries(out.equipment.baseStats||{}))if(!Number.isFinite(v)||v<0)throw Error('裝備基礎白值 '+k+' 必須為非負有限數值');
     return out;
-  };
-  const referenceBase=balanceReference;
-  balanceReference=function(){
+  });
+  EmberwildSteps.wrap('balanceReference','progression-runtime',referenceBase=>function(){
     const out=referenceBase();out.balancePaths??={};out.legacySettings??={};
     Object.assign(out.balancePaths,{
       'balanceSettings.equipment.baseStats':'各部位固定基礎白值：武器攻擊、防具生命與防禦、副手攻擊與生命（防禦型副手只有防禦）、飾品攻擊與生命。沒有裝備階級。',
@@ -22,5 +20,5 @@
     });
     for(const path of ['classes[].growthPerLevel','classes[].growthSteps','balanceSettings.progression.statsPerLevel','balanceSettings.progression.xpCurve','balanceSettings.progression.xpLevelGap','balanceSettings.progression.levelCaps','balanceSettings.progression.mapAheadAllowance','balanceSettings.rewards.xp','balanceSettings.difficulty.modes[].xpMultiplier','balanceSettings.drops.levelGap','balanceSettings.equipment.dropLevelGap','balanceSettings.monsters.encounter.levelLeadInterval','balanceSettings.combat.levelGapDamagePerLevel'])out.legacySettings[path]={status:'removed',note:'v0.161 移除角色等級與經驗後不再使用。'};
     return out;
-  };
+  });
 })();

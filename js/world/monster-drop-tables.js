@@ -10,20 +10,7 @@ GAMEPLAY_SETTINGS_DEFAULTS.monsters.catalog ??= cloneGameplaySettings(DEFAULT_MO
 GAMEPLAY_SETTINGS_DEFAULTS.drops ??= {};
 GAMEPLAY_SETTINGS_DEFAULTS.drops.entries ??= cloneGameplaySettings(DEFAULT_DROP_ENTRIES);
 
-mergeGameplayShape=function mergeGameplayShapeDrops(def,src,path=''){
-    if(/^drops\.entries\.\d+$/.test(path)&&src&&typeof src==='object')return cloneGameplaySettings(src);
-  if(Array.isArray(def)){
-    const dynamic=path==='monsters.skills'||path==='monsters.catalog'||path==='drops.entries'||/^(drops\.entries\.\d+\.(sources|kinds))$/.test(path);
-    if(dynamic){if(!Array.isArray(src))return cloneGameplaySettings(def);if(!def.length)return cloneGameplaySettings(src);if(/\.(sources|kinds)$/.test(path))return cloneGameplaySettings(src);const template=def[0];return src.map((v,i)=>mergeGameplayShapeDrops(def[i]===undefined?template:def[i],v,path+'.'+i));}
-    return def.map((v,i)=>mergeGameplayShapeDrops(v,Array.isArray(src)?src[i]:undefined,path?path+'.'+i:String(i)));
-  }
-  if(def&&typeof def==='object'){const out={};for(const k of Object.keys(def)){const next=path?path+'.'+k:k;out[k]=mergeGameplayShapeDrops(def[k],src&&typeof src==='object'?src[k]:undefined,next);}return out;}
-  if(typeof def==='number')return typeof src==='number'&&Number.isFinite(src)?src:def;
-  return typeof src===typeof def?src:def;
-};
-
-const dropTableValidateGameplayBase=validateGameplaySettings;
-validateGameplaySettings=function(cfg){
+EmberwildSteps.wrap('validateGameplaySettings','monster-drop-tables',dropTableValidateGameplayBase=>function(cfg){
   cfg=dropTableValidateGameplayBase(cfg);
   const elements=new Set(Object.keys(ELEMENTS)),races=new Set(Object.keys(RACES)),monsterKinds=new Set(['normal','elite','boss']);
   if(!Array.isArray(cfg.monsters.catalog)||!cfg.monsters.catalog.length)throw Error('怪物設計清單不可為空');
@@ -42,8 +29,7 @@ validateGameplaySettings=function(cfg){
     if(d.type==='gem'&&gemIndex(d.key)<0)throw Error('寶石掉落 key 需為寶石 id（隨機寶石掉落已移除，請改用地圖寶石池）：'+d.id);if(d.type==='item'&&!(globalThis.__EMBERWILD_VALIDATE_ITEM_IDS||new Set(SHOP.map(x=>x.id))).has(d.key))throw Error('商店道具掉落 key 無效：'+d.id);
   }
   return cfg;
-};
-normalizeGameplaySettings=function(input){return validateGameplaySettings(mergeGameplayShape(GAMEPLAY_SETTINGS_DEFAULTS,input||{}));};
+});
 
 function monsterCatalog(){return Array.isArray(GAMEPLAY_SETTINGS.monsters.catalog)?GAMEPLAY_SETTINGS.monsters.catalog:[];}
 function monsterCatalogEntry(id){return monsterCatalog().find(m=>m.id===id)||null;}
@@ -96,33 +82,21 @@ function rollEnemyItemLoot(e,{voucher=false}={}){
   const firstBossClaim=e.kind==='boss'&&!(party?.etherBossClaims||[]).includes((e.region??party?.map)+':'+(e.difficulty||0));
   if(!voucher||!firstBossClaim)awardEther(e);
 }
-globalThis.rollEnemyItemLoot=rollEnemyItemLoot;
 // Replace only the item-drop block; gold/XP/base ore/ether/progression stay as existing reward systems.
-victory=function(){
-  let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],r=GAMEPLAY_SETTINGS.rewards;
-  state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);
-  const gold=EmberwildProgression.enemyGold(GAMEPLAY_SETTINGS,e.lv,e.kind,mode);state.gold+=gold;
-  rollEnemyItemLoot(e);
-  state.hp=Math.min(stats().hp,state.hp+stats().hp*r.postVictoryHeal);state.shield=0;note(`擊敗 ${e.name}（${d.name}）· ${gold} 金幣`);enemy=null;
-  save();
-};solo.victory=victory;
 
 // New affix: increased item-drop chance.
 EXTRA_AFFIX_NAMES[17]='掉寶率';
-const dropRateAffixLabelBase=affixLabel;
-affixLabel=function(a,g){if(a?.type===17)return `掉寶率 +${a.value}%`;return dropRateAffixLabelBase(a,g);};
+EmberwildSteps.wrap('affixLabel','monster-drop-tables',dropRateAffixLabelBase=>function(a,g){if(a?.type===17)return `掉寶率 +${a.value}%`;return dropRateAffixLabelBase(a,g);});
 /* Keep the unified equipment filter model; affix type 17 needs no separate filter override. */
 
 // Save import compatibility for the newer affix types 16/17 while retaining the older validator for all other fields.
-const dropRateValidateSaveBase=validateSave;
-validateSave=function(input,options){
+EmberwildSteps.wrap('validateSave','monster-drop-tables',dropRateValidateSaveBase=>function(input,options){
   const copy=JSON.parse(JSON.stringify(input)),newTypes=new Map();
   for(const g of copy?.bag||[])for(let i=0;i<(g.affix||[]).length;i++){const a=g.affix[i];if(a&&[16,17,18].includes(a.type)){if(!Number.isFinite(a.value)||a.value<0||a.value>RULES.affixMax||!Number.isInteger(a.rank)||a.rank<0||a.rank>3)throw Error('新詞條資料無效');newTypes.set(g.id+':'+i,a.type);a.type=15;}}
   const out=dropRateValidateSaveBase(copy,options);for(const g of out.bag||[])for(let i=0;i<(g.affix||[]).length;i++){const t=newTypes.get(g.id+':'+i);if(t!==undefined)g.affix[i].type=t;}return out;
-};solo.validateSave=validateSave;
+});
 
-const dropTableBalanceReferenceBase=balanceReference;
-balanceReference=function(){const r=dropTableBalanceReferenceBase();r.affixTypes['17']='掉寶率增加：實際機率 = 基礎掉落率 × (1 + 全隊掉寶率加成)，最高 100%';r.balancePaths['balanceSettings.equipment.dropLevelGap']='一般與 BOSS 裝備使用 progression.xpLevelGap 相同的等級差倍率；enabled 控制啟用與否，舊 freeLevels／penaltyPerLevel／minimumMultiplier 僅保留相容，不再參與計算。';r.balancePaths['balance.affixes.extendedValues.dropRateBonus']='各品質「掉寶率」詞條數值，單位為百分比';r.dropAlgorithm='每條符合怪物來源與遭遇種類的掉落規則獨立判定；一般裝備與 BOSS 裝備各乘一次 progression.xpLevelGap 倍率（高 3／5／10 級為 50%／20%／0%），再乘(1+全隊掉寶率加成)，最後封頂100%。一般／菁英怪的素材、鍛鐵（含菁英原本保證的鍛鐵）、粉塵、寶石、藥水、消耗品與信物依 drops.levelGap 衰減；裝備僅套用裝備等級差倍率，BOSS 專屬來源豁免一般掉落懲罰。成功項目超過怪物 maxDrops 時，隨機保留至上限。';return r;};
+EmberwildSteps.wrap('balanceReference','monster-drop-tables',dropTableBalanceReferenceBase=>function(){const r=dropTableBalanceReferenceBase();r.affixTypes['17']='掉寶率增加：實際機率 = 基礎掉落率 × (1 + 全隊掉寶率加成)，最高 100%';r.balancePaths['balanceSettings.equipment.dropLevelGap']='一般與 BOSS 裝備使用 progression.xpLevelGap 相同的等級差倍率；enabled 控制啟用與否，舊 freeLevels／penaltyPerLevel／minimumMultiplier 僅保留相容，不再參與計算。';r.balancePaths['balance.affixes.extendedValues.dropRateBonus']='各品質「掉寶率」詞條數值，單位為百分比';r.dropAlgorithm='每條符合怪物來源與遭遇種類的掉落規則獨立判定；一般裝備與 BOSS 裝備各乘一次 progression.xpLevelGap 倍率（高 3／5／10 級為 50%／20%／0%），再乘(1+全隊掉寶率加成)，最後封頂100%。一般／菁英怪的素材、鍛鐵（含菁英原本保證的鍛鐵）、粉塵、寶石、藥水、消耗品與信物依 drops.levelGap 衰減；裝備僅套用裝備等級差倍率，BOSS 專屬來源豁免一般掉落懲罰。成功項目超過怪物 maxDrops 時，隨機保留至上限。';return r;});
 
 EmberwildSteps.wrap('exportableBalance','monster-drop-tables',dropTableExportableBase=>function(){const out=dropTableExportableBase();out.balance=cloneBalance(GAME_BALANCE);out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out._reference=balanceReference();out.notes=[...(out.notes||[]),'怪物由 balanceSettings.monsters.catalog 管理；掉落規則由 balanceSettings.drops.entries 以 monsterId 指定來源。','掉落規則各自獨立判定，再受怪物 maxDrops 限制。掉寶率詞條為乘算加成：基礎率 × (1 + 全隊掉寶率%)，封頂 100%。'];return out;});
 

@@ -1,6 +1,5 @@
 
 (()=>{
-const STATUS_SCHEMA_VERSION=1;
 const STATUS_TAGS=['modifier'];
 const STATUS_MODIFIER_KINDS=['damageSpread'];
 const STATUS_ELEMENTS=['physical','fire','ice','wind','light','shadow'];
@@ -15,8 +14,22 @@ function statusPolarity(def){
 function normalizeStatusDefinition(raw,index=0){
   raw=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
   const tags=[...new Set((Array.isArray(raw.tags)?raw.tags:[]).filter(x=>STATUS_TAGS.includes(x)))];
-  const modifiers=tags.includes('modifier')?(Array.isArray(raw.modifiers)?raw.modifiers:[]).slice(0,3).map(x=>({kind:STATUS_MODIFIER_KINDS.includes(x?.kind)?x.kind:'damageSpread',value:statusNum(x?.value,0)})):[];
-  return {...(raw.timing?{timing:deepClone(raw.timing)}:{}),polarity:['auto','buff','debuff','neutral'].includes(raw.polarity)?raw.polarity:'auto',id:String(raw.id||('status-'+(index+1))).trim()||('status-'+(index+1)),name:String(raw.name||'未命名狀態').trim()||'未命名狀態',tags,duration:statusInt(raw.duration,1,1,99),modifiers};
+  const modifiers=tags.includes('modifier')?(Array.isArray(raw.modifiers)?raw.modifiers:[]).slice(0,3).map(x=>({kind:STATUS_MODIFIER_KINDS.includes(x?.kind)?x.kind:'damageSpread',value:statusNum(x?.value,0),targets:statusInt(x?.targets,2,1,99)})):[];
+  const out={...(raw.timing?{timing:deepClone(raw.timing)}:{}),polarity:['auto','buff','debuff','neutral'].includes(raw.polarity)?raw.polarity:'auto',id:String(raw.id||('status-'+(index+1))).trim()||('status-'+(index+1)),name:String(raw.name||'未命名狀態').trim()||'未命名狀態',tags,duration:statusInt(raw.duration,1,1,99),modifiers};
+  out.uses=statusInt(raw.uses,0,0,99);out.stackable=raw.stackable===true;
+  if(raw.triggers!==undefined){
+    if(!Array.isArray(raw.triggers)||raw.triggers.length>8)throw Error('狀態事件觸發設定無效');
+    out.triggers=raw.triggers.map(t=>{
+      if(!t||!['targetTurnEnd','targetDeath'].includes(t.event)||!['damage','heal','shield'].includes(t.effect)||!Number.isFinite(t.power)||t.power<0||t.power>100||!['enemies','allies','self','target'].includes(t.target)||!STATUS_ELEMENTS.includes(t.element)||typeof t.allowDeathChain!=='boolean'||!Number.isFinite(t.chainMultiplier)||t.chainMultiplier<0||t.chainMultiplier>100)throw Error('狀態事件積木參數無效');
+      return {event:t.event,effect:t.effect,power:t.power,target:t.target,element:t.element,allowDeathChain:t.allowDeathChain,chainMultiplier:t.chainMultiplier};
+    });
+    if(new Set(out.triggers.map(t=>t.event)).size!==out.triggers.length)throw Error('同一狀態的觸發時機不可重複');
+    out.removeOnTrigger=raw.removeOnTrigger!==false;
+    out.permanent=raw.permanent===true;
+    out.durationClock=raw.durationClock??'target';
+    if(!['target','caster','battle'].includes(out.durationClock))throw Error('狀態持續時間時計無效');
+  }
+  return out;
 }
 function validateStatusDefinition(raw){
   const s=normalizeStatusDefinition(raw),issues=[];
@@ -24,25 +37,16 @@ function validateStatusDefinition(raw){
   if(!s.name)issues.push('缺少狀態名稱');
   if(!Number.isInteger(s.duration)||s.duration<1||s.duration>99)issues.push('持續回合必須介於 1～99');
   if(s.modifiers.length>3)issues.push('增減益最多三種');
+  for(const m of s.modifiers)if(m.kind==='damageSpread'&&(!Number.isInteger(m.targets)||m.targets<1||m.targets>99))issues.push('傷害擴散目標數必須介於 1～99');
   return issues;
 }
-function statusPureSelfTest(){
-  const samples=[
-    {id:'cap-test',name:'上限測試',tags:['modifier'],duration:150,modifiers:[{kind:'damageSpread',value:.1},{kind:'damageSpread',value:.2},{kind:'damageSpread',value:.3},{kind:'damageSpread',value:.4}]},
-    {id:'mark',name:'標記',tags:[],duration:2}
-  ];
-  const normalized=samples.map(normalizeStatusDefinition),issues=normalized.flatMap(validateStatusDefinition);
-  return {schema:STATUS_SCHEMA_VERSION,ok:issues.length===0&&normalized[0].duration===99&&normalized[0].modifiers.length===3,issues,summary:normalized.map(s=>({id:s.id,duration:s.duration,tags:s.tags}))};
-}
 
-const STATUS_TARGETS=['enemy','enemies','self','weakest','allies'];
-const STATUS_TARGET_LABELS={enemy:'目前敵人',enemies:'敵方全體',self:'自己',weakest:'生命比例最低隊友',allies:'我方全體'};
+const STATUS_TARGETS=['enemy','enemies','self','weakest','allies','rankedAllies','rankedEnemies'];
+const STATUS_TARGET_LABELS={enemy:'目前敵人',enemies:'敵方全體',self:'自己',weakest:'生命比例最低隊友',allies:'我方全體',rankedAllies:'依能力排序的我方單位',rankedEnemies:'依能力排序的敵方單位'};
 const STATUS_HERO_ONLY_MODIFIERS=new Set(['damageSpread']);
 function statusAllowedTargetsForDefinition(def){
-  if(!def)return STATUS_TARGETS.slice();
-  const heroOnly=def.modifiers.some(m=>STATUS_HERO_ONLY_MODIFIERS.has(m.kind));
-  if(heroOnly)return ['self','weakest','allies'];
-  return STATUS_TARGETS.slice();
+  const heroOnly=def?.modifiers.some(m=>STATUS_HERO_ONLY_MODIFIERS.has(m.kind));
+  return heroOnly?['self','weakest','allies','rankedAllies']:STATUS_TARGETS.slice();
 }
 let statusDefinitions=[];
 let activeStatuses=[];
@@ -56,6 +60,10 @@ function statusMaxHp(target){return statusIsHero(target)?Math.max(1,Number(stats
 function statusAttack(target){return statusIsHero(target)?Math.max(0,Number(battleStats(target).atk)||0):Math.max(0,Number(target?.atk)||0);}
 function statusDefense(target){return statusIsHero(target)?Math.max(0,Number(battleStats(target).def)||0):Math.max(0,Number(target?.def)||0);}
 function statusApplyShieldAwareDamage(target,amount,bypassShield=false){
+  const visual=globalThis.EmberwildBattleEffects,deal=()=>dealStatusDamage(target,amount,bypassShield);
+  return visual?.capturing?visual.scope({mode:'damage'},deal):deal();
+}
+function dealStatusDamage(target,amount,bypassShield){
   amount=Math.max(0,Math.round(amount));if(amount<=0){globalThis.EmberwildBattleEffects?.result('resolved',target,null,{critical:false});return 0;}
   const before=Math.max(0,Number(target.hp)||0);let hpDamage=amount;
   if(!bypassShield&&statusIsHero(target)){
@@ -69,9 +77,17 @@ function statusApplyShieldAwareDamage(target,amount,bypassShield=false){
 }
 function statusTargetsForSkill(h,meta){
   const mode=STATUS_TARGETS.includes(meta?.statusTarget)?meta.statusTarget:'enemy';
-  if(mode==='self')return [h];if(mode==='allies')return living();if(mode==='weakest'){const xs=[...living()].sort((a,b)=>a.hp/statusMaxHp(a)-b.hp/statusMaxHp(b));return xs.length?[xs[0]]:[];}if(mode==='enemies')return foes.filter(e=>e.hp>0);const e=foes.find(enemyAvailableForSingleTarget);return e?[e]:[];
+  if(mode==='self')return [h];
+  if(mode==='allies')return living();
+  if(mode==='enemies')return foes.filter(e=>e.hp>0);
+  if(mode==='weakest')return [...living()].sort((a,b)=>a.hp/statusMaxHp(a)-b.hp/statusMaxHp(b)).slice(0,1);
+  if(mode==='enemy')return foes.filter(enemyAvailableForSingleTarget).slice(0,1);
+  let pool=mode==='rankedAllies'?living():foes.filter(e=>e.hp>0);if(mode==='rankedAllies'&&meta?.statusTargetIncludeSelf!==true)pool=pool.filter(x=>x!==h);
+  const stat=ADVANCED_STATUS_TARGET_STATS.includes(meta?.statusTargetStat)?meta.statusTargetStat:'attack',order=ADVANCED_STATUS_TARGET_ORDERS.includes(meta?.statusTargetOrder)?meta.statusTargetOrder:'highest';
+  pool=[...pool].sort((a,b)=>{const av=advancedTargetValue(a,stat),bv=advancedTargetValue(b,stat),delta=order==='lowest'?av-bv:bv-av;if(delta)return delta;return String(statusTargetKey(a)).localeCompare(String(statusTargetKey(b)));});
+  return pool.slice(0,1);
 }
-function customStatusSummary(def){return def?'純標記狀態':'未指定狀態';}
+function customStatusSummary(def){const d=normalizeStatusDefinition(def),bits=['純標記狀態'];for(const m of d.modifiers)if(m.kind==='damageSpread')bits.push('單體技能傷害擴散 '+Number((m.value*100).toFixed(2))+'% → 額外 '+m.targets+' 名');if(d.uses>0)bits.push('可觸發 '+d.uses+' 次');bits.push(d.stackable?'可疊加':'不可疊加');return bits.join('；');}
 function customStatusTooltip(def){
  if(!def)return '狀態效果';
  const pct=v=>Number((Math.max(0,Number(v)||0)*100).toFixed(1))+'%';
@@ -81,24 +97,24 @@ function customStatusTooltip(def){
  return bits.join('；')||'狀態效果';
 }
 
-const statusCastBase=castPartySkill;
-castPartySkill=function(h,id,v){
+EmberwildSteps.wrap('castPartySkill','status-maker',statusCastBase=>{
+ const cast=(h,id,v)=>{
   const sk=coreSkillById(h.job,id),meta=sk?.[6];if(!sk||sk[5]!=='applyStatus')return statusCastBase(h,id,v);
   const def=statusById(meta?.statusId);if(!def||!statusAllowedTargetsForDefinition(def).includes(meta?.statusTarget||'enemy'))return false;const targets=statusTargetsForSkill(h,meta).slice(0,meta?.statusMaxTargets??99);if(!targets.length)return false;
   let success=false;for(const target of targets)success=applyCustomStatus(def,h,target)||success;
   return success;
-};
+ };
+ return function(h,id,v){
+  const tracking=beginStatusSkillCast(h,id);let result;
+  try{result=cast(h,id,v);return result;}finally{if(tracking)endStatusSkillCast(h,id,result);}
+ };
+});
 function customStatusRemainingTurns(inst){
-  if(inst.definition?.permanent)return Infinity;
-  return Math.max(0,Math.ceil(inst.definition?.triggers&&inst.definition.durationClock!=='battle'?(inst.remainingTurns??inst.duration):inst.expiresClock-partyClock));
+  return inst.definition.permanent?Infinity:Math.max(0,inst.expiresClock-partyClock);
 }
-const statusCoreDetailBase=coreSkillDetail;
-coreSkillDetail=function(job,id,h=state){const sk=coreSkillById(job,id);if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,id,h);const def=statusById(sk[6]?.statusId),cap=Number(sk[6]?.statusMaxTargets)||99,target=sk[6]?.statusTarget==='enemies'&&cap<99?'敵方最多 '+cap+' 名':STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');};
+EmberwildSteps.wrap('coreSkillDetail','status-maker',statusCoreDetailBase=>function(job,id,h=state){const sk=coreSkillById(job,id);if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,id,h);const def=statusById(sk[6]?.statusId),cap=Number(sk[6]?.statusMaxTargets)||99,target=sk[6]?.statusTarget==='enemies'&&cap<99?'敵方最多 '+cap+' 名':STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');});
 
-{
-  const statusBadgesBase=effectBadges;
-  effectBadges=function(key){let html=statusBadgesBase(key);for(const x of activeStatuses.filter(s=>s.targetKey===key&&partyClock<s.expiresClock)){html+=combatStatusBadge(x.name,customStatusRemainingTurns(x),customStatusTooltip(x.definition),x.definition.permanent?'永久':'');}return html;};
-}
+EmberwildSteps.wrap('effectBadges','status-maker',statusBadgesBase=>function(key){let html=statusBadgesBase(key);for(const x of activeStatuses.filter(s=>s.targetKey===key&&partyClock<s.expiresClock)){html+=combatStatusBadge(x.name,customStatusRemainingTurns(x),customStatusTooltip(x.definition),x.definition.permanent?'永久':'');}return html;});
 
 function attachStatusSkillExtras(raw){
   for(let job=0;job<(raw?.classes||[]).length;job++)for(const src of raw.classes[job]?.skills||[]){
@@ -117,63 +133,24 @@ EmberwildSteps.wrap('applyBalanceConfig','status-maker',statusApplyBase=>functio
 });
 EmberwildSteps.wrap('exportableBalance','status-maker',statusExportBase=>function(){const out=statusExportBase();out.statusDefinitions=deepClone(statusDefinitions);for(let job=0;job<(out.classes||[]).length;job++)for(const sk of out.classes[job]?.skills||[]){const runtime=coreRowFor(job,sk?.id);if(runtime?.[5]==='applyStatus'){sk.effect='applyStatus';sk.statusId=runtime[6]?.statusId||'';sk.statusTarget=STATUS_TARGETS.includes(runtime[6]?.statusTarget)?runtime[6].statusTarget:'enemy';}}out.notes=[...(out.notes||[]),'statusDefinitions 為自訂狀態製作器資料；技能 effect=applyStatus 時以 statusId 引用，statusTarget 決定套用目標。','自訂狀態最多 3 個傷害擴散效果，可加上事件觸發；duration 1～99。'];return out;});
 
-const statusResetEncounterBase=resetEncounter;
-resetEncounter=function(){activeStatuses=[];lastStatusTickClock=-1;return statusResetEncounterBase();};
-const statusSpawnBase=spawnGroup;
-spawnGroup=function(...args){if(!globalThis.DreamingAbyssSecondsCombat?.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);};
-{
-  const statusResetBalanceBase=resetBalanceJSON;
-  resetBalanceJSON=function(){statusDefinitions=[];activeStatuses=[];lastStatusTickClock=-1;return statusResetBalanceBase();};
-}
+EmberwildSteps.wrap('resetEncounter','status-maker',statusResetEncounterBase=>function(){advancedStatusSerial=0;advancedSpreadContext=null;activeStatuses=[];lastStatusTickClock=-1;return statusResetEncounterBase();});
+EmberwildSteps.wrap('spawnGroup','status-maker',statusSpawnBase=>function(...args){if(!globalThis.DreamingAbyssSecondsCombat?.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);});
 
 // A saved balance file may have been loaded by earlier compatibility layers before this extension installed.
 try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.schema===BALANCE_SCHEMA){statusDefinitions=normalizeStatusList(saved.statusDefinitions);attachStatusSkillExtras(saved);}}catch(e){console.warn('自訂狀態資料還原失敗',e);}
 
 /* Ranked targets and counted statuses. */
-for(const mode of ['rankedAllies','rankedEnemies'])if(!STATUS_TARGETS.includes(mode))STATUS_TARGETS.push(mode);
-Object.assign(STATUS_TARGET_LABELS,{rankedAllies:'依能力排序的我方單位',rankedEnemies:'依能力排序的敵方單位'});
 const ADVANCED_STATUS_TARGET_STATS=['attack','defense','maxHp','currentHp','missingHp','shield','level','crit'];
 const ADVANCED_STATUS_TARGET_ORDERS=['highest','lowest'];
 const PAIN_SPREAD_STATUS_ID='pain-spread';
 const PAIN_SPREAD_DEFAULT={id:PAIN_SPREAD_STATUS_ID,name:'苦痛蔓延',polarity:'buff',tags:['modifier'],duration:99,uses:1,stackable:false,modifiers:[{kind:'damageSpread',value:.30,targets:2}]};
 
-const advancedNormalizeStatusBase=normalizeStatusDefinition;
-normalizeStatusDefinition=function(raw,index=0){
-  const out=advancedNormalizeStatusBase(raw,index),source=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
-  out.uses=statusInt(source.uses,0,0,99);out.stackable=source.stackable===true;
-  if(source.triggers!==undefined){
-    if(!Array.isArray(source.triggers)||source.triggers.length>8)throw Error('狀態事件觸發設定無效');
-    out.triggers=source.triggers.map(t=>{
-      if(!t||!['targetTurnEnd','targetDeath'].includes(t.event)||!['damage','heal','shield'].includes(t.effect)||!Number.isFinite(t.power)||t.power<0||t.power>100||!['enemies','allies','self','target'].includes(t.target)||!STATUS_ELEMENTS.includes(t.element)||typeof t.allowDeathChain!=='boolean'||!Number.isFinite(t.chainMultiplier)||t.chainMultiplier<0||t.chainMultiplier>100)throw Error('狀態事件積木參數無效');
-      return {event:t.event,effect:t.effect,power:t.power,target:t.target,element:t.element,allowDeathChain:t.allowDeathChain,chainMultiplier:t.chainMultiplier};
-    });
-    if(new Set(out.triggers.map(t=>t.event)).size!==out.triggers.length)throw Error('同一狀態的觸發時機不可重複');
-    out.removeOnTrigger=source.removeOnTrigger!==false;
-    out.permanent=source.permanent===true;
-    out.durationClock=source.durationClock??'target';
-    if(!['target','caster','battle'].includes(out.durationClock))throw Error('狀態持續時間時計無效');
-  }
-  out.modifiers=out.modifiers.map((m,i)=>{if(m.kind==='damageSpread')m.targets=statusInt(source.modifiers?.[i]?.targets,2,1,99);return m;});
-  return out;
-};
-const advancedValidateStatusBase=validateStatusDefinition;
-validateStatusDefinition=function(raw){const issues=advancedValidateStatusBase(raw),s=normalizeStatusDefinition(raw);for(const m of s.modifiers)if(m.kind==='damageSpread'&&(!Number.isInteger(m.targets)||m.targets<1||m.targets>99))issues.push('傷害擴散目標數必須介於 1～99');return issues;};
-const advancedAllowedTargetsBase=statusAllowedTargetsForDefinition;
-statusAllowedTargetsForDefinition=function(def){const out=advancedAllowedTargetsBase(def);if(out.includes('allies')&&!out.includes('rankedAllies'))out.push('rankedAllies');if(out.includes('enemies')&&!out.includes('rankedEnemies'))out.push('rankedEnemies');return out;};
 function advancedTargetValue(target,stat){
   if(stat==='attack')return statusAttack(target);if(stat==='defense')return statusDefense(target);if(stat==='maxHp')return statusMaxHp(target);
   if(stat==='currentHp')return Math.max(0,Number(target?.hp)||0);if(stat==='missingHp')return Math.max(0,statusMaxHp(target)-(Number(target?.hp)||0));
   if(stat==='shield')return Math.max(0,Number(target?.shield)||0);if(stat==='level')return Math.max(1,Number(target?.lv)||1);
   if(stat==='crit')return statusIsHero(target)?Math.max(0,Number(battleStats(target).crit)||0):Math.max(0,Number(target?.crit)||0);return 0;
 }
-const advancedStatusTargetsBase=statusTargetsForSkill;
-statusTargetsForSkill=function(h,meta){
-  const mode=meta?.statusTarget;if(!['rankedAllies','rankedEnemies'].includes(mode))return advancedStatusTargetsBase(h,meta);
-  let pool=mode==='rankedAllies'?living():foes.filter(e=>e.hp>0);if(mode==='rankedAllies'&&meta?.statusTargetIncludeSelf!==true)pool=pool.filter(x=>x!==h);
-  const stat=ADVANCED_STATUS_TARGET_STATS.includes(meta?.statusTargetStat)?meta.statusTargetStat:'attack',order=ADVANCED_STATUS_TARGET_ORDERS.includes(meta?.statusTargetOrder)?meta.statusTargetOrder:'highest';
-  pool=[...pool].sort((a,b)=>{const av=advancedTargetValue(a,stat),bv=advancedTargetValue(b,stat),delta=order==='lowest'?av-bv:bv-av;if(delta)return delta;return String(statusTargetKey(a)).localeCompare(String(statusTargetKey(b)));});
-  return pool.slice(0,1);
-};
 let advancedStatusSerial=0;
 function applyCustomStatus(defOrId,source,target){
   const def=typeof defOrId==='string'?statusById(defOrId):normalizeStatusDefinition(defOrId);if(!def||!target||target.hp<=0)return false;
@@ -189,27 +166,20 @@ function consumeCustomStatusUse(instanceId,count=1){const inst=activeStatuses.fi
 function ensurePainSpreadDefinition(){if(!statusDefinitions.some(x=>x.id===PAIN_SPREAD_STATUS_ID))statusDefinitions.push(normalizeStatusDefinition(PAIN_SPREAD_DEFAULT,statusDefinitions.length));}
 statusDefinitions=statusDefinitions.map((x,i)=>normalizeStatusDefinition(x,i));ensurePainSpreadDefinition();
 
-const advancedSummaryBase=customStatusSummary;
-customStatusSummary=function(def){const d=normalizeStatusDefinition(def),bits=[];for(const m of d.modifiers)if(m.kind==='damageSpread')bits.push('單體技能傷害擴散 '+Number((m.value*100).toFixed(2))+'% → 額外 '+m.targets+' 名');if(d.uses>0)bits.push('可觸發 '+d.uses+' 次');bits.push(d.stackable?'可疊加':'不可疊加');const base=advancedSummaryBase(d);return [base,...bits].filter(Boolean).join('；');};
-
 function advancedStatusMetaFromSkill(sk){return {statusTarget:sk?.statusTarget||sk?.target||'enemy',statusTargetStat:sk?.statusTargetStat,statusTargetOrder:sk?.statusTargetOrder,statusTargetIncludeSelf:sk?.statusTargetIncludeSelf};}
-const advancedCastSupportBase=castSupport;
-castSupport=function(h,index){
+EmberwildSteps.wrap('castSupport','status-maker',advancedCastSupportBase=>function(h,index){
   const sk=SUPPORT[h.job]?.[index];if(!sk||sk.kind!=='applyStatus')return advancedCastSupportBase(h,index);
   const def=statusById(sk.statusId);if(!def)return false;const targets=statusTargetsForSkill(h,advancedStatusMetaFromSkill(sk));if(!targets.length)return false;
   let success=false;for(const target of targets)success=applyCustomStatus(def,h,target)||success;if(success)note(characterName(h)+'施放 '+sk.name+' → '+targets.map(t=>statusIsHero(t)?characterName(t):combatEnemyName(t)).join('、'));return success;
-};
-const advancedSupportDetailBase=typeof supportSkillDetail==='function'?supportSkillDetail:null;
-if(advancedSupportDetailBase)supportSkillDetail=function(job,index,h=state){const sk=SUPPORT[job]?.[index];if(!sk||sk.kind!=='applyStatus')return advancedSupportDetailBase(job,index,h);const def=statusById(sk.statusId),metric={attack:'攻擊',defense:'防禦',maxHp:'最大生命',currentHp:'目前生命',missingHp:'已損生命',shield:'護盾',level:'等級',crit:'暴擊率'}[sk.statusTargetStat]||'攻擊';return '套用狀態：'+(def?.name||sk.statusId||'未指定')+' · 目標 '+(sk.statusTarget==='rankedEnemies'?'敵方':'我方')+(sk.statusTargetOrder==='lowest'?'最低':'最高')+metric+(sk.statusTargetIncludeSelf?'（包含自己）':'（不含自己）')+' · '+(def?customStatusSummary(def):'狀態不存在');};
+});
+EmberwildSteps.wrap('supportSkillDetail','status-maker',advancedSupportDetailBase=>function(job,index,h=state){const sk=SUPPORT[job]?.[index];if(!sk||sk.kind!=='applyStatus')return advancedSupportDetailBase(job,index,h);const def=statusById(sk.statusId),metric={attack:'攻擊',defense:'防禦',maxHp:'最大生命',currentHp:'目前生命',missingHp:'已損生命',shield:'護盾',level:'等級',crit:'暴擊率'}[sk.statusTargetStat]||'攻擊';return '套用狀態：'+(def?.name||sk.statusId||'未指定')+' · 目標 '+(sk.statusTarget==='rankedEnemies'?'敵方':'我方')+(sk.statusTargetOrder==='lowest'?'最低':'最高')+metric+(sk.statusTargetIncludeSelf?'（包含自己）':'（不含自己）')+' · '+(def?customStatusSummary(def):'狀態不存在');});
 
 let advancedSpreadContext=null;
 function spreadStatusEntries(h){const key=heroKey(h);return activeStatuses.filter(x=>x.targetKey===key&&partyClock<x.expiresClock&&(x.remainingUses===null||x.remainingUses>0)).map(inst=>({inst,mods:inst.definition.modifiers.filter(m=>m.kind==='damageSpread'&&m.value>0&&m.targets>0)})).filter(x=>x.mods.length);}
 function isSingleTargetDamageSkill(h,id){const sk=coreSkillById(h?.job,id),meta=sk?.[6]||{};if(!sk||!['damage','drain'].includes(sk[5]))return false;const mode=meta.target||'enemy',max=Math.max(1,Math.floor(meta.maxTargets||1));return mode!=='enemies'&&max===1;}
 function beginStatusSkillCast(h,id){if(advancedSpreadContext||!h||!isSingleTargetDamageSkill(h,id))return false;const entries=spreadStatusEntries(h);if(!entries.length)return false;advancedSpreadContext={caster:h,skillId:id,entries,primary:null,damage:0};return true;}
 function recordSpreadDamage(target,h,dealt){if(!advancedSpreadContext||advancedSpreadContext.caster!==h||!(dealt>0)||!target)return;if(!advancedSpreadContext.primary)advancedSpreadContext.primary=target;if(advancedSpreadContext.primary===target)advancedSpreadContext.damage+=dealt;}
-function trackedStatusDamage(target,amount,bypassShield=false){const dealt=statusApplyShieldAwareDamage(target,amount,bypassShield);if(advancedSpreadContext)recordSpreadDamage(target,advancedSpreadContext.caster,dealt);return dealt;}
-const advancedResolveHitBase=resolveHit;
-resolveHit=function(e,amount,h,element,crit,options={}){const dealt=advancedResolveHitBase(e,amount,h,element,crit,options);recordSpreadDamage(e,h,dealt);return dealt;};
+EmberwildSteps.wrap('resolveHit','status-maker',advancedResolveHitBase=>function(e,amount,h,element,crit,options={}){const dealt=advancedResolveHitBase(e,amount,h,element,crit,options);recordSpreadDamage(e,h,dealt);return dealt;});
 function endStatusSkillCast(h,id,result){
   const ctx=advancedSpreadContext;if(!ctx||ctx.caster!==h||ctx.skillId!==id)return;advancedSpreadContext=null;if(result===false)return;
   for(const entry of ctx.entries){
@@ -217,23 +187,13 @@ function endStatusSkillCast(h,id,result){
     consumeCustomStatusUse(entry.inst.id,1);
   }
 }
-const advancedCastPartyBase=castPartySkill;
-castPartySkill=function(h,id,v){const tracking=beginStatusSkillCast(h,id);let result;try{result=advancedCastPartyBase(h,id,v);return result;}finally{if(tracking)endStatusSkillCast(h,id,result);}};
 
 function copyAdvancedTargetMeta(raw){for(let job=0;job<(raw?.classes||[]).length;job++)for(const src of raw.classes[job]?.skills||[]){const runtime=coreRowFor(job,src?.id);if(!runtime||src?.effect!=='applyStatus')continue;runtime[6]??={};runtime[6].statusTargetStat=ADVANCED_STATUS_TARGET_STATS.includes(src.statusTargetStat)?src.statusTargetStat:'attack';runtime[6].statusTargetOrder=ADVANCED_STATUS_TARGET_ORDERS.includes(src.statusTargetOrder)?src.statusTargetOrder:'highest';runtime[6].statusTargetIncludeSelf=src.statusTargetIncludeSelf===true;}}
 function validateAdvancedStatusTarget(sk,label,defs){if(sk?.effect!=='applyStatus'&&sk?.kind!=='applyStatus')return;const target=sk.statusTarget||sk.target||'enemy',def=defs.find(x=>x.id===String(sk.statusId||''));if(!def)throw Error(label+' 引用不存在的狀態');if(!STATUS_TARGETS.includes(target))throw Error(label+' 的狀態目標無效');if(!statusAllowedTargetsForDefinition(def).includes(target))throw Error(label+' 的狀態效果與套用目標方向不相容');if(['rankedAllies','rankedEnemies'].includes(target)){if(sk.statusTargetStat!==undefined&&!ADVANCED_STATUS_TARGET_STATS.includes(sk.statusTargetStat))throw Error(label+' 的排序能力無效');if(sk.statusTargetOrder!==undefined&&!ADVANCED_STATUS_TARGET_ORDERS.includes(sk.statusTargetOrder))throw Error(label+' 的排序方向無效');if(sk.statusTargetIncludeSelf!==undefined&&typeof sk.statusTargetIncludeSelf!=='boolean')throw Error(label+' 的包含自己設定無效');}}
 EmberwildSteps.wrap('validateBalanceConfig','status-targets',advancedValidateBalanceBase=>function(input){const defs=(input?.statusDefinitions||[]).map((x,i)=>normalizeStatusDefinition(x,i));if(!defs.some(x=>x.id===PAIN_SPREAD_STATUS_ID))defs.push(normalizeStatusDefinition(PAIN_SPREAD_DEFAULT,defs.length));for(const [job,c] of (input?.classes||[]).entries())for(const [i,sk] of (c.skills||[]).entries())validateAdvancedStatusTarget(sk,'技能 '+job+'-'+i,defs);for(const [job,list] of (input?.supportSkills||[]).entries())for(const [i,sk] of (list||[]).entries())validateAdvancedStatusTarget(sk,'輔助技能 '+job+'-'+i,defs);return advancedValidateBalanceBase(input);});
 EmberwildSteps.wrap('applyBalanceConfig','status-targets',advancedApplyBalanceBase=>function(input,{persist=true}={}){const raw=deepClone(input);raw.statusDefinitions=Array.isArray(raw.statusDefinitions)?raw.statusDefinitions:[];if(!raw.statusDefinitions.some(x=>x?.id===PAIN_SPREAD_STATUS_ID))raw.statusDefinitions.push(deepClone(PAIN_SPREAD_DEFAULT));const out=advancedApplyBalanceBase(raw,{persist:false});statusDefinitions=statusDefinitions.map((x,i)=>normalizeStatusDefinition(x,i));ensurePainSpreadDefinition();copyAdvancedTargetMeta(raw);if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return out;});
 EmberwildSteps.wrap('exportableBalance','status-targets',advancedExportBalanceBase=>function(){const out=advancedExportBalanceBase();ensurePainSpreadDefinition();out.statusDefinitions=deepClone(statusDefinitions);for(let job=0;job<(out.classes||[]).length;job++)for(const sk of out.classes[job]?.skills||[]){const runtime=coreRowFor(job,sk?.id);if(runtime?.[5]==='applyStatus'){sk.statusTargetStat=runtime[6]?.statusTargetStat||'attack';sk.statusTargetOrder=runtime[6]?.statusTargetOrder||'highest';sk.statusTargetIncludeSelf=runtime[6]?.statusTargetIncludeSelf===true;}}out.notes=[...(out.notes||[]),'狀態 uses > 0 時代表可觸發次數；stackable 控制同一狀態能否在同一目標並存。damageSpread 於單體傷害技能成功施放時觸發並消耗 1 次。','statusTarget=rankedAllies/rankedEnemies 時，以 statusTargetStat 排序；statusTargetOrder 可選 highest/lowest；statusTargetIncludeSelf 控制我方排序是否包含施術者。'];return out;});
-const advancedResetEncounterBase=resetEncounter;
-resetEncounter=function(){advancedStatusSerial=0;advancedSpreadContext=null;return advancedResetEncounterBase();};
 
-const visualStatusDamageBase=statusApplyShieldAwareDamage;
-statusApplyShieldAwareDamage=function(...args){
-  const visual=globalThis.EmberwildBattleEffects;
-  if(!visual?.capturing)return visualStatusDamageBase(...args);
-  return visual.scope({mode:'damage'},()=>visualStatusDamageBase(...args));
-};
 globalThis.EmberwildStatusCombatState={pack:()=>({active:activeStatuses,clock:lastStatusTickClock,serial:advancedStatusSerial}),restore:v=>{activeStatuses=v?.active||[];lastStatusTickClock=v?.clock??-1;advancedStatusSerial=v?.serial||0;advancedSpreadContext=null;},seconds:{instances:()=>activeStatuses,definitions:()=>statusDefinitions,replaceInstances:rows=>{activeStatuses=rows;}}};
 function collectStatusTriggers(event,target,allowChain=true,chainScale=1,instanceId=null){
   const rows=[];
@@ -248,5 +208,12 @@ function collectStatusTriggers(event,target,allowChain=true,chainScale=1,instanc
   }
   return rows;
 }
-globalThis.__EMBERWILD_STATUS_TEST_API={addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},collectTriggers:collectStatusTriggers,clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},tooltip:customStatusTooltip,remainingTurns:customStatusRemainingTurns,schema:STATUS_SCHEMA_VERSION,normalize:normalizeStatusDefinition,validate:validateStatusDefinition,selfTest:statusPureSelfTest,get definitions(){return deepClone(statusDefinitions);},get active(){return deepClone(activeStatuses);},apply:applyCustomStatus,polarity:statusPolarity,damage:trackedStatusDamage,maxHp:statusMaxHp,consume:consumeCustomStatusUse,beginSkillCast:beginStatusSkillCast,endSkillCast:endStatusSkillCast};
+/** 自訂狀態的查詢與套用介面。 */
+globalThis.EmberwildStatuses={
+  get definitions(){return deepClone(statusDefinitions);},
+  addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},
+  apply:applyCustomStatus,collectTriggers:collectStatusTriggers,
+  clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},
+  polarity:statusPolarity,tooltip:customStatusTooltip,remainingTurns:customStatusRemainingTurns,maxHp:statusMaxHp
+};
 })();

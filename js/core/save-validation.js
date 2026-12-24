@@ -48,7 +48,6 @@ function migrateSlimEquipmentForms(list,{wearerJob=null,worn=null}={}){
  }
  return list;
 }
-globalThis.migrateSlimEquipmentForms=migrateSlimEquipmentForms;
 // The armor template a class wears in the slim catalogue ({group,index}), or null when another catalogue is loaded.
 globalThis.slimArmorFor=function(job){
  if(typeof ITEM_FORMS==='undefined')return null;const forms=ITEM_FORMS.flat(2);if(forms.some(f=>SLIM_REMOVED_FORM_IDS.has(f?.id)))return null;
@@ -193,6 +192,6 @@ function validateSave(input,{companion=false}={}) {
     questIds.add(q.id);
   }
   if(!int(s.difficulty,0,2)||!array(s.modeClears,3)||!s.modeClears.every(v=>int(v)))fail('難度資料無效');
-  if(!solo.canVisit(s.map,s))fail('尚未解鎖此區域');
+  if(!mapUnlocked(s.map,s))fail('尚未解鎖此區域');
   return s;
 }

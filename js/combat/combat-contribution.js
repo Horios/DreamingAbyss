@@ -101,11 +101,9 @@
   };
 
   {
-    const baseSave=save;
-    save=function(show=false){persist();return baseSave(show);};
+    EmberwildSteps.wrap('save','combat-contribution',baseSave=>function(show=false){persist();return baseSave(show);});
   }
   {
-    const baseNewGame=newGame;
-    newGame=function(){cache=null;cacheKey='';selectedMetric='damage';return baseNewGame();};
+    EmberwildSteps.wrap('newGame','combat-contribution',baseNewGame=>function(){cache=null;cacheKey='';selectedMetric='damage';return baseNewGame();});
   }
 })();

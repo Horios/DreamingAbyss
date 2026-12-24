@@ -37,7 +37,6 @@
   };
 
   // The browser reports "close" a moment later; by then the next window may be open, and its own classes have to stay.
-  const closeBase=closeModal;
-  closeModal=function(...args){const out=closeBase.apply(this,args);$('modal').classList.remove(...CLASSES_BY_WINDOW);return out;};
+  EmberwildSteps.wrap('closeModal','dialog-parts',closeBase=>function(...args){const out=closeBase.apply(this,args);$('modal').classList.remove(...CLASSES_BY_WINDOW);return out;});
   $('modal').addEventListener('close',()=>{const m=$('modal');if(!m.open)m.classList.remove(...CLASSES_BY_WINDOW);});
 })();

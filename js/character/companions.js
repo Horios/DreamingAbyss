@@ -96,15 +96,13 @@
   }
   globalThis.companionPassiveStatEffects=h=>passiveEffectsFor(h).filter(e=>!Passive.combatKeys.includes(e.key)&&!['regenPerSecond','restHpPct','smallPotionHealPct','lowHpFullHeal','killBonusGoldChance','killBonusMaterialChance'].includes(e.key));
   globalThis.scaleHeroHealing=function(h,amount){return Math.max(0,amount*(1+passiveEffectsFor(h).filter(e=>e.key==='healingPct').reduce((n,e)=>n+e.value,0)/100));};
-  const passiveEffectBase=effectTotal;
-  effectTotal=function(target,kind){
+  EmberwildSteps.wrap('effectTotal','companions',passiveEffectBase=>function(target,kind){
     let total=passiveEffectBase(target,kind);const h=party?.members.find(x=>heroKey(x)===target);
     if(h)total+=passiveEffectsFor(h).filter(e=>Passive.combatKeys.includes(e.key)&&e.key===kind).reduce((n,e)=>n+e.value/100,0);
     else if(foes.some(e=>e.id===target&&e.hp>0))for(const owner of living())total+=passivesFor(owner).filter(d=>d.target==='enemies').flatMap(d=>d.effects).filter(e=>e.key===kind).reduce((n,e)=>n+e.value/100,0);
     return total;
-  };
-  const passiveProcBase=procChance;
-  procChance=function(id,h=state){return Math.max(0,Math.min(1,passiveProcBase(id,h)+passiveEffectsFor(h).filter(e=>e.key==='procChance').reduce((n,e)=>n+e.value/100,0)));};
+  });
+  EmberwildSteps.wrap('procChance','companions',passiveProcBase=>function(id,h=state){return Math.max(0,Math.min(1,passiveProcBase(id,h)+passiveEffectsFor(h).filter(e=>e.key==='procChance').reduce((n,e)=>n+e.value/100,0)));});
   function hideCompanions(p){
     const hidden=new Set(rosterPlansFor(p).filter(plan=>plan.availability==='hidden').map(plan=>plan.id));
     p.active=p.active.filter(key=>!hidden.has(key));if(!p.active.length)p.active=[memberKey(p.members[0])];
@@ -195,8 +193,7 @@
       h.hp=wasDead?0:fullHealth?stats(h).hp:Math.min(h.hp,stats(h).hp);
     }
   }
-  const originalSyncParty=syncParty;
-  syncParty=function(){originalSyncParty();syncCompanionLevels();};
+  EmberwildSteps.wrap('syncParty','companions',originalSyncParty=>function(){originalSyncParty();syncCompanionLevels();});
   window.recruitCompanion=function(id,{persist=true}={}){
     if(globalThis.__EMBERWILD_PROLOGUE?.running()&&!party.members.slice(1).some(h=>h.companionId==='irene'||h.job===3)&&id!=='irene')return toast('請先招募新手牧師艾琳');
     if(persist&&id==='irene'&&globalThis.__EMBERWILD_PROLOGUE?.running()){
@@ -258,7 +255,7 @@
   function requestMemberReplacement(key){
     const incoming=partyMember(key);
     if(!party||!incoming||!isEnlisted(incoming)||party.active.includes(key)||party.active.length!==3)return;
-    if(!solo.canVisit(party.map,incoming))return toast('此角色未達目前地圖門檻，請先切換較低級地圖');
+    if(!mapUnlocked(party.map,incoming))return toast('此角色未達目前地圖門檻，請先切換較低級地圖');
     $('modal').innerHTML=`<h2>替換出戰隊員</h2><p>讓 <b>${esc(characterName(incoming))}</b> <span class="tag">${esc(CLASSES[incoming.job].name)}</span> 出戰，請選擇要移至候補的隊員。</p><div class="roster-replace-list">${party.active.map(outKey=>{const h=partyMember(outKey);return `<button onclick="confirmMemberReplacement(${keyLiteral(key)},${keyLiteral(outKey)})"><span>替換 ${esc(characterName(h))}</span><span class="tag">${esc(CLASSES[h.job].name)}</span></button>`;}).join('')}</div><div class="actions"><button onclick="closeModal()">保留候補</button></div>`;
     $('modal').showModal();
   }
@@ -266,31 +263,27 @@
     if(!party)return;
     const incoming=partyMember(inKey),index=party.active.indexOf(outKey);
     if(!incoming||!isEnlisted(incoming)||!partyMember(outKey)||party.active.length!==3||party.active.includes(inKey)||index<0)return closeModal();
-    if(!solo.canVisit(party.map,incoming)){closeModal();return toast('此角色未達目前地圖門檻，請先切換較低級地圖');}
+    if(!mapUnlocked(party.map,incoming)){closeModal();return toast('此角色未達目前地圖門檻，請先切換較低級地圖');}
     const deferRoster=!!globalThis.EmberwildBattleConfiguration?.pending();if(!deferRoster)resetEncounter();party.active[index]=inKey;closeModal();save();if(deferRoster)EmberwildBattleConfiguration.notify();render();
   };
-  const originalToggleMember=toggleMember;
-  toggleMember=function(key){
+  EmberwildSteps.wrap('toggleMember','companions',originalToggleMember=>function(key){
     // The protagonist always fights; only companions move between the lineup and the reserve.
     if(partyMember(key)===party?.members[0])return toast('主角固定上陣，無法移至後備');
     if(companionPlan(partyMember(key))?.availability==='hidden')return false;
     if(!isEnlisted(partyMember(key)))return toast('請先將夥伴編入現役');
     if(party?.active.length===3&&partyMember(key)&&!party.active.includes(key))return requestMemberReplacement(key);
     return originalToggleMember(key);
-  };
+  });
   globalThis.recruitHero=function(){toast('請在隊伍編成選擇夥伴');};
-  const originalRequestHeroName=requestHeroName;
-  requestHeroName=function(job,first=false){if(!first)return toast('請在隊伍編成選擇夥伴');return originalRequestHeroName(job,true);};
-  const originalRequestRename=requestRename;
-  requestRename=function(key){
+  EmberwildSteps.wrap('requestHeroName','companions',originalRequestHeroName=>function(job,first=false){if(!first)return toast('請在隊伍編成選擇夥伴');return originalRequestHeroName(job,true);});
+  EmberwildSteps.wrap('requestRename','companions',originalRequestRename=>function(key){
     if(partyMember(key)!==party?.members[0])return toast('夥伴使用固定名字');
     return originalRequestRename(key);
-  };
-  const originalConfirmRename=confirmRename;
-  confirmRename=function(key){
+  });
+  EmberwildSteps.wrap('confirmRename','companions',originalConfirmRename=>function(key){
     if(partyMember(key)!==party?.members[0])return;
     return originalConfirmRename(key);
-  };
+  });
   // Each owned companion is one collapsible entry; opening it shows abilities and skills together.
   const rosterDetails=new Map();
   globalThis.rememberCompanionRosterDetail=function(key,open){if(partyMember(key))rosterDetails.set(key,!!open);};
@@ -311,8 +304,7 @@
   };
   // Companions join by using their ticket (js/character/companion-unlocks.js).
   EmberwildSteps.wrap('validateParty','companions',originalValidateParty=>function(data){const out=originalValidateParty(data);for(const h of out.members.slice(1))h.disabledCompanionSkills=validateDisabledSkills(h.disabledCompanionSkills);out.companionProfiles=storedPlans(data?.companionProfiles);out.companionNames=storedNames(data?.companionNames);const keys=out.members.map(memberKey);out.enlisted=data?.enlisted===undefined?[...keys]:data.enlisted;if(!Array.isArray(out.enlisted)||out.enlisted.length<1||new Set(out.enlisted).size!==out.enlisted.length||out.enlisted.some(k=>!keys.includes(k))||out.active.some(k=>!out.enlisted.includes(k)))throw Error('現役夥伴資料無效');out.enlisted=[...out.enlisted];if(!out.enlisted.includes(out.selected))out.selected=out.enlisted[0];return out;});
-  const originalStart=start;
-  start=function(job){originalStart(job);if(party){ensureRoster(party);save();render();}};
+  EmberwildSteps.wrap('start','companions',originalStart=>function(job){originalStart(job);if(party){ensureRoster(party);save();render();}});
   EmberwildSteps.wrap('loadParty','companions',originalLoadParty=>function(data){const out=originalLoadParty(data);if(party){ensureRoster(party);
     // Saves where the protagonist was moved to the reserve put them back in the lineup, replacing the last member if full.
     {const lead=memberKey(party.members[0]);if(!party.active.includes(lead)){if(party.active.length>=3)party.active.pop();party.active.unshift(lead);}}
@@ -348,11 +340,8 @@
     if(state)render();
   });
   EmberwildSteps.wrap('exportableBalance','companions',originalExportBalance=>function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans).map(p=>refsToIds(p));doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(const row of doc.classes[j].skills)row.partnerId=coreRowFor(j,row.id)?.[6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;});
-  const originalResetBalance=resetBalanceJSON;
-  resetBalanceJSON=function(){originalResetBalance();config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS);if(party){ensureRoster(party);for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}save();}if(state)render();};
-  for(const name of ['learn','learnSupport','equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport','socket','advance']){
-    const original=globalThis[name];if(typeof original!=='function')continue;
-    globalThis[name]=function(...args){if(companionPlan(state))return toast('夥伴的技能依固定走向自動成長');return original(...args);};
+  for(const name of ['learn','learnSupport']){
+    EmberwildSteps.wrap(name,'companions',original=>function(...args){if(companionPlan(state))return toast('夥伴的技能依固定走向自動成長');return original(...args);});
   }
   function companionCharacterView(){
     const h=state,plan=companionPlan(h),v=stats(h);
@@ -407,13 +396,12 @@
     applyPlan(h);for(const member of party.members)member.hp=Math.min(member.hp,stats(member).hp);
     save();render();return true;
   };
-  const baseCharacterView=characterView;
-  characterView=function(){
+  EmberwildSteps.wrap('characterView','companions',baseCharacterView=>function(){
     const player=party.members[0];
     pageHeroSelection.set('character',memberKey(player));
     return withHero(player,baseCharacterView).replace(pageSelector('character'),'').replace('<div class="page-owner-content">','<div class="page-owner-content">'+playerProgressView('character'));
-  };
+  });
   EmberwildSteps.wrap('render','companions',baseRender=>function(){syncCompanionLevels();return baseRender();});
-  globalThis.__EMBERWILD_COMPANION_TEST_API={get plans(){return copy(plans);},get config(){return copy(config);},get passiveDefinitions(){return copy(passiveDefinitions);},parsePlans,ensureRoster,companionPlan,passivesFor,passiveEffectsFor,applyPlan};
+  globalThis.EmberwildCompanionRuntime={get plans(){return copy(plans);},companionPlan,passivesFor};
 
 })();

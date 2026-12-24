@@ -69,9 +69,9 @@
  // Equipment skills belong to classes: a skill rolled for another class shows its class limit and cannot be enabled.
  const skillJobsText=sk=>(sk?.jobs||[]).map(j=>CLASSES[j]?.name||'').filter(Boolean).join('／');
  const usableBy=(sk,h)=>!!sk&&(sk.jobs||[]).includes(h?.job);
- skillsView=function(){
+ function skillPageHTML(){
   const h=party.members[0];if(__EMBERWILD_TEAMS.plan()?.job===null)return heading('SKILLS / 技能','尚未選擇職業')+`<section class="panel"><button onclick="setTab('roster')">前往隊伍編成</button></section>`;return withHero(h,()=>{S.refreshHero(h);return heading('SKILLS / 技能','目前技能配置',`<span class="tag">${esc(characterName(h))}</span>`)+`<div class="skill-system-page"><div class="actions"><button type="button" onclick="openSkillCatalog()">技能圖鑑</button></div>${['active','proc'].map(type=>`<section class="panel"><h2>${labels[type]}技能</h2><div class="skill-system-slots">${h.skillLoadout[type].map((id,n)=>{const sk=S.byId(id);return `<button type="button" class="skill-system-slot skill-kind-${type}" data-skill-slot="${type}:${n}" onclick="openSkillSlot('${type}',${n})"><span class="small">${labels[type]}槽 ${n+1}</span>${sk?`<span class="skill-slot-name">${icon(sk)}<b>${esc(sk.name)}</b></span><span>${esc(sk.description||detail(sk,h))}</span>`:'<b>選擇技能</b>'}</button>`;}).join('')}</div></section>`).join('')}${passives(h)}</div>`;});
- };
+ }
  globalThis.chooseSkillSlot=function(t,n,id){const h=party.members[0];return withHero(h,()=>{if(!configureSkill(t,n,id))return false;closeModal();return true;});};
  const gemText=id=>EmberwildGemIds.describe(S.system().gems,id);
  let socketSelection=null;
@@ -104,16 +104,14 @@
   const text=String(sk.description||'').replace(/^開場\s*[\d.]+\s*秒後施放[：:]\s*/,'');
   return `<div class="equipment-skill-entry" data-equipment-skill="${esc(sk.id)}"><b class="equipment-skill-name">${title?esc(title)+'：':''}${esc(sk.name)}</b><div class="equipment-skill-facts">${globalThis.equipmentSkillFacts(sk).map(([k,v])=>`<div class="equipment-skill-fact"><span class="equipment-skill-fact-label">${esc(k)}</span>：${esc(v)}</div>`).join('')}</div><p class="equipment-skill-effect">${esc(text)}</p></div>`;
  };
- const attributeBase=globalThis.equipmentAttributeDetailsHTML;
- globalThis.equipmentAttributeDetailsHTML=function(g,...args){
+ EmberwildSteps.wrap('equipmentAttributeDetailsHTML','skill-system-ui',attributeBase=>function(g,...args){
   const html=attributeBase(g,...args),sk=!EmberwildTokens.isToken(g)&&S.byId(g?.skillId);
   if(!sk)return html;
   const h=party.members[0],active=S.worn(h).some(item=>item.id===g.id)&&S.learned(h,sk);
   return html+`<section class="equipment-skill-description"><h3>裝備技能${active?' · 可配置':''}</h3>${globalThis.equipmentSkillEntryHTML(sk.description?sk:{...sk,description:detail(sk,h)})}${usableBy(sk,h)?'':`<p class="small equipment-skill-limit">限${esc(skillJobsText(sk))}；目前職業（${esc(CLASSES[h.job]?.name||'')}）無法啟用此裝備技能。</p>`}</section>`;
- };
- const resetSocketSession=resetSession;
- resetSession=function(){socketSelection=null;return resetSocketSession();};
- const slotBase=gearSlotHTML;gearSlotHTML=function(g,options){
+ });
+ EmberwildSteps.wrap('resetSession','skill-system-ui',resetSocketSession=>function(){socketSelection=null;return resetSocketSession();});
+ EmberwildSteps.wrap('gearSlotHTML','skill-system-ui',slotBase=>function(g,options){
   // The worn page rows (contentOnly) are all worn, so they show the sockets in place of the worn checkmark.
   let html=slotBase(g,options);const gems=g?.skillSockets?.gems;if(options?.contentOnly)html=html.replace(/<span class="item-slot-worn"[\s\S]*?<\/svg><\/span>/,'');if(!gems?.length||g.unidentified)return html;
   const label=gems.map((id,i)=>'第 '+(i+1)+' 孔：'+(GEMS[id]?.name||'空孔')).join('、');
@@ -121,7 +119,7 @@
   const badge=`<span class="equipment-socket-badge" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</span>`;
   if(options?.contentOnly)return html.replace(/(<\/span>)$/,` ${badge.replace('class="equipment-socket-badge"','class="equipment-socket-badge worn-socket-badge"')}$1`);
   return html.replace(/(<\/button>)$/,badge+'$1');
- };
+ });
  // Newly learned skills are not equipped automatically. The skills tab shows NEW until the player has seen them,
  // and the skills page offers to equip each one. Seen skills are remembered per hero (seenSkillIds); on the first
  // check every skill already learned counts as seen, so existing saves start without a flood of NEW marks.
@@ -134,8 +132,8 @@
  const reminderBase=globalThis.pageNewReminder;globalThis.pageNewReminder=id=>id==='skills'?newSkillCount()>0:!!reminderBase?.(id);
  globalThis.dismissNewSkills=function(){const h=party.members[0];return markSkillsSeen(h,newSkillIds(h));};
  // Open the first empty slot of the skill's type (or slot 1) with the new skill highlighted; seeing the list marks it.
- const viewBase=skillsView;skillsView=function(){
-  const html=viewBase(),h=party.members[0],fresh=newSkillIds(h);if(!fresh.length)return html;
+ globalThis.skillsView=function(){
+  const html=skillPageHTML(),h=party.members[0],fresh=newSkillIds(h);if(!fresh.length)return html;
   const rows=fresh.map(id=>{const sk=S.byId(id);return `<li><b>${esc(sk.name)}</b> <span class="tag">${labels[S.slotType(sk)]}</span> <button type="button" onclick="equipNewSkill('${esc(id)}')">裝配</button></li>`;}).join('');
   const notice=`<section class="panel skill-new-guide" role="status"><h2>學會新技能 <span class="quest-new" aria-hidden="true">N</span></h2><p class="small">新技能不會自動裝上。按「裝配」選擇要放入的技能槽；槽位已滿時，可替換現有技能。</p><ul>${rows}</ul><button type="button" onclick="dismissNewSkills()">知道了</button></section>`;
   const at=html.indexOf('<section');return at<0?html+notice:html.slice(0,at)+notice+html.slice(at);

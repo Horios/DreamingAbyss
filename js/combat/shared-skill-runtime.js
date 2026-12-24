@@ -64,7 +64,7 @@
   }
   globalThis.sharedEnemySkillDamage=damageHero;
   function applyEnemyStatusSkill(e,sk){
-    const api=globalThis.__EMBERWILD_STATUS_TEST_API,meta=sk.meta||{};if(!api?.apply||!meta.statusId)return false;
+    const api=globalThis.EmberwildStatuses,meta=sk.meta||{};if(!api?.apply||!meta.statusId)return false;
     const mode=meta.statusTarget||'enemy';let targets=[];
     if(mode==='self')targets=[e];
     else if(mode==='allies')targets=foeAllies();
@@ -138,10 +138,8 @@
     const rows=assignments(e);if(!rows.length||e.hp<=0)return '';
     const box=cdBox(e);return rows.map(sk=>'<span class="tag">'+esc(sk.name)+(sk.activation==='active'?' · '+((box[sk.id]||0)>0?'冷卻 '+box[sk.id]:'就緒'):' · 普攻觸發')+'</span>').join('');
   };
-  const resetBase=resetEncounter;
-  resetEncounter=function(){enemySharedCooldowns=Object.create(null);return resetBase();};
-  const spawnBase=spawnGroup;
-  spawnGroup=function(...args){const out=spawnBase(...args);enemySharedCooldowns=Object.create(null);for(const e of foes||[])cdBox(e);return out;};
+  EmberwildSteps.wrap('resetEncounter','shared-skill-runtime',resetBase=>function(){enemySharedCooldowns=Object.create(null);return resetBase();});
+  EmberwildSteps.wrap('spawnGroup','shared-skill-runtime',spawnBase=>function(...args){const out=spawnBase(...args);enemySharedCooldowns=Object.create(null);for(const e of foes||[])cdBox(e);return out;});
 
   const SHARED_USAGE_SCOPES=new Set(['character','monster','elite','boss','shared']);
   function prepareSharedSkillInput(input){
@@ -196,9 +194,9 @@
     if(Array.isArray(h.active))h.active=h.active.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
     if(Array.isArray(h.procSlots))h.procSlots=h.procSlots.map(id=>id===null||coreSkillAvailableToHero(h.job,id,h)?id:null);
   }
-  {const base=learn;learn=function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);};}
-  {const base=validProcSkill;validProcSkill=function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);};}
-  {const base=castPartySkill;castPartySkill=function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);};}
+  {EmberwildSteps.wrap('learn','shared-skill-runtime',base=>function(id){if(!coreSkillAvailableToHero(state.job,id))return toast('此技能分類不提供人物學習');return base(id);});}
+  {EmberwildSteps.wrap('validProcSkill','shared-skill-runtime',base=>function(h,id){return coreSkillAvailableToHero(h.job,id,h)&&base(h,id);});}
+  {EmberwildSteps.wrap('castPartySkill','shared-skill-runtime',base=>function(h,id,v){if(!skillLevel(h,'core',id)||!coreSkillAvailableToHero(h.job,id,h)||globalThis.__EMBERWILD_CHARACTER_LEVEL?.coreMissingRequirements(h,id,true).length)return false;return base(h,id,v);});}
 
   EmberwildSteps.wrap('exportableBalance','shared-skill-runtime',base=>function(){const out=base();for(let job=0;job<(out.classes||[]).length;job++)for(const row of out.classes[job]?.skills||[]){const def=sharedCoreSkillPool().find(x=>x.job===job&&x.id===row?.id);if(def)row.usageScope=def.usageScope;}return out;});
 })();

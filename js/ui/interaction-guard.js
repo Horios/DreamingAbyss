@@ -1,6 +1,5 @@
 // Keep live combat updates from replacing controls or scrollable panels mid-interaction.
 (function(){
-  const gameRefreshJournal=refreshGlobalJournal;
   const pointers=new Set();
   const scope='#app, #modal, #utilityNavigation';
   let interacting=false,pendingRender=false,pendingJournal=false,releaseTimer=null,activeSelect=null,scrollHoldUntil=0,flushing=false;
@@ -63,10 +62,10 @@
     if(!flushing&&busy()){pendingRender=true;return;}
     return gameRender(...args);
   });
-  refreshGlobalJournal=function(...args){
+  EmberwildSteps.wrap('refreshGlobalJournal','interaction-guard',gameRefreshJournal=>function(...args){
     if(!flushing&&busy()){pendingJournal=true;return;}
     return gameRefreshJournal(...args);
-  };
+  });
 
   document.addEventListener('pointerdown',event=>{
     if(activeSelect&&!activeSelect.contains(event.target)){

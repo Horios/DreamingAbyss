@@ -60,8 +60,6 @@
     if(state)render();
     return out;
   });
-  const baseReset=resetBalanceJSON;
-  resetBalanceJSON=function(){const out=baseReset();setTextRarityStyles([]);if(state)render();return out;};
 
   function styleForGear(g){
     if(!g)return null;
@@ -73,14 +71,13 @@
     return textRarityStyleById(id);
   }
   globalThis.textRarityEquipmentBlockPresentation=g=>textRarityBlockPresentation(styleForGear(g));
-  const baseNameHTML=equipmentNameHTML;
-  equipmentNameHTML=function(g){
+  EmberwildSteps.wrap('equipmentNameHTML','text-rarity-runtime',baseNameHTML=>function(g){
     const html=baseNameHTML(g),style=styleForGear(g);
     if(!style)return html;
     const {textClasses}=textRarityPresentation(style);
     const named=html.replace(/class="enhanced-name ([^"]*)"/,(_,original)=>`class="enhanced-name ${textClasses} ${original}"`);
     return textRarityFrameHTML(named,style);
-  };
+  });
   function applyEquipmentBlockStyles(){
     if(typeof filteredGear!=='function'||!document.querySelectorAll)return;
     const rows=[...document.querySelectorAll('.inline-equipment-list > .inline-equipment')];

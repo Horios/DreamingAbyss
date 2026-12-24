@@ -205,34 +205,28 @@
   const cdText=(source,n)=>globalThis.DreamingAbyssSecondsCombat?.cooldownReductionText?.(source,n)??'−'+n+' 回合';
   // Fixed and random-affix cooldown points may follow different rules (percent or seconds); convert each, then combine.
   const cdSummary=(points,total)=>globalThis.DreamingAbyssSecondsCombat?.cooldownReductionSummary?.(points)??'−'+total+' 回合';
-  const identityAffixLabelBase=affixLabel;
-  affixLabel=function(a,g){return a.type===15?'角色總攻擊力 +'+a.value+'%':identityAffixLabelBase(a,g);};
+  EmberwildSteps.wrap('affixLabel','equipment-identity',identityAffixLabelBase=>function(a,g){return a.type===15?'角色總攻擊力 +'+a.value+'%':identityAffixLabelBase(a,g);});
 
-  const identityGearNameBase=gearName;
-  const identityEquipmentDisplayBase=equipmentDisplayName;
-  gearName=function(g){
+  EmberwildSteps.wrap('gearName','equipment-identity',identityGearNameBase=>function(g){
     if(EmberwildTokens.isToken(g))return g.snapshot.name;
     if(!g||g.slot===undefined)return identityGearNameBase(g);
     ensureGearIdentityMeta(g);
     const body=g.boss===undefined?(baseFormForGear(g)?.name||CLASS_GEAR[g.job??state?.job??0]?.[g.slot]||'裝備'):(CLASS_GEAR[g.job??state?.job??0]?.[g.slot]||'裝備');
     if(g.boss!==undefined)return (bossProfileForGear(g)?.name||'BOSS專屬')+body;
     return body;
-  };
-  equipmentDisplayName=function(g){if(!g||g.slot===undefined)return identityEquipmentDisplayBase(g);ensureGearIdentityMeta(g);return '+'+(g.plus||0)+' '+gearName(g);};
-  const identityNameHTMLBase=equipmentNameHTML;
-  equipmentNameHTML=function(g){return identityNameHTMLBase(g);};
+  });
+  EmberwildSteps.wrap('equipmentDisplayName','equipment-identity',identityEquipmentDisplayBase=>function(g){if(!g||g.slot===undefined)return identityEquipmentDisplayBase(g);ensureGearIdentityMeta(g);return '+'+(g.plus||0)+' '+gearName(g);});
+  EmberwildSteps.wrap('equipmentNameHTML','equipment-identity',identityNameHTMLBase=>function(g){return identityNameHTMLBase(g);});
 
-  const identityGearFactoryBase=gear;
-  gear=function(slot=rand(4),rar=0,job=null){const g=identityGearFactoryBase(slot,rar,job);ensureGearIdentityMeta(g);g.name=gearName(g);return g;};
-  const identityModeAffixesBase=modeAffixes;
-  modeAffixes=function(g,mode){const out=identityModeAffixesBase(g,mode);if(g){g.difficulty=Math.max(0,Math.min(2,Number(mode)||0));ensureGearIdentityMeta(g);g.name=gearName(g);}return out;};
-  const identityBossGearBase=bossGear;
-  bossGear=function(mi,job=state.job,mode=state.difficulty||0){const g=identityBossGearBase(mi,job,mode);if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);ensureGearIdentityMeta(g);g.affix=rollAffixes(g);delete g.affixLock;g.name=gearName(g);gearStatBreakdown(g);return g;};
+  EmberwildSteps.wrap('gear','equipment-identity',identityGearFactoryBase=>function(slot=rand(4),rar=0,job=null){const g=identityGearFactoryBase(slot,rar,job);ensureGearIdentityMeta(g);g.name=gearName(g);return g;});
+  EmberwildSteps.wrap('modeAffixes','equipment-identity',identityModeAffixesBase=>function(g,mode){const out=identityModeAffixesBase(g,mode);if(g){g.difficulty=Math.max(0,Math.min(2,Number(mode)||0));ensureGearIdentityMeta(g);g.name=gearName(g);}return out;});
+  EmberwildSteps.wrap('bossGear','equipment-identity',identityBossGearBase=>function(mi,job=state.job,mode=state.difficulty||0){const g=identityBossGearBase(mi,job,mode);if(mi>=1&&typeof mapRecommendedGearLevel==='function')g.equipmentLevel=mapRecommendedGearLevel(mi);ensureGearIdentityMeta(g);g.affix=rollAffixes(g);delete g.affixLock;g.name=gearName(g);gearStatBreakdown(g);return g;});
 
-  const identityQualityBase=gearQualityRank;
-  gearQualityRank=function(g){if(g?.boss!==undefined)return Math.max(2,Math.min(3,Number(g.bossQualityRank??GS('equipment.boss.affixRankByDifficulty',[2,2,3])[g.difficulty||0])||2));return identityQualityBase(g);};
-  const tokenQualityBase=gearQualityRank;
-  gearQualityRank=function(g){return EmberwildTokens.isToken(g)?g.rar:tokenQualityBase(g);};
+  EmberwildSteps.wrap('gearQualityRank','equipment-identity',base=>function(g){
+    if(EmberwildTokens.isToken(g))return g.rar;
+    if(g?.boss!==undefined)return Math.max(2,Math.min(3,Number(g.bossQualityRank??GS('equipment.boss.affixRankByDifficulty',[2,2,3])[g.difficulty||0])||2));
+    return base(g);
+  });
 
   const WILDERNESS_BLESSING={
     id:'wilderness',
@@ -434,7 +428,7 @@
     else if(e.key==='elementBonus')v.elementBonus+=n/100;
     else if(e.key==='bossDamagePct')v.bossDamage+=n/100;
   }
-  stats=function(h=state){
+  globalThis.stats=function(h=state){
     const cls=typeof heroGrowthDefinition==='function'?heroGrowthDefinition(h):CLASSES[h.job],initial=typeof globalThis.classInitialStats==='function'?classInitialStats(cls,h.job):{hp:cls.hp,atk:cls.atk,def:cls.def,crit:h.job===2?GS('progression.baseCrit.archer',.17):GS('progression.baseCrit.default',.07),critDamage:GS('combat.baseCritDamage',1.5)},natural=EmberwildProgression.naturalStats({initialStats:initial}),mb=typeof globalThis.characterLevelBonus==='function'?characterLevelBonus(h):{hp:0,atk:0,def:0,crit:0},v={hp:natural.hp+mb.hp,atk:natural.atk+mb.atk,def:natural.def+mb.def,crit:initial.crit+mb.crit,critDamage:initial.critDamage,pierce:0,defenseIgnore:0,lifesteal:0,evasion:0,elementBonus:0,bossDamage:0,elementDamage:{},raceDamage:{},resist:{}};
     if(h.companionId!==undefined)for(const key of ['pierce','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage'])v[key]=cls.initialStats?.[key]||0;
     const attackBox={value:0,hp:0,defense:0};let speedPct=0;
@@ -478,7 +472,7 @@
     if(passives.length){v.hp=Math.max(1,v.hp);v.atk=Math.max(0,v.atk);v.def=Math.max(0,v.def);v.critDamage=Math.max(1,v.critDamage);}
     return v;
   };
-  solo.stats=stats;
+  
 
   weaponElement=function(h){
     const imbue=activeSupply(h,'imbue');if(imbue&&VALID_ELEMENTS.has(imbue.element))return imbue.element;
@@ -491,8 +485,7 @@
   function basicStackRule(){return {durationSeconds:5,maxStacks:3,...(globalThis.DreamingAbyssSecondsCombat?.config?.().speedRule?.basicStack||{})};}
   function basicStackPct(h){return Math.max(0,...identityEffectsForHero(h).filter(e=>e.key==='basicAttackSpeedStack').map(e=>Number(e.value)||0));}
   const BASIC_STACK_SKILL='traveler-basic-stack',BASIC_STACK_NAME='疾行';
-  const identityPerformHeroBasicBase=performHeroBasic;
-  performHeroBasic=function(h){
+  EmberwildSteps.wrap('performHeroBasic','equipment-identity',identityPerformHeroBasicBase=>function(h){
     const out=identityPerformHeroBasicBase(h),pct=basicStackPct(h);
     if(pct>0&&party&&h.hp>0){
       const key=heroKey(h),r=basicStackRule(),old=effects.find(e=>e.target===key&&e.skill===BASIC_STACK_SKILL&&e.until>partyClock),stacks=Math.min(r.maxStacks,(old?.stacks||0)+1);
@@ -500,15 +493,13 @@
       effects.push({source:memberKey(h),skill:BASIC_STACK_SKILL,target:key,kind:'speedPct',value:stacks*pct,stacks,until:partyClock+r.durationSeconds,name:BASIC_STACK_NAME});
     }
     return out;
-  };
+  });
 
   // 固定詞效果的技能欄位：新資料存 skillId；舊資料是持有者職業的技能池位置。
   function effectSkillId(h,e){if(typeof e?.skillId==='string')return e.skillId;const n=Number(e?.skill);return Number.isInteger(n)?skillIdAt(h?.job,'core',n)??null:null;}
   function fixedSkillEffectNumber(h,key,id){return identityEffectsForHero(h).filter(e=>e.key===key&&effectSkillId(h,e)===id).reduce((n,e)=>n+(Number(e.value)||0),0);}
-  const identitySkillPowerBase=skillPower;
-  skillPower=function(id,h=state){return identitySkillPowerBase(id,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',id)/100);};
-  const identityProcChanceBase=procChance;
-  procChance=function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;};
+  EmberwildSteps.wrap('skillPower','equipment-identity',identitySkillPowerBase=>function(id,h=state){return identitySkillPowerBase(id,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',id)/100);});
+  EmberwildSteps.wrap('procChance','equipment-identity',identityProcChanceBase=>function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;});
 
   heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
   globalThis.partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
@@ -718,10 +709,8 @@
   };
   gearDesc=function(g){return globalThis.equipmentTotalSummaryText(g);};
 
-  const identityRerollBase=reroll;
-  reroll=function(id){const g=findGear(id);if(g?.equipmentSource==='shop'&&g.canReroll===false)return toast('此裝備不可洗鍊');return identityRerollBase(id);};
-  const identityAutoRerollBase=autoReroll;
-  autoReroll=function(id,targetRank){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return identityAutoRerollBase(id,targetRank);};
+  EmberwildSteps.wrap('reroll','equipment-identity',identityRerollBase=>function(id){const g=findGear(id);if(g?.equipmentSource==='shop'&&g.canReroll===false)return toast('此裝備不可洗鍊');return identityRerollBase(id);});
+  EmberwildSteps.wrap('autoReroll','equipment-identity',identityAutoRerollBase=>function(id,targetRank){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return identityAutoRerollBase(id,targetRank);});
 
   update12BossMemberView=function(job=state.job){
     const mode=state.difficulty||0,b=GAMEPLAY_SETTINGS.equipment.boss,needMat=Math.max(0,Math.round(b.craftMaterialCount));

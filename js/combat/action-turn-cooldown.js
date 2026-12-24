@@ -1,23 +1,18 @@
 
 GAME_BALANCE_DEFAULTS.affixes.extendedValues.allCooldownReduction ??= {normal:0,fine:0,rare:0,legendary:1};
 GAME_BALANCE=normalizeRuntimeBalance(GAME_BALANCE);
-const actionTurnBalanceReferenceBase=balanceReference;
-balanceReference=function(){const r=actionTurnBalanceReferenceBase();r.affixTypes['16']='全主動技能冷卻縮減';r.balancePaths['balance.affixes.extendedValues.allCooldownReduction']='全技能冷卻縮減詞條；只影響有冷卻的主動技能，數值為冷卻縮減點數（換算見 balanceSettings.combat.seconds.cooldownReduction）';return r;};
+EmberwildSteps.wrap('balanceReference','action-turn-cooldown',actionTurnBalanceReferenceBase=>function(){const r=actionTurnBalanceReferenceBase();r.affixTypes['16']='全主動技能冷卻縮減';r.balancePaths['balance.affixes.extendedValues.allCooldownReduction']='全技能冷卻縮減詞條；只影響有冷卻的主動技能，數值為冷卻縮減點數（換算見 balanceSettings.combat.seconds.cooldownReduction）';return r;});
 EXTRA_AFFIX_NAMES[16]='全技能冷卻';
-const actionTurnAffixLabelBase=affixLabel;
-affixLabel=function(a,g){
+EmberwildSteps.wrap('affixLabel','action-turn-cooldown',actionTurnAffixLabelBase=>function(a,g){
   if(a?.type===16)return `全主動技能冷卻 ${DreamingAbyssSecondsCombat.cooldownReductionText('affixAll',a.value)}`;
   if(a?.type===5){const sk=CLASSES[g?.job??state.job]?.skills?.[a.skill??0];if(sk?.[1]==='active')return `${sk[0]} 冷卻 ${DreamingAbyssSecondsCombat.cooldownReductionText('affixSkill',a.value)}`;}
   return actionTurnAffixLabelBase(a,g);
-};
+});
 /* Keep the unified equipment filter model; affix type 16 needs no separate filter override. */
-var supportSkillCooldown;
 function cooldownLeft(cds,key){return Math.max(0,Math.floor(cds[key]||0));}
 globalThis.performEnemyActionCore ??= (e=>performEnemyBasic(e));
 function performEnemyAction(e){return globalThis.performEnemyActionCore(e);}
 function actionTurnElementLabel(element){return element==='physical'?'無屬性':`${ELEMENTS[element]}屬性`;}
 coreSkillDetail=function(job,id,h=state){const sk=coreSkillById(job,id);if(!sk)return '';const old=state;if(h&&h!==state)state=h;let power=0,cdText='',proc=0;try{power=Math.round(skillPower(id,h)*100);if(sk[1]==='active')cdText=`冷卻 ${skillCooldown(id,h)} 回合`;else{proc=Math.round(procChance(id,h)*100);cdText=`普攻觸發率 ${proc}% · 冷卻 無`;}}finally{state=old;}const effectLabel={damage:'傷害倍率',heal:'治療倍率',shield:'護盾倍率',drain:'傷害／吸血倍率'}[sk[5]]||'效果倍率';return `${actionTurnElementLabel(coreSkillElement(job,id))} · ${effectLabel} ${power}% · 目標 ${coreSkillTargetText(sk)} · ${cdText} · 需求人物等級 Lv.${Math.max(1,Number(sk[2])||1)}`;};
-const actionTurnApplyGameplaySettingsBase=applyGameplaySettingsSideEffects;
-applyGameplaySettingsSideEffects=function(){actionTurnApplyGameplaySettingsBase();};
 applyGameplaySettingsSideEffects();
 try{GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}catch(e){console.warn('戰鬥設定初始化失敗',e);}

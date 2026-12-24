@@ -41,22 +41,21 @@
   }
   function expireEffect(fx,x){if(fx?.kind==='tokenShield'&&x)x.shield=Math.max(0,(Number(x.shield)||0)-Math.min(Number(x.shield)||0,fx.amount||0));}
   function ensureBattle(h){if(!companion(h)||h.hp<=0||!foes.some(e=>e.hp>0))return;runtime(h).started=true;}
-  // Seconds after the encounter start at which the token's timer fires (狂戰's permanent buff), or null.
   function battleTimer(h){const a=item(h)?.snapshot.ability;return a?.permanentAfterSeconds??null;}
+  // Seconds after the encounter start at which the token's timer fires (狂戰's permanent buff), or null.
   function afterDamage(h,e,before,after){
     if(!companion(h)||before<=0)return;if(after<=0){clear(h);return;}if(after>=before)return;
     ensureBattle(h);triggerBuff(h,'receivedHit');shieldProc(h);
   }
   // 狂戰 reacts to every enemy death, whatever caused it (hits, poison and other damage over time); each foe counts once.
   function scanDeaths(){if(!party)return;for(const e of foes)if(e.hp<=0&&!e.__tokenDeathSeen){e.__tokenDeathSeen=true;for(const h of party.members.filter(x=>companion(x)&&x.hp>0))triggerBuff(h,'enemyDeath');}}
-  globalThis.EmberwildTokenRuntime={afterDamage,skillCast:()=>false,expireEffect,scanDeaths};
-  const baseResolve=resolveHit;
-  resolveHit=function(e,amount,h,element,crit,options={}){
+  globalThis.EmberwildTokenRuntime={afterDamage,expireEffect,scanDeaths,ensureBattle,battleTimer,makePermanent};
+  EmberwildSteps.wrap('resolveHit','companion-tokens',baseResolve=>function(e,amount,h,element,crit,options={}){
     if(!e||!h)return 0;ensureBattle(h);const before=e.hp;
     const dealt=baseResolve(e,amount,h,element,crit,options);
     if(before>0&&e.hp<=0)scanDeaths();
     return dealt;
-  };
+  });
   const vitals=()=>living().map(x=>({x,hp:x.hp,shield:Math.max(0,Number(x.shield)||0)}));
   // 祈禱: healing and shield skills (active and proc) gain healingBonus; the legendary tier may echo a share of the
   // unboosted amount as the other effect to the whole party (heal → shield, shield → heal).
@@ -70,21 +69,19 @@
     }
     note(characterName(h)+'・'+g.snapshot.name+' → 全體'+(effect==='heal'?'獲得護盾 ':'回復生命 ')+Math.round(amount),'playerAction');
   }
-  const baseCast=castPartySkill;
-  castPartySkill=function(h,id,v){
+  EmberwildSteps.wrap('castPartySkill','companion-tokens',baseCast=>function(h,id,v){
     ensureBattle(h);const sk=coreSkillById(h?.job,id),g=item(h),t=M.tierOf(g),effect=sk?.[5];
     if(!(['heal','shield'].includes(effect)&&g?.snapshot.ability.event==='healCast'&&t?.healingBonus>0))return baseCast(h,id,v);
     const base=v||battleStats(h),rows=vitals();
     const out=baseCast(h,id,{...base,atk:base.atk*(1+t.healingBonus)});
     if(out!==false)convert(h,g,t,effect,rows);
     return out;
-  };
+  });
   globalThis.EmberwildTokenCombatState={pack:()=>[...combat],restore:rows=>{combat.clear();for(const [k,v] of rows||[])combat.set(k,v);}};
-  const baseReset=resetEncounter;
-  resetEncounter=function(){clear();deferredClear.clear();return baseReset();};
+  EmberwildSteps.wrap('resetEncounter','companion-tokens',baseReset=>function(){clear();deferredClear.clear();return baseReset();});
   // Token changes made during an encounter clear that companion's token state when the next encounter spawns.
-  const deferredClear=new Set(),baseSpawn=spawnGroup;
-  spawnGroup=function(...args){for(const key of deferredClear){const h=partyMember(key);if(h)clear(h);}deferredClear.clear();return baseSpawn.apply(this,args);};
+  const deferredClear=new Set();
+  EmberwildSteps.wrap('spawnGroup','companion-tokens',baseSpawn=>function(...args){for(const key of deferredClear){const h=partyMember(key);if(h)clear(h);}deferredClear.clear();return baseSpawn.apply(this,args);});
   function makeToken(id,quality=null){const d=config.catalog.find(x=>x.id===id);if(!d)return null;const q=quality??d.quality;const g={id:uid(),type:M.TYPE,tokenId:d.id,name:d.name,slot:4,job:0,tier:1,rar:q,plus:0,affix:[],locked:false,snapshot:copy(d)};M.validateItem(g,RULES.enhanceMax);return g;}
   function addToken(g){ensureSharedGear();addGear(g);}
   globalThis.createCompanionToken=makeToken;
@@ -108,16 +105,13 @@
     const def=M.weighted(pool,pool.map(t=>t.drop.weight),rng),quality=M.weighted([0,1,2,3],M.qualityWeights(d,e.kind),rng);if(!def||quality===null)return [];
     const g=makeToken(def.id,def.qualityFixed?def.quality:quality);addToken(g);return [g];
   }
-  const baseDrops=rollConfiguredDrops;
-  rollConfiguredDrops=function(e,rng=Math.random){const result=baseDrops(e,rng);rollTokens(e,rng);return result;};
+  EmberwildSteps.wrap('rollConfiguredDrops','companion-tokens',baseDrops=>function(e,rng=Math.random){const result=baseDrops(e,rng);rollTokens(e,rng);return result;});
   EmberwildSteps.wrap('packParty','companion-tokens',basePack=>function(){const d=basePack();d.companionEquipmentVersion=M.VERSION;for(const h of d.members){h.tokenId??=null;if(h.companionId!==undefined)h.equipped=Array(5).fill(null);}return d;});
   EmberwildSteps.wrap('loadParty','companion-tokens',baseLoad=>function(data){const out=baseLoad(M.prepareSave(data,RULES.bagCapacity));syncTokens();for(const h of party.members.filter(companion))withHero(h,clampVitals);return out;});
   function syncTokens(){if(!party)return;for(const g of state.bag.filter(M.isToken)){const d=config.catalog.find(x=>x.id===g.tokenId);if(d){g.snapshot=copy(d);g.name=d.name;}}for(const h of party.members.filter(companion)){const g=findGear(h.tokenId);if(g&&!M.canEquip(g,h))h.tokenId=null;}}
   EmberwildSteps.wrap('validateBalanceConfig','companion-tokens',baseValidate=>function(input){const next=M.normalize(input?.companionTokens),out=baseValidate(input);for(const d of [next.drop,...next.catalog.map(x=>x.drop)])if(d.maps.some(i=>!out.balanceSettings.maps.catalog[i])||d.monsters.some(id=>!out.balanceSettings.monsters.catalog.some(m=>m.id===id)))throw Error('信物掉落指定了不存在的地圖或怪物');out.companionTokens=next;return out;});
   EmberwildSteps.wrap('exportableBalance','companion-tokens',baseExport=>function(){const out=baseExport();out.companionTokens=copy(config);out.companions=out.companions.map(p=>{const d=EmberwildCompanions.definition(p,out.classes,out.balanceSettings);return {...p,...d,equipmentInternalized:1};});return out;});
   EmberwildSteps.wrap('applyBalanceConfig','companion-tokens',baseApply=>function(input,{persist=true}={}){const full=validateBalanceConfig(input),next=M.normalize(full.companionTokens),out=baseApply(full,{persist:false});config=next;syncTokens();clear();if(state){for(const h of party.members)withHero(h,clampVitals);save();render();}if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;});
-  const baseResetBalance=resetBalanceJSON;
-  resetBalanceJSON=function(){const out=baseResetBalance();config=M.normalize();clear();if(state)render();return out;};
   function equipToken(id,key){
     const h=partyMember(key),g=findGear(id);if(!companion(h)||!M.canEquip(g,h)||gearWearer(id)&&gearWearer(id)!==h)return false;
     // During an encounter the change is saved now and applies from the next encounter (EmberwildBattleConfiguration freezes tokenId).
@@ -127,23 +121,17 @@
   }
   function unequipToken(key){const h=partyMember(key);if(!companion(h))return false;const B=globalThis.EmberwildBattleConfiguration,deferred=!!B?.pending();const previous=h.tokenId,hp=h.hp;h.tokenId=null;if(deferred)deferredClear.add(memberKey(h));else{clear(h);withHero(h,clampVitals);}if(save()===false){h.tokenId=previous;h.hp=hp;return false;}if(deferred)B.notify();render();return true;}
   globalThis.equipCompanionToken=equipToken;globalThis.unequipCompanionToken=unequipToken;
-  const baseUnequip=unequipSharedGear;
-  unequipSharedGear=function(id){const h=gearWearer(id);return M.isToken(findGear(id))?h&&unequipToken(memberKey(h)):baseUnequip(id);};
-  const basePositions=gearEquipPositions,baseJobs=gearWearableJobs;
-  gearEquipPositions=function(g){return M.isToken(g)?[]:basePositions(g);};gearWearableJobs=function(g){return M.isToken(g)?[]:baseJobs(g);};
-  const baseFilter=filteredGear;
-  filteredGear=function(){return baseFilter().filter(g=>!M.isToken(g));};
-  const baseNameHTML=equipmentNameHTML,baseDisplay=equipmentDisplayName,baseDesc=gearDesc;
-  equipmentDisplayName=function(g){return M.isToken(g)?`+${g.plus} ${tokenRarityName(g)}${g.extractedPrefix?g.extractedPrefix+' ':''}${g.snapshot.name}`:baseDisplay(g);};
+  EmberwildSteps.wrap('unequipSharedGear','companion-tokens',baseUnequip=>function(id){const h=gearWearer(id);return M.isToken(findGear(id))?h&&unequipToken(memberKey(h)):baseUnequip(id);});
+  EmberwildSteps.wrap('gearEquipPositions','companion-tokens',basePositions=>function(g){return M.isToken(g)?[]:basePositions(g);});EmberwildSteps.wrap('gearWearableJobs','companion-tokens',baseJobs=>function(g){return M.isToken(g)?[]:baseJobs(g);});
+  EmberwildSteps.wrap('filteredGear','companion-tokens',baseFilter=>function(){return baseFilter().filter(g=>!M.isToken(g));});
+  EmberwildSteps.wrap('equipmentDisplayName','companion-tokens',baseDisplay=>function(g){return M.isToken(g)?`+${g.plus} ${tokenRarityName(g)}${g.extractedPrefix?g.extractedPrefix+' ':''}${g.snapshot.name}`:baseDisplay(g);});
   // Tokens of different base quality have different values: the name carries the rarity (普通／精良／稀有／傳說).
   function tokenRarityName(g){return ((typeof AFFIX_RANK!=='undefined'?AFFIX_RANK:['普通','精良','稀有','傳說'])[g.rar]||'普通')+' ';}
-  equipmentNameHTML=function(g){return M.isToken(g)?`<span class="effect-quality-${g.rar}">${esc(equipmentDisplayName(g))}</span>`:baseNameHTML(g);};
-  gearDesc=function(g){return M.isToken(g)?tokenStatsText(g):baseDesc(g);};
-  for(const name of ['reroll','rerollGear','rerollAffix','autoReroll','setAffixLock','toggleAffixLock']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);};}
-  const baseEnhance=enhance;
-  enhance=function(id){const h=gearWearer(id),out=baseEnhance(id);if(h)withHero(h,clampVitals);return out;};
+  EmberwildSteps.wrap('equipmentNameHTML','companion-tokens',baseNameHTML=>function(g){return M.isToken(g)?`<span class="effect-quality-${g.rar}">${esc(equipmentDisplayName(g))}</span>`:baseNameHTML(g);});
+  EmberwildSteps.wrap('gearDesc','companion-tokens',baseDesc=>function(g){return M.isToken(g)?tokenStatsText(g):baseDesc(g);});
+  for(const name of ['reroll','autoReroll','setAffixLock'])EmberwildSteps.wrap(name,'companion-tokens',base=>function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);});
+  EmberwildSteps.wrap('enhance','companion-tokens',baseEnhance=>function(id){const h=gearWearer(id),out=baseEnhance(id);if(h)withHero(h,clampVitals);return out;});
   try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companionTokens)config=M.normalize(saved.companionTokens);}catch(e){console.warn('信物設定載入失敗',e);}
-  globalThis.__EMBERWILD_TOKEN_TEST={makeToken,rollTokens,tokenDropChance,triggerBuff,makePermanent,shieldProc,battleTimer,ensureBattle,clear,item,get config(){return copy(config);},get combat(){return combat;}};
   // UI is below so all controls use the same validated mutations above.
   function tokenStatsText(g){
     // Merge identical stat targets after quality and enhancement scaling.
@@ -281,13 +269,10 @@
       : '';
     return `<div class="inventory-detail-pane">${detail(g)}<p class="small">品質：${AFFIX_RANK[g.rar]} · 強化 +${g.plus}${g.locked?' · 已鎖定':''}</p><div class="actions token-detail-actions">${wearControls}${enhanceBtn}<button type="button" onclick="toggleGearLock('${g.id}')">${g.locked?'解除鎖定':'鎖定'}</button><button type="button" onclick="sellGear('${g.id}')" ${tokenActionable(g,'sell')?'':'disabled'}>出售 ${equipmentSellPrice(g)} 金幣</button><button type="button" class="danger" onclick="salvage('${g.id}')" ${can?'':'disabled'}>分解</button></div>${tokenOwned(g)?'<p class="small">已裝備或隊伍配置使用中的信物不會被批次出售或分解。</p>':''}</div>`;
   }
-  const tokenReset=resetSession;
-  resetSession=function(){const out=tokenReset();tokenFilter=tokenDefaults();tokenSort='quality';tokenDirection='desc';tokenMulti=false;tokenSelected.clear();tokenReview=null;return out;};
+  EmberwildSteps.wrap('resetSession','companion-tokens',tokenReset=>function(){const out=tokenReset();tokenFilter=tokenDefaults();tokenSort='quality';tokenDirection='desc';tokenMulti=false;tokenSelected.clear();tokenReview=null;return out;});
   globalThis.__EMBERWILD_TOKEN_INVENTORY={rows:tokenRows,selection:()=>[...tokenSelected],review:()=>tokenReview,detail:tokenInventoryDetail,actionable:g=>tokenActionable(g),multi:()=>tokenMulti};
-  const baseTabs=inventoryTabs;
-  inventoryTabs=function(){return baseTabs().replace('</div>',`<button onclick="setInventoryCategory('tokens')" class="${inventoryCategory==='tokens'?'primary':''}">信物</button></div>`);};
-  const baseWorn=wornEquipmentView;
-  wornEquipmentView=function(){pageHeroSelection.set('worn',memberKey(party.members[0]));return `<div class="companion-management-page worn-token-page">${baseWorn()+companionCards()}</div>`;};
-  for(const name of ['rosterView','partnerRosterView']){const base=globalThis[name];globalThis[name]=function(){return `<div class="companion-management-page">${base()}</div>`;};}
+  EmberwildSteps.wrap('inventoryTabs','companion-tokens',baseTabs=>function(){return baseTabs().replace('</div>',`<button onclick="setInventoryCategory('tokens')" class="${inventoryCategory==='tokens'?'primary':''}">信物</button></div>`);});
+  EmberwildSteps.wrap('wornEquipmentView','companion-tokens',baseWorn=>function(){pageHeroSelection.set('worn',memberKey(party.members[0]));return `<div class="companion-management-page worn-token-page">${baseWorn()+companionCards()}</div>`;});
+  for(const name of ['rosterView','partnerRosterView'])EmberwildSteps.wrap(name,'companion-tokens',base=>function(){return `<div class="companion-management-page">${base()}</div>`;});
   globalThis.__EMBERWILD_TOKEN_READY=true;
 })();

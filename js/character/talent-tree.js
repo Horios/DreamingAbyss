@@ -38,12 +38,11 @@
     if(f.monsterCooldown&&monsterSkillIds(h).some(id=>matchesSkill(s,id)))cut+=1;
     return cut;
   };
-  const baseGearStats=gearBaseStats;
-  gearBaseStats=function(g){
+  EmberwildSteps.wrap('gearBaseStats','talent-tree',baseGearStats=>function(g){
     const b=baseGearStats(g);if(!party||!b)return b;const pct=fx().monsterBasePct;
     if(!(pct>0)||!isMonsterGear(g)||!wornByPlayer(g))return b;
     const k=1+pct/100;return {...b,atk:(b.atk||0)*k,hp:(b.hp||0)*k,def:(b.def||0)*k};
-  };
+  });
 
   // ---- companion token gems ----
   const tokens=()=>(party?.sharedGear?.items||player()?.bag||[]).filter(g=>EmberwildTokens.isToken(g));
@@ -55,8 +54,7 @@
   if(skillsApi?.refund){const base=skillsApi.refund;skillsApi.refund=function(g,h=player()){const out=base.apply(this,arguments);if(g&&EmberwildTokens.isToken(g)&&validGem(g.talentGem)&&h){h.gems[g.talentGem]=(h.gems[g.talentGem]||0)+1;delete g.talentGem;}return out;};}
 
   // ---- stats ----
-  const baseStats=stats;
-  stats=function(h=state){
+  EmberwildSteps.wrap('stats','talent-tree',baseStats=>function(h=state){
     const v=baseStats(h);if(!party||!h)return v;
     if(isPlayer(h)){
       const f=fx();v.atk+=f.atk;v.def+=f.def;v.hp+=f.hp;
@@ -71,8 +69,8 @@
       v.hp=Math.max(1,Math.round(v.hp*hd));v.def=Math.max(0,Math.round(v.def*hd));v.atk=Math.max(0,Math.round(v.atk*a));
     }
     return v;
-  };
-  solo.stats=stats;
+  });
+  
 
   // ---- action context ----
   let ctx=null,followDepth=0,hitDepth=0,blessingUsed=false,regens=[];
@@ -97,14 +95,13 @@
     return m;
   };
   globalThis.__EMBERWILD_TALENT_STATUS_CHANCE=()=>party&&ctx&&isPlayer(ctx.h)?fx().statusChancePct/100:0;
-  const baseHealing=healingAmount;
-  healingAmount=function(h,amount){
+  EmberwildSteps.wrap('healingAmount','talent-tree',baseHealing=>function(h,amount){
     let out=baseHealing(h,amount);if(!party||hitDepth>0||!h)return out;const f=fx();
     if(isPlayer(h)&&f.healPct)out*=1+f.healPct/100;
     if(isCompanion(h)&&f.flags.companionFinal)out*=1.1;
     if(ctx?.mending&&ctx.h===h)ctx.healed.push(out);
     return out;
-  };
+  });
   function followHit(h,target,label){
     const previous=ctx;followDepth++;ctx={h,kind:'basic',followup:true,cleaveUsed:true};
     try{const v=battleStats(h),crit=Math.random()<v.crit,dealt=resolveHit(target,v.atk,h,weaponElement(h),crit,{});note(characterName(h)+'・'+label+' → '+combatEnemyName(target)+' '+combatHitText(target,dealt,crit),'playerDamage');return dealt;}
@@ -127,8 +124,7 @@
     if(!isPlayer(h)||h.hp<=0||!fx().flags.manaSurge)return;
     if(globalThis.DreamingAbyssSecondsCombat?.reduceCooldownSeconds?.(h,1))note(characterName(h)+'・法力湧動 → 技能冷卻減少 1 秒');
   }
-  const baseHit=resolveHit;
-  resolveHit=function(e,amount,h,element,crit,options={},...rest){
+  EmberwildSteps.wrap('resolveHit','talent-tree',baseHit=>function(e,amount,h,element,crit,options={},...rest){
     const before=e?.hp;hitDepth++;let out;
     try{out=baseHit.call(this,e,amount,h,element,crit,options,...rest);}finally{hitDepth--;}
     if(!party||!e)return out;
@@ -142,16 +138,14 @@
       }
     }
     return out;
-  };
-  const baseBasic=performHeroBasic;
-  performHeroBasic=function(h,...args){
+  });
+  EmberwildSteps.wrap('performHeroBasic','talent-tree',baseBasic=>function(h,...args){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseBasic.call(this,h,...args);
     const previous=ctx;ctx={h,kind:'basic',cleaveUsed:false};let out;
     try{out=baseBasic.call(this,h,...args);}finally{ctx=previous;}
     manaSurge(h);return out;
-  };
-  const baseCast=castPartySkill;
-  castPartySkill=function(h,i,v){
+  });
+  EmberwildSteps.wrap('castPartySkill','talent-tree',baseCast=>function(h,i,v){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseCast.apply(this,arguments);
     const def=S()?.byId?.(skillIdAt(h.job,'core',i)),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
     if(isPlayer(h)){
@@ -170,7 +164,7 @@
       if(target&&amount>0){const key=memberKey(target);regens=regens.filter(r=>r.key!==key);regens.push({key,caster:memberKey(h),perSecond:amount/MENDING_SECONDS,left:MENDING_SECONDS});note(characterName(h)+'・癒合 → '+characterName(target)+' 5 秒內持續恢復 '+Math.round(amount)+' 生命');}
     }
     return out;
-  };
+  });
   // 庇佑: after a hit leaves an ally alive under 30% HP, the priest heals it once per encounter.
   function blessing(x,before){
     const p=player();if(!party||blessingUsed||!p||p.hp<=0||!x||!(x.hp>0)||!(before>x.hp)||!fx().flags.blessing)return;
@@ -182,8 +176,7 @@
   const runtime=globalThis.EmberwildTokenRuntime;
   if(runtime?.afterDamage){const base=runtime.afterDamage;runtime.afterDamage=function(h,e,before){const out=base.apply(this,arguments);try{blessing(h,before);}catch(err){console.warn('庇佑結算失敗',err);}return out;};}
   // Per-second work on the combat clock: 癒合 regeneration and enemy deaths that no hit reported.
-  const baseRegen=globalThis.__EMBERWILD_GEAR_REGEN;
-  globalThis.__EMBERWILD_GEAR_REGEN=function(delta){
+  EmberwildSteps.wrap('__EMBERWILD_GEAR_REGEN','talent-tree',baseRegen=>function(delta){
     const out=baseRegen?.apply(this,arguments);if(!party||!(delta>0))return out;
     for(const e of foes)if(e.hp<=0&&!deaths.has(e))enemyDied(e);
     if(regens.length){
@@ -191,9 +184,9 @@
       const q=globalThis.EmberwildBattleEffects;if(q?.quiet)q.quiet(apply);else apply();
     }
     return out;
-  };
-  const baseSpawn=spawnGroup;spawnGroup=function(...args){blessingUsed=false;return baseSpawn.apply(this,args);};
-  const baseReset=resetEncounter;resetEncounter=function(...args){blessingUsed=false;regens=[];return baseReset.apply(this,args);};
+  });
+  EmberwildSteps.wrap('spawnGroup','talent-tree',baseSpawn=>function(...args){blessingUsed=false;return baseSpawn.apply(this,args);});
+  EmberwildSteps.wrap('resetEncounter','talent-tree',baseReset=>function(...args){blessingUsed=false;regens=[];return baseReset.apply(this,args);});
 
   // ---- skill text: show the values after talents ----
   function scaleRatio(text,label,mult,note){return text.replace(new RegExp(label+' (\\d+(?:\\.\\d+)?)%'),(_,n)=>label+' '+Math.round(Number(n)*mult*10)/10+'%（'+note+'）');}
@@ -210,8 +203,7 @@
     if(monster&&f.flags.monsterEffect)notes.push('天賦・怪物裝備強化：此裝備技能效果 +20%。');
     return notes.length?out+' · '+notes.join(' · '):out;
   }
-  const baseCoreDetail=coreSkillDetail;
-  coreSkillDetail=function(job,id,h=state){return talentText(S()?.byId?.(id),h,baseCoreDetail.apply(this,arguments));};
+  EmberwildSteps.wrap('coreSkillDetail','talent-tree',baseCoreDetail=>function(job,id,h=state){return talentText(S()?.byId?.(id),h,baseCoreDetail.apply(this,arguments));});
   if(globalThis.EmberwildSecondsUI?.detail){const ui=globalThis.EmberwildSecondsUI,base=ui.detail;try{Object.defineProperty(ui,'detail',{value:function(sk,h=state){return talentText(sk,h,base.call(this,sk,h));},configurable:true,writable:true});}catch{}}
 
   // ---- allocation ----

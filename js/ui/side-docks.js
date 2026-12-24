@@ -220,8 +220,7 @@
     apply(available());placeHandles();return out;
   });
   globalThis.returnToExploration=function(){return setTab('battle');};
-  const toggleJournalBase=globalThis.toggleJournalCollapsed;
-  if(typeof toggleJournalBase==='function')globalThis.toggleJournalCollapsed=function(...args){const out=toggleJournalBase.apply(this,args);render();return out;};
+  EmberwildSteps.wrap('toggleJournalCollapsed','side-docks',toggleJournalBase=>function(...args){const out=toggleJournalBase.apply(this,args);render();return out;});
   let wasAvailable=null;
   addEventListener('resize',()=>{const now=available();if(now!==wasAvailable){wasAvailable=now;render();}else placeHandles();});
 })();

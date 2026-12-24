@@ -111,7 +111,6 @@
  const MAIL=/^voucher-(?:(gold|items|reward)-)?(\d+)$/;
  const mailKind=m=>{const x=typeof m?.rewardKey==='string'&&MAIL.exec(m.rewardKey);return x?(x[1]||'ticket'):null;};
  const isVoucherMail=m=>!!mailKind(m);
- const validateBase=EmberwildAchievements.validateMailbox;
  function attachmentOf(kind,a){
   if(!a||typeof a!=='object'||!Number.isSafeInteger(a.quantity)||a.quantity<1||a.quantity>1e12||typeof a.name!=='string'||!a.name.trim()||a.name.length>200)return null;
   if(kind==='ticket'){const v=voucherOf(a.voucher);return a.type==='regionVoucher'&&v&&a.quantity<=1e6?{type:'regionVoucher',name:a.name,quantity:a.quantity,voucher:v}:null;}
@@ -122,7 +121,7 @@
   if(a.kind==='gem'&&!(Number.isInteger(gemIndex(a.key))&&gemIndex(a.key)>=0&&gemIndex(a.key)<GEMS.length))return null;
   return {type:'catalogue',kind:a.kind,key:a.key,name:a.name,quantity:a.quantity};
  }
- EmberwildAchievements.validateMailbox=function(raw){
+ EmberwildSteps.wrap('EmberwildAchievements.validateMailbox','region-vouchers',validateBase=>function(raw){
   if(!raw||!Array.isArray(raw.messages)||!raw.messages.some(isVoucherMail))return validateBase(raw);
   const fail=()=>{throw Error('信箱存檔無效');},vouchers=new Map();
   for(const m of raw.messages.filter(isVoucherMail)){
@@ -135,7 +134,7 @@
   if(new Set([...rest.messages.map(m=>m.id),...vouchers.keys()]).size!==rest.messages.length+vouchers.size)fail();
   const others=new Map(rest.messages.map(m=>[m.id,m]));
   return {...rest,messages:raw.messages.map(m=>isVoucherMail(m)?vouchers.get(m.id):others.get(m.id))};
- };
+ });
  function pushMail(rewardKey,subject,body,attachments){
   const mailbox=party.mailbox??=EmberwildAchievements.mailboxDefaults(),id=++mailbox.serial;
   mailbox.messages.push({id,rewardKey:rewardKey+id,subject:subject.slice(0,100),body:body.slice(0,1000),at:Date.now(),read:false,claimed:false,attachments});return id;
@@ -168,12 +167,11 @@
   return out;
  }
  const claimedText=o=>[o.tickets?o.tickets+' 張收益券已放入背包的道具欄':'',o.xp?'經驗 +'+o.xp.toLocaleString('zh-TW'):'',o.gold?'金幣 +'+o.gold.toLocaleString('zh-TW'):''].filter(Boolean).join('；');
- const claimOneBase=claimMailboxAttachments,claimAllBase=claimAllMailboxAttachments;
- globalThis.claimMailboxAttachments=function(id){
+ EmberwildSteps.wrap('claimMailboxAttachments','region-vouchers',claimOneBase=>function(id){
   const m=party?.mailbox?.messages.find(x=>x.id===id),kind=mailKind(m);if(!kind||kind==='items')return claimOneBase(id);
   if(kind==='reward')return claimWithBase([m],()=>claimOneBase(id));
   const out=claimOwnMail([id]);if(out){render();toast('已領取：'+claimedText(out));}return !!out;
- };
+ });
  // Reward mail mixes gold and XP vouchers (applied here) with items and gear (claimed by the base mailbox, which ignores
  // the other attachment types). The currency is applied first and rolled back when the base claim fails, so the base
  // claim's single save covers both.
@@ -187,13 +185,13 @@
   if(!ok){h.gold=before.gold;ledger().xpTickets=before.xp;}
   return ok;
  }
- globalThis.claimAllMailboxAttachments=function(){
+ EmberwildSteps.wrap('claimAllMailboxAttachments','region-vouchers',claimAllBase=>function(){
   const ids=(party?.mailbox?.messages||[]).filter(m=>['ticket','gold'].includes(mailKind(m))&&!m.claimed).map(m=>m.id),out=ids.length?claimOwnMail(ids):null;
   if(out===false)return false;
   const rest=(party?.mailbox?.messages||[]).filter(m=>!m.claimed&&!['ticket','gold'].includes(mailKind(m)));
   if(rest.length)return claimWithBase(rest.filter(m=>mailKind(m)==='reward'),()=>claimAllBase());
   if(out){render();toast('已領取：'+claimedText(out));}return !!out;
- };
+ });
  // ---------------------------------------------------------------- use
  function stock(h){
   const out={'material:鍛鐵':h.ore,'material:粉塵':h.dust,'item:legacy-potion':h.potions};
@@ -212,13 +210,13 @@
  // Rolls loot of the locked enemies with the existing rules into a scratch copy of the inventory, so the
  // results can be mailed instead of granted. The real inventory, bag and journal are restored untouched.
  function rollLoot(rolls){
-  const h=party.members[0],saved={ore:h.ore,dust:h.dust,potions:h.potions,gems:[...h.gems],materials:{...h.materials},healingPotions:{...h.healingPotions},consumables:{...h.consumables},bag:h.bag},inventory=globalThis.EmberwildItems?.snapshot(),claims=party.etherBossClaims,noteBase=note;
+  const h=party.members[0],saved={ore:h.ore,dust:h.dust,potions:h.potions,gems:[...h.gems],materials:{...h.materials},healingPotions:{...h.healingPotions},consumables:{...h.consumables},bag:h.bag},inventory=globalThis.EmberwildItems?.snapshot(),claims=party.etherBossClaims;
   h.gems=[...h.gems];h.materials={...h.materials};h.healingPotions={...h.healingPotions};h.consumables={...h.consumables};h.bag=[];party.etherBossClaims=[...(claims||[])];
   const before=stock(h),items={};
-  try{note=()=>{};withHero(h,()=>{for(const stack of rolls)for(const e of enemies(stack))rollEnemyItemLoot(e,{voucher:true});});
+  try{EmberwildSteps.during({note:()=>()=>{}},()=>withHero(h,()=>{for(const stack of rolls)for(const e of enemies(stack))rollEnemyItemLoot(e,{voucher:true});}));
    const after=stock(h);for(const k in after){const d=(after[k]||0)-(before[k]||0);if(d>0)items[k]=d;}
    return {items,gear:h.bag.slice()};
-  }finally{note=noteBase;Object.assign(h,saved);if(inventory)globalThis.EmberwildItems.restore(inventory);party.etherBossClaims=claims;}
+  }finally{Object.assign(h,saved);if(inventory)globalThis.EmberwildItems.restore(inventory);party.etherBossClaims=claims;}
  }
  // One member's estimated kill XP for one ticket: the locked enemy distribution x the current kill XP settings.
  function memberXp(v){
@@ -377,7 +375,7 @@
   if(!modal.open)modal.showModal();render();return true;
  };
   // ---------------------------------------------------------------- save
- const createBase=createParty;createParty=function(...args){const p=createBase.apply(this,args);p.regionVouchers=emptyLedger();return p;};
+ EmberwildSteps.wrap('createParty','region-vouchers',createBase=>function(...args){const p=createBase.apply(this,args);p.regionVouchers=emptyLedger();return p;});
  EmberwildSteps.wrap('validateParty','region-vouchers',validatePartyBase=>function(data){const p=validatePartyBase(data);p.regionVouchers=normalize(data?.regionVouchers);return p;});
  globalThis.EmberwildRegionVouchers={RULES,inventorySlots,normalize,ticketFor,available,quote,issue,redeem,preview,unitPrice,memberXp,xpPreview,useXp,ledger:()=>party?copy(ledger()):null};
 })();

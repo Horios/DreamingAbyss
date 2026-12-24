@@ -108,16 +108,15 @@
     if(typeof note==='function')note(`背包格數不足，${attachments.length} 項戰利品已寄到信箱（${HOURS} 小時內領取）。`,'item');
     return m.id;
   }
-  // Every kill's loot is granted inside solo.victory (rewardGroupKill runs it for the receiving hero). Region vouchers
+  // Every kill's loot is granted inside victory (rewardGroupKill runs it for the receiving hero). Region vouchers
   // roll loot into a scratch inventory and mail it themselves, so they are not affected. victory saves before it
   // returns; the overflow mail is saved with the next save, and until then the save still holds the loot itself.
-  const victoryBase=solo.victory;
-  solo.victory=function(...args){
+  EmberwildSteps.wrap('victory','inventory-overflow',victoryBase=>function(...args){
     if(!party||!items())return victoryBase.apply(this,args);
     const before=capture(),out=victoryBase.apply(this,args);
     mailOverflow(settle(before));
     return out;
-  };
+  });
 
   /* ---------- expiry ---------- */
   function purgeExpired(now=Date.now()){
@@ -126,14 +125,11 @@
     if(n){box.messages=keep;const locks=party.members?.[0]?.lockedMailIds;if(Array.isArray(locks)){const ids=new Set(keep.map(m=>m.id));locks.splice(0,locks.length,...locks.filter(id=>ids.has(id)));}}
     return n;
   }
-  for(const name of ['claimMailboxAttachments','claimAllMailboxAttachments','mailboxView']){
-    const base=globalThis[name];if(typeof base!=='function')continue;
-    globalThis[name]=function(...args){if(party)purgeExpired();return base.apply(this,args);};
-  }
+  for(const name of ['claimMailboxAttachments','claimAllMailboxAttachments','mailboxView'])
+    EmberwildSteps.wrap(name,'inventory-overflow',base=>function(...args){if(party)purgeExpired();return base.apply(this,args);});
   EmberwildSteps.wrap('loadParty','inventory-overflow',base=>function(...args){const out=base.apply(this,args);if(party)purgeExpired();return out;});
 
   /* ---------- save validation ---------- */
-  const validateBase=EmberwildAchievements.validateMailbox;
   function attachment(a){
     if(!a||typeof a!=='object'||!Number.isSafeInteger(a.quantity)||a.quantity<1||a.quantity>1e12||typeof a.name!=='string'||!a.name.trim()||a.name.length>200)return null;
     if(a.type==='gear')return a.gear&&typeof a.gear.id==='string'&&Number.isInteger(a.gear.plus)&&a.gear.plus>=0&&a.quantity===1?{type:'gear',name:a.name,quantity:1,gear:copy(a.gear)}:null;
@@ -141,7 +137,7 @@
     if(a.kind==='gem'&&!(Number.isInteger(gemIndex(a.key))&&gemIndex(a.key)>=0&&gemIndex(a.key)<GEMS.length))return null;
     return {type:'catalogue',kind:a.kind,key:a.key,name:a.name,quantity:a.quantity};
   }
-  EmberwildAchievements.validateMailbox=function(raw){
+  EmberwildSteps.wrap('EmberwildAchievements.validateMailbox','inventory-overflow',validateBase=>function(raw){
     if(!raw||!Array.isArray(raw.messages)||!raw.messages.some(isOverflow))return validateBase(raw);
     const fail=()=>{throw Error('信箱存檔無效');},own=new Map();
     for(const m of raw.messages.filter(isOverflow)){
@@ -153,5 +149,5 @@
     if(new Set([...rest.messages.map(m=>m.id),...own.keys()]).size!==rest.messages.length+own.size)fail();
     const others=new Map(rest.messages.map(m=>[m.id,m]));
     return {...rest,messages:raw.messages.map(m=>isOverflow(m)?own.get(m.id):others.get(m.id))};
-  };
+  });
 })();

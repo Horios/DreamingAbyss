@@ -85,10 +85,9 @@
   };
   $('modal').addEventListener('close',restorePickerFocus);
 
-  const rosterBase=rosterView;
-  rosterView=function(){
+  EmberwildSteps.wrap('rosterView','character-avatars',rosterBase=>function(){
     return rosterBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bmember-identity\b[^"]*">)/g,(html,prefix,key)=>prefix+control(partyMember(key)));
-  };
+  });
   EmberwildSteps.wrap('battleView','character-avatars',battleBase=>function(){
     return battleBase().replace(/(<article\b[^>]*\bdata-combat-id="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bunit-title\b[^"]*">)/g,(html,prefix,id)=>{
       const h=party?.members.find(x=>heroKey(x)===id);return h?prefix+control(h):prefix;
@@ -100,16 +99,14 @@
   }
   // The protagonist chooses an avatar on the 角色能力 page only; exploration shows the same choice.
   const pickerRow=h=>`<div class="character-avatar-picker-row">${control(h)}<button type="button" onclick="showCharacterAvatarPicker(${keyArg(h)})">更換代表圖示</button></div>`;
-  const characterBase=characterView;
-  characterView=function(){
+  EmberwildSteps.wrap('characterView','character-avatars',characterBase=>function(){
     const h=typeof pageHero==='function'?pageHero('character'):state;
     const top=fullPortrait(h)||(h===party.members[0]?pickerRow(h):'');
     return characterBase().replace('<div class="page-owner-content">','<div class="page-owner-content character-portrait-layout">'+top);
-  };
-  const partnerBase=globalThis.partnerRosterView;
-  if(partnerBase)globalThis.partnerRosterView=function(){
+  });
+  EmberwildSteps.wrap('partnerRosterView','character-avatars',partnerBase=>function(){
     return partnerBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="companion-roster-details">)/g,(html,prefix,key)=>prefix+fullPortrait(partyMember(key)));
-  };
+  });
   globalThis.setArtStyle=function(value){
     if(!STYLES.includes(value))return false;style=value;
     try{localStorage.setItem(STYLE_KEY,value);}catch{}

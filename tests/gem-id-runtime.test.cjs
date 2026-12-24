@@ -24,7 +24,7 @@ test('隨機寶石涵蓋全部五種',()=>{
  assert.deepEqual([...new Set(Array.from({length:50},(_,i)=>Gems.randomKind(()=>i/50)))],[0,1,2,3,4]);assert.equal(Gems.randomKind(()=>1),4);
 });
 test('寶石各有自己的圖示；BOSS 裝備以圖鑑引用或實際裝備查到同一張圖',()=>{
- const ctx={EmberwildGemIds:Gems,EmberwildDropRework:{formKey:()=>null},GAMEPLAY_SETTINGS:doc.balanceSettings,CLASSES:doc.classes};ctx.globalThis=ctx;
+ const ctx={EmberwildGemIds:Gems,EmberwildDropRework:{formKey:()=>null},GAMEPLAY_SETTINGS:doc.balanceSettings,CLASSES:doc.classes,__EMBERWILD_INVENTORY_ICON:()=>''};ctx.globalThis=ctx;ctx.EmberwildSteps=require('../js/core/steps.js').create({},ctx);
  vm.createContext(ctx);vm.runInContext(read('js/ui/item-art.js'),ctx);const art=ctx.EmberwildItemArt.resolve;
  assert.deepEqual(Gems.ids().map(id=>art('gem',id)),Gems.ids().map((_,i)=>'gem_'+i));assert.equal(art('gem','7'),'gem_7');
  ctx.GAMEPLAY_SETTINGS=structuredClone(doc.balanceSettings);ctx.GAMEPLAY_SETTINGS.maps.catalog.unshift({...ctx.GAMEPLAY_SETTINGS.maps.catalog[0],id:'map-without-art'});

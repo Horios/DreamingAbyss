@@ -14,7 +14,7 @@
  const statusList=()=>EmberwildStatusCombatState.seconds.instances(),statusDefs=()=>EmberwildStatusCombatState.seconds.definitions();
  // Each hero and companion has its own base action interval and minimum interval (the speed cap). A companion
  // plan may override its class values (actionTiming); otherwise the class row of combat.seconds.classes applies.
- const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
+ const actorTiming=h=>{const row=config().classes.find(x=>x.job===h.job)||{},own=h?.companionId!==undefined?globalThis.EmberwildCompanionRuntime?.companionPlan?.(h)?.actionTiming:null;return {baseIntervalSeconds:own?.baseIntervalSeconds??row.baseIntervalSeconds,minIntervalSeconds:own?.minIntervalSeconds??row.minIntervalSeconds??EmberwildActionSpeed.DEFAULT_MIN_INTERVAL};};
  const actorInterval=h=>actorTiming(h).baseIntervalSeconds;
  const monsterTiming=x=>source.balanceSettings.monsters.catalog.find(m=>m.id===x.monsterId)?.timing||{};
  // Emergency skills only fire when their condition holds and take the action before any other ready skill.
@@ -75,7 +75,7 @@
   const action=recoveryAction(h);if(!action)return false;
   if(action==='potion'&&useAutoHealingPotion(h,{ignoreThreshold:true})){recordAction(key(h),characterName(h),'喝藥');return true;}
   const r=config().recovery,max=stats(h).hp,m=heroMp(h);
-  const bonus=globalThis.restRecoveryBonus?.(h)||{hp:0,mp:0};const restHpMul=1+(globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor?.(h)||[]).flatMap(d=>d.target==='self'?d.effects:[]).filter(e=>e.key==='restHpPct').reduce((n,e)=>n+e.value/100,0);const apply=()=>{h.hp=Math.min(max,h.hp+(max*(r.restHpFraction??.05)+bonus.hp)*restHpMul);if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)+bonus.mp));h.mp=engine.actor(key(h)).mp;}};
+  const bonus=globalThis.restRecoveryBonus?.(h)||{hp:0,mp:0};const restHpMul=1+(globalThis.EmberwildCompanionRuntime?.passivesFor?.(h)||[]).flatMap(d=>d.target==='self'?d.effects:[]).filter(e=>e.key==='restHpPct').reduce((n,e)=>n+e.value/100,0);const apply=()=>{h.hp=Math.min(max,h.hp+(max*(r.restHpFraction??.05)+bonus.hp)*restHpMul);if(engine?.actors.some(a=>a.definition.id===key(h))){engine.setMp(key(h),Math.min(m.max,m.now+m.max*(r.restMpFraction??.05)+bonus.mp));h.mp=engine.actor(key(h)).mp;}};
   const fx=globalThis.EmberwildBattleEffects;if(fx?.quiet)fx.quiet(apply);else apply();
   recordAction(key(h),characterName(h),'休息');
   return true;
@@ -109,7 +109,7 @@
    if(present||custom)return false;
    if(effect==='shield'&&!d.systemEffect&&x.shield>=battleStats(x).atk*(d.power||0))return false;
   }
-  if(d.statusId&&!__EMBERWILD_STATUS_TEST_API.definitions.some(v=>v.id===d.statusId))return false;
+  if(d.statusId&&!EmberwildStatuses.definitions.some(v=>v.id===d.statusId))return false;
   if(d.statusId&&d.statusTarget==='rankedAllies'&&!d.statusTargetIncludeSelf&&!living().some(h=>h!==x))return false;
   if(d.type==='support'&&['allies','weakest','self'].includes(d.target))return living().length>0;
   if(d.target==='enemies'||(d.maxTargets||1)>1||d.statusTarget==='enemies')return foes.some(e=>e.hp>0);
@@ -219,9 +219,9 @@
   if(p.kind==='statusEvent')EmberwildCombatEvents.emit('targetTurnEnd',x,p.id);
   else if(p.kind==='effect'){
    const fx=effects.find(f=>f.secondsId===p.id);if(!fx)return;const caster=partyMember(fx.sourceKey??fx.source);
-   if(fx.kind==='regen'){const before=x.hp;x.hp=Math.min(__EMBERWILD_STATUS_TEST_API.maxHp(x),x.hp+__EMBERWILD_STATUS_TEST_API.maxHp(x)*fx.value);if(caster&&x.hp>before)recordCombatContribution(caster,'healing',x.hp-before);}
+   if(fx.kind==='regen'){const before=x.hp;x.hp=Math.min(EmberwildStatuses.maxHp(x),x.hp+EmberwildStatuses.maxHp(x)*fx.value);if(caster&&x.hp>before)recordCombatContribution(caster,'healing',x.hp-before);}
    else if(fx.kind==='poison'){
-    const before=x.hp,maxHp=__EMBERWILD_STATUS_TEST_API.maxHp(x);
+    const before=x.hp,maxHp=EmberwildStatuses.maxHp(x);
     const raw=fx.maxHpPct>0?Math.min(fx.maxDamage||Infinity,maxHp*fx.maxHpPct):(Number(fx.flatDamage)||0);
     const dmg=Math.max(0,Number(raw.toFixed(2)));
     if(dmg>0){
@@ -240,7 +240,7 @@
     }
    }
   }else if(p.kind==='token'){
-   __EMBERWILD_TOKEN_TEST.makePermanent(x);engine.removeStatus('token:'+key(x));
+   EmberwildTokenRuntime.makePermanent(x);engine.removeStatus('token:'+key(x));
   }
  }
  function periodic(event){
@@ -383,7 +383,7 @@
   next=engine.nextEvent();scheduledAt=next?next.at/1e6:mono()+config().actionReferenceSeconds;return {delaySeconds:Math.max(.000001,scheduledAt-mono())};
  }
  // 狂戰: one timer per companion fires permanentAfterSeconds into the encounter.
- function startTokenTimer(h){const api=__EMBERWILD_TOKEN_TEST;api.ensureBattle(h);const at=api.battleTimer(h);if(at===null)return;addTimer('token:'+key(h),key(h),null,at,{kind:'token'});const timer=engine.statuses.find(s=>s.id==='token:'+key(h));if(timer)timer.next=engine.now+Math.round(at*1e6);}
+ function startTokenTimer(h){const api=EmberwildTokenRuntime;api.ensureBattle(h);const at=api.battleTimer(h);if(at===null)return;addTimer('token:'+key(h),key(h),null,at,{kind:'token'});const timer=engine.statuses.find(s=>s.id==='token:'+key(h));if(timer)timer.next=engine.now+Math.round(at*1e6);}
  function install(doc){
   source=doc;GAMEPLAY_SETTINGS.combat.seconds=copy(config());
   for(const [j,group] of ITEM_FORMS.entries())for(const [k,slot] of group.entries())for(const [i,form] of slot.entries()){const mana=doc.equipmentForms?.[j]?.[k]?.[i]?.mana;if(mana)form.mana=copy(mana);else delete form.mana;}
@@ -412,16 +412,15 @@
  // restore the seconds rules in force before this import so monster intervals and skill timing are not reset to defaults.
  EmberwildSteps.wrap('applyBalanceConfig','seconds-runtime',oldApply=>function(input,options={}){Schema.assertJSON(input);input=potionMigrate(input);const d=Schema.normalize(input),prior=source;importing++;let out,failed=true;try{out=oldApply(Schema.legacy(d),{...options,persist:false});failed=false;}finally{importing--;if(failed&&importing===0)install(prior);}install(Schema.normalize(Schema.attach(EmberwildSteps.below('exportableBalance','seconds-runtime')(),d)));engine=null;owner=party;if(party?.offlineExploration?.combat?.seconds)restore(party.offlineExploration.combat.seconds);else if(party&&foes.length)migrateLegacy();if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;});
  EmberwildSteps.wrap('exportableBalance','seconds-runtime',oldExport=>function(){const d=oldExport();return importing?d:Schema.attach(d,source);});
- const oldEnemyCast=castEnemySharedSkill;castEnemySharedSkill=function(e,s,...args){const d=skill(s?.id);if(d?.type!=='proc')return oldEnemyCast(e,s,...args);const k=key(e)+':'+d.id;if((procReady[k]||0)>partyClock)return false;const out=oldEnemyCast(e,s,...args);if(out!==false)procReady[k]=partyClock+(timing(d)?.cooldownSeconds||0);return out;};
- const oldCast=castPartySkill,oldSupport=castSupport;
- castPartySkill=function(h,id,v){const d=S.byId(id),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,id,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;};
- castSupport=function(h,i){const before=new Set(effects),d=S.byId(skillIdAt(h?.job,'support',i)),out=oldSupport(h,i);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;};
- const oldNote=note;note=function(text,type){const secs=partyClock||0,stamp=String(Math.floor(secs/60)).padStart(2,'0')+':'+(secs%60).toFixed(1).padStart(4,'0');let value=String(text);if(currentTiming)value=value.replace(/\d+(?:\.\d+)? 回合/g,currentTiming.durationSeconds+' 秒');value=value.replace(/回合/g,'秒');return oldNote('['+stamp+'] '+value,type);};
+ EmberwildSteps.wrap('castEnemySharedSkill','seconds-runtime',oldEnemyCast=>function(e,s,...args){const d=skill(s?.id);if(d?.type!=='proc')return oldEnemyCast(e,s,...args);const k=key(e)+':'+d.id;if((procReady[k]||0)>partyClock)return false;const out=oldEnemyCast(e,s,...args);if(out!==false)procReady[k]=partyClock+(timing(d)?.cooldownSeconds||0);return out;});
+ EmberwildSteps.wrap('castPartySkill','seconds-runtime',oldCast=>function(h,id,v){const d=S.byId(id),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,id,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;});
+ EmberwildSteps.wrap('castSupport','seconds-runtime',oldSupport=>function(h,i){const before=new Set(effects),d=S.byId(skillIdAt(h?.job,'support',i)),out=oldSupport(h,i);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;});
+ EmberwildSteps.wrap('note','seconds-runtime',oldNote=>function(text,type){const secs=partyClock||0,stamp=String(Math.floor(secs/60)).padStart(2,'0')+':'+(secs%60).toFixed(1).padStart(4,'0');let value=String(text);if(currentTiming)value=value.replace(/\d+(?:\.\d+)? 回合/g,currentTiming.durationSeconds+' 秒');value=value.replace(/回合/g,'秒');return oldNote('['+stamp+'] '+value,type);});
  skillCooldown=function(id,h=state){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
- supportSkillCooldown=function(h,i){const s=S.byId(skillIdAt(h.job,'support',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
- const oldReset=resetEncounter;resetEncounter=function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;};
+ globalThis.supportSkillCooldown=function(h,i){const s=S.byId(skillIdAt(h.job,'support',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
+ EmberwildSteps.wrap('resetEncounter','seconds-runtime',oldReset=>function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;});
  const MAX_FOES=5;
- const oldSpawn=spawnGroup;spawnGroup=function(...args){
+ EmberwildSteps.wrap('spawnGroup','seconds-runtime',oldSpawn=>function(...args){
   const normal=!party.bossChallenge?.active&&!party.questChallenge,cds=copy(actorCooldowns),supports=copy(supportCooldowns),ids=new Set(party.members.map(key)),vitals=party.members.map(h=>({h,hp:h.hp,mp:h.mp,shield:h.shield})),kept=effects.filter(f=>ids.has(f.target)),statuses=statusList().filter(s=>ids.has(s.targetKey)),controls=EmberwildControlCombatState.pack();
   continuing=normal;let out;try{out=oldSpawn(...args);}finally{continuing=false;}
   // At most five foes per encounter. Bosses are kept first; the rest keep their
@@ -429,7 +428,7 @@
   if(foes.length>MAX_FOES){const keep=new Set(foes.filter(e=>e.kind==='boss').slice(0,MAX_FOES));for(const e of foes){if(keep.size>=MAX_FOES)break;keep.add(e);}foes=foes.filter(e=>keep.has(e));enemy=foes[0];}
   if(normal){for(const v of vitals){v.h.hp=Math.min(v.hp,stats(v.h).hp);if(v.mp!==undefined)v.h.mp=v.mp;v.h.shield=v.shield;}effects=kept;EmberwildStatusCombatState.seconds.replaceInstances(statuses);EmberwildControlCombatState.restore({...controls,states:Object.fromEntries(Object.entries(controls.states).filter(([id])=>ids.has(id))),summons:[]});}
   actorCooldowns=cds;supportCooldowns=supports;needsRoster=true;return out;
- };
+ });
  EmberwildSteps.wrap('packParty','seconds-runtime',oldPack=>function(){const out=oldPack();if(party){delete out.huntingMode;delete out.currentHuntingMode;if(party.explorationRecovery)out.explorationRecovery=copy(party.explorationRecovery);}return out;});
  EmberwildSteps.wrap('validateParty','seconds-runtime',oldPartyValidate=>function(raw){const out=oldPartyValidate(raw);/* The hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');if(r.restWhileWaiting!==undefined&&typeof r.restWhileWaiting!=='boolean')throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;});
  globalThis.setRecoveryThresholds=function(hp,mp){if(!party||![hp,mp].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:hp,minimumMpRatio:mp};save();render();return true;};

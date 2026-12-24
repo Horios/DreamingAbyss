@@ -46,7 +46,5 @@
     }
     return out;
   });
-  const resetBase=resetBalanceJSON;
-  resetBalanceJSON=function(){const out=resetBase();CLASSES.forEach((cls,job)=>EmberwildProgression.applyClassDefaults(cls,job));if(state)for(const h of party?.members||[state])withHero(h,clampVitals);render();return out;};
   globalThis.classInitialStats=classInitial;
 })();

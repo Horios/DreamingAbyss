@@ -78,7 +78,7 @@
   }
   function busy(){return !!(running||partyBusy||foes.some(e=>e.hp>0));}
   function safe(){if(busy()){toast('請先停止探索並結束目前遭遇，再修改隊伍配置');return false;}return !!party;}
-  function valid(){return !!plan()&&plan().job!==null&&party.active.length>0&&heroes().every(h=>solo.canVisit(party.map,h));}
+  function valid(){return !!plan()&&plan().job!==null&&party.active.length>0&&heroes().every(h=>mapUnlocked(party.map,h));}
   function transaction(fn,{configuration=false}={}){
     if(configuration?!party:!safe())return false;capture();const before=copy(build()),h=player(),members=party.members.slice(),profiles=copy(party.companionProfiles||{}),names=copy(party.companionNames||{}),old={hp:party.members.map(x=>x.hp),shield:party.members.map(x=>x.shield),potionCD:party.members.map(x=>x.healPotionCooldownRemaining||0),ac:copy(actorCooldowns),sc:copy(supportCooldowns),clock:partyClock,gold:h.gold,ore:h.ore,dust:h.dust,gems:copy(h.gems),materials:copy(h.materials)};
     const previousSuppress=suppressSave;try{suppressSave=true;fn();if(!configuration)resetBattleState();else if(globalThis.EmberwildBattleConfiguration?.pending()){/* 戰鬥中剛招募的成員不在舊名單，保留招募時的生命值。 */party.members.forEach((x,i)=>{if(i<old.hp.length){x.hp=old.hp[i];x.shield=old.shield[i];}});}suppressSave=previousSuppress;syncPoints();if(save()===false)throw Error(saveFailureText());if(configuration)globalThis.EmberwildBattleConfiguration?.notify();render();return true;}catch(e){suppressSave=previousSuppress;party.members=members;party.companionProfiles=profiles;party.companionNames=names;party.buildSystem=before;apply(plan());h.gold=old.gold;h.ore=old.ore;h.dust=old.dust;h.gems=old.gems;h.materials=old.materials;party.members.forEach((x,i)=>{x.hp=old.hp[i];x.shield=old.shield[i];x.healPotionCooldownRemaining=old.potionCD[i];});actorCooldowns=old.ac;supportCooldowns=old.sc;partyClock=old.clock;toast('操作未保存：'+e.message);return false;}
@@ -106,9 +106,8 @@
   };
   const lv=(h,kind,ref)=>kind==='core'?skillLevel(h,'core',ref):levelAt(h,kind,ref),exists=(j,kind,ref)=>kind==='core'?!!coreSkillById(j,ref):Number.isInteger(ref)&&ref>=0&&ref<SUPPORT[j].length;
   function learnTeam(kind,ref){if(state!==player()||!safe()||plan().job===null)return false;capture();const p=plan(),j=p.job,k=M.key(j,kind,ref);if(!exists(j,kind,ref)||lv(player(),kind,ref))return false;if(!build().permanent.unlocks[k]){toast('尚未永久解鎖：'+unlockMissing(j,kind,ref).join('、'));return false;}return transaction(()=>{if(kind==='core')setSkillLevel(player(),'core',ref,1);else setLevelAt(player(),kind,ref,1);});}
-  const learnBase=learn,supportBase=learnSupport;
-  learn=function(id){return state===player()?learnTeam('core',id):learnBase(id);};learnSupport=function(i){return state===player()?learnTeam('support',i):supportBase(i);};
-  const baseSave=save;save=function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);};
+  EmberwildSteps.wrap('learn','team-runtime',learnBase=>function(id){return state===player()?learnTeam('core',id):learnBase(id);});EmberwildSteps.wrap('learnSupport','team-runtime',supportBase=>function(i){return state===player()?learnTeam('support',i):supportBase(i);});
+  EmberwildSteps.wrap('save','team-runtime',baseSave=>function(...args){if(suppressSave)return true;if(party&&!hydrating)capture();return baseSave(...args);});
   EmberwildSteps.wrap('packParty','team-runtime',basePack=>function(){capture();const out=basePack();out.buildSystem=copy(build());return out;});
   // Equipment templates changed who can wear them (鐵甲 is warrior-only, accessories are worn by every class). A saved
   // plan whose job can no longer wear a piece takes it off; the item stays in the bag. Gear the save does not own stays as it is.
@@ -133,7 +132,7 @@
     const d=M.prepareSave(input);validateParty(d);hydrating=true;try{baseLoad(d);if(d.buildSystem)party.buildSystem=validateBuild(d.buildSystem,party);else delete party.buildSystem;}finally{hydrating=false;}
     migrate();apply(plan());if(party.enlisted.includes(d.selected)){party.selected=d.selected;state=partyMember(d.selected);}refreshUnlocks();syncPoints();return party;
   });
-  const baseStart=start;start=function(...args){const out=baseStart(...args);migrate();capture();save();render();return out;};
+  EmberwildSteps.wrap('start','team-runtime',baseStart=>function(...args){const out=baseStart(...args);migrate();capture();save();render();return out;});
   EmberwildSteps.wrap('validateBalanceConfig','team-runtime',baseBalanceValidate=>function(input){return baseBalanceValidate(M.normalizeDocument(input));});
   function applyRules(d){cfg=M.settings(d.teamSettings);d.classes.forEach((c,j)=>c.skills.forEach(sk=>Object.assign(level.coreMeta(j,coreSkillId(coreRowFor(j,sk.id))),M.rules(sk))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(SUPPORT[j][i],M.rules(sk))));}
   EmberwildSteps.wrap('exportableBalance','team-runtime',baseExport=>function(){const d=baseExport();d.teamSettings=copy(cfg);d.balanceSettings.meta.teamBuildVersion=M.VERSION;for(const [j,c] of d.classes.entries())c.skills.forEach(sk=>Object.assign(sk,coreRule(j,coreSkillId(coreRowFor(j,sk.id)))));d.supportSkills.forEach((list,j)=>list.forEach((sk,i)=>Object.assign(sk,supportRule(j,i))));d.notes=d.notes.filter(x=>!String(x).includes('技能點'));d.notes.push('技能沒有技能點成本；永久解鎖共用，學習與 2 主動／2 觸發／2 輔助槽由各隊伍獨立保存。');d.notes.push('技能 unlockConditions 可指定人物等級、任務、材料、BOSS 擊殺、菁英擊殺與持有 BOSS 裝備；同一技能的多項條件需全部達成。');return d;});
@@ -243,37 +242,15 @@
       throw e;
     }
   });
-  const resetBalanceBase=resetBalanceJSON;
-  resetBalanceJSON=function(publishedDefaults){
-    if(party&&!safe())return false;capture();
-    const before=rollbackDocument(),oldBuild=build()?copy(build()):null,cache=localStorage.getItem(BALANCE_KEY),previousSuppress=suppressSave;
-    const previousMarket=party?.market===undefined?undefined:copy(party.market);
-    const vitals=party?.members.map(h=>({hp:h.hp,shield:h.shield,potion:h.healPotionCooldownRemaining||0})),actors=copy(actorCooldowns),supports=copy(supportCooldowns),clock=partyClock;
-    try{
-      suppressSave=true;resettingBalance=true;const out=publishedDefaults?(applyBalanceConfig(publishedDefaults,{persist:false}),localStorage.removeItem(BALANCE_KEY),true):resetBalanceBase(),d=M.normalizeDocument(exportableBalance());
-      if(oldBuild){party.buildSystem=oldBuild;apply(plan());}
-      resettingBalance=false;suppressSave=previousSuppress;applyBalanceConfig(d,{persist:false});return out;
-    }catch(e){
-      resettingBalance=false;suppressSave=true;
-      try{
-        restoreRules(before);if(oldBuild){party.buildSystem=oldBuild;apply(plan());}
-        if(party){if(previousMarket===undefined)delete party.market;else party.market=previousMarket;}
-        if(vitals){party.members.forEach((h,i)=>{h.hp=vitals[i].hp;h.shield=vitals[i].shield;h.healPotionCooldownRemaining=vitals[i].potion;});actorCooldowns=actors;supportCooldowns=supports;partyClock=clock;}
-        if(cache===null)localStorage.removeItem(BALANCE_KEY);else localStorage.setItem(BALANCE_KEY,cache);
-      }finally{suppressSave=previousSuppress;}
-      toast('無法還原預設：'+e.message);if(party)render();return false;
-    }finally{resettingBalance=false;suppressSave=previousSuppress;}
-  };
   // Configuration-changing legacy entry points all use the same exploration gate.
-  for(const name of ['equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport','equipGear','equipSharedGear','unequipSharedGear','toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken','devCharacterXpSet','devLevelToggleCore','devLevelToggleSupport','devLevelWeapon']){
-    const fn=globalThis[name];if(typeof fn!=='function')continue;globalThis[name]=function(...args){// Roster and companion-token changes follow gear and skills: allowed while exploring, frozen for the running encounter (battle-configuration.js), applied from the next one.
+  for(const name of ['equipGear','equipSharedGear','unequipSharedGear','toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken','devCharacterXpSet','devLevelToggleCore','devLevelToggleSupport','devLevelWeapon']){
+    EmberwildSteps.wrap(name,'team-runtime',fn=>function(...args){// Roster and companion-token changes follow gear and skills: allowed while exploring, frozen for the running encounter (battle-configuration.js), applied from the next one.
     // Roster and token changes use the configuration path only while exploring; when idle they keep the full battle-state reset.
-    const configuration=['equipGear','equipSharedGear','unequipSharedGear','equipSkill','clearActiveSkill','slotProcSkill','clearProcSkill','slotSupport'].includes(name)||['toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken'].includes(name)&&busy();if(!configuration&&!safe())return false;if(state===player()&&plan()?.job===null&&['equipSkill','slotProcSkill','slotSupport','equipGear','equipSharedGear'].includes(name)){toast('請先為本隊選擇主角職業');return false;}if(suppressSave)return fn(...args);let out;const ok=transaction(()=>{out=fn(...args);},{configuration});return ok?out:false;};
+    const configuration=['equipGear','equipSharedGear','unequipSharedGear'].includes(name)||['toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken'].includes(name)&&busy();if(!configuration&&!safe())return false;if(state===player()&&plan()?.job===null&&['equipGear','equipSharedGear'].includes(name)){toast('請先為本隊選擇主角職業');return false;}if(suppressSave)return fn(...args);let out;const ok=transaction(()=>{out=fn(...args);},{configuration});return ok?out:false;});
   }
-  const battleBase=toggleBattle;toggleBattle=function(...args){if(!running&&!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return battleBase(...args);};
+  EmberwildSteps.wrap('toggleBattle','team-runtime',battleBase=>function(...args){if(!running&&!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return battleBase(...args);});
   for(const name of ['startBossChallenge','restartExploration','devLevelSimulate']){
-    const fn=globalThis[name];if(typeof fn!=='function')continue;
-    globalThis[name]=function(...args){if(!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return fn(...args);};
+    EmberwildSteps.wrap(name,'team-runtime',fn=>function(...args){if(!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return fn(...args);});
   }
   function resetBattleState(){
     running=false;party.bossChallenge=null;resetEncounter();refillParty();

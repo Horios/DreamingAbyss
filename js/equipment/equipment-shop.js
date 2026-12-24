@@ -69,7 +69,7 @@
     const p=validateBase(raw);p.mapClears=copy(raw.mapClears||{});p.equipmentShopUnlocked=copy(raw.equipmentShopUnlocked||[]);return migrateClears(p,raw.mapClears===undefined);
   });
   EmberwildSteps.wrap('packParty','equipment-shop',packBase=>function(){const out=packBase();if(party){for(const g of party.members[0].bag)if(!EmberwildTokens.isToken(g))gearStatBreakdown(g);migrateClears(party);out.mapClears=copy(party.mapClears);out.equipmentShopUnlocked=copy(party.equipmentShopUnlocked);}return out;});
-  const canEnhanceBase=canEnhance;canEnhance=function(g){return g?.canEnhance!==false&&canEnhanceBase(g);};
-  const enhanceBase=enhance;enhance=function(id){const g=findGear(id);if(g?.canEnhance===false)return toast('此裝備不可強化');return enhanceBase(id);};
-  const rerollBase=reroll;reroll=function(id){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return rerollBase(id);};
+  EmberwildSteps.wrap('canEnhance','equipment-shop',canEnhanceBase=>function(g){return g?.canEnhance!==false&&canEnhanceBase(g);});
+  EmberwildSteps.wrap('enhance','equipment-shop',enhanceBase=>function(id){const g=findGear(id);if(g?.canEnhance===false)return toast('此裝備不可強化');return enhanceBase(id);});
+  EmberwildSteps.wrap('reroll','equipment-shop',rerollBase=>function(id){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return rerollBase(id);});
 })();

@@ -5,12 +5,11 @@
   const disposable=g=>g&&!g.locked&&!inlineAffixDrafts.has(affixDraftKey(g));
 
   // Combat owns the persisted snapshot; inventory and comparisons read live gear.
-  const liveEquipment=equipment;
   function withLiveEquipment(read){return globalThis.EmberwildBattleConfiguration?EmberwildBattleConfiguration.editable(read):read();}
   function currentBattleGearIds(){
     const ids=new Set();
     if(!party||!T.busy())return ids;
-    for(const h of heroes())for(const g of liveEquipment(h))if(g?.id)ids.add(g.id);
+    for(const h of heroes())for(const g of EmberwildSteps.below('equipment','battle-configuration')(h))if(g?.id)ids.add(g.id);
     return ids;
   }
 
@@ -54,25 +53,22 @@
   // Enhancing or accepting new affixes on an item used by the current encounter
   // is allowed. The encounter snapshot above keeps its old combat values until
   // the next group is spawned.
-  const enhanceBase=enhance;
-  enhance=function(id){
+  EmberwildSteps.wrap('enhance','team-references',enhanceBase=>function(id){
     const g=findGear(id),deferred=!!g&&T.busy()&&currentBattleGearIds().has(id),before=g?.plus;
     const out=enhanceBase(id);
     if(deferred&&g&&g.plus!==before)toast('已強化至 +'+g.plus+'；目前戰鬥沿用原裝備能力，下一場戰鬥生效');
     return out;
-  };
-  const resolveInlineAffixBase=typeof resolveInlineAffix==='function'?resolveInlineAffix:null;
-  if(resolveInlineAffixBase)resolveInlineAffix=function(id,accept){
+  });
+  EmberwildSteps.wrap('resolveInlineAffix','team-references',resolveInlineAffixBase=>function(id,accept){
     const g=findGear(id),deferred=!!accept&&!!g&&T.busy()&&currentBattleGearIds().has(id),before=g?JSON.stringify(g.affix):'';
     const out=resolveInlineAffixBase(id,accept);
     if(deferred&&g&&JSON.stringify(g.affix)!==before)toast('已套用洗鍊詞條；目前戰鬥沿用原裝備能力，下一場戰鬥生效');
     return out;
-  };
+  });
 
   // Existing detail UI disabled worn gear. Other-team references now have a
   // force-confirm path; only gear used by the current encounter remains locked.
-  const detailBase=inventoryGearDetail;
-  inventoryGearDetail=function(g){
+  EmberwildSteps.wrap('inventoryGearDetail','team-references',detailBase=>function(g){
     let html=detailBase(g);if(!g)return html;
     const combatLocked=T.busy()&&currentBattleGearIds().has(g.id);
     // The final forge-navigation renderer replaced the earlier sale UI.
@@ -82,6 +78,6 @@
     if(combatLocked)html+=`<p class="small">目前戰鬥隊伍正在使用此裝備，戰鬥／遭遇結束前不可販售或分解；強化與洗鍊可進行，但能力從下一場戰鬥開始生效。</p>`;
     else if(refs.length)html+=`<p class="small">此裝備正在其他隊伍或目前未出戰的配置中使用：${refs.map(p=>esc(p.name)).join('、')} · 販售或分解前會再次確認，確認後清空所有引用。</p>`;
     return html;
-  };
+  });
   globalThis.__EMBERWILD_TEAM_EQUIPMENT={dispose,references:id=>M.references(T.build(),id),currentBattleGearIds,withLiveEquipment};
 })();

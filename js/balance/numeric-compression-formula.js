@@ -97,16 +97,14 @@
   ensureCompressionBalance(GAME_BALANCE_DEFAULTS);
 
   // Random affix type 7 is now flat penetration; type 18 is percentage defense ignore.
-  const compressionAffixLabelBase=affixLabel;
-  affixLabel=function(a,g){
+  EmberwildSteps.wrap('affixLabel','numeric-compression-formula',compressionAffixLabelBase=>function(a,g){
     if(a?.type===7)return '防禦穿透 +'+Number(a.value||0);
     if(a?.type===18)return '防禦無視 +'+Number(a.value||0)+'%';
     return compressionAffixLabelBase(a,g);
-  };
+  });
 
   // Temporary item stats are applied after the permanent character/equipment calculation.
-  const compressionStatsBase=stats;
-  stats=function(h=state){
+  EmberwildSteps.wrap('stats','numeric-compression-formula',compressionStatsBase=>function(h=state){
     const v=compressionStatsBase(h),effects={};let attackPct=0,speedPct=0;
     for(const key of ['imbue','ward','elementTonic'])for(const buff of activeSupplies(h,key)){
       const src=normalizeStatEffects(buff.statEffects);
@@ -125,8 +123,8 @@
     v.speedPct=(Number(v.speedPct)||0)+speedPct;
     for(const k of ['hp','atk','def'])v[k]=Math.max(0,Math.round(v[k]));
     return v;
-  };
-  solo.stats=stats;
+  });
+  
 
   function runtimeSkillMeta(job,id){return runtimeSkillMetaOf(coreSkillById(job,id));}
   function runtimeSkillMetaOf(sk){
@@ -190,7 +188,7 @@
   };
 
   // Skills use character crit/crit-damage plus their own editable baseline.
-  castPartySkill=function(h,id,v){
+  globalThis.castPartySkill=function(h,id,v){
     const sk=coreSkillById(h.job,id);if(!sk)return false;
     const basePower=v.atk*skillPower(id,h)*(1+effectTotal(heroKey(h),'power')),power=basePower,element=coreSkillElement(h.job,id),profile=skillCombatProfile(h,id,v);let success=false;
     if(sk[5]==='heal'){const ally=[...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0];if(!ally)return false;const maxHp=stats(ally).hp,beforeHp=ally.hp;ally.hp=Math.min(maxHp,beforeHp+Math.round(healingAmount(h,basePower)));const recovered=Math.max(0,ally.hp-beforeHp);if(recovered>0&&typeof recordCombatContribution==='function')recordCombatContribution(h,'healing',recovered);note(characterName(h)+'・'+sk[0]+' → '+characterName(ally)+' 恢復 '+Math.round(recovered)+' 生命');success=true;}
@@ -217,8 +215,7 @@
     const s=normalizeStatEffects(item?.statEffects),labels={hp:'生命',attack:'攻擊',defense:'防禦',attackPct:'總攻擊',critRate:'暴擊率',critDamage:'暴擊傷害',defensePenetration:'防禦穿透',defenseIgnore:'防禦無視',lifesteal:'生命竊取',evasion:'閃避',elementBonus:'全屬性增傷',bossDamage:'BOSS 傷害',speedPct:'速度'},percent=new Set(['attackPct','critRate','critDamage','defenseIgnore','lifesteal','evasion','elementBonus','bossDamage','speedPct']);
     return Object.entries(s).map(([k,n])=>labels[k]+' '+(n>=0?'+':'')+n+(percent.has(k)?'%':'')).join('、');
   }
-  const compressionSupplyDetailBase=supplyDetail;
-  supplyDetail=function(item){const base=compressionSupplyDetailBase(item),extra=itemStatText(item);return base+(extra?' · 暫時能力：'+extra:'');};
+  EmberwildSteps.wrap('supplyDetail','numeric-compression-formula',compressionSupplyDetailBase=>function(item){const base=compressionSupplyDetailBase(item),extra=itemStatText(item);return base+(extra?' · 暫時能力：'+extra:'');});
 
   // Preserve new skill/item metadata across the existing balance importer.
   EmberwildSteps.wrap('validateBalanceConfig','numeric-compression-formula',compressionValidateBase=>function(input){
@@ -250,7 +247,6 @@
     out.notes=[...(out.notes||[]),'傷害公式：先套防禦降低，再套百分比防禦無視，最後扣固定防禦穿透；係數位於 balanceSettings.combat.damageFormula。','技能可設定 baseCritRate / baseCritDamage / defensePenetration / defenseIgnore；角色本身的暴擊與裝備效果仍會疊加。','商店道具 statEffects 可在效果持續期間提供主屬性與衍生副屬性。'];
     return out;
   });
-
 
   // Make the first-level promise explicit even if future catalog multipliers are edited.
 })();

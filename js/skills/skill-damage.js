@@ -6,11 +6,9 @@
   function skillDamageBonus(h){if(!h)return 0;const n=Number(globalThis.equipmentIdentityEffectNumber?.(h,'skillDamagePct'))||0;return n/100;}
   function multiplier(h,element,{basic=false}={}){return basic?1:1+skillDamageBonus(h);}
   const isHero=h=>!!h&&Array.isArray(party?.members)&&party.members.includes(h);
-  const baseHit=resolveHit;
-  resolveHit=function(e,amount,h,element,crit,options={},...rest){
+  EmberwildSteps.wrap('resolveHit','skill-damage',baseHit=>function(e,amount,h,element,crit,options={},...rest){
     if(isHero(h)&&Number.isFinite(amount)){const m=multiplier(h,element,{basic:basicDepth>0||!!options?.tokenExtra});if(m!==1)amount=amount*m;}
     return baseHit.call(this,e,amount,h,element,crit,options,...rest);
-  };
-  const baseBasic=performHeroBasic;
-  performHeroBasic=function(...args){basicDepth++;try{return baseBasic.apply(this,args);}finally{basicDepth--;}};
+  });
+  EmberwildSteps.wrap('performHeroBasic','skill-damage',baseBasic=>function(...args){basicDepth++;try{return baseBasic.apply(this,args);}finally{basicDepth--;}});
 })();

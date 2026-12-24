@@ -54,7 +54,7 @@
   // A skill extracted onto a companion's worn token is usable by that companion, whatever its class.
   if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&globalThis.__EMBERWILD_TOKEN_SKILL?.(h)===sk.id)return true;
   const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
-  if(companion(h)){const p=globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
+  if(companion(h)){const p=globalThis.EmberwildCompanionRuntime?.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
   const adapter=M.adapterFor(sk,h.job),key=`${h.job}:${adapter.kind}:${adapter.kind==='core'?sk.id:adapter.index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
   const gates=sk.unlockConditions||{};
   if(!unlocked&&(gates.characterLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;
@@ -125,15 +125,13 @@
   install(d.skillSystem);previousSystem=old;
   try{const out=baseApply(d,{...options,persist:false});if(out===false){install(old);return false;}applyMetadata();refreshAll();if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return {...out,skillSystem:copy(system)};}catch(e){if(old)install(old);throw e;}finally{previousSystem=previous;}
  });
- const baseCoreAvailable=coreSkillAvailableToHero;
- coreSkillAvailableToHero=function(j,id,h=state){const sk=byId.get(id);return sk?learned(h,sk):baseCoreAvailable(j,id,h);};
+ EmberwildSteps.wrap('coreSkillAvailableToHero','skill-system-runtime',baseCoreAvailable=>function(j,id,h=state){const sk=byId.get(id);return sk?learned(h,sk):baseCoreAvailable(j,id,h);});
  const LV=__EMBERWILD_CHARACTER_LEVEL,oldCoreMissing=LV.coreMissingRequirements,oldSupportMissing=LV.supportMissingRequirements;
  LV.coreMissingRequirements=(h,id,use)=>{const sk=byId.get(id);return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldCoreMissing(h,id,true)]:oldCoreMissing(h,id,use);};
  LV.supportMissingRequirements=(h,i,use)=>{const sk=byId.get(skillIdAt(h?.job,'support',i));return sk?[...(learned(h,sk)?[]:['尚未取得技能']),...oldSupportMissing(h,i,true)]:oldSupportMissing(h,i,use);};
  // validCast：核心技能傳技能 id；輔助技能仍傳技能池位置。
  function validCast(h,ref,kind){const sk=byId.get(kind==='core'?ref:skillIdAt(h?.job,kind,ref));if(!sk||!learned(h,sk)||h.hp<=0||(kind==='core'?oldCoreMissing:oldSupportMissing)(h,ref,true).length)return false;return companion(h)||Object.values(h.skillLoadout||{}).some(a=>a.includes(sk.id));}
- const oldCast=castPartySkill,oldSupport=castSupport;
- castPartySkill=function(h,id,v){
+ EmberwildSteps.wrap('castPartySkill','skill-system-runtime',oldCast=>function(h,id,v){
   if(!validCast(h,id,'core'))return false;const sk=byId.get(id);
   if(!sk.systemEffect)return oldCast(h,id,v);
   const alive=foes.filter(e=>e.hp>0);if(!alive.length)return false;
@@ -146,12 +144,12 @@
    const target=[...alive].sort((a,b)=>(enemyBattleStats(b).atk||0)-(enemyBattleStats(a).atk||0))[0];
    effects=effects.filter(x=>!(x.curse&&x.target===target.id));
    for(const kind of ['damageAmp','weaken'])effects.push({source:memberKey(h),skill:sk.id,target:target.id,kind,value:sk.power,until:partyClock+sk.duration,name:sk.name,curse:true});
-   note(characterName(h)+'・'+sk.name+' → '+combatEnemyName(target)+' 受到傷害 +'+Math.round(sk.power*100)+'%、造成傷害 −'+Math.round(sk.power*100)+'%，持續 '+sk.duration+' 秒');globalThis.EmberwildTokenRuntime?.skillCast?.(h);return true;
+   note(characterName(h)+'・'+sk.name+' → '+combatEnemyName(target)+' 受到傷害 +'+Math.round(sk.power*100)+'%、造成傷害 −'+Math.round(sk.power*100)+'%，持續 '+sk.duration+' 秒');return true;
   }else if(sk.systemEffect==='slow')for(const e of alive.slice(0,sk.maxTargets)){effects=effects.filter(x=>!(x.skill===sk.id&&x.target===e.id));effects.push({source:memberKey(h),skill:sk.id,target:e.id,kind:'skillSlow',value:sk.power,until:partyClock+sk.duration,name:sk.name});}
-  note(characterName(h)+'・'+sk.name+' · '+sk.description);globalThis.EmberwildTokenRuntime?.skillCast?.(h);return true;
- };
- castSupport=function(h,i){return validCast(h,i,'support')?oldSupport(h,i):false;};
- const speedBase=combatSpeed;combatSpeed=function(e){return Math.max(1,Math.round(speedBase(e)*(1-Math.min(.9,effectTotal(e.id,'skillSlow')))));};
+  note(characterName(h)+'・'+sk.name+' · '+sk.description);return true;
+ });
+ EmberwildSteps.wrap('castSupport','skill-system-runtime',oldSupport=>function(h,i){return validCast(h,i,'support')?oldSupport(h,i):false;});
+ EmberwildSteps.wrap('combatSpeed','skill-system-runtime',speedBase=>function(e){return Math.max(1,Math.round(speedBase(e)*(1-Math.min(.9,effectTotal(e.id,'skillSlow')))));});
  function prepare(raw){
   raw=EmberwildSaveIds.decodeSave(raw,skillSaveTables());
   // Check saved fields before the new skill system rebuilds its projections.
@@ -176,14 +174,14 @@
  if(out.members[n].passiveEnabled)out.members[n].passiveEnabled=Object.fromEntries(Object.entries(out.members[n].passiveEnabled).filter(([id])=>byId.has(id)));}return out;});
  EmberwildSteps.wrap('loadParty','skill-system-runtime',oldLoad=>function(raw){const d=prepare(raw),out=oldLoad(d);party.skillSystemVersion=M.VERSION;party.skillTutorialVersion=1;refreshAll();const message=$('toast');if(party&&state&&message?.textContent?.startsWith('存檔未能載入：')){message.textContent='';message.style.display='none';}return out;});
  EmberwildSteps.wrap('packParty','skill-system-runtime',oldPack=>function(){refreshAll();const out=oldPack();out.skillSystemVersion=M.VERSION;out.skillTutorialVersion=1;return out;});
- const oldStart=start;start=function(...args){const out=oldStart(...args);refreshAll();T()?.capture();save();render();return out;};
+ EmberwildSteps.wrap('start','skill-system-runtime',oldStart=>function(...args){const out=oldStart(...args);refreshAll();T()?.capture();save();render();return out;});
  // Skills unlock by character level; gaining a level refreshes the projection (cached while simulating).
  globalThis.__EMBERWILD_SKILL_REFRESH=function(){
   const cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE;
   const key=cache?JSON.stringify([party.members.map(h=>[memberKey(h),h.job,h.advanced,h.equipped,h.acquiredSkillIds,globalThis.characterLevel?.(h)??1]),T()?.build()?.permanent.unlocks]):null;
   if(!cache||cache.skillParty!==party||cache.skillProjection!==key){refreshAll();if(cache){cache.skillParty=party;cache.skillProjection=key;}}
  };
- const oldSave=save;save=function(...args){refreshAll();return oldSave(...args);};
+ EmberwildSteps.wrap('save','skill-system-runtime',oldSave=>function(...args){refreshAll();return oldSave(...args);});
  globalThis.configureSkill=function(type,slot,id){
   const h=state;if(!h||companion(h)||T()?.plan()?.job===null||!['active','proc'].includes(type)||!Number.isInteger(slot)||slot<0||slot>=slotCounts(h)[type])return false;
   const sk=byId.get(id);if(id!==null&&(!sk||slotType(sk)!==type||!learned(h,sk)||(M.adapterFor(sk,h.job).kind==='core'?oldCoreMissing(h,sk.id,true):oldSupportMissing(h,M.adapterFor(sk,h.job).index,true)).length))return false;
@@ -194,7 +192,7 @@
  globalThis.setPassiveSkillEnabled=function(id,enabled){const h=party?.members[0],sk=byId.get(id);if(!h||sk?.type!=='passive'||!learned(h,sk)||typeof enabled!=='boolean')return false;h.passiveEnabled??={};const old=h.passiveEnabled[id],hp=h.hp;h.passiveEnabled[id]=enabled;if(!globalThis.EmberwildBattleConfiguration?.pending())h.hp=Math.min(h.hp,stats(h).hp);if(save()===false){h.hp=hp;if(old===undefined)delete h.passiveEnabled[id];else h.passiveEnabled[id]=old;T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;};
  globalThis.equipSkill=(id,n)=>configureSkill('active',n,byId.get(id)?.id);
  globalThis.clearActiveSkill=n=>configureSkill('active',n,null);globalThis.slotProcSkill=(id,n)=>configureSkill('proc',n,id===null?null:byId.get(id)?.id);globalThis.clearProcSkill=n=>configureSkill('proc',n,null);globalThis.slotSupport=(i,n)=>configureSkill('active',n,i===null?null:byId.get(skillIdAt(state.job,'support',i))?.id);
- socket=()=>false;
+ globalThis.socket=()=>false;
  globalThis.toggleGearSkillSlot=function(skillId){
   const h=player();if(!h||companion(h))return false;
   if(globalThis.EmberwildStages&&!EmberwildStages.isUnlocked('gearSkillSlot')){toast(EmberwildStages.requirementText('gearSkillSlot'));return false;}

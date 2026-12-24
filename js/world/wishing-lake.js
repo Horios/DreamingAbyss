@@ -41,7 +41,7 @@
   return out;
  });
  function notify(){if(globalThis.EmberwildOffline?.busy)return;const s=ensure();if(!s?.unlocked||s.notified)return;s.notified=true;if(save()!==true){s.notified=false;return;}note('許願湖永久解鎖：每天可投入物品，等待湖泊回贈。','item');toast('已發現特殊地點：許願湖');}
- const clearBase=globalThis.recordMapClear;globalThis.recordMapClear=function(...args){const out=clearBase(...args);notify();return out;};
+ EmberwildSteps.wrap('recordMapClear','wishing-lake',clearBase=>function(...args){const out=clearBase(...args);notify();return out;});
  function held(r){return r.kind==='material'?materialCount(r.key):r.kind==='item'?stock().count(r.key):0;}
  function setHeld(r,n){if(r.kind==='material'){setMaterialCount(r.key,n);return true;}return stock().set(r.key,n);}
  function gearCandidates(r){return (party?.members[0]?.bag||[]).filter(g=>{const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g),refs=globalThis.EmberwildTeams?.references(globalThis.__EMBERWILD_TEAMS.build(),g.id)||[];return id.kind===r.kind&&id.key===r.key&&!g.locked&&!g.lock&&!g.storyRewardKey&&!gearWearer(g.id)&&!refs.length&&!inlineAffixDrafts.has(affixDraftKey(g))&&!g.skillSockets?.gems?.some(x=>x!==null)&&globalThis.__EMBERWILD_CAN_SELL_GEAR(g);});}
@@ -129,8 +129,8 @@
   }finally{busy=false;}
  };
  // The lake is a page of the 任務 category in the navigation data; its tab opens this dialog.
- const tabBase=setTab;setTab=function(id){return id==='wishingLake'?openWishingLake():tabBase(id);};
- const after=globalThis.__EMBERWILD_AFTER_RENDER;globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);refresh();};
- const closeBase=closeModal;closeModal=function(...args){if($('modal').dataset.view==='wishing-lake')delete $('modal').dataset.view;lastHTML='';return closeBase(...args);};
+ EmberwildSteps.wrap('setTab','wishing-lake',tabBase=>function(id){return id==='wishingLake'?openWishingLake():tabBase(id);});
+ EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','wishing-lake',after=>function(...args){after(...args);refresh();});
+ EmberwildSteps.wrap('closeModal','wishing-lake',closeBase=>function(...args){if($('modal').dataset.view==='wishing-lake')delete $('modal').dataset.view;lastHTML='';return closeBase(...args);});
  setInterval(()=>{if(!party||!state)return;notify();refresh();},1000);
 })();

@@ -21,9 +21,9 @@ function harness({styles=[],badSchema=false,stallMetadata=false,executionFailure
     setTimeout:(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),clearInterval(){},
     fetch:async(url,{signal})=>{if(url.startsWith('data/build.json')&&metadataFailures-->0)return {ok:false,status:503};if(stallMetadata&&url.startsWith('data/build.json'))return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('aborted'))));if(url.startsWith('data/balance/manifest.json'))return manifest?{ok:true,status:200,json:async()=>manifest}:{ok:false,status:404,json:async()=>({})};const body=url.startsWith('data/build.json')?{commit:'a'.repeat(40)}:published;return {ok:true,status:200,json:async()=>body,text:async()=>JSON.stringify(body)};},
     EmberwildBalanceDocument:{inspect:()=>[]},EmberwildBalanceModules:modules,applyBalanceConfig(data){ctx.applied.push(data);},loadParty(data){ctx.loaded.push(data);if(loadFailure===true||typeof loadFailure==='function'&&loadFailure(data))throw Error('道具資料無效');ctx.party=data;ctx.state=data.members?.[0]||{};},
-    importBalanceJSON:async()=>true,resetBalanceJSON:()=>true,exportableBalance:()=>ctx.__EMBERWILD_BALANCE_SOURCE,toast(message){ctx.toasts.push(message);},backToTitle(){ctx.returnedToTitle=true;},
+    importBalanceJSON:async()=>true,exportableBalance:()=>ctx.__EMBERWILD_BALANCE_SOURCE,toast(message){ctx.toasts.push(message);},backToTitle(){ctx.returnedToTitle=true;},
     addEventListener:(type,fn)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},removeEventListener:(type,fn)=>listeners.get(type)?.delete(fn),dispatchEvent(){},Event:class{}
-  });ctx.window=ctx;
+  });ctx.window=ctx;ctx.EmberwildSteps=require('../js/core/steps.js').create({},ctx);
   const done=vm.runInContext(source,ctx);
   return {ctx,done,published,links,scripts,nodes,timers,values,app,sheets,async flush(){await new Promise(resolve=>setImmediate(resolve));},async failAll(node,times=4){for(let i=0;i<times;i++){node().onerror();await this.flush();this.wait();await this.flush();}},wait(){for(const {fn,ms} of [...timers.values()])if(ms<5000)fn();},expire(){for(const {fn} of [...timers.values()])fn();}};
 }

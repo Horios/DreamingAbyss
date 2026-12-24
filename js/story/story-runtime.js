@@ -35,7 +35,7 @@
   case 'gearBaseGem':return Number(wornReward(h,c.key)?.skillSockets?.gems[c.slot]!=null);
   case 'encounter':return p.encounters[c.key]||0;
   case 'companions':return party.members.length-1;case 'party':return party.buildSystem?.plans?.find(x=>x.id===party.buildSystem.activeId)?.job===null?0:heroes().length;
-  case 'region':{const mi=mapRef(c.key);return Number(!!MAPS[mi]&&solo.canVisit(mi,h));}case 'visit':{const mi=mapRef(c.key);return Number(p.visits[mi]||party.map===mi);}case 'explore':return p.explore[mapRef(c.key)]||0;
+  case 'region':{const mi=mapRef(c.key);return Number(!!MAPS[mi]&&mapUnlocked(mi,h));}case 'visit':{const mi=mapRef(c.key);return Number(p.visits[mi]||party.map===mi);}case 'explore':return p.explore[mapRef(c.key)]||0;
   case 'kill':{const m=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===c.key);return m?h.kills[m.material]||0:0;}case 'kills':return h.totalKills;
   case 'boss':return party.achievements?.bossKills[mapRef(c.key)]||0;case 'bosses':return sum(party.achievements?.bossKills);
   case 'stock':return countStock(c);case 'acquired':return p.acquired[c.itemType+':'+c.key]||0;
@@ -129,11 +129,11 @@
  globalThis.shopPayablePrice=price=>hasShopVIP()?(price>0?Math.max(1,Math.floor(price*95/100)):0):price;
  EmberwildSteps.wrap('validateParty','story-runtime',validateBase=>function(raw){const p=validateBase(raw);Object.assign(p,validateProgress(raw?.story,raw?.progressStats));{const t=Array.isArray(raw?.trackedQuests)?[...new Set(raw.trackedQuests.filter(x=>typeof x==='string'&&x.length<=80))].slice(0,MAX_TRACKED_QUESTS):[];if(t.length)p.trackedQuests=t;else delete p.trackedQuests;}if(raw?.progressStats===undefined)p.progressStats=migrateStats(p);return p;});
  EmberwildSteps.wrap('packParty','story-runtime',packBase=>function(){ensure();const story=copy(activeFields(party.story,fresh())),progressStats=copy(activeFields(party.progressStats,freshStats()));for(const key of REMOVED_CRAFT_MATERIALS)delete progressStats.acquired['material:'+key];return {...packBase(),story,progressStats};});
- const saveBase=save;save=function(...args){if(!party)return saveBase(...args);ensureTracking();const p=stats(),before=copy(p);observeInventory();for(const [k,n] of Object.entries(pendingGains))p.acquired[k]=Math.min(1e12,(p.acquired[k]||0)+n);const result=saveBase(...args);if(result===true){committedInventory=copy(inventoryBefore);pendingGains={};}else {party.progressStats=before;inventoryBefore=copy(committedInventory);pendingGains={};}return result;};
+ EmberwildSteps.wrap('save','story-runtime',saveBase=>function(...args){if(!party)return saveBase(...args);ensureTracking();const p=stats(),before=copy(p);observeInventory();for(const [k,n] of Object.entries(pendingGains))p.acquired[k]=Math.min(1e12,(p.acquired[k]||0)+n);const result=saveBase(...args);if(result===true){committedInventory=copy(inventoryBefore);pendingGains={};}else {party.progressStats=before;inventoryBefore=copy(committedInventory);pendingGains={};}return result;});
  EmberwildSteps.wrap('loadParty','story-runtime',loadBase=>function(...args){const result=loadBase(...args);ensure();resetTracking();dialogue=null;sync();return result;});
- const startBase=start;start=function(...args){const result=startBase(...args);ensure();resetTracking();sync();save();return result;};
- const rewardBase=rewardGroupKill;rewardGroupKill=function(e){if(!party||!e||e.rewarded)return rewardBase(e);ensureBoard();ensureTracking();observeInventory();const p=stats(),region=String(e.region??party.map);p.explore[region]=(p.explore[region]||0)+1;p.visits[region]=1;globalThis.recordDailyProgress?.('nearKill',e.monsterId,1,e.lv);const out=rewardBase(e);observeInventory();return out;}; // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
- const mapBase=chooseMap;chooseMap=function(...args){const out=mapBase(...args);if(party){stats().visits[String(party.map)]=1;save();}return out;}; // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
+ EmberwildSteps.wrap('start','story-runtime',startBase=>function(...args){const result=startBase(...args);ensure();resetTracking();sync();save();return result;});
+ EmberwildSteps.wrap('rewardGroupKill','story-runtime',rewardBase=>function(e){if(!party||!e||e.rewarded)return rewardBase(e);ensureBoard();ensureTracking();observeInventory();const p=stats(),region=String(e.region??party.map);p.explore[region]=(p.explore[region]||0)+1;p.visits[region]=1;globalThis.recordDailyProgress?.('nearKill',e.monsterId,1,e.lv);const out=rewardBase(e);observeInventory();return out;}); // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
+ EmberwildSteps.wrap('chooseMap','story-runtime',mapBase=>function(...args){if(party)party.questChallenge=null;globalThis.expeditionChallengeResult=null;const out=mapBase(...args);if(party){stats().visits[String(party.map)]=1;save();}return out;}); // index-ok: 執行期地圖位置，存檔由 save-id-codec eachMapKeyed 轉 id
  // The forge's own transaction records these metrics before its save.
  globalThis.recordEnhancement=level=>{const p=stats();p.enhance++;globalThis.recordDailyProgress?.('enhance');p.enhanceLevel=Math.max(p.enhanceLevel,level);};
  EmberwildSteps.wrap('exportableBalance','story-runtime',exportBase=>function(){return {...exportBase(),story:copy(design)};});
@@ -145,7 +145,7 @@
  // The hint is one compact row on the exploration page only; other pages rely on the N mark of the 任務 button. Closing it lasts for the session.
  globalThis.tutorial=function(){return '';};
  globalThis.storyCategoryReminder=type=>{if(!party||!state)return {ready:0,new:0};sync();const rows=design.quests.filter(q=>q.type===type&&q.enabled&&record(q.id)&&!record(q.id).done);const out={ready:0,new:0};for(const q of rows){const r=record(q.id),s=q.stages.find(s=>s.id===r.current);if(s&&met(s.conditions,r)&&(!s.choices.length||s.choices.some(c=>met(c.conditions,r))))out.ready++;if(!r.started)out.new++;}if(type==='side'){const extra=sideQuestReminder();out.ready+=extra.ready;out.new+=extra.new;}return out;};
- const badgeBase=numberBadgeHTML;globalThis.numberBadgeHTML=function(id){if(id!=='story')return badgeBase(id);const n=storyReadyCount();return n?`<span class="number-badge" aria-label="可繼續任務 ${n}">${n}</span>`:'';};
+ EmberwildSteps.wrap('numberBadgeHTML','story-runtime',badgeBase=>function(id){if(id!=='story')return badgeBase(id);const n=storyReadyCount();return n?`<span class="number-badge" aria-label="可繼續任務 ${n}">${n}</span>`:'';});
 
  // Task stages supply encounter data to the existing spawn/round/reward pipeline.
  function questEncounterRows(){
@@ -172,11 +172,11 @@
   const row=questEncounterRows().find(x=>x.key===key);if(!row?.unlocked)return toast('任務進度尚未開放此關卡，或關卡已完成');
   if(!globalThis.__EMBERWILD_TEAMS?.valid())return toast('請先完成可探索的隊伍編成');
   if(state.bag.length>=RULES.bagCapacity)return toast('背包已滿，請先整理裝備');
-  globalThis.__EMBERWILD_TIMED_BOOST_TEST.syncCombatClock();
+  globalThis.EmberwildBoostClock.syncCombatClock();
   stopTeamExploration();chooseMap(row.mapIndex);party.questChallenge={key:row.key,name:row.name,mapIndex:row.mapIndex};
-  globalThis.expeditionChallengeResult=null;running=true;spawnGroup();globalThis.__EMBERWILD_TIMED_BOOST_TEST.syncCombatClock();save();render();return true;
+  globalThis.expeditionChallengeResult=null;running=true;spawnGroup();globalThis.EmberwildBoostClock.syncCombatClock();save();render();return true;
  };
- const spawnBase=spawnGroup;spawnGroup=function(){
+ EmberwildSteps.wrap('spawnGroup','story-runtime',spawnBase=>function(){
   const ch=party?.questChallenge;if(!ch)return spawnBase();
   const row=questEncounterRows().find(x=>x.key===ch.key);if(!row?.unlocked){running=false;party.questChallenge=null;return false;}
   const mi=row.mapIndex,mode=party.difficulty||0;
@@ -188,7 +188,7 @@
    }
   }
   enemy=foes[0]||null;beginBattleStatistics();note('任務關卡開始：'+row.name+'。');return true;
- };
+ });
  function finishQuestEncounter(ch=party?.questChallenge){
   if(!ch||party?.questChallenge!==ch)return;
   const success=foes.length>0&&foes.every(e=>e.hp<=0);
@@ -200,8 +200,7 @@
   }
  }
  globalThis.EmberwildQuestEncounter={complete:finishQuestEncounter};
- const stopBase=stopTeamExploration;stopTeamExploration=function(...args){if(party)party.questChallenge=null;return stopBase(...args);};
- const changeMapBase=chooseMap;chooseMap=function(...args){if(party)party.questChallenge=null;globalThis.expeditionChallengeResult=null;return changeMapBase(...args);};
+ EmberwildSteps.wrap('stopTeamExploration','story-runtime',stopBase=>function(...args){if(party)party.questChallenge=null;return stopBase(...args);});
 
  globalThis.__EMBERWILD_STORY={dialogueView,/* The onboarding hands a missing quest charm back to an old save. */grantRewardGear:key=>grantGear(key),/* The basic tutorial gate for skills: the old intro quest, the prologue, or neither exists any more. */tutorialDone:()=>{if(record('goddess_intro')?.done)return true;const p=record(M.prologueQuest(design)?.id);return p?p.done:!design.quests.some(q=>q.id==='goddess_intro');},prologueRunning,prologueQuest:()=>M.prologueQuest(design),/* Chapter quests (js/story/chapter-runtime.js), by reference: the design is not copied on every frame. */chapterQuests:()=>design.quests.filter(q=>q.chapter&&q.enabled),questType:id=>design.quests.find(q=>q.id===id)?.type||'',begin(id,stageId,completed=[]){const q=design.quests.find(q=>q.id===id);if(!q||record(id))return false;if(q.prologue)ensure().quests={};const r={current:'',started:true,done:false,completed:[...completed],baseline:{},choices:{}};ensure().quests[id]=r;enter(q,r,stageId);return true;},get design(){return copy(design);},isRewardForm:id=>design.gearRewards.some(g=>g.formId===id),protectedGear,value,progress,met,sync,record,transaction,stats,resetTracking,validateProgress};
 })();

@@ -226,24 +226,21 @@
 
  // ---------- events from the game's own handlers ----------
  function count(kind){const t=party&&ensure();if(t)t.events[kind]=Math.min(1e9,(t.events[kind]||0)+1);}
- function wrap(name,check){const base=globalThis[name];if(typeof base!=='function')return;globalThis[name]=function(...args){const before=check?.before?.(...args),out=base.apply(this,args);try{if(check?check.after(out,before,...args):out!==false)count(check?.kind||name);}catch{}return out;};}
+ function wrap(name,check){EmberwildSteps.wrap(name,'tutorial-runtime',base=>function(...args){const before=check?.before?.(...args),out=base.apply(this,args);try{if(check?check.after(out,before,...args):out!==false)count(check?.kind||name);}catch{}return out;});}
  const wornSignature=()=>party?party.members.map(h=>(h.equipped||[]).join(',')).join('|'):'';
  function installHooks(){
   wrap('startSelectedExploration',{kind:'explorationStarted',after:()=>value({type:'exploring'})>0});
   wrap('selectInventoryGear',{kind:'gearSelected',after:out=>out!==false});
   let wearDepth=0;
-  const wearBase=globalThis.openInventoryWear;
-  if(typeof wearBase==='function')globalThis.openInventoryWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch{}return out;};
+  EmberwildSteps.wrap('openInventoryWear','tutorial-runtime',wearBase=>function(...args){const before=wornSignature();wearDepth++;let out;try{out=wearBase.apply(this,args);}finally{wearDepth--;}try{if(out===true){count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}}catch{}return out;});
   // The bag's gear detail dialog wears the item directly: it opens the wear step and equips in one press.
-  const unifiedWear=globalThis.unifiedGearWear;
-  if(typeof unifiedWear==='function')globalThis.unifiedGearWear=function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch{}return out;};
+  EmberwildSteps.wrap('unifiedGearWear','tutorial-runtime',unifiedWear=>function(...args){const before=wornSignature();wearDepth++;let out;try{out=unifiedWear.apply(this,args);}finally{wearDepth--;}try{count('wearOpened');if(wornSignature()!==before)count('gearEquipped');}catch{}return out;});
   wrap('equipSharedGear',{kind:'gearEquipped',before:wornSignature,after:(out,before)=>!wearDepth&&wornSignature()!==before});
   wrap('openSkillSlot',{kind:'skillSlotOpened',after:out=>out!==false});
   wrap('setTab',{kind:'explorePageOpened',after:(out,before,page)=>page==='battle'});
   document.addEventListener?.('close',e=>{if(e.target?.id==='enhance-window')count('enhanceClosed');},true);
   wrap('chooseSkillSlot',{kind:'skillSlotted',after:out=>out===true});
   wrap('openSkillCatalog',{kind:'catalogOpened',after:out=>out!==false});
-  wrap('setWorkshopAction',{kind:'socketsOpened',after:(out,before,action)=>out===true&&action==='socket'});
   wrap('setInventoryCategory',{kind:'itemsOpened',after:(out,before,value)=>value==='items'||value==='special'});
   wrap('bagCellClick',{kind:'itemDetailsOpened',after:(out,before,ref)=>out===true&&/^[stv]:/.test(String(ref))});
   wrap('openItemSlotDetails',{kind:'itemDetailsOpened',after:()=>!!document.getElementById('item-detail-dialog')?.open});
@@ -293,7 +290,7 @@
  }
  // Count gear when it enters the bag, so the counter is part of the same save as the gear (an offline checkpoint
  // or a reload no longer depends on whether a redraw ran in between).
- {const addBase=addGear;addGear=function(...args){const out=addBase.apply(this,args);if(knownOwner===party&&known)trackGear();return out;};}
+ {EmberwildSteps.wrap('addGear','tutorial-runtime',addBase=>function(...args){const out=addBase.apply(this,args);if(knownOwner===party&&known)trackGear();return out;});}
  // Pages opened by a developer test run are not the player's visits.
  function notePage(page){const t=party&&ensure();if(!t||!Object.hasOwn(M.PAGES,page)||t.pages[page])return false;t.pages[page]=1;return true;}
  function evaluate(){
@@ -370,8 +367,8 @@
  // is treated as already arrived, like the prologue does.
  // The prologue creates its character through the starter pack's asPrologue(); that marks it.
  const SP=globalThis.__EMBERWILD_STARTER_PACK;if(SP?.asPrologue){const base=SP.asPrologue;SP.asPrologue=function(action){viaPrologue=true;try{return base.call(this,action);}finally{viaPrologue=false;}};}
- const startBase=start;start=function(...args){creating=true;let out;try{out=startBase(...args);}finally{creating=false;}notices.clear();lastTab=null;if(party&&!party.tutorials)party.tutorials=fresh(viaPrologue);viaPrologue=false;known=null;trackGear();return out;};
- const newGameBase=newGame;newGame=function(...args){tip=null;notices.clear();return newGameBase(...args);};
+ EmberwildSteps.wrap('start','tutorial-runtime',startBase=>function(...args){creating=true;let out;try{out=startBase(...args);}finally{creating=false;}notices.clear();lastTab=null;if(party&&!party.tutorials)party.tutorials=fresh(viaPrologue);viaPrologue=false;known=null;trackGear();return out;});
+ EmberwildSteps.wrap('newGame','tutorial-runtime',newGameBase=>function(...args){tip=null;notices.clear();return newGameBase(...args);});
 
  EmberwildSteps.wrap('render','tutorial-runtime',baseRender=>function(...args){const out=baseRender(...args);try{evaluate();draw();}catch(e){console.warn(e);}return out;});
  installHooks();

@@ -19,8 +19,7 @@
   /* ---------- balance documents ---------- */
   const settingsDefaults=()=>GAMEPLAY_SETTINGS_DEFAULTS.equipment.exclusiveEnhance;
   {
-    const base=normalizeGameplaySettings;
-    normalizeGameplaySettings=function(input,...args){
+    EmberwildSteps.wrap('normalizeGameplaySettings','drop-rework',base=>function(input,...args){
       const src=D.migrateDocument(input);
       const out=base.call(this,src,...args);
       // The binding list is a free-length list of objects; the shape merge keeps only default rows, so it is copied here.
@@ -29,7 +28,7 @@
       const errors=[...D.exclusiveIssues(out.equipment.exclusiveEnhance),...D.gemUpgradeIssues(out.skills?.gems?.dustUpgrade),...D.gemSalvageIssues(out.skills?.gems?.dustSalvage)];
       if(errors.length)throw Error(errors.join('\n'));
       return out;
-    };
+    });
   }
   const migrated=base=>function(input,...args){return base.call(this,D.migrateDocument(input),...args);};
   EmberwildSteps.wrap('validateBalanceConfig','drop-rework',migrated);
@@ -40,57 +39,50 @@
   /* ---------- unidentified monster loot ---------- */
   let lootContext=null;
   {
-    const base=rollConfiguredDrops;
-    rollConfiguredDrops=function(e,...args){
+    EmberwildSteps.wrap('rollConfiguredDrops','drop-rework',base=>function(e,...args){
       const previous=lootContext;
       lootContext={monsterId:e?.monsterId||(typeof resolveMonsterCatalogId==='function'?resolveMonsterCatalogId(e):null)||null,kind:e?.kind||'normal',difficulty:e?.difficulty||0,region:e?.region??party?.map??0,level:e?.lv??null};
       try{return base.call(this,e,...args);}finally{lootContext=previous;}
-    };
+    });
   }
   const isUniqueSkillGear=g=>!isToken(g)&&!!(globalThis.EmberwildStages?.isUniqueSkillGear?.(g)||g?.skillId||Number(g?.formJob)===4||g?.boss!==undefined);
-  const baseAddGear=addGear;
-  addGear=function(g,...args){
+  EmberwildSteps.wrap('addGear','drop-rework',baseAddGear=>function(g,...args){
     if(g&&isUniqueSkillGear(g)&&!g.locked)g.locked=true;
     if(!lootContext||!g||hidden(g)||isToken(g))return baseAddGear.call(this,g,...args);
     g.unidentified={version:1,slot:g.slot,level:typeof gearRequiredLevel==='function'?gearRequiredLevel(g):g.equipmentLevel??null,source:{...lootContext},at:Date.now()};
     // Journal lines written while the item is added name only the slot, never the quality or the item.
-    const realNote=note;note=function(text,...rest){return realNote.call(this,/背包已滿/.test(String(text))?text:'獲得 '+unidentifiedName(g),...rest);};
-    try{return baseAddGear.call(this,g,...args);}finally{note=realNote;}
-  };
+    const slotOnly=base=>(text,...rest)=>base(/背包已滿/.test(String(text))?text:'獲得 '+unidentifiedName(g),...rest);
+    return EmberwildSteps.during({note:slotOnly},()=>baseAddGear.call(this,g,...args));
+  });
 
   /* ---------- presentation: slot and level only ---------- */
-  const baseDisplay=equipmentDisplayName;equipmentDisplayName=function(g,...args){return hidden(g)?unidentifiedName(g):baseDisplay.call(this,g,...args);};
-  {const base=equipmentNameHTML;equipmentNameHTML=function(g,...args){return hidden(g)?`<span class="gear-unidentified-name">${esc(unidentifiedName(g))}</span>`:base.call(this,g,...args);};}
-  {const base=equipmentNameClass;equipmentNameClass=function(g,...args){return hidden(g)?'gear-unidentified-name':base.call(this,g,...args);};}
-  {const base=gearDesc;gearDesc=function(g,...args){return hidden(g)?'尚未鑑定':base.call(this,g,...args);};}
-  for(const name of ['equipmentTotalSummaryHTML','equipmentAttributeDetailsHTML']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(g,...args){return hidden(g)?'':base.call(this,g,...args);};}
+  EmberwildSteps.wrap('equipmentDisplayName','drop-rework',baseDisplay=>function(g,...args){return hidden(g)?unidentifiedName(g):baseDisplay.call(this,g,...args);});
+  {EmberwildSteps.wrap('equipmentNameHTML','drop-rework',base=>function(g,...args){return hidden(g)?`<span class="gear-unidentified-name">${esc(unidentifiedName(g))}</span>`:base.call(this,g,...args);});}
+  {EmberwildSteps.wrap('equipmentNameClass','drop-rework',base=>function(g,...args){return hidden(g)?'gear-unidentified-name':base.call(this,g,...args);});}
+  {EmberwildSteps.wrap('gearDesc','drop-rework',base=>function(g,...args){return hidden(g)?'尚未鑑定':base.call(this,g,...args);});}
+  for(const name of ['equipmentTotalSummaryHTML','equipmentAttributeDetailsHTML'])EmberwildSteps.wrap(name,'drop-rework',base=>function(g,...args){return hidden(g)?'':base.call(this,g,...args);});
   function unidentifiedDetail(g){
     const u=g.unidentified;
     return `<div class="gear-unidentified-detail" data-unidentified-gear="${esc(g.id)}"><p><b>${esc(unidentifiedName(g))}</b> · <span class="tag">未鑑定</span></p><p>部位：${esc(SLOT_NAMES[u.slot]||'—')} · 裝等 ${esc(u.level??'—')}</p><p class="small">鑑定後才會顯示名稱、品質、能力、詞條、孔位與技能。鑑定必定成功，不會改變裝備內容。</p><div class="actions"><button type="button" class="primary" onclick="identifyGear('${esc(g.id)}')">鑑定</button></div></div>`;
   }
-  {const base=inventoryGearDetail;inventoryGearDetail=function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);};}
+  {EmberwildSteps.wrap('inventoryGearDetail','drop-rework',base=>function(g,...args){return hidden(g)?unidentifiedDetail(g):base.call(this,g,...args);});}
   {
-    const base=inlineInventoryView;
-    inlineInventoryView=function(...args){
-      const n=(state?.bag||[]).filter(hidden).length;
-      return `<div class="identify-bar"><span class="small">未鑑定裝備 ${n} 件</span><button type="button" class="${n?'primary':''}" onclick="identifyAllGear()" ${n?'':'disabled'}>一鍵鑑定</button></div>`+base.apply(this,args);
-    };
   }
 
   /* ---------- actions blocked before identification ---------- */
   const refuse=()=>{toast('請先鑑定這件裝備');return false;};
   const byId=id=>typeof findGear==='function'?findGear(id):null;
-  {const base=eligibleWearers;eligibleWearers=function(g,...args){return hidden(g)?[]:base.call(this,g,...args);};}
-  const guard=(name,pick=args=>byId(args[0]))=>{const base=globalThis[name];if(typeof base!=='function')return;globalThis[name]=function(...args){return hidden(pick(args))?refuse():base.apply(this,args);};};
-  for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','moveToWorkshop','socketEquipmentGem','openInventoryWear','extractGearSkill'])guard(name);
-  {const base=canEnhance;canEnhance=function(g,...args){return !hidden(g)&&base.call(this,g,...args);};}
+  {EmberwildSteps.wrap('eligibleWearers','drop-rework',base=>function(g,...args){return hidden(g)?[]:base.call(this,g,...args);});}
+  const guard=(name,pick=args=>byId(args[0]))=>EmberwildSteps.wrap(name,'drop-rework',base=>function(...args){return hidden(pick(args))?refuse():base.apply(this,args);});
+  for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','moveToWorkshop','socketEquipmentGem','openInventoryWear'])guard(name);
+  {EmberwildSteps.wrap('canEnhance','drop-rework',base=>function(g,...args){return !hidden(g)&&base.call(this,g,...args);});}
   /* Bulk sale and salvage never include unidentified gear: they are set aside for the call and put back in place. */
   function withoutUnidentified(fn){
     const all=state.bag,keep=all.filter(hidden);if(!keep.length)return fn();
     const positions=new Map(all.map((g,i)=>[g.id,i]));state.bag=all.filter(g=>!hidden(g));
     try{return fn();}finally{const rest=state.bag.slice();for(const g of keep)rest.push(g);rest.sort((a,b)=>(positions.get(a.id)??1e9)-(positions.get(b.id)??1e9));state.bag=rest;}
   }
-  for(const name of ['salvageAll','sellAllGearByQuality']){const base=globalThis[name];if(typeof base==='function')globalThis[name]=function(...args){return withoutUnidentified(()=>base.apply(this,args));};}
+  for(const name of ['salvageAll','sellAllGearByQuality'])EmberwildSteps.wrap(name,'drop-rework',base=>function(...args){return withoutUnidentified(()=>base.apply(this,args));});
 
   /* ---------- identification (single and all share one function) ---------- */
   function identify(ids){
@@ -148,7 +140,7 @@
   globalThis.confirmGemSalvage=function(){
     const p=pendingGemSalvage;pendingGemSalvage=null;if(!p)return false;
     const q=gemSalvageQuote(p.counts);if(JSON.stringify(q)!==p.signature){toast('寶石數量已變更，請重新確認');return openGemSalvage(p.counts);}
-    return salvageGems(p.counts);
+    const out=salvageGems(p.counts);if(out?.gems)endGemBatch();return out;
   };
   /* Gem craft: n gems of one kind at tier 2 or 3; lower gems and dust leave together, missing tier-2 gems are made from tier-1 on the way. */
   const gemTierHave=kind=>[0,1,2].map(t=>state.gems[kind+t*GEM_KINDS]||0);

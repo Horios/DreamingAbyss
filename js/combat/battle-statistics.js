@@ -80,22 +80,16 @@ function collectBattleStatLootDiff(before,after){
   for(const [name,n] of Object.entries(after.materials))addBattleStatDrop(name,n-(before.materials[name]||0));
 }
 
-const battleStatsCreatePartyBase=createParty;
-createParty=function(hero){const p=battleStatsCreatePartyBase(hero);p.battleStatistics={maps:{}};return p;};
+EmberwildSteps.wrap('createParty','battle-statistics',battleStatsCreatePartyBase=>function(hero){const p=battleStatsCreatePartyBase(hero);p.battleStatistics={maps:{}};return p;});
 EmberwildSteps.wrap('validateParty','battle-statistics',battleStatsValidatePartyBase=>function(data){const p=battleStatsValidatePartyBase(data);p.battleStatistics=normalizeBattleStatistics(data?.battleStatistics);return p;});
 EmberwildSteps.wrap('packParty','battle-statistics',battleStatsPackPartyBase=>function(){const out=battleStatsPackPartyBase();if(party)out.battleStatistics=battleStatisticsById(normalizeBattleStatistics(party.battleStatistics));return out;});
-const battleStatsSaveBase=save;
-save=function(show=false){if(!saveReady)return;if(party){try{localStorage.setItem(BATTLE_STATS_STORAGE_KEY,JSON.stringify(battleStatisticsById(normalizeBattleStatistics(party.battleStatistics))));}catch{}}return battleStatsSaveBase(show);};
-const battleStatsNewGameBase=newGame;
-newGame=function(){try{localStorage.removeItem(BATTLE_STATS_STORAGE_KEY);}catch{}activeBattleStat=null;return battleStatsNewGameBase();};
-const battleStatsResetEncounterBase=resetEncounter;
-resetEncounter=function(){activeBattleStat=null;return battleStatsResetEncounterBase();};
+EmberwildSteps.wrap('save','battle-statistics',battleStatsSaveBase=>function(show=false){if(!saveReady)return;if(party){try{localStorage.setItem(BATTLE_STATS_STORAGE_KEY,JSON.stringify(battleStatisticsById(normalizeBattleStatistics(party.battleStatistics))));}catch{}}return battleStatsSaveBase(show);});
+EmberwildSteps.wrap('newGame','battle-statistics',battleStatsNewGameBase=>function(){try{localStorage.removeItem(BATTLE_STATS_STORAGE_KEY);}catch{}activeBattleStat=null;return battleStatsNewGameBase();});
+EmberwildSteps.wrap('resetEncounter','battle-statistics',battleStatsResetEncounterBase=>function(){activeBattleStat=null;return battleStatsResetEncounterBase();});
 // The battle's XP column counts character XP earned by the party during the encounter.
 (globalThis.__EMBERWILD_LEVEL_LISTENERS??=[]).push((h,amount)=>{if(activeBattleStat&&party?.members?.includes(h))activeBattleStat.xp+=Math.max(0,Math.floor(Number(amount)||0));});
-const battleStatsAddGearBase=addGear;
-addGear=function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(globalThis.EmberwildTokens?.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);};
-const battleStatsRewardGroupKillBase=rewardGroupKill;
-rewardGroupKill=function(e){if(e?.rewarded)return;const before=battleStatLootSnapshot();statsRewardingKill=true;try{return battleStatsRewardGroupKillBase(e);}finally{statsRewardingKill=false;collectBattleStatLootDiff(before,battleStatLootSnapshot());}};
+EmberwildSteps.wrap('addGear','battle-statistics',battleStatsAddGearBase=>function(g){if(statsRewardingKill&&activeBattleStat)addBattleStatDrop(equipmentDisplayName(g)+(globalThis.EmberwildTokens?.isToken(g)?' · '+AFFIX_RANK[g.rar]:''),1);return battleStatsAddGearBase(g);});
+EmberwildSteps.wrap('rewardGroupKill','battle-statistics',battleStatsRewardGroupKillBase=>function(e){if(e?.rewarded)return;const before=battleStatLootSnapshot();statsRewardingKill=true;try{return battleStatsRewardGroupKillBase(e);}finally{statsRewardingKill=false;collectBattleStatLootDiff(before,battleStatLootSnapshot());}});
 
 function aggregateCurrentMapStatistics(){
   const records=currentMapBattleRecords(),drops=new Map(),memberData=new Map();let xp=0,wipes=0,deaths=0;

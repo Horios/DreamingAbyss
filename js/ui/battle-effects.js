@@ -41,7 +41,7 @@
   const rows=new Map(),add=(key,target,polarity,ref,kind)=>rows.set(key,{target,polarity,ref,kind});
   for(const e of effects)if(e.until>partyClock)add(e,e.target,['weaken','fracture','damageAmp','followup','skillTaunt','slow','skillSlow'].includes(e.kind)?'debuff':'buff',e);
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.expiresClock>partyClock&&(e.remainingUses===null||e.remainingUses>0)){
-   add(e.id,e.targetKey,globalThis.__EMBERWILD_STATUS_TEST_API.polarity(e.definition),e);
+   add(e.id,e.targetKey,globalThis.EmberwildStatuses.polarity(e.definition),e);
   }
   for(const u of foes)for(const [kind,v] of Object.entries(control(u)))if(v&&(v.turns===undefined||v.turns>0))add(u.id+':'+kind,u.id,kind==='rage'?'buff':'debuff',v,kind);
   return rows;
@@ -174,7 +174,7 @@
   if(['damage','drain'].includes(effect))return 'damage';
   if(['heal','regen','revive'].includes(effect))return 'recovery';
   if(effect==='shield')return 'shield';
-  if(effect==='applyStatus'){const api=globalThis.__EMBERWILD_STATUS_TEST_API,def=api?.definitions?.find(d=>d.id===meta?.statusId);return api?.polarity(def)==='debuff'?'debuff':'buff';}
+  if(effect==='applyStatus'){const api=globalThis.EmberwildStatuses,def=api?.definitions?.find(d=>d.id===meta?.statusId);return api?.polarity(def)==='debuff'?'debuff':'buff';}
   return ['polymorph','freeze','frost','fear','tauntRage','slow','skillSlow','weaken','fracture','damageAmp','followup'].includes(effect)?'debuff':'buff';
  }
  function persistentArt(tag){
@@ -421,7 +421,7 @@
   };
  }
 
- function wrap(name,context){const base=globalThis[name];if(typeof base!=='function')return;globalThis[name]=function(...args){if(!frame)return base.apply(this,args);return scope(context(...args),()=>base.apply(this,args));};}
+ function wrap(name,context){EmberwildSteps.wrap(name,'battle-effects',base=>function(...args){if(!frame)return base.apply(this,args);return scope(context(...args),()=>base.apply(this,args));});}
  wrap('performHeroBasic',h=>({source:h,job:h?.job,actionKind:'basic',skill:null,skillName:'',skillId:'',fxTemplate:null,targetMode:'enemy',mode:'damage',element:weaponElement(h),ranged:h?.job===2}));
  wrap('performEnemyBasic',e=>({source:e,job:null,actionKind:'basic',skill:null,skillName:'',skillId:'',fxTemplate:null,mode:'damage',element:e?.element}));
  wrap('resolveHit',(e,amount,h,element,critical)=>({source:h,...(Number.isInteger(h?.job)?{job:h.job}:{}),mode:'damage',element,critical}));
@@ -433,18 +433,18 @@
  wrap('refillParty',()=>({mode:'settlement'}));
  wrap('applyPureShield',()=>({mode:'shield'}));
  // Cast glows are derived only from successful casts, never attempted cooldowns.
- for(const name of ['castPartySkill','castEnemySharedSkill','castSupport']){const base=globalThis[name];globalThis[name]=function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?coreSkillById(source.job,args[1]):name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);{const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='火球術'||sk?.name==='火球術')});}}return out;};}
+ for(const name of ['castPartySkill','castEnemySharedSkill','castSupport'])EmberwildSteps.wrap(name,'battle-effects-cast',base=>function(...args){const out=base.apply(this,args);if(frame&&out!==false){const source=args[0],sk=name==='castPartySkill'?coreSkillById(source.job,args[1]):name==='castSupport'?SUPPORT[source.job]?.[args[1]]:args[1];const ctx=name==='castPartySkill'?skillScope(source,'core',args[1]):name==='castSupport'?skillScope(source,'support',args[1]):{source,job:null,actionKind:'skill',skill:sk,skillName:sk?.name||'',effect:sk?.effect,element:sk?.element,targetMode:sk?.maxTargets>1?'enemies':'enemy',fxTemplate:sk?.fxTemplate||sk?.meta?.fxTemplate||null};const category=castCategory(sk);{const resolved=T?T.resolveSkillTemplate(ctx):null;enqueue('cast',id(source),{category,weight:'skill',label:ctx.skillName||sk?.name||sk?.[0]||'技能',template:resolved?.template||null,variant:resolved?.variant||'basic',element:resolved?.element||ctx.element||null,job:resolved?.job??ctx.job??null,important:name==='castPartySkill'&&source.job===1&&(sk?.[0]==='火球術'||sk?.name==='火球術')});}}return out;});
  const clearBefore=base=>function(...args){clear();return base.apply(this,args);};
- for(const name of ['resetEncounter','resetSession','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty'])if(typeof globalThis[name]==='function')globalThis[name]=clearBefore(globalThis[name]);
+ for(const name of ['resetEncounter','resetSession','stopTeamExploration','chooseMap','leaveBossChallenge','startBossChallenge','changeDifficulty'])EmberwildSteps.wrap(name,'battle-effects',clearBefore);
  EmberwildSteps.wrap('loadParty','battle-effects',clearBefore);
  // The seconds timeline spawns the next group and may cast an instant skill in the same step.
  // A frame that has not recorded anything yet belongs to the new encounter: rebind it and take
  // fresh pre-impact samples, or sync() treats its whole batch as a stale encounter and clears it.
- const spawnBase=spawnGroup;spawnGroup=function(...args){
+ EmberwildSteps.wrap('spawnGroup','battle-effects',spawnBase=>function(...args){
   const out=spawnBase.apply(this,args);
   if(frame&&!frame.events.size&&!frame.numbers.length&&frame.encounter!==foes&&frame.owner===party){clear({keepFrame:true});frame.encounter=foes;encounter=foes;encounterMap=party?.map??null;encounterBoss=!!party?.bossChallenge?.active;frame.initial=sample();frame.vitals=sample();frame.statuses=statuses();}
   return out;
- };
+ });
  globalThis.EmberwildBattleEffects={begin,end,scope,quiet,result,sync,clear,present,templates:T,registerTemplate:(key,spec)=>T?.registerTemplate(key,spec)||null,listTemplates:()=>T?.listTemplates()||[],get holdingEncounter(){return !!held&&held.encounter!==foes&&performance.now()<held.until;},get capturing(){return !!frame;},get preference(){return preference;},get pendingEvents(){return pending?[...pending.events.values()].map(e=>({...e})):[];},get pendingNumbers(){return pending?pending.numbers.map(e=>({...e})):[];},get numberCount(){return [...numberNodes.values()].reduce((n,m)=>n+m.size,0);},get activeCount(){return [...activeNodes.values()].reduce((n,m)=>n+m.size,0);},get pendingTimerCount(){return timers.size;}};
  globalThis.setBattleEffects=function(value){if(!choices.includes(value))return false;preference=value;clear();try{localStorage.setItem(storageKey,value);}catch{toast('特效已套用，但瀏覽器無法保存設定。');}document.querySelectorAll('[data-battle-effects]').forEach(select=>select.value=value);EmberwildBattleSummary.sync({animate:false});return true;};
  globalThis.setBattleNumberSize=function(value){if(!Object.hasOwn(NUMBER_SIZES,value))return false;numberSize=value;try{localStorage.setItem(numberSizeKey,value);}catch{toast('數字大小已套用，但瀏覽器無法保存設定。');}document.querySelectorAll('[data-battle-number-size]').forEach(select=>select.value=value);return true;};

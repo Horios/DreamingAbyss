@@ -1,8 +1,7 @@
 /* 地圖探索的現行規則：地圖開放、任務地區、遭遇生成與擊殺獎勵。 */
 (function installMapRuntime(){
-  const singleCanVisit=function(mi,s=state){return mapUnlocked(mi,s);};
-  solo.canVisit=singleCanVisit;
-  canVisit=function(mi,s=state){return party?singleCanVisit(mi,party.members[0]):singleCanVisit(mi,s);};
+  
+  globalThis.canVisit=function(mi,s=state){return mapUnlocked(mi,party?party.members[0]:s);};
 
   questRegion=function(s=state){return (party&&Number.isInteger(party.map))?party.map:s.map;};
 
@@ -14,7 +13,7 @@
     note('遭遇 '+foes.length+' 隻敵人。');
   };
 
-  victory=function(){
+  globalThis.victory=function(){
     let e=enemy;if(!e)return;lastDefeatedEnemy={...e};let mode=e.difficulty||0,d=MODES[mode],r=GAMEPLAY_SETTINGS.rewards;
     state.totalKills++;state.kills[e.mat]=(state.kills[e.mat]||0)+1;if(!state.discovered.includes(e.mat))state.discovered.push(e.mat);
     const gold=EmberwildProgression.enemyGold(GAMEPLAY_SETTINGS,e.lv,e.kind,mode);
@@ -23,7 +22,6 @@
     rollConfiguredDrops(e);awardEther(e);
     state.hp=Math.min(stats().hp,state.hp+stats().hp*r.postVictoryHeal);state.shield=0;note(`擊敗 ${combatEnemyName(e)}（${d.name}）· ${gold} 金幣`);enemy=null;
     save();
-  };solo.victory=victory;
-
+  };
 
 })();

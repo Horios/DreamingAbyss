@@ -56,8 +56,7 @@
     </section>`;
   }
 
-  const base = characterView;
-  characterView = function () {
+  EmberwildSteps.wrap('characterView','character-level-ui',base=>function () {
     const html = base();
     const h = playerHero(), plan = globalThis.__EMBERWILD_TEAMS?.plan?.();
     if (!h || plan?.job === null) return html;
@@ -66,6 +65,6 @@
     return html.startsWith('<div class="readability-page character-reading-page">') && html.endsWith('</div>')
       ? html.slice(0, -6) + panel + '</div>'
       : html + panel;
-  };
+  });
   globalThis.__EMBERWILD_CHARACTER_LEVEL_UI = { panelHTML, emphasis };
 })();

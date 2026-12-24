@@ -1,9 +1,24 @@
 'use strict';
 // Extracted from core-game.js without changing exported globals or validation rules.
 function cloneGameplaySettings(v){return JSON.parse(JSON.stringify(v));}
-function mergeGameplayShape(def,src){
-  if(Array.isArray(def))return def.map((v,i)=>mergeGameplayShape(v,Array.isArray(src)?src[i]:undefined));
-  if(def&&typeof def==='object'){const out={};for(const k of Object.keys(def))out[k]=mergeGameplayShape(def[k],src&&typeof src==='object'?src[k]:undefined);return out;}
+// 依預設值的形狀合併設定：未知欄位丟棄、型別不符用預設值。列在這裡的清單長度由設定決定，不受預設值限制。
+const GAMEPLAY_DYNAMIC_LISTS=new Set(['maps.catalog','maps.levelRanges','monsters.catalog','drops.entries','economy.materialPrices','equipment.salvage.extraRewards']);
+function mergeGameplayShape(def,src,path=''){
+  if(/^drops\.entries\.\d+$/.test(path)&&src&&typeof src==='object')return cloneGameplaySettings(src);
+  if(Array.isArray(def)){
+    const wholeList=/^(drops\.entries\.\d+\.(sources|kinds))$/.test(path)||/^monsters\.catalog\.\d+\.skillAssignments$/.test(path);
+    if(wholeList||GAMEPLAY_DYNAMIC_LISTS.has(path)){
+      if(!Array.isArray(src))return cloneGameplaySettings(def);
+      if(wholeList||!def.length)return cloneGameplaySettings(src);
+      return src.map((v,i)=>mergeGameplayShape(def[i]===undefined?def[0]:def[i],v,path+'.'+i));
+    }
+    return def.map((v,i)=>mergeGameplayShape(v,Array.isArray(src)?src[i]:undefined,path?path+'.'+i:String(i)));
+  }
+  if(def&&typeof def==='object'){
+    const out={};
+    for(const k of Object.keys(def))out[k]=mergeGameplayShape(def[k],src&&typeof src==='object'?src[k]:undefined,path?path+'.'+k:k);
+    return out;
+  }
   if(typeof def==='number')return typeof src==='number'&&Number.isFinite(src)?src:def;
   return typeof src===typeof def?src:def;
 }

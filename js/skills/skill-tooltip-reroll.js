@@ -5,8 +5,6 @@
   const autoRerollDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function autoRerollJobKey(id){const g=findGear(id);return g?affixDraftKey(g):'shared:'+id;}
 
-
-
   async function runAutoReroll(job){
     const {id,targetRank,hero,key}=job;
     while(!job.stopped){
@@ -58,13 +56,11 @@
     setTimeout(()=>{if(autoRerollJobs.get(key)===job)void runAutoReroll(job);},0);
   };
 
-  const skillRerollResolveBase=resolveInlineAffix;
-  resolveInlineAffix=function(id,accept){
+  EmberwildSteps.wrap('resolveInlineAffix','skill-tooltip-reroll',skillRerollResolveBase=>function(id,accept){
     const key=autoRerollJobKey(id);if(autoRerollJobs.has(key))return toast('請先停止自動洗鍊');
     return skillRerollResolveBase(id,accept);
-  };
+  });
   {
-    const skillRerollResetBase=resetSession;
-    resetSession=function(...args){for(const job of autoRerollJobs.values())job.stopped=true;autoRerollJobs.clear();return skillRerollResetBase(...args);};
+    EmberwildSteps.wrap('resetSession','skill-tooltip-reroll',skillRerollResetBase=>function(...args){for(const job of autoRerollJobs.values())job.stopped=true;autoRerollJobs.clear();return skillRerollResetBase(...args);});
   }
 })();

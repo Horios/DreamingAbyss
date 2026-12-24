@@ -15,7 +15,7 @@
  const atTitle=()=>!!globalThis.isEmberwildTitleOpen?.();
  // System clocks can step back slightly (time sync); a small step means no time has passed yet.
  const CLOCK_SLACK_MS=5000;
- const nowReal=Date.now.bind(Date),baseSave=save;
+ const nowReal=Date.now.bind(Date);
  const active=()=>!!party&&running&&!$('modal')?.open&&!globalThis.isEmberwildTitleOpen?.();
  const clock=()=>party?.offlineExploration;
  function fresh(){return {version:3,startedAt:nowReal(),lastAt:nowReal(),status:'stopped',nextAt:0,combat:null,receipt:null,pendingReceipt:null};}
@@ -83,28 +83,28 @@
   const c=ensure();if(c&&!restoring){c.buffDeadlines=buffs().map(b=>({name:b.name,expiresAt:c.lastAt+b.remainingMs,enabled:b.enabled}));c.status=running?'running':foes.length?'paused':'stopped';c.nextAt=c.status==='stopped'?0:nextActionAt;delete c.roundAt;c.combat=c.status==='stopped'?null:snapshot();}
   const out=basePack();if(c)out.offlineExploration=copy(c);return out;
  });
- save=function(...args){
+ EmberwildSteps.wrap('save','offline-exploration',baseSave=>function(...args){
   if(stepping||restoring)return true;
   if(!internal){sync();if(job)return true;}
   if(failed||globalThis.__EMBERWILD_SAVE_OWNER===false){globalThis.__EMBERWILD_SAVE_ERROR=failed?'離線結算未完成，請先處理結算訊息':'存檔已交給其他分頁，請重新整理此頁';return false;}
   // Never move lastAt just because a save ran: it represents settled events only.
   const saved=baseSave(...args);if(saved===true&&typeof globalThis.__EMBERWILD_BOOT_SAVE_RAW==='string')lastCommitted=globalThis.__EMBERWILD_BOOT_SAVE_RAW;return saved;
- };
+ });
  function virtual(at,fn){const prev=Date.now;Date.now=()=>at;try{return fn();}finally{Date.now=prev;}}
  function quiet(fn){
   // Keep the modal DOM contract (dataset/classList) for boss reward cleanup,
   // while leaving replay dialogs detached and unable to pause the event loop.
-  const originals={render,note,toast,refreshGlobalJournal,GS},fake=document.createElement('dialog');
+  const silent=()=>()=>{},replaced={render:silent,toast:silent,refreshGlobalJournal:silent},fake=document.createElement('dialog');
   fake.showModal=()=>{};fake.close=()=>{};
-  globalThis.__EMBERWILD_OFFLINE_SILENT=true;globalThis.__EMBERWILD_OFFLINE_RULE_CACHE=jobOffline?(replayCache??={}):{};render=()=>{};toast=()=>{};refreshGlobalJournal=()=>{};
+  globalThis.__EMBERWILD_OFFLINE_SILENT=true;globalThis.__EMBERWILD_OFFLINE_RULE_CACHE=jobOffline?(replayCache??={}):{};
   if(jobOffline){
    const settings=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE.settings??=new Map();
-   GS=(path,fallback)=>{if(!settings.has(path))settings.set(path,originals.GS(path,undefined));const value=settings.get(path);return value===undefined?fallback:value;};
+   replaced.GS=base=>(path,fallback)=>{if(!settings.has(path))settings.set(path,base(path,undefined));const value=settings.get(path);return value===undefined?fallback:value;};
+   // Live ticks use this same event loop; only offline replay suppresses reports.
+   replaced.note=silent;
   }
-  // Live ticks use this same event loop; only offline replay suppresses reports.
-  if(jobOffline)note=()=>{};
   globalThis.__EMBERWILD_SIMULATION_MODAL=fake;
-  try{return fn();}finally{({render,note,toast,refreshGlobalJournal,GS}=originals);globalThis.__EMBERWILD_SIMULATION_MODAL=null;globalThis.__EMBERWILD_OFFLINE_RULE_CACHE=null;globalThis.__EMBERWILD_OFFLINE_SILENT=false;}
+  try{return EmberwildSteps.during(replaced,fn);}finally{globalThis.__EMBERWILD_SIMULATION_MODAL=null;globalThis.__EMBERWILD_OFFLINE_RULE_CACHE=null;globalThis.__EMBERWILD_OFFLINE_SILENT=false;}
  }
  function buffs(){return [...(party?.timedBoosts||[]),...party.members.flatMap(h=>api.ELEMENTAL_TYPES.flatMap(k=>api.buffRows(h[k])))];}
  function receipt(start,end){const p=playerHero();return {id:String(start)+'-'+String(end)+'-'+String(p.created),start,end,map:MAPS[party.map]?.name||'',stage:party.questChallenge?.name||(party.bossChallenge?.active?'BOSS 難關':'一般探索'),intervals:[],battles:0,effectiveMs:0,kills:0,xp:0,goldGained:0,goldSpent:0,items:{},consumed:{},gear:[],boosts:{},levels:party.members.map(h=>({key:memberKey(h),name:characterName(h),before:characterLevel(h),after:characterLevel(h)})),complete:false,reason:'',stoppedAt:null};}
@@ -138,13 +138,11 @@
  }
  // Receipts count character XP; levels record the character level before/after.
  (globalThis.__EMBERWILD_LEVEL_LISTENERS??=[]).push((h,amount)=>{const r=clock()?.pendingReceipt;if(stepping&&jobOffline&&r&&!r.complete&&h&&party?.members?.includes(h))r.xp+=Math.max(0,Math.floor(Number(amount)||0));});
- const reward=rewardGroupKill;
- rewardGroupKill=function(e){const started=performance.now(),eligible=e&&!e.rewarded,before=playerHero()?.gold||0,out=reward(e),r=clock()?.pendingReceipt;if(stepping&&jobOffline&&metrics)metrics.dropMs+=performance.now()-started;if(stepping&&jobOffline&&eligible&&e.rewarded&&r&&!r.complete){r.kills++;r.goldGained+=Math.max(0,playerHero().gold-before);}return out;};
- const finalize=finalizeBattleStatistics;
- finalizeBattleStatistics=function(result){
+ EmberwildSteps.wrap('rewardGroupKill','offline-exploration',reward=>function(e){const started=performance.now(),eligible=e&&!e.rewarded,before=playerHero()?.gold||0,out=reward(e),r=clock()?.pendingReceipt;if(stepping&&jobOffline&&metrics)metrics.dropMs+=performance.now()-started;if(stepping&&jobOffline&&eligible&&e.rewarded&&r&&!r.complete){r.kills++;r.goldGained+=Math.max(0,playerHero().gold-before);}return out;});
+ EmberwildSteps.wrap('finalizeBattleStatistics','offline-exploration',finalize=>function(result){
   const finished=!!activeBattleStat&&(result==='victory'||result==='wipe'),out=finalize(result),r=clock()?.pendingReceipt;
   if(stepping&&jobOffline&&finished&&r){r.battles++;r.lastBattleAt=Date.now();}return out;
- };
+ });
  function hasRewards(r){return !!r&&(r.vouchers>0||r.kills>0||r.xp>0||r.goldGained>0||r.gear.length>0||Object.values(r.items).some(n=>n>0));}
  function eligible(r){return hasRewards(r)&&(r.battles>0||r.legacy===true||r.vouchers>0);}
  // An interrupted replay keeps its original 24-hour window in the saved cursor.
@@ -174,7 +172,7 @@
   for(const b of disabled)b.remainingMs=Math.max(0,b.remainingMs-elapsed);
   if(jobOffline&&r&&!r.complete)r.end=at;
   c.lastAt=at;
-  virtual(at,()=>__EMBERWILD_TIMED_BOOST_TEST.expireBoosts(at));
+  virtual(at,()=>EmberwildBoostClock.expireBoosts(at));
  }
  function event(at){
   actionSerial++;stepping=true;
@@ -357,7 +355,7 @@
   if(failed||atTitle()||globalThis.__EMBERWILD_SAVE_OWNER===false)return;
   const now=nowReal();if(now-lastCheck<(document.hidden?1000:50))return;lastCheck=now;sync(now);
   if(!job&&!document.hidden){
-   if(now-lastHeartbeat>=1000){lastHeartbeat=now;__EMBERWILD_TIMED_BOOST_TEST.refreshJournalRealtime();}
+   if(now-lastHeartbeat>=1000){lastHeartbeat=now;EmberwildBoostClock.refreshJournalRealtime();}
    if(lastRendered!==actionSerial){
     // save()/UI sync can resolve an action before tick presents it. Its wait
     // must survive a delayed publication or a slow render, rather than already
@@ -376,16 +374,14 @@
   'chooseMap','changeDifficulty','setEncounterMode','returnToTitle','setTimedBoostEnabled','useSupply','closeModal',
   'buyFixedShopOffer','buyMarketOffer','buyHealingPotion','buySupply','craftEtherIron','sellInventoryItem',
   'setHeroAutoPotion','setHeroAutoPotionThreshold','setHeroAutoPotionItem','potion',
-  'enhance','reroll','autoReroll','acceptAffix','resolveInlineAffix','socket',
+  'enhance','reroll','autoReroll','acceptAffix','resolveInlineAffix',
   'salvage','salvageAll','sellGear','sellAllGearByQuality','confirmGearInventoryBatch','confirmGearQuickSale','confirmTokenBatch','sellMaterial','sellCatalogueGem',
-  'startDailyCommission','claimBoard','startSideQuest','claimQuest','completeStoryStage','claimMailboxAttachments','claimAllMailboxAttachments','useLevelScroll'
- ]){
+  'startDailyCommission','claimBoard','startSideQuest','claimQuest','completeStoryStage','claimMailboxAttachments','claimAllMailboxAttachments']){
   // Mail claims commit attachments and claim flags atomically, including rollback.
-  const savesOwnState=['claimMailboxAttachments','claimAllMailboxAttachments','craftEtherIron'].includes(name),base=globalThis[name];if(typeof base!=='function')continue;
-  globalThis[name]=function(...args){if(!stepping){if(globalThis.__EMBERWILD_SAVE_OWNER===false)return false;sync();if(job||failed)return false;}const wasRunning=running,wasEncounter=foes.length;const out=base.apply(this,args);if(!stepping){if(!wasRunning&&running&&!wasEncounter)ensure().startedAt=nowReal();sync();if(!savesOwnState)save();if(atTitle()){document.getElementById('offline-settlement').hidden=true;renderedReceipt=null;}}return out;};
+  const savesOwnState=['claimMailboxAttachments','claimAllMailboxAttachments','craftEtherIron'].includes(name);
+  EmberwildSteps.wrap(name,'offline-exploration',base=>function(...args){if(!stepping){if(globalThis.__EMBERWILD_SAVE_OWNER===false)return false;sync();if(job||failed)return false;}const wasRunning=running,wasEncounter=foes.length;const out=base.apply(this,args);if(!stepping){if(!wasRunning&&running&&!wasEncounter)ensure().startedAt=nowReal();sync();if(!savesOwnState)save();if(atTitle()){document.getElementById('offline-settlement').hidden=true;renderedReceipt=null;}}return out;});
  }
- const continueBase=continueFromTitle;
- continueFromTitle=function(...args){const out=continueBase(...args);if(party){const c=ensure();lastMode=c.status==='running';const offline=bootResumePending&&lastMode;bootResumePending=false;void settle(nowReal(),offline);}return out;};
+ EmberwildSteps.wrap('continueFromTitle','offline-exploration',continueBase=>function(...args){const out=continueBase(...args);if(party){const c=ensure();lastMode=c.status==='running';const offline=bootResumePending&&lastMode;bootResumePending=false;void settle(nowReal(),offline);}return out;});
  const ui=document.createElement('div');ui.id='offline-settlement';ui.className='offline-settlement';ui.hidden=true;document.body.appendChild(ui);ui.tabIndex=-1;
  ui.addEventListener('keydown',event=>{if($('modal').open)return;if(event.key==='Escape'&&clock()?.receipt?.complete){event.preventDefault();acknowledgeOfflineExploration();}else if(event.key==='Tab'){const buttons=[...ui.querySelectorAll('button:not([disabled])')];if(!buttons.length){event.preventDefault();ui.focus();return;}const index=buttons.indexOf(document.activeElement),next=event.shiftKey?(index<=0?buttons.length-1:index-1):(index+1)%buttons.length;event.preventDefault();buttons[next].focus();}});
  document.addEventListener('visibilitychange',()=>{if(!party||atTitle())return;if(document.hidden){sync();save();}else{if(!job)lastMode=clock()?.status==='running';void settle(nowReal(),false);}});

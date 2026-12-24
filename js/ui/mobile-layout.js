@@ -82,8 +82,7 @@
   globalThis.toggleMobileJournal=()=>{journalOpen=!journalOpen;if(journalOpen)lootOpen=false;sync();if(journalOpen&&!journalSeen){journalSeen=true;scrollBattleLogToBottom(document.getElementById('liveLog'));}};
   globalThis.toggleMobileLoot=()=>{lootOpen=!lootOpen;if(lootOpen)journalOpen=false;sync();};
   globalThis.toggleMobileReport=open=>{reportOpen=open===undefined?!reportOpen:!!open;if(!reportOpen){journalOpen=false;lootOpen=false;}sync();if(reportOpen){journalSeen=true;scrollBattleLogToBottom(document.getElementById('liveLog'));document.querySelector('#globalBattleJournal .mobile-report-close')?.focus();}else document.getElementById('mobileReportButton')?.focus();};
-  const journalBase=sharedBattleJournal;
-  sharedBattleJournal=function(){
+  EmberwildSteps.wrap('sharedBattleJournal','mobile-layout',journalBase=>function(){
     const html=journalBase();if(!html)return html;
     const at=html.indexOf('>')+1,live=html.indexOf('<div id="liveLog"'),resizer=html.indexOf('<div class="journal-resizer"'),loot=html.indexOf('<details class="journal-loot-compact"');
     // Without the loot block (moved to 戰鬥統計) keep the same report wrapper around the battle log.
@@ -92,18 +91,15 @@
     let lootHTML=html.slice(loot,html.lastIndexOf('</section>'));
     if(mobile.matches)lootHTML=lootHTML.replace(/<details class="journal-loot-compact"[^>]*>/,'<section class="mobile-loot-content">').replace('<summary>','<h3>').replace('</summary>','</h3>').replace('</details>','</section>');
     return html.slice(0,at)+`<section class="mobile-journal-report"><button type="button" class="mobile-journal-toggle" aria-controls="mobileJournalBody" aria-expanded="${journalOpen}" onclick="toggleMobileJournal()">戰鬥紀錄</button>`+html.slice(at,live)+`<div id="mobileJournalBody" class="mobile-journal-body">`+html.slice(live,resizer)+'</div></section>'+html.slice(resizer,loot)+`<section class="mobile-journal-loot"><button type="button" class="mobile-loot-toggle" aria-controls="mobileLootBody" aria-expanded="${lootOpen}" onclick="toggleMobileLoot()">戰利品／整理</button><div id="mobileLootBody" class="mobile-loot-body">`+lootHTML+'</div></section></section>';
-  };
+  });
   EmberwildSteps.wrap('render','mobile-layout',renderBase=>function(...args){const out=renderBase(...args);sync();return out;});
-  const after=globalThis.__EMBERWILD_AFTER_RENDER;
-  globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);sync();};
-  const refreshBase=refreshGlobalJournal;
-  refreshGlobalJournal=function(...args){const out=refreshBase(...args);sync();return out;};
-  const tabBase=setTab;
-  setTab=function(id){
+  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','mobile-layout',after=>function(...args){after(...args);sync();});
+  EmberwildSteps.wrap('refreshGlobalJournal','mobile-layout',refreshBase=>function(...args){const out=refreshBase(...args);sync();return out;});
+  EmberwildSteps.wrap('setTab','mobile-layout',tabBase=>function(id){
     const previous=tab;menuOpen=false;const out=tabBase(id);sync();
     if(mobile.matches&&tab!==previous)document.querySelector('.layout>main')?.scrollTo(0,0);
     return out;
-  };
+  });
   document.getElementById('app').addEventListener('scroll',event=>{
     if(event.target.matches?.('.mobile-loot-body'))lootScroll=event.target.scrollTop;
     if(event.target.matches?.('.mobile-more-pages'))menuScroll=event.target.scrollTop;

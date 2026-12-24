@@ -30,13 +30,6 @@
   const current=()=>byId[inventoryCategory]||byId.equipment;
 
   /* ---------- tab and category routing ---------- */
-  globalThis.setInventoryCategory=function(value){
-    if(value==='gem')value='gems';
-    if(!byId[value])return;
-    if(value===inventoryCategory)return;
-    const pane=document.querySelector('#app .bag-grid-pane');if(pane)scrolls.set(inventoryCategory,pane.scrollTop);
-    inventoryCategory=value;filtersOpen=false;restoreScroll=value;render();
-  };
   function tabsHTML(usage){
     return `<div class="bag-tabs inventory-category-tabs" role="tablist" aria-label="背包分類">${TABS.map(t=>{const u=usage?.tabs?.[t.tab],on=t.id===inventoryCategory;
       return `<button type="button" role="tab" class="bag-tab${on?' is-active primary':''}" aria-selected="${on}" data-bag-tab="${t.id}" onclick="setInventoryCategory('${t.id}')">${svg(t.glyph,16)}<span>${t.label}</span>${u?`<small>${u.used}</small>`:''}</button>`;}).join('')}</div>`;
@@ -217,12 +210,9 @@
   globalThis.pickGemBatch=function(all){gemPicked.clear();for(const e of stackEntries(byId.gems))if(all||gemTier==='all'||String(GEMS[gemIndex(e.key)]?.tier)===gemTier)gemPicked.add(e.ref);render();return gemPicked.size;};
   globalThis.clearGemBatch=()=>{gemPicked.clear();render();};
   function gemCounts(){const out={};for(const e of stackEntries(byId.gems))if(gemPicked.has(e.ref))out[e.key]=(out[e.key]||0)+e.qty;return out;}
-  // drop-rework.js (loaded later) defines the salvage; the batch mode ends after a confirmed salvage, as on cancel.
-  let gemConfirmWrapped=false;
-  globalThis.requestGemBatchSalvage=function(){
-    if(!gemConfirmWrapped&&typeof globalThis.confirmGemSalvage==='function'){gemConfirmWrapped=true;const base=globalThis.confirmGemSalvage;globalThis.confirmGemSalvage=function(...a){const out=base.apply(this,a);if(out&&out.gems){gemMulti=false;gemPicked.clear();render();}return out;};}
-    return Object.keys(gemCounts()).length?openGemSalvage(gemCounts()):false;
-  };
+  globalThis.requestGemBatchSalvage=()=>Object.keys(gemCounts()).length?openGemSalvage(gemCounts()):false;
+  // Batch mode ends after a confirmed salvage (drop-rework.js), as on cancel.
+  globalThis.endGemBatch=function(){if(!gemMulti&&!gemPicked.size)return;gemMulti=false;gemPicked.clear();render();};
   globalThis.setBagPick=(key,v)=>{if(key==='slot')pickSlot=String(v);else if(key==='quality')pickQuality=String(v);else if(key==='sockets')pickSockets=String(v);else return false;render();return true;};
   /* Batch pick: every listed, actionable item of the chosen part and rarity (protected items never join). */
   globalThis.pickBagBatch=function(){
@@ -267,7 +257,7 @@
   }
   let tokenSortKey='quality';
   const tokenSortValue=()=>tokenSortKey;
-  {const base=setTokenSort;setTokenSort=function(v){const ok=base(v);if(ok)tokenSortKey=v;return ok;};}
+  {EmberwildSteps.wrap('setTokenSort','inventory-grid',base=>function(v){const ok=base(v);if(ok)tokenSortKey=v;return ok;});}
   function stackTools(t){
     const opts={materials:[['kind','種類'],['name','名稱'],['qty','數量']],gems:[['kind','種類'],['tier','等級'],['qty','數量']],items:[['kind','種類'],['name','名稱'],['qty','數量']]}[t.id];
     if(t.id==='gems'&&gemMulti){const c=gemCounts(),n=Object.values(c).reduce((a,b)=>a+b,0),q=n?globalThis.gemSalvageQuote?.(c):null;
@@ -332,15 +322,21 @@
   globalThis.equipmentView=function(){return bagView();};
 
   /* Jumps from other pages that pick a token keep working: the grid selection follows selectInventoryToken. */
-  {const base=selectInventoryToken;selectInventoryToken=function(id){const ok=base(id);if(ok!==false)selection.set('tokens','g:'+id);return ok;};}
+  {EmberwildSteps.wrap('selectInventoryToken','inventory-grid',base=>function(id){const ok=base(id);if(ok!==false)selection.set('tokens','g:'+id);return ok;});}
   /* Batch selection mode ends after a confirmed batch, as it does on cancel. */
-  {const base=confirmGearInventoryBatch;globalThis.confirmGearInventoryBatch=function(...args){const ok=base.apply(this,args);if(ok&&G().multi())toggleGearInventoryMulti();return ok;};}
-  {const base=confirmTokenBatch;globalThis.confirmTokenBatch=function(...args){const ok=base.apply(this,args);if(ok&&T().multi())toggleTokenMulti();return ok;};}
+  {EmberwildSteps.wrap('confirmGearInventoryBatch','inventory-grid',base=>function(...args){const ok=base.apply(this,args);if(ok&&G().multi())toggleGearInventoryMulti();return ok;});}
+  {EmberwildSteps.wrap('confirmTokenBatch','inventory-grid',base=>function(...args){const ok=base.apply(this,args);if(ok&&T().multi())toggleTokenMulti();return ok;});}
   /* Leaving the bag page or switching tabs ends a batch selection. */
-  const tabBase=setTab;setTab=function(...args){if(args[0]!=='equipment'){if(G()?.multi())toggleGearInventoryMulti();if(T()?.multi())toggleTokenMulti();gemMulti=false;gemPicked.clear();}return tabBase(...args);};
-  const categoryBase=setInventoryCategory;setInventoryCategory=function(v){if(v!==inventoryCategory){if(G()?.multi())toggleGearInventoryMulti();if(T()?.multi())toggleTokenMulti();gemMulti=false;gemPicked.clear();}return categoryBase(v);};
+  EmberwildSteps.wrap('setTab','inventory-grid',tabBase=>function(...args){if(args[0]!=='equipment'){if(G()?.multi())toggleGearInventoryMulti();if(T()?.multi())toggleTokenMulti();gemMulti=false;gemPicked.clear();}return tabBase(...args);});
+  globalThis.setInventoryCategory=function(value){
+    if(value!==inventoryCategory){if(G()?.multi())toggleGearInventoryMulti();if(T()?.multi())toggleTokenMulti();gemMulti=false;gemPicked.clear();}
+    if(value==='gem')value='gems';
+    if(!byId[value])return;
+    if(value===inventoryCategory)return;
+    const pane=document.querySelector('#app .bag-grid-pane');if(pane)scrolls.set(inventoryCategory,pane.scrollTop);
+    inventoryCategory=value;filtersOpen=false;restoreScroll=value;render();
+  };
   /* Tab switches restore each tab's own grid scroll; ordinary redraws keep the current one (SCROLL_REGIONS). */
-  const after=globalThis.__EMBERWILD_AFTER_RENDER;
-  globalThis.__EMBERWILD_AFTER_RENDER=function(...args){const out=after?.apply(this,args);{/* keep an open bag item dialog in step with the bag; another dialog that replaced it has no .bag-item-dialog-top */const m=$('modal');if(m?.open&&m.querySelector(':scope>.bag-item-dialog-top')){const html=bagItemDialogHTML();if(html){if(m.innerHTML!==html)m.innerHTML=html;}else closeModal();}}if(restoreScroll){const pane=document.querySelector('#app .bag-grid-pane');if(pane){pane.scrollTop=scrolls.get(restoreScroll)||0;restoreScroll=null;}}return out;};
-  const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);selection.clear();lastIndex.clear();scrolls.clear();identifyFilter='all';tokenQuality='all';filtersOpen=false;gemMulti=false;gemPicked.clear();gearKindSort=false;tokenKindSort=false;pickSlot='all';pickQuality='all';pickSockets='all';return out;};
+  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','inventory-grid',after=>function(...args){const out=after.apply(this,args);{/* keep an open bag item dialog in step with the bag; another dialog that replaced it has no .bag-item-dialog-top */const m=$('modal');if(m?.open&&m.querySelector(':scope>.bag-item-dialog-top')){const html=bagItemDialogHTML();if(html){if(m.innerHTML!==html)m.innerHTML=html;}else closeModal();}}if(restoreScroll){const pane=document.querySelector('#app .bag-grid-pane');if(pane){pane.scrollTop=scrolls.get(restoreScroll)||0;restoreScroll=null;}}return out;});
+  EmberwildSteps.wrap('resetSession','inventory-grid',reset=>function(...args){const out=reset.apply(this,args);selection.clear();lastIndex.clear();scrolls.clear();identifyFilter='all';tokenQuality='all';filtersOpen=false;gemMulti=false;gemPicked.clear();gearKindSort=false;tokenKindSort=false;pickSlot='all';pickQuality='all';pickSockets='all';return out;});
 })();

@@ -118,21 +118,6 @@
   function worldMapConfig(i){return GAMEPLAY_SETTINGS?.maps?.catalog?.[i]||GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog[i]||null;}
   globalThis.worldMapConfig=worldMapConfig;
 
-  const worldMergeDynamic=new Set(['maps.catalog','maps.levelRanges','monsters.catalog','drops.entries','economy.materialPrices','equipment.salvage.extraRewards']);
-  mergeGameplayShape=function mergeGameplayShapeWorld(def,src,path=''){
-    if(/^drops\.entries\.\d+$/.test(path)&&src&&typeof src==='object')return cloneGameplaySettings(src);
-    if(Array.isArray(def)){
-      const sk=/^(drops\.entries\.\d+\.(sources|kinds))$/.test(path),monsterSkills=/^monsters\.catalog\.\d+\.skillAssignments$/.test(path),dynamic=worldMergeDynamic.has(path)||sk||monsterSkills;
-      if(dynamic){if(!Array.isArray(src))return cloneGameplaySettings(def);if(sk||monsterSkills||!def.length)return cloneGameplaySettings(src);const template=def[0];return src.map((v,i)=>mergeGameplayShapeWorld(def[i]===undefined?template:def[i],v,path+'.'+i));}
-      return def.map((v,i)=>mergeGameplayShapeWorld(v,Array.isArray(src)?src[i]:undefined,path?path+'.'+i:String(i)));
-    }
-    if(def&&typeof def==='object'){
-      const out={};for(const k of Object.keys(def)){const next=path?path+'.'+k:k;out[k]=mergeGameplayShapeWorld(def[k],src&&typeof src==='object'?src[k]:undefined,next);}return out;
-    }
-    if(typeof def==='number')return typeof src==='number'&&Number.isFinite(src)?src:def;
-    return typeof src===typeof def?src:def;
-  };
-
   validateMonsterDropDynamicInput=function(input){
     const bs=input?.balanceSettings;if(!bs||typeof bs!=='object')return;
     const maps=Array.isArray(bs.maps?.catalog)?bs.maps.catalog.map(normalizeMapRow):GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog;
@@ -175,21 +160,20 @@
     }
   };
 
-  const worldValidateGameplayBase=validateGameplaySettings;
-  validateGameplaySettings=function(cfg){
+  EmberwildSteps.wrap('validateGameplaySettings','dynamic-world',worldValidateGameplayBase=>function(cfg){
     cfg=worldValidateGameplayBase(cfg);const maps=cfg.maps.catalog;
     if(!Array.isArray(maps)||!maps.length)throw Error('地圖清單無效');
     if(!Number.isFinite(cfg.monsters.kindMultipliers.eliteDefense)||cfg.monsters.kindMultipliers.eliteDefense<=0||!Number.isFinite(cfg.monsters.kindMultipliers.bossDefense)||cfg.monsters.kindMultipliers.bossDefense<=0)throw Error('精英／BOSS 防禦倍率必須大於 0');
     for(const m of cfg.monsters.catalog)extendMonsterRow(m);
     return cfg;
-  };
-  normalizeGameplaySettings=function(input){
+  });
+  EmberwildSteps.wrap('normalizeGameplaySettings','dynamic-world',base=>function(input){
     const prepared=prepareWorldInput(input||{}),previousMaps=MAPS.slice();
     try{
       syncRuntimeMapCatalog(prepared.maps.catalog);validateMonsterDropDynamicInput({balanceSettings:prepared});
-      return validateGameplaySettings(mergeGameplayShape(GAMEPLAY_SETTINGS_DEFAULTS,prepared));
+      return base(prepared);
     }finally{MAPS.splice(0,MAPS.length,...previousMaps);}
-  };
+  });
 
   globalThis.syncMonsterCatalogToMaps=function(){
     const cat=monsterCatalog();
@@ -199,12 +183,11 @@
     }
     for(const m of cat){species.set(m.material,{element:m.element,race:m.race});if(!monsterArtByMaterial.has(m.material))monsterArtByMaterial.set(m.material,24);}
   };
-  const worldApplySideEffectsBase=applyGameplaySettingsSideEffects;
-  applyGameplaySettingsSideEffects=function(){
+  EmberwildSteps.wrap('applyGameplaySettingsSideEffects','dynamic-world',worldApplySideEffectsBase=>function(){
     syncRuntimeMapCatalog(GAMEPLAY_SETTINGS.maps.catalog);worldApplySideEffectsBase();syncMonsterCatalogToMaps();
     if(party&&(!Number.isInteger(party.map)||!MAPS[party.map])){party.map=0;for(const h of party.members)h.map=0;resetEncounter();}
     else if(state&&(!Number.isInteger(state.map)||!MAPS[state.map]))state.map=0;
-  };
+  });
 
   function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
   makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){
@@ -218,8 +201,7 @@
     return {name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,hp,maxhp:hp,atk,def,kind,turn:0,monsterId:row.id,maxDrops:row.maxDrops,element:row.element,race:row.race};
   };
 
-  const worldCraftBossBase=craftBoss;
-  craftBoss=function(mi,job){const mc=worldMapConfig(mi);const row=monsterCatalog().find(m=>m.mapIndex===mi&&m.kind==='boss');if(mc?.bossEnabled===false||row?.enabled===false)return toast('此地圖的 BOSS 挑戰已停用');return worldCraftBossBase(mi,job);};
+  EmberwildSteps.wrap('craftBoss','dynamic-world',worldCraftBossBase=>function(mi,job){const mc=worldMapConfig(mi);const row=monsterCatalog().find(m=>m.mapIndex===mi&&m.kind==='boss');if(mc?.bossEnabled===false||row?.enabled===false)return toast('此地圖的 BOSS 挑戰已停用');return worldCraftBossBase(mi,job);});
 
   EmberwildSteps.wrap('exportableBalance','dynamic-world',worldExportBase=>function(){const out=worldExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.notes=[...(out.notes||[])];return out;});
 

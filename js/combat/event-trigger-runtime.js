@@ -2,12 +2,12 @@
    offline replay) owns transactions; queued explosions never recurse. */
 (()=>{
  'use strict';
- const S=()=>globalThis.__EMBERWILD_SKILLS,status=()=>globalThis.__EMBERWILD_STATUS_TEST_API;
+ const S=()=>globalThis.__EMBERWILD_SKILLS,status=()=>globalThis.EmberwildStatuses;
  const hero=t=>t&&Object.hasOwn(t,'job');
  let depth=0,draining=false,queue=[],chainContext=null;
  const passives=h=>{
   const classSkills=S()?.system()?.definitions.filter(s=>s.type==='passive'&&s.eventPassive&&S().learned(h,s)&&S().passiveEnabled(h,s.id))||[];
-  const companion=globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(h)||[];
+  const companion=globalThis.EmberwildCompanionRuntime?.passivesFor(h)||[];
   return [...new Map([...classSkills,...companion.filter(s=>s.eventPassive)].map(s=>[s.id,s])).values()];
  };
  function scanDeaths(allowChain=true,chainScale=1){
@@ -91,19 +91,16 @@
   }
  }
  function clear(resetCooldowns=false,keepStatuses=false){queue=[];depth=0;draining=false;chainContext=null;if(!keepStatuses)status().clearEvents();if(resetCooldowns)for(const h of heroes())delete h.eventPassiveCooldowns;}
- const hit=resolveHit;
- resolveHit=function(target,amount,caster,...args){
+ EmberwildSteps.wrap('resolveHit','event-trigger-runtime',hit=>function(target,amount,caster,...args){
   const before=target?.hp,out=hit(target,amount,caster,...args);
   if(before>0&&target.hp<=0&&chainContext&&caster===chainContext.actor)chainContext.kills.add(target.id);
   return out;
- };
- const cast=castPartySkill,basic=performHeroBasic,enemyAction=performEnemyAction;
- castPartySkill=function(h,...args){return action(h,()=>cast(h,...args));};
- performHeroBasic=function(h,...args){return action(h,()=>basic(h,...args));};
- performEnemyAction=function(e,...args){const out=action(e,()=>enemyAction(e,...args));endTurn(e,out!=='controlled');return out;};
- const reset=resetEncounter,spawn=spawnGroup;
- resetEncounter=function(...args){clear(true);return reset(...args);};
- spawnGroup=function(...args){clear(false,!!globalThis.DreamingAbyssSecondsCombat?.continuing);return spawn(...args);};
+ });
+ EmberwildSteps.wrap('castPartySkill','event-trigger-runtime',cast=>function(h,...args){return action(h,()=>cast(h,...args));});
+ EmberwildSteps.wrap('performHeroBasic','event-trigger-runtime',basic=>function(h,...args){return action(h,()=>basic(h,...args));});
+ EmberwildSteps.wrap('performEnemyAction','event-trigger-runtime',enemyAction=>function(e,...args){const out=action(e,()=>enemyAction(e,...args));endTurn(e,out!=='controlled');return out;});
+ EmberwildSteps.wrap('resetEncounter','event-trigger-runtime',reset=>function(...args){clear(true);return reset(...args);});
+ EmberwildSteps.wrap('spawnGroup','event-trigger-runtime',spawn=>function(...args){clear(false,!!globalThis.DreamingAbyssSecondsCombat?.continuing);return spawn(...args);});
  status().addDefinition(EmberwildSkillSystem.clearingStatus());
  globalThis.EmberwildCombatEvents={action,endTurn,scanDeaths,drain,clear,emit(event,target,instanceId){scanDeaths();drain();if(target?.hp>0){enqueueStatus(event,target,true,1,instanceId);drain();}}};
 })();

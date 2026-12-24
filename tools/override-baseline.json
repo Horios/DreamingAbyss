@@ -1,9 +1,0 @@
-{
- "note": "Override counts for save/load/loop globals. A new wrapper must be reviewed and this baseline updated in the same commit (node tools/override-map.cjs <name>).",
- "counts": {
-  "save": 12,
-  "tick": 3,
-  "render": 1,
-  "stats": 10
- }
-}

@@ -21,14 +21,14 @@
   const result={base,ratios};if(!globalThis.EmberwildBattleConfiguration?.active)cache.set(h,result);return result;
  }
  const effectsFor=h=>globalThis.EmberwildBattleConfiguration?.active?globalThis.EmberwildBattleConfiguration.equipmentEffects(h,()=>refresh(h)):cache.get(h)||refresh(h);
- const summaryBase=equipmentAbilitySummary;globalThis.equipmentAbilitySummary=function(g){
+ EmberwildSteps.wrap('equipmentAbilitySummary','equipment-skill-runtime',summaryBase=>function(g){
   const out=summaryBase(g);
   for(const id of g.skillSockets?.gems||[]){
    if(id===null)continue;const d=EmberwildGemIds.statOf(rules().gems,id);
    const ratio=d.unit==='ratio',key=ratio&&d.stat!=='crit'?({atk:'attackPct',hp:'hpPct',def:'defensePct'}[d.stat]||d.stat):d.stat,v=ratio?Math.round(d.value*10000)/100:d.value;out.numeric[key]=(out.numeric[key]||0)+v;out.values.push(GEMS[id].name+'：'+EmberwildGemIds.describe(rules().gems,id));
   }
   return out;
- };
+ });
  const dropOnlyForm=id=>rules().equipment.formRules?.some(r=>r.formId===id&&r.dropOnly===true);
  function generate(g,{source=creatingSource||'drop',preview=creatingPreview,force=false}={}){
   if(!g||EmberwildTokens.isToken(g))return g;
@@ -39,25 +39,23 @@
   if(fixed&&S.byId(fixed)&&(!form.dropOnly||grantingDrop))g.skillId=fixed;
   return g;
  }
- const baseGear=gear;gear=function(...args){
+ EmberwildSteps.wrap('gear','equipment-skill-runtime',baseGear=>function(...args){
   const g=baseGear(...args);
   if(grantingDrop){pendingDropGear.add(g);return g;}
   return generate(g);
- };
- const baseGrant=grantConfiguredDrop;
- grantConfiguredDrop=function(...args){
+ });
+ EmberwildSteps.wrap('grantConfiguredDrop','equipment-skill-runtime',baseGrant=>function(...args){
   const previous=grantingDrop;grantingDrop=true;
   try{return baseGrant(...args);}finally{grantingDrop=previous;}
- };
- const baseAdd=addGear;
- addGear=function(g,...args){
+ });
+ EmberwildSteps.wrap('addGear','equipment-skill-runtime',baseAdd=>function(g,...args){
   if(pendingDropGear.delete(g))generate(g);
   return baseAdd(g,...args);
- };
- const baseBoss=bossGear;bossGear=function(...args){return generate(baseBoss(...args),{source:creatingSource||'boss',force:true});};
- const shopBase=createEquipmentShopGear;globalThis.createEquipmentShopGear=function(a,b,opts={}){const old=creatingSource,prev=creatingPreview;creatingSource='shop';creatingPreview=!!opts.preview;try{return generate(shopBase(a,b,opts),{source:'shop',preview:!!opts.preview,force:true});}finally{creatingSource=old;creatingPreview=prev;}};
- const craftBase=craftBoss;craftBoss=function(...args){const old=creatingSource;creatingSource='craft';try{return craftBase(...args);}finally{creatingSource=old;}};
- const statsBase=stats;stats=function(h=state){const v=statsBase(h),e=effectsFor(h),b=e.base;for(const [k,n] of Object.entries(b))v[k]=(v[k]||0)+n;for(const [k,n] of Object.entries(e.ratios))v[k]=(v[k]||0)*(1+n);v.hp=Math.max(1,Math.round(v.hp));v.atk=Math.max(0,Math.round(v.atk));v.def=Math.max(0,Math.round(v.def));v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit);return v;};solo.stats=stats;
+ });
+ EmberwildSteps.wrap('bossGear','equipment-skill-runtime',baseBoss=>function(...args){return generate(baseBoss(...args),{source:creatingSource||'boss',force:true});});
+ EmberwildSteps.wrap('createEquipmentShopGear','equipment-skill-runtime',shopBase=>function(a,b,opts={}){const old=creatingSource,prev=creatingPreview;creatingSource='shop';creatingPreview=!!opts.preview;try{return generate(shopBase(a,b,opts),{source:'shop',preview:!!opts.preview,force:true});}finally{creatingSource=old;creatingPreview=prev;}});
+ EmberwildSteps.wrap('craftBoss','equipment-skill-runtime',craftBase=>function(...args){const old=creatingSource;creatingSource='craft';try{return craftBase(...args);}finally{creatingSource=old;}});
+ EmberwildSteps.wrap('stats','equipment-skill-runtime',statsBase=>function(h=state){const v=statsBase(h),e=effectsFor(h),b=e.base;for(const [k,n] of Object.entries(b))v[k]=(v[k]||0)+n;for(const [k,n] of Object.entries(e.ratios))v[k]=(v[k]||0)*(1+n);v.hp=Math.max(1,Math.round(v.hp));v.atk=Math.max(0,Math.round(v.atk));v.def=Math.max(0,Math.round(v.def));v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit);return v;});
  function transaction(change){
   if(!party)return false;
   const p=owner(),before=copy(packParty()),oldState=memberKey(state);

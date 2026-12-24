@@ -43,13 +43,12 @@
     const h=party?.members?.[0];if(!h)return false;const n=treeRows(h.job).find(x=>x.row.skillId===id);if(!n)return false;
     const modal=$('modal');modal.innerHTML=detailHTML(h,n,nodeState(h,n,equippedIds(h)));modal.classList.add('skill-detail-dialog');if(!modal.open)modal.showModal();return true;
   };
-  const closeBase=closeModal;closeModal=function(...args){$('modal')?.classList.remove('skill-detail-dialog');return closeBase(...args);};
+  EmberwildSteps.wrap('closeModal','class-skill-tree',closeBase=>function(...args){$('modal')?.classList.remove('skill-detail-dialog');return closeBase(...args);});
   globalThis.classSkillTreeHTML=h=>{try{return panelHTML(h||party.members[0]);}catch(e){console.warn('技能列表顯示失敗',e);return '';}};
-  const viewBase=skillsView;
-  skillsView=function(){
+  EmberwildSteps.wrap('skillsView','class-skill-tree',viewBase=>function(){
     const html=viewBase(),h=party?.members?.[0];
     if(!h||__EMBERWILD_TEAMS?.plan?.()?.job===null||!html.includes('<div class="skill-system-page">'))return html;
     // Below the slot configuration, so the slots (and the prologue's skill lesson) keep their place on phones.
     return html+classSkillTreeHTML(h);
-  };
+  });
 })();

@@ -5,7 +5,6 @@
  // Enemies use the summary's key, so an enemy without an id gets the same fallback id in both views.
  const id=x=>Object.hasOwn(x,'job')?heroKey(x):globalThis.EmberwildBattleSummary?.key?.(x)??x.id;
  const t=s=>s?.timing||C.source.skillSystem.definitions.find(x=>x.id===s?.id)?.timing;
- const baseCoreDetail=coreSkillDetail,baseSupportDetail=supportSkillDetail;
  const hero=x=>!!x&&Object.hasOwn(x,'job');
  const title=x=>hero(x)?characterName(x):combatEnemyName(x);
  function view(x){try{return C.timeline?.actor(id(x));}catch{return null;}}
@@ -32,8 +31,8 @@
  function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+esc(artKey)+'">').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
  const showCooldowns=true;
  const svg=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:18});
- const baseControls=explorationControlButtons;explorationControlButtons=function(...args){return baseControls(...args).replace(/(<button[^>]*>)([^<]+)/g,(_m,tag,text)=>tag+svg(text.includes('停止')?'square':text.includes('暫停')?'pause':'play')+text);};
- const baseLog=logContent;logContent=function(){return baseLog().replace(/(<span class="tag battle-log-round">)回合 [^<]*/,(_m,tag)=>tag+'戰鬥 '+fmt(partyClock)+' 秒');};
+ EmberwildSteps.wrap('explorationControlButtons','seconds-battle',baseControls=>function(...args){return baseControls(...args).replace(/(<button[^>]*>)([^<]+)/g,(_m,tag,text)=>tag+svg(text.includes('停止')?'square':text.includes('暫停')?'pause':'play')+text);});
+ EmberwildSteps.wrap('logContent','seconds-battle',baseLog=>function(){return baseLog().replace(/(<span class="tag battle-log-round">)回合 [^<]*/,(_m,tag)=>tag+'戰鬥 '+fmt(partyClock)+' 秒');});
  function duration(value){if(value===null)return '永久';const n=Math.ceil(Math.max(0,value||0));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');}
  // Each battle card is a stack of three faces; remember the face per unit across redraws.
  const FACE_NAMES=['生命與魔力','冷卻','生效狀態'],faces=new Map();
@@ -180,7 +179,6 @@
   while((match=tags.exec(html))){depth+=match[0].startsWith('</')?-1:1;if(!depth)return html.slice(0,start)+field()+html.slice(tags.lastIndex);}
   return html;
  }
- initiativeView=()=>'';
  EmberwildSteps.wrap('battleView','seconds-battle',base=>function(){
   let html=replaceField(base());
   html=html.replace(/<p class="small combat-rule">[\s\S]*?<\/p>/,'<p class="small combat-rule">各單位依秒數獨立行動；角色自動依條件與優先級施放技能。普攻與技能獨立計時；技能依裝備順序施放並消耗 MP。</p>');
@@ -258,11 +256,11 @@
  };
  globalThis.isAdventureConfigOpen=configOpen;
  // The dialog's content as of the last battle view render.
- const afterConfig=globalThis.__EMBERWILD_AFTER_RENDER;// Refresh first so later hooks (team locks, reminders) also reach the dialog's controls.
+ // Refresh first so later hooks (team locks, reminders) also reach the dialog's controls.
  // Desktop: the destination row fills the blank space beside the 荒野探索／戰鬥統計 tabs, right under the toolbar.
  function placeDestinationBar(){const bar=document.querySelector('#app .seconds-destination-bar'),tabs=document.querySelector('#app main .game-subtabs');if(!bar||!tabs)return;if(innerWidth>900){if(bar.parentElement!==tabs)tabs.append(bar);bar.classList.add('in-subtabs');}}
- globalThis.__EMBERWILD_AFTER_RENDER=function(...args){refreshConfig();placeDestinationBar();afterConfig?.(...args);};
- const closeConfig=closeModal;closeModal=function(...args){const modal=$('modal');if(modal.dataset.view==='adventure-config')delete modal.dataset.view;configShown='';return closeConfig(...args);};
+ EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','seconds-battle',afterConfig=>function(...args){refreshConfig();placeDestinationBar();afterConfig(...args);});
+ EmberwildSteps.wrap('closeModal','seconds-battle',closeConfig=>function(...args){const modal=$('modal');if(modal.dataset.view==='adventure-config')delete modal.dataset.view;configShown='';return closeConfig(...args);});
  // Starting an exploration or challenge closes the dialog so combat resumes right away.
  $('modal').addEventListener('click',event=>{if($('modal').dataset.view==='adventure-config'&&event.target.closest?.('.exploration-primary-actions button'))closeModal();});
  function viewTime(){
@@ -328,7 +326,7 @@
   for(const n of document.querySelectorAll('[data-seconds-phase]'))setText(n,running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停');
  }
  battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
- const baseTick=tick;tick=function(...args){const out=baseTick(...args);sync();return out;};
+ EmberwildSteps.wrap('tick','seconds-battle',baseTick=>function(...args){const out=baseTick(...args);sync();return out;});
  // Active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}
  function detail(s,h=state){
@@ -338,25 +336,22 @@
   if(h&&!hero(h)){const shared=sharedSkillById(s.id),chance=shared?.meta?.procBaseChance??GS('skills.proc.baseChance',.22);return `${s.description||s.name} · ${s.type==='proc'?'普攻觸發率 '+fmt(chance*100)+'%，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'}${s.power>0?' · 倍率 '+fmt(s.power*100)+'%':''} · 最多 ${s.maxTargets||1} 個目標 · ${cooldownText(s,live?.cooldownSeconds??d.cooldownSeconds)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''} · 來源：怪物技能配置`;}
   const a=EmberwildSkillSystem.adapterFor(s,h?.job),cd=live?.cooldownSeconds??(s.type==='support'?supportSkillCooldown(h,a.index):s.type==='proc'?d.cooldownSeconds:skillCooldown(s.id,h)),status=s.statusId?C.source.statusDefinitions.find(x=>x.id===s.statusId):null;
   const system=s.systemEffect&&a.kind==='core'?EmberwildSkillSystem.systemEffectText(s,['poison','blind'].includes(s.systemEffect)?skillPower(s.id,h):s.power):'';
-  let description=system?`${actionTurnElementLabel(s.element||'physical')} · ${system} · 需求人物等級 Lv.${Math.max(1,Number(s.requiredLevel)||1)}`:a.kind==='support'?baseSupportDetail(h?.job??a.job,a.index,h):a.kind==='core'?baseCoreDetail(h?.job??a.job,s.id,h):s.description||s.name;
+  let description=system?`${actionTurnElementLabel(s.element||'physical')} · ${system} · 需求人物等級 Lv.${Math.max(1,Number(s.requiredLevel)||1)}`:a.kind==='support'?EmberwildSteps.below('supportSkillDetail','seconds-battle')(h?.job??a.job,a.index,h):a.kind==='core'?EmberwildSteps.below('coreSkillDetail','seconds-battle')(h?.job??a.job,s.id,h):s.description||s.name;
   if(!system)description=String(description).replace(/轉為冰凍 (\d+) 回合/,(_,n)=>'轉為冰凍 '+fmt(n*C.config().actionReferenceSeconds)+' 秒').replace(/\s*·\s*冷卻 \d+(?:\.\d+)?(?: 個自身| 戰鬥)? 回合/g,'').replace(/持續 \d+(?:\.\d+)?(?: 戰鬥)? 回合/g,'持續 '+(status?.timing.durationSeconds===null?'永久':fmt(status?.timing.durationSeconds??d.durationSeconds)+' 秒')).replace(/每(?:個自身)?回合/g,'每 '+fmt(status?.timing.triggerIntervalSeconds??d.tickIntervalSeconds)+' 秒').replace(/下回合行動提前/g,'下次行動提前').replace(/回合/g,'秒');
   return `${description}${sources?' · 來源：'+sources:''} · ${s.type==='proc'?'觸發技能，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'} · ${s.type==='proc'?(cd?'觸發冷卻 '+fmt(cd)+' 秒（每場重置為就緒）':'觸發冷卻 無'):cooldownText(s,cd)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''}${status?.timing.durationSeconds===null?' · 永久':''}`;
  }
- coreSkillDetail=function(job,id,h=state){return detail(S.byId(id),h);};
- supportSkillDetail=function(job,index,h=state){return detail(S.byId(skillIdAt(job,'support',index)),h);};
- __EMBERWILD_STATUS_TEST_API.remainingTurns=inst=>inst.definition.permanent?Infinity:Math.max(0,inst.expiresClock-partyClock);
- const inspect=EmberwildBattleSummary.inspect;
- EmberwildBattleSummary.inspect=function(...args){return EmberwildBattleConfiguration.combat(()=>{const d=inspect(...args);if(!d)return d;const x=party.members.find(h=>heroKey(h)===d.id)||foes.find(e=>e.id===d.id),v=x?view(x):null;d.mp=v?.mp??x?.mp??0;d.maxMp=v?.maxMp??C.config().mana.maxMp;
+ EmberwildSteps.wrap('coreSkillDetail','seconds-battle',baseCoreDetail=>function(job,id,h=state){return detail(S.byId(id),h);});
+ EmberwildSteps.wrap('supportSkillDetail','seconds-battle',baseSupportDetail=>function(job,index,h=state){return detail(S.byId(skillIdAt(job,'support',index)),h);});
+ EmberwildSteps.wrap('EmberwildBattleSummary.inspect','seconds-battle',inspect=>function(...args){return EmberwildBattleConfiguration.combat(()=>{const d=inspect(...args);if(!d)return d;const x=party.members.find(h=>heroKey(h)===d.id)||foes.find(e=>e.id===d.id),v=x?view(x):null;d.mp=v?.mp??x?.mp??0;d.maxMp=v?.maxMp??C.config().mana.maxMp;
   for(const s of d.skills){const def=S.byId(s.id),t=def?.timing,live=v?.skills.find(x=>x.id===s.id);s.remaining=live?.readyInSeconds??s.remaining;s.cooldown=live?.cooldownSeconds??t?.cooldownSeconds??0;s.detail=def?detail(def,x||(d.side==='enemy'?{id:d.id,lv:d.level,kind:'normal'}:state)):s.detail;}
   if(hero(x))for(const s of S.system().definitions.filter(s=>s.type==='passive'&&S.learned(x,s)))if(!d.skills.some(x=>x.id===s.id))d.skills.push({id:s.id,name:s.name,type:'passive',configured:S.passiveEnabled(x,s.id),remaining:0,cooldown:0,detail:detail(s,x)});
   return d;});
- };
+ });
  // The full-data dialog repeats the card's portrait; cooldown bars stay on the card only.
  function unitArt(unitId){const x=party?.members.find(h=>heroKey(h)===unitId||String(memberKey(h))===String(unitId))||foes.find(e=>e.id===unitId);if(!x)return '';return hero(x)?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span>').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);}
- const show=EmberwildBattleSummary.showUnit;EmberwildBattleSummary.showUnit=function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace(/<div class="dialog-head">[\s\S]*?<\/div>/,head=>head+'<div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;};
+ EmberwildSteps.wrap('EmberwildBattleSummary.showUnit','seconds-battle',show=>function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace(/<div class="dialog-head">[\s\S]*?<\/div>/,head=>head+'<div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;});
  globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,fieldBackground,showSummonStatus,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
  applyPreference();
  // The battle page has no 生效效果 panel; status icons open click-to-inspect details.
- const summarySyncBase=EmberwildBattleSummary.sync;
- EmberwildBattleSummary.sync=function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;};
+ EmberwildSteps.wrap('EmberwildBattleSummary.sync','seconds-battle',summarySyncBase=>function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;});
 })();

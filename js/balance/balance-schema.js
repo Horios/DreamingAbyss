@@ -1,18 +1,16 @@
 
 /* Validation hardening for monster/drop editor round-trip. */
-const update16ValidateGameplayBase=validateGameplaySettings;
-validateGameplaySettings=function(cfg){
+EmberwildSteps.wrap('validateGameplaySettings','balance-schema',update16ValidateGameplayBase=>function(cfg){
   cfg=update16ValidateGameplayBase(cfg);
   const byId=new Map(cfg.monsters.catalog.map(m=>[m.id,m]));
   for(const m of cfg.monsters.catalog){if(!['normal','elite','boss'].includes(m.kind))throw Error('怪物類型與地圖不相容：'+m.id);}
   for(const d of cfg.drops.entries){const kinds=new Set(d.kinds);for(const id of d.sources){const m=byId.get(id),compatible=m.kind==='normal'?['normal','elite']:[m.kind];if(!compatible.some(k=>kinds.has(k)))throw Error('掉落規則來源與遭遇種類不相容：'+d.id+' → '+id);}}
   return cfg;
-};
+});
 // Rebind the normalizer after wrapping the validator above.
 
 // Compatibility fields stay importable, but exported documentation names their effective replacements.
-const balanceSourceReferenceBase=balanceReference;
-balanceReference=function(){
+EmberwildSteps.wrap('balanceReference','balance-schema',balanceSourceReferenceBase=>function(){
   const out=balanceSourceReferenceBase(),legacy={};
   const add=(paths,replacement,note='僅保留舊 JSON 相容，不參與最終遊戲計算。')=>{
     for(const path of paths)legacy['balanceSettings.'+path]={status:'deprecated',replacement,note};
@@ -26,4 +24,4 @@ balanceReference=function(){
   out.balancePaths['balanceSettings.equipment.difficultyAffix']='hardChance / hellChance 與各品質累積門檻只決定難度品質處理；最終種類與數值由 balance.affixes.poolBySlotRank 抽取。';
   
   return out;
-};
+});

@@ -195,10 +195,8 @@ function migrateAllKnownWeapons(){
   for(const h of party?.members||[]){migrateGearList(h.bag);if(h.equipped)for(const id of h.equipped){if(!id)continue;ensureGearWeaponType(h.bag?.find(g=>g.id===id));}}
   migrateGearList(party?.sharedGear?.items);migrateGearList(state?.bag);
 }
-const levelGearBase=gear;
-gear=function(...args){return ensureGearWeaponType(levelGearBase(...args));};
-const levelBossGearBase=bossGear;
-bossGear=function(...args){return ensureGearWeaponType(levelBossGearBase(...args));};
+EmberwildSteps.wrap('gear','character-level-core',levelGearBase=>function(...args){return ensureGearWeaponType(levelGearBase(...args));});
+EmberwildSteps.wrap('bossGear','character-level-core',levelBossGearBase=>function(...args){return ensureGearWeaponType(levelBossGearBase(...args));});
 
 function isCompanionHero(h){return !!h&&(h.companionId!==undefined||!!party?.members?.slice(1).includes(h));}
 function ensureHero(h){
@@ -209,17 +207,15 @@ function ensureHero(h){
   migrateGearList(h.bag);
   return h;
 }
-const levelInitHeroBase=initHero;
-initHero=function(h){return ensureHero(levelInitHeroBase(h));};
-const levelInitialBase=initial;
-initial=function(job){const h=levelInitialBase(job);delete h.sp;return ensureHero(h);};
+EmberwildSteps.wrap('initHero','character-level-core',levelInitHeroBase=>function(h){return ensureHero(levelInitHeroBase(h));});
+EmberwildSteps.wrap('initial','character-level-core',levelInitialBase=>function(job){const h=levelInitialBase(job);delete h.sp;return ensureHero(h);});
 
 function currentWeapon(h){
   if(!h)return null;
   const list=typeof equipment==='function'?equipment(h):[];
   return list.find(g=>Number(g?.slot)===0)||null;
 }
-function currentWeaponType(h){if(h?.companionId!==undefined)return globalThis.__EMBERWILD_COMPANION_TEST_API?.companionPlan(h)?.weapon||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.weapon||null;return ensureGearWeaponType(currentWeapon(h))?.weaponType||null;}
+function currentWeaponType(h){if(h?.companionId!==undefined)return globalThis.EmberwildCompanionRuntime?.companionPlan(h)?.weapon||EmberwildCompanions.defaultPlans.find(p=>p.id===h.companionId)?.weapon||null;return ensureGearWeaponType(currentWeapon(h))?.weaponType||null;}
 function skillWeaponAllowed(h,meta){
   const types=Array.isArray(meta?.weaponTypes)?meta.weaponTypes.filter(x=>WEAPON_TYPES.has(x)):[];
   return !types.length||types.includes(currentWeaponType(h));
@@ -242,7 +238,7 @@ function supportMissingRequirements(h,i,forUse=false){
   if(!skillWeaponAllowed(h,sk))reasons.push(`武器 ${(sk.weaponTypes||[]).map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
-learn=function(id){
+globalThis.learn=function(id){
   ensureHero(state);const sk=coreSkillById(state.job,id);if(!sk)return;
   if(skillLevel(state,'core',id))return toast('此技能已學會');
   const missing=coreMissingRequirements(state,id,false);if(missing.length)return toast('尚未達成：'+missing.join('、'));
@@ -255,18 +251,16 @@ globalThis.learnSupport=function(i){
   setLevelAt(state,'support',i,1);save();render();toast('已學會 '+SUPPORT[state.job][i].name);
 };
 
-const levelSkillPowerBase=skillPower;
-skillPower=function(id,h=state){
+EmberwildSteps.wrap('skillPower','character-level-core',levelSkillPowerBase=>function(id,h=state){
   if(!h||!h.skills)return levelSkillPowerBase(id,h);
   const old=skillLevel(h,'core',id);setSkillLevel(h,'core',id,1);
   try{return levelSkillPowerBase(id,h);}finally{setSkillLevel(h,'core',id,old);}
-};
-const levelProcChanceBase=procChance;
-procChance=function(id,h=state){
+});
+EmberwildSteps.wrap('procChance','character-level-core',levelProcChanceBase=>function(id,h=state){
   if(!h||!h.skills)return levelProcChanceBase(id,h);
   const old=skillLevel(h,'core',id);setSkillLevel(h,'core',id,1);
   try{return levelProcChanceBase(id,h);}finally{setSkillLevel(h,'core',id,old);}
-};
+});
 supportAmount=function(job,index){const sk=SUPPORT[job]?.[index];return sk?Number(sk.value)||0:0;};
 
 // The timed experience boost (boostType exp) scales character XP; fractions carry over per character while the page is open.
@@ -299,8 +293,7 @@ function gainCharacterXp(h,amount){
   return gain;
 }
 {
-  const levelRewardGroupKillBase=rewardGroupKill;
-  rewardGroupKill=function(e){
+  EmberwildSteps.wrap('rewardGroupKill','character-level-core',levelRewardGroupKillBase=>function(e){
     const eligible=!!e&&!e.rewarded;
     const out=levelRewardGroupKillBase(e);
     if(eligible&&e.rewarded&&party){
@@ -310,22 +303,20 @@ function gainCharacterXp(h,amount){
       if(killXp>0)for(const h of heroes())gainCharacterXp(h,killXp);
     }
     return out;
-  };
+  });
 }
 
-const levelCastBase=castPartySkill;
-castPartySkill=function(h,id,v){
+EmberwildSteps.wrap('castPartySkill','character-level-core',levelCastBase=>function(h,id,v){
   ensureHero(h);const sk=coreSkillById(h.job,id);
   if(!sk||!skillLevel(h,'core',id)||coreMissingRequirements(h,id,true).length)return false;
   return levelCastBase(h,id,v);
-};
-const levelSupportBase=castSupport;
-castSupport=function(h,i){
+});
+EmberwildSteps.wrap('castSupport','character-level-core',levelSupportBase=>function(h,i){
   ensureHero(h);const sk=SUPPORT[h.job]?.[i];
   if(!sk||!levelAt(h,'support',i)||supportMissingRequirements(h,i,true).length)return false;
   const out=levelSupportBase(h,i);
   return out===undefined?true:out;
-};
+});
 
 function prepSaveForLegacyValidator(input){
   const out=clone(input),rows=out?.version===3?out.members:[out];
@@ -479,11 +470,7 @@ EmberwildSteps.wrap('exportableBalance','character-level-core',levelExportBalanc
   return out;
 });
 
-const levelResetBalanceBase=resetBalanceJSON;
-resetBalanceJSON=function(){customSkillIcons=[];const out=levelResetBalanceBase();ensureLevelSettings(GAMEPLAY_SETTINGS);applyDefaultSkillPlan();migrateWeaponCatalog();migrateAllKnownWeapons();if(state)render();return out;};
-
 migrateWeaponCatalog();migrateAllKnownWeapons();
-
 
 globalThis.__EMBERWILD_CHARACTER_LEVEL={
   weaponTypes:clone(WEAPON_TYPE_LABELS),iconDefinitions:()=>clone(customSkillIcons),

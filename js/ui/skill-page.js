@@ -145,11 +145,10 @@
     return `${panel}<section class="panel" style="margin-top:12px"><h3>${attr(CLASSES[h.job]?.name||'')}精簡原生技能</h3><p class="small">職業僅保留最具代表性的 ${(rule?.initial||[]).filter(row=>S().byId(row.skillId)).length} 項核心技能，其餘戰鬥構築由各區域怪物專屬裝備與夥伴信物驅動。</p><div class="gear-skill-slot-list">${nativeRows}</div></section>`;
   }
 
-  const base=skillsView;
-  skillsView=function(){
+  EmberwildSteps.wrap('skillsView','skill-page',base=>function(){
     const h=hero();if(!h||__EMBERWILD_TEAMS?.plan?.()?.job===null)return base();
     return withHero(h,()=>{S().refreshHero(h);const body=page==='catalog'?catalogPage(h):page==='growth'?growthPage(h):loadout(h);
       return heading('SKILLS / 技能','技能')+`<section class="panel skill-page" data-skill-page-view="${page}">${header(h)}${tabs()}<div class="skill-page-body">${body}</div></section>`;});
-  };
-  const reset=resetSession;resetSession=function(...args){const out=reset.apply(this,args);page='loadout';catalogSelected=null;catalogFilter={state:'all',type:'all',source:'all'};slotPreview=null;return out;};
+  });
+  EmberwildSteps.wrap('resetSession','skill-page',reset=>function(...args){const out=reset.apply(this,args);page='loadout';catalogSelected=null;catalogFilter={state:'all',type:'all',source:'all'};slotPreview=null;return out;});
 })();

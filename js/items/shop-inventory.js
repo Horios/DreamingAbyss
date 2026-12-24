@@ -32,8 +32,7 @@
       'items[].shopEnabled 僅用於舊 JSON 遷移；新版商店由 shopSettings 控制。');
     return out;
   });
-  const baseReference=balanceReference;
-  balanceReference=function(){const out=baseReference();out.balancePaths={...(out.balancePaths||{}),'shopSettings.randomOffers.entries':'隨機商品池：抽選規則、數量、單價與顯示說明。','shopSettings.fixedOffers.entries':'固定商品池：上架項目、數量、單價與顯示說明。'};return out;};
+  EmberwildSteps.wrap('balanceReference','shop-inventory',baseReference=>function(){const out=baseReference();out.balancePaths={...(out.balancePaths||{}),'shopSettings.randomOffers.entries':'隨機商品池：抽選規則、數量、單價與顯示說明。','shopSettings.fixedOffers.entries':'固定商品池：上架項目、數量、單價與顯示說明。'};return out;});
   try{const raw=balanceSourceText();if(raw){const parsed=JSON.parse(raw);SHOP_SETTINGS=catalog.validate(parsed.shopSettings,{...catalogOptions(parsed.items),equipmentForms:parsed.equipmentForms||ITEM_FORMS,maps:parsed.balanceSettings?.maps?.catalog||GAMEPLAY_SETTINGS.maps.catalog,classes:parsed.classes||CLASSES});publishSettings();}}catch(e){console.warn('商店設定載入失敗，使用內建預設值',e);}
 
   function localDayKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -179,19 +178,4 @@
   globalThis.useInventoryItem=function(id,key){const item=inventoryItemById(id);if(!item)return;if(item.type==='levelScroll')return false;/* Level scrolls have no use; old stock is refunded on load */const h=partyMember(key);if(!h)return;if(typeof isHealPotion==='function'&&isHealPotion(item)){openHealingSettings();return;}if(inventoryItemCount(item)<1)return toast('道具數量不足');pageHeroSelection.set('equipment',key);withHero(h,()=>useSupply(id));render();};
   globalThis.sellInventoryItem=function(id,qty){if(globalThis.__EMBERWILD_CAN_SELL?.('item',id)===false)return toast('此消耗品不可販售');const item=inventoryItemById(id);if(!item)return;const have=inventoryItemCount(item),n=Math.max(0,Math.min(have,Math.floor(Number(qty)||0)));if(n<1)return toast('請輸入要販售的數量');const price=inventoryItemSellPrice(item),gold=state.gold;if(!Number.isSafeInteger(price*n)||gold+price*n>1e12)return toast('金幣已達上限，道具已保留');setInventoryItemCount(item,have-n);state.gold+=price*n;if(!save()){setInventoryItemCount(item,have);state.gold=gold;return;}render();toast(`已販售 ${item.name} ×${n}，獲得 ${price*n} 金幣`);};
   // Item tab: tickets, potions, other consumables and skill gems are separate blocks.
-  accountItemsView=function(){
-    ensureHealingPotionState();const target=pageHero('equipment')||party.members[0],rows=[...SHOP].filter(item=>inventoryItemCount(item)>0),needsTarget=rows.some(item=>!item.type==='levelScroll'&&!isHealPotion(item)&&!EmberwildTimedBoosts.isItem(item));
-    const slot=item=>`<div class="account-item-row icon-only-row" data-inventory-item="${esc(item.id)}">${itemSlotHTML('item',item.id,{count:inventoryItemCount(item),context:'inventory'})}</div>`;
-    const isPotion=item=>isHealPotion(item)||['imbue','ward','elementTonic'].includes(item.type),isTicket=item=>EmberwildTimedBoosts.isItem(item);
-    const potions=rows.filter(isPotion),tickets=rows.filter(item=>!isPotion(item)&&isTicket(item)),others=rows.filter(item=>!isPotion(item)&&!isTicket(item));
-    const companions=Object.entries(party.achievements?.tickets||{}).filter(([,n])=>n>0).map(([id,n])=>`<div class="account-item-row icon-only-row" data-companion-ticket="${esc(id)}">${itemSlotHTML('item','companion-ticket-'+id,{count:n,context:'inventory'})}</div>`);
-    const vouchers=globalThis.EmberwildRegionVouchers?.inventorySlots?.()||{slots:[],action:''},ticketSlots=[...tickets.map(slot),...companions,...vouchers.slots];
-    const group=(id,title,body,extra='')=>`<section class="panel inventory-item-group" data-inventory-group="${id}"><div class="inventory-item-group-head"><h2>${title}</h2>${extra}</div>${body}</section>`;
-    const list=items=>`<div class="account-item-list">${items.join('')}</div>`;
-    return heading('ITEMS / 帳號共用','道具庫存')+`<section class="panel"><div class="inventory-item-controls">${needsTarget?`<label>使用角色 <select onchange="selectPageHero('equipment',parseMemberKey(this.value))">${(typeof enlistedHeroes==='function'?enlistedHeroes():party.members).map(h=>`<option value="${memberKey(h)}" ${h===target?'selected':''}>${esc(characterName(h))}</option>`).join('')}</select></label>`:''}<span class="small">點擊項目查看詳細資料及使用／販售。</span></div></section>`
-      +(ticketSlots.length?group('tickets','票券',list(ticketSlots),vouchers.action):'')
-      +group('potions','藥水',`<div class="inventory-supply-status">${esc(characterName(target))}目前裝備藥水：<span class="supply-countdown" data-job="${memberKey(target)}">${esc(supplyStatus(target)||'無')}</span></div>${potions.length?list(potions.map(slot)):'<p class="empty">尚未持有藥水。</p>'}`)
-      +(others.length?group('others','其他道具',list(others.map(slot))):'')
-      +(!rows.length&&!ticketSlots.length?'<p class="empty">尚未持有消耗道具。</p>':'')+accountGemsView();
-  };
 })();

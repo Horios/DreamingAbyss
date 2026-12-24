@@ -36,8 +36,8 @@
     hydrateEnemyCombatStats(e);
     return {hp:e.maxhp,atk:e.atk*(1+effectTotal(e.id,'attack')),def:e.def,crit:Math.min(1,Math.max(0,e.crit+effectTotal(e.id,'critical'))),critDamage:e.critDamage,pierce:e.pierce,defenseIgnore:e.defenseIgnore,lifesteal:e.lifesteal,evasion:e.evasion,elementBonus:e.elementBonus,bossDamage:e.bossDamage,speed:combatSpeed(e),elementDamage:{...e.elementDamage},raceDamage:{...e.raceDamage},resist:{...e.resist}};
   };
-  {const base=makeEnemy;makeEnemy=function(...args){return hydrateEnemyCombatStats(base(...args));};}
-  {const base=spawnGroup;spawnGroup=function(...args){const out=base(...args);for(const e of foes||[])hydrateEnemyCombatStats(e);return out;};}
-  {const base=combatSpeed;combatSpeed=function(e){hydrateEnemyCombatStats(e);return Math.round(base(e)+(Number(e?.speedBonus)||0));};}
+  {EmberwildSteps.wrap('makeEnemy','enemy-combat-stats',base=>function(...args){return hydrateEnemyCombatStats(base(...args));});}
+  {EmberwildSteps.wrap('spawnGroup','enemy-combat-stats',base=>function(...args){const out=base(...args);for(const e of foes||[])hydrateEnemyCombatStats(e);return out;});}
+  {EmberwildSteps.wrap('combatSpeed','enemy-combat-stats',base=>function(e){hydrateEnemyCombatStats(e);return Math.round(base(e)+(Number(e?.speedBonus)||0));});}
   for(const e of globalThis.foes||[])hydrateEnemyCombatStats(e);
 })();

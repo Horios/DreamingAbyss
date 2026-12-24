@@ -53,7 +53,7 @@
  function afterLines(q,s){
   if(!markRead(q,s))return;cursor=null;
   if(s.choices.length)return;
-  if(isTask(s)){if(s.chapter.action==='allies')ensureAllies(q);if(s.guides[0]&&s.guides[0]!==tab&&pageOpen(s.guides[0]))baseSetTab(s.guides[0]);return;}
+  if(isTask(s)){if(s.chapter.action==='allies')ensureAllies(q);if(s.guides[0]&&s.guides[0]!==tab&&pageOpen(s.guides[0]))EmberwildSteps.below('setTab','chapter-runtime')(s.guides[0]);return;}
   complete(q,s);
  }
  globalThis.chapterNext=function(){
@@ -65,13 +65,13 @@
  globalThis.chapterStartBattle=function(){
   const c=current();if(!c||!c.s.encounter?.enabled||!linesRead(c.q,c.s)||party.questChallenge)return false;
   if(c.s.chapter.action==='allies')ensureAllies(c.q);
-  if(tab!=='battle')baseSetTab('battle');
+  if(tab!=='battle')EmberwildSteps.below('setTab','chapter-runtime')('battle');
   return startQuestEncounter(c.q.id+'/'+c.s.id);
  };
  globalThis.chapterAction=function(){const c=current();if(!c||c.s.chapter.action!=='talk'||!linesRead(c.q,c.s)||!S().met(c.s.conditions,c.r))return false;if(running)stopTeamExploration();return complete(c.q,c.s);};
  globalThis.chapterResume=function(){const c=current();if(!c||!linesRead(c.q,c.s)||!S().met(c.s.conditions,c.r)||party.questChallenge)return false;if(running)stopTeamExploration();return complete(c.q,c.s);};
  // The main-story page reads chapter quests through this window too.
- const baseRead=readStory;readStory=function(id){const c=current();if(c&&c.q.id===id){cursor=null;if(c.s.dialogue.length)party.story.flags[readKey(c.q,c.s)]=false;render();return;}return baseRead(id);};
+ EmberwildSteps.wrap('readStory','chapter-runtime',baseRead=>function(id){const c=current();if(c&&c.q.id===id){cursor=null;if(c.s.dialogue.length)party.story.flags[readKey(c.q,c.s)]=false;render();return;}return baseRead(id);});
 
  function chapterView(){
   const c=current();if(!c)return null;const {q,s,r}=c,sc=scene(q,s);
@@ -190,19 +190,19 @@
  }
 
  EmberwildSteps.wrap('render','chapter-runtime',baseRender=>function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;});
- const baseSetTab=setTab;setTab=function(id){
+ EmberwildSteps.wrap('setTab','chapter-runtime',baseSetTab=>function(id){
   if(gated()){const page=id==='story'?'story-'+(globalThis.currentStoryCategory?.()||'main'):id;if(!pageOpen(page)){toast(ui('locked'));return false;}}
   return baseSetTab(id);
- };
- const baseCategory=setStoryCategory;setStoryCategory=function(type){if(gated()&&!pageOpen('story-'+type)){toast(ui('locked'));return false;}return baseCategory(type);};
- const baseOpenStory=openStory;openStory=function(id='',type=''){const t=S()?.questType(id)||type||globalThis.currentStoryCategory?.()||'main';if(gated()&&!pageOpen('story-'+t)){toast(ui('locked'));return false;}return baseOpenStory(id,type);};
- const baseUtility=openUtilityPanel;openUtilityPanel=function(id){if(gated()&&['mailbox','achievements'].includes(id)&&!pageOpen(id)){toast(ui('locked'));return false;}return baseUtility(id);};
- const baseChoose=chooseMap;chooseMap=function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return false;}return baseChoose(mi);};
- const baseSelect=selectExplorationMap;selectExplorationMap=function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return render();}return baseSelect(mi);};
- const baseCat=setExplorationCategory;setExplorationCategory=function(cat){if(regionLocked()&&cat!=='explore'){toast(ui('locked'));return false;}return baseCat(cat);};
+ });
+ EmberwildSteps.wrap('setStoryCategory','chapter-runtime',baseCategory=>function(type){if(gated()&&!pageOpen('story-'+type)){toast(ui('locked'));return false;}return baseCategory(type);});
+ EmberwildSteps.wrap('openStory','chapter-runtime',baseOpenStory=>function(id='',type=''){const t=S()?.questType(id)||type||globalThis.currentStoryCategory?.()||'main';if(gated()&&!pageOpen('story-'+t)){toast(ui('locked'));return false;}return baseOpenStory(id,type);});
+ EmberwildSteps.wrap('openUtilityPanel','chapter-runtime',baseUtility=>function(id){if(gated()&&['mailbox','achievements'].includes(id)&&!pageOpen(id)){toast(ui('locked'));return false;}return baseUtility(id);});
+ EmberwildSteps.wrap('chooseMap','chapter-runtime',baseChoose=>function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return false;}return baseChoose(mi);});
+ EmberwildSteps.wrap('selectExplorationMap','chapter-runtime',baseSelect=>function(mi){if(regionLocked()&&mi!==0){toast(ui('regionLocked'));return render();}return baseSelect(mi);});
+ EmberwildSteps.wrap('setExplorationCategory','chapter-runtime',baseCat=>function(cat){if(regionLocked()&&cat!=='explore'){toast(ui('locked'));return false;}return baseCat(cat);});
  // The "go to the main story" strip is redundant while a chapter is being played.
- const baseTutorial=tutorial;tutorial=function(...args){return current()?'':baseTutorial(...args);};
- const baseNewGame=newGame;newGame=function(...args){cursor=null;replay=null;ending=null;return baseNewGame(...args);};
+ EmberwildSteps.wrap('tutorial','chapter-runtime',baseTutorial=>function(...args){return current()?'':baseTutorial(...args);});
+ EmberwildSteps.wrap('newGame','chapter-runtime',baseNewGame=>function(...args){cursor=null;replay=null;ending=null;return baseNewGame(...args);});
 
  globalThis.__EMBERWILD_CHAPTER={
   // Roster changes commit with the stage; a failed save restores both.

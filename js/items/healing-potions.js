@@ -18,12 +18,10 @@
   addDefaultHealPotionsTo(SHOP);
 
   {
-    const baseNormalize=normalizeDescriptionBalance;
-    normalizeDescriptionBalance=function(input){const out=baseNormalize(input);addDefaultHealPotionsTo(out.items);EmberwildHealingPotions.migrate(out);return out;};
+    EmberwildSteps.wrap('normalizeDescriptionBalance','healing-potions',baseNormalize=>function(input){const out=baseNormalize(input);addDefaultHealPotionsTo(out.items);EmberwildHealingPotions.migrate(out);return out;});
   }
   {
-    const baseValidate=validateDescriptionItems;
-    validateDescriptionItems=function(items){
+    EmberwildSteps.wrap('validateDescriptionItems','healing-potions',baseValidate=>function(items){
       if(!Array.isArray(items))throw Error('道具資料無效');
       const fixed=items.filter(x=>!isHealPotion(x));
       baseValidate(fixed);
@@ -37,15 +35,14 @@
         if(item.sellPrice!==undefined&&(!Number.isFinite(item.sellPrice)||item.sellPrice<0))throw Error('治療藥水賣價無效：'+item.id);
       }
       return items;
-    };
+    });
   }
   {
-    const baseReference=balanceReference;
-    balanceReference=function(){const r=baseReference();r.itemTypes={...(r.itemTypes||{}),healPotion:'治療藥水；healAmount=固定恢復 HP，shopAvailable=商店販售狀態，requiredVip=最低商店 VIP 等級，timing.cooldownSeconds 固定為 0（藥水無冷卻，使用時占用角色一次行動）；cooldown 為舊版相容欄位；只能由自動喝藥機制使用。'};return r;};
+    EmberwildSteps.wrap('balanceReference','healing-potions',baseReference=>function(){const r=baseReference();r.itemTypes={...(r.itemTypes||{}),healPotion:'治療藥水；healAmount=固定恢復 HP，shopAvailable=商店販售狀態，requiredVip=最低商店 VIP 等級，timing.cooldownSeconds 固定為 0（藥水無冷卻，使用時占用角色一次行動）；cooldown 為舊版相容欄位；只能由自動喝藥機制使用。'};return r;});
   }
   EmberwildSteps.wrap('exportableBalance','healing-potions',baseExport=>function(){const out=baseExport();out.notes=[...(out.notes||[]),'items 中 type=healPotion 為治療藥水；healAmount 使用固定 HP，shopAvailable / requiredVip 控制所有商店購買入口，藥水無冷卻，使用時占用角色一次行動。治療藥水沒有手動使用按鈕，只會依角色自動喝藥設定觸發。'];return out;});
 
-  const baseInitial=initial;initial=function(...args){const h=baseInitial(...args),n=h.potions||0;h.healingPotions={...(h.healingPotions||{}),heal_small:(h.healingPotions?.heal_small||0)+n};h.potions=0;h.autoPotionId='heal_small';return h;};
+  EmberwildSteps.wrap('initial','healing-potions',baseInitial=>function(...args){const h=baseInitial(...args),n=h.potions||0;h.healingPotions={...(h.healingPotions||{}),heal_small:(h.healingPotions?.heal_small||0)+n};h.potions=0;h.autoPotionId='heal_small';return h;});
   function defaultHealPotionId(){return healPotionItems().find(x=>x.id==='heal_small')?.id||healPotionItems()[0]?.id||'';}
   function healingInventory(){
     if(party?.members?.length){const owner=party.members[0];if(!owner.healingPotions||Array.isArray(owner.healingPotions)||typeof owner.healingPotions!=='object')owner.healingPotions={};return owner.healingPotions;}
@@ -65,7 +62,6 @@
     if(typeof h.autoPotionId!=='string'||!healPotionItems().some(x=>x.id===h.autoPotionId))h.autoPotionId=defaultHealPotionId();
     h.healPotionCooldownRemaining=0;
   }
-  const baseEnsureSharedItems=typeof ensureSharedItems==='function'?ensureSharedItems:null;
   function ensureHealingPotionState(){
     if(!party?.members?.length){if(state)normalizeHeroHealingSettings(state);return;}
     const owner=party.members[0],inv=healingInventory();
@@ -79,7 +75,7 @@
     for(const h of party.members)normalizeHeroHealingSettings(h);
     owner.healingPotions=inv;
   }
-  if(baseEnsureSharedItems){ensureSharedItems=function(){const out=baseEnsureSharedItems();ensureHealingPotionState();return out;};}
+  EmberwildSteps.wrap('ensureSharedItems','healing-potions',baseEnsureSharedItems=>function(){const out=baseEnsureSharedItems();ensureHealingPotionState();return out;});
 
   function selectedHealPotion(h){normalizeHeroHealingSettings(h);return healPotionItems().find(x=>x.id===h.autoPotionId)||healPotionItems()[0]||null;}
   function healPotionCount(id){return Math.max(0,Math.floor(Number(healingInventory()[id])||0));}
@@ -121,17 +117,14 @@
   globalThis.setHeroAutoPotionItem=function(key,id){const h=partyMember(key);if(!h||!healPotionItems().some(x=>x.id===id))return;h.autoPotionId=id;save();render();refreshHealingSettingsModal();};
 
   {
-    const baseReset=resetEncounter;
-    resetEncounter=function(){const out=baseReset();if(party)for(const h of party.members){normalizeHeroHealingSettings(h);}return out;};
+    EmberwildSteps.wrap('resetEncounter','healing-potions',baseReset=>function(){const out=baseReset();if(party)for(const h of party.members){normalizeHeroHealingSettings(h);}return out;});
   }
   {
-    const baseSpawn=spawnGroup;
-    spawnGroup=function(){const out=baseSpawn();if(party)for(const h of heroes()){normalizeHeroHealingSettings(h);}return out;};
+    EmberwildSteps.wrap('spawnGroup','healing-potions',baseSpawn=>function(){const out=baseSpawn();if(party)for(const h of heroes()){normalizeHeroHealingSettings(h);}return out;});
   }
 
   {
-    const baseSupplyDetail=supplyDetail;
-    supplyDetail=function(item){if(isHealPotion(item))return `恢復 ${item.healAmount} HP · 無冷卻，使用時占用一次行動 · 單價 ${Math.round(item.cost)} 金幣`;return baseSupplyDetail(item);};
+    EmberwildSteps.wrap('supplyDetail','healing-potions',baseSupplyDetail=>function(item){if(isHealPotion(item))return `恢復 ${item.healAmount} HP · 無冷卻，使用時占用一次行動 · 單價 ${Math.round(item.cost)} 金幣`;return baseSupplyDetail(item);});
   }
 
   const settingIcon=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:16});
@@ -210,10 +203,8 @@
       return html.includes(marker)?html.replace(marker,panel+marker):panel+html;
     });
 
-
   {
-    const baseSave=save;
-    save=function(show=false){ensureHealingPotionState();return baseSave(show);};
+    EmberwildSteps.wrap('save','healing-potions',baseSave=>function(show=false){ensureHealingPotionState();return baseSave(show);});
   }
 
   // Expose the healing inventory helpers for later shop / inventory UI modules.

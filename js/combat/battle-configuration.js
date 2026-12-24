@@ -70,21 +70,20 @@
   pack:()=>owner===party&&rows?{version:1,heroes:copy(rows),...(frozenActive?{active:[...frozenActive]}:{})}:null,
   validate,restore(data){clear();if(data){validate(data,party.members);owner=party;rows=copy(data.heroes);frozenActive=data.active?[...data.active]:rows.map(r=>r.key).filter(k=>party.active.includes(k));}else if(foes.some(e=>e.hp>0))editable(capture);}
  };
- const liveEquipment=equipment;
- equipment=function(h=state){return active&&row(h)?row(h).gear:liveEquipment(h);};
- const spawn=spawnGroup,reset=resetEncounter;
- spawnGroup=function(...args){return editable(()=>{capture();for(const h of heroes())h.hp=Math.min(h.hp,stats(h).hp);return spawn(...args);});};
- resetEncounter=function(...args){clear();return reset(...args);};
+ EmberwildSteps.wrap('equipment','battle-configuration',liveEquipment=>function(h=state){return active&&row(h)?row(h).gear:liveEquipment(h);});
+ EmberwildSteps.wrap('spawnGroup','battle-configuration',spawn=>function(...args){return editable(()=>{capture();for(const h of heroes())h.hp=Math.min(h.hp,stats(h).hp);return spawn(...args);});});
+ EmberwildSteps.wrap('resetEncounter','battle-configuration',reset=>function(...args){clear();return reset(...args);});
+ const withCombat=fn=>function(...args){return combat(()=>fn(...args));};
  // These entry points also support manual casts, status ticks and battle details.
- for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','resolveHit','effectTotal','showBattleActorDetails']){
-  const fn=globalThis[name];if(typeof fn==='function')globalThis[name]=function(...args){return combat(()=>fn(...args));};
+ for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','resolveHit','effectTotal']){
+  EmberwildSteps.wrap(name,'battle-configuration',withCombat);
  }
- EmberwildSteps.wrap('battleView','battle-configuration',fn=>function(...args){return combat(()=>fn(...args));});
- for(const name of ['inspect','showUnit']){const fn=EmberwildBattleSummary[name];EmberwildBattleSummary[name]=function(...args){return combat(()=>fn(...args));};}
+ EmberwildSteps.wrap('battleView','battle-configuration',withCombat);
+ for(const name of ['inspect','showUnit'])EmberwildSteps.wrap('EmberwildBattleSummary.'+name,'battle-configuration',withCombat);
  // Saving and progression always see the latest permanent configuration, even
  // when a reward or a checkpoint is produced inside an encounter step.
  const withPermanent=fn=>function(...args){return editable(()=>fn(...args));};
- const saveBase=withPermanent(save);save=function(...args){return __EMBERWILD_TEAMS.savingSuppressed()?true:saveBase(...args);};
+ EmberwildSteps.wrap('save','battle-configuration',base=>{const saveBase=withPermanent(base);return function(...args){return __EMBERWILD_TEAMS.savingSuppressed()?true:saveBase(...args);};});
  EmberwildSteps.wrap('packParty','battle-configuration',withPermanent);
  EmberwildSteps.wrap('render','battle-configuration',withPermanent);
 })();

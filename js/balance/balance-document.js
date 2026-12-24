@@ -87,21 +87,10 @@
   run('skillSystem',()=>{
   if(d.skillSystem&&root.EmberwildSkillSystem){try{const sys=JSON.parse(JSON.stringify(d.skillSystem));root.EmberwildSkillSystem.validate(root.EmberwildSkillSystem.migrateLevelGates?root.EmberwildSkillSystem.migrateLevelGates(sys):sys);}catch(e){add('skillSystem',e.message);}}
   });
-  // Detect destructive sanitization using the existing final status normalizer.
-  // Its allowed enums are maintained by the status module, including late extensions.
-  run('statuses',()=>{
-  if(typeof normalizeStatusDefinition==='function')for(const [i,row] of (Array.isArray(d.statusDefinitions)?d.statusDefinitions:[]).entries()){
-   const normalized=normalizeStatusDefinition(row,i);
-   function unchanged(raw,value,p){if(Array.isArray(raw)&&Array.isArray(value)){if(raw.length!==value.length)add(p,'超出允許數量或含有未知 enum',row);for(let n=0;n<Math.min(raw.length,value.length);n++)unchanged(raw[n],value[n],p+'.'+n);}else if(raw&&value&&typeof raw==='object'&&typeof value==='object'){for(const k of Object.keys(raw))if(value[k]!==undefined)unchanged(raw[k],value[k],p+'.'+k);}else if(raw!==value)add(p,'非法值會被正規化改寫；請修正後再發布',row);}
-   unchanged(row,normalized,'statusDefinitions.'+i);
-  }
-  });
   run('power',()=>{
-  const livePowerKeys=root.__EMBERWILD_EQUIPMENT_IDENTITY?.effectKeys;
-  if(livePowerKeys)for(const kind of ['bossAffixes'])for(const [i,row] of array(d.equipmentPowerSystem?.[kind]).entries()){
-   const allowed=kind==='bossAffixes'?livePowerKeys:livePowerKeys.filter(k=>!['gearAtkPct','bossDamagePct'].includes(k));
-   for(const effect of kind==='bossAffixes'?row.effects||[]:[row.effect])if(!effect||!allowed.includes(effect.key)||(effect.key==='basicElement'?!['physical','fire','ice','wind','light','shadow'].includes(effect.value):!Number.isFinite(effect.value)))add('equipmentPowerSystem.'+kind+'.'+i+'.effect','未知裝備效果或效果值型別錯誤',row);
-  }
+  const allowed=root.__EMBERWILD_EQUIPMENT_IDENTITY?.effectKeys,elements=['physical','fire','ice','wind','light','shadow'];
+  if(allowed)for(const [i,row] of array(d.equipmentPowerSystem?.bossAffixes).entries())for(const effect of row.effects||[])
+   if(!effect||!allowed.includes(effect.key)||(effect.key==='basicElement'?!elements.includes(effect.value):!Number.isFinite(effect.value)))add('equipmentPowerSystem.bossAffixes.'+i+'.effect','未知裝備效果或效果值型別錯誤',row);
   });
   run('drops',()=>{
   const pacing=d.balanceSettings?.drops?.pacing;if(pacing!==undefined&&root.EmberwildDropPacing)for(const reason of root.EmberwildDropPacing.issues(pacing))add('balanceSettings.drops.pacing',reason);

@@ -129,7 +129,7 @@
  function practiceWon(){if(runningGuide()&&stage()==='practice'&&!party.story.flags.onboarding_battle&&foes.length&&foes.every(e=>e.hp<=0)&&!party.questChallenge){if(S().transaction(()=>{party.story.flags.onboarding_battle=true;}))render();}}
  // Seconds combat ends an encounter through the battle summary, never through pacedRound; the first battle
  // in the onboarding was never counted there.
- const summary=globalThis.EmberwildBattleSummary;if(summary?.finish){const finishBase=summary.finish;summary.finish=function(result,...args){const out=finishBase.call(this,result,...args);if(result==='victory'&&runningGuide()&&stage()==='practice')queueMicrotask(()=>{try{practiceWon();}catch(e){console.warn(e);}});return out;};}
+ EmberwildSteps.wrap('EmberwildBattleSummary.finish','prologue-runtime',finishBase=>function(result,...args){const out=finishBase.call(this,result,...args);if(result==='victory'&&runningGuide()&&stage()==='practice')queueMicrotask(()=>{try{practiceWon();}catch(e){console.warn(e);}});return out;});
  /* Saves from before the tickets. A guide waiting for the priest gets her ticket; a finished caravan story
     without 洛恩 gets his. Runs once per save. */
  function migrateTickets(){

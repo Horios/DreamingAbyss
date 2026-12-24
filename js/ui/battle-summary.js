@@ -248,7 +248,7 @@
  // The statuses shown on one unit. inspect() adds its stats and skill texts; the status icons need only this list.
  function statusList(row,ally){
   const u=row.unit,statuses=[];
-  for(const h of heroes())for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
+  for(const h of heroes())for(const sk of globalThis.EmberwildCompanionRuntime?.passivesFor(h)||[])if(ally?(sk.target==='self'&&h===u||sk.target==='allies'&&h.hp>0):sk.target==='enemies'&&h.hp>0&&u.hp>0){
    statuses.push({name:sk.name,polarity:sk.kind==='debuff'?'debuff':'buff',detail:(sk.effects||[]).map(EmberwildPassives.effectText).join(' · '),time:'常駐被動',source:characterName(h),sourceType:'passive',passiveId:sk.id,passiveEffects:sk.effects||[]});
   }
   for(const e of effects)if(e.target===row.id&&e.until>partyClock){
@@ -261,7 +261,7 @@
    statuses.push({name:e.name||effectLabels[e.kind]||e.kind,polarity:['weaken','fracture','damageAmp','skillTaunt','slow','skillSlow','followup','poison','blind'].includes(e.kind)?'debuff':'buff',detail,remaining:Number.isFinite(e.actionsLeft)?null:Math.max(0,e.until-partyClock),time:Number.isFinite(e.actionsLeft)?(e.kind==='blind'?'剩 '+e.actionsLeft+' 次普攻':'剩 '+e.actionsLeft+' 次行動'):null,actions:Number.isFinite(e.actionsLeft)?e.actionsLeft:undefined,source:source?characterName(source):(e.sourceName||''),sourceType:'effect',effectKind:e.kind});
   }
   for(const e of globalThis.EmberwildStatusCombatState?.pack().active||[])if(e.targetKey===row.id&&e.expiresClock>partyClock&&(e.remainingUses==null||e.remainingUses>0)){
-   const api=globalThis.__EMBERWILD_STATUS_TEST_API;
+   const api=globalThis.EmberwildStatuses;
    statuses.push({name:e.name,polarity:api.polarity(e.definition),detail:api.tooltip(e.definition),remaining:e.definition.permanent?null:api.remainingTurns(e),time:e.definition.permanent?'永久':null,uses:e.remainingUses,source:e.sourceName,sourceType:'custom',statusId:e.statusId,definition:e.definition});
   }
   if(!ally)for(const [kind,c] of Object.entries(globalThis.EmberwildControlState?.states?.[u.id]||{}))if(c&&(c.turns===undefined||c.turns>0)){
@@ -288,7 +288,7 @@
     const a=EmberwildSkillSystem.adapterFor(sk,u.job),configured=(sk.type==='support'?u.supportSlots:sk.type==='proc'?u.procSlots:u.active)?.includes(sk.id),box=sk.type==='support'?supportCooldowns:actorCooldowns;
     skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||(a.kind==='support'?supportSkillDetail(u.job,a.index,u):coreSkillDetail(u.job,sk.id,u))),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
    }
-   for(const sk of globalThis.__EMBERWILD_COMPANION_TEST_API?.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
+   for(const sk of globalThis.EmberwildCompanionRuntime?.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
   }else{
    const assignment=GAMEPLAY_SETTINGS.monsters.catalog.find(m=>m.id===u.monsterId)?.skillAssignments||[],box=globalThis.EmberwildEnemyCombatState?.pack()?.[u.id]||{};
    for(const a of assignment){
@@ -318,8 +318,7 @@
  }
  function toggleDetails(){return false;}/* the whole report column folds instead */
  globalThis.EmberwildBattleSummary={snapshot,sync,finish,toggleDetails,inspect,showUnit,statusGroups,showStatus,artwork,key};
- const journalBase=sharedBattleJournal;
- sharedBattleJournal=function(){const html=journalBase(),at=html.indexOf('<div class="journal-resizer"'),end=html.lastIndexOf('</section>');if(at>=0)return html.slice(0,at)+summaryHTML()+html.slice(at);return end>=0?html.slice(0,end)+summaryHTML()+html.slice(end):html;};
+ EmberwildSteps.wrap('sharedBattleJournal','battle-summary',journalBase=>function(){const html=journalBase(),at=html.indexOf('<div class="journal-resizer"'),end=html.lastIndexOf('</section>');if(at>=0)return html.slice(0,at)+summaryHTML()+html.slice(at);return end>=0?html.slice(0,end)+summaryHTML()+html.slice(end):html;});
  EmberwildSteps.wrap('battleView','battle-summary',battleBase=>function(){
   const s=snapshot();
   let html=battleBase().replace('<section class="squad-enemies">','<section id="battleEnemyIcons" class="squad-enemies" aria-label="參戰怪物圖示">')
@@ -329,10 +328,9 @@
    `<p class="empty">${s.result==='victory'?'戰鬥勝利':'戰鬥失敗'}<br>本場怪物狀態保留至下一場遭遇。</p>`);
   return html;
  });
- const beginBase=beginBattleStatistics;
- beginBattleStatistics=function(...args){clear();return beginBase(...args);};
+ EmberwildSteps.wrap('beginBattleStatistics','battle-summary',beginBase=>function(...args){clear();return beginBase(...args);});
  const clearAround=base=>function(...args){clear();const out=base.apply(this,args);clear();return out;};
- for(const name of ['resetEncounter','resetSession'])globalThis[name]=clearAround(globalThis[name]);
+ for(const name of ['resetEncounter','resetSession'])EmberwildSteps.wrap(name,'battle-summary',clearAround);
  EmberwildSteps.wrap('loadParty','battle-summary',clearAround);
  // Moves the old cards' portraits and running effect nodes into a freshly built field.
  function adoptField(oldField,freshField){
@@ -438,13 +436,11 @@
   sync();
   return true;
  };
- const refreshBase=refreshGlobalJournal;
  let skipJournalSync=false;
- refreshGlobalJournal=function(...args){const out=refreshBase(...args);if(!skipJournalSync)sync();return out;};
+ EmberwildSteps.wrap('refreshGlobalJournal','battle-summary',refreshBase=>function(...args){const out=refreshBase(...args);if(!skipJournalSync)sync();return out;});
  // The outermost journal refresh (later modules wrap it too), without the effect sync that runs once the field is in place.
  function refreshJournalOnly(){skipJournalSync=true;try{refreshGlobalJournal();}finally{skipJournalSync=false;}}
- const tickBase=tick;
  // The shared timeline publishes each visible event through render/journal.
  // Do not rescan all portraits on its idle 50ms scheduling checks.
- tick=function(...args){const out=tickBase(...args);if(!globalThis.EmberwildOffline)sync();return out;};
+ EmberwildSteps.wrap('tick','battle-summary',tickBase=>function(...args){const out=tickBase(...args);if(!globalThis.EmberwildOffline)sync();return out;});
 })();

@@ -9,13 +9,12 @@
   /* ---------- balance settings ---------- */
   GAMEPLAY_SETTINGS_DEFAULTS.drops.pacing=copy(M.DEFAULTS);
   GAMEPLAY_SETTINGS.drops.pacing??=copy(M.DEFAULTS);
-  const normalizeBase=normalizeGameplaySettings;
-  normalizeGameplaySettings=function(input,...args){
+  EmberwildSteps.wrap('normalizeGameplaySettings','drop-pacing',normalizeBase=>function(input,...args){
     const out=normalizeBase.call(this,input,...args);
     // The tier and milestone lists have a free length; the shape merge keeps only default rows, so they are copied here.
     out.drops.pacing=M.normalize(input?.drops?.pacing);
     return out;
-  };
+  });
   const config=()=>GAMEPLAY_SETTINGS.drops.pacing;
 
   /* ---------- save record ---------- */
@@ -56,14 +55,13 @@
       }
     }
   }
-  const rollBase=rollConfiguredDrops;
-  rollConfiguredDrops=function(e,...args){
+  EmberwildSteps.wrap('rollConfiguredDrops','drop-pacing',rollBase=>function(e,...args){
     if(!party||!M.countsKill(e))return rollBase.call(this,e,...args);
     const s=record(),previous=tier;tier=M.tierFor(config(),++s.kills);
     let out;try{out=rollBase.call(this,e,...args);}finally{tier=previous;}
     if(!e.voucher)grantStarter(e);
     return out;
-  };
+  });
 
   /* ---------- status line in the destination bar of the battle page ---------- */
   const milestoneText=m=>m.rewards.map(r=>r.type==='gear'?(r.minAffixRank>0?['','精良','稀有','傳說'][r.minAffixRank]+'詞綴':'')+'本職裝備':r.type==='gem'?'寶石 ×'+r.quantity:'粉塵 ×'+r.quantity).join('、');
@@ -75,6 +73,5 @@
     return rows.join('');
   };
   globalThis.refreshDropPacingStatus=function(){const html=dropPacingStatusHTML();for(const n of document.querySelectorAll('[data-drop-pacing]')){if(n.innerHTML!==html)n.innerHTML=html;n.hidden=!html;}};
-  const rewardBase=rewardGroupKill;
-  rewardGroupKill=function(...args){const out=rewardBase.apply(this,args);if(!globalThis.EmberwildOffline?.busy)refreshDropPacingStatus();return out;};
+  EmberwildSteps.wrap('rewardGroupKill','drop-pacing',rewardBase=>function(...args){const out=rewardBase.apply(this,args);if(!globalThis.EmberwildOffline?.busy)refreshDropPacingStatus();return out;});
 })();
