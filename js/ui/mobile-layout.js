@@ -93,8 +93,7 @@
     if(mobile.matches)lootHTML=lootHTML.replace(/<details class="journal-loot-compact"[^>]*>/,'<section class="mobile-loot-content">').replace('<summary>','<h3>').replace('</summary>','</h3>').replace('</details>','</section>');
     return html.slice(0,at)+`<section class="mobile-journal-report"><button type="button" class="mobile-journal-toggle" aria-controls="mobileJournalBody" aria-expanded="${journalOpen}" onclick="toggleMobileJournal()">戰鬥紀錄</button>`+html.slice(at,live)+`<div id="mobileJournalBody" class="mobile-journal-body">`+html.slice(live,resizer)+'</div></section>'+html.slice(resizer,loot)+`<section class="mobile-journal-loot"><button type="button" class="mobile-loot-toggle" aria-controls="mobileLootBody" aria-expanded="${lootOpen}" onclick="toggleMobileLoot()">戰利品／整理</button><div id="mobileLootBody" class="mobile-loot-body">`+lootHTML+'</div></section></section>';
   };
-  const renderBase=render;
-  render=function(...args){const out=renderBase(...args);sync();return out;};
+  EmberwildSteps.wrap('render','mobile-layout',renderBase=>function(...args){const out=renderBase(...args);sync();return out;});
   const after=globalThis.__EMBERWILD_AFTER_RENDER;
   globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);sync();};
   const refreshBase=refreshGlobalJournal;

@@ -135,10 +135,9 @@
   },{capture:true,passive:true});
   document.addEventListener('click',queue,true);
   if(typeof MutationObserver==='function')new MutationObserver(rows=>{if(rows.some(r=>r.target.nodeName==='DIALOG')){syncDialogs();queue();}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
-  const renderBase=render;
   // The scroll position is set here, after every other wrapper has added its rows: redrawing a page leaves it where it was,
   // and another town facility starts at its top.
-  render=function(...args){
+  EmberwildSteps.wrap('render','page-trail',renderBase=>function(...args){
     const before=playing()&&main()?view().key:null,shown=drawn,top=main()?.scrollTop||0;
     const out=renderBase.apply(this,args);
     globalThis.EmberwildPageMarks?.sync();
@@ -147,7 +146,7 @@
     if(now&&!restore){if(shown===now.key&&before===now.key)el.scrollTop=top;else if(now.tab==='town')el.scrollTop=0;}
     drawn=now?.key||null;
     track();settleScroll();queue();return out;
-  };
+  });
   globalThis.EmberwildPageTrail=Object.freeze({get pages(){return trail.map(v=>v.key);},get depth(){return depth;}});
   queue();
 })();

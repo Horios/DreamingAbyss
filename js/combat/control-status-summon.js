@@ -269,12 +269,11 @@
   }
 
   if(typeof battleView==='function'){
-    const controlBattleViewBase=battleView;
-    battleView=function(){
+    EmberwildSteps.wrap('battleView','control-status-summon',controlBattleViewBase=>function(){
       let html=controlBattleViewBase();if(!combatSummons.length)return html;
       const summonHtml='<section class="control-summons"><h3>召喚物 <small>'+combatSummons.filter(x=>x.hp>0).length+'</small></h3>'+combatSummons.filter(x=>x.hp>0).map(x=>'<article data-combat-id="'+x.id+'" class="unit"><div class="unit-title"><b>'+esc(x.name)+'</b><span>召喚物</span></div><div class="unit-numbers"><span>生命 <b>'+x.hp+' / '+x.maxhp+'</b></span><span>'+esc(characterName(partyMember(x.ownerKey??x.ownerJob)))+' 的陷阱</span></div></article>').join('')+'</section>';
       return html.replace('<section class="squad-enemies">',summonHtml+'<section class="squad-enemies">');
-    };
+    });
   }
 
   if(!document.getElementById('control-summon-style')){

@@ -206,15 +206,14 @@
   }
 
   if(typeof battleView==='function'){
-    const baseBattleView=battleView;
-    battleView=function(){
+    EmberwildSteps.wrap('battleView','healing-potions',baseBattleView=>function(){
       let html=baseBattleView();
       html=html.replace(/<details><summary>隊伍補給<\/summary>[\s\S]*?<\/details>/g,'');
       html=html.replace(/<label class="auto-potion">[\s\S]*?<\/label>/g,'');
       html=html.replace(/<button[^>]*onclick="[^"]*(?:buyPotion|\bpotion\()[^"]*"[^>]*>[\s\S]*?<\/button>/g,'');
       const panel=healingControlPanel(),marker='<div class="text-battle-layout">';
       return html.includes(marker)?html.replace(marker,panel+marker):panel+html;
-    };
+    });
   }
   if(typeof shopView==='function'){
     shopView=function(){

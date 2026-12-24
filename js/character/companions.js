@@ -415,8 +415,7 @@
     pageHeroSelection.set('character',memberKey(player));
     return withHero(player,baseCharacterView).replace(pageSelector('character'),'').replace('<div class="page-owner-content">','<div class="page-owner-content">'+playerProgressView('character'));
   };
-  const baseRender=render;
-  render=function(){syncCompanionLevels();return baseRender();};
+  EmberwildSteps.wrap('render','companions',baseRender=>function(){syncCompanionLevels();return baseRender();});
   globalThis.__EMBERWILD_COMPANION_TEST_API={get plans(){return copy(plans);},get config(){return copy(config);},get passiveDefinitions(){return copy(passiveDefinitions);},parsePlans,ensureRoster,companionPlan,passivesFor,passiveEffectsFor,applyPlan};
   try{
     const pending=globalThis.__EMBERWILD_BALANCE_FINAL_APPLY_PENDING,raw=JSON.parse(balanceTextToReapply()||'null');

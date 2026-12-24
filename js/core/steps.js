@@ -22,6 +22,9 @@
    'equipment-stat-source','companions','timed-boost-runtime','companion-tokens','team-runtime','companion-unlocks','daily-commissions',
    'published-runtime','inventory-runtime','story-runtime','offline-exploration','skill-system-runtime','battle-summary','battle-effects','wishing-lake',
    'online-idle-statistics','level-removal','prologue-runtime','tutorial-runtime','loot-effects','enhancement-effects','inventory-overflow'],
+  battleView:[
+   'equipment-stat-source','ui-text-config','manual-boss','expedition-ui','expedition-layout','healing-potions','control-status-summon','team-builds',
+   'character-avatars','battle-summary','battle-configuration','seconds-battle','town-hub'],
   validateBalanceConfig:[
    'equipment-stat-source','equipment-basic-element','ui-text-config','economy-salvage','turn-duration','support-debuff','equipment-identity',
    'numeric-compression-formula','character-level-core','class-growth','control-status-summon','status-maker','status-targets','starter-pack',
@@ -41,7 +44,12 @@
    'turn-duration','healing-potions','support-debuff','equipment-identity','numeric-compression-formula','character-level-core','class-growth',
    'control-status-summon','status-maker','status-targets','shared-skill-runtime','starter-pack','text-rarity-runtime','companions','shop-inventory',
    'timed-boost-runtime','skill-effect-runtime','companion-tokens','team-runtime','published-runtime','navigation-tree','inventory-icons-runtime',
-   'story-runtime','skill-system-runtime','wishing-lake','seconds-runtime','visual-colors','text-overrides','tutorial-runtime','export-finalize']
+   'story-runtime','skill-system-runtime','wishing-lake','seconds-runtime','visual-colors','text-overrides','tutorial-runtime','export-finalize'],
+  render:[
+   'equipment-stat-source','battle-statistics','ui-text-config','expedition-ui','title-screen','interaction-guard','text-rarity-runtime','companions',
+   'team-builds','utility-navigation','mobile-layout','battle-summary','battle-effects','battle-configuration','prologue-runtime','chapter-runtime',
+   'quest-lesson-runtime','tutorial-runtime','bestiary','loot-effects','enhance-window','enhancement-effects','town-hub','responsive-shell','side-docks',
+   'page-trail']
  };
  function create(order){
   const chains=new Map();

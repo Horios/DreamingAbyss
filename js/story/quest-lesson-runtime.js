@@ -93,7 +93,7 @@
  }
  // Complete the stage through the normal completion, then open the next stage's lines in the story window.
  globalThis.questLessonReport=function(){const l=current();if(!l||l.c.type!=='report')return false;const ok=completeStoryStage(l.q.id,'',l.s.id);if(ok&&!S().record(l.q.id)?.done)readStory(l.q.id);return ok;};
- const baseRender=render;render=function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;};
+ EmberwildSteps.wrap('render','quest-lesson-runtime',baseRender=>function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;});
  // The selection of a socket or an opened dialog changes the target without a full page change.
  setInterval(()=>{try{const l=current();el=l?resolve(l.c):null;}catch{}},250);
  globalThis.__EMBERWILD_QUEST_LESSON={

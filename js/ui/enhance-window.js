@@ -283,5 +283,5 @@
     return true;
   };
   globalThis.isEnhanceWindowOpen=()=>!!document.getElementById('enhance-window')?.open;
-  const renderBase=render;render=function(...args){const out=renderBase.apply(this,args);if(document.getElementById('enhance-window')?.open)draw();return out;};
+  EmberwildSteps.wrap('render','enhance-window',renderBase=>function(...args){const out=renderBase.apply(this,args);if(document.getElementById('enhance-window')?.open)draw();return out;});
 })();

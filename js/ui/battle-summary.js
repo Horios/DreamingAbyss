@@ -321,8 +321,7 @@
  globalThis.EmberwildBattleSummary={snapshot,sync,finish,toggleDetails,inspect,showUnit,statusGroups,showStatus,artwork,key};
  const journalBase=sharedBattleJournal;
  sharedBattleJournal=function(){const html=journalBase(),at=html.indexOf('<div class="journal-resizer"'),end=html.lastIndexOf('</section>');if(at>=0)return html.slice(0,at)+summaryHTML()+html.slice(at);return end>=0?html.slice(0,end)+summaryHTML()+html.slice(end):html;};
- const battleBase=battleView;
- battleView=function(){
+ EmberwildSteps.wrap('battleView','battle-summary',battleBase=>function(){
   const s=snapshot();
   let html=battleBase().replace('<section class="squad-enemies">','<section id="battleEnemyIcons" class="squad-enemies" aria-label="參戰怪物圖示">')
    .replace('<section class="squad-allies">','<section id="battleAllyIcons" class="squad-allies" aria-label="出戰隊員圖示">')
@@ -330,7 +329,7 @@
   if(s.result&&!foes.length)html=html.replace(/<p class="empty">尚無遭遇[\s\S]*?<\/p>/,
    `<p class="empty">${s.result==='victory'?'戰鬥勝利':'戰鬥失敗'}<br>本場怪物狀態保留至下一場遭遇。</p>`);
   return html;
- };
+ });
  const beginBase=beginBattleStatistics;
  beginBattleStatistics=function(...args){clear();return beginBase(...args);};
  const clearAround=base=>function(...args){clear();const out=base.apply(this,args);clear();return out;};
@@ -403,8 +402,7 @@
   stageLive=parts;
   if(changed){globalThis.refreshDropPacingStatus?.();globalThis.refreshSideDock?.();}
  }
- const renderBase=render;
- render=function(...args){
+ EmberwildSteps.wrap('render','battle-summary',renderBase=>function(...args){
   if(globalThis.__EMBERWILD_OFFLINE_SILENT)return renderBase(...args);
   retainedSummary=document.getElementById('battleSummary')||retainedSummary;
   const oldField=document.querySelector('.squad-field')||retainedField;
@@ -416,7 +414,7 @@
   retainedField=document.querySelector('.squad-field')||retainedField;
   stageRest=document.querySelector('#app .squad-field')?stageKey():null;
   sync();return out;
- };
+ });
  // v0.296: an action that only changes the battlefield replaces the field and the journal instead of
  // redrawing the whole app. A full redraw took 50–90ms per action, which froze the damage numbers and
  // charge bars on every hit. Any change elsewhere on the battle page falls back to render().

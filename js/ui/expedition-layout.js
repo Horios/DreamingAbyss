@@ -56,8 +56,7 @@
   /* The previous compacting pass generated the control card as a main-level sibling.
      Move that exact card into .text-battle-layout so its height can no longer resize the whole page. */
   if(typeof battleView==='function'){
-    const stableBattleViewBase=battleView;
-    battleView=function(){
+    EmberwildSteps.wrap('battleView','expedition-layout',stableBattleViewBase=>function(){
       let html=stableBattleViewBase();
       const match=html.match(/<section class="panel battle-map-column expedition-control-card">[\s\S]*?<\/section>/);
       if(match){
@@ -66,7 +65,7 @@
         if(html.includes(open))html=html.replace(open,open+match[0]);
       }
       return html;
-    };
+    });
   }
   if(typeof render==='function'&&typeof party!=='undefined'&&party)render();
 })();

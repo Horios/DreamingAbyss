@@ -141,15 +141,14 @@ function ensureStatisticsNavButton(){
   if(!btn){btn=document.createElement('button');btn.dataset.page='statistics';btn.dataset.statisticsTab='1';btn.textContent='戰鬥統計';btn.onclick=()=>setTab('statistics');nav.appendChild(btn);}
   if(tab==='statistics'){nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}else btn.classList.remove('active');
 }
-const battleStatisticsRenderBase=render;
-render=function(){
+EmberwildSteps.wrap('render','battle-statistics',battleStatisticsRenderBase=>function(){
   if(state&&party&&tab==='statistics'){
     tab='battle';battleStatisticsRenderBase();tab='statistics';
     const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(globalThis.gameSubtabsHTML?.('statistics')||'')+statisticsView();
     ensureStatisticsNavButton();return;
   }
   battleStatisticsRenderBase();ensureStatisticsNavButton();
-};
+});
 if(state&&party){
   try{const raw=localStorage.getItem(BATTLE_STATS_STORAGE_KEY);if(raw)party.battleStatistics=normalizeBattleStatistics(JSON.parse(raw));}catch{party.battleStatistics={maps:{}};}
   ensureBattleStatistics();save();render();

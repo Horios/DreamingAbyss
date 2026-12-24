@@ -82,8 +82,7 @@
 
   // Hook into render() so tab === 'town' renders townView() and crafting/shop get the facility tabs.
   // page-trail.js, the outermost render wrapper, keeps the scroll position while the same facility is redrawn.
-  const baseRender = render;
-  render = function (...args) {
+  EmberwildSteps.wrap('render','town-hub',baseRender=>function (...args) {
     if (tab === 'town' && state) {
       const prevTab = tab;
       // Render shell cleanly using existing layout while substituting <main> content
@@ -107,7 +106,7 @@
     }
     refreshBattleStatisticsModal();
     return out;
-  };
+  });
 
   // Hook setTab so 'statistics' opens the battlefield statistics modal and 'town' opens its default facility.
   const baseSetTab = setTab;
@@ -120,8 +119,7 @@
   // Inject top-right "戰鬥統計" button in the battlefield toolbar & remove duplicate battlefield controls
   // (difficulty lives in destination bar; guide lives in header; auto-heal settings live in 冒險配置).
   if (typeof battleView === 'function') {
-    const baseBattleView = battleView;
-    battleView = function (...args) {
+    EmberwildSteps.wrap('battleView','town-hub',baseBattleView=>function (...args) {
       let html = baseBattleView(...args);
       if (html) {
         if (!html.includes('data-battle-stats-btn')) {
@@ -136,7 +134,7 @@
         html = html.replace(/<section class="panel heal-auto-panel"[\s\S]*?<\/section>/g, '');
       }
       return html;
-    };
+    });
   }
 
   // Hide inline combatContributionPanel inside expedition controls (it now lives cleanly inside the top-right 戰鬥統計 modal).

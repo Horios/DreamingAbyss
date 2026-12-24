@@ -3,7 +3,7 @@
   let titleOpen=true,choosingCharacter=false,pendingCreation=null,approvedCreation=null,pendingDelete=null;
   globalThis.isEmberwildTitleOpen=()=>titleOpen;
   let lastPlayTick=Date.now(),wasVisible=document.visibilityState!=='hidden',allowTitleSave=false;
-  const gameRender=render,gameStart=start,gameSave=save,gameNewGame=newGame,gameAcceptImport=acceptImport;
+  const gameStart=start,gameSave=save,gameNewGame=newGame,gameAcceptImport=acceptImport;
 
   const playTimeKey=slot=>environmentStorageKey('emberwild-play-time-v1-slot-'+slot);
   function cachedPlayTime(slot){
@@ -78,7 +78,7 @@
     $('app').innerHTML=`<section class="title-screen"><div class="title-screen-card"><span class="eyebrow">${esc(resolveUIText(UI_TEXT.gameSubtitle))}</span><h1>${esc(resolveUIText(UI_TEXT.gameTitle))}</h1><div class="save-slots">${[1,2,3].map(slotRow).join('')}</div><section class="title-save-help"><h2>存檔匯出與匯入</h2><p class="small">平常不需要操作。只有兩種情況要用：<br>・<b>遊戲無法載入</b>：點該存檔欄位，依跳出的提示先「匯出存檔」備份，再用 JSON 備份「匯入存檔」。<br>・<b>搬移存檔</b>（換電腦、換瀏覽器、正式版與測試版之間）：在這裡按有存檔的欄位右側的「匯出」，到新的地方按任一欄位的「匯入」。進入遊戲後也可以在 選項 → 存檔 匯出或匯入。${IS_PREVIEW?'<br>測試版也可以在 選項 → 存檔 直接「從正式版複製存檔」。':''}</p></section>${testImport}</div></section>`;
     applyUITextDOM();
   }
-  render=function(){
+  EmberwildSteps.wrap('render','title-screen',gameRender=>function(){
     if(titleOpen)return titleView();
     if(state)choosingCharacter=false;
     gameRender();
@@ -86,7 +86,7 @@
       const start=$('app').querySelector('.start');
       if(start)start.insertAdjacentHTML('afterbegin','<button class="title-back" onclick="backToTitle()">返回標題</button>');
     }
-  };
+  });
   function tallyPlayTime(){
     const now=Date.now();
     if(wasVisible&&!titleOpen&&!choosingCharacter&&state&&party){

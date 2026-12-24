@@ -387,7 +387,7 @@
  const startBase=start;start=function(...args){creating=true;let out;try{out=startBase(...args);}finally{creating=false;}notices.clear();lastTab=null;if(party&&!party.tutorials)party.tutorials=fresh(viaPrologue);viaPrologue=false;known=null;trackGear();return out;};
  const newGameBase=newGame;newGame=function(...args){tip=null;notices.clear();return newGameBase(...args);};
 
- const baseRender=render;render=function(...args){const out=baseRender(...args);try{evaluate();draw();}catch(e){console.warn(e);}return out;};
+ EmberwildSteps.wrap('render','tutorial-runtime',baseRender=>function(...args){const out=baseRender(...args);try{evaluate();draw();}catch(e){console.warn(e);}return out;});
  installHooks();
  setInterval(()=>{try{if(!playing()){draw();return;}evaluate();passiveCompletion();drawTip();}catch(e){console.warn(e);}},200);
 

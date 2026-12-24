@@ -182,12 +182,11 @@
     setTab('bestiary');
     return true;
   };
-  const renderBase=render;
-  render=function(...args){
+  EmberwildSteps.wrap('render','bestiary',renderBase=>function(...args){
     if(!(state&&party&&tab==='bestiary'))return renderBase.apply(this,args);
     tab='battle';renderBase.apply(this,args);tab='bestiary';
     const main=document.querySelector('#app .layout>main');if(main)main.innerHTML=(globalThis.gameSubtabsHTML?.('bestiary')||'')+view();
     // The page borrows the battle layout; the side menu must still mark its category as current.
     const nav=document.querySelector('#app .layout>aside nav');if(nav&&globalThis.gameNavigationHTML)nav.innerHTML=gameNavigationHTML('bestiary');
-  };
+  });
 })();

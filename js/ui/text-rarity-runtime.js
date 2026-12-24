@@ -95,7 +95,6 @@
       if(p.animation)row.style.animation=p.animation;
     });
   }
-  const textRarityRenderBase=render;
-  render=function(){const out=textRarityRenderBase();applyEquipmentBlockStyles();return out;};
+  EmberwildSteps.wrap('render','text-rarity-runtime',textRarityRenderBase=>function(){const out=textRarityRenderBase();applyEquipmentBlockStyles();return out;});
 
 })();

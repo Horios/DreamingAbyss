@@ -272,8 +272,7 @@ tutorial=function(){if(state.tutorial>=3)return '';const t=GAMEPLAY_SETTINGS.que
 shopView=function(){ensureMarket();const h=pageHero('shop'),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5));return heading('SUPPLIES / 全隊共用','商店')+pageSelector('shop')+`<section class="panel shared-shop-info"><b>道具使用對象：${esc(characterName(h))} · ${h.gold} 金幣</b>${uiHelp('補給說明','購買扣除帳號金幣，使用效果只施加到選取角色。附魔、抗性、增幅各保留一種；同類覆蓋，不同類可並存。附魔藥水依角色參戰的戰鬥秒數扣時；抗性與屬性增幅藥水依現實時間計時。')}<div class="actions">${ownerControls(`<button onclick="buyPotion()" ${h.gold<pc?'disabled':''}>治療藥水 +${pq}／${pc} 金幣</button><button onclick="potion()" ${h.potions<1?'disabled':''}>使用治療藥水（共用 ${h.potions}）</button>`,h.job)}</div><p class="supply-countdown" data-job="${h.job}">${supplyStatus(h)||'目前無消耗品效果'}</p></section><div class="actions market-refresh"><span>素材商品 · 第 ${party.market.serial} 批</span><button onclick="refreshMarket()">刷新商店 · ${MARKET_REFRESH_COST} 金幣</button></div><div class="shared-shop-grid">${marketCards()}${SHOP.map(item=>`<article class="card"><h3>${esc(item.name)}</h3><p class="item-flavor"><b>說明：</b>${esc(item.description||item.desc||'')}</p><p class="item-detail small"><b>詳細：</b>${esc(supplyDetail(item))}</p><div class="row"><span>共用 ${h.consumables[item.id]||0} 瓶</span><span>${item.cost} 金幣</span></div><div class="actions">${ownerControls(`<button onclick="buySupply('${item.id}')" ${h.gold<item.cost?'disabled':''}>購買</button><button onclick="useSupply('${item.id}')" ${!h.consumables[item.id]?'disabled':''}>對${esc(characterName(h))}使用</button>`,h.job)}</div></article>`).join('')}</div>`;};
 
 // Keep the sidebar and guide from displaying stale default values.
-const update12RenderBase=render;
-render=function(){update12RenderBase();};
+EmberwildSteps.wrap('render','equipment-stat-source',update12RenderBase=>function(){update12RenderBase();});
 
 guideView=function(){
  const g=GAMEPLAY_SETTINGS,e=g.equipment,c=g.combat;
@@ -311,8 +310,7 @@ questView=function(){return singlePagePanel('quests','委託手札',update12Ques
 
 
 // The battle page was composed by earlier wrappers; replace only the stale balance-dependent supply text.
-const update12BattleViewConsistency=battleView;
-battleView=function(){let html=update12BattleViewConsistency(),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5)),th=Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100;return html.replace(/\+\d+ 瓶／\d+ 金幣/g,`+${pq} 瓶／${pc} 金幣`).replace(/低於\d+(?:\.\d+)?%自動喝藥/g,`低於${th}%自動喝藥`);};
+EmberwildSteps.wrap('battleView','equipment-stat-source',update12BattleViewConsistency=>function(){let html=update12BattleViewConsistency(),pc=Math.round(GS('quests.potion.buyCost',75)),pq=Math.round(GS('quests.potion.buyQuantity',5)),th=Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100;return html.replace(/\+\d+ 瓶／\d+ 金幣/g,`+${pq} 瓶／${pc} 金幣`).replace(/低於\d+(?:\.\d+)?%自動喝藥/g,`低於${th}%自動喝藥`);});
 
 // Roaming equipment attenuation is data; all other loot retains the same rates.
 (()=>{

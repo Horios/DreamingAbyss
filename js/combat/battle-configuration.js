@@ -76,14 +76,15 @@
  spawnGroup=function(...args){return editable(()=>{capture();for(const h of heroes())h.hp=Math.min(h.hp,stats(h).hp);return spawn(...args);});};
  resetEncounter=function(...args){clear();return reset(...args);};
  // These entry points also support manual casts, status ticks and battle details.
- for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','resolveHit','effectTotal','battleView','showBattleActorDetails']){
+ for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','resolveHit','effectTotal','showBattleActorDetails']){
   const fn=globalThis[name];if(typeof fn==='function')globalThis[name]=function(...args){return combat(()=>fn(...args));};
  }
+ EmberwildSteps.wrap('battleView','battle-configuration',fn=>function(...args){return combat(()=>fn(...args));});
  for(const name of ['inspect','showUnit']){const fn=EmberwildBattleSummary[name];EmberwildBattleSummary[name]=function(...args){return combat(()=>fn(...args));};}
  // Saving and progression always see the latest permanent configuration, even
  // when a reward or a checkpoint is produced inside an encounter step.
  const withPermanent=fn=>function(...args){return editable(()=>fn(...args));};
  const saveBase=withPermanent(save);save=function(...args){return __EMBERWILD_TEAMS.savingSuppressed()?true:saveBase(...args);};
  EmberwildSteps.wrap('packParty','battle-configuration',withPermanent);
- render=withPermanent(render);
+ EmberwildSteps.wrap('render','battle-configuration',withPermanent);
 })();

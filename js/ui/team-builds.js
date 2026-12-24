@@ -89,11 +89,11 @@
   };
   const rosterBase=rosterView;// The warning shows only while exploring or in an encounter; otherwise the line is removed.
   rosterView=function(){const busy=!!(running||(typeof partyBusy!=='undefined'&&partyBusy)||foes.some(e=>e.hp>0));return panel()+rosterBase().replace('<p class="small">調整上陣會放棄目前遭遇。</p>',busy?'<p class="small">探索中調整的上陣名單會在下一場戰鬥生效。</p>':'');};
-  const battleBase=battleView;battleView=function(){return T.plan()?.job===null?`<section class="panel"><h2>建立此隊的探索配置</h2>${playerProgressView('team')}<p>尚未選擇主角職業。先選擇職業，再配置能力、技能、裝備及夥伴。</p><button onclick="setTab('roster')">前往隊伍編成</button></section>`:battleBase();};
+  EmberwildSteps.wrap('battleView','team-builds',battleBase=>function(){return T.plan()?.job===null?`<section class="panel"><h2>建立此隊的探索配置</h2>${playerProgressView('team')}<p>尚未選擇主角職業。先選擇職業，再配置能力、技能、裝備及夥伴。</p><button onclick="setTab('roster')">前往隊伍編成</button></section>`:battleBase();});
   const journalBase=sharedBattleJournal;sharedBattleJournal=function(){
     const html=journalBase();return T.plan()?.job===null?html.replace('onclick="toggleBattle()"','onclick="toggleBattle()" disabled title="請先為本隊選擇主角職業"'):html;
   };
   globalThis.__EMBERWILD_AFTER_RENDER=function(){if(!T.build())return;if(T.plan().job===null){const subtitle=document.querySelector('.adventurer-summary > p');if(subtitle)subtitle.textContent='尚未選擇職業';}if(T.plan().job===null)document.querySelectorAll('button[onclick="toggleBattle()"], button[onclick="restartExploration()"], button[onclick="startBossChallenge()"], button[onclick="startSelectedExploration()"], button[onclick="devLevelSimulate()"]').forEach(el=>{el.disabled=true;el.title='請先為本隊選擇主角職業';});if(T.busy())document.querySelectorAll('#app button[onclick], #app select[onchange], #modal button[onclick]').forEach(el=>{const action=el.getAttribute('onclick')||el.getAttribute('onchange')||'';if(/\b(?:switchTeamPlan|changePlayerClass|addTeamPlan|copyTeamPlan|renameTeamPlan|clearTeamPlan|deleteTeamPlan|allocate|resetStats|resetSkills|learn|learnSupport|socket|toggleMember|setPartnerEnlisted|confirmMemberReplacement|recruitCompanion|devCharacterXpSet|devLevelToggleCore|devLevelToggleSupport|devLevelWeapon)\s*\(/.test(action))el.disabled=true;});};
-  const renderBase=render;render=function(){const out=renderBase();globalThis.__EMBERWILD_AFTER_RENDER();return out;};
+  EmberwildSteps.wrap('render','team-builds',renderBase=>function(){const out=renderBase();globalThis.__EMBERWILD_AFTER_RENDER();return out;});
   if(party)render();
 })();

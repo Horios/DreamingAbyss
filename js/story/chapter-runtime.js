@@ -189,7 +189,7 @@
   if(host&&!host.querySelector('.chapter-task'))host.insertAdjacentHTML('afterbegin',bannerHTML(q,s,r));
  }
 
- const baseRender=render;render=function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;};
+ EmberwildSteps.wrap('render','chapter-runtime',baseRender=>function(...args){const out=baseRender(...args);try{draw();}catch(e){console.warn(e);}return out;});
  const baseSetTab=setTab;setTab=function(id){
   if(gated()){const page=id==='story'?'story-'+(globalThis.currentStoryCategory?.()||'main'):id;if(!pageOpen(page)){toast(ui('locked'));return false;}}
   return baseSetTab(id);

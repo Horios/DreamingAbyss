@@ -221,7 +221,7 @@
   if(typeof selectInventoryToken==='function'){const tokenBase=selectInventoryToken;selectInventoryToken=function(...args){if(phone.matches)setSheet(document.querySelector('#app .bag-detail')?'gear':'token');return tokenBase(...args);};}
   const modal=document.getElementById('modal');
   if(modal)new MutationObserver(()=>{if(sheet==='mail')syncSheet();}).observe(modal,{childList:true});
-  const renderBase=render;render=function(...args){const out=renderBase(...args);sync();syncPages();return out;};
+  EmberwildSteps.wrap('render','responsive-shell',renderBase=>function(...args){const out=renderBase(...args);sync();syncPages();return out;});
   const after=globalThis.__EMBERWILD_AFTER_RENDER;globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);sync();syncPages();};
   compact.addEventListener('change',sync);
   sync();syncPages();

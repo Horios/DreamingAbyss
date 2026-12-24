@@ -66,12 +66,12 @@
     }
   }
   const baseSetTab=setTab;setTab=function(id){if(utilityIds.includes(id))return openUtilityPanel(id);return baseSetTab(id);};
-  const baseRender=render;render=function(...args){
+  EmberwildSteps.wrap('render','utility-navigation',baseRender=>function(...args){
     const previousBuilding=buildingPage,previousCounts=pageCounts,previousRefreshed=pageRefreshed;
     buildingPage=true;pageCounts=null;pageRefreshed=false;
     try{const out=baseRender(...args);if(!pageRefreshed&&!globalThis.isEmberwildUIInteracting?.()){refreshBadges();refreshDialog();}return out;}
     finally{buildingPage=previousBuilding;pageCounts=previousCounts;pageRefreshed=previousRefreshed;}
-  };
+  });
   const after=globalThis.__EMBERWILD_AFTER_RENDER;globalThis.__EMBERWILD_AFTER_RENDER=function(...args){after?.(...args);refreshBadges();refreshDialog();if(buildingPage)pageRefreshed=true;};
   const baseClose=closeModal;closeModal=function(...args){clearUtilityMarker();const out=baseClose(...args);refreshBadges();return out;};
   // The close event is dispatched asynchronously. If the dialog was reopened first (closeModal then

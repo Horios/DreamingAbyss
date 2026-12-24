@@ -89,12 +89,11 @@
   rosterView=function(){
     return rosterBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bmember-identity\b[^"]*">)/g,(html,prefix,key)=>prefix+control(partyMember(key)));
   };
-  const battleBase=battleView;
-  battleView=function(){
+  EmberwildSteps.wrap('battleView','character-avatars',battleBase=>function(){
     return battleBase().replace(/(<article\b[^>]*\bdata-combat-id="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bunit-title\b[^"]*">)/g,(html,prefix,id)=>{
       const h=party?.members.find(x=>heroKey(x)===id);return h?prefix+control(h):prefix;
     });
-  };
+  });
   function fullPortrait(h){
     if(!painted()||!h)return '';const c=resolved(h),img=fullArt(c);
     return img?`<figure class="character-full-portrait avatar-${c.base||c.id}" data-avatar-id="${c.id}">${img}${h===party.members[0]?pickerRow(h):''}</figure>`:'';

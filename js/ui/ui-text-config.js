@@ -44,8 +44,7 @@ function applyUITextDOM(){
     const footer=[...start.querySelectorAll(':scope > p.small')].at(-1);if(footer)footer.textContent=resolveUIText(UI_TEXT.homeFooter);
   }
 }
-const uiTextRenderBase=render;
-render=function(){const out=uiTextRenderBase();applyUITextDOM();return out;};
+EmberwildSteps.wrap('render','ui-text-config',uiTextRenderBase=>function(){const out=uiTextRenderBase();applyUITextDOM();return out;});
 EmberwildSteps.wrap('exportableBalance','ui-text-config',uiTextExportBase=>function(){const out=uiTextExportBase();out.uiText=structuredClone(UI_TEXT);return out;});
 EmberwildSteps.wrap('validateBalanceConfig','ui-text-config',uiTextValidateBase=>function(input){
   const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
@@ -241,14 +240,13 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   // Battle descriptions must report the same configurable group size and pacing
   // that spawnGroup()/tick() actually use.
   if(typeof battleView==='function'){
-    const auditedBattleViewBase=battleView;
-    battleView=function(){
+    EmberwildSteps.wrap('battleView','ui-text-config',auditedBattleViewBase=>function(){
       let html=auditedBattleViewBase();
       const gs=GAMEPLAY_SETTINGS.combat.groupSize,min=Math.max(1,Math.round(gs.min)),max=Math.max(min,Math.round(gs.max)),group=min===max?String(min):`${min}～${max}`;
       const seconds=Math.max(0,Number(GS('combat.pacing.roundMinimumMs',6000))||0)/1000,sec=Number.isInteger(seconds)?String(seconds):String(+seconds.toFixed(2));
       html=html.replace(/群怪 · \d+～\d+ 隻/g,`群怪 · ${group} 隻`).replace(/開始探索，遭遇\d+～\d+隻敵人。/g,`開始探索，遭遇${group}隻敵人。`).replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒/g,`1倍速每回合至少 ${sec} 秒`);
       return html;
-    };
+    });
   }
 
 

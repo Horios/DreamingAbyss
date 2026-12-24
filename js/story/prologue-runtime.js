@@ -160,7 +160,7 @@
   });
  }
  EmberwildSteps.wrap('loadParty','prologue-runtime',loadBase=>function(...args){const out=loadBase(...args);migrate();migrateTickets();migrateLessons();return out;});
- const renderBase=render;render=function(...args){const out=renderBase(...args);draw();return out;};
+ EmberwildSteps.wrap('render','prologue-runtime',renderBase=>function(...args){const out=renderBase(...args);draw();return out;});
  globalThis.__EMBERWILD_PROLOGUE={active,running:runningGuide,creating,stage,phase:()=>active()?'action':null,satisfied,draftKey:DRAFT_KEY,commitStage,migrate,migrateLessons};
  draw();
 })();

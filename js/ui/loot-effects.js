@@ -120,7 +120,7 @@
  for(const name of ['resetEncounter','resetSession','stopTeamExploration','returnToTitle'])if(typeof globalThis[name]==='function')globalThis[name]=clearBefore(globalThis[name]);
  EmberwildSteps.wrap('loadParty','loot-effects',clearBefore);
  const tabBase=setTab;setTab=function(id,...args){clear();return tabBase.call(this,id,...args);};
- const renderBase=render;render=function(...args){if(!live())clear();return renderBase.apply(this,args);};
+ EmberwildSteps.wrap('render','loot-effects',renderBase=>function(...args){if(!live())clear();return renderBase.apply(this,args);});
  const modal=$('modal');if(modal)new MutationObserver(()=>{if(modal.open)clear();}).observe(modal,{attributes:true,attributeFilter:['open']});
  for(const event of ['pagehide','visibilitychange','resize'])addEventListener(event,clear);
  addEventListener('scroll',event=>{const field=document.querySelector('#battleEnemyIcons');if(event.target===document||field&&event.target?.contains?.(field))clear();},{passive:true,capture:true});

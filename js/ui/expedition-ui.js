@@ -150,8 +150,7 @@
   }
 
   if(typeof battleView==='function'){
-    const compactBattleViewBase=battleView;
-    battleView=function(){
+    EmberwildSteps.wrap('battleView','expedition-ui',compactBattleViewBase=>function(){
       let html=compactBattleViewBase();
       if(!party)return html;
       /* Replace the existing right-side map list with the unified control card. */
@@ -167,7 +166,7 @@
       html=html.replace(/<div class="actions">(?:(?!<\/div>)[\s\S])*?<\/div>/g,match=>match.includes('onclick="toggleBattle()"')?'':match);
       html=html.replace(/<section class="panel boss-meter-panel">[\s\S]*?<\/section>/,'');
       return html;
-    };
+    });
   }
 
   // v0.114: 累積戰利品 moved to the 戰鬥統計 page; the journal ends with the battle log (summary is appended later).
@@ -179,7 +178,6 @@
     };
   }
 
-  const preserveSettingsRender=render;
-  render=function(...args){const open=$('explorationBoostSettings')?.open,secondary=document.querySelector('.exploration-secondary-settings>details:last-child')?.open;const out=preserveSettingsRender(...args);if(open&&$('explorationBoostSettings'))$('explorationBoostSettings').open=true;if(secondary){const node=document.querySelector('.exploration-secondary-settings>details:last-child');if(node)node.open=true;}return out;};
+  EmberwildSteps.wrap('render','expedition-ui',preserveSettingsRender=>function(...args){const open=$('explorationBoostSettings')?.open,secondary=document.querySelector('.exploration-secondary-settings>details:last-child')?.open;const out=preserveSettingsRender(...args);if(open&&$('explorationBoostSettings'))$('explorationBoostSettings').open=true;if(secondary){const node=document.querySelector('.exploration-secondary-settings>details:last-child');if(node)node.open=true;}return out;});
   if(typeof render==='function'&&typeof party!=='undefined'&&party)render();
 })();

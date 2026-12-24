@@ -3677,3 +3677,10 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - `applyBalanceConfig`、`exportableBalance`、`validateBalanceConfig` 共 114 層包裝改用 `js/core/steps.js` 登記，順序集中在 `ORDER`。
 - 新增 `EmberwildSteps.below(名稱, 步驟)`：取得某一步驟以下的版本。原本有五個模組把中間版本存成變數留到後面使用，改為明確呼叫。
 - 與整理前比較，匯出、驗證、套用、120 份隨機改壞的平衡檔與其錯誤訊息完全相同。未動玩法、數值與存檔格式。
+
+## v0.361 畫面重繪的覆寫鏈改為步驟表
+
+- `render`、`battleView` 改用 `js/core/steps.js` 登記。`core-game.js` 內 9 層 `render` 與 6 層 `battleView` 各合併成一個函式，重繪順序直接寫在函式裡。
+- 移除不會執行的程式：`core-screen-views.js` 的舊 `battleView`、包住它的難度說明替換、永遠回傳空字串的 `partyPicker`。
+- 捲動還原：位置原本就在 0 且要還原的也是 0 時不寫入。戰鬥頁每次重繪的版面計算由 3 次降為 2 次，重繪時間差距約 0～1 毫秒，接近量測誤差。
+- 與整理前比較，各頁內容、固定亂數戰鬥、存檔完全相同；兩種寬度、16 個頁面捲動後重繪與切頁的位置完全相同。

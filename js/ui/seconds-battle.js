@@ -187,7 +187,7 @@
   return html;
  }
  initiativeView=()=>'';
- const base=battleView;battleView=function(){
+ EmberwildSteps.wrap('battleView','seconds-battle',base=>function(){
   let html=replaceField(base());
   html=html.replace(/<p class="small combat-rule">[\s\S]*?<\/p>/,'<p class="small combat-rule">各單位依秒數獨立行動；角色自動依條件與優先級施放技能。普攻與技能獨立計時；技能依裝備順序施放並消耗 MP。</p>');
   const category=globalThis.selectedExplorationCategory?.()||'explore';
@@ -218,7 +218,7 @@
   const head=(cut.section.match(/<div class="control-head">[\s\S]*?<\/div>/)||[''])[0].replace('<h2>探索與挑戰</h2>','<h2>藥水與索敵標準</h2>');
   configHTML=cut.section?`<section class="panel battle-map-column expedition-control-card">${head}${control}${globalThis.explorationCompactSupply?.()||''}${typeof timedBoostManagement==='function'?timedBoostManagement():''}</section>`:'';
   return toolbar+destinationBar()+cut.rest;
- };
+ });
  let configHTML='',configShown='';
  // v0.346: daily hunting bonus and the next starter milestone (js/world/drop-pacing.js); hidden when neither applies.
  function dropPacingLine(){const html=globalThis.dropPacingStatusHTML?.()||'';return `<div class="drop-pacing-status" data-drop-pacing${html?'':' hidden'}>${html}</div>`;}

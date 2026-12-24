@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 function view({difficulty=0}={}){
- const ctx={party:{map:0,difficulty},MAPS:[{name:'森林',max:5}],MODES:[{name:'普通'},{name:'困難'}],GEMS:[],ITEM_FORMS:[],
+ const ctx={EmberwildSteps:{wrap(){}},party:{map:0,difficulty},MAPS:[{name:'森林',max:5}],MODES:[{name:'普通'},{name:'困難'}],GEMS:[],ITEM_FORMS:[],
   GAMEPLAY_SETTINGS:{rewards:{ore:{chanceFactor:1,normalChanceByDifficulty:[1,1]}}},
   monsterCatalog:()=>[{id:'slime',name:'史萊姆',mapIndex:0,kind:'normal'},{id:'boss',name:'首領',mapIndex:0,kind:'boss'}],
   configuredDropRules:()=>[{type:'material',name:'限定素材',chanceByDifficulty:[0,.2]},{type:'material',name:'稀有素材',chanceByDifficulty:[.001,.001]}],
