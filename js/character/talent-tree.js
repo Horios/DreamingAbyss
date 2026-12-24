@@ -145,9 +145,9 @@
     try{out=baseBasic.call(this,h,...args);}finally{ctx=previous;}
     manaSurge(h);return out;
   });
-  EmberwildSteps.wrap('castPartySkill','talent-tree',baseCast=>function(h,i,v){
+  EmberwildSteps.wrap('castPartySkill','talent-tree',baseCast=>function(h,id,v){
     if(!party||!isPlayer(h)&&!isCompanion(h))return baseCast.apply(this,arguments);
-    const def=S()?.byId?.(skillIdAt(h.job,'core',i)),c={h,kind:'skill',skillId:def?.id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
+    const c={h,kind:'skill',skillId:id,cleaveUsed:false,lastTarget:null},f=fx(),previous=ctx;
     if(isPlayer(h)){
       if(f.flags.mending&&c.skillId===SKILL.mending){c.mending=true;c.healed=[];c.before=new Map(heroes().map(x=>[x,x.hp]));}
     }

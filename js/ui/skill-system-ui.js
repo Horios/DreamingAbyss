@@ -5,10 +5,12 @@
  const labels={active:'主動',proc:'觸發',support:'主動',passive:'被動'};
  const detail=(sk,h=state)=>EmberwildSecondsUI.detail(sk,h);
 
- // Every skill gets its own glyph by name unless the balance data sets a custom icon (iconType other than auto).
- const NAMED_ICONS={"裂地斬":"swords","堅毅壁壘":"shield","反擊之刃":"repeat","浴血重擊":"droplet","聖鋼裁決":"gavel","不屈戰意":"flame-kindling","狂亂嘲諷":"siren","嘲諷":"megaphone","挑釁":"megaphone","戰吼":"volume-2","守護誓言":"shield-check","破甲怒吼":"shield-off","火焰箭":"flame","冰霜護幕":"shield-half","餘燼爆發":"bomb","奧術汲取":"hand-coins","灼熱射線":"zap","魔力迴響":"radio","變形術":"rabbit","冰霜新星":"snowflake","寒冰箭":"move-right","奧術共鳴":"sparkles","時間凝滯":"hourglass","元素灼印":"stamp","穿透箭":"arrow-right","林間休憩":"tent","連射":"chevrons-right","獵手印記":"crosshair","疾風箭雨":"wind","生命之箭":"heart","冰凍陷阱":"snowflake","變形陷阱":"rabbit","鷹眼指引":"eye","獵手標記":"target","風行庇佑":"feather","聖光審判":"sun","治癒禱言":"heart-plus","慈光禱言":"heart-plus","懲戒":"zap","生命泉源":"heart-pulse","黎明聖印":"sunrise","神聖庇護":"shield-plus","植入恐怖":"ghost","晨光祝福":"sun-medium","聖光庇護":"shield-ellipsis","光明祈願":"sparkle","苦痛蔓延":"skull","攻擊強化":"sword","防禦強化":"shield","治療強化":"heart-handshake","減傷":"shield-minus","重擊":"hammer","火球術":"flame","變形":"rabbit","火球":"flame","狙擊":"crosshair","繩索陷阱":"link","聖光":"sun","治療":"heart-plus","癒合":"bandage","追擊":"chevrons-right","順勢斬":"slash","魔力循環":"refresh-cw","箭雨":"cloud-rain","神聖光牢":"grid-3x3","凝膠緩衝":"droplets","野狼怒吼":"dog","藤蔓纏繞":"sprout","古木之心":"tree-deciduous","毒箭":"droplet","順手牽羊":"coins","喚沙":"wind","石心庇護":"shield-plus","大地震顫":"mountain"};
- function namedIcon(sk){const g=NAMED_ICONS[sk.name];if(!g||sk.iconType&&sk.iconType!=='auto')return '';const tone=sk.type==='passive'?'tone-passive':sk.type==='proc'||sk.adapter?.kind==='proc'?'tone-proc':sk.type==='support'?'tone-support':'tone-active';return `<span class="skill-icon-glyph icon-lucide icon-named ${tone}" data-skill-glyph="${g}" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+g,[],{size:24})}</span>`;}
- function icon(sk){const painted=EmberwildSkillArt.icon(sk);if(painted)return painted;const named=namedIcon(sk);if(named)return named;if(sk.type==='passive')return `<span class="skill-icon-glyph" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor(sk.kind==='debuff'?'skull':'shield')}</span>`;return __EMBERWILD_SKILL_UI.skillIcon(sk.adapter.job,sk.adapter.kind,sk.adapter.index)||`<span class="skill-icon-glyph" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('magic')}</span>`;}
+ // 技能圖以 EmberwildSkillArt 為準；平衡資料指定自訂圖示（iconType 為 custom:…）時改畫該圖示。
+ function icon(sk){return EmberwildSkillArt.icon(sk)||customIcon(sk.iconType);}
+ function customIcon(type){
+  const icons=__EMBERWILD_SKILL_ICONS,definitions=__EMBERWILD_CHARACTER_LEVEL.iconDefinitions(),known=definitions.some(d=>'custom:'+d.id===type),key=known?type:'magic';
+  return `<span class="skill-icon-glyph ${known?'icon-custom':'icon-magic'} tone-${icons.toneByKey[key]||'neutral'}" aria-hidden="true" style="display:inline-grid;vertical-align:middle;margin-right:6px">${icons.svgFor(key,definitions)}</span>`;
+ }
  function stage(sk,h){return sk.requiresAdvanced||sk.sources.some(s=>s.type==='advanced')||S.system().classRules.find(r=>r.job===h.job)?.advanced.some(r=>r.skillId===sk.id)?'職業':'職業';}
  const questItems=q=>[...(q.rewards?.items||[]),...q.stages.flatMap(s=>s.rewards.items)];
  function routes(sk,h){

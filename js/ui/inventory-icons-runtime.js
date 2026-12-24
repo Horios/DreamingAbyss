@@ -19,11 +19,10 @@
     const svg=__EMBERWILD_SKILL_ICONS.svgFor(!type||type==='auto'?fallback:type,customIcons,{...options,color});
     return color?'<span style="display:inline-flex;color:'+color+'">'+svg+'</span>':svg;
   };
-  globalThis.__EMBERWILD_ICON_COLOR=(kind,key)=>EmberwildIconColors.resolve(rowFor(kind,key));
   globalThis.__EMBERWILD_ITEM_DETAILS=(kind,key)=>rowFor(kind,key);
   globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY=g=>EmberwildTokens.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:gearKey(g)};
   globalThis.__EMBERWILD_ITEM_NAME=(kind,key,fallback)=>rowFor(kind,key)?.displayName||fallback;
-  globalThis.__EMBERWILD_CAN_SELL=(kind,key)=>kind==='material'&&key==='粉塵'?false:rowFor(kind,key)?.saleEnabled??(!['gem','skill'].includes(kind)&&!String(key).startsWith('companion-ticket-'));
+  globalThis.__EMBERWILD_CAN_SELL=(kind,key)=>kind==='material'&&key==='粉塵'?false:rowFor(kind,key)?.saleEnabled??(kind!=='gem'&&!String(key).startsWith('companion-ticket-'));
   globalThis.__EMBERWILD_CAN_SELL_GEAR=g=>{const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g);return globalThis.__EMBERWILD_CAN_SELL(id.kind,id.key);};
   EmberwildSteps.wrap('gearName','inventory-icons-runtime',baseGearName=>function(g){const out=baseGearName(g),id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g);return globalThis.__EMBERWILD_ITEM_NAME(id.kind,id.key,out);});
   EmberwildSteps.wrap('equipmentDisplayName','inventory-icons-runtime',baseGearDisplay=>function(g){if(EmberwildTokens.isToken(g))return baseGearDisplay(g);const id=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY(g),name=lookup.get(id.kind+':'+id.key)?.displayName;return name?'+'+(g.plus||0)+' '+name:baseGearDisplay(g);});

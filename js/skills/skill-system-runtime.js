@@ -111,8 +111,8 @@
   }
   if(first)for(const row of system.classRules.find(r=>r.job===h.job).initial){const sk=byId.get(row.skillId),n=slots.active.indexOf(null);if(sk.type==='active'&&n>=0&&!seen.has(sk.id)&&learned(h,sk)){slots.active[n]=sk.id;seen.add(sk.id);}}
   h.skillLoadout=slots;
-  h.skills=Object.fromEntries(CLASSES[h.job].skills.map((_,i)=>skillIdAt(h.job,'core',i)).filter(id=>learned(h,byId.get(id))).map(id=>[id,1]));
-  h.supportLevels=Object.fromEntries(SUPPORT[h.job].map((_,i)=>skillIdAt(h.job,'support',i)).filter(id=>learned(h,byId.get(id))).map(id=>[id,1]));
+  h.skills=Object.fromEntries(CLASSES[h.job].skills.map(coreSkillId).filter(id=>learned(h,byId.get(id))).map(id=>[id,1]));
+  h.supportLevels=Object.fromEntries(SUPPORT[h.job].map(sk=>sk.id).filter(id=>learned(h,byId.get(id))).map(id=>[id,1]));
   h.passiveEnabled??={};for(const sk of system.definitions)if(sk.type==='passive'&&learned(h,sk)&&!Object.hasOwn(h.passiveEnabled,sk.id))h.passiveEnabled[sk.id]=true;
   h.sockets={};return projectHero(h);
  }

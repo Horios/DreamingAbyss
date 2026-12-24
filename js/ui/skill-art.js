@@ -6,101 +6,44 @@
   const VERSION='20261215-v0325';
   const BASE='data/art/skills/';
 
-  const NAME_ART={
-    // Warrior / Guardian
-    '裂地斬':'sk_cleave',
-    '堅毅壁壘':'sk_bastion',
-    '反擊之刃':'sk_riposte',
-    '浴血重擊':'sk_blood_strike',
-    '聖鋼裁決':'sk_steel_judgment',
-    '不屈戰意':'sk_unyielding',
-    '狂亂嘲諷':'sk_frenzied_taunt',
-    '嘲諷':'sk_taunt',
-    '挑釁':'sk_taunt',
-    '減傷':'sk_guard',
-    '重擊':'sk_heavy_strike',
-    '戰吼':'sk_war_cry',
-    '守護誓言':'sk_vow_guard',
-    '破甲怒吼':'sk_sunder_roar',
-    '順勢斬':'sk_cleave_sweep',
-    '追擊':'sk_pursuit',
-    '攻擊強化':'sk_atk_boost',
-    '老兵喘息':'sk_veteran_respite',
-
-    // Mage
-    '火焰箭':'sk_fire_bolt',
-    '冰霜護幕':'sk_frost_veil',
-    '餘燼爆發':'sk_ember_burst',
-    '奧術汲取':'sk_arcane_siphon',
-    '灼熱射線':'sk_scorching_ray',
-    '魔力迴響':'sk_mana_echo',
-    '變形術':'sk_polymorph',
-    '變形':'sk_polymorph',
-    '冰霜新星':'sk_frost_nova',
-    '寒冰箭':'sk_ice_bolt',
-    '火球術':'sk_fireball',
-    '火球':'sk_fireball',
-    '奧術共鳴':'sk_arcane_resonance',
-    '時間凝滯':'sk_time_stasis',
-    '元素灼印':'sk_elemental_brand',
-    '魔力循環':'sk_mana_cycle',
-
-    // Ranger / Archer
-    '穿透箭':'sk_pierce_arrow',
-    '林間休憩':'sk_forest_rest',
-    '連射':'sk_rapid_shot',
-    '獵手印記':'sk_hunter_mark',
-    '疾風箭雨':'sk_gale_volley',
-    '生命之箭':'sk_life_arrow',
-    '冰凍陷阱':'sk_frost_trap',
-    '變形陷阱':'sk_polymorph_trap',
-    '狙擊':'sk_snipe',
-    '繩索陷阱':'sk_snare_trap',
-    '箭雨':'sk_arrow_rain',
-    '鷹眼指引':'sk_eagle_eye',
-    '獵手標記':'sk_hunter_tag',
-    '風行庇佑':'sk_wind_blessing',
-    '防禦強化':'sk_def_boost',
-    '治療強化':'sk_heal_boost',
-
-    // Cleric / Priest
-    '聖光審判':'sk_holy_judgment',
-    '治癒禱言':'sk_healing_prayer',
-    '慈光禱言':'sk_healing_prayer',
-    '懲戒':'sk_smite',
-    '生命泉源':'sk_life_spring',
-    '黎明聖印':'sk_dawn_seal',
-    '神聖庇護':'sk_divine_aegis',
-    '植入恐怖':'sk_dread',
-    '聖光':'sk_holy_light',
-    '治療':'sk_heal',
-    '癒合':'sk_mend',
-    '神聖光牢':'sk_holy_prison',
-    '復活':'sk_revive',
-    '晨光祝福':'sk_morning_blessing',
-    '聖光庇護':'sk_light_shelter',
-    '光明祈願':'sk_radiant_wish',
-    '苦痛蔓延':'sk_agony_spread',
-
-    // Monster / Equipment / Companion
-    '凝膠緩衝':'sk_gel_guard',
-    '野狼怒吼':'sk_wolf_howl',
-    '藤蔓纏繞':'sk_vine_entangle',
-    '纏藤':'sk_vine_entangle',
-    '修復凝膠':'sk_gel_mending',
-    '古木之心':'sk_ancient_heart',
-    '召喚樹精':'sk_summon_treant',
-    '毒箭':'sk_poison_arrow',
-    '順手牽羊':'sk_pickpocket',
-    '喚沙':'sk_sand_call',
-    '石心庇護':'sk_stone_heart',
-    '大地震顫':'sk_earth_tremor'
+  // 技能 id → 圖檔。沒列在這裡的新技能依名稱關鍵字與屬性挑選。
+  const SKILL_ART={
+    'warrior-unyielding':'sk_unyielding',
+    'warrior-armor-break-roar':'sk_sunder_roar',
+    'mage-searing-ray':'sk_scorching_ray',
+    'archer-freeze-trap':'sk_frost_trap',
+    'priest-healing-prayer':'sk_healing_prayer',
+    'irene-mercy-prayer':'sk_healing_prayer',
+    'irene-sanctuary':'sk_divine_aegis',
+    'lorne-veteran-respite':'sk_veteran_respite',
+    'warrior-taunt':'sk_taunt',
+    'warrior-heavy-strike':'sk_heavy_strike',
+    'mage-fireball':'sk_fireball',
+    'mage-curse':'sk_shadow_claw',
+    'archer-multishot':'sk_rapid_shot',
+    'priest-holy-light':'sk_holy_light',
+    'tutorial_echo':'sk_pursuit',
+    'archer-arrow-rain':'sk_arrow_rain',
+    'priest-holy-prison':'sk_holy_prison',
+    'wolf-double-bite':'sk_wolf_howl',
+    'living-core-renewal':'sk_vine_entangle',
+    'gel-mending':'sk_gel_mending',
+    'ancient-heart-revival':'sk_ancient_heart',
+    'lorne-provoke':'sk_taunt',
+    'irene-resurrection':'sk_revive',
+    'boss-summon-treants':'sk_summon_treant',
+    'boss-entangle':'sk_vine_entangle',
+    'venom-arrow':'sk_poison_arrow',
+    'pickpocket':'sk_pickpocket',
+    'sand-call':'sk_sand_call',
+    'boss-earth-tremor':'sk_earth_tremor',
+    'stone-heart-shield':'sk_stone_heart'
   };
 
   function resolveFile(sk){
     if(!sk)return 'sk_active_strike';
+    if(SKILL_ART[sk.id])return SKILL_ART[sk.id];
     const name=String(sk.name||'').trim();
-    if(name&&NAME_ART[name])return NAME_ART[name];
     // Keyword fallbacks for any newly added or localized skills
     if(/火|焰|燼|燃|炎/.test(name))return 'sk_fireball';
     if(/冰|霜|寒|凍/.test(name))return 'sk_frost_nova';
@@ -150,21 +93,5 @@
     return imgHTML(resolveFile(sk),toneOf(sk),inline);
   }
 
-  function renderLegacySkillIcon(job,kind,index){
-    const raw=kind==='core'?globalThis.CLASSES?.[job]?.skills?.[index]:kind==='support'?globalThis.SUPPORT?.[job]?.[index]:null;
-    if(!raw)return '';
-    const meta=kind==='core'?__EMBERWILD_CHARACTER_LEVEL.coreMeta(job,skillIdAt(job,'core',index)):raw;
-    if(hasCustomEditorSvg(meta))return '';
-    const name=kind==='core'?raw[0]:raw.name;
-    const type=kind==='core'?(raw[1]==='proc'?'proc':'active'):'support';
-    return imgHTML(resolveFile({name,type,element:raw?.element}),toneOf({type}),true);
-  }
-
-  globalThis.EmberwildSkillArt={
-    version:VERSION,
-    resolve:resolveFile,
-    icon:renderSkillIcon,
-    skillIconFor:renderLegacySkillIcon,
-    files:NAME_ART
-  };
+  globalThis.EmberwildSkillArt={icon:renderSkillIcon};
 })();

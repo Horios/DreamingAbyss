@@ -121,8 +121,8 @@
     delete h.stats;delete h.ap;delete h.sp;
     delete h.mastery;
     syncHeroSkillArrays(h);
-    h.skills=Object.fromEntries(CLASSES[h.job].skills.map((sk,i)=>[skillIdAt(h.job,'core',i),Number(plan.core.includes(poolId(sk))&&levelRequirementMet(h,sk[2])&&skillAllowedForPartner(h,sk[6]))]).filter(([,n])=>n>0));
-    h.supportLevels=Object.fromEntries(SUPPORT[h.job].map((sk,i)=>[skillIdAt(h.job,'support',i),Number(plan.support.includes(sk.id)&&levelRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk))]).filter(([,n])=>n>0));
+    h.skills=Object.fromEntries(CLASSES[h.job].skills.map(sk=>[coreSkillId(sk),Number(plan.core.includes(poolId(sk))&&levelRequirementMet(h,sk[2])&&skillAllowedForPartner(h,sk[6]))]).filter(([,n])=>n>0));
+    h.supportLevels=Object.fromEntries(SUPPORT[h.job].map(sk=>[sk.id,Number(plan.support.includes(sk.id)&&levelRequirementMet(h,sk.level)&&skillAllowedForPartner(h,sk))]).filter(([,n])=>n>0));
     const learnedCore=(list,type)=>list.filter(id=>skillLevel(h,'core',id)&&coreSkillById(h.job,id)?.[1]===type);
     h.active=learnedCore(plan.active,'active').slice(0,2);
     while(h.active.length<2)h.active.push(null);
