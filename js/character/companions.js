@@ -69,7 +69,6 @@
     return out;
   }
   let plans=DEFAULT_PLANS.map(p=>checkPlan(p,{lenient:true})),config=Model.defaults(CLASSES,GAMEPLAY_SETTINGS),passiveDefinitions=Passive.normalize();
-  try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companions)plans=parsePlans(saved.companions,saved);if(saved){config=Model.normalizeSettings(saved.companionSettings,saved.classes||CLASSES,saved.balanceSettings||GAMEPLAY_SETTINGS);passiveDefinitions=Passive.normalize(saved.passiveDefinitions);}}catch(e){console.warn('夥伴平衡設定無法載入，使用內建角色',e);}
   const byId=()=>new Map(plans.map(p=>[p.id,p]));
   function companionPlan(h){const current=byId().get(h?.companionId);return current?.job===h?.job?current:party?.companionProfiles?.[h?.companionId]?.job===h?.job?party.companionProfiles[h.companionId]:null;}
   // Installed skill systems are immutable (their id/position maps are built once), so keep each one's
@@ -333,10 +332,9 @@
     const source=prepareSkillDocument(input),definitions=Passive.normalize(source.passiveDefinitions),next=parsePlans(source.companions,{...source,passiveDefinitions:definitions});
     const result=originalValidateBalance(source);result.companionSkillVersion=1;result.companionNameVersion=1;result.companions=next.map(p=>refsToIds(p,source.classes,source.supportSkills));result.passiveDefinitions=definitions;result.companionSettings=Model.normalizeSettings(source.companionSettings,result.classes,result.balanceSettings||GAMEPLAY_SETTINGS);validatePartnerSkills(result);return result;
   });
-  EmberwildSteps.wrap('applyBalanceConfig','companions',originalApplyBalance=>function(input,{persist=true}={}){
-    const checked=validateBalanceConfig(input);originalApplyBalance(checked,{persist:false});plans=checked.companions.map(p=>refsToRuntime(p,checked.classes,checked.supportSkills));config=checked.companionSettings;passiveDefinitions=checked.passiveDefinitions;installPartnerSkills(checked);
+  EmberwildSteps.wrap('applyBalanceConfig','companions',originalApplyBalance=>function(input){
+    const checked=validateBalanceConfig(input);originalApplyBalance(checked);plans=checked.companions.map(p=>refsToRuntime(p,checked.classes,checked.supportSkills));config=checked.companionSettings;passiveDefinitions=checked.passiveDefinitions;installPartnerSkills(checked);
     if(party){ensureRoster(party);for(const h of party.members){applyPlan(h);cleanPartnerSkillSlots(h);}save();}
-    if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state)render();
   });
   EmberwildSteps.wrap('exportableBalance','companions',originalExportBalance=>function(){const doc=originalExportBalance();doc.companionSkillVersion=1;doc.companionNameVersion=1;doc.companions=copy(plans).map(p=>refsToIds(p));doc.passiveDefinitions=copy(passiveDefinitions);doc.companionSettings=copy(config);for(let j=0;j<doc.classes.length;j++)for(const row of doc.classes[j].skills)row.partnerId=coreRowFor(j,row.id)?.[6]?.partnerId??null;doc.notes=[...(doc.notes||[]),'companions 每位角色使用單一 name 與獨立技能池；core/support 為夥伴專屬技能，達到需求人物等級後自動學會；active/proc 依順序配置，可個別啟用或禁用並保存。passives 引用該夥伴的 passiveDefinitions，達到 requiredLevel 且啟用後常駐生效、不占技能槽。'];return doc;});

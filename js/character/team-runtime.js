@@ -206,27 +206,26 @@
   // Re-enter the final adapters without staging a build or committing another save.
   function restoreRules(doc){const previous=resettingBalance;resettingBalance=true;try{applyBalanceConfig(doc,{persist:false});}finally{resettingBalance=previous;}}
   function rollbackDocument(){const S=globalThis.__EMBERWILD_SKILLS,doc=S?S.exportBeforeApply(exportableBalance):exportableBalance();return globalThis.EmberwildInventoryIcons?.migrateDescriptions?.(doc,{hydrate:true})||doc;}
-  EmberwildSteps.wrap('applyBalanceConfig','team-runtime',balanceBase=>function(input,{persist=true}={}){
+  EmberwildSteps.wrap('applyBalanceConfig','team-runtime',balanceBase=>function(input){
     if(party&&!safe())return false;
     const d=validateBalanceConfig(input);
     // Earlier reset snapshots precede the later stock skills/status modules.
     // Validate the completed reset once the full existing reset chain returns.
-    if(resettingBalance){balanceBase(d,{persist:false});applyRules(d);return d;}
+    if(resettingBalance){balanceBase(d);applyRules(d);return d;}
     capture();
     // Inner importers need descriptions hydrated from the exported icon catalogue.
-    const refundedGems=[],next=stageBalanceBuild(d,refundedGems),before=rollbackDocument(),previousBuild=build()?copy(build()):null,previousCache=localStorage.getItem(BALANCE_KEY),previousSuppress=suppressSave;
+    const refundedGems=[],next=stageBalanceBuild(d,refundedGems),before=rollbackDocument(),previousBuild=build()?copy(build()):null,previousSuppress=suppressSave;
     const previousGems=party?copy(player().gems):null;
     const previousMarket=party?.market===undefined?undefined:copy(party.market);
     const battle=party?{heroes:party.members.map(h=>({hp:h.hp,shield:h.shield,potion:h.healPotionCooldownRemaining||0})),actors:copy(actorCooldowns),supports:copy(supportCooldowns),clock:partyClock}:null;
     try{
-      suppressSave=true;balanceBase(d,{persist:false});applyRules(d);
+      suppressSave=true;balanceBase(d);applyRules(d);
       if(next){
         party.buildSystem=next;
         for(const type of refundedGems)player().gems[type]++;
         for(const p of next.plans)if(p.job!==null)p.equipped=p.equipped.map((id,i)=>{const g=findGear(id);return g&&gearWearableJobs(g).includes(p.job)&&gearEquipPositions(g).includes(i)?id:null;});
         apply(plan());capture();resetBattleState();
       }
-      if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
       suppressSave=previousSuppress;if(next&&save()===false)throw Error('無法儲存隊伍與平衡設定');
       if(party)render();return d;
     }catch(e){
@@ -236,7 +235,6 @@
         if(previousBuild){party.buildSystem=previousBuild;apply(plan());}
         if(party){if(previousGems)player().gems=previousGems;if(previousMarket===undefined)delete party.market;else party.market=previousMarket;}
         if(battle){party.members.forEach((h,i)=>{h.hp=battle.heroes[i].hp;h.shield=battle.heroes[i].shield;h.healPotionCooldownRemaining=battle.heroes[i].potion;});actorCooldowns=battle.actors;supportCooldowns=battle.supports;partyClock=battle.clock;}
-        if(persist){if(previousCache===null)localStorage.removeItem(BALANCE_KEY);else localStorage.setItem(BALANCE_KEY,previousCache);}
       }
       finally{suppressSave=previousSuppress;}
       throw e;
@@ -260,6 +258,6 @@
   };
   function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],at=x=>x.mapId==null?-1:(()=>{const i=MAPS.findIndex((_,k)=>globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[k]?.id===x.mapId);return i<0?9999:i;})(),mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(at(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(at(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(at(x))+'裝備 ×'+x.quantity));return parts;}
   globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockMissing,unlockSummary,coreRule,supportRule,settings:()=>copy(cfg),validateBuild,resetBattleState};
-  try{const d=M.normalizeDocument(JSON.parse(balanceSourceText()||'null')||EmberwildSteps.below('exportableBalance','team-runtime')());applyRules(d);Object.assign(GAMEPLAY_SETTINGS.progression.starting,d.balanceSettings.progression.starting);delete GAMEPLAY_SETTINGS.progression.levelRewards;GAMEPLAY_SETTINGS.meta.teamBuildVersion=M.VERSION;
+  try{const d=M.normalizeDocument(EmberwildSteps.below('exportableBalance','team-runtime')());applyRules(d);Object.assign(GAMEPLAY_SETTINGS.progression.starting,d.balanceSettings.progression.starting);delete GAMEPLAY_SETTINGS.progression.levelRewards;GAMEPLAY_SETTINGS.meta.teamBuildVersion=M.VERSION;
   }catch(e){console.warn('隊伍方案載入失敗',e);}
 })();

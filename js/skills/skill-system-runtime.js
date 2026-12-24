@@ -120,10 +120,10 @@
  function applyMetadata(){for(const r of system.classRules)if(r.description)CLASSES[r.job].desc=r.description;for(const sk of system.definitions)for(const a of M.adapters(sk)){if(a.kind==='core'&&CLASSES[a.job]?.skills[a.index])Object.assign(CLASSES[a.job].skills[a.index][6],copy(sk),{sharedId:sk.adapters?sk.id+'-job-'+CLASSES[a.job].id:sk.id,requiresAdvanced:false});else if(a.kind==='support'&&SUPPORT[a.job]?.[a.index])Object.assign(SUPPORT[a.job][a.index],copy(sk));}}
  EmberwildSteps.wrap('validateBalanceConfig','skill-system-runtime',baseValidate=>function(input){const d=M.normalizeDocument(input),out=baseValidate(d);out.skillSystem=copy(d.skillSystem);return out;});
  EmberwildSteps.wrap('exportableBalance','skill-system-runtime',baseExport=>function(){const d=baseExport();d.skillSystem=copy(exportSystem||system);d.balanceSettings.meta.skillSystemVersion=M.VERSION;return M.project(d);});
- EmberwildSteps.wrap('applyBalanceConfig','skill-system-runtime',baseApply=>function(input,options={}){
+ EmberwildSteps.wrap('applyBalanceConfig','skill-system-runtime',baseApply=>function(input){
   const d=M.normalizeDocument(input),old=system,previous=previousSystem;
   install(d.skillSystem);previousSystem=old;
-  try{const out=baseApply(d,{...options,persist:false});if(out===false){install(old);return false;}applyMetadata();refreshAll();if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return {...out,skillSystem:copy(system)};}catch(e){if(old)install(old);throw e;}finally{previousSystem=previous;}
+  try{const out=baseApply(d);if(out===false){install(old);return false;}applyMetadata();refreshAll();return {...out,skillSystem:copy(system)};}catch(e){if(old)install(old);throw e;}finally{previousSystem=previous;}
  });
  EmberwildSteps.wrap('coreSkillAvailableToHero','skill-system-runtime',baseCoreAvailable=>function(j,id,h=state){const sk=byId.get(id);return sk?learned(h,sk):baseCoreAvailable(j,id,h);});
  const LV=__EMBERWILD_CHARACTER_LEVEL,oldCoreMissing=LV.coreMissingRequirements,oldSupportMissing=LV.supportMissingRequirements;

@@ -104,7 +104,7 @@ EmberwildSteps.wrap('validateBalanceConfig','equipment-stat-source',equipmentFor
   return data;
 });
 
-EmberwildSteps.wrap('applyBalanceConfig','equipment-stat-source',equipmentCleanupApplyBalanceConfig=>function(input,options={}){const result=equipmentCleanupApplyBalanceConfig(input,options);normalizeAllEquipmentForms();migrateCurrentEquipmentMana();if(state)render();return result;});
+EmberwildSteps.wrap('applyBalanceConfig','equipment-stat-source',equipmentCleanupApplyBalanceConfig=>function(input){const result=equipmentCleanupApplyBalanceConfig(input);normalizeAllEquipmentForms();migrateCurrentEquipmentMana();if(state)render();return result;});
 EmberwildSteps.wrap('exportableBalance','equipment-stat-source',equipmentCleanupExportableBalance=>function(){normalizeAllEquipmentForms();const data=equipmentCleanupExportableBalance();data.balance=cloneBalance(GAME_BALANCE);data._reference=balanceReference();data.notes=[...(data.notes||[]),'equipmentForms.fixedEffects 為每件基底裝備的 1～5 條固定屬性；武器攻擊屬性唯一來源為 basicElement。舊 element 僅在匯入時轉換為 basicElement，隨即移除。','主動技能同時受秒數冷卻、共同行動間隔與 MP 限制；equipmentForms.mana 可設定額外魔力、每秒恢復與消耗減免。已轉換的舊裝備能力維持原值。','balance.affixes 可直接調整品質機率、詞條倍率、攻擊%與洗鍊成本；_reference 僅為欄位說明。'];return data;});
 
 EmberwildSteps.wrap('loadParty','equipment-stat-source',equipmentCleanupLoadParty=>function(data){const out=equipmentCleanupLoadParty(data);normalizeAllEquipmentForms();migrateCurrentEquipmentMana();stripLegacyManaState();return out;});
@@ -182,11 +182,7 @@ rewardGroupKill=function(e){
 
 // Settings are normalized again after the validation steps above.
 EmberwildSteps.wrap('validateBalanceConfig','equipment-basic-element',update12FinalValidate=>function(input){const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);const out=update12FinalValidate(copy);out.balanceSettings=copy.balanceSettings;return out;}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}});
-const UPDATE12_DEFAULT_BALANCE=JSON.parse(JSON.stringify(typeof UPDATE11_DEFAULT_BALANCE!=='undefined'?UPDATE11_DEFAULT_BALANCE:exportableBalance()));
-UPDATE12_DEFAULT_BALANCE.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS_DEFAULTS);
 
-// Re-apply the saved balance once after all compatibility layers exist, so balanceSettings also controls this session.
-try{const raw=balanceSourceText();if(raw)applyBalanceConfig(JSON.parse(raw),{persist:false});else{GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}}catch(e){console.warn('擴充平衡設定載入失敗，使用預設值',e);GAMEPLAY_SETTINGS=normalizeGameplaySettings();globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();}
 
 // Controls and summaries show the live balance settings.
 
@@ -201,5 +197,4 @@ EmberwildSteps.wrap('battleView','equipment-stat-source',update12BattleViewConsi
 (()=>{
  GAMEPLAY_SETTINGS_DEFAULTS.equipment.dropLevelGap={enabled:true,freeLevels:5,penaltyPerLevel:.4,minimumMultiplier:.05};
  EmberwildSteps.wrap('validateGameplaySettings','equipment-stat-source',validateBase=>function(input){const cfg=validateBase(input),v=cfg.equipment.dropLevelGap;if(typeof v.enabled!=='boolean'||!Number.isFinite(v.freeLevels)||v.freeLevels<0||!Number.isFinite(v.penaltyPerLevel)||v.penaltyPerLevel<0||!Number.isFinite(v.minimumMultiplier)||v.minimumMultiplier<0||v.minimumMultiplier>1)throw Error('裝備掉落等級差設定無效');return cfg;});
- GAMEPLAY_SETTINGS=normalizeGameplaySettings(GAMEPLAY_SETTINGS);
 })();

@@ -174,15 +174,14 @@
   }
 
   // Preserve stable IDs from imported balance data even though the compact runtime array itself is positional.
-  EmberwildSteps.wrap('applyBalanceConfig','shared-skill-runtime',applyBase=>function(input,options={}){
+  EmberwildSteps.wrap('applyBalanceConfig','shared-skill-runtime',applyBase=>function(input){
     const prepared=validateSharedSkillInput(prepareSharedSkillInput(input));
     const ids=(prepared?.classes||[]).map((c,job)=>(c.skills||[]).map((sk,i)=>sk?.id||`job${job}-core${i}`));
     const scopes=(prepared?.classes||[]).map(c=>(c.skills||[]).map(sk=>SHARED_USAGE_SCOPES.has(sk?.usageScope)?sk.usageScope:'character'));
-    const persist=options?.persist!==false,out=applyBase(prepared,{...options,persist:false});
+    const out=applyBase(prepared);
     for(let job=0;job<ids.length;job++)for(let i=0;i<ids[job].length;i++){const sk=CLASSES[job]?.skills?.[i];if(sk){sk[6]??={};sk[6].sharedId=ids[job][i];sk[6].usageScope=scopes[job][i];}}
     if(typeof syncAllHeroSkillArrays==='function')syncAllHeroSkillArrays();
     if(party?.members)for(const h of party.members)cleanHeroSkillSlots(h);else cleanHeroSkillSlots(state);
-    if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
   });
   for(const cls of CLASSES)for(const sk of cls.skills){sk[6]??={};sk[6].sharedId??=sk[6].id;sk[6].usageScope??='character';}

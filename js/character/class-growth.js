@@ -1,9 +1,8 @@
 
 (()=>{
   const copy=value=>JSON.parse(JSON.stringify(value));
-  let savedClasses=null;try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.schema===BALANCE_SCHEMA)savedClasses=saved.classes;}catch{}
   // Classes only have fixed initial stats; per-level growth (growthPerLevel/growthSteps) in older documents is dropped.
-  CLASSES.forEach((cls,job)=>{const d=EmberwildProgression.defaults.classes[job],legacy=!!savedClasses?.[job];cls.initialStats??=legacy?classInitial(cls,job):copy(d.initialStats);delete cls.growthPerLevel;delete cls.growthSteps;});
+  CLASSES.forEach((cls,job)=>{const d=EmberwildProgression.defaults.classes[job];cls.initialStats??=copy(d.initialStats);delete cls.growthPerLevel;delete cls.growthSteps;});
   function classInitial(cls,job){
     const own=cls?.initialStats||{};
     return {
@@ -25,14 +24,13 @@
     for(const [job,cls] of (input?.classes||[]).entries())if(cls?.initialStats!==undefined)out.classes[job].initialStats={...cls.initialStats};
     return out;
   });
-  EmberwildSteps.wrap('applyBalanceConfig','class-growth',classStatsApplyBase=>function(input,{persist=true}={}){
-    const checked=validateBalanceConfig(input),out=classStatsApplyBase(checked,{persist:false});
+  EmberwildSteps.wrap('applyBalanceConfig','class-growth',classStatsApplyBase=>function(input){
+    const checked=validateBalanceConfig(input),out=classStatsApplyBase(checked);
     for(const [job,cls] of checked.classes.entries())for(const field of ['initialStats']){
       if(cls[field]===undefined)delete CLASSES[job][field];else CLASSES[job][field]=copy(cls[field]);
       if(field==='initialStats'&&cls[field])for(const key of ['hp','atk','def'])CLASSES[job][key]=cls[field][key];
     }
     if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
-    if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     return out;
   });
   EmberwildSteps.wrap('exportableBalance','class-growth',classStatsExportBase=>function(){

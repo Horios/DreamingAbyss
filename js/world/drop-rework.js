@@ -30,7 +30,7 @@
       return out;
     });
   }
-  const migrated=base=>function(input,...args){return base.call(this,D.migrateDocument(input),...args);};
+  const migrated=base=>input=>base(D.migrateDocument(input));
   EmberwildSteps.wrap('validateBalanceConfig','drop-rework',migrated);
   EmberwildSteps.wrap('applyBalanceConfig','drop-rework',migrated);
 

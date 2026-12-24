@@ -47,7 +47,7 @@
     if(missing.length)throw Error('導覽列表缺少頁籤：'+missing.join('、'));
     return {version:VERSION,groups};
   }
-  let design=normalize(JSON.parse(balanceSourceText()||'null')?.navigation),openState=new Map();
+  let design=normalize(),openState=new Map();
   function orderedGroups(){return design.groups;}
   function storyType(){return globalThis.currentStoryCategory?.()||'main';}
   function active(page,current){
@@ -144,9 +144,8 @@
 
   EmberwildSteps.wrap('exportableBalance','navigation-tree',exportBase=>function(){return {...exportBase(),navigation:copy(design)};});
   EmberwildSteps.wrap('validateBalanceConfig','navigation-tree',validateBase=>function(input){const doc=validateBase(input);doc.navigation=normalize(input?.navigation);return doc;});
-  EmberwildSteps.wrap('applyBalanceConfig','navigation-tree',applyBase=>function(input,options={}){
-    const doc=validateBalanceConfig(input),result=applyBase(doc,options);design=copy(doc.navigation);openState=new Map();
-    if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
+  EmberwildSteps.wrap('applyBalanceConfig','navigation-tree',applyBase=>function(input){
+    const doc=validateBalanceConfig(input),result=applyBase(doc);design=copy(doc.navigation);openState=new Map();
     if(state)render();return result;
   });
 })();

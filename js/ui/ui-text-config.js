@@ -50,19 +50,14 @@ EmberwildSteps.wrap('validateBalanceConfig','ui-text-config',uiTextValidateBase=
   const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
   const out=uiTextValidateBase(copy);out.uiText=copy.uiText;return out;
 });
-EmberwildSteps.wrap('applyBalanceConfig','ui-text-config',uiTextApplyBase=>function(input,{persist=true}={}){
+EmberwildSteps.wrap('applyBalanceConfig','ui-text-config',uiTextApplyBase=>function(input){
   const copy=JSON.parse(JSON.stringify(input));copy.uiText=normalizeUIText(copy.uiText);
   const nextText=structuredClone(copy.uiText);
-  const result=uiTextApplyBase(copy,{persist:false});
+  const result=uiTextApplyBase(copy);
   UI_TEXT=nextText;
-  if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
   render();
   return result;
 });
-try{
-  const saved=balanceSourceText();
-  if(saved){const parsed=JSON.parse(saved);UI_TEXT=normalizeUIText(parsed.uiText);}
-}catch(e){console.warn('介面文字載入失敗，改用預設文字',e);UI_TEXT=structuredClone(UI_TEXT_DEFAULTS);}
 
 // Compact master-detail equipment inventory. Keep the existing filters and
 // equipment actions, but show a dense selectable list at left and one detailed

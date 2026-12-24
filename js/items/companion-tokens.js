@@ -111,7 +111,7 @@
   function syncTokens(){if(!party)return;for(const g of state.bag.filter(M.isToken)){const d=config.catalog.find(x=>x.id===g.tokenId);if(d){g.snapshot=copy(d);g.name=d.name;}}for(const h of party.members.filter(companion)){const g=findGear(h.tokenId);if(g&&!M.canEquip(g,h))h.tokenId=null;}}
   EmberwildSteps.wrap('validateBalanceConfig','companion-tokens',baseValidate=>function(input){const next=M.normalize(input?.companionTokens),out=baseValidate(input);for(const d of [next.drop,...next.catalog.map(x=>x.drop)])if(d.maps.some(i=>!out.balanceSettings.maps.catalog[i])||d.monsters.some(id=>!out.balanceSettings.monsters.catalog.some(m=>m.id===id)))throw Error('信物掉落指定了不存在的地圖或怪物');out.companionTokens=next;return out;});
   EmberwildSteps.wrap('exportableBalance','companion-tokens',baseExport=>function(){const out=baseExport();out.companionTokens=copy(config);out.companions=out.companions.map(p=>{const d=EmberwildCompanions.definition(p,out.classes,out.balanceSettings);return {...p,...d,equipmentInternalized:1};});return out;});
-  EmberwildSteps.wrap('applyBalanceConfig','companion-tokens',baseApply=>function(input,{persist=true}={}){const full=validateBalanceConfig(input),next=M.normalize(full.companionTokens),out=baseApply(full,{persist:false});config=next;syncTokens();clear();if(state){for(const h of party.members)withHero(h,clampVitals);save();render();}if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;});
+  EmberwildSteps.wrap('applyBalanceConfig','companion-tokens',baseApply=>function(input){const full=validateBalanceConfig(input),next=M.normalize(full.companionTokens),out=baseApply(full);config=next;syncTokens();clear();if(state){for(const h of party.members)withHero(h,clampVitals);save();render();}return out;});
   function equipToken(id,key){
     const h=partyMember(key),g=findGear(id);if(!companion(h)||!M.canEquip(g,h)||gearWearer(id)&&gearWearer(id)!==h)return false;
     // During an encounter the change is saved now and applies from the next encounter (EmberwildBattleConfiguration freezes tokenId).
@@ -131,7 +131,6 @@
   EmberwildSteps.wrap('gearDesc','companion-tokens',baseDesc=>function(g){return M.isToken(g)?tokenStatsText(g):baseDesc(g);});
   for(const name of ['reroll','autoReroll','setAffixLock'])EmberwildSteps.wrap(name,'companion-tokens',base=>function(id,...args){if(M.isToken(findGear(id)))return toast('信物使用固定複合屬性');return base(id,...args);});
   EmberwildSteps.wrap('enhance','companion-tokens',baseEnhance=>function(id){const h=gearWearer(id),out=baseEnhance(id);if(h)withHero(h,clampVitals);return out;});
-  try{const saved=JSON.parse(balanceSourceText()||'null');if(saved?.companionTokens)config=M.normalize(saved.companionTokens);}catch(e){console.warn('信物設定載入失敗',e);}
   // UI is below so all controls use the same validated mutations above.
   function tokenStatsText(g){
     // Merge identical stat targets after quality and enhancement scaling.

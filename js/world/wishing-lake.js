@@ -2,8 +2,8 @@
 (()=>{
  'use strict';
  const M=EmberwildWishingLake,copy=x=>JSON.parse(JSON.stringify(x));
- let design=M.normalize(JSON.parse(balanceSourceText()||'null')?.wishingLake,exportableBalance()),busy=false,selection='',quantity=0,lastHTML='';
- const doc=()=>exportableBalance(),stock=()=>globalThis.__EMBERWILD_INVENTORY_STOCK;
+ let design=null,busy=false,selection='',quantity=0,lastHTML='';
+ const doc=()=>currentBalance(),stock=()=>globalThis.__EMBERWILD_INVENTORY_STOCK;
  const ledgerKey=p=>KEY+'-wishing-lake-'+p.members[0].created;
  function ledger(p){const raw=localStorage.getItem(ledgerKey(p));if(!raw)return null;const x=JSON.parse(raw);if(!x||typeof x.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.day)||!Number.isSafeInteger(x.used)||x.used<0)throw Error('許願湖本機紀錄無效');return x;}
  function normalizeState(raw){
@@ -27,7 +27,7 @@
  }
  EmberwildSteps.wrap('exportableBalance','wishing-lake',exportBase=>()=>({...exportBase(),wishingLake:copy(design)}));
  EmberwildSteps.wrap('validateBalanceConfig','wishing-lake',validateBase=>function(input){const next=M.normalize(input.wishingLake,input),out=validateBase(input);out.wishingLake=next;return out;});
- EmberwildSteps.wrap('applyBalanceConfig','wishing-lake',applyBase=>function(input,options={}){const next=M.normalize(input.wishingLake,input),out=applyBase(input,options);design=next;if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));return out;});
+ EmberwildSteps.wrap('applyBalanceConfig','wishing-lake',applyBase=>function(input){const next=M.normalize(input.wishingLake,input),out=applyBase(input);design=next;return out;});
  EmberwildSteps.wrap('validateParty','wishing-lake',validatePartyBase=>function(raw){const p=validatePartyBase(raw);p.wishingLake=normalizeState(raw.wishingLake);ensure(p);return p;});
  EmberwildSteps.wrap('packParty','wishing-lake',packBase=>function(){ensure();const out=packBase();out.wishingLake=copy(party.wishingLake);return out;});
  EmberwildSteps.wrap('loadParty','wishing-lake',loadBase=>function(raw,...args){

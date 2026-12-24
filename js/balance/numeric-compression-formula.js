@@ -228,14 +228,13 @@
     if(full.equipmentPowerSystem)out.equipmentPowerSystem=clone(full.equipmentPowerSystem);
     return out;
   });
-  EmberwildSteps.wrap('applyBalanceConfig','numeric-compression-formula',compressionApplyBase=>function(input,{persist=true}={}){
+  EmberwildSteps.wrap('applyBalanceConfig','numeric-compression-formula',compressionApplyBase=>function(input){
     const full=compressDocument(input),clean=clone(full),skillExtras=(full.classes||[]).map((cls,job)=>(cls.skills||[]).map(sk=>normalizeSkillExtras(sk))),itemExtras=new Map((full.items||[]).map(x=>[x.id,normalizeStatEffects(x.statEffects)]));
     for(const item of clean.items||[])delete item.statEffects;
-    const out=compressionApplyBase(clean,{persist:false});
+    const out=compressionApplyBase(clean);
     for(let job=0;job<CLASSES.length;job++)CLASSES[job].skills.forEach((sk,i)=>Object.assign(runtimeSkillMetaOf(sk),skillExtras[job]?.[i]||skillDefaultsFor()));
     for(const item of SHOP)item.statEffects=clone(itemExtras.get(item.id)||{});
     GAMEPLAY_SETTINGS.combat.damageFormula??={attackCoefficient:1,defenseCoefficient:.55,minimumDamage:1};GAMEPLAY_SETTINGS.combat.defenseEffectiveness=GAMEPLAY_SETTINGS.combat.damageFormula.defenseCoefficient;
-    if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
     if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
     return out;
   });

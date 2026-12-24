@@ -171,21 +171,6 @@
     });
   }
   let starterPacks=defaultStarterPacks(),starterPackItems=CLASSES.map(()=>[]);
-  try{
-    const raw=balanceSourceText();
-    if(raw){
-      const saved=JSON.parse(raw);
-      starterPackItems=clone(saved.starterPackItems||CLASSES.map(()=>[]));
-      starterPacks=normalizeStarterPacks(saved.starterPacks,{
-        equipmentForms:saved.equipmentForms||ITEM_FORMS,
-        equipmentPowerSystem:saved.equipmentPowerSystem||globalThis.__EMBERWILD_EQUIPMENT_POWER,
-        balance:saved.balance||GAME_BALANCE
-      });
-    }
-  }catch(error){
-    console.warn('新手禮包設定載入失敗，改用目前裝備資料的預設武器',error);
-    starterPacks=defaultStarterPacks();
-  }
 
   EmberwildSteps.wrap('validateBalanceConfig','starter-pack',starterValidateBase=>function(input){
     const data=starterValidateBase(input);
@@ -206,7 +191,7 @@
     return data;
   });
 
-  EmberwildSteps.wrap('applyBalanceConfig','starter-pack',starterApplyBase=>function(input,options={}){
+  EmberwildSteps.wrap('applyBalanceConfig','starter-pack',starterApplyBase=>function(input){
     const copy=clone(input);
     const next=normalizeStarterPacks(copy.starterPacks,copy);
     copy.starterPacks=clone(next);
@@ -217,7 +202,7 @@
     starterPacks=clone(next);
     starterPackItems=clone(nextItems);
     try{
-      return starterApplyBase(copy,options);
+      return starterApplyBase(copy);
     }catch(error){
       starterPacks=previous;
       starterPackItems=previousItems;

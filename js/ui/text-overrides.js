@@ -117,9 +117,9 @@ EmberwildSteps.wrap('validateBalanceConfig','text-overrides',validateBase=>funct
  const copy=JSON.parse(JSON.stringify(input)),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
  const out=validateBase(copy);if(overrides.entries.length)out.textOverrides=overrides;return out;
 });
-EmberwildSteps.wrap('applyBalanceConfig','text-overrides',applyBase=>function(input,options){
+EmberwildSteps.wrap('applyBalanceConfig','text-overrides',applyBase=>function(input){
  const copy=JSON.parse(JSON.stringify(input)),overrides=normalize(copy.textOverrides);delete copy.textOverrides;
- const result=applyBase(copy,options);
+ const result=applyBase(copy);
  install(overrides);
  return result;
 });

@@ -138,9 +138,8 @@
  globalThis.recordEnhancement=level=>{const p=stats();p.enhance++;globalThis.recordDailyProgress?.('enhance');p.enhanceLevel=Math.max(p.enhanceLevel,level);};
  EmberwildSteps.wrap('exportableBalance','story-runtime',exportBase=>function(){return {...exportBase(),story:copy(design)};});
  EmberwildSteps.wrap('validateBalanceConfig','story-runtime',validateBalanceBase=>function(input){const d=validateBalanceBase(input);d.story=M.validate(input.story??M.defaults(),context(d));return d;});
- EmberwildSteps.wrap('applyBalanceConfig','story-runtime',applyBase=>function(input,options={}){const d=validateBalanceConfig(input),old=design;design=d.story;try{const out=applyBase(d,options);// A refused update (the team is exploring or fighting) must leave the running story untouched.
+ EmberwildSteps.wrap('applyBalanceConfig','story-runtime',applyBase=>function(input){const d=validateBalanceConfig(input),old=design;design=d.story;try{const out=applyBase(d);// A refused update (the team is exploring or fighting) must leave the running story untouched.
   if(out===false){design=old;return out;}if(party)sync();return out;}catch(e){design=old;throw e;}});
- try{const d=JSON.parse(balanceSourceText()||'null');if(d?.story)design=M.validate(d.story,context(d));}catch(e){console.warn(e);}
  newcomerPartyGuide=function(){return '';};
  // The hint is one compact row on the exploration page only; other pages rely on the N mark of the 任務 button. Closing it lasts for the session.
  globalThis.tutorial=function(){return '';};

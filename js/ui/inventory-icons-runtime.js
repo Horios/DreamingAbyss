@@ -7,13 +7,11 @@
   // 沒有自訂說明時，說明由 skillSystem.gems 的實際數值產生。
   function applyGemLabels(gems){for(const [i,g]of GEMS.entries()){const row=rowFor('gem',i);g.name=row?.displayName||defaultGemLabels[i].name;g.desc=row?.description??(EmberwildGemIds.describe(gems,i)||defaultGemLabels[i].desc);}}
   let templates,definitions=M.migrateDescriptions(exportableBalance()).inventoryIcons,customIcons=exportableBalance().skillIcons||[],lookup=new Map(definitions.map(r=>[r.kind+':'+r.key,r]));
-  const saved=balanceSourceText();if(saved){templates=EmberwildIconColors.validate(JSON.parse(saved));EmberwildIconColors.use(templates);definitions=M.validate(M.migrateDescriptions(JSON.parse(saved)),__EMBERWILD_SKILL_ICONS);lookup=new Map((definitions||[]).map(r=>[r.kind+':'+r.key,r]));}
   EmberwildSteps.wrap('exportableBalance','inventory-icons-runtime',baseExport=>()=>{const out=baseExport();if(templates!==undefined)out.iconColorTemplates=structuredClone(templates);if(definitions!==undefined)out.inventoryIcons=structuredClone(definitions);return M.migrateDescriptions(out);});
   EmberwildSteps.wrap('validateBalanceConfig','inventory-icons-runtime',baseValidate=>input=>{M.validate(input,__EMBERWILD_SKILL_ICONS);return baseValidate(input);});
-  EmberwildSteps.wrap('applyBalanceConfig','inventory-icons-runtime',baseApply=>(input,options={})=>{
-    const canonical=M.migrateDescriptions(input,{hydrate:true}),next=M.validate(canonical,__EMBERWILD_SKILL_ICONS),out=baseApply(canonical,options);
+  EmberwildSteps.wrap('applyBalanceConfig','inventory-icons-runtime',baseApply=>(input)=>{
+    const canonical=M.migrateDescriptions(input,{hydrate:true}),next=M.validate(canonical,__EMBERWILD_SKILL_ICONS),out=baseApply(canonical);
     templates=EmberwildIconColors.validate(input);EmberwildIconColors.use(templates);definitions=next;customIcons=structuredClone(input.skillIcons||[]);lookup=new Map((next||[]).map(r=>[r.kind+':'+r.key,r]));applyGemLabels(canonical.skillSystem?.gems);
-    if(options.persist!==false){const doc=exportableBalance();localStorage.setItem(BALANCE_KEY,JSON.stringify(doc));if(globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(structuredClone(doc));localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}}
     if(party)render();return out;
   });
   globalThis.__EMBERWILD_INVENTORY_ICON=(kind,key,fallback,options={})=>{

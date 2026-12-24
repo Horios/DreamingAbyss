@@ -34,7 +34,7 @@
    'status-targets','shared-skill-runtime','starter-pack','text-rarity-runtime','companions','shop-inventory','skill-effect-runtime',
    'companion-tokens','team-runtime','companion-skill-runtime','companion-unlocks','published-runtime','navigation-tree','inventory-icons-runtime',
    'inventory-runtime','story-runtime','skill-system-runtime','wishing-lake','seconds-runtime','visual-colors','text-overrides','tutorial-runtime',
-   'drop-rework','apply-guard-speed','apply-guard-rollback','apply-guard-once'],
+   'drop-rework','apply-guard-speed','apply-guard-rollback','balance-storage','apply-guard-once'],
   exportableBalance:[
    'core-descriptions','core-settings','equipment-stat-source','monster-drop-tables','ui-text-config','economy-salvage','dynamic-world',
    'manual-boss','turn-duration','healing-potions','support-debuff','equipment-identity','numeric-compression-formula','character-level-core',

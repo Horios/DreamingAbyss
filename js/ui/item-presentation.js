@@ -37,7 +37,7 @@
   function gearIdentity(g){return globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g)||(globalThis.EmberwildTokens?.isToken(g)?{kind:'token',key:g.tokenId}:{kind:'equipment',key:g.boss!==undefined?'boss:'+(GAMEPLAY_SETTINGS?.maps?.catalog?.[g.region]?.id??g.region)+':'+(CLASSES[g.job]?.id??g.job):(EmberwildDropRework.formKey(typeof equipmentFormGroup==='function'?equipmentFormGroup(g):(g.formJob??g.job),g.slot,g.form||0)||'form:'+(g.formJob??g.job)+':'+g.slot+':'+(g.form||0))});}
   function definition(kind,key){
     if(kind==='item')return globalThis.__EMBERWILD_INVENTORY_STOCK?.item(key);
-    if(kind==='token')return exportableBalance().companionTokens?.catalog?.find(t=>t.id===key);
+    if(kind==='token')return currentBalance().companionTokens?.catalog?.find(t=>t.id===key);
     return null;
   }
   // Items kept outside the shared stock (for example region vouchers) register name, icon, text and actions here.
@@ -46,16 +46,16 @@
   function rawName(kind,key){
     const virtual=virtualItem(kind,key);if(virtual)return virtual.name;
     if(kind==='gem')return GEMS[gemIndex(key)]?.name||key;
-    if(kind==='item'&&key.startsWith('companion-ticket-'))return '夥伴招募券 - '+(exportableBalance().companions?.find(p=>p.id===key.slice(17))?.name||'夥伴');
+    if(kind==='item'&&key.startsWith('companion-ticket-'))return '夥伴招募券 - '+(currentBalance().companions?.find(p=>p.id===key.slice(17))?.name||'夥伴');
     if(kind==='equipment'){
-      const ref=globalThis.EmberwildMonsterDesign?.equipmentRef(key,exportableBalance());
+      const ref=globalThis.EmberwildMonsterDesign?.equipmentRef(key,currentBalance());
       if(ref?.form)return ref.form.name;
     }
     return definition(kind,key)?.name||key;
   }
   function name(kind,key,g){return g?equipmentDisplayName(g):globalThis.__EMBERWILD_ITEM_NAME?.(kind,key,rawName(kind,key))||rawName(kind,key);}
   function icon(kind,key,g){
-    let glyph=kind==='material'?(/牙|骨/.test(key)?'bone':/翼|羽/.test(key)?'feather':'package'):kind==='gem'?'gem':kind==='token'?'medal':kind==='equipment'?['sword','shirt','shield','gem'][g?.slot??globalThis.EmberwildMonsterDesign?.equipmentRef(key,exportableBalance())?.slot??0]:'package';
+    let glyph=kind==='material'?(/牙|骨/.test(key)?'bone':/翼|羽/.test(key)?'feather':'package'):kind==='gem'?'gem':kind==='token'?'medal':kind==='equipment'?['sword','shirt','shield','gem'][g?.slot??globalThis.EmberwildMonsterDesign?.equipmentRef(key,currentBalance())?.slot??0]:'package';
     const item=kind==='item'?definition(kind,key):null;
     if(kind==='equipment'&&g?.slot===0)glyph=({staff:'wand-sparkles',holyStaff:'wand-sparkles',bow:'bow-arrow',crossbow:'crosshair',axe:'axe',hammer:'hammer',grimoire:'book-open'}[g.weaponType]||glyph);
     if(kind==='item')glyph=key==='level_scroll'||key.startsWith('companion-ticket-')||item?.type==='timedBoost'?'ticket':['healPotion','imbue','ward','elementTonic'].includes(item?.type)?'flask-round':item?.type==='gearTierReroll'?'sparkles':glyph;
@@ -118,7 +118,7 @@
     // Tokens show three lines only: base stats, special effect and wearer.
     if(g&&globalThis.EmberwildTokens?.isToken(g)){const wearer=gearWearer(g.id);return `<h3>${esc(ref.displayName||name(kind,key,g))}</h3><p>基礎屬性：${esc(gearDesc(g))}</p><p>特殊屬性：${esc(globalThis.companionTokenAbilityText?.(g)||'')}</p><p>${esc(companionTokenJobLabel(g))}：${wearer?esc(characterName(wearer))+'已裝備':'未裝備'}</p>${globalThis.companionTokenExtractedSkillHTML?.(g)||''}${ref.extra?'<p>'+esc(ref.extra)+'</p>':''}`;}
     if(g)detail=gearInfoDetail(g,ref.full);
-    else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=key.slice(17),p=exportableBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
+    else if(kind==='item'&&key.startsWith('companion-ticket-')){const id=key.slice(17),p=currentBalance().companions?.find(p=>p.id===id);detail=(p?`<p class="ticket-companion"><b>${esc(p.name)}</b> · ${esc(CLASSES[p.job]?.name||'')}</p><p>${esc(p.description||'')}</p>`:'')+`<p>使用後${esc(p?.name||'夥伴')}直接加入隊伍；已在隊伍中時轉換為金幣。</p>`;}
     else if(item&&key!=='level_scroll'&&ref.context!=='shop')detail='<p>'+esc(supplyDetail(item))+'</p>';
     else if(kind==='gem'&&!description)detail='<p>'+esc(GEMS[gemIndex(key)]?.desc||'技能鑲嵌寶石')+'</p>';
     if(ref.context==='inventory'){

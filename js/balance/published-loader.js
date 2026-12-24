@@ -120,11 +120,11 @@
     const issues=EmberwildBalanceDocument.inspect(published.value);if(issues.length)throw Error(issues.map(x=>x.field+'：'+x.reason).join('；'));
     globalThis.__EMBERWILD_PUBLISHED_BALANCE=published.value;
     const version=JSON.stringify(published.value);
-    globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(published.value)));
+    let source=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(published.value)));
     // An explicit preview import survives reload only while the published base is unchanged.
     const preview=/(?:^|\/)preview(?:\/|$)/.test(location.pathname);
     const key=preview?'emberwild-preview-balance-test-v1':'emberwild-balance-test-v1';
-    if(preview){try{if(localStorage.getItem(key+'-published-base')===version){const raw=localStorage.getItem(key);if(raw)globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(raw));}}catch{}}
+    if(preview){try{if(localStorage.getItem(key+'-published-base')===version){const raw=localStorage.getItem(key);if(raw)source=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(raw));}}catch{}}
     if(!navigator.locks){throw Error('此瀏覽器不支援安全的多分頁存檔鎖，請使用支援 Web Locks 的瀏覽器');}
     update('正在取得存檔使用權；若另一分頁正在遊玩，請先關閉該分頁');
     let releaseOwnership;
@@ -146,7 +146,7 @@
     }
     update('正在套用平衡資料與讀取存檔');
     // The one full apply of the published document: modules only read their own settings while loading.
-    applyBalanceConfig(globalThis.__EMBERWILD_BALANCE_SOURCE,{persist:false});
+    applyBalanceConfig(source,{persist:false});
     // Only the fully installed validators can decide whether a save is unreadable.
     const playerBytes=globalThis.__EMBERWILD_BOOT_SAVE_RAW;
     const candidates=[];
@@ -201,7 +201,6 @@
       if(typeof backToTitle==='function')backToTitle();else render();
       if(firstError)toast('存檔未能載入：'+firstError+'；可匯入備份。');
     }
-    EmberwildSteps.wrap('importBalanceJSON','published-loader',importBase=>async ev=>{const result=await importBase(ev);if(result){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(exportableBalance());if(preview)localStorage.setItem(key+'-published-base',version);}return result;});
     globalThis.__EMBERWILD_BALANCE_READY=true;
     if(recoveredBackup)toast('主要存檔無法載入，已讀取上一份備份；原始資料保留');
     else if(recoveredVerified)toast('主要存檔與備份都無法載入，已讀取上次成功開機時的存檔；原始資料保留');

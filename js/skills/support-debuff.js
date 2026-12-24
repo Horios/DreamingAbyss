@@ -120,12 +120,11 @@
     });
 
   // Re-normalize support data after every balance import.
-  EmberwildSteps.wrap('applyBalanceConfig','support-debuff',debuffApplyBalanceBase=>function(input,{persist=true}={}){
+  EmberwildSteps.wrap('applyBalanceConfig','support-debuff',debuffApplyBalanceBase=>function(input){
       const copy=JSON.parse(JSON.stringify(input));
       for(const list of copy.supportSkills||[])for(const sk of list||[])normalizeSupportDebuffSkill(sk);
-      const out=debuffApplyBalanceBase(copy,{persist:false});
+      const out=debuffApplyBalanceBase(copy);
       normalizeAllSupportDebuffs();
-      if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
       if(state)render();
       return out;
     });

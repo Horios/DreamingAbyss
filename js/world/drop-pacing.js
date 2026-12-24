@@ -8,7 +8,6 @@
 
   /* ---------- balance settings ---------- */
   GAMEPLAY_SETTINGS_DEFAULTS.drops.pacing=copy(M.DEFAULTS);
-  GAMEPLAY_SETTINGS.drops.pacing??=copy(M.DEFAULTS);
   EmberwildSteps.wrap('normalizeGameplaySettings','drop-pacing',normalizeBase=>function(input,...args){
     const out=normalizeBase.call(this,input,...args);
     // The tier and milestone lists have a free length; the shape merge keeps only default rows, so they are copied here.

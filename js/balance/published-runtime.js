@@ -1,9 +1,10 @@
 /* Installed last: one import/export boundary for published design documents. */
 (()=>{
  const M=EmberwildBalanceDocument;
- let extras={schemaVersion:1,crafting:JSON.parse(balanceSourceText()||'null')?.crafting||{etherIron:{dust:100,ore:3,quantity:1}}};
+ let extras={schemaVersion:1,crafting:{etherIron:{dust:100,ore:3,quantity:1}}};
  globalThis.currentCraftingRecipe=()=>structuredClone(extras.crafting.etherIron);
- const defaults={...exportableBalance(),...structuredClone(extras)};
+ // 舊文件缺少欄位時的補值基準：啟動時第一次套用完成的正式平衡資料。
+ let defaults=null;
  let validationDepth=0;
  EmberwildSteps.wrap('exportableBalance','published-runtime',baseExport=>()=>({...baseExport(),...structuredClone(extras)}));
  EmberwildSteps.wrap('validateBalanceConfig','published-runtime',baseValidate=>input=>{
@@ -11,11 +12,9 @@
   const d=M.validate(input,null,defaults);validationDepth++;
   try{return {...baseValidate(d),schemaVersion:1,crafting:d.crafting};}finally{validationDepth--;}
  });
- EmberwildSteps.wrap('applyBalanceConfig','published-runtime',baseApply=>(input,options={})=>{
+ EmberwildSteps.wrap('applyBalanceConfig','published-runtime',baseApply=>(input)=>{
   const d=validateBalanceConfig(input);validationDepth++;
-  try{const result=baseApply(d,options);extras={schemaVersion:1,crafting:structuredClone(d.crafting)};
-   if(options.persist!==false)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
-   if(options.persist!==false&&globalThis.__EMBERWILD_PUBLISHED_BALANCE&&IS_PREVIEW){globalThis.__EMBERWILD_BALANCE_SOURCE=(globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(exportableBalance());localStorage.setItem(BALANCE_KEY,JSON.stringify((globalThis.EmberwildClassRefs?.toData??(x=>x))(structuredClone(globalThis.__EMBERWILD_BALANCE_SOURCE))));localStorage.setItem(BALANCE_KEY+'-published-base',JSON.stringify(globalThis.__EMBERWILD_PUBLISHED_BALANCE));}
+  try{const result=baseApply(d);extras={schemaVersion:1,crafting:structuredClone(d.crafting)};defaults??={...EmberwildSteps.below('exportableBalance','published-runtime')(),...structuredClone(extras)};
    return result;}finally{validationDepth--;}
  });
  const designKeys=['balance','balanceSettings','balanceConfig','gameBalance'];

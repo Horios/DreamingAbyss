@@ -241,9 +241,9 @@
     return controlValidateBase(copy);
   });
 
-  EmberwildSteps.wrap('applyBalanceConfig','control-status-summon',controlApplyBase=>function(input,options={}){
+  EmberwildSteps.wrap('applyBalanceConfig','control-status-summon',controlApplyBase=>function(input){
     const copy=JSON.parse(JSON.stringify(input)),extras=(copy.classes||[]).map(c=>(c.skills||[]).map(sk=>Object.fromEntries(CONTROL_META_KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]]))));
-    const out=controlApplyBase(copy,options);
+    const out=controlApplyBase(copy);
     for(let job=0;job<extras.length;job++)for(let i=0;i<extras[job].length;i++){
       const sk=CLASSES[job]?.skills?.[i];if(!sk)continue;sk[6]??={};Object.assign(sk[6],extras[job][i]);normalizeControlMeta(sk[6],sk[5]);
     }

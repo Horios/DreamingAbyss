@@ -156,7 +156,7 @@
     return out;
   });
   EmberwildSteps.wrap('loadParty','inventory-runtime',baseLoad=>function(...args){const out=baseLoad.apply(this,args);ensureInventory();return out;});
-  EmberwildSteps.wrap('applyBalanceConfig','inventory-runtime',baseApply=>function(...args){const out=baseApply.apply(this,args);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;});
+  EmberwildSteps.wrap('applyBalanceConfig','inventory-runtime',baseApply=>function(input){const out=baseApply(input);invalidate();const r=party&&parties.get(party);if(r){M.normalize(r.store,capOf);refreshAll(r);}return out;});
 
   /* ---------- unified API ---------- */
   function store(){const r=ensureInventory();if(!r)throw Error('尚未載入隊伍');return r;}

@@ -86,13 +86,13 @@
     }
     return doc;
   });
-  EmberwildSteps.wrap('applyBalanceConfig','skill-effect-runtime',applyBase=>function(input,{persist=true}={}){
-    validateBalanceConfig(input);const out=applyBase(input,{persist:false});
+  EmberwildSteps.wrap('applyBalanceConfig','skill-effect-runtime',applyBase=>function(input){
+    validateBalanceConfig(input);const out=applyBase(input);
     for(const [job,c] of (input.classes||[]).entries())for(const [i,sk] of c.skills.entries()){
       const meta=CLASSES[job]?.skills?.[i]?.[6];if(!meta)continue;meta.commonEffectKeys=[];
       for(const k of schema.KEYS)if(sk[k]!==undefined){meta[k]=copy(sk[k]);meta.commonEffectKeys.push(k);}
     }
-    if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return out;
+    if(state)render();return out;
   });
   EmberwildSteps.wrap('coreSkillDetail','skill-effect-runtime',detailBase=>function(job,id,h=state){
     const sk=coreSkillById(job,id),m=sk?.[6]||{};let text=detailBase(job,id,h);

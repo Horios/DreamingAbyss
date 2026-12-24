@@ -444,11 +444,10 @@ function applyLevelMeta(doc){
   migrateWeaponCatalog();migrateAllKnownWeapons();
   for(const h of party?.members||[])ensureHero(h);if(state)ensureHero(state);
 }
-EmberwildSteps.wrap('applyBalanceConfig','character-level-core',levelApplyBalanceBase=>function(input,{persist=true}={}){
-  const full=validateBalanceConfig(input),out=levelApplyBalanceBase(full,{persist:false});
+EmberwildSteps.wrap('applyBalanceConfig','character-level-core',levelApplyBalanceBase=>function(input){
+  const full=validateBalanceConfig(input),out=levelApplyBalanceBase(full);
   customSkillIcons=clone(full.skillIcons);
   ensureLevelSettings(GAMEPLAY_SETTINGS);applyLevelMeta(full);
-  if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
   if(state)render();
   return out;
 });

@@ -1,12 +1,8 @@
 /* Retain the complete quest design document through legacy balance normalizers. */
 (()=>{
   const M=EmberwildQuestDesign,copy=M.copy;
-  const context=()=>({mapCount:GAMEPLAY_SETTINGS.maps.catalog.length,mapIds:GAMEPLAY_SETTINGS.maps.catalog.map(m=>m.id),items:SHOP});
-  const stored=balanceSourceText();
-  let saved=null;try{saved=stored?JSON.parse(stored).balanceSettings?.quests:null;}catch(e){console.warn('委託設定無法讀取，保留原始文字並使用內建設計',e);}
   GAMEPLAY_SETTINGS_DEFAULTS.quests.design=M.defaults(GAMEPLAY_SETTINGS_DEFAULTS.quests);
-  try{GAMEPLAY_SETTINGS.quests.design=M.validate(saved?.design??M.defaults(saved||GAMEPLAY_SETTINGS.quests),context());}
-  catch(e){console.warn('委託設計無效，保留原資料並使用內建設計',e);GAMEPLAY_SETTINGS.quests.design=M.defaults(GAMEPLAY_SETTINGS.quests);}
+  GAMEPLAY_SETTINGS.quests.design=M.defaults(GAMEPLAY_SETTINGS.quests);
   EmberwildSteps.wrap('normalizeGameplaySettings','quest-design-settings',normalizeBase=>function(input){
     const design=copy(input?.quests?.design??M.defaults(input?.quests||GAMEPLAY_SETTINGS_DEFAULTS.quests));
     const cfg=normalizeBase(input),ctx={mapCount:cfg.maps.catalog?.length??MAPS.length,mapIds:(cfg.maps.catalog||[]).map(m=>m.id)};

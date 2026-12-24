@@ -73,7 +73,7 @@
     return out;
   }
 
-  let EQUIPMENT_POWER=normalizePower((()=>{try{return JSON.parse(balanceSourceText()||'null')?.equipmentPowerSystem;}catch{return null;}})());
+  let EQUIPMENT_POWER=normalizePower(null);
   globalThis.__EMBERWILD_EQUIPMENT_POWER=EQUIPMENT_POWER;
 
   function normalizeBaseFormsV2(){
@@ -124,7 +124,7 @@
       out.notes=[...(out.notes||[]),'equipmentPowerSystem schemaVersion=4：v0.215 起沒有 prefixes / suffixes（前後綴系統已移除，舊文件的這兩個欄位會被忽略）。']; 
       return out;
     });
-  EmberwildSteps.wrap('applyBalanceConfig','equipment-identity',identityApplyBase=>function(input,{persist=true}={}){
+  EmberwildSteps.wrap('applyBalanceConfig','equipment-identity',identityApplyBase=>function(input){
       const copy=stripLegacyReroll(clone(input));
       const nextPower=validatePowerInput(copy.equipmentPowerSystem);
       copy.equipmentPowerSystem=clone(nextPower);
@@ -133,9 +133,8 @@
       for(const g of allKnownGear())if(!EmberwildTokens.isToken(g)&&!g.starterPack)gearStatBreakdown(g);
       EQUIPMENT_POWER=nextPower;globalThis.__EMBERWILD_EQUIPMENT_POWER=EQUIPMENT_POWER;
       copy.equipmentPowerSystem=clone(EQUIPMENT_POWER);
-      const out=identityApplyBase(copy,{persist:false});
+      const out=identityApplyBase(copy);
       normalizeBaseFormsV2();dropLegacyRerollItem();normalizeAllGearIdentity();
-      if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
       if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}
       return out;
     });

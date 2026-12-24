@@ -3,7 +3,6 @@
 var salvage,tick,useSupply,activeSupply,autoReroll,awardEther,bossCraftView,ensureBoard,ensureMarket,equipmentComparison,etherDropChance,gearBaseStats,gearDesc,generateMarket,heroDropRateBonus,inventoryGearDetail,itemForm,makeBaseEnemy,makeEnemy,marketCards,marketOfferName,modeAffixes,newcomerPartyGuide,performEnemyBasic,procChance,questRegion,refillParty,refreshBattleBuffTimers,regionTier,rewardGroupKill,rollAffixes,skillPower,supportAmount,update12BossMemberView,validateMonsterDropDynamicInput,weaponElement,canEnhance,coreSkillDetail,resolveHit,spawnGroup,inventoryTabs,castSupport,combatSpeed,bossGear,craftBoss,skillCooldown,supplyDetail,supplyStatus,battleBuffRows,supportSkillDetail,upgradeMaterials;
 // Published data is supplied before any runtime module or player save loads.
 // Legacy browser balance caches never override a published build implicitly.
-function balanceSourceText(){return globalThis.__EMBERWILD_BALANCE_SOURCE?JSON.stringify(globalThis.__EMBERWILD_BALANCE_SOURCE):null;}
 
 function GS(path,fallback){
   let cur=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS;
@@ -810,7 +809,7 @@ data.equipmentForms.forEach((jobs,job)=>{if(!Array.isArray(jobs)||jobs.length!==
  for(let job=0;job<CLASSES.length;job++)for(let slot=0;slot<4;slot++)if(!data.equipmentForms.slice(0,CLASSES.length).some((slots,group)=>(slots[slot]||[]).some(f=>(Array.isArray(f.wearableJobs)?f.wearableJobs:(slot===1?CLASSES.map((_,i)=>i):[group])).includes(job))))throw Error(`裝備類型不可為空：${job}-${slot}`);
  return data;}
 function validateBalanceConfig(data){return validateBalanceConfigCore(data);}
-function applyBalanceConfig(data,{persist=true}={}){data=validateBalanceConfig((globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(data))));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];if(typeof c.id==='string'&&/^[a-z][a-z0-9-]{0,59}$/.test(c.id))target.id=c.id;for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{element:sk.element||'physical',commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
+function applyBalanceConfig(data){data=validateBalanceConfig((globalThis.EmberwildClassRefs?.toRuntime??(x=>x))(JSON.parse(JSON.stringify(data))));GAME_BALANCE=cloneBalance(data.balance);data.classes.forEach((c,job)=>{const target=CLASSES[job];if(typeof c.id==='string'&&/^[a-z][a-z0-9-]{0,59}$/.test(c.id))target.id=c.id;for(const k of ['name','advanced','hp','atk','def','main'])if(c[k]!==undefined)target[k]=c[k];target.skills=c.skills.map(sk=>[sk.name,sk.activation,sk.requiredLevel,sk.cooldown,sk.power,sk.effect,{element:sk.element||'physical',commonEffectKeys:EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined),...Object.fromEntries(EmberwildSkillEffects.KEYS.filter(k=>sk[k]!==undefined).map(k=>[k,sk[k]])),target:sk.target??(sk.maxTargets>=99?'enemies':sk.effect==='heal'?'weakest':sk.effect==='shield'?'self':'enemy'),maxTargets:Math.max(1,Math.floor(sk.maxTargets)),requiresAdvanced:!!sk.requiresAdvanced,powerPerLevel:sk.powerPerLevel,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level})),effects:[{kind:sk.effect}],...(sk.activation==='proc'?{procBaseChance:sk.procBaseChance,procChancePerLevel:sk.procChancePerLevel}:{})}]);});if(Array.isArray(data.supportSkills)&&data.supportSkills.length===SUPPORT.length)data.supportSkills.forEach((list,job)=>{if(Array.isArray(list))SUPPORT[job]=list.map(({id,...sk})=>({...sk,prerequisites:balanceConfigPrerequisites(sk).slice(0,3).map(req=>({type:req?.type==='support'?'support':'core',skill:req.skill,level:req.level}))}));});normalizeEquipmentFormsArray(data.equipmentForms);data.equipmentForms.forEach((jobs,job)=>jobs.forEach((forms,slot)=>{ITEM_FORMS[job][slot]=forms.map(form=>({...form}));}));normalizeEquipmentFormsArray(ITEM_FORMS);normalizeEquipmentFormWearability();normalizeEquippedWearability();syncAllHeroSkillArrays();if(state){for(const h of party?.members||[state])withHero(h,clampVitals);render();}}
 async function importBalanceJSON(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return false;try{if(f.size>4e6)throw Error('檔案過大');const data=JSON.parse(await f.text());if(applyBalanceConfig(data)===false){toast('測試設定未套用：隊伍正在探索或戰鬥中，請先停止後再匯入');return false;}toast('測試設定已套用；重新開啟仍會保留');return true;}catch(e){toast('測試設定匯入失敗：'+e.message);return false;}}
 
 // Fixed-row chronological battle journal with incremental DOM updates.
@@ -905,8 +904,7 @@ function validateDescriptionItems(items){
  return items;
 }
 EmberwildSteps.wrap('exportableBalance','core-descriptions',update11ExportableBalance=>function(){ensureDescriptionMeta();const data=update11ExportableBalance();data.notes=[...(data.notes||[]),'description 為完全手寫的顯示文字，不參與技能或道具效果計算。','技能的倍率、目標數、冷卻、觸發率等「詳細」文字由結構化參數自動產生，不要把這些數值重複寫進 description。','items 為商店消耗道具；description 可自由改寫，實際效果仍依 type / element / duration 等欄位與既有機制執行。'];data.classes.forEach((c,job)=>c.skills.forEach(sk=>sk.description=coreRowFor(job,sk.id)?.[6]?.description||''));data.supportSkills=SUPPORT.map((list,job)=>list.map((sk,i)=>({id:`job${job}-support${i}`,...sk,description:sk.description||''})));data.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,description:item.description||desc||''};});return data;});
-EmberwildSteps.wrap('applyBalanceConfig','core-descriptions',update11ApplyBalanceConfig=>function(input,{persist=true}={}){const data=normalizeDescriptionBalance(input);validateDescriptionItems(data.items);update11ApplyBalanceConfig(data,{persist:false});data.classes.forEach((c,job)=>c.skills.forEach((source,i)=>{const sk=CLASSES[job]?.skills?.[i];if(!sk)return;if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};sk[6].description=source.description||'';}));SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>{sk.description=data.supportSkills?.[job]?.[i]?.description||'';}));replaceArray(SHOP,data.items.map(item=>{const copy={...item};copy.desc=copy.description||'';return copy;}));if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(data));if(state)render();});
-const UPDATE11_DEFAULT_BALANCE=JSON.parse(JSON.stringify(exportableBalance()));
+EmberwildSteps.wrap('applyBalanceConfig','core-descriptions',update11ApplyBalanceConfig=>function(input){const data=normalizeDescriptionBalance(input);validateDescriptionItems(data.items);update11ApplyBalanceConfig(data);data.classes.forEach((c,job)=>c.skills.forEach((source,i)=>{const sk=CLASSES[job]?.skills?.[i];if(!sk)return;if(!sk[6]||typeof sk[6]!=='object'||Array.isArray(sk[6]))sk[6]={};sk[6].description=source.description||'';}));SUPPORT.forEach((list,job)=>list.forEach((sk,i)=>{sk.description=data.supportSkills?.[job]?.[i]?.description||'';}));replaceArray(SHOP,data.items.map(item=>{const copy={...item};copy.desc=copy.description||'';return copy;}));if(state)render();});
 // Final shop renderer: hand-written description and generated mechanics are separate.
 
 // Gameplay values are exported/imported under balanceSettings.
@@ -926,11 +924,10 @@ function applyGameplaySettingsSideEffects(){
 applyGameplaySettingsSideEffects();
 
 EmberwildSteps.wrap('exportableBalance','core-settings',update12ExportableBalance=>function(){const data=update12ExportableBalance();data.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);data.notes=[...(data.notes||[]),'balanceSettings 為原先寫死在 HTML 的遊戲平衡數值；缺少欄位時使用 HTML 內建預設值。'];return data;});
-EmberwildSteps.wrap('applyBalanceConfig','core-settings',update12ApplyBalanceConfig=>function(input,{persist=true}={}){
+EmberwildSteps.wrap('applyBalanceConfig','core-settings',update12ApplyBalanceConfig=>function(input){
   const copy=JSON.parse(JSON.stringify(input));const prevForms=globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;if(Array.isArray(copy.equipmentForms))globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=copy.equipmentForms;try{copy.balanceSettings=normalizeGameplaySettings(copy.balanceSettings);}finally{if(prevForms===undefined)delete globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS;else globalThis.__EMBERWILD_VALIDATE_EQUIPMENT_FORMS=prevForms;}
-  const result=update12ApplyBalanceConfig(copy,{persist:false});
+  const result=update12ApplyBalanceConfig(copy);
   GAMEPLAY_SETTINGS=cloneGameplaySettings(copy.balanceSettings);globalThis.__EMBERWILD_GAMEPLAY_SETTINGS=GAMEPLAY_SETTINGS;applyGameplaySettingsSideEffects();
-  if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));
   if(state)render();return result;
 });
 
@@ -949,25 +946,8 @@ function applyLegacyRequiredLevelBootstrap(){
   for(const list of SUPPORT){if(Array.isArray(list)&&list.length===3&&list.every((sk,i)=>Number(sk?.level)===LEGACY_SUPPORT_LEVELS[i]))for(let i=0;i<3;i++)list[i].level=LEGACY_SUPPORT_LEVELS_NEXT[i];}
 }
 applyLegacyRequiredLevelBootstrap();
-EmberwildSteps.wrap('applyBalanceConfig','core-required-levels',legacyLevelApplyBalanceBase=>function(input,options={}){const copy=migrateLegacyRequiredLevelsDocument(JSON.parse(JSON.stringify(input)));return legacyLevelApplyBalanceBase(copy,options);});
+EmberwildSteps.wrap('applyBalanceConfig','core-required-levels',legacyLevelApplyBalanceBase=>function(input){const copy=migrateLegacyRequiredLevelsDocument(JSON.parse(JSON.stringify(input)));return legacyLevelApplyBalanceBase(copy);});
 
-// Load persisted test balance before validating the player save.
-// Late modules add metadata (for example equipment weaponType) that the early core
-// validator does not know yet. Strip only those late metadata fields for the bootstrap
-// pass; the original persisted balance is loaded again by the owning late module.
-function prepareBalanceForBootstrap(input){
-  const copy=JSON.parse(JSON.stringify(input));
-  for(const slots of copy?.equipmentForms||[])for(const form of slots?.[0]||[])delete form.weaponType;
-  // The reroll item is installed by a late equipment module, after this pass.
-  if(Array.isArray(copy.items))copy.items=copy.items.filter(item=>item?.id!=='power_tier_reroll');
-  return copy;
-}
-try{
-  const savedBalance=balanceSourceText();
-  // An older stored document names the stat attackSpeedPct and holds combat.seconds.attackSpeed; convert both first.
-  const migrateSpeedDoc=d=>{EmberwildActionSpeed.migrateDeep(d);const sec=d?.balanceSettings?.combat?.seconds;if(sec)EmberwildActionSpeed.migrateSecondsConfig(sec);return d;};
-  if(savedBalance)applyBalanceConfig(prepareBalanceForBootstrap(migrateSpeedDoc(JSON.parse(savedBalance))),{persist:false});
-}catch(e){console.warn('早期測試設定載入失敗，保留原資料並等待後續模組重試',e);}
 
 // The loader reads the save once every module is installed; until then party and state stay null.
 globalThis.__EMBERWILD_BOOT_SAVE_RAW=localStorage.getItem(KEY);globalThis.__EMBERWILD_BOOT_SAVE_ERROR=null;

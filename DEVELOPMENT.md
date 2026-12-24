@@ -3713,3 +3713,12 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 刪除舊的 `solo` 物件與因此不再使用的舊版函式；`mergeGameplayShape` 四個版本合為一個。沒有任何地方呼叫、只剩包裝還掛著的 `resetBalanceJSON`、`gearFilters`、`showGearDetail`、`accountItemsView`、`accountGemsView`、`inlineInventoryView`、`chooseForge` 連同步驟刪除，`inventory-controls.js` 因此移除。平衡文件檢查中從未執行的自訂狀態檢查刪除（套用時的驗證已包含）。
 - `tests/steps.test.cjs` 改為檢查全部全域函式：只有一個本體、沒有動態改寫、步驟與順序表一致。取代 `tests/override-guard.test.cjs` 與 `tools/override-baseline.json`（原本只限制覆寫層數）。寫法規則見 `CLAUDE.md` 的 S1～S5。
 - 與整理前比較，結果完全相同。未動玩法、數值與存檔格式。
+
+## v0.366 平衡資料只在載入完成後套用一次、寫入一次
+
+- 各模組載入時各自讀取平衡資料、重複正規化設定的程式全部移除（約 20 處），`balanceSourceText`、`__EMBERWILD_BALANCE_SOURCE` 刪除。模組載入時只準備內建預設值，由 `published-loader.js` 在最後套用一次正式資料。
+- 套用平衡時原本約 25 個步驟各自匯出並寫入瀏覽器，改為最外層的 `balance-storage` 步驟寫一次；套用被拒絕時不寫，寫入失敗時換回原本的資料。
+- 新增 `currentBalance()`：目前生效的平衡資料（唯讀），保留到下次套用為止。物品名稱、圖示、掉落、許願湖原本每次查詢都匯出整份資料（電腦上一次 10 毫秒以上），改用這份。
+- 每次啟動不再寫入一份沒有任何地方讀取的平衡資料，瀏覽器儲存空間少用約 1 MB。
+- 修正：夥伴招募券的說明沒有顯示夥伴職業。
+- 與整理前比較，除上述兩點外結果完全相同。未動玩法、數值與存檔格式。

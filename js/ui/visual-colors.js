@@ -20,10 +20,10 @@
   (doc?.classes||[]).forEach((c,i)=>{if(c&&typeof c==='object')take(c.cardColor,`職業「${c.name||i}」卡片顏色`,v=>{if(typeof c.id==='string')out.classes[c.id]=v;});});
   return {out,errors};
  }
- EmberwildSteps.wrap('applyBalanceConfig','visual-colors',baseApply=>function(input,...rest){
+ EmberwildSteps.wrap('applyBalanceConfig','visual-colors',baseApply=>function(input){
   const {out,errors}=read(input);if(errors.length)throw Error(errors.join('；'));
   const previous=store;store=out;
-  try{const result=baseApply.call(this,input,...rest);if(result===false)store=previous;return result;}
+  try{const result=baseApply(input);if(result===false)store=previous;return result;}
   catch(error){store=previous;throw error;}
  });
  EmberwildSteps.wrap('exportableBalance','visual-colors',baseExport=>function(...args){

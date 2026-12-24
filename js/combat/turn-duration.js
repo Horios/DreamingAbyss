@@ -22,20 +22,6 @@
     out.timeUnits={...(out.timeUnits||{}),...TIME_UNITS};
     return out;
   }
-  function migrateSupplyBuff(buff){
-    if(!buff||typeof buff!=='object')return null;
-    if(Number.isFinite(buff.remainingTurns)){
-      const left=Math.max(0,(buff.clock==='battleSeconds'?buff.remainingTurns:Math.ceil(buff.remainingTurns)));if(left<=0)return null;
-      return {...buff,remainingTurns:left,totalTurns:Math.max(left,(buff.clock==='battleSeconds'?Number(buff.totalTurns)||left:Math.ceil(Number(buff.totalTurns)||left))),until:0};
-    }
-    if(Number.isFinite(buff.until)&&buff.until>Date.now()){
-      const left=Math.max(1,Math.ceil((buff.until-Date.now())/roundReferenceMs()));
-      return {element:buff.element,remainingTurns:left,totalTurns:left,until:0};
-    }
-    return null;
-  }
-  function migrateHeroSupplyTurns(h){if(!h)return;for(const key of SUPPLY_KEYS)h[key]=key==='imbue'?migrateSupplyBuff(h[key]):api.compactBuffs(api.buffRows(h[key]).map(b=>api.migrateElementalBuff(b,key,{item:SHOP.find(x=>x.id===b.itemId)||SHOP.find(x=>x.type===key&&x.element===b.element),settings:GAMEPLAY_SETTINGS})).filter(Boolean));}
-  function migratePartySupplyTurns(){if(party?.members)for(const h of party.members)migrateHeroSupplyTurns(h);else if(state)migrateHeroSupplyTurns(state);}
 
   EFFECT_NAMES.regen='持續回復生命';
   globalThis.activeSupplies=function(h,key){const b=h?.[key];return api.ELEMENTAL_TYPES.includes(key)?api.elementalActive(b):b&&Number.isFinite(b.remainingTurns)&&b.remainingTurns>0?[b]:[];};
@@ -49,19 +35,6 @@
   {
     EmberwildSteps.wrap('balanceReference','turn-duration',turnDurationReferenceBase=>function(){const r=turnDurationReferenceBase();r.units??={};r.units.duration='增益、減益與附魔為戰鬥秒數（timing.durationSeconds）；抗性／屬性增幅為現實分鐘';r.units.cooldown='技能冷卻為戰鬥秒數（timing.cooldownSeconds）';r.balancePaths={...(r.balancePaths||{}),'items[].effectPercent':'抗性或屬性增幅百分比，各道具獨立設定。'};return r;});
   }
-  EmberwildSteps.wrap('applyBalanceConfig','turn-duration',turnDurationApplyBase=>function(input,{persist=true}={}){const copy=normalizeTurnConfig(input),result=turnDurationApplyBase(copy,{persist:false});if(persist)localStorage.setItem(BALANCE_KEY,JSON.stringify(exportableBalance()));if(state)render();return result;});
+  EmberwildSteps.wrap('applyBalanceConfig','turn-duration',turnDurationApplyBase=>function(input){const copy=normalizeTurnConfig(input),result=turnDurationApplyBase(copy);if(state)render();return result;});
 
-  /* Migrate an already loaded old balance/save once. Support duration numbers are
-     preserved because the old runtime already advanced them by partyClock rounds. */
-  try{
-    const raw=balanceSourceText();let legacyBalance=null;
-    if(raw){try{legacyBalance=JSON.parse(raw);}catch{}}
-    if(!raw || legacyBalance?.timeUnits?.itemDuration!=='battleRounds'){
-      const ref=legacyBalance||{balanceSettings:GAMEPLAY_SETTINGS};
-      for(const item of SHOP)if(item.type!=='healPotion'&&!api.isItem(item)&&!api.isElementalItem(item))item.duration=turnsFromLegacySeconds(item.duration,ref);
-      // Migrate the complete input; later module fields are not exportable yet.
-      if(raw)localStorage.setItem(BALANCE_KEY,JSON.stringify(normalizeTurnConfig(legacyBalance)));
-    }
-    migratePartySupplyTurns();
-  }catch(e){console.warn('BUFF／消耗品舊資料遷移失敗',e);}
 })();

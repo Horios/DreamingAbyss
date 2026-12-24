@@ -10,7 +10,7 @@ function runtime(){
   var EmberwildSteps={wrap(name,id,make){globalThis[name]=make(globalThis[name]);}};
   var validateParty=x=>x;
   var validateBalanceConfig=input=>{calls.validate++;return {...input,validated:true};};
-  var exportableBalance=()=>({});
+  var exportableBalance=()=>({}),IS_PREVIEW=false,BALANCE_KEY='k',localStorage={setItem(){}};
   // 模擬各模組層層包覆：每一層收到文件後都再驗證一次。
   var applyBalanceConfig=input=>{validateBalanceConfig(input);return true;};
   for(let i=0;i<5;i++){const base=applyBalanceConfig;applyBalanceConfig=(input,options)=>base(validateBalanceConfig(input),options);}
