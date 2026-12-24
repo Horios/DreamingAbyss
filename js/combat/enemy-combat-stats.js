@@ -4,9 +4,8 @@
   const ELEMENT_KEYS=['physical','fire','ice','wind','light','shadow'];
   const RACE_KEYS=['beast','plant','undead','construct','demon','spirit'];
   function zeroMap(keys,src){const out={};for(const k of keys){const v=Number(src?.[k]);out[k]=Number.isFinite(v)?v:0;}return out;}
-  function rowForEnemy(e){return (GAMEPLAY_SETTINGS?.monsters?.catalog||[]).find(m=>m.id===e?.monsterId)||null;}
   function profileForEnemy(e){
-    const row=rowForEnemy(e),cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE,profiles=cache?(cache.enemyProfiles??=new Map()):null;
+    const row=monsterCatalogEntry(e?.monsterId),cache=globalThis.__EMBERWILD_OFFLINE_RULE_CACHE,profiles=cache?(cache.enemyProfiles??=new Map()):null;
     if(profiles?.has(row))return profiles.get(row);
     const raw=normalizeMonsterCombatStats(row?.combatStats);
     const profile={

@@ -60,11 +60,11 @@
     if(r.unlockConditions.characterLevel&&level.levelFromXp(c?.xp||0)<r.unlockConditions.characterLevel)reasons.push('人物等級 Lv.'+r.unlockConditions.characterLevel);
     for(const q of r.unlockConditions.quests)if(!(q==='tutorial'&&h.tutorial>=3)&&!h.claimed.includes(q))reasons.push('永久任務：'+q);
     for(const m of r.unlockConditions.materials)if(materialCount(m.name)<m.quantity)reasons.push(m.name+' ×'+m.quantity);
-    const at=x=>x.mapId==null?-1:(()=>{const i=MAPS.findIndex((_,k)=>globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[k]?.id===x.mapId);return i<0?9999:i;})(),achievements=party?.achievements||{},sum=obj=>Object.values(obj||{}).reduce((n,v)=>n+(Number(v)||0),0),mapName=i=>i<0?'任意區域':(MAPS[i]?.name||('區域 '+i)),bossName=i=>i<0?'任意 BOSS':(MAPS[i]?.boss?.[0]||mapName(i)+' BOSS');
-    for(const x of r.unlockConditions.bossKills){const mi=at(x),n=mi<0?sum(achievements.bossKills):(achievements.bossKills?.[mi]||0);if(n<x.count)reasons.push('擊敗 '+bossName(mi)+' '+n+'/'+x.count);}
-    for(const x of r.unlockConditions.eliteKills){const mi=at(x),n=mi<0?sum(achievements.eliteKills):(achievements.eliteKills?.[mi]||0);if(n<x.count)reasons.push('擊敗 '+mapName(mi)+'菁英 '+n+'/'+x.count);}
+    const achievements=party?.achievements||{},sum=obj=>Object.values(obj||{}).reduce((n,v)=>n+(Number(v)||0),0),mapName=i=>i<0?'任意區域':(MAPS[i]?.name||('區域 '+i)),bossName=i=>i<0?'任意 BOSS':(MAPS[i]?.boss?.[0]||mapName(i)+' BOSS');
+    for(const x of r.unlockConditions.bossKills){const mi=conditionMap(x),n=mi<0?sum(achievements.bossKills):(achievements.bossKills?.[mi]||0);if(n<x.count)reasons.push('擊敗 '+bossName(mi)+' '+n+'/'+x.count);}
+    for(const x of r.unlockConditions.eliteKills){const mi=conditionMap(x),n=mi<0?sum(achievements.eliteKills):(achievements.eliteKills?.[mi]||0);if(n<x.count)reasons.push('擊敗 '+mapName(mi)+'菁英 '+n+'/'+x.count);}
     if(r.unlockConditions.bossEquipment.length){const seen=new Set(),owned=[];for(const g of party?.sharedGear?.items||[]){if(g?.id&&!seen.has(g.id)){seen.add(g.id);owned.push(g);}}for(const member of party?.members||[])for(const g of member?.bag||[]){if(g?.id&&!seen.has(g.id)){seen.add(g.id);owned.push(g);}}const bossGear=owned.filter(g=>g?.boss!==undefined);
-    for(const x of r.unlockConditions.bossEquipment){const mi=at(x),n=bossGear.filter(g=>mi<0||(g.region??g.boss)===mi).length;if(n<x.quantity)reasons.push('持有 '+bossName(mi)+'裝備 '+n+'/'+x.quantity);}}
+    for(const x of r.unlockConditions.bossEquipment){const mi=conditionMap(x),n=bossGear.filter(g=>mi<0||(g.region??g.boss)===mi).length;if(n<x.quantity)reasons.push('持有 '+bossName(mi)+'裝備 '+n+'/'+x.quantity);}}
     return reasons;
   }
   function refreshUnlocks(){
@@ -256,7 +256,9 @@
   globalThis.stopTeamExploration=function(){
     if(!party)return false;running=false;if(activeBattleStat)finalizeBattleStatistics('abandoned');resetBattleState();save();render();return true;
   };
-  function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],at=x=>x.mapId==null?-1:(()=>{const i=MAPS.findIndex((_,k)=>globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[k]?.id===x.mapId);return i<0?9999:i;})(),mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(at(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(at(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(at(x))+'裝備 ×'+x.quantity));return parts;}
+  // 解鎖條件的地圖位置：沒指定為 -1，指定的地圖不存在為 9999（條件不會成立）。
+  const conditionMap=x=>{if(x.mapId==null)return -1;const i=mapRef(x.mapId);return i<0?9999:i;};
+  function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(conditionMap(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(conditionMap(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(conditionMap(x))+'裝備 ×'+x.quantity));return parts;}
   globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockSummary,settings:()=>copy(cfg),};
   try{const d=M.normalizeDocument(EmberwildSteps.below('exportableBalance','team-runtime')());applyRules(d);Object.assign(GAMEPLAY_SETTINGS.progression.starting,d.balanceSettings.progression.starting);delete GAMEPLAY_SETTINGS.progression.levelRewards;GAMEPLAY_SETTINGS.meta.teamBuildVersion=M.VERSION;
   }catch(e){console.warn('隊伍方案載入失敗',e);}

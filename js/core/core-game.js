@@ -145,13 +145,11 @@ function packParty(){
 // skillIdAt 回傳技能定義 id（共用技能各職業同一個 id，同職業內唯一）；skillIndexOf 反查執行期位置。
 function skillIdAt(job,kind,i){const sk=kind==='support'?SUPPORT[job]?.[i]:CLASSES[job]?.skills?.[i];return kind==='support'?sk?.id:(sk?.[6]?.id||sk?.[6]?.sharedId);} // index-ok: 執行期位置轉技能 id
 function skillIndexOf(job,kind,id){const list=kind==='support'?SUPPORT[job]:CLASSES[job]?.skills;return (list||[]).findIndex((_,i)=>skillIdAt(job,kind,i)===id);} // index-ok: 技能 id 轉執行期位置
-// 技能等級以 id 讀取。
- // index-ok: 執行期技能池位置
 // 角色技能狀態：skills、supportLevels 是 {技能id: 等級}；active、procSlots、supportSlots 存技能 id。
 // 技能池陣列只決定顯示順序，levelAt／setLevelAt 以池中位置換成 id 後讀寫狀態。
 function levelField(kind){return kind==='support'?'supportLevels':'skills';}
-function skillLevel(h,kind,id){const box=h?.[levelField(kind)];if(!box||id==null)return 0;return Array.isArray(box)?Number(box[skillIndexOf(h.job,kind,id)])||0:Number(box[id])||0;} // index-ok: 過渡期陣列格式
-function setSkillLevel(h,kind,id,n){if(!h||id==null)return;const f=levelField(kind);if(Array.isArray(h[f])){const i=skillIndexOf(h.job,kind,id);if(i>=0)h[f][i]=n;return;}h[f]??={};if(n>0)h[f][id]=n;else delete h[f][id];} // index-ok: 過渡期陣列格式
+function skillLevel(h,kind,id){const box=h?.[levelField(kind)];if(!box||id==null)return 0;return Number(box[id])||0;}
+function setSkillLevel(h,kind,id,n){if(!h||id==null)return;const f=levelField(kind);h[f]??={};if(n>0)h[f][id]=n;else delete h[f][id];}
 // 平衡檔技能列 id（共用技能帶職業尾碼）對應的執行期技能。
 function coreRowFor(job,rowId){return (CLASSES[job]?.skills||[]).find(sk=>sk?.[6]?.sharedId===rowId||sk?.[6]?.id===rowId)||null;}
 function supportRowFor(job,rowId){return (SUPPORT[job]||[]).find(sk=>sk?.id===rowId)||null;}
@@ -162,7 +160,7 @@ function coreSkillId(sk){return sk?.[6]?.id||sk?.[6]?.sharedId||null;}
 function affixSkillId(g,a){if(typeof a?.skillId==='string')return a.skillId;return Number.isInteger(a?.skill)?skillIdAt(g?.job??state?.job,'core',a.skill)??null:null;}
 function levelAt(h,kind,i){return skillLevel(h,kind,skillIdAt(h?.job,kind,i));}
 function setLevelAt(h,kind,i,n){setSkillLevel(h,kind,skillIdAt(h?.job,kind,i),n);}
-function learnedIds(h,kind){const box=h?.[levelField(kind)];if(!box)return [];return Array.isArray(box)?box.map((v,i)=>v>0?skillIdAt(h.job,kind,i):null).filter(Boolean):Object.keys(box).filter(id=>box[id]>0);} // index-ok: 過渡期陣列格式
+function learnedIds(h,kind){const box=h?.[levelField(kind)];if(!box)return [];return Object.keys(box).filter(id=>box[id]>0);}
 // 地圖引用：資料可寫地圖 id（map-nameless-forest），舊資料與舊存檔可能是位置數字；回傳目前位置，找不到為 -1。
 function mapRef(k){if(Number.isInteger(k))return k;if(typeof k==='string'){if(/^-?\d+$/.test(k))return Number(k);return (globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog||[]).findIndex(m=>m?.id===k);}return -1;} // index-ok: 地圖 id 轉執行期位置
 function saveMapIds(){const c=globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog;return Array.isArray(c)&&c.length===MAPS.length?c.map(m=>m?.id):null;}

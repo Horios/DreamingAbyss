@@ -172,13 +172,14 @@
     else if(state&&(!Number.isInteger(state.map)||!MAPS[state.map]))state.map=0;
   });
 
-  function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
+  // 依生成權重抽一種怪物。
+  globalThis.pickWeightedMonster=function(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
   globalThis.makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){
     const runtime=MAPS[map],mc=worldMapConfig(map),cat=monsterCatalog();if(!runtime||!mc)throw Error('地圖不存在：'+map);
     const normals=cat.filter(m=>m.mapIndex===map&&m.kind==='normal'&&m.enabled!==false),elites=normals.filter(m=>m.eliteEnabled!==false),boss=cat.find(m=>m.mapIndex===map&&m.kind==='boss'&&m.enabled!==false),bossAllowed=!!boss&&mc.bossEnabled;
     if(!normals.length)throw Error('地圖沒有啟用中的普通怪物：'+runtime.name);
     const bossChance=bossAllowed?Math.max(0,Math.min(1,Number(mc.bossChance)||0)):0,eliteChance=mc.eliteEnabled&&elites.length?Math.max(0,Math.min(1-bossChance,Number(mc.eliteChance)||0)):0,r=rng();
-    let kind='normal',row;if(r<bossChance){kind='boss';row=boss;}else if(r<bossChance+eliteChance){kind='elite';row=weightedPick(elites,rng);}else row=weightedPick(normals,rng);
+    let kind='normal',row;if(r<bossChance){kind='boss';row=boss;}else if(r<bossChance+eliteChance){kind='elite';row=pickWeightedMonster(elites,rng);}else row=pickWeightedMonster(normals,rng);
     const maxLv=runtime.max,lv=kind==='boss'?runtime.max:runtime.min+Math.floor(rng()*Math.max(1,maxLv-runtime.min+1));
     const {hp,atk,def}=EmberwildProgression.baseMonsterStats(GAMEPLAY_SETTINGS,lv,kind,row);
     return {name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,hp,maxhp:hp,atk,def,kind,turn:0,monsterId:row.id,maxDrops:row.maxDrops,element:row.element,race:row.race};

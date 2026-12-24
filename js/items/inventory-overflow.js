@@ -9,7 +9,6 @@
   const items=()=>globalThis.EmberwildItems;
   const copy=x=>JSON.parse(JSON.stringify(x));
   const isOverflow=m=>typeof m?.rewardKey==='string'&&KEY.test(m.rewardKey);
-  const gearBag=()=>{ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];};
   const worn=g=>!!gearWearer(g.id);
   const gearTab=g=>EmberwildTokens.isToken(g)?'token':'equipment';
   const tabOf=id=>{const d=items().definition(id);return d.occupiesSlot?d.tab:null;};
@@ -26,7 +25,7 @@
   /* ---------- loot overflow ---------- */
   function capture(){
     const counts=new Map();for(const st of items().stacks())counts.set(st.item,(counts.get(st.item)||0)+st.qty);
-    return {counts,gear:new Set(gearBag().map(g=>g.id)),usage:usage()};
+    return {counts,gear:new Set(sharedGearBag().map(g=>g.id)),usage:usage()};
   }
   function attachmentFor(id,quantity){
     const p=items().model.parseId(id);if(!p)return null;
@@ -57,7 +56,7 @@
       const limit=Math.max(before.usage[tab].capacity,before.usage[tab].used),used=()=>items().slots().tabs[tab].used;
       const now=new Map();for(const st of items().stacks())now.set(st.item,(now.get(st.item)||0)+st.qty);
       const gained=[...now].filter(([id,n])=>n>(before.counts.get(id)||0)&&tabOf(id)===tab).map(([id,n])=>[id,n-(before.counts.get(id)||0)]);
-      const bag=gearBag(),fresh=bag.filter(g=>!before.gear.has(g.id)&&!worn(g)&&gearTab(g)===tab);
+      const bag=sharedGearBag(),fresh=bag.filter(g=>!before.gear.has(g.id)&&!worn(g)&&gearTab(g)===tab);
       for(const [id,n] of gained)items().remove(id,n);
       for(const g of fresh)bag.splice(bag.indexOf(g),1);
       // Put back the largest amount that still fits, item by item, in the order the loot arrived.

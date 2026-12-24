@@ -202,7 +202,6 @@ function isCompanionHero(h){return !!h&&(h.companionId!==undefined||!!party?.mem
 function ensureHero(h){
   if(!h||!Number.isInteger(Number(h.job)))return h;
   if(h.skills&&typeof h.skills==='object')for(const id of learnedIds(h,'core'))setSkillLevel(h,'core',id,1);
-  if(Array.isArray(h.supportLevels))h.supportLevels=h.supportLevels.map(v=>Number(v)>0?1:0);
   delete h.mastery;
   migrateGearList(h.bag);
   return h;
@@ -226,14 +225,12 @@ function coreMissingRequirements(h,id,forUse=false){
   // A skill extracted onto the companion's worn token is usable by that companion (no protagonist/partner restriction).
   const tokenSkill=isCompanionHero(h)&&__EMBERWILD_TOKEN_SKILL(h),viaToken=!!tokenSkill&&__EMBERWILD_SKILLS.byId(id)?.id===tokenSkill;
   if(!viaToken&&!skillAllowedForPartner(h,meta))reasons.push(meta?.partnerId==null?'主角專屬':'指定夥伴專屬');
-  if(forUse&&companionSkillDisabled(h,'core',id))reasons.push('技能已禁用');
   if((isCompanionHero(h)||!forUse)&&!levelRequirementMet(h,sk[2]))reasons.push(`人物等級 Lv.${Number(sk[2])}`);
   if(!skillWeaponAllowed(h,meta))reasons.push(`武器 ${meta.weaponTypes.map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
 }
 function supportMissingRequirements(h,i,forUse=false){
   const sk=SUPPORT[h.job]?.[i];if(!sk)return ['技能不存在'];const reasons=[];if(!skillAllowedForPartner(h,sk))reasons.push(sk.partnerId==null?'主角專屬':'指定夥伴專屬');
-  if(forUse&&companionSkillDisabled(h,'support',i))reasons.push('技能已禁用');
   if((isCompanionHero(h)||!forUse)&&!levelRequirementMet(h,sk.level))reasons.push(`人物等級 Lv.${Number(sk.level)}`);
   if(!skillWeaponAllowed(h,sk))reasons.push(`武器 ${(sk.weaponTypes||[]).map(x=>WEAPON_TYPE_LABELS[x]||x).join('／')}`);
   return reasons;
@@ -325,7 +322,6 @@ function prepSaveForLegacyValidator(input){
     // Weapon and element masteries were removed; an old save's per-weapon XP is dropped.
     delete h.mastery;
     if(h.skills&&typeof h.skills==='object')for(const id of learnedIds(h,'core'))setSkillLevel(h,'core',id,1);
-    if(Array.isArray(h.supportLevels))h.supportLevels=h.supportLevels.map(v=>Number(v)>0?1:0);
   }
   return out;
 }

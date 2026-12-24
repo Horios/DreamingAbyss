@@ -54,7 +54,7 @@
   // A skill extracted onto a companion's worn token is usable by that companion, whatever its class.
   if(companion(h)&&sk.sources.some(s=>s.type==='equipment')&&__EMBERWILD_TOKEN_SKILL(h)===sk.id)return true;
   const level=sk.requiredLevel??sk.level??1;if(!levelRequirementMet(h,level))return false;
-  if(companion(h)){const p=EmberwildCompanionRuntime.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):(sk.adapter.kind==='core'?p?.core:p?.support)?.includes(sk.adapter.index));}
+  if(companion(h)){const p=EmberwildCompanionRuntime.companionPlan(h);return sk.partnerId===h.companionId&&(sk.type==='passive'?p?.passives?.includes(sk.id):p?.[sk.adapter.kind]?.includes(sk.id));}
   const adapter=M.adapterFor(sk,h.job),key=`${h.job}:${adapter.kind}:${adapter.kind==='core'?sk.id:adapter.index}`,permanent=restoringBuild?.permanent||T()?.build()?.permanent,unlocked=permanent?.unlocks?.[key];
   const gates=sk.unlockConditions||{};
   if(!unlocked&&(gates.characterLevel||['materials','bossKills','eliteKills','bossEquipment'].some(k=>gates[k]?.length)))return false;

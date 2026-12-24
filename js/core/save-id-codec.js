@@ -46,7 +46,7 @@
 
     if('sockets' in h&&Array.isArray(h.sockets))h.sockets=toMap(h.sockets,core); // 執行期已是 {技能id: 值}
     if('supportLevels' in h&&Array.isArray(h.supportLevels))h.supportLevels=toLevels(h.supportLevels,support);
-    const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=toRefs(off.core,core).filter(Boolean);if(Array.isArray(off.support))off.support=toRefs(off.support,support).filter(Boolean);}
+    delete h.disabledCompanionSkills;
     return h;
   }
   function decodeHero(h,tables){
@@ -55,7 +55,7 @@
     for(const [field,ids,what] of [['active',core,'主動槽'],['procSlots',core,'觸發槽'],['supportSlots',support,'輔助槽']])if(field in h){if(!Array.isArray(h[field]))throw Error(what+'必須是陣列');for(const id of h[field])if(id!==null)position(ids,id,what);}
     if('sockets' in h){if(!plain(h.sockets))throw Error('寶石插槽必須是物件');for(const id of Object.keys(h.sockets))position(core,id,'寶石插槽');}
     if('supportLevels' in h){if(!plain(h.supportLevels))throw Error('輔助技能等級必須是物件');for(const id of Object.keys(h.supportLevels))position(support,id,'輔助技能等級');}
-    const off=h.disabledCompanionSkills;if(plain(off)){if(Array.isArray(off.core))off.core=fromRefs(off.core,core,'夥伴停用技能');if(Array.isArray(off.support))off.support=fromRefs(off.support,support,'夥伴停用輔助技能');}
+    delete h.disabledCompanionSkills;
     return h;
   }
   function eachHero(data,fn){
@@ -98,8 +98,8 @@
   }
   function decodeProfile(p,tables){
     const core=idsFor(tables,'core',p.job),support=idsFor(tables,'support',p.job);
-    for(const k of ['core','active','proc'])if(Array.isArray(p[k]))p[k]=p[k].map(id=>position(core,id,'夥伴模板技能'));
-    if(Array.isArray(p.support))p.support=p.support.map(id=>position(support,id,'夥伴模板輔助技能'));
+    for(const k of ['core','active','proc'])if(Array.isArray(p[k]))for(const id of p[k])position(core,id,'夥伴模板技能');
+    if(Array.isArray(p.support))for(const id of p.support)position(support,id,'夥伴模板輔助技能');
   }
 
   // 怪物 id 改名（v0.337）：舊存檔裡的位置型怪物 id 與由它組成的掉落 id 一律換成新 id。

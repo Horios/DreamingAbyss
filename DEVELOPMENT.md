@@ -3745,3 +3745,10 @@ v0.334 把技能等級改成 `{技能id: 等級}`，戰鬥配置快照（`combat
 - 平衡模擬工具與快照工具改用 `bossProgressOf` 與存檔欄位（v0.367 收回 `bossProgressEntry` 後模擬工具無法執行）。
 - 刪除沒有引用的截圖與一次性腳本：`ov-night.png`、`ov-paper.png`、`battle-feedback-review/`、`run-gameplay-audit.cjs`、`prune-to-first-map.py`、`material-economy-audit.cjs`。
 - 新增 `docs/README.md` 索引，標明哪些文件是歷史紀錄。`CLAUDE.md`、`AGENTS.md` 內容統一並加上 S6～S8。
+
+## v0.369 夥伴方案與技能等級全用技能 id
+
+- 夥伴方案的技能清單與技能等級在執行期只用技能 id，舊平衡檔的位置數字在讀入時轉換。
+- 移除沒有作用的夥伴技能停用判斷。
+- 合併怪物抽選、怪物資料查找、共用裝備清單與條件地圖的重複函式。
+- 玩法、數值與存檔格式不變。

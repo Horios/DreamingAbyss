@@ -57,7 +57,7 @@
    // skills／supportLevels 存 {技能id: 等級}；舊快照仍可能是陣列。
    const badLevel=n=>!Number.isInteger(n)||n<0||n>5;
    for(const [f,kind] of [['skills','core'],['supportLevels','support']]){const box=c[f];
-    if(Array.isArray(box)){if(box.length>64||box.some(badLevel))throw Error('戰鬥配置技能無效');} // index-ok: 舊版陣列快照
+    if(Array.isArray(box)){if(box.length>64||box.some(badLevel))throw Error('戰鬥配置技能無效');c[f]=Object.fromEntries(box.map((n,i)=>[skillIdAt(h.job,kind,i),n]).filter(([id,n])=>id&&n>0));} // index-ok: 舊版陣列快照轉 id
     else if(!box||typeof box!=='object'||Object.keys(box).length>64||Object.entries(box).some(([id,n])=>skillIndexOf(h.job,kind,id)<0||badLevel(n)))throw Error('戰鬥配置技能無效');}
    for(const [f,kind] of [['active','core'],['procSlots','core'],['supportSlots','support']])if(!Array.isArray(c[f])||c[f].length>64||c[f].some(id=>id!==null&&(typeof id!=='string'||skillIndexOf(h.job,kind,id)<0)))throw Error('戰鬥配置技能槽無效');
    if(!Array.isArray(c.equipped)||c.equipped.length!==5||c.equipped.some(id=>id!==null&&typeof id!=='string')||c.tokenId!=null&&typeof c.tokenId!=='string'||!c.passiveEnabled||typeof c.passiveEnabled!=='object'||Array.isArray(c.passiveEnabled)||Object.entries(c.passiveEnabled).some(([id,v])=>S.byId(id)?.type!=='passive'||typeof v!=='boolean'))throw Error('戰鬥配置啟用資料無效');

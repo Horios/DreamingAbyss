@@ -18,11 +18,10 @@
   }
   function sharedSkillById(id){return sharedCoreSkillPool().find(x=>x.id===id)||null;}
   globalThis.sharedSkillById=sharedSkillById;
-  function monsterRow(e){return (GAMEPLAY_SETTINGS?.monsters?.catalog||[]).find(m=>m.id===e?.monsterId)||null;}
   function scopeAllowsEnemy(scope,kind){if(scope==='shared')return true;if(scope==='monster')return kind==='normal';if(scope==='elite')return kind==='elite';if(scope==='boss')return kind==='boss';return false;}
   function scopeAllowsHero(scope){return scope==='character'||scope==='shared';}
   globalThis.sharedSkillScopeAllowsEnemy=scopeAllowsEnemy;
-  function assignments(e){return (monsterRow(e)?.skillAssignments||[]).map(a=>sharedSkillById(a?.skillId)).filter(Boolean).filter(sk=>sk.meta?.partnerId==null&&e.lv>=sk.requiredLevel&&scopeAllowsEnemy(sk.usageScope,e.kind));}
+  function assignments(e){return (monsterCatalogEntry(e?.monsterId)?.skillAssignments||[]).map(a=>sharedSkillById(a?.skillId)).filter(Boolean).filter(sk=>sk.meta?.partnerId==null&&e.lv>=sk.requiredLevel&&scopeAllowsEnemy(sk.usageScope,e.kind));}
   function cdBox(e){return enemySharedCooldowns[e.id]??=Object.create(null);}
   function tickCooldowns(e){const box=cdBox(e);for(const k of Object.keys(box))box[k]=Math.max(0,Math.floor(Number(box[k])||0)-1);}
   function activeReady(e,previewTick=false){const box=cdBox(e);return assignments(e).find(sk=>sk.activation==='active'&&BASIC_EFFECTS.has(sk.effect)&&Math.max(0,(box[sk.id]||0)-(previewTick?1:0))<=0)||null;}

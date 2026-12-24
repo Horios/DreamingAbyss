@@ -81,13 +81,12 @@
   EmberwildSteps.wrap('packParty','manual-boss',base=>function(){const out=base();if(party){out.bossProgress=normalizeBossProgress(party.bossProgress);out.bossChallenge=normalizeChallenge(party.bossChallenge);out.bossDefeatAction=normalizeDefeatAction(party.bossDefeatAction);}return out;});
   globalThis.setBossDefeatAction=function(mode){if(!party)return false;party.bossDefeatAction=normalizeDefeatAction(mode);save();render();return true;};
 
-  function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
   {
     EmberwildSteps.wrap('makeBaseEnemy','manual-boss',base=>function(map=state.map,h=state,rng=Math.random){
       const mc=mapConfig(map);if(!mc)return base(map,h,rng);
       const runtime=MAPS[map],cat=monsterCatalog(),normals=cat.filter(m=>m.mapIndex===map&&EmberwildMonsterDesign.roaming(m)),elites=normals.filter(m=>m.kind==='normal'&&m.eliteEnabled!==false);
       if(!normals.length)throw Error('地圖沒有啟用中的普通怪物：'+runtime.name);
-      const eliteChance=mc.eliteEnabled&&elites.length?Math.max(0,Math.min(1,Number(mc.eliteChance)||0)):0,elite=rng()<eliteChance,row=weightedPick(elite?elites:normals,rng),kind=row.kind==='elite'||elite?'elite':'normal';
+      const eliteChance=mc.eliteEnabled&&elites.length?Math.max(0,Math.min(1,Number(mc.eliteChance)||0)):0,elite=rng()<eliteChance,row=pickWeightedMonster(elite?elites:normals,rng),kind=row.kind==='elite'||elite?'elite':'normal';
       const maxLv=runtime.max,lv=runtime.min+Math.floor(rng()*Math.max(1,maxLv-runtime.min+1));
       const {hp,atk,def}=EmberwildProgression.baseMonsterStats(GAMEPLAY_SETTINGS,lv,kind,row);
       return {name:(kind==='elite'?'菁英・':'')+row.name,icon:'',mat:row.material,lv,hp,maxhp:hp,atk,def,kind,turn:0,monsterId:row.id,maxDrops:row.maxDrops,element:row.element,race:row.race};

@@ -190,6 +190,7 @@
   function restore(snapshot){const next=M.validateLayout(snapshot);if(!next)throw Error('背包快照無效');const r=store();r.store=next;refreshAll(r);}
   function wearer(g){return gearWearer(g.id);}
   function gearBag(){ensureSharedGear();return party?.sharedGear?.items||state?.bag||[];}
+  globalThis.sharedGearBag=gearBag;
   function getGear(id){return gearBag().find(g=>g.id===id)||null;}
   function createGear(...args){return gear(...args);}
   function addGearInstance(g){if(!g||typeof g.id!=='string')throw Error('裝備資料無效');if(getGear(g.id))throw Error('裝備識別碼重複：'+g.id);return addGear(g);}
