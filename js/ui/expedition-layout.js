@@ -35,7 +35,7 @@
     if(!count)return '目前沒有 BUFF／DEBUFF 或消耗品效果';
     return `${count} 項效果作用中 · 點「查看」檢視剩餘時間與能力變化`;
   }
-  refreshBattleBuffTimers=function(){
+  globalThis.refreshBattleBuffTimers=function(){
     if(!party)return;
     const summary=$('battle-effect-summary');if(summary)summary.textContent=effectSummaryText();
     const body=$('battle-effect-modal-rows');if(body&&!globalThis.isEmberwildUIInteracting?.()){const next=rowsHtml();if(body.innerHTML!==next)body.innerHTML=next;}
@@ -44,14 +44,4 @@
 
   /* The previous compacting pass generated the control card as a main-level sibling.
      Move that exact card into .text-battle-layout so its height can no longer resize the whole page. */
-  EmberwildSteps.wrap('battleView','expedition-layout',stableBattleViewBase=>function(){
-      let html=stableBattleViewBase();
-      const match=html.match(/<section class="panel battle-map-column expedition-control-card">[\s\S]*?<\/section>/);
-      if(match){
-        html=html.replace(match[0],'');
-        const open='<div class="text-battle-layout">';
-        if(html.includes(open))html=html.replace(open,open+match[0]);
-      }
-      return html;
-    });
 })();

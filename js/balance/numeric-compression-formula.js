@@ -155,7 +155,7 @@
   // Final player-hit formula. Defense ignore is applied before flat penetration.
   // 戰報用：記錄最後一次被閃避的目標，呼叫端以 combatHitText 顯示「閃避」或「N 傷害（暴擊）」。
   globalThis.combatHitText=function(target,dealt,crit){if(!dealt&&globalThis.__EMBERWILD_LAST_EVADED===target)return '閃避';return dealt+' 傷害'+(crit&&dealt>0?'（暴擊）':'');};
-  resolveHit=function(e,amount,h,element,crit,options={}){
+  globalThis.resolveHit=function(e,amount,h,element,crit,options={}){
     globalThis.__EMBERWILD_LAST_EVADED=null;
     const v=battleStats(h),formula=GAMEPLAY_SETTINGS.combat.damageFormula||{},attackCoefficient=Number.isFinite(formula.attackCoefficient)?formula.attackCoefficient:1,defenseCoefficient=Number.isFinite(formula.defenseCoefficient)?formula.defenseCoefficient:(GAMEPLAY_SETTINGS.combat.defenseEffectiveness??.55),minimumDamage=Math.max(0,Number.isFinite(formula.minimumDamage)?formula.minimumDamage:1);
     const enemyStats=typeof enemyBattleStats==='function'?enemyBattleStats(e):null;
@@ -198,7 +198,7 @@
     return success;
   };
 
-  useSupply=function(id){
+  globalThis.useSupply=function(id){
     const item=SHOP.find(x=>x.id===id);if(globalThis.isHealPotion?.(item))return toast('治療藥水僅由自動喝藥設定使用');
     if(!item||(state.consumables[id]||0)<1)return;
     const previous=state[item.type],count=state.consumables[id],previousHp=state.hp;let buff;

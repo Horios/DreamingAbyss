@@ -53,7 +53,7 @@
       board.tasks.push({id:uid(),designVersion:1,templateId:q.id,title:q.title,description:q.description,objectives,rewards,map:mi,mat:o.type==='potion'?itemName(o.key):String(o.key),n:o.quantity,source,...(o.type==='potion'?{item:o.key}:{}),kind:g?'gear':'gem',gem:rand(3),slot:g?.slot??0,rar:g?.rar??2,job:g?.job??0,done:false,started:true});
     }return board;
   }
-  ensureBoard=function(){
+  globalThis.ensureBoard=function(){
     if(!party||!state)return false;ensureAccountQuests();const h=playerHero();if(current(h.board)){/* 每日委託不需接取：舊存檔中未開始的任務直接視為進行中 */if(h.board.tasks.some(q=>!q.started)){h.board.tasks.forEach(q=>q.started=true);save();}return true;}
     const old=h.board;try{h.board=generate();if(old?.dailyVersion===2&&old.day===h.board.day&&C.validBoard(old)){const kept=old.tasks.filter(q=>!retiredTask(q)).map(q=>{const row=copy(q);row.rewards.materials=row.rewards.materials.filter(x=>!REMOVED_CRAFT_MATERIALS.has(x.key));return row;});h.board.tasks=[...kept,...h.board.tasks.filter(q=>!kept.some(x=>x.templateId===q.templateId))].slice(0,5);h.board.bonusClaimed=old.bonusClaimed;}h.board.tasks.forEach(q=>q.started=true);if(old?.dailyVersion===1&&old.day===h.board.day&&old.tasks[0]){const previous=copy(old.tasks[0]);if(previous.designVersion!==1)Object.assign(previous,legacyTask(previous),{designVersion:1,templateId:'legacy_daily',title:previous.mat+'募集',description:'更新前接取的每日委託。'});previous.started=true;h.board.tasks=[previous,...h.board.tasks.filter(q=>q.templateId!==previous.templateId)].slice(0,5);}if(save()!==true)throw Error('儲存失敗');return true;}catch(e){h.board=old;return false;}
   };
@@ -139,8 +139,8 @@
   globalThis.dailyCommissionSummaryHTML=function(){
     ensureBoard();const board=playerHero().board,tasks=current(board)?board.tasks:[],done=tasks.filter(q=>q.done).length;
     const rows=tasks.map(q=>{const req=requirements(q);return `<li class="dock-daily-item${q.done?' is-done':''}"><div class="dock-daily-head"><b>${esc(q.title)}</b><span class="small">${q.done?'已完成':'進行中'}</span></div>${progressHTML(req)}<p class="small gold">${esc(rewardText(req.rewards))}</p>${q.done?'':`<button class="primary" onclick="claimBoard('${q.id}')" ${ready(q)?'':'disabled'}>${done>=4?'今日已完成四項':'交付並領獎'}</button>`}</li>`;}).join('');
-    if(done>=4)return `<h3>每日委託 <span class="small">4 / 4</span></h3><p class="small dock-daily-complete">今日任務已完成</p>`;
-    return `<h3>每日委託 <span class="small">${done} / 4</span></h3>${rows?`<ul class="dock-daily">${rows}</ul>`:'<p class="small">目前沒有可接取的每日委託。</p>'}`;
+    if(done>=4)return `<summary><h3>每日委託 <span class="small">4 / 4</span></h3></summary><p class="small dock-daily-complete">今日任務已完成</p>`;
+    return `<summary><h3>每日委託 <span class="small">${done} / 4</span></h3></summary>${rows?`<ul class="dock-daily">${rows}</ul>`:'<p class="small">目前沒有可接取的每日委託。</p>'}`;
   };
   globalThis.sideQuestListHTML=function(){const h=playerHero(),d=design();
     const counts={available:0,locked:0,done:0};
@@ -155,7 +155,7 @@
     }).join('');
     return `<h2>一般支線</h2><div class="actions quest-filter">${[['available','可進行'],['locked','未解鎖'],['done','已完成'],['all','全部']].map(([id,label])=>`<button class="${sideFilter===id?'primary':''}" onclick="setQuestSideFilter('${id}')">${label} ${id==='all'?rows.length:counts[id]}</button>`).join('')}</div><div class="cards">${side||'<p>此分類沒有支線。</p>'}</div>`;
   };
-  globalThis.__EMBERWILD_QUESTS={design,count,ready,sideReady,resolveRewards,generate};
+  globalThis.__EMBERWILD_QUESTS={design,count,ready,sideReady,generate};
   EmberwildSteps.wrap('start','daily-commissions',baseStart=>function(...args){const out=baseStart(...args);ensureBoard();render();return out;});
   EmberwildSteps.wrap('loadParty','daily-commissions',baseLoad=>function(...args){const out=baseLoad(...args);ensureBoard();return out;});
 })();

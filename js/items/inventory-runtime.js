@@ -247,5 +247,5 @@
     ensure:ensureInventory,_debug:()=>parties.get(party)};
   globalThis.EmberwildItems=api;
   /* Existing bag page: show the computed slot usage next to the category tabs. */
-  {EmberwildSteps.wrap('inventoryTabs','inventory-runtime',baseTabs=>function(...args){const html=baseTabs.apply(this,args);let note='';try{const s=slots();note=`<p class="small inventory-slot-usage">背包格數（已開放／上限）：${Object.entries(s.tabs).map(([k,t])=>`<span data-inventory-tab="${k}" data-inventory-slots="${t.used}">${t.label} ${t.used} / ${t.capacity}（上限 ${t.maxCapacity}）</span>`).join('、')}</p>`;}catch{}return html+note;});}
+  {}
 })();

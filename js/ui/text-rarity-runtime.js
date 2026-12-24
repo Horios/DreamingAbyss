@@ -69,7 +69,6 @@
     }else id=g.starterPack?.textStyleId||itemForm(g)?.textStyleId||'';
     return textRarityStyleById(id);
   }
-  globalThis.textRarityEquipmentBlockPresentation=g=>textRarityBlockPresentation(styleForGear(g));
   EmberwildSteps.wrap('equipmentNameHTML','text-rarity-runtime',baseNameHTML=>function(g){
     const html=baseNameHTML(g),style=styleForGear(g);
     if(!style)return html;
@@ -77,20 +76,5 @@
     const named=html.replace(/class="enhanced-name ([^"]*)"/,(_,original)=>`class="enhanced-name ${textClasses} ${original}"`);
     return textRarityFrameHTML(named,style);
   });
-  function applyEquipmentBlockStyles(){
-    if(typeof filteredGear!=='function'||!document.querySelectorAll)return;
-    const rows=[...document.querySelectorAll('.inline-equipment-list > .inline-equipment')];
-    if(!rows.length)return;
-    const gear=filteredGear();
-    rows.forEach((row,i)=>{
-      const p=textRarityEquipmentBlockPresentation(gear[i]);
-      if(!p||(!p.bg&&!p.block))return;
-      row.classList.add('tr-rarity-row');
-      if(p.block)row.classList.add('tr-block-'+p.block);
-      if(p.bg)row.style.setProperty('--tr-row-bg',p.bg);
-      if(p.animation)row.style.animation=p.animation;
-    });
-  }
-  EmberwildSteps.wrap('render','text-rarity-runtime',textRarityRenderBase=>function(){const out=textRarityRenderBase();applyEquipmentBlockStyles();return out;});
 
 })();

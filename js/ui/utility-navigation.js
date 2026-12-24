@@ -81,7 +81,6 @@
   let refreshQueued=false;
   function queueBadgeRefresh(){if(refreshQueued)return;refreshQueued=true;queueMicrotask(()=>{refreshQueued=false;refreshBadges();});}
   EmberwildSteps.wrap('save','utility-navigation',baseSave=>function(...args){const out=baseSave(...args);queueBadgeRefresh();return out;});
-  EmberwildSteps.wrap('inventoryTabs','utility-navigation',baseTabs=>function(){return baseTabs().replace(/<button\b[^>]*onclick="showTestCodes\(\)"[^>]*>兌換碼<\/button>/g,'');});
   setInterval(()=>{if(!globalThis.isEmberwildUIInteracting?.())refreshBadges();},500);
   refreshBadges();
 })();

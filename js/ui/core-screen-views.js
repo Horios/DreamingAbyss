@@ -1,6 +1,5 @@
 'use strict';
 // Presentation-only functions used by core-game.js.
-function meter(n,max,cls=''){return `<div class="bar ${cls}"><i style="width:${Math.max(0,Math.min(100,n/max*100))}%"></i></div>`;}
 function battleShieldValue(target){
   if(!target)return 0;
   if(target===state)return Math.max(0,Number(state.shield)||0);
@@ -39,7 +38,17 @@ $('app').innerHTML=`<div class="layout"><aside><section class="adventurer-summar
 function setTab(t){tab=t;render();}
 function heading(k,t,right=''){return `<div class="heading"><div><div class="eyebrow">${k}</div><h1>${t}</h1></div>${right}</div>`;}
 
-function characterView(){const v=stats();return heading('ADVENTURER / 角色能力',esc(characterName(state)))+`<div class="grid"><section class="panel"><h2>人物能力</h2><div class="stat-grid"><span>生命上限 <b class="gold">${v.hp}</b></span><span>攻擊力 <b class="gold">${v.atk}</b></span><span>防禦力 <b class="gold">${v.def}</b></span><span>暴擊率 <b class="gold">${Math.round(v.crit*100)}%</b></span>${typeof speedPanelHTML==='function'?speedPanelHTML(state):''}</div></section></div>`;}
+/* 角色能力頁只顯示主角：立繪、人物經驗、能力數值、等級里程碑。 */
+function characterView(){
+ const h=playerHero();pageHeroSelection.set('character',memberKey(h));
+ return `<div class="readability-page character-reading-page">${__EMBERWILD_TEAMS.plan().job===null?heading('ADVENTURER / 角色能力','角色能力')+chooseClassNote():withHero(h,()=>characterContent(h))+__EMBERWILD_CHARACTER_LEVEL_UI.panelHTML()}</div>`;
+}
+function characterContent(h){
+ const v=stats(),pct=n=>Math.round(n*100)+'%',list=(source,text)=>Object.entries(source).map(([k,n])=>text(k,pct(n))).join(' / ');
+ return heading('PARTY / 隊員操作','角色能力')+`<section class="panel page-owner-panel"><div class="page-owner-summary"><div class="member-identity"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</div><span>金幣 ${h.gold}</span></div><div class="page-owner-content character-portrait-layout">${EmberwildAvatars.characterPortrait(h)}${playerProgressView('character')}`+
+  heading('ADVENTURER / 角色能力',esc(characterName(h)))+`<div class="grid"><section class="panel"><h2>人物能力</h2><div class="stat-grid"><span>生命上限 <b class="gold">${v.hp}</b></span><span>攻擊力 <b class="gold">${v.atk}</b></span><span>防禦力 <b class="gold">${v.def}</b></span><span>暴擊率 <b class="gold">${pct(v.crit)}</b></span>${speedPanelHTML(h)}</div></section></div>`+
+  `<section class="panel"><h2>進階能力</h2><div class="stat-grid"><span>暴擊傷害 ${pct(v.critDamage)}</span><span>防禦穿透 ${Number((v.pierce||0).toFixed(1))}</span><span>防禦無視 ${pct(v.defenseIgnore||0)}</span><span>生命竊取 ${pct(v.lifesteal)}</span><span>閃避 ${pct(v.evasion)}</span><span>武器屬性 ${ELEMENTS[weaponElement(h)]}</span><span>全屬性增傷 ${pct(v.elementBonus)}</span></div><p>${list(v.elementDamage,(k,n)=>ELEMENTS[k]+'傷害 +'+n)}</p><p>${list(v.raceDamage,(k,n)=>'對'+RACES[k]+' +'+n)}</p><p>${list(v.resist,(k,n)=>ELEMENTS[k]+'抗性 '+n)}</p></section></div></section>`;
+}
 
 function modePicker(){if(DIFFICULTY_OPEN.length<2)return '';let mode=state.difficulty||0,d=MODES[mode];return `<details class="panel difficulty-panel"><summary>探索難度：${d.name}</summary><div><span class="eyebrow">WORLD DIFFICULTY</span><label>探索難度 <select aria-label="探索難度" onchange="changeDifficulty(this.value)">${MODES.map((x,i)=>`<option value="${i}" ${mode===i?'selected':''} ${DIFFICULTY_OPEN.includes(i)?'':'disabled'}>${x.name}${DIFFICULTY_OPEN.includes(i)?'':'（暫未開放）'}</option>`).join('')}</select></label></div><p>怪物生命 ×${d.hp} · 攻擊 ×${d.atk} · 防禦 ×${d.def}<br><span class="small">切換會結束目前遭遇；不會恢復生命。</span></p><p class="small">各怪物的裝備與寶石掉落率見怪物圖鑑 · 金幣／經驗 ×${d.xp}</p></details>`;}
 

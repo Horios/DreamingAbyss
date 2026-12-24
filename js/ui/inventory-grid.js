@@ -177,10 +177,6 @@
   /* The existing comparison (responsive-shell.js): a third column on wide screens, a fold in the detail pane otherwise. */
   const wide=matchMedia('(min-width:1600px)');
   wide.addEventListener('change',()=>{if(typeof tab!=='undefined'&&tab==='equipment')render();});
-  function gearDetail(g){
-    let html=inventoryGearDetail(g);
-    return html;
-  }
   function stackDetail(t,e){
     const p=P(),ref={kind:e.kind,key:e.key,context:'inventory',quantity:e.total??e.qty};
     if(e.kind==='material'){const maps=[...(globalThis.inventoryMaterialRegions?.().get(e.key)||[])].sort((a,b)=>a-b);ref.extra='取得地區：'+(maps.length?maps.map(i=>MAPS[i].name).join('、'):'非地區來源／未指定');}
@@ -193,7 +189,7 @@
   }
   function detailHTML(t,e){
     if(!e)return emptyDetail(t);
-    if(e.g)return t.id==='tokens'?T().detail(e.g):gearDetail(e.g);
+    if(e.g)return t.id==='tokens'?T().detail(e.g):inventoryGearDetail(e.g);
     return stackDetail(t,e);
   }
 
@@ -321,8 +317,6 @@
   };
   globalThis.equipmentView=function(){return bagView();};
 
-  /* Jumps from other pages that pick a token keep working: the grid selection follows selectInventoryToken. */
-  {EmberwildSteps.wrap('selectInventoryToken','inventory-grid',base=>function(id){const ok=base(id);if(ok!==false)selection.set('tokens','g:'+id);return ok;});}
   /* Batch selection mode ends after a confirmed batch, as it does on cancel. */
   {EmberwildSteps.wrap('confirmGearInventoryBatch','inventory-grid',base=>function(...args){const ok=base.apply(this,args);if(ok&&G().multi())toggleGearInventoryMulti();return ok;});}
   {EmberwildSteps.wrap('confirmTokenBatch','inventory-grid',base=>function(...args){const ok=base.apply(this,args);if(ok&&T().multi())toggleTokenMulti();return ok;});}

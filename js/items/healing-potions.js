@@ -110,7 +110,7 @@
   const manaItems=()=>manaProvider?.items?.()||[];
   function manaSettings(h){h.autoManaPotion??=false;h.autoManaPotionThresholdPct=Number.isFinite(h.autoManaPotionThresholdPct)?Math.max(1,Math.min(99,h.autoManaPotionThresholdPct)):35;h.autoManaPotionPriority=Array.isArray(h.autoManaPotionPriority)?[...new Set(h.autoManaPotionPriority.filter(validId))]:[];h.manaPotionCooldownRemaining=Math.max(0,Number(h.manaPotionCooldownRemaining)||0);}
   function useAutoManaPotion(h){manaSettings(h);const C=globalThis.DreamingAbyssSecondsCombat;if(!C?.active||!manaProvider||!h.autoManaPotion||h.hp<=0||false)return false;const max=C.resourceProfile(h).maxMp,current=C.timeline?.actors.some(a=>a.definition.id===heroKey(h))?C.timeline.actor(heroKey(h)).mp:h.mp??max;if(current>=max||current/max>h.autoManaPotionThresholdPct/100)return false;const item=h.autoManaPotionPriority.map(id=>manaItems().find(x=>x.id===id)).find(x=>x&&manaProvider.count(x.id)>0);if(!item||!Number.isFinite(item.restoreMp)||item.restoreMp<=0||manaProvider.consume(item.id)===false)return false;h.mp=Math.min(max,current+item.restoreMp);if(C.timeline?.actors.some(a=>a.definition.id===heroKey(h)))C.timeline.setMp(heroKey(h),h.mp);note(characterName(h)+'自動使用'+item.name+' · 恢復 '+(h.mp-current)+' MP');return true;}
-  globalThis.EmberwildAutoPotions={manaItems,manaSettings,useMana:useAutoManaPotion,registerManaProvider(provider){if(!provider||!['items','count','consume'].every(k=>typeof provider[k]==='function'))throw Error('魔力藥水介面無效');manaProvider=provider;},configureMana(key,{enabled,threshold,priority}){const h=partyMember(key);if(!h||typeof enabled!=='boolean'||!Number.isFinite(threshold)||threshold<1||threshold>99||!Array.isArray(priority)||priority.some(id=>!validId(id)))return false;globalThis.EmberwildOffline?.sync();if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed)return false;Object.assign(h,{autoManaPotion:enabled,autoManaPotionThresholdPct:threshold,autoManaPotionPriority:[...new Set(priority)]});manaSettings(h);save();return true;},configureHealingPriority(key,ids){const h=partyMember(key);if(!h||!Array.isArray(ids)||ids.some(id=>!healPotionItems().some(x=>x.id===id)))return false;globalThis.EmberwildOffline?.sync();if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed)return false;h.autoPotionPriority=[...new Set(ids)];save();return true;}};
+  globalThis.EmberwildAutoPotions={useMana:useAutoManaPotion,configureMana(key,{enabled,threshold,priority}){const h=partyMember(key);if(!h||typeof enabled!=='boolean'||!Number.isFinite(threshold)||threshold<1||threshold>99||!Array.isArray(priority)||priority.some(id=>!validId(id)))return false;globalThis.EmberwildOffline?.sync();if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed)return false;Object.assign(h,{autoManaPotion:enabled,autoManaPotionThresholdPct:threshold,autoManaPotionPriority:[...new Set(priority)]});manaSettings(h);save();return true;},configureHealingPriority(key,ids){const h=partyMember(key);if(!h||!Array.isArray(ids)||ids.some(id=>!healPotionItems().some(x=>x.id===id)))return false;globalThis.EmberwildOffline?.sync();if(globalThis.EmberwildOffline?.busy||globalThis.EmberwildOffline?.failed)return false;h.autoPotionPriority=[...new Set(ids)];save();return true;}};
   globalThis.setHeroAutoPotion=function(key,on){const h=partyMember(key);if(!h)return;h.autoPotion=!!on;save();render();refreshHealingSettingsModal();};
   globalThis.setHeroAutoPotionThreshold=function(key,value){const h=partyMember(key);if(!h)return;const n=Number(value);h.autoPotionThresholdPct=Number.isFinite(n)?Math.max(1,Math.min(99,Math.round(n))):35;save();render();refreshHealingSettingsModal();};
   globalThis.setHeroRecoveryPotionThreshold=function(key,value){const h=partyMember(key);if(!h)return;const n=Number(value);h.recoveryPotionThresholdPct=Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):50;save();render();refreshHealingSettingsModal();};
@@ -178,30 +178,6 @@
     const modal=$('modal');
     if(modal?.open&&modal.dataset.view==='healing-settings')openHealingSettings(true);
   }
-
-  function healingControlPanel(){
-    if(!party)return '';
-    ensureHealingPotionState();
-    const deployed=heroes();
-    let enabled=0;
-    const chips=deployed.map(h=>{
-      normalizeHeroHealingSettings(h);
-      const item=selectedHealPotion(h);
-      if(h.autoPotion)enabled++;
-      const text=h.autoPotion?`${esc(characterName(h))} ≤${h.autoPotionThresholdPct}% · ${item?esc(item.name):'無藥水'}`:`${esc(characterName(h))} 關閉`;
-      return `<span class="heal-auto-chip ${h.autoPotion?'':'off'}" title="${text}">${text}</span>`;
-    }).join('');
-    return `<section class="panel heal-auto-panel" aria-label="自動藥水設定摘要"><div class="heal-auto-title"><h2>自動藥水</h2><span class="heal-auto-state">${enabled}/${deployed.length} 啟用</span><div class="heal-auto-summary">${chips}</div><button class="heal-auto-settings-button" onclick="openHealingSettings()">設定</button></div></section>`;
-  }
-
-  EmberwildSteps.wrap('battleView','healing-potions',baseBattleView=>function(){
-      let html=baseBattleView();
-      html=html.replace(/<details><summary>隊伍補給<\/summary>[\s\S]*?<\/details>/g,'');
-      html=html.replace(/<label class="auto-potion">[\s\S]*?<\/label>/g,'');
-      html=html.replace(/<button[^>]*onclick="[^"]*(?:buyPotion|\bpotion\()[^"]*"[^>]*>[\s\S]*?<\/button>/g,'');
-      const panel=healingControlPanel(),marker='<div class="text-battle-layout">';
-      return html.includes(marker)?html.replace(marker,panel+marker):panel+html;
-    });
 
   {
     EmberwildSteps.wrap('save','healing-potions',baseSave=>function(show=false){ensureHealingPotionState();return baseSave(show);});

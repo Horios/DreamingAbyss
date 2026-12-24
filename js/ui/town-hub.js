@@ -37,12 +37,7 @@
 
   globalThis.townView = function () {
     if (!party || !state) return '';
-    if (townSubMode === 'materials' || townSubMode === 'boss') {
-      let inner = typeof craftingView === 'function' ? craftingView() : '';
-      inner = inner.replace(/<div class="actions" role="group" aria-label="製作分類">[\s\S]*?<\/div>/g, '');
-      return inner;
-    }
-    return typeof shopView === 'function' ? shopView() : '';
+    return townSubMode === 'shop' ? shopView() : craftingView({ tabs: false });
   };
 
   // === Battlefield Top-Right Statistics & Contribution Modal ===
@@ -51,8 +46,6 @@
 
   function buildBattleStatisticsModalHTML() {
     const statsPart = typeof globalThis.statisticsView === 'function' ? globalThis.statisticsView() : '';
-    // The 戰鬥數據 section of statisticsView already lists damage / taken / healing / mitigation per member, so the
-    // contribution meter is not repeated above it.
     return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()" aria-label="關閉戰鬥統計">關閉</button></div>` +
       `<div class="battle-stats-modal-stack">${statsPart}</div>`;
   }
@@ -103,53 +96,16 @@
     return baseSetTab(id, ...rest);
   });
 
-  // Inject top-right "戰鬥統計" button in the battlefield toolbar & remove duplicate battlefield controls
-  // (difficulty lives in destination bar; guide lives in header; auto-heal settings live in 冒險配置).
-  EmberwildSteps.wrap('battleView','town-hub',baseBattleView=>function (...args) {
-      let html = baseBattleView(...args);
-      if (html) {
-        if (!html.includes('data-battle-stats-btn')) {
-          const statsBtn = `<button type="button" data-battle-stats-btn onclick="openBattleStatisticsModal()" title="查看傷害貢獻度、戰鬥統計與戰利品紀錄">${svg('chart-no-axes-combined', 16)}戰鬥統計</button>`;
-          html = html.replace(
-            /(<button[^>]*data-adventure-config[^>]*>[\s\S]*?<\/button>)/,
-            statsBtn + '$1'
-          );
-        }
-        html = html.replace(/<section class="panel difficulty-panel">[\s\S]*?<\/section>/g, '');
-        html = html.replace(/<div class="panel pace-controls">[\s\S]*?<\/div>/g, '');
-        html = html.replace(/<section class="panel heal-auto-panel"[\s\S]*?<\/section>/g, '');
-      }
-      return html;
-    });
-
-  // Hide inline combatContributionPanel inside expedition controls (it now lives cleanly inside the top-right 戰鬥統計 modal).
-  {
-    EmberwildSteps.wrap('combatContributionPanel','town-hub',rawContribPanel=>function () {
-      if (isStatsModalOpen() || globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL) {
-        return rawContribPanel();
-      }
-      return '';
-    });
-    const origBuild = buildBattleStatisticsModalHTML;
-    globalThis.openBattleStatisticsModal = function () {
-      if (!party || !state || globalThis.isEmberwildTitleOpen?.()) return false;
-      const modal = $('modal');
-      modal.dataset.view = 'battle-statistics';
-      modal.classList.add('utility-dialog', 'battle-stats-modal');
-      modal.setAttribute('aria-label', '戰鬥統計與貢獻度');
-      statsModalHTML = '';
-      if (!modal.open) modal.showModal();
-      globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL = true;
-      try {
-        const html = origBuild();
-        modal.innerHTML = html;
-        statsModalHTML = html;
-      } finally {
-        globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL = false;
-      }
-      return true;
-    };
-  }
+  globalThis.openBattleStatisticsModal = function () {
+    if (!party || !state || globalThis.isEmberwildTitleOpen?.()) return false;
+    const modal = $('modal');
+    modal.dataset.view = 'battle-statistics';
+    modal.classList.add('utility-dialog', 'battle-stats-modal');
+    modal.setAttribute('aria-label', '戰鬥統計與貢獻度');
+    if (!modal.open) modal.showModal();
+    modal.innerHTML = statsModalHTML = buildBattleStatisticsModalHTML();
+    return true;
+  };
 
   EmberwildSteps.wrap('closeModal','town-hub',baseCloseModal=>function (...args) {
     const modal = $('modal');
@@ -161,11 +117,5 @@
     return baseCloseModal(...args);
   });
 
-  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','town-hub',baseAfter=>function (...args) {
-    baseAfter(...args);
-    if (isStatsModalOpen()) {
-      globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL = true;
-      try { refreshBattleStatisticsModal(); } finally { globalThis.__EMBERWILD_ALLOW_CONTRIB_MODAL = false; }
-    }
-  });
+  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','town-hub',baseAfter=>function (...args) {baseAfter(...args);refreshBattleStatisticsModal();});
 })();

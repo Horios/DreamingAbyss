@@ -40,22 +40,10 @@
   }
   /* 信物萃取: with a token on the
      bench the action lists the skill gear to extract from; with skill gear on the bench it lists the tokens to extract into. */
-  function workshopHTML(item){
-   const intro='<p class="small">把技能裝備的技能轉移到夥伴信物。萃取後裝備會消失；夥伴穿戴這件信物可使用該技能，不受職業限制，冷卻與 MP 消耗不變。信物已有技能時，新的技能會覆蓋舊的。</p>';
-   if(isToken(item)){
-    const current=item.extractedSkillId&&S().byId(item.extractedSkillId),rows=candidates();
-    const list=rows.map(g=>{const sk=gearSkill(g),wearer=gearWearer(g.id);return `<article class="skill-extraction-row" data-extract-gear="${esc(g.id)}"><div><b>${equipmentNameHTML(g)}</b><p class="small">${wearer?esc(characterName(wearer))+' 穿戴中 · ':''}技能：${esc(sk.name)}（${kindLabel(sk)}）</p></div><button type="button" onclick="extractSkillToToken('${esc(g.id)}','${esc(item.id)}')">萃取</button></article>`;}).join('');
-    return `<section class="forge-extraction" aria-label="信物萃取"><h3>信物萃取</h3>${intro}<p class="small">目前信物技能：${current?esc(current.name)+'（'+kindLabel(current)+'）':'尚未萃取技能'}</p><div class="skill-extraction-list">${list||'<p class="empty">物品欄沒有可萃取技能的裝備。</p>'}</div></section>`;
-   }
-   const sk=gearSkill(item);if(!sk)return '';
-   const tokens=(state?.bag||[]).filter(isToken);
-   const list=tokens.map(t=>{const own=t.extractedSkillId&&S().byId(t.extractedSkillId),wearer=gearWearer(t.id);return `<article class="skill-extraction-row" data-extract-token="${esc(t.id)}"><div><b>${equipmentNameHTML(t)}</b><p class="small">${wearer?esc(characterName(wearer))+' 穿戴中 · ':''}${own?'目前技能：'+esc(own.name)+'（'+kindLabel(own)+'）':'尚未萃取技能'}</p></div><button type="button" onclick="extractSkillToToken('${esc(item.id)}','${esc(t.id)}')">萃取到此信物</button></article>`;}).join('');
-   return `<section class="forge-extraction" aria-label="信物萃取"><h3>信物萃取</h3>${intro}<p class="small">這件裝備的技能：${esc(sk.name)}（${kindLabel(sk)}）</p><div class="skill-extraction-list">${list||'<p class="empty">尚未持有夥伴信物。</p>'}</div></section>`;
-  }
   function isSkillExtracted(skillId){
     if(!skillId)return false;
     const bag=party?.sharedGear?.items||state?.bag||[];
     return bag.some(item=>isToken(item)&&item.extractedSkillId===skillId);
   }
-  globalThis.__EMBERWILD_SKILL_EXTRACTION={gearSkill,prefixFor,candidates,extract,panelHTML,workshopHTML,isSkillExtracted};
+  globalThis.__EMBERWILD_SKILL_EXTRACTION={extract,panelHTML,isSkillExtracted};
 })();

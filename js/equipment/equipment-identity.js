@@ -201,9 +201,9 @@
   globalThis.equipmentIdentityEffectText=effectText;
   // Seconds combat reads the fixed equipment/token cooldown reduction points per hero (and per core skill).
   globalThis.equipmentIdentityEffectNumber=(h,key,skill)=>skill===undefined?effectNumberForHero(h,key):fixedSkillEffectNumber(h,key,skill);
-  const cdText=(source,n)=>globalThis.DreamingAbyssSecondsCombat?.cooldownReductionText?.(source,n)??'−'+n+' 回合';
+  const cdText=(source,n)=>DreamingAbyssSecondsCombat.cooldownReductionText(source,n);
   // Fixed and random-affix cooldown points may follow different rules (percent or seconds); convert each, then combine.
-  const cdSummary=(points,total)=>globalThis.DreamingAbyssSecondsCombat?.cooldownReductionSummary?.(points)??'−'+total+' 回合';
+  const cdSummary=(points,total)=>DreamingAbyssSecondsCombat.cooldownReductionSummary(points);
   EmberwildSteps.wrap('affixLabel','equipment-identity',identityAffixLabelBase=>function(a,g){return a.type===15?'角色總攻擊力 +'+a.value+'%':identityAffixLabelBase(a,g);});
 
   EmberwildSteps.wrap('gearName','equipment-identity',identityGearNameBase=>function(g){
@@ -215,7 +215,6 @@
     return body;
   });
   EmberwildSteps.wrap('equipmentDisplayName','equipment-identity',identityEquipmentDisplayBase=>function(g){if(!g||g.slot===undefined)return identityEquipmentDisplayBase(g);ensureGearIdentityMeta(g);return '+'+(g.plus||0)+' '+gearName(g);});
-  EmberwildSteps.wrap('equipmentNameHTML','equipment-identity',identityNameHTMLBase=>function(g){return identityNameHTMLBase(g);});
 
   EmberwildSteps.wrap('gear','equipment-identity',identityGearFactoryBase=>function(slot=rand(4),rar=0,job=null){const g=identityGearFactoryBase(slot,rar,job);ensureGearIdentityMeta(g);g.name=gearName(g);return g;});
   EmberwildSteps.wrap('modeAffixes','equipment-identity',identityModeAffixesBase=>function(g,mode){const out=identityModeAffixesBase(g,mode);if(g){g.difficulty=Math.max(0,Math.min(2,Number(mode)||0));ensureGearIdentityMeta(g);g.name=gearName(g);}return out;});
@@ -321,7 +320,7 @@
     rows?.set(g,{plus:g.plus,blessing,value});return value;
   }
   globalThis.gearStatBreakdown=gearStatBreakdown;
-  gearBaseStats=function(g){return gearStatBreakdown(g).total;};
+  globalThis.gearBaseStats=function(g){return gearStatBreakdown(g).total;};
 
   function previewWildernessBlessing(g){
     const h=typeof playerHero==='function'?playerHero():state;
@@ -397,13 +396,8 @@
   }
   globalThis.applyGoddessBlessingWilderness=applyWildernessBlessing;
   globalThis.__EMBERWILD_GODDESS_BLESSING=Object.freeze({
-    WILDERNESS:WILDERNESS_BLESSING,
-    isMap0EligibleBase:isMap0BlessingEligibleBase,
     canSelectInWorkshop:canSelectForWildernessBlessing,
-    canApplyWilderness:canApplyWildernessBlessing,
-    slotBonus:wildernessSlotBonus,
-    previewWilderness:previewWildernessBlessing,
-    applyWilderness:applyWildernessBlessing
+    previewWilderness:previewWildernessBlessing
   });
 
   function applyIdentityStatEffect(v,e,attackBox){
@@ -473,7 +467,7 @@
   };
   
 
-  weaponElement=function(h){
+  globalThis.weaponElement=function(h){
     const imbue=activeSupply(h,'imbue');if(imbue&&VALID_ELEMENTS.has(imbue.element))return imbue.element;
     const ordered=[...equipment(h)].sort((a,b)=>a.slot-b.slot);
     for(const g of ordered){const hit=identityEffectEntriesForGear(g).find(e=>e.key==='basicElement'&&VALID_ELEMENTS.has(e.value));if(hit)return hit.value;}
@@ -500,7 +494,7 @@
   EmberwildSteps.wrap('skillPower','equipment-identity',identitySkillPowerBase=>function(id,h=state){return identitySkillPowerBase(id,h)*(1+fixedSkillEffectNumber(h,'skillEffectPct',id)/100);});
   EmberwildSteps.wrap('procChance','equipment-identity',identityProcChanceBase=>function(id,h=state){const base=identityProcChanceBase(id,h),sk=coreSkillById(h.job,id),n=Math.max(0,fixedSkillEffectNumber(h,'skillCooldownReduction',id));return sk?.[1]==='proc'?Math.min(GAME_BALANCE.combat.statCaps.crit,base+n*(GAME_BALANCE.affixes.procChancePerPointPercent/100)):base;});
 
-  heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
+  globalThis.heroDropRateBonus=function(h){const random=(equipment(h).flatMap(g=>g.affix||[]).filter(a=>a.type===17).reduce((n,a)=>n+(Number(a.value)||0),0))/100;return random+Math.max(0,effectNumberForHero(h,'dropRateBonus'))/100;};
   globalThis.partyDropRateBonus=function(){const hs=party?heroes():(state?[state]:[]);return hs.reduce((n,h)=>n+heroDropRateBonus(h),0);};
 
   const PANEL_KEYS=['atk','hp','def'];
@@ -584,7 +578,7 @@
         if(a.element)label=(ELEMENTS[a.element]||a.element)+' '+label;
         if(a.race)label='對'+(RACES[a.race]||a.race)+' '+label;
         const id=[key,a.element||'',a.race||'',[4,5].includes(a.type)?g.job+':'+(a.skill??0):''].join(':');
-        if(!effects.has(id))effects.set(id,{label,value:0,percent:!['flatAttack','flatHp','flatDefense','pierce','allCooldownReduction','skillCooldownReduction'].includes(key),unit:['allCooldownReduction','skillCooldownReduction'].includes(key)?' 回合':''});
+        if(!effects.has(id))effects.set(id,{label,value:0,percent:!['flatAttack','flatHp','flatDefense','pierce','allCooldownReduction','skillCooldownReduction'].includes(key)});
         effects.get(id).value+=value;
       }
       return effects;
@@ -686,7 +680,7 @@
     return weaponBase+values+affixes;
   };
   globalThis.equipmentAttributeDetailsHTML=function(g,options={}){
-    if(!g)return '';
+    if(!g||options.sources===false)return '';
     const ledger=globalThis.equipmentStatContributions(g);
     const lines=ledger.rows.map(row=>{
       const stats=statText(row.stats);
@@ -706,12 +700,12 @@
     const note='※ 可加總的裝備能力已列於上方，詳細數值無須再次相加；詞綴加成的「—」表示不直接增加裝備自身能力，效果仍正常生效。';
     return '<details class="equipment-attribute-details"><summary>'+esc(options.summary||'詳細數值來源')+'</summary><div class="equipment-attribute-list">'+lines.join('')+'<p class="equipment-source-note">'+esc(note)+'</p></div></details>';
   };
-  gearDesc=function(g){return globalThis.equipmentTotalSummaryText(g);};
+  globalThis.gearDesc=function(g){return globalThis.equipmentTotalSummaryText(g);};
 
   EmberwildSteps.wrap('reroll','equipment-identity',identityRerollBase=>function(id){const g=findGear(id);if(g?.equipmentSource==='shop'&&g.canReroll===false)return toast('此裝備不可洗鍊');return identityRerollBase(id);});
   EmberwildSteps.wrap('autoReroll','equipment-identity',identityAutoRerollBase=>function(id,targetRank){const g=findGear(id);if(g?.canReroll===false)return toast('此裝備不可洗鍊');return identityAutoRerollBase(id,targetRank);});
 
-  update12BossMemberView=function(job=state.job){
+  globalThis.update12BossMemberView=function(job=state.job){
     const mode=state.difficulty||0,b=GAMEPLAY_SETTINGS.equipment.boss,needMat=Math.max(0,Math.round(b.craftMaterialCount));
     return heading('BOSS WORKSHOP / 首領製作',MODES[mode].name+'模式專屬裝備')+modePicker()+'<section class="panel">'+resourceLine()+uiHelp('製作說明','BOSS 裝備保留三條專屬效果，另有可洗鍊詞綴；基底與一般裝備相同為固定白值，強化與詞綴另外計算。')+'</section><div class="cards boss-recipes">'+MAPS.map((m,i)=>{const family=regionFamily(i),g={job,slot:bossEquipmentSlot(family),boss:family,region:i,difficulty:mode,equipmentLevel:i>=1&&typeof mapRecommendedGearLevel==='function'?mapRecommendedGearLevel(i):1,rar:0,plus:0,affix:[]},mat=bossMaterial(i,mode),n=state.materials[mat]||0,cost=Math.round(b.craftGold*(mode+1)),ready=canVisit(i)&&state.gold>=cost&&n>=needMat;return '<article class="card boss-recipe">'+'<span class="tag">'+esc(m.name)+'</span>'+gearSlotHTML(g,{preview:g})+'<p class="small">'+esc(CLASSES[job].name)+' · 推薦等級 '+mapRecommendedGearLevel(i)+'</p>'+'<div class="recipe-cost"><span>'+itemSlotHTML('material',mat,{count:needMat,detailLabel:'所需數量'})+' 持有 '+n+'</span><span>◈ '+cost+'</span></div><button class="primary" onclick="craftBoss('+i+','+job+')" '+(ready?'':'disabled')+'>'+(!canVisit(i)?'尚未解鎖':ready?'製作裝備':'材料或金幣不足')+'</button></article>';}).join('')+'</div>';
   };

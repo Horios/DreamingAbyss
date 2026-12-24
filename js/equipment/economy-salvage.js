@@ -58,7 +58,6 @@
   });
   for(const item of SHOP)if(!Number.isFinite(item.sellPrice)||item.sellPrice<0)item.sellPrice=Math.max(0,Math.round((Number(item.cost)||0)*.25));
 
-
   function economySettings(){return GAMEPLAY_SETTINGS.economy;}
   function equipmentSellPrice(g){const identity=globalThis.__EMBERWILD_GEAR_CATALOGUE_KEY?.(g),custom=identity&&globalThis.__EMBERWILD_ITEM_DETAILS?.(identity.kind,identity.key)?.sellPrice;if(custom!==undefined)return custom;const q=Math.max(0,Math.min(3,gearQualityRank(g)));return Math.max(0,Math.round(Number(economySettings().equipmentSellPriceByQuality[q])||0));}
   function materialSellPrice(key){const custom=globalThis.__EMBERWILD_ITEM_DETAILS?.(key==='升級卷軸'?'item':'material',key==='升級卷軸'?'level_scroll':key)?.sellPrice;if(custom!==undefined)return custom;const e=economySettings(),row=(e.materialPrices||[]).find(x=>x.key===key);return Math.max(0,Math.round(Number(row?.sellPrice??e.materialDefaultSellPrice)||0));}
@@ -112,8 +111,6 @@
   globalThis.inventoryMaterialRegions=materialRegions;
 
   
-
-  inventoryTabs=function(){return `<div class="actions inventory-category-tabs">${[['equipment','裝備'],['materials','材料'],['items','道具']].map(([id,name])=>`<button class="${inventoryCategory===id?'primary':''}" onclick="setInventoryCategory('${id}')">${name}</button>`).join('')}<button onclick="showTestCodes()">兌換碼</button></div>`;};
 
   // Ensure exported JSON always contains the new fields, including per-item sell prices.
   EmberwildSteps.wrap('exportableBalance','economy-salvage',economyExportBase=>function(){const out=economyExportBase();out.balanceSettings=cloneGameplaySettings(GAMEPLAY_SETTINGS);out.items=SHOP.map(item=>{const {desc,...rest}=item;return {...rest,sellPrice:itemSellPrice(item.id),description:item.description||desc||''};});out.notes=[...(out.notes||[]),'economy 控制裝備／材料／治療藥水販售價格；items.sellPrice 控制各商店道具賣價。','equipment.salvage.extraRewards 可依最高詞條品質追加分解產物。'];return out;});

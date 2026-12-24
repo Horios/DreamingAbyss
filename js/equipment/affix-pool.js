@@ -144,7 +144,7 @@
   }
   globalThis.rollAffixFromPool=rollAffixFromPool;
   // opts.minRank (光輝碎塊): the rolled rarity is never below this rank; the type is drawn from that rank's pool.
-  rollAffixes=function(g,opts){const min=Number.isInteger(opts?.minRank)?Math.max(0,Math.min(AFFIX_POOL_RANK_COUNT-1,opts.minRank)):null;return [rollAffixFromPool(g,min===null?undefined:Math.max(min,rankRoll()))];};
+  globalThis.rollAffixes=function(g,opts){const min=Number.isInteger(opts?.minRank)?Math.max(0,Math.min(AFFIX_POOL_RANK_COUNT-1,opts.minRank)):null;return [rollAffixFromPool(g,min===null?undefined:Math.max(min,rankRoll()))];};
   EmberwildSteps.wrap('balanceReference','affix-pool',affixPoolReferenceBase=>function(){
     const r=affixPoolReferenceBase();
     r.balancePaths['balance.affixes.poolBySlotRank']='實際洗鍊／隨機詞條池；第一層為裝備種類 0武器/1護甲/2副手/3飾品，第二層為詞條稀有度 0普通/1精良/2稀有/3傳說。每筆 type/chance/min/max 控制種類、百分比機率與數值；type 4/5 可用 skill 指定核心技能序號，-1 代表隨機。固定攻擊/生命/防禦的 min/max 會再乘裝備階級。';

@@ -78,7 +78,6 @@
  for(const name of ['battleStats','castPartySkill','castSupport','performHeroBasic','performEnemyAction','resolveHit','effectTotal']){
   EmberwildSteps.wrap(name,'battle-configuration',withCombat);
  }
- EmberwildSteps.wrap('battleView','battle-configuration',withCombat);
  for(const name of ['inspect','showUnit'])EmberwildSteps.wrap('EmberwildBattleSummary.'+name,'battle-configuration',withCombat);
  // Saving and progression always see the latest permanent configuration, even
  // when a reward or a checkpoint is produced inside an encounter step.

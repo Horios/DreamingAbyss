@@ -220,7 +220,6 @@
   globalThis.EmberwildItemArt={
     version:VERSION,
     resolve:resolveFile,
-    imgHTML,
     files:{
       equipment:EQUIPMENT_ART,
       material:MATERIAL_ART,

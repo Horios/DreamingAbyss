@@ -40,12 +40,12 @@
       if(save()===false)throw Error('儲存失敗');
     }catch(e){h.board=oldBoard;party.buildSystem=b;state.bag=bag;for(const k of Object.keys(resource))h[k]=resource[k];const inv=healingInventory();for(const k of Object.keys(inv))delete inv[k];Object.assign(inv,healingPotions);party.selected=selected;state=partyMember(selected)||h;party.members.forEach((x,i)=>{x.equipped=copy(memberGear[i].equipped);x.tokenId=memberGear[i].tokenId;x.hp=hp[i];});toast('操作未保存：'+e.message);return false;}
     // The save is committed. A rendering error must not restore items/resources only in memory.
-    pruneGearSelections();render();toast(mode==='extract'?(options.message||'已萃取'):`已${mode==='sell'?'賣出':verb} ${items.length} 件裝備${mode==='sell'?'，獲得 '+total+' 金幣':''}${blocked.length?'；略過 '+blocked.length+' 件目前戰鬥隊伍裝備':''}`);return true;
+    render();toast(mode==='extract'?(options.message||'已萃取'):`已${mode==='sell'?'賣出':verb} ${items.length} 件裝備${mode==='sell'?'，獲得 '+total+' 金幣':''}${blocked.length?'；略過 '+blocked.length+' 件目前戰鬥隊伍裝備':''}`);return true;
   }
   globalThis.__EMBERWILD_DISPOSE_GEAR=dispose;
   // Names of the team plans that use an item, for windows that ask before calling dispose.
   globalThis.gearReferenceNames=id=>{T.capture();return [...new Set(M.references(T.build(),id).map(p=>p.name))];};
-  salvage=id=>dispose([id],'salvage',true,{again:()=>salvage(id)});globalThis.sellGear=id=>dispose([id],'sell',true,{again:()=>sellGear(id)});
+  globalThis.salvage=id=>dispose([id],'salvage',true,{again:()=>salvage(id)});globalThis.sellGear=id=>dispose([id],'sell',true,{again:()=>sellGear(id)});
   globalThis.sellAllGearByQuality=q=>Number.isInteger(q)&&q>=0&&q<=3&&dispose(state.bag.filter(g=>gearQualityRank(g)===q).map(g=>g.id),'sell',true,{batch:true,again:()=>sellAllGearByQuality(q)});
   globalThis.salvageAll=()=>dispose(state.bag.filter(g=>!MToken(g)&&gearQualityRank(g)===0&&(g.plus||0)===0&&!g.affix.length&&g.boss===undefined).map(g=>g.id),'salvage',false,{batch:true,again:()=>salvageAll()});
   const MToken=g=>EmberwildTokens.isToken(g);
@@ -66,18 +66,8 @@
     return out;
   });
 
-  // Existing detail UI disabled worn gear. Other-team references now have a
-  // force-confirm path; only gear used by the current encounter remains locked.
-  EmberwildSteps.wrap('inventoryGearDetail','team-references',detailBase=>function(g){
-    let html=detailBase(g);if(!g)return html;
-    const combatLocked=T.busy()&&currentBattleGearIds().has(g.id);
-    // The final forge-navigation renderer replaced the earlier sale UI.
-    if(!html.includes('onclick="sellGear('))html=html.replace('<div class="actions inventory-detail-actions">',`<div class="actions inventory-detail-actions"><button class="sell-gear-button" onclick="sellGear('${g.id}')" ${!disposable(g)||combatLocked?'disabled':''}>販售 ${equipmentSellPrice(g)} 金幣</button>`);
-    if(disposable(g)&&!combatLocked)html=html.replace(/(<button\b[^>]*onclick="(?:sellGear|salvage)\([^\"]*"[^>]*)\sdisabled/g,'$1');
-    const refs=T.build()?M.references(T.build(),g.id):[];
-    if(combatLocked)html+=`<p class="small">目前戰鬥隊伍正在使用此裝備，戰鬥／遭遇結束前不可販售或分解；強化與洗鍊可進行，但能力從下一場戰鬥開始生效。</p>`;
-    else if(refs.length)html+=`<p class="small">此裝備正在其他隊伍或目前未出戰的配置中使用：${refs.map(p=>esc(p.name)).join('、')} · 販售或分解前會再次確認，確認後清空所有引用。</p>`;
-    return html;
-  });
-  globalThis.__EMBERWILD_TEAM_EQUIPMENT={dispose,references:id=>M.references(T.build(),id),currentBattleGearIds,withLiveEquipment};
+  globalThis.__EMBERWILD_TEAM_EQUIPMENT={dispose,
+    // 這件裝備是否由戰鬥中的隊伍使用，以及引用它的隊伍方案。
+    usage:g=>({inCombat:currentBattleGearIds().has(g.id),plans:T.build()?M.references(T.build(),g.id):[]}),
+    references:id=>M.references(T.build(),id),currentBattleGearIds,withLiveEquipment};
 })();

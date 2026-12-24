@@ -42,7 +42,6 @@ function validateStatusDefinition(raw){
 }
 
 const STATUS_TARGETS=['enemy','enemies','self','weakest','allies','rankedAllies','rankedEnemies'];
-const STATUS_TARGET_LABELS={enemy:'目前敵人',enemies:'敵方全體',self:'自己',weakest:'生命比例最低隊友',allies:'我方全體',rankedAllies:'依能力排序的我方單位',rankedEnemies:'依能力排序的敵方單位'};
 const STATUS_HERO_ONLY_MODIFIERS=new Set(['damageSpread']);
 function statusAllowedTargetsForDefinition(def){
   const heroOnly=def?.modifiers.some(m=>STATUS_HERO_ONLY_MODIFIERS.has(m.kind));
@@ -112,9 +111,6 @@ EmberwildSteps.wrap('castPartySkill','status-maker',statusCastBase=>{
 function customStatusRemainingTurns(inst){
   return inst.definition.permanent?Infinity:Math.max(0,inst.expiresClock-partyClock);
 }
-EmberwildSteps.wrap('coreSkillDetail','status-maker',statusCoreDetailBase=>function(job,id,h=state){const sk=coreSkillById(job,id);if(sk?.[5]!=='applyStatus')return statusCoreDetailBase(job,id,h);const def=statusById(sk[6]?.statusId),cap=Number(sk[6]?.statusMaxTargets)||99,target=sk[6]?.statusTarget==='enemies'&&cap<99?'敵方最多 '+cap+' 名':STATUS_TARGET_LABELS[sk[6]?.statusTarget]||STATUS_TARGET_LABELS.enemy;return '套用狀態：'+(def?.name||'未指定')+' · 目標 '+target+' · '+(def?(def.permanent?'永久':def.duration+' 回合')+' · '+customStatusSummary(def):'請在平衡設計器指定狀態');});
-
-EmberwildSteps.wrap('effectBadges','status-maker',statusBadgesBase=>function(key){let html=statusBadgesBase(key);for(const x of activeStatuses.filter(s=>s.targetKey===key&&partyClock<s.expiresClock)){html+=combatStatusBadge(x.name,customStatusRemainingTurns(x),customStatusTooltip(x.definition),x.definition.permanent?'永久':'');}return html;});
 
 function attachStatusSkillExtras(raw){
   for(let job=0;job<(raw?.classes||[]).length;job++)for(const src of raw.classes[job]?.skills||[]){
@@ -136,7 +132,6 @@ EmberwildSteps.wrap('exportableBalance','status-maker',statusExportBase=>functio
 EmberwildSteps.wrap('resetEncounter','status-maker',statusResetEncounterBase=>function(){advancedStatusSerial=0;advancedSpreadContext=null;activeStatuses=[];lastStatusTickClock=-1;return statusResetEncounterBase();});
 EmberwildSteps.wrap('spawnGroup','status-maker',statusSpawnBase=>function(...args){if(!globalThis.DreamingAbyssSecondsCombat?.continuing){activeStatuses=[];lastStatusTickClock=-1;if(party)refillParty();}return statusSpawnBase(...args);});
 
-
 /* Ranked targets and counted statuses. */
 const ADVANCED_STATUS_TARGET_STATS=['attack','defense','maxHp','currentHp','missingHp','shield','level','crit'];
 const ADVANCED_STATUS_TARGET_ORDERS=['highest','lowest'];
@@ -156,7 +151,7 @@ function applyCustomStatus(defOrId,source,target){
   if(!def.stackable)activeStatuses=activeStatuses.filter(x=>!(x.statusId===def.id&&x.targetKey===targetKey));
   const inst={id:def.id+'@'+targetKey+'@'+(++advancedStatusSerial),statusId:def.id,name:def.name,sourceJob,sourceKey,sourceName:source?(statusIsHero(source)?characterName(source):combatEnemyName(source)):'未知來源',targetKey,appliedClock:partyClock,duration:def.duration,expiresClock:def.triggers&&(def.permanent||def.durationClock!=='battle')?Number.MAX_SAFE_INTEGER:partyClock+def.duration,remainingTurns:def.duration,remainingUses:def.uses>0?def.uses:null,definition:deepClone(def)};
   activeStatuses.push(inst);
-  note((source?(statusIsHero(source)?characterName(source):combatEnemyName(source))+' → ':'')+(statusIsHero(target)?characterName(target):combatEnemyName(target))+' 獲得狀態「'+def.name+'」· '+(def.permanent?'永久':def.duration+' 回合')+(inst.remainingUses===null?'':' · '+inst.remainingUses+' 次'));
+  note((source?(statusIsHero(source)?characterName(source):combatEnemyName(source))+' → ':'')+(statusIsHero(target)?characterName(target):combatEnemyName(target))+' 獲得狀態「'+def.name+'」· '+(def.permanent?'永久':DreamingAbyssSecondsCombat.statusTiming(def).durationSeconds+' 秒')+(inst.remainingUses===null?'':' · '+inst.remainingUses+' 次'));
   globalThis.DreamingAbyssSecondsCombat?.statusApplied(inst);
   return true;
 }
@@ -170,7 +165,6 @@ EmberwildSteps.wrap('castSupport','status-maker',advancedCastSupportBase=>functi
   const def=statusById(sk.statusId);if(!def)return false;const targets=statusTargetsForSkill(h,advancedStatusMetaFromSkill(sk));if(!targets.length)return false;
   let success=false;for(const target of targets)success=applyCustomStatus(def,h,target)||success;if(success)note(characterName(h)+'施放 '+sk.name+' → '+targets.map(t=>statusIsHero(t)?characterName(t):combatEnemyName(t)).join('、'));return success;
 });
-EmberwildSteps.wrap('supportSkillDetail','status-maker',advancedSupportDetailBase=>function(job,index,h=state){const sk=SUPPORT[job]?.[index];if(!sk||sk.kind!=='applyStatus')return advancedSupportDetailBase(job,index,h);const def=statusById(sk.statusId),metric={attack:'攻擊',defense:'防禦',maxHp:'最大生命',currentHp:'目前生命',missingHp:'已損生命',shield:'護盾',level:'等級',crit:'暴擊率'}[sk.statusTargetStat]||'攻擊';return '套用狀態：'+(def?.name||sk.statusId||'未指定')+' · 目標 '+(sk.statusTarget==='rankedEnemies'?'敵方':'我方')+(sk.statusTargetOrder==='lowest'?'最低':'最高')+metric+(sk.statusTargetIncludeSelf?'（包含自己）':'（不含自己）')+' · '+(def?customStatusSummary(def):'狀態不存在');});
 
 let advancedSpreadContext=null;
 function spreadStatusEntries(h){const key=heroKey(h);return activeStatuses.filter(x=>x.targetKey===key&&partyClock<x.expiresClock&&(x.remainingUses===null||x.remainingUses>0)).map(inst=>({inst,mods:inst.definition.modifiers.filter(m=>m.kind==='damageSpread'&&m.value>0&&m.targets>0)})).filter(x=>x.mods.length);}
@@ -209,6 +203,7 @@ function collectStatusTriggers(event,target,allowChain=true,chainScale=1,instanc
 /** 自訂狀態的查詢與套用介面。 */
 globalThis.EmberwildStatuses={
   get definitions(){return deepClone(statusDefinitions);},
+  definition:statusById,summary:customStatusSummary,
   addDefinition(raw){const def=normalizeStatusDefinition(raw);if(!statusById(def.id))statusDefinitions.push(def);},
   apply:applyCustomStatus,collectTriggers:collectStatusTriggers,
   clearEvents(){activeStatuses=activeStatuses.filter(x=>!x.definition.triggers);},

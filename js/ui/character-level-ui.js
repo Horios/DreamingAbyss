@@ -6,16 +6,6 @@
   const num = v => Math.round((Number(v) || 0) * 100) / 100;
   const statText = b => STATS.filter(([k]) => (Number(b?.[k]) || 0) > 0).map(([k, n]) => `${n} +${num(b[k])}`).join('、') || '無';
 
-  function emphasis(rows, j) {
-    const avg = k => rows.reduce((n, r) => n + (Number(r?.[k]) || 0), 0) / Math.max(1, rows.length);
-    let best = null, ratio = 0;
-    for (const [k, n] of STATS) {
-      const a = avg(k), r = a > 0 ? (Number(rows[j]?.[k]) || 0) / a : 0;
-      if (r > ratio) { ratio = r; best = n; }
-    }
-    return ratio >= 1.3 ? '偏重' + best : '均衡';
-  }
-
   function panelHTML() {
     const h = playerHero();
     if (!h || h.companionId !== undefined) return '';
@@ -56,15 +46,5 @@
     </section>`;
   }
 
-  EmberwildSteps.wrap('characterView','character-level-ui',base=>function () {
-    const html = base();
-    const h = playerHero(), plan = globalThis.__EMBERWILD_TEAMS?.plan?.();
-    if (!h || plan?.job === null) return html;
-    const panel = panelHTML();
-    if (!panel) return html;
-    return html.startsWith('<div class="readability-page character-reading-page">') && html.endsWith('</div>')
-      ? html.slice(0, -6) + panel + '</div>'
-      : html + panel;
-  });
-  globalThis.__EMBERWILD_CHARACTER_LEVEL_UI = { panelHTML, emphasis };
+  globalThis.__EMBERWILD_CHARACTER_LEVEL_UI = { panelHTML };
 })();

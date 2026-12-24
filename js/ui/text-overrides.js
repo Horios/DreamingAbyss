@@ -127,7 +127,7 @@ EmberwildSteps.wrap('applyBalanceConfig','text-overrides',applyBase=>function(in
 // its text overrides; clearing them afterwards dropped published overrides, and a refused reset still lost the custom ones.
 
 globalThis.EmberwildTextOverrides=Object.freeze({
- VERSION,MAX_ENTRIES,normalize,templateOf,refresh,
+ VERSION,normalize,templateOf,refresh,
  get entries(){return entries.map(x=>({...x}));},
  // The original (game-written) text of a text node or element attribute, for click-to-edit tools.
  originalOf(node,attribute){if(attribute){return attrOriginals.get(node)?.[attribute]?.original??node.getAttribute?.(attribute)??null;}return node?.nodeType===3?(originals.get(node)??node.nodeValue):null;},

@@ -2,8 +2,7 @@
 /* Persistent active-party contribution meter: damage, damage taken, healing and shield absorption. */
 (()=>{
   const BASE_KEY='emberwild-combat-contribution-v1';
-  let cacheKey='',cache=null,selectedMetric='damage';
-
+  let cacheKey='',cache=null;
   function storageKey(){
     const root=party?.members?.[0];
     const id=Number.isFinite(Number(root?.created))?String(root.created):'default';
@@ -74,36 +73,11 @@
     const stats=ensure();
     return party.active.map(partyMember).filter(Boolean).map(h=>({key:memberKey(h),name:characterName(h),...blankRow(),...Object.fromEntries(METRICS.map(k=>[k,Number(stats.byJob[memberKey(h)]?.[k])||0]))}));
   };
-  globalThis.setCombatContributionMetric=function(metric){
-    if(!METRICS.includes(metric))return;
-    selectedMetric=metric;
-    render();
-  };
-  globalThis.combatContributionPanel=function(){
-    if(!party)return '';
-    const stats=ensure(),fmt=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
-    const labels={damage:'傷害',taken:'承傷',healing:'治療',mitigation:'減傷'};
-    const active=party.active.map(partyMember).filter(Boolean);
-    const values=active.map(h=>({h,value:Number(stats.byJob[memberKey(h)]?.[selectedMetric])||0}));
-    const max=Math.max(0,...values.map(x=>x.value));
-    const bars=values.map(({h,value})=>{
-      const width=max>0?Math.max(value>0?2:0,Math.min(100,value/max*100)):0;
-      return '<div class="combat-contribution-row">'+
-        '<span class="combat-contribution-name" title="'+esc(characterName(h))+'">'+esc(characterName(h))+'</span>'+
-        '<div class="combat-contribution-track" aria-label="'+esc(characterName(h))+' '+labels[selectedMetric]+' '+fmt(value)+'"><div class="combat-contribution-fill" style="width:'+width+'%"></div></div>'+
-        '<span class="combat-contribution-value">'+fmt(value)+'</span></div>';
-    }).join('');
-    const tabs=METRICS.map(key=>'<button class="'+(selectedMetric===key?'active':'')+'" onclick="setCombatContributionMetric(\''+key+'\')">'+labels[key]+'</button>').join('');
-    return '<div class="combat-contribution-meter"><div class="combat-contribution-head"><b>隊伍戰鬥統計</b><button onclick="resetCombatContribution()" title="將目前隊伍的累積統計歸零">重置</button></div>'+
-      '<div class="combat-contribution-tabs">'+tabs+'</div>'+
-      '<div class="combat-contribution-bars">'+bars+'</div>'+
-      '<p class="small combat-contribution-note">僅統計目前出戰成員；更換出戰隊伍會自動重置。減傷只計護盾實際抵擋的傷害。</p></div>';
-  };
 
   {
     EmberwildSteps.wrap('save','combat-contribution',baseSave=>function(show=false){persist();return baseSave(show);});
   }
   {
-    EmberwildSteps.wrap('newGame','combat-contribution',baseNewGame=>function(){cache=null;cacheKey='';selectedMetric='damage';return baseNewGame();});
+    EmberwildSteps.wrap('newGame','combat-contribution',baseNewGame=>function(){cache=null;cacheKey='';return baseNewGame();});
   }
 })();

@@ -127,5 +127,5 @@
  globalThis.addEventListener?.('resize',()=>{if(view)place();});
  globalThis.visualViewport?.addEventListener?.('resize',()=>{if(view){place();const active=document.activeElement;if(active&&layer().contains?.(active))active.focus?.({preventScroll:true});}});
  globalThis.addEventListener?.('keydown',e=>{if(!view||e.defaultPrevented)return;if(e.key==='Escape'){e.preventDefault();return;}if((e.key==='Enter'||e.key===' ')&&view.advance&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target?.tagName||'')){e.preventDefault();storyWindowContinue();}});
- globalThis.EmberwildStoryWindow={render,hide:()=>render(null),get open(){return !!view;},get typing(){return !!typing;},get fast(){return fast;},get speed(){return speed;},speeds:{...SPEEDS},finish:finishTyping};
+ globalThis.EmberwildStoryWindow={render,get open(){return !!view;},get typing(){return !!typing;},get fast(){return fast;},get speed(){return speed;},finish:finishTyping};
 })();

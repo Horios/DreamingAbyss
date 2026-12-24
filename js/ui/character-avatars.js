@@ -85,28 +85,12 @@
   };
   $('modal').addEventListener('close',restorePickerFocus);
 
-  EmberwildSteps.wrap('rosterView','character-avatars',rosterBase=>function(){
-    return rosterBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bmember-identity\b[^"]*">)/g,(html,prefix,key)=>prefix+control(partyMember(key)));
-  });
-  EmberwildSteps.wrap('battleView','character-avatars',battleBase=>function(){
-    return battleBase().replace(/(<article\b[^>]*\bdata-combat-id="([^"]+)"[^>]*>[\s\S]*?<div class="[^"]*\bunit-title\b[^"]*">)/g,(html,prefix,id)=>{
-      const h=party?.members.find(x=>heroKey(x)===id);return h?prefix+control(h):prefix;
-    });
-  });
   function fullPortrait(h){
     if(!painted()||!h)return '';const c=resolved(h),img=fullArt(c);
     return img?`<figure class="character-full-portrait avatar-${c.base||c.id}" data-avatar-id="${c.id}">${img}${h===party.members[0]?pickerRow(h):''}</figure>`:'';
   }
   // The protagonist chooses an avatar on the 角色能力 page only; exploration shows the same choice.
   const pickerRow=h=>`<div class="character-avatar-picker-row">${control(h)}<button type="button" onclick="showCharacterAvatarPicker(${keyArg(h)})">更換代表圖示</button></div>`;
-  EmberwildSteps.wrap('characterView','character-avatars',characterBase=>function(){
-    const h=typeof pageHero==='function'?pageHero('character'):state;
-    const top=fullPortrait(h)||(h===party.members[0]?pickerRow(h):'');
-    return characterBase().replace('<div class="page-owner-content">','<div class="page-owner-content character-portrait-layout">'+top);
-  });
-  EmberwildSteps.wrap('partnerRosterView','character-avatars',partnerBase=>function(){
-    return partnerBase().replace(/(<article\b[^>]*\bdata-member-key="([^"]+)"[^>]*>[\s\S]*?<div class="companion-roster-details">)/g,(html,prefix,key)=>prefix+fullPortrait(partyMember(key)));
-  });
   globalThis.setArtStyle=function(value){
     if(!STYLES.includes(value))return false;style=value;
     try{localStorage.setItem(STYLE_KEY,value);}catch{}
@@ -114,7 +98,7 @@
   };
   globalThis.artStyleOptionsView=()=>`<section class="panel option-row"><div><h2>角色與怪物圖示</h2><p class="small">角色圖片：顯示繪製的頭像、怪物圖與夥伴、角色能力頁的完整立繪。簡單圖示：使用原本的線條圖示。</p></div><select data-art-style aria-label="角色與怪物圖示" onchange="setArtStyle(this.value)">${STYLES.map(v=>`<option value="${v}" ${style===v?'selected':''}>${v==='artwork'?'角色圖片':'簡單圖示'}</option>`).join('')}</select></section>`;
   addEventListener('storage',e=>{if(e.key===STYLE_KEY||e.key===null){const v=e.newValue;style=STYLES.includes(v)?v:'artwork';if(party)render();}});
-  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,portrait:h=>art(resolved(h)),fullPortrait,svgFallback,get style(){return style;},isKnownId:id=>typeof id==='string'&&byId.has(id)});
+  globalThis.EmberwildAvatars=Object.freeze({catalog,ids:Object.freeze(catalog.map(x=>x.id)),resolvedId:h=>resolved(h).id+(painted()?':art':''),control,battleArt:h=>`<span class="battle-avatar-art" data-avatar-id="${esc(resolved(h).id+(painted()?':art':''))}">${art(resolved(h))}</span>`,characterPortrait:h=>fullPortrait(h)||pickerRow(h),portrait:h=>art(resolved(h)),fullPortrait,svgFallback,get style(){return style;}});
   // Card-wide hit effects are centred on the card; with a painting the portrait sits higher, so centre them on it.
   const fxObserver=new MutationObserver(list=>{
     for(const m of list)for(const n of m.addedNodes){

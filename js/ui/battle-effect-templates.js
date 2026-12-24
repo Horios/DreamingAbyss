@@ -530,17 +530,10 @@
 
  globalThis.EmberwildBattleEffectTemplates=Object.freeze({
   CATEGORY_PALETTES,
-  ELEMENT_PALETTES,
-  CLASS_PALETTES,
-  CONTROL_PALETTE,
-  normalizeElement,
-  elementPalette,
-  classPalette,
   resolveSkillTemplate,
   resolveAttack,
   resolveVisual,
   registerTemplate,
-  getTemplate:id=>registry.get(id)||null,
   listTemplates,
   get ids(){return Object.freeze([...registry.keys()]);}
  });

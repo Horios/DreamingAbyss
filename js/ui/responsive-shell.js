@@ -89,12 +89,6 @@
       if(actions){actions.classList.add('sheet-actions');panel.querySelector('.sheet-head').after(actions);}
     }
   }
-  function syncTokenFilters(){
-    const controls=document.querySelector('#app .token-management-panel>.gear-management-controls');
-    if(!controls||controls.querySelector(':scope>.token-filter-toggle'))return;
-    const open=document.body.classList.contains('token-filters-open');
-    controls.insertAdjacentHTML('afterbegin',`<button type="button" class="token-filter-toggle" aria-expanded="${open}" onclick="toggleTokenFilters()">${open?'收起篩選':'信物篩選'}</button>`);
-  }
   // BOSS crafting lists every region's recipes; phones show one region, starting with the party's current map.
   let bossRegion=null;
   function syncBossRegions(){
@@ -129,13 +123,9 @@
   // The report column starts folded; it is opened from the 戰報 button beside 冒險配置 (the choice is kept).
   let journalChoice=null;try{const v=localStorage.getItem(JOURNAL_KEY);if(v==='1'||v==='0')journalChoice=v==='1';}catch{}
   let journalCollapsed=journalChoice??true;
-  const TIP_KEY='dreamingAbyss.journalTipSeen';
-  globalThis.dismissJournalTip=function(){try{localStorage.setItem(TIP_KEY,'1');}catch{}document.querySelectorAll?.('.journal-toolbar-tip').forEach(e=>e.remove());};
   // The report column folds only by its own button (top of the column, or the edge tab when folded).
-  globalThis.journalToolbarButtonHTML=()=>'';
   function syncJournalToggle(){
     document.body.classList.toggle('journal-collapsed',journalCollapsed);
-    for(const b of document.querySelectorAll?.('[data-journal-toggle]')||[]){const label=journalCollapsed?'展開戰報':'收合戰報';const span=b.querySelector('.journal-toggle-label');if(span&&span.textContent!==label)span.textContent=label;b.setAttribute('aria-label',label);b.title=label;b.setAttribute('aria-expanded',String(!journalCollapsed));}
     const journal=document.getElementById('globalBattleJournal');if(!journal||typeof journal.prepend!=='function')return;
     let button=journal.querySelector(':scope>.journal-collapse-toggle');
     if(!button){button=document.createElement('button');button.type='button';button.className='journal-collapse-toggle';button.onclick=()=>toggleJournalCollapsed();journal.prepend(button);}
@@ -143,7 +133,7 @@
     if(button.textContent!==label)button.textContent=label;
     button.setAttribute('aria-expanded',String(!journalCollapsed));button.setAttribute('aria-label','收合戰報欄');
   }
-  globalThis.toggleJournalCollapsed=function(value){journalCollapsed=value===undefined?!journalCollapsed:!!value;journalChoice=journalCollapsed;try{localStorage.setItem(JOURNAL_KEY,journalCollapsed?'1':'0');}catch{}if(!journalCollapsed)dismissJournalTip();syncJournalToggle();return journalCollapsed;};
+  globalThis.toggleJournalCollapsed=function(value){journalCollapsed=value===undefined?!journalCollapsed:!!value;journalChoice=journalCollapsed;try{localStorage.setItem(JOURNAL_KEY,journalCollapsed?'1':'0');}catch{}syncJournalToggle();return journalCollapsed;};
   {EmberwildSteps.wrap('refreshGlobalJournal','responsive-shell',journalBase=>function(...args){const out=journalBase(...args);syncJournalToggle();return out;});}
   // Phones: long explanations are clamped to two lines and remember what was opened
   // for this visit (by text, so a redraw keeps it).
@@ -165,34 +155,8 @@
   // Wide screens (1600px and up): the equipment backpack gains a third column comparing the selected gear with what the
   // protagonist wears in that slot. It reuses equipmentComparison()/equipmentAffixComparison(), which work on a copy.
   const wide=matchMedia('(min-width:1600px)');
-  function compareHTML(g){
-    const h=party.members[0],who=esc(characterName(h)),wearer=gearWearer(g.id);
-    if(wearer)return `<p class="small">${esc(characterName(wearer))}目前穿戴這件裝備。</p>`;
-    if(!eligibleWearers(g).includes(h))return `<p class="small">${who}無法穿戴（職業或部位不符）。</p>`;
-    const positions=gearEquipPositions(g);let target=positions.find(p=>!h.equipped[p]);if(target===undefined)target=positions[0];
-    const current=h.bag.find(x=>x.id===h.equipped[target]);
-    const fmt=(r,unit='')=>`<td>${r.before}${r.percent?'%':unit}</td><td>${r.after}${r.percent?'%':unit}</td><td class="${r.good?'delta-up':'delta-down'}">${r.delta>0?'+':''}${r.delta}${r.percent?' 百分點':unit}</td>`;
-    const rows=equipmentComparison(h,g,target).map(r=>`<tr><td>${esc(r.label)}</td>${fmt(r)}</tr>`).join('')||'<tr><td colspan="4">數值無變化</td></tr>';
-    const affix=current&&globalThis.equipmentAffixComparison?globalThis.equipmentAffixComparison(current,g).map(r=>`<tr><td>${esc(r.label)}</td>${fmt(r,r.unit||'')}</tr>`).join(''):'';
-    return `<p class="inventory-compare-current"><span class="small">${who} · ${esc(EQUIP_POSITION_NAMES[target]||'')} · 目前</span><br>${current?equipmentNameHTML(current):'<span class="small">（空欄位）</span>'}</p>`+
-      `<table class="equip-delta-table"><thead><tr><th>能力</th><th>目前</th><th>穿戴後</th><th>差異</th></tr></thead><tbody>${rows}</tbody></table>`+
-      (affix?`<table class="equip-delta-table equip-affix-delta-table"><thead><tr><th>詞條</th><th>目前</th><th>穿戴後</th><th>差異</th></tr></thead><tbody>${affix}</tbody></table>`:'');
-  }
-  function syncWideCompare(){
-    const grid=document.querySelector?.('#app .gear-management-panel .inventory-master-detail');
-    let pane=grid?.querySelector(':scope>.inventory-compare-pane');
-    const g=grid&&wide.matches&&typeof inventorySelectedGearId!=='undefined'?findGear(inventorySelectedGearId):null;
-    if(!g||EmberwildTokens.isToken(g)){pane?.remove();return;}
-    const h=party.members[0],key=[g.id,g.plus||0,h.equipped.join(','),(g.affix||[]).length].join('|');
-    if(pane?.dataset.key===key)return;
-    if(!pane){pane=document.createElement('section');pane.className='inventory-compare-pane';pane.setAttribute('aria-label','與目前穿戴比較');grid.appendChild(pane);}
-    pane.dataset.key=key;
-    try{pane.innerHTML='<h3>與目前穿戴比較</h3>'+compareHTML(g);}catch(error){console.warn(error);pane.remove();}
-  }
   // Grid bag: the detail pane shows the same comparison in a fold on every width.
-  wide.addEventListener('change',()=>syncWideCompare());
-  function syncPages(){syncJournalToggle();syncSheet(true);syncIntros();syncWideCompare();syncTokenFilters();syncBossRegions();syncCreationTabs();}
-  globalThis.toggleTokenFilters=function(){const open=document.body.classList.toggle('token-filters-open');const b=document.querySelector('.token-filter-toggle');if(b){b.setAttribute('aria-expanded',String(open));b.textContent=open?'收起篩選':'信物篩選';}return open;};
+  function syncPages(){syncJournalToggle();syncSheet(true);syncIntros();syncBossRegions();syncCreationTabs();}
   globalThis.closeDetailSheet=function(){const was=sheet;setSheet('');return !!was;};
   globalThis.currentDetailSheet=()=>sheet;
   // Capture phase: the sheet is marked before the page's own handler redraws the pane.
@@ -202,8 +166,6 @@
     for(const [key,config] of Object.entries(SHEETS))if(target.closest(config.trigger)){setSheet(key);return;}
     if(!sheet)return;
     const panel=document.querySelector(SHEETS[sheet].panel);
-    // The worn sheet closes when its 詳情 opens the gear window.
-    if(sheet==='worn'&&target.closest('.sheet-actions button[onclick*="moveToWorkshop"]')){queueMicrotask(()=>setSheet(''));return;}
     if(panel?.contains(target)||target.closest('#modal,#toast,.sheet-head'))return;
     if(sheet!=='mail')setSheet('');
   },true);
@@ -215,8 +177,7 @@
   EmberwildSteps.wrap('closeModal','responsive-shell',closeBase=>function(...args){if(sheet==='mail')setSheet('');return closeBase(...args);});
   // Selecting an item (a tap, or a jump from another page that picks one) means its detail is wanted.
   {EmberwildSteps.wrap('selectInventoryGear','responsive-shell',gearBase=>function(...args){if(phone.matches)setSheet('gear');return gearBase(...args);});}
-  // Grid bag: tokens share the bag's detail pane, so they open the same sheet.
-  {EmberwildSteps.wrap('selectInventoryToken','responsive-shell',tokenBase=>function(...args){if(phone.matches)setSheet(document.querySelector('#app .bag-detail')?'gear':'token');return tokenBase(...args);});}
+
   const modal=document.getElementById('modal');
   if(modal)new MutationObserver(()=>{if(sheet==='mail')syncSheet();}).observe(modal,{childList:true});
   EmberwildSteps.wrap('render','responsive-shell',renderBase=>function(...args){const out=renderBase(...args);sync();syncPages();return out;});

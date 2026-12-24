@@ -140,7 +140,6 @@
  EmberwildSteps.wrap('validateBalanceConfig','story-runtime',validateBalanceBase=>function(input){const d=validateBalanceBase(input);d.story=M.validate(input.story??M.defaults(),context(d));return d;});
  EmberwildSteps.wrap('applyBalanceConfig','story-runtime',applyBase=>function(input){const d=validateBalanceConfig(input),old=design;design=d.story;try{const out=applyBase(d);// A refused update (the team is exploring or fighting) must leave the running story untouched.
   if(out===false){design=old;return out;}if(party)sync();return out;}catch(e){design=old;throw e;}});
- newcomerPartyGuide=function(){return '';};
  // The hint is one compact row on the exploration page only; other pages rely on the N mark of the 任務 button. Closing it lasts for the session.
  globalThis.tutorial=function(){return '';};
  globalThis.storyCategoryReminder=type=>{if(!party||!state)return {ready:0,new:0};sync();const rows=design.quests.filter(q=>q.type===type&&q.enabled&&record(q.id)&&!record(q.id).done);const out={ready:0,new:0};for(const q of rows){const r=record(q.id),s=q.stages.find(s=>s.id===r.current);if(s&&met(s.conditions,r)&&(!s.choices.length||s.choices.some(c=>met(c.conditions,r))))out.ready++;if(!r.started)out.new++;}if(type==='side'){const extra=sideQuestReminder();out.ready+=extra.ready;out.new+=extra.new;}return out;};
@@ -157,7 +156,6 @@
    }
   }return out;
  }
- globalThis.questEncounterRows=questEncounterRows;
  // Quest battles start from the quest page (the battle page no longer has a 任務地圖 button). The stage card shows
  // the battle of the current stage with its map and enemies; 前往任務關卡 starts it and opens the battle page.
  function questEncounterHTML(q,s){
@@ -201,6 +199,6 @@
  globalThis.EmberwildQuestEncounter={complete:finishQuestEncounter};
  EmberwildSteps.wrap('stopTeamExploration','story-runtime',stopBase=>function(...args){if(party)party.questChallenge=null;return stopBase(...args);});
 
- globalThis.__EMBERWILD_STORY={dialogueView,/* The onboarding hands a missing quest charm back to an old save. */grantRewardGear:key=>grantGear(key),/* The basic tutorial gate for skills: the old intro quest, the prologue, or neither exists any more. */tutorialDone:()=>{if(record('goddess_intro')?.done)return true;const p=record(M.prologueQuest(design)?.id);return p?p.done:!design.quests.some(q=>q.id==='goddess_intro');},prologueRunning,prologueQuest:()=>M.prologueQuest(design),/* Chapter quests (js/story/chapter-runtime.js), by reference: the design is not copied on every frame. */chapterQuests:()=>design.quests.filter(q=>q.chapter&&q.enabled),questType:id=>design.quests.find(q=>q.id===id)?.type||'',begin(id,stageId,completed=[]){const q=design.quests.find(q=>q.id===id);if(!q||record(id))return false;if(q.prologue)ensure().quests={};const r={current:'',started:true,done:false,completed:[...completed],baseline:{},choices:{}};ensure().quests[id]=r;enter(q,r,stageId);return true;},get design(){return copy(design);},isRewardForm:id=>design.gearRewards.some(g=>g.formId===id),protectedGear,value,progress,met,sync,record,transaction,stats,resetTracking,validateProgress};
+ globalThis.__EMBERWILD_STORY={dialogueView,/* The onboarding hands a missing quest charm back to an old save. */grantRewardGear:key=>grantGear(key),/* The basic tutorial gate for skills: the old intro quest, the prologue, or neither exists any more. */tutorialDone:()=>{if(record('goddess_intro')?.done)return true;const p=record(M.prologueQuest(design)?.id);return p?p.done:!design.quests.some(q=>q.id==='goddess_intro');},prologueRunning,prologueQuest:()=>M.prologueQuest(design),/* Chapter quests (js/story/chapter-runtime.js), by reference: the design is not copied on every frame. */chapterQuests:()=>design.quests.filter(q=>q.chapter&&q.enabled),questType:id=>design.quests.find(q=>q.id===id)?.type||'',begin(id,stageId,completed=[]){const q=design.quests.find(q=>q.id===id);if(!q||record(id))return false;if(q.prologue)ensure().quests={};const r={current:'',started:true,done:false,completed:[...completed],baseline:{},choices:{}};ensure().quests[id]=r;enter(q,r,stageId);return true;},get design(){return copy(design);},isRewardForm:id=>design.gearRewards.some(g=>g.formId===id),protectedGear,value,progress,met,sync,record,transaction,stats,};
 })();
 

@@ -91,7 +91,7 @@
    let node=nodes.get(row.id);
    if(!node){node=document.createElement('button');node.type='button';node.onclick=event=>{event?.stopPropagation();globalThis.EmberwildBattleSummary.showUnit(row.id,ally?'ally':'enemy');};node.dataset[attribute]=row.id;node.className='battle-enemy-icon'+(ally?' battle-ally-icon':'');node.innerHTML='<span class="enemy-icon-art"></span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">'+__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})+'</span>';}
    const artKey=ally?EmberwildAvatars.resolvedId(e):[baseMonsterName(e),e.monsterId,e.kind,e.mat,e.element,e.icon,e.race,globalThis.EmberwildAvatars?.style].join('|');
-   if(node.dataset.artKey!==artKey){node.querySelector('.enemy-icon-art').innerHTML=ally?EmberwildAvatars.control(e).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+EmberwildAvatars.resolvedId(e)+'">').replace(/<\/(?:button|span)>$/,'</span>'):artwork(e);node.dataset.artKey=artKey;}
+   if(node.dataset.artKey!==artKey){node.querySelector('.enemy-icon-art').innerHTML=ally?EmberwildAvatars.battleArt(e):artwork(e);node.dataset.artKey=artKey;}
    const flash=ally?null:flashes.get(row.id),state=row.alive?(row.acting?'目前行動':'存活'):ally?'倒下':'已擊敗';
    node.classList.toggle('is-dead',!row.alive);node.classList.toggle('is-acting',row.acting);node.classList.toggle('is-boss',!ally&&e.kind==='boss');
    node.classList.toggle('is-elite',!ally&&e.kind==='elite');
@@ -286,7 +286,7 @@
    for(const sk of S.system().definitions){
     if(sk.type==='passive'||!S.learned(u,sk))continue;
     const a=EmberwildSkillSystem.adapterFor(sk,u.job),configured=(sk.type==='support'?u.supportSlots:sk.type==='proc'?u.procSlots:u.active)?.includes(sk.id),box=sk.type==='support'?supportCooldowns:actorCooldowns;
-    skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||(a.kind==='support'?supportSkillDetail(u.job,a.index,u):coreSkillDetail(u.job,sk.id,u))),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
+    skills.push({id:sk.id,name:sk.name,type:sk.type,configured,remaining:sk.type==='proc'?0:cooldownLeft(box,memberKey(u)+':'+sk.id),detail:withHero(u,()=>sk.description||EmberwildSecondsUI.detail(sk,u)),cooldown:sk.type==='proc'?0:sk.type==='support'?supportSkillCooldown(u,a.index):skillCooldown(sk.id,u)});
    }
    for(const sk of globalThis.EmberwildCompanionRuntime?.passivesFor(u)||[])skills.push({id:sk.id,name:sk.name,type:'passive',configured:true,remaining:0,cooldown:0,detail:[sk.description,...(sk.effects||[]).map(EmberwildPassives.effectText)].filter(Boolean).join(' · ')});
   }else{
@@ -304,6 +304,10 @@
   const same=rows.filter(x=>x.unit.name===u.name),name=ally?characterName(u):u.name+(same.length>1?same.indexOf(row)+1:'');
   return {id:row.id,side:ally?'ally':'enemy',name,level:u.lv,kind:ally?(u.companionId===undefined?'主角':'夥伴'):({normal:'普通怪物',elite:'菁英怪物',boss:'BOSS',final:'最終 BOSS'}[u.kind]||'怪物'),alive:hp>0,hp,max,shield:Math.max(0,finite(u.shield)),controlShield:Math.max(0,finite(controls.polymorph?.shield)),element:ally?weaponElement(u):u.element,race:ally?null:u.race,stats:{...v},skills,statuses};
  }
+ function unitArt(id){
+  const x=party.members.find(h=>heroKey(h)===id||String(memberKey(h))===String(id));if(x)return `<span>${EmberwildAvatars.portrait(x)}</span>`;
+  const e=foes.find(e=>e.id===id);return e?artwork(e):'';
+ }
  function showUnit(id,side){
   const d=globalThis.EmberwildBattleSummary.inspect(id,side);if(!d)return false;
   // Allies show attack speed percent with the resulting interval and frequency; enemies keep their speed.
@@ -313,21 +317,11 @@
   for(const [k,label,names] of [['elementDamage','屬性增傷',ELEMENTS],['resist','屬性抗性',ELEMENTS],['raceDamage','種族增傷',RACES]])for(const [target,value] of Object.entries(d.stats[k]||{}))statRows.push([(names[target]||target)+' · '+label,pct(value)]);
   const labels={active:'主動',proc:'普攻觸發',support:'主動',passive:'被動'},polarity={buff:'增益',debuff:'減益',neutral:'狀態'};
   const modal=$('modal');modal.classList.remove('battle-status-dialog');modal.classList.add('battle-unit-dialog');
-  modal.innerHTML=`<div class="battle-unit-inspector">${dialogHead(`${esc(d.name)} · 戰鬥詳細資訊`)}<p>${esc(d.kind)} · ${d.alive?'存活':'已倒下／擊敗'} · ${esc(ELEMENTS[d.element]||d.element||'無')}屬性${d.race?' · '+esc(RACES[d.race]||d.race):''}</p><p class="battle-unit-vitals"><b>生命 ${fmt(d.hp)} / ${fmt(d.max)}</b><span>護盾 ${fmt(d.shield)}</span>${d.controlShield?'<span>變形護盾 '+fmt(d.controlShield)+'</span>':''}</p><h3>目前戰鬥能力</h3><dl class="battle-unit-stat-grid">${statRows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl><h3>持有技能與冷卻</h3><div class="battle-unit-skill-list">${d.skills.map(sk=>`<article><b>${esc(sk.name)}</b><span>${labels[sk.type]||esc(sk.type)} · ${!sk.configured?'未配置／不符合使用條件 · ':''}${sk.type==='proc'?'普攻時判定觸發':sk.type==='passive'?'持續生效':sk.remaining>0?'剩餘冷卻 '+sk.remaining+' 個自身回合':'就緒'}${sk.cooldown?' · 冷卻 '+sk.cooldown+' 回合':''}</span><p>${esc(sk.detail)}</p></article>`).join('')||'<p>未持有技能，使用普通攻擊。</p>'}</div><h3>目前增益與減益</h3><div class="battle-unit-status-list">${d.statuses.map(e=>`<article data-polarity="${esc(e.polarity)}"><b>${esc(e.name)} · ${polarity[e.polarity]||'狀態'}</b><p>${esc(e.detail)}</p><small>${esc(e.time|| (e.remaining===null?'持續至解除／戰鬥結束':'剩餘 '+fmt(e.remaining)+' 戰鬥回合'))}${e.clock?' · '+esc(e.clock):''}${e.uses!=null?' · 剩餘 '+e.uses+' 次':''}${e.source?' · 來源：'+esc(e.source):''}</small></article>`).join('')||'<p>目前無增益或減益。</p>'}</div><p class="small">開啟視窗時戰鬥暫停。冷卻依該單位自身回合計算，增減益依各自標示的時間計算。</p></div>`;
+  modal.innerHTML=`<div class="battle-unit-inspector">${dialogHead(`${esc(d.name)} · 戰鬥詳細資訊`)}<div class="battle-unit-portrait" aria-hidden="true">${unitArt(id)}</div><p>${esc(d.kind)} · ${d.alive?'存活':'已倒下／擊敗'} · ${esc(ELEMENTS[d.element]||d.element||'無')}屬性${d.race?' · '+esc(RACES[d.race]||d.race):''}</p><p class="battle-unit-vitals"><b>生命 ${fmt(d.hp)} / ${fmt(d.max)}</b><span>魔力 ${fmt(d.mp)} / ${fmt(d.maxMp)} MP</span><span>護盾 ${fmt(d.shield)}</span>${d.controlShield?'<span>變形護盾 '+fmt(d.controlShield)+'</span>':''}</p><h3>目前戰鬥能力</h3><dl class="battle-unit-stat-grid">${statRows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl><h3>持有技能與冷卻</h3><div class="battle-unit-skill-list">${d.skills.map(sk=>`<article><b>${esc(sk.name)}</b><span>${labels[sk.type]||esc(sk.type)} · ${!sk.configured?'未配置／不符合使用條件 · ':''}${sk.type==='proc'?'普攻時判定觸發':sk.type==='passive'?'持續生效':sk.remaining>0?'剩餘冷卻 '+sk.remaining+' 秒':'就緒'}${sk.cooldown?' · 冷卻 '+sk.cooldown+' 秒':''}</span><p>${esc(sk.detail)}</p></article>`).join('')||'<p>未持有技能，使用普通攻擊。</p>'}</div><h3>目前增益與減益</h3><div class="battle-unit-status-list">${d.statuses.map(e=>`<article data-polarity="${esc(e.polarity)}"><b>${esc(e.name)} · ${polarity[e.polarity]||'狀態'}</b><p>${esc(e.detail)}</p><small>${esc(e.time|| (e.remaining===null?'持續至解除／戰鬥結束':'剩餘 '+fmt(e.remaining)+' 秒'))}${e.clock?' · '+esc(e.clock):''}${e.uses!=null?' · 剩餘 '+e.uses+' 次':''}${e.source?' · 來源：'+esc(e.source):''}</small></article>`).join('')||'<p>目前無增益或減益。</p>'}</div><p class="small">開啟視窗時戰鬥暫停。冷卻依戰鬥秒數計算，增減益依各自標示的時間計算。</p></div>`;
   if(!modal.open)modal.showModal();return true;
  }
- function toggleDetails(){return false;}/* the whole report column folds instead */
- globalThis.EmberwildBattleSummary={snapshot,sync,finish,toggleDetails,inspect,showUnit,statusGroups,showStatus,artwork,key};
- EmberwildSteps.wrap('sharedBattleJournal','battle-summary',journalBase=>function(){const html=journalBase(),at=html.indexOf('<div class="journal-resizer"'),end=html.lastIndexOf('</section>');if(at>=0)return html.slice(0,at)+summaryHTML()+html.slice(at);return end>=0?html.slice(0,end)+summaryHTML()+html.slice(end):html;});
- EmberwildSteps.wrap('battleView','battle-summary',battleBase=>function(){
-  const s=snapshot();
-  let html=battleBase().replace('<section class="squad-enemies">','<section id="battleEnemyIcons" class="squad-enemies" aria-label="參戰怪物圖示">')
-   .replace('<section class="squad-allies">','<section id="battleAllyIcons" class="squad-allies" aria-label="出戰隊員圖示">')
-   .replace(/<button\b[^>]*class="character-avatar-control[^\"]*"[\s\S]*?<\/button>/g,'');
-  if(s.result&&!foes.length)html=html.replace(/<p class="empty">尚無遭遇[\s\S]*?<\/p>/,
-   `<p class="empty">${s.result==='victory'?'戰鬥勝利':'戰鬥失敗'}<br>本場怪物狀態保留至下一場遭遇。</p>`);
-  return html;
- });
+ /* the whole report column folds instead */
+ globalThis.EmberwildBattleSummary={summaryHTML,snapshot,sync,finish,inspect,showUnit,statusGroups,showStatus,artwork,key};
  EmberwildSteps.wrap('beginBattleStatistics','battle-summary',beginBase=>function(...args){clear();return beginBase(...args);});
  const clearAround=base=>function(...args){clear();const out=base.apply(this,args);clear();return out;};
  for(const name of ['resetEncounter','resetSession'])EmberwildSteps.wrap(name,'battle-summary',clearAround);

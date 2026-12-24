@@ -74,7 +74,7 @@
   const byId=id=>typeof findGear==='function'?findGear(id):null;
   {EmberwildSteps.wrap('eligibleWearers','drop-rework',base=>function(g,...args){return hidden(g)?[]:base.call(this,g,...args);});}
   const guard=(name,pick=args=>byId(args[0]))=>EmberwildSteps.wrap(name,'drop-rework',base=>function(...args){return hidden(pick(args))?refuse():base.apply(this,args);});
-  for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','moveToWorkshop','socketEquipmentGem','openInventoryWear'])guard(name);
+  for(const name of ['equipSharedGear','previewEquip','enhance','reroll','salvage','sellGear','socketEquipmentGem','openInventoryWear'])guard(name);
   {EmberwildSteps.wrap('canEnhance','drop-rework',base=>function(g,...args){return !hidden(g)&&base.call(this,g,...args);});}
   /* Bulk sale and salvage never include unidentified gear: they are set aside for the call and put back in place. */
   function withoutUnidentified(fn){

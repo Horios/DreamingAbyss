@@ -28,12 +28,9 @@
   // A horizontal charge row: the bar fills as the action becomes ready. The action bar row names the next action.
   return `<div class="seconds-charge ${s?'seconds-charge-skill':'seconds-charge-action'}${reserve?' is-reserve':''}" data-seconds-actor="${esc(id(x))}" data-seconds-skill="${esc(s?.id||'action')}" data-duration="${total}" title="${esc(s?.name||'行動間隔讀條')}"><span class="seconds-charge-name">${s?esc(s.name):'<b class="seconds-next-action" data-next-action="'+esc(id(x))+'">'+esc(next||'—')+'</b>'}</span><small class="seconds-charge-time">${reserve?'候補':remaining>0?fmt(remaining)+'s':'就緒'}</small><span class="seconds-charge-track" aria-hidden="true"><span class="seconds-charge-fill" style="transform:scaleX(${Math.max(0,Math.min(1,1-remaining/Math.max(.000001,total)))})"></span></span></div>`;
  }
- function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span class="battle-avatar-art" data-avatar-id="'+esc(artKey)+'">').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
+ function portrait(x){const isHero=hero(x),artKey=isHero?EmberwildAvatars.resolvedId(x):[String(x.name||x.monsterId||'怪物').replace(/^菁英[・·．\s]*/,''),x.monsterId,x.kind,x.mat,x.element,x.icon,x.race,globalThis.EmberwildAvatars?.style].join('|');const art=isHero?EmberwildAvatars.battleArt(x):EmberwildBattleSummary.artwork(x);return `<button type="button" class="battle-enemy-icon ${isHero?'battle-ally-icon':''}" data-art-key="${esc(artKey)}" ${isHero?'data-hero-id':'data-enemy-id'}="${esc(id(x))}" onclick="event.stopPropagation();EmberwildBattleSummary.showUnit('${esc(id(x))}','${isHero?'ally':'enemy'}')" aria-label="${esc(title(x))}，查看完整戰鬥資訊"><span class="enemy-icon-art">${art}</span><small></small><span class="enemy-icon-event"></span><span class="enemy-icon-elite" aria-hidden="true">${__EMBERWILD_SKILL_ICONS.svgFor('lucide:gem',[],{size:12})}</span></button>`;}
  const showCooldowns=true;
- const svg=name=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size:18});
- EmberwildSteps.wrap('explorationControlButtons','seconds-battle',baseControls=>function(...args){return baseControls(...args).replace(/(<button[^>]*>)([^<]+)/g,(_m,tag,text)=>tag+svg(text.includes('停止')?'square':text.includes('暫停')?'pause':'play')+text);});
- EmberwildSteps.wrap('logContent','seconds-battle',baseLog=>function(){return baseLog().replace(/(<span class="tag battle-log-round">)回合 [^<]*/,(_m,tag)=>tag+'戰鬥 '+fmt(partyClock)+' 秒');});
- function duration(value){if(value===null)return '永久';const n=Math.ceil(Math.max(0,value||0));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');}
+ const svg=(name,size=18)=>__EMBERWILD_SKILL_ICONS.svgFor('lucide:'+name,[],{size});
  // Each battle card is a stack of three faces; remember the face per unit across redraws.
  const FACE_NAMES=['生命與魔力','冷卻','生效狀態'],faces=new Map();
  // defaultFace is the page chosen with the battlefield buttons; cards without their own choice (new enemies included) use it.
@@ -172,16 +169,12 @@
   // party.members keep the protagonist first.
   return `<div class="${fieldClasses}"${fieldAttr} style="--vs-field:${fieldColor()}"><section class="seconds-side seconds-side-enemy" aria-label="敵方陣列"><header class="seconds-side-head"><span class="seconds-side-title">敵方陣列</span><span>${foes.length?'存活 '+alive+' / '+foes.length:'尚無遭遇'}</span></header><div id="battleEnemyIcons" class="squad-enemies seconds-enemies" aria-label="敵方戰場">${foes.length?foes.map(x=>card(x)).join(''):'<p class="empty">開始探索後將出現敵人。</p>'}</div></section><div class="seconds-divider" aria-hidden="true"></div><section class="seconds-side seconds-side-ally" aria-label="我方隊伍"><header class="seconds-side-head"><span class="seconds-side-title">我方隊伍</span></header><div id="battleAllyIcons" data-summon-sig="${esc(summonSignature())}" class="squad-allies seconds-allies" aria-label="主角與夥伴戰場">${ordered.map(h=>card(h,{main:h===leader})).join('')}${summonsHTML()}</div></section><div class="seconds-field-foot"><p class="seconds-side-note" data-seconds-phase>${running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停'}</p>${faceBar()}</div></div>`;
  }
- function field(){return EmberwildBattleConfiguration.combat(fieldBody);}
- function replaceField(html){
-  const start=html.indexOf('<div class="squad-field">');if(start<0)return html;
-  const tags=/<\/?div\b[^>]*>/g;tags.lastIndex=start;let depth=0,match;
-  while((match=tags.exec(html))){depth+=match[0].startsWith('</')?-1:1;if(!depth)return html.slice(0,start)+field()+html.slice(tags.lastIndex);}
-  return html;
- }
- EmberwildSteps.wrap('battleView','seconds-battle',base=>function(){
-  let html=replaceField(base());
-  html=html.replace(/<p class="small combat-rule">[\s\S]*?<\/p>/,'<p class="small combat-rule">各單位依秒數獨立行動；角色自動依條件與優先級施放技能。普攻與技能獨立計時；技能依裝備順序施放並消耗 MP。</p>');
+ // Threshold inputs mark an out-of-range value while typing, then clamp it on change and say what was used.
+ globalThis.flagPercentInput=el=>{const v=Number(el.value),min=Number(el.min),max=Number(el.max),bad=el.value!==''&&(!Number.isFinite(v)||v<min||v>max);el.toggleAttribute('aria-invalid',bad);el.classList.toggle('input-out-of-range',bad);el.title=bad?'可輸入範圍 '+min+'–'+max:'';};
+ globalThis.clampPercentInput=el=>{const min=Number(el.min),max=Number(el.max),raw=Number(el.value),v=Math.min(max,Math.max(min,Math.round(Number.isFinite(raw)?raw:min)));if(String(v)!==el.value){el.value=v;toast('可輸入範圍為 '+min+'–'+max+'，已改為 '+v);}el.removeAttribute('aria-invalid');el.classList.remove('input-out-of-range');el.title='';return v;};
+ // 冒險配置視窗：尋怪門檻、戰鬥外治療、自動藥水與限時道具。目的地與難度在戰鬥頁，戰鬥統計有自己的視窗。
+ function configCard(){
+  if(__EMBERWILD_TEAMS.plan()?.job===null)return '';
   const r=C.thresholds();
   const recoveryHealerRows=heroes().map(member=>{
     const skills=typeof globalThis.equippedRecoveryHealSkills==='function'?globalThis.equippedRecoveryHealSkills(member):[];
@@ -190,25 +183,22 @@
     return `<label class="seconds-recovery-healer-row" data-recovery-healer="${esc(mk)}"><input type="checkbox" ${member.recoveryHealing===true?'checked':''} onchange="setHeroRecoveryHealing(${keyArg(member)},this.checked)"><span>${esc(characterName(member))}</span><span class="tag">${esc(skills.map(sk=>sk.name).join('、'))}</span></label>`;
   }).filter(Boolean).join('');
   const recoveryHealersBlock=`<div class="seconds-recovery-healers" data-recovery-healers><b>戰鬥外治療技能（加速脫戰恢復）</b>${recoveryHealerRows||'<small>目前上陣隊伍沒有配置可於戰鬥外施放的治療技能。</small>'}${recoveryHealerRows?'<small>啟用後，勝利進入脫戰恢復時會自動施放治療技能（消耗 MP），縮短等待回血時間。</small>':''}</div>`;
-  // Threshold inputs mark an out-of-range value while typing, then clamp it on change and say what was used.
-  globalThis.flagPercentInput=el=>{const v=Number(el.value),min=Number(el.min),max=Number(el.max),bad=el.value!==''&&(!Number.isFinite(v)||v<min||v>max);el.toggleAttribute('aria-invalid',bad);el.classList.toggle('input-out-of-range',bad);el.title=bad?'可輸入範圍 '+min+'–'+max:'';};
-  globalThis.clampPercentInput=el=>{const min=Number(el.min),max=Number(el.max),raw=Number(el.value),v=Math.min(max,Math.max(min,Math.round(Number.isFinite(raw)?raw:min)));if(String(v)!==el.value){el.value=v;toast('可輸入範圍為 '+min+'–'+max+'，已改為 '+v);}el.removeAttribute('aria-invalid');el.classList.remove('input-out-of-range');el.title='';return v;};
   const control=`<details class="seconds-recovery-settings" open><summary>尋怪門檻</summary><div><label>隊伍最低 HP <input aria-label="下一場最低 HP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumHpRatio*100)}" oninput="flagPercentInput(this)" onchange="setRecoveryThresholds(clampPercentInput(this)/100,DreamingAbyssSecondsCombat.thresholds().minimumMpRatio)">%</label><label>隊伍最低 MP <input aria-label="下一場最低 MP" type="number" min="0" max="100" step="1" value="${Math.round(r.minimumMpRatio*100)}" oninput="flagPercentInput(this)" onchange="setRecoveryThresholds(DreamingAbyssSecondsCombat.thresholds().minimumHpRatio,clampPercentInput(this)/100)">%</label><label class="seconds-rest-while-waiting"><input type="checkbox" ${r.restWhileWaiting===true?'checked':''} onchange="setRestWhileWaiting(this.checked)"> 等待隊友時繼續休息</label><small>勾選後，自己已達尋怪門檻但 HP／MP 未滿、且隊友還沒達標時，會繼續休息而不是待命。</small><small>一般探索勝利後，角色依行動條行動：HP 低於戰鬥外喝藥門檻時連續喝藥，之後休息（每次恢復 HP／MP 各 5%），全隊達到尋怪門檻才出發。冷卻與狀態持續計時；特殊關卡依入場規則。</small>${recoveryHealersBlock}<button type="button" onclick="openHealingSettings()">${svg('flask-conical')} 自動藥水</button></div></details><p class="small seconds-mode-note">每場遭遇 3～5 隻敵人（3 隻最常見）· BOSS／任務關卡依關卡規則生成敵人</p>`;
-  html=html.includes('<div class="exploration-categories"')?html.replace('<div class="exploration-categories"',control+'<div class="exploration-categories"'):html.replace('<div class="control-grid">','<div class="control-grid">'+control);
+  return `<section class="panel battle-map-column expedition-control-card"><div class="control-head"><h2>藥水與索敵標準</h2><span class="tag" data-exploration-state>${explorationStateText()}</span></div>${control}${explorationCompactSupply()}${timedBoostManagement()}</section>`;
+ }
+ function toolbar(){
   const h=playerHero(),lp=h&&globalThis.EmberwildStages?.characterLevelProgress?.(h),mp=h?__EMBERWILD_CHARACTER_LEVEL.levelProgress(characterXp(h)):null,lv=lp?.level??(mp?.level??1),xp=lp?lp.pct:(mp?(mp.next?Math.min(100,mp.current/mp.next*100):100):0);
-  const controls=explorationControlButtons().replace(/(<button[^>]*onclick="stopTeamExploration\(\)"[^>]*>(?:<svg[\s\S]*?<\/svg>)?)停止/,'$1重置');
-  const toolbar=`<section class="seconds-adventure-toolbar seconds-battle-header" aria-label="冒險狀態與快捷操作"><div class="seconds-battle-title"><h2>${esc(MAPS[party.map]?.name||'荒野')}</h2><div class="seconds-battle-xp" title="${lp&&!lp.capped?`人物等級經驗 ${lp.current.toLocaleString()} / ${lp.next.toLocaleString()}`:'人物等級已達上限'}"><b>${esc(characterName(h))} · 人物等級 Lv.${lv}</b><progress aria-label="人物等級經驗" value="${xp}" max="100"></progress><span class="seconds-party-gold" data-party-gold>金幣 ${(party.members[0].gold||0).toLocaleString()}</span></div></div><div class="seconds-toolbar-actions">${controls}<button type="button" data-adventure-config onclick="openAdventureConfig()">${svg('sliders-horizontal')}冒險配置</button>${globalThis.journalToolbarButtonHTML?.(svg('book-open'))||''}</div></section>`;
-  html=html.replace(/第 (\d+(?:\.\d+)?) (?:回合|秒)/g,(_m,n)=>'戰鬥 '+fmt(+n)+' 秒');
-  // The control card is cut out of the page: its settings live in the 冒險配置 dialog.
-  const cut=takeSection(html,'<section class="panel battle-map-column expedition-control-card">');
-  // The 冒險配置 dialog keeps only the encounter recovery thresholds (索敵標準), auto potions and the party's potion
-  // supply. Timed boosts (consumable items) stay here too. Destination and difficulty are on the battle page; combat statistics have
-  // their own page.
-  const head=(cut.section.match(/<div class="control-head">[\s\S]*?<\/div>/)||[''])[0].replace('<h2>探索與挑戰</h2>','<h2>藥水與索敵標準</h2>');
-  configHTML=cut.section?`<section class="panel battle-map-column expedition-control-card">${head}${control}${globalThis.explorationCompactSupply?.()||''}${typeof timedBoostManagement==='function'?timedBoostManagement():''}</section>`:'';
-  return toolbar+destinationBar()+cut.rest;
- });
- let configHTML='',configShown='';
+  return `<section class="seconds-adventure-toolbar seconds-battle-header" aria-label="冒險狀態與快捷操作"><div class="seconds-battle-title"><h2>${esc(MAPS[party.map]?.name||'荒野')}</h2><div class="seconds-battle-xp" title="${lp&&!lp.capped?`人物等級經驗 ${lp.current.toLocaleString()} / ${lp.next.toLocaleString()}`:'人物等級已達上限'}"><b>${esc(characterName(h))} · 人物等級 Lv.${lv}</b><progress aria-label="人物等級經驗" value="${xp}" max="100"></progress><span class="seconds-party-gold" data-party-gold>金幣 ${(party.members[0].gold||0).toLocaleString()}</span></div></div><div class="seconds-toolbar-actions">${explorationControlButtons(false,'重置')}<button type="button" data-battle-stats-btn onclick="openBattleStatisticsModal()" title="查看傷害貢獻度、戰鬥統計與戰利品紀錄">${svg('chart-no-axes-combined',16)}戰鬥統計</button><button type="button" data-adventure-config onclick="openAdventureConfig()">${svg('sliders-horizontal')}冒險配置</button></div></section>`;
+ }
+ /* 戰鬥頁：工具列、目的地、標題、人物經驗、戰場。 */
+ function stageHTML(){
+  if(__EMBERWILD_TEAMS.plan()?.job===null)return `<section class="panel"><h2>建立此隊的探索配置</h2>${playerProgressView('team')}<p>尚未選擇主角職業。先選擇職業，再配置能力、技能、裝備及夥伴。</p><button onclick="setTab('roster')">前往隊伍編成</button></section>`;
+  const state=running?'探索中':foes.length?'已暫停':'整備中';
+  return heading('EXPEDITION / 遠征手札',MAPS[party.map].name,`<span class="tag">${state} · 戰鬥 ${fmt(partyClock)} 秒</span>`)+
+   `<div class="expedition-progress">${playerProgressView('exploration')}</div><div class="text-battle-layout"><section class="panel party-combat">${fieldBody()}</section></div>`;
+ }
+ globalThis.battleView=()=>toolbar()+destinationBar()+EmberwildBattleConfiguration.combat(stageHTML);
+ let configShown='';
  // Daily hunting bonus and the next starter milestone (js/world/drop-pacing.js); hidden when neither applies.
  function dropPacingLine(){const html=globalThis.dropPacingStatusHTML?.()||'';return `<div class="drop-pacing-status" data-drop-pacing${html?'':' hidden'}>${html}</div>`;}
  function destinationBar(){
@@ -238,14 +228,8 @@
   if((running||foes?.some?.(e=>e.hp>0))&&!askConfirm('切換難度會停止探索並放棄目前遭遇。確定切換為「'+MODES[i].name+'」？',()=>setMapDifficulty(i),{title:'切換難度',ok:'確認切換'}))return false;
   changeDifficulty(i);return (party.difficulty||0)===i;
  };
- function takeSection(html,open){
-  const start=html.indexOf(open);if(start<0)return {section:'',rest:html};
-  const tags=/<\/?section\b[^>]*>/g;tags.lastIndex=start;let depth=0,m;
-  while((m=tags.exec(html))){depth+=m[0].startsWith('</')?-1:1;if(!depth)return {section:html.slice(start,tags.lastIndex),rest:html.slice(0,start)+html.slice(tags.lastIndex)};}
-  return {section:'',rest:html};
- }
  const configOpen=()=>$('modal').open&&$('modal').dataset.view==='adventure-config';
- function configView(){return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()">關閉</button></div><section class="adventure-config-dialog" aria-label="冒險配置"><h1>冒險配置</h1>${configHTML||'<p>目前無法調整冒險配置。</p>'}</section>`;}
+ function configView(){return `<div class="utility-dialog-controls"><button type="button" onclick="closeModal()">關閉</button></div><section class="adventure-config-dialog" aria-label="冒險配置"><h1>冒險配置</h1>${configCard()||'<p>目前無法調整冒險配置。</p>'}</section>`;}
  // Redraws keep which sections the player expanded and where the dialog was scrolled.
  function refreshConfig(){if(!configOpen())return;const html=configView();if(html===configShown)return;const modal=$('modal'),key=d=>d.id||d.querySelector(':scope>summary')?.textContent.trim()||'',open=new Map([...modal.querySelectorAll('details')].map(d=>[key(d),d.open])),top=modal.scrollTop;modal.innerHTML=html;configShown=html;for(const d of modal.querySelectorAll('details'))if(open.has(key(d)))d.open=open.get(key(d));modal.scrollTop=top;}
  globalThis.openAdventureConfig=function(){
@@ -255,14 +239,11 @@
   if(!modal.open)modal.showModal();refreshConfig();return true;
  };
  globalThis.isAdventureConfigOpen=configOpen;
- // The dialog's content as of the last battle view render.
  // Refresh first so later hooks (team locks, reminders) also reach the dialog's controls.
  // Desktop: the destination row fills the blank space beside the 荒野探索／戰鬥統計 tabs, right under the toolbar.
  function placeDestinationBar(){const bar=document.querySelector('#app .seconds-destination-bar'),tabs=document.querySelector('#app main .game-subtabs');if(!bar||!tabs)return;if(innerWidth>900){if(bar.parentElement!==tabs)tabs.append(bar);bar.classList.add('in-subtabs');}}
  EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','seconds-battle',afterConfig=>function(...args){refreshConfig();placeDestinationBar();afterConfig(...args);});
  EmberwildSteps.wrap('closeModal','seconds-battle',closeConfig=>function(...args){const modal=$('modal');if(modal.dataset.view==='adventure-config')delete modal.dataset.view;configShown='';return closeConfig(...args);});
- // Starting an exploration or challenge closes the dialog so combat resumes right away.
- $('modal').addEventListener('click',event=>{if($('modal').dataset.view==='adventure-config'&&event.target.closest?.('.exploration-primary-actions button'))closeModal();});
  function viewTime(){
   const e=C.timeline;if(!e||!party)return partyClock;
   const next=C.nextSimulationAt,remaining=Math.max(0,next-e.now/1e6);
@@ -325,7 +306,7 @@
   }
   for(const n of document.querySelectorAll('[data-seconds-phase]'))setText(n,running?(C.phase==='recovery'?'脫戰恢復 · 達標後繼續探索':'自動戰鬥中'):'探索已暫停');
  }
- battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
+ globalThis.battleBuffRows=function(){const rows=[...heroes().map(h=>[h,'ally']),...foes.map(e=>[e,'enemy'])].flatMap(([x,side])=>(EmberwildBattleSummary.inspect(id(x),side)?.statuses||[]).map(s=>'<tr><td>'+esc(title(x))+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.detail)+'</td><td>'+esc(s.time||(s.remaining===null?'永久':fmt(s.remaining)+' 秒'))+'</td><td>'+esc(s.clock||'戰鬥秒數')+'</td></tr>'));return rows.join('');};
  EmberwildSteps.wrap('tick','seconds-battle',baseTick=>function(...args){const out=baseTick(...args);sync();return out;});
  // Active and support skills show both timers; the initial cooldown applies at the start of every encounter.
  function cooldownText(s,reuse){const first=EmberwildSecondsSchema.initialCooldownSeconds(s.timing?s:{...s,timing:t(s)});return `初始冷卻 ${fmt(first)} 秒 · 再使用冷卻 ${fmt(reuse)} 秒`;}
@@ -335,22 +316,16 @@
   if(s.type==='passive'){const e=s.eventPassive,base=e?.event==='kill'?`擊殺後以 ${fmt(e.power*100)}% 攻擊追擊生命最低的敵人；最多追加 ${e.maxAttacks} 次，每次原始行動最多一條追擊鏈。`:e?.event==='enemyDeath'?`敵人死亡時，自身主動技能冷卻縮減 ${C.cooldownReductionText('enemyDeath',e.reduction).replace('−','')}；內部冷卻 ${fmt(e.cooldown*C.config().actionReferenceSeconds)} 秒。`:s.description||s.name;return `${base} · 常駐被動，不占行動${sources?' · 來源：'+sources:''}`;}
   if(h&&!hero(h)){const shared=sharedSkillById(s.id),chance=shared?.meta?.procBaseChance??GS('skills.proc.baseChance',.22);return `${s.description||s.name} · ${s.type==='proc'?'普攻觸發率 '+fmt(chance*100)+'%，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'}${s.power>0?' · 倍率 '+fmt(s.power*100)+'%':''} · 最多 ${s.maxTargets||1} 個目標 · ${cooldownText(s,live?.cooldownSeconds??d.cooldownSeconds)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''} · 來源：怪物技能配置`;}
   const a=EmberwildSkillSystem.adapterFor(s,h?.job),cd=live?.cooldownSeconds??(s.type==='support'?supportSkillCooldown(h,a.index):s.type==='proc'?d.cooldownSeconds:skillCooldown(s.id,h)),status=s.statusId?C.source.statusDefinitions.find(x=>x.id===s.statusId):null;
-  const system=s.systemEffect&&a.kind==='core'?EmberwildSkillSystem.systemEffectText(s,['poison','blind'].includes(s.systemEffect)?skillPower(s.id,h):s.power):'';
-  let description=system?`${actionTurnElementLabel(s.element||'physical')} · ${system} · 需求人物等級 Lv.${Math.max(1,Number(s.requiredLevel)||1)}`:a.kind==='support'?EmberwildSteps.below('supportSkillDetail','seconds-battle')(h?.job??a.job,a.index,h):a.kind==='core'?EmberwildSteps.below('coreSkillDetail','seconds-battle')(h?.job??a.job,s.id,h):s.description||s.name;
-  if(!system)description=String(description).replace(/轉為冰凍 (\d+) 回合/,(_,n)=>'轉為冰凍 '+fmt(n*C.config().actionReferenceSeconds)+' 秒').replace(/\s*·\s*冷卻 \d+(?:\.\d+)?(?: 個自身| 戰鬥)? 回合/g,'').replace(/持續 \d+(?:\.\d+)?(?: 戰鬥)? 回合/g,'持續 '+(status?.timing.durationSeconds===null?'永久':fmt(status?.timing.durationSeconds??d.durationSeconds)+' 秒')).replace(/每(?:個自身)?回合/g,'每 '+fmt(status?.timing.triggerIntervalSeconds??d.tickIntervalSeconds)+' 秒').replace(/下回合行動提前/g,'下次行動提前').replace(/回合/g,'秒');
+  const bonus=talentSkillBonuses(s,h).ratios,job=h?.job??a.job;
+  const description=s.systemEffect&&a.kind==='core'?systemSkillEffectText(s,h,bonus):a.kind==='support'?supportSkillEffectText(job,a.index,h,status?status.timing.durationSeconds:d.durationSeconds):a.kind==='core'?coreSkillEffectText(job,s.id,h,bonus):s.description||s.name;
   return `${description}${sources?' · 來源：'+sources:''} · ${s.type==='proc'?'觸發技能，不占行動':'主動技能，冷卻獨立倒數，行動讀條結束時施放'} · ${s.type==='proc'?(cd?'觸發冷卻 '+fmt(cd)+' 秒（每場重置為就緒）':'觸發冷卻 無'):cooldownText(s,cd)} · MP ${fmt(mp)}${d.castSeconds?' · 施法 '+fmt(d.castSeconds)+' 秒':''}${status?.timing.durationSeconds===null?' · 永久':''}`;
  }
- EmberwildSteps.wrap('coreSkillDetail','seconds-battle',baseCoreDetail=>function(job,id,h=state){return detail(S.byId(id),h);});
- EmberwildSteps.wrap('supportSkillDetail','seconds-battle',baseSupportDetail=>function(job,index,h=state){return detail(S.byId(skillIdAt(job,'support',index)),h);});
  EmberwildSteps.wrap('EmberwildBattleSummary.inspect','seconds-battle',inspect=>function(...args){return EmberwildBattleConfiguration.combat(()=>{const d=inspect(...args);if(!d)return d;const x=party.members.find(h=>heroKey(h)===d.id)||foes.find(e=>e.id===d.id),v=x?view(x):null;d.mp=v?.mp??x?.mp??0;d.maxMp=v?.maxMp??C.config().mana.maxMp;
   for(const s of d.skills){const def=S.byId(s.id),t=def?.timing,live=v?.skills.find(x=>x.id===s.id);s.remaining=live?.readyInSeconds??s.remaining;s.cooldown=live?.cooldownSeconds??t?.cooldownSeconds??0;s.detail=def?detail(def,x||(d.side==='enemy'?{id:d.id,lv:d.level,kind:'normal'}:state)):s.detail;}
   if(hero(x))for(const s of S.system().definitions.filter(s=>s.type==='passive'&&S.learned(x,s)))if(!d.skills.some(x=>x.id===s.id))d.skills.push({id:s.id,name:s.name,type:'passive',configured:S.passiveEnabled(x,s.id),remaining:0,cooldown:0,detail:detail(s,x)});
   return d;});
  });
- // The full-data dialog repeats the card's portrait; cooldown bars stay on the card only.
- function unitArt(unitId){const x=party?.members.find(h=>heroKey(h)===unitId||String(memberKey(h))===String(unitId))||foes.find(e=>e.id===unitId);if(!x)return '';return hero(x)?EmberwildAvatars.control(x).replace(/^<(?:button|span)[^>]*>/,'<span>').replace(/<\/(?:button|span)>$/,'</span>'):EmberwildBattleSummary.artwork(x);}
- EmberwildSteps.wrap('EmberwildBattleSummary.showUnit','seconds-battle',show=>function(...args){const out=show(...args),d=EmberwildBattleSummary.inspect(...args);if(d){const modal=$('modal');modal.innerHTML=modal.innerHTML.replace(/個自身回合|戰鬥回合|回合/g,'秒').replace(/(<p class="battle-unit-vitals"><b>[^<]*<\/b>)/,'$1<span>魔力 '+fmt(d.mp)+' / '+fmt(d.maxMp)+' MP</span>').replace(/<div class="dialog-head">[\s\S]*?<\/div>/,head=>head+'<div class="battle-unit-portrait" aria-hidden="true">'+unitArt(args[0])+'</div>').replace(/冷卻依該單位自身秒計算/,'冷卻依戰鬥秒數計算');}return out;});
- globalThis.EmberwildSecondsUI={sync,syncStatusStrips,displayHp,displayMp,fieldBackground,showSummonStatus,detail,field,viewTime,duration,cycle,showAll,faceButtons,face:currentFace,get showCooldowns(){return showCooldowns;}};
+ globalThis.EmberwildSecondsUI={displayHp,showSummonStatus,detail:(s,h=state)=>[detail(s,h),...talentSkillBonuses(s,h).notes].join(' · '),cycle,showAll};
  applyPreference();
  // The battle page has no 生效效果 panel; status icons open click-to-inspect details.
  EmberwildSteps.wrap('EmberwildBattleSummary.sync','seconds-battle',summarySyncBase=>function(...args){const out=summarySyncBase.apply(this,args);syncStatusStrips();return out;});

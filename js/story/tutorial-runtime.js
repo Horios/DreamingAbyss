@@ -182,7 +182,7 @@
   'items.useTicket':()=>{const d=document.getElementById('item-detail-dialog');return d?.open?$q('[onclick*="useCompanionRecruitmentTicket("]',d):$q('main .bag-detail [onclick*="useCompanionRecruitmentTicket("]');},
   'character.stats':()=>$q('main .page-owner-content .grid')||$q('main .page-owner-content'),
   'character.level':()=>$q('main .char-level-panel'),
-  'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?($q(`main [onclick*="showWornEquipmentDetail('${g.id}')"]`)||$q(`main [onclick*="moveToWorkshop('${g.id}')"]`)):null;},
+  'worn.socketButton':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];return g?$q(`main [onclick*="showWornEquipmentDetail('${g.id}')"]`):null;},
   'gear.socketSlot':()=>$q('#modal[open] [onclick^="unifiedGearSelectSocket("]'),
   'worn.socketOpen':()=>{const h=hero(),list=(h?.equipped||[]).map(id=>id&&h.bag.find(x=>x.id===id)).filter(x=>x?.skillSockets?.count>0),g=list.find(x=>x.storyRewardKey)||list[0];if(!g)return null;const pos=h.equipped.indexOf(g.id);
    // On phones a slot's buttons appear in its sheet after the slot is tapped, so the slot itself is pointed at until then.
@@ -387,7 +387,7 @@
   status:report,module:moduleReport,
   start:(id,mode='normal')=>begin(id,mode),
   targets:()=>Object.fromEntries(Object.keys(M.TARGETS).map(id=>[id,resolve(id).state])),
-  value:c=>value(c),met,validateProgress,fresh,evaluate,draw
+  value:c=>value(c),met,fresh,evaluate,draw
  });
  draw();
 })();

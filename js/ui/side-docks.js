@@ -167,7 +167,7 @@
       ${bag?`<h3>背包空間</h3><ul class="dock-overview-bag">${bag}</ul>`:''}
       <h3>追蹤任務 <span class="small">${(party?.trackedQuests||[]).length} / ${globalThis.trackedQuestsMax?.()||0}</span></h3>
       ${(()=>{try{return globalThis.trackedQuestSummaryHTML?.()||'';}catch(e){console.warn(e);return '';}})()}
-      ${(()=>{try{const html=globalThis.dailyCommissionSummaryHTML?.()||'';return html?`<details class="dock-fold" data-fold="daily" ${folds.daily?'':'open'} ontoggle="setDockFold('daily',!this.open)">${html.replace(/^<h3>([\s\S]*?)<\/h3>/,'<summary><h3>$1</h3></summary>')}</details>`:'';}catch(e){console.warn(e);return '';}})()}
+      ${(()=>{try{const html=globalThis.dailyCommissionSummaryHTML?.()||'';return html?`<details class="dock-fold" data-fold="daily" ${folds.daily?'':'open'} ontoggle="setDockFold('daily',!this.open)">${html}</details>`:'';}catch(e){console.warn(e);return '';}})()}
     </section>`;
   }
 
@@ -206,7 +206,7 @@
     const target=event.target;
     if(target.closest?.('main.side-dock .bag-cell[data-bag-ref]')){document.body.dataset.dockDetail='1';return;}
     if(!document.body.dataset.dockDetail)return;
-    if(target.closest?.('main.side-dock .inventory-detail-wrap, dialog, #modal, .side-dock-head'))return;
+    if(target.closest?.('main.side-dock .inventory-detail-wrap, dialog, #modal'))return;
     if(!target.isConnected)return;
     if(target.closest?.('main.side-dock'))return;
     closeDockDetail();

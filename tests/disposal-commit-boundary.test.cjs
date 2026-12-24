@@ -7,11 +7,11 @@ function runtime({saveFails=false,renderFails=false}={}){
   __EMBERWILD_TEAMS:{capture(){},build:()=>build,player:()=>hero,busy:()=>false},
   EmberwildTeams:{copy:structuredClone,references:()=>[],clearReferences(){}},
   ensureBoard(){},findGear:id=>hero.bag.find(g=>g.id===id),equipmentSellPrice:()=>10,healingInventory:()=>inv,
-  partyMember:()=>hero,stats:()=>({hp:10}),toast(){},confirm:()=>true,pruneGearSelections(){},
+  partyMember:()=>hero,stats:()=>({hp:10}),toast(){},confirm:()=>true,
   save(){if(saveFails)return false;persisted=structuredClone(hero);return true;},render(){if(renderFails)throw Error('render failed');}};
  const source=fs.readFileSync(path.join(__dirname,'../js/equipment/team-references.js'),'utf8');
  // Load the disposal transaction and its helpers, before unrelated UI wrappers.
- vm.createContext(ctx);vm.runInContext(source.slice(0,source.indexOf('  salvage=id=>'))+'})();',ctx);
+ vm.createContext(ctx);vm.runInContext(source.slice(0,source.indexOf('  globalThis.salvage=id=>'))+'})();',ctx);
  return {ctx,hero,get persisted(){return persisted;}};
 }
 test('failed persistence restores the sold item and its proceeds',()=>{

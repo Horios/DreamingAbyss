@@ -9,12 +9,10 @@ function refreshGlobalJournal(){
  const fresh=document.createElement('template');fresh.innerHTML=sharedBattleJournal();
  // Keep the log, scroll containers, disclosures and controls mounted. Update only
  // information that actually changed; the log appends through appendBattleLogLine.
- for(const selector of ['.journal-title-row','.journal-summary','.journal-actions','.journal-filter','#journalRealtimeStatus','#journalLootList']){
+ for(const selector of ['.journal-title-row','.journal-summary','.journal-actions','.journal-filter','#journalRealtimeStatus']){
   const before=panel.querySelector(selector),after=fresh.content.querySelector?.(selector);
   if(before&&after&&before.innerHTML!==after.innerHTML)before.innerHTML=after.innerHTML;
  }
- const oldSummary=panel.querySelector('.journal-loot-compact>summary,.mobile-loot-content>h3'),newSummary=fresh.content.querySelector?.('.journal-loot-compact>summary,.mobile-loot-content>h3');
- if(oldSummary&&newSummary&&oldSummary.textContent!==newSummary.textContent)oldSummary.textContent=newSummary.textContent;
  syncBattleLogHeader(live);
  const wallet=$('wallet');if(wallet)wallet.textContent='金幣 '+party.members[0].gold.toLocaleString();
 }

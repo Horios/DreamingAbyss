@@ -47,8 +47,8 @@
  }
  function target(){
   const group=globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id==='equipment'))?.id;
-  const nodes=[...document.querySelectorAll('.game-nav [data-page],nav [data-nav-group]')];
-  for(const node of nodes){if(node.dataset.page!=='equipment'&&(!group||node.dataset.navGroup!==group))continue;const r=rect(node);if(r)return {x:Math.max(18,Math.min(innerWidth-18,r.left+r.width/2)),y:Math.max(18,Math.min(innerHeight-18,r.top+r.height/2)),node};}
+  const nodes=[...document.querySelectorAll('nav [data-nav-group]')];
+  for(const node of nodes){if(node.dataset.navGroup!==group)continue;const r=rect(node);if(r)return {x:Math.max(18,Math.min(innerWidth-18,r.left+r.width/2)),y:Math.max(18,Math.min(innerHeight-18,r.top+r.height/2)),node};}
   return {x:innerWidth-28,y:Math.max(50,innerHeight-85),node:null};
  }
  function itemRank(item){return item.gear?(item.gear.unidentified?0:gearQualityRank(item.gear)):item.kind==='material'&&(item.key==='以太鍛鐵'||item.key==='光輝碎塊')?3:0;}

@@ -261,7 +261,7 @@ EmberwildSteps.wrap('procChance','character-level-core',levelProcChanceBase=>fun
   const old=skillLevel(h,'core',id);setSkillLevel(h,'core',id,1);
   try{return levelProcChanceBase(id,h);}finally{setSkillLevel(h,'core',id,old);}
 });
-supportAmount=function(job,index){const sk=SUPPORT[job]?.[index];return sk?Number(sk.value)||0:0;};
+globalThis.supportAmount=function(job,index){const sk=SUPPORT[job]?.[index];return sk?Number(sk.value)||0:0;};
 
 // The timed experience boost (boostType exp) scales character XP; fractions carry over per character while the page is open.
 const xpBoostCarry=new WeakMap();
@@ -473,7 +473,6 @@ migrateWeaponCatalog();migrateAllKnownWeapons();
 
 globalThis.__EMBERWILD_CHARACTER_LEVEL={
   weaponTypes:clone(WEAPON_TYPE_LABELS),iconDefinitions:()=>clone(customSkillIcons),
-  levelSettings,effectiveMaxLevel,levelStepCost,levelFromXp,levelProgress,maxCharacterXp,characterXp,characterLevel,currentWeaponType,
-  coreMeta:runtimeCoreMeta,coreMissingRequirements,supportMissingRequirements,gainCharacterXp,ensureHero,normalizeDocument:normalizeLevelDocument
+  levelSettings,levelStepCost,levelFromXp,levelProgress,maxCharacterXp,characterXp,characterLevel,coreMeta:runtimeCoreMeta,coreMissingRequirements,supportMissingRequirements,ensureHero,normalizeDocument:normalizeLevelDocument
 };
 })();

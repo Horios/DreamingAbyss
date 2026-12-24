@@ -150,11 +150,7 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
   {
     EmberwildSteps.wrap('resetSession','ui-text-config',finalInventoryResetSessionBase=>function(){
       const result=finalInventoryResetSessionBase();
-      if(typeof inventorySelectedGearId!=='undefined')inventorySelectedGearId=null;
-      // resetSession() still came from the legacy filter model. Always restore
-      // the current inventory filter schema so a new game/import does not
-      // silently hide BOSS equipment.
-      filters={slot:'all',job:'all',boss:'all',effectRank:'all'};
+      inventorySelectedGearId=null;
       return result;
     });
   }
@@ -210,13 +206,6 @@ function selectInventoryGear(id){inventorySelectedGearId=id;render();}
 
   // Battle descriptions must report the same configurable group size and pacing
   // that spawnGroup()/tick() actually use.
-  EmberwildSteps.wrap('battleView','ui-text-config',auditedBattleViewBase=>function(){
-      let html=auditedBattleViewBase();
-      const gs=GAMEPLAY_SETTINGS.combat.groupSize,min=Math.max(1,Math.round(gs.min)),max=Math.max(min,Math.round(gs.max)),group=min===max?String(min):`${min}～${max}`;
-      const seconds=Math.max(0,Number(GS('combat.pacing.roundMinimumMs',6000))||0)/1000,sec=Number.isInteger(seconds)?String(seconds):String(+seconds.toFixed(2));
-      html=html.replace(/群怪 · \d+～\d+ 隻/g,`群怪 · ${group} 隻`).replace(/開始探索，遭遇\d+～\d+隻敵人。/g,`開始探索，遭遇${group}隻敵人。`).replace(/1倍速每回合至少 \d+(?:\.\d+)? 秒/g,`1倍速每回合至少 ${sec} 秒`);
-      return html;
-    });
 
 })();
 

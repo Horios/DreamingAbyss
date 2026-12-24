@@ -14,7 +14,7 @@
     ensureSharedGear();ensureAccountResources();
     return withHero(player,()=>craftBase(mapIndex,job));
   });
-  bossCraftView=function(){
+  globalThis.bossCraftView=function(){
     const player=playerHero(),job=recipeClass();
     const tabs=`<div class="actions boss-class-tabs" role="group" aria-label="BOSS 裝備職業">${CLASSES.map((c,j)=>`<button type="button" class="${job===j?'primary':''}" aria-pressed="${job===j}" data-boss-class="${j}" onclick="setBossCraftClass(${j})">${esc(c.name)}</button>`).join('')}</div>`;
     return heading('BOSS CRAFT / 職業裝備','BOSS 製作')+tabs+withHero(player,()=>update12BossMemberView(job));

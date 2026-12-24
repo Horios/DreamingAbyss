@@ -26,9 +26,7 @@
     galleryMove:'畫廊・流動彩虹',galleryShine:'畫廊・掃光',galleryBreathe:'畫廊・呼吸',galleryBlink:'畫廊・閃爍',galleryHue:'畫廊・色相循環',galleryFloat:'畫廊・上下浮動',galleryShake:'畫廊・震動',galleryScale:'畫廊・脈衝縮放',galleryLetter:'畫廊・字距呼吸',galleryBlur:'畫廊・模糊脈衝',galleryReveal:'畫廊・文字揭露',galleryUnderline:'畫廊・底線展開',galleryScan:'畫廊・掃描線',gallerySparkle:'畫廊・閃光點',galleryGlitch:'畫廊・故障抖動'
   };
   globalThis.__EMBERWILD_GALLERY_EFFECTS=galleryEffects;
-  const blocks=new Set(['gradient','stripes','inset','glass','grid','scanlines','dots','carbon','aurora','shimmer','spotlight','checker','radial','vignette','diagonal','crosshatch','hex','circuit','rings','stars','sparkle','prism','rainbow','holo','chrome','brushed','gold','silver','bronze','magma','frost','ocean','toxic','void','plasma','electric','matrix','glitch','warning','pulse','movingStripes','waves','noise','mesh','sunset','emerald','blood','holy','shadow']);
   const borders=new Set(['glow','dashed','double','dotted','groove','inset','neon','rainbow','pulse','electric','march']);
-  const blockAnimation={scanlines:'tr-block-scan 3s linear infinite',aurora:'tr-block-flow 6s ease-in-out infinite alternate',shimmer:'tr-block-flow 3s ease-in-out infinite',diagonal:'tr-block-drift 4s linear infinite',stars:'tr-block-stars 14s linear infinite',sparkle:'tr-block-sparkle 2.6s ease-in-out infinite',prism:'tr-block-flow 6s linear infinite',rainbow:'tr-block-flow 7s linear infinite',holo:'tr-block-flow 5s linear infinite',magma:'tr-block-lava 6s ease-in-out infinite',ocean:'tr-block-wave 6s linear infinite',toxic:'tr-block-drift 7s linear infinite',void:'tr-block-breathe 5s ease-in-out infinite',plasma:'tr-block-flow 5s ease-in-out infinite alternate',electric:'tr-block-electric 1.7s linear infinite',matrix:'tr-block-matrix 2.8s linear infinite',glitch:'tr-block-glitch 2.4s steps(1,end) infinite',pulse:'tr-block-breathe 2.8s ease-in-out infinite',movingStripes:'tr-block-drift 2.5s linear infinite',waves:'tr-block-wave 4.5s linear infinite',noise:'tr-block-drift 18s linear infinite',mesh:'tr-block-flow 8s ease-in-out infinite alternate',emerald:'tr-block-flow 6s linear infinite',blood:'tr-block-breathe 4s ease-in-out infinite',holy:'tr-block-breathe 3.5s ease-in-out infinite',shadow:'tr-block-flow 8s ease-in-out infinite alternate'};
   const borderAnimation={rainbow:'tr-border-rainbow 4s linear infinite',pulse:'tr-border-pulse 2s ease-in-out infinite',electric:'tr-border-electric 2.3s steps(1,end) infinite'};
   let styles=[];
   globalThis.__EMBERWILD_TEXT_STYLES=styles;
@@ -50,13 +48,6 @@
     const animations=[borderAnimation[edge]].filter(Boolean);
     const vars=[tc&&`--tr-color:${tc}`,border&&`--tr-border:${border}`,shadows.length&&`--tr-shadow:${shadows.join(',')}`,animations.length&&`animation:${animations.join(',')}`].filter(Boolean).join(';');
     return {classes,attrs:vars?` style="${vars}"`:'',textClasses,motionClasses};
-  };
-  globalThis.textRarityBlockPresentation=style=>{
-    if(!style)return {classes:'',attrs:'',bg:'',block:'',animation:''};
-    const bg=color(style.blockColor),block=blocks.has(style.blockEffect)?style.blockEffect:'',animation=blockAnimation[block]||'';
-    const classes=['tr-rarity-row',block?'tr-block-'+block:''].filter(Boolean).join(' ');
-    const vars=[bg&&`--tr-row-bg:${bg}`,animation&&`animation:${animation}`].filter(Boolean).join(';');
-    return {classes,attrs:vars?` style="${vars}"`:'',bg,block,animation};
   };
   globalThis.textRarityFrameHTML=(content,style)=>{
     const {classes,attrs,motionClasses}=textRarityPresentation(style);

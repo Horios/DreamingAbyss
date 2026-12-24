@@ -183,7 +183,6 @@
     resolve:resolveFile,
     icon:renderSkillIcon,
     skillIconFor:renderLegacySkillIcon,
-    imgHTML,
     files:NAME_ART
   };
 })();

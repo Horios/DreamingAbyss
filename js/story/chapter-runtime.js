@@ -20,7 +20,7 @@
  // Gate: on while any chapter's gate flag is set. Pages: the chapter's list plus story unlocks `page_<id>`.
  const gated=()=>ready()&&!!gateQuest();
  function pageOpen(id){if(!gated())return true;const c=gateQuest().chapter;return c.openPages.includes(id)||!!unlocks()['page_'+id];}
- const huntLocked=()=>gated()&&!unlocks().feature_hunt_mode,regionLocked=()=>gated()&&!unlocks().feature_regions;
+ const regionLocked=()=>gated()&&!unlocks().feature_regions;
  const ui=k=>gateQuest()?.chapter?.ui?.[k]||current()?.q.chapter.ui?.[k]||'';
  const readKey=(q,s)=>'chapter_read:'+q.id+'/'+s.id;
  const linesRead=(q,s)=>!s.dialogue.length||!!flags()[readKey(q,s)];
@@ -211,6 +211,6 @@
   // The task banner as HTML (the headless tests have no layout to insert it into).
   banner:()=>{const c=current();return c&&linesRead(c.q,c.s)&&!c.s.choices.length&&isTask(c.s)?bannerHTML(c.q,c.s,c.r):'';},
   offerable,offerText:id=>S().chapterQuests().find(x=>x.id===id)?.description||'',replaying:()=>replay?{quest:replay.id,index:replay.index,total:replay.lines.length}:null,ending:()=>endingQuest()?.id||null,
-  gated,pageOpen,huntLocked,regionLocked
+  gated,regionLocked
  };
 })();

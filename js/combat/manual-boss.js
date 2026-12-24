@@ -66,7 +66,8 @@
     if(existing&&typeof existing==='object'&&!Array.isArray(existing)){existing.progress=normalized.progress;existing.charges=normalized.charges;return existing;}
     party.bossProgress[key]=normalized;return normalized;
   }
-  globalThis.bossProgressEntry=bossProgressEntry;
+  // 畫面只讀取進度，不在存檔建立空項目。
+  globalThis.bossProgressOf=mi=>normalizeProgressEntry(party?.bossProgress?.[mapKey(mi)]);
   function normalizeChallenge(raw){
     if(!raw||typeof raw!=='object'||raw.active!==true)return null;
     const mi=Number.isInteger(raw.mapIndex)?raw.mapIndex:MAPS.findIndex((_,i)=>mapKey(i)===raw.mapId);
@@ -143,13 +144,6 @@
     save();if(tab==='battle'||!isEditingControl())render();else refreshGlobalJournal();
   }
   globalThis.EmberwildBossEncounter={complete:completeAttempt};
-
-  function panel(mi){
-    const mc=mapConfig(mi);if(!mc)return '';const bm=GAMEPLAY_SETTINGS.monsters.bossMeter,entry=bossProgressEntry(mi),active=party?.bossChallenge?.active&&party.bossChallenge.mapIndex===mi,pct=entry.charges>=bm.maxCharges?100:Math.max(0,Math.min(100,entry.progress/bm.progressPerCharge*100)),enabled=mc.bossEnabled!==false;
-    const total=enabled?(mc.bossStageMode==='random'?mc.bossStageRandomCount:configuredBossStageRows(mi,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0)):0;
-    return `<section class="panel boss-meter-panel"><div class="row"><div><span class="eyebrow">BOSS CHALLENGE</span><h3>${active?'BOSS 關卡進行中':'區域 BOSS 進度'}</h3></div><span class="tag">挑戰次數 ${entry.charges}/${bm.maxCharges}</span></div><div style="height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:8px 0"><div style="height:100%;width:${pct}%;background:currentColor;opacity:.7"></div></div><p class="small">${enabled?`進度 ${Math.round(entry.progress*100)/100}/${bm.progressPerCharge}% · 普通怪 +${bm.normalProgress}% · 菁英 ×${bm.eliteMultiplier} · 關卡 ${total} 隻 · 戰敗／撤退不扣金幣與次數`:'此地圖的 BOSS 挑戰已停用。'}</p><div class="actions">${active?`<button class="danger" onclick="leaveBossChallenge()">離開 BOSS 關卡</button><span class="small">零懲罰撤退：保留全部挑戰次數。</span>`:`<button class="primary" onclick="startBossChallenge()" ${!enabled||entry.charges<1?'disabled':''}>挑戰 BOSS</button><span class="small">僅於勝利時消耗 1 次挑戰，鼓勵自由測試配裝。</span>`}</div></section>`;
-  }
-  EmberwildSteps.wrap('battleView','manual-boss',base=>function(){let html=base();if(!party)return html;const active=party.bossChallenge?.active&&party.bossChallenge.mapIndex===party.map;if(active){const total=(mapConfig(party.map).bossStageMode==='random'?mapConfig(party.map).bossStageRandomCount:configuredBossStageRows(party.map,Math.random,{preview:true}).reduce((n,x)=>n+x.count,0));html=html.replace(/群怪 · [^<]+/,`BOSS 關卡 · ${total} 隻`);}const p=panel(party.map),mark='<div class="text-battle-layout">';return html.includes(mark)?html.replace(mark,p+mark):p+html;});
 
   EmberwildSteps.wrap('exportableBalance','manual-boss',base=>function(){const out=base();out.notes=[...(out.notes||[]),'一般地圖不再隨機遭遇 BOSS；普通／菁英擊殺累積 monsters.bossMeter 進度，滿 progressPerCharge 後增加 1 次 BOSS 挑戰。','一般地圖 BOSS 關卡以 bossStageCount / bossStageElite / bossStageOrder 自訂隨從；BOSS 可配置多種變體；maps.catalog.bossStageMode=fixed/random，隨機模式以 bossStageRandomCount 決定出場數，依 spawnWeight 抽取且至少包含一名 BOSS。'];return out;});
 

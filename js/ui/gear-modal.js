@@ -259,9 +259,8 @@
       ? '<p class="small">尚未鑑定，鑑定後可檢視完整屬性、附加能力與專屬技能。</p>'
       : (token
         ? (globalThis.__EMBERWILD_TOKEN_INVENTORY?.detail?.(g) || `<p class="small">${esc(equipmentDisplayName(g))}</p>`)
-        : `<p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML?.(g) || ''}</p>${globalThis.equipmentAttributeDetailsHTML?.(g) || ''}`)
-        // The monster-skill box above already describes the skill; drop the repeat inside the attribute details.
-        .replace(sk ? /<section class="equipment-skill-description">[\s\S]*?<\/section>/ : /$^/, '');
+        // 上方的專屬技能區已說明技能，這裡只列屬性來源。
+        : `<p class="equipment-total-summary">${equipmentTotalSummaryHTML(g)}</p>${equipmentAttributeDetailsHTML(g, { skill: false })}`);
 
     const iconHTML = g.unidentified
       ? ''
@@ -428,28 +427,23 @@
     return openUnifiedGearModal(id);
   };
 
-  // Enhance inventoryGearDetail to show extracted-to-token badge & open unified modal button (replacing separate workshop jump).
-  if (typeof globalThis.inventoryGearDetail === 'function') {
-    EmberwildSteps.wrap('inventoryGearDetail','gear-modal',baseInvDetail=>function (g) {
-      let html = baseInvDetail(g);
-      if (!g || g.unidentified) return html;
-      const sk = skillOfGear(g);
-      if (sk) {
-        const extracted = isExtracted(sk.id);
-        const badge = extracted ? '' : `<p style="margin:6px 0"><span class="gear-extract-badge ${extracted ? 'is-extracted' : 'is-unextracted'}">未萃取</span></p>`;
-        html = html.replace(/(<div class="inventory-detail-heading">[\s\S]*?<\/div>)/, '$1' + badge);
-      }
-      if (!html.includes('openUnifiedGearModal')) {
-        const modalBtn = `<button type="button" class="primary" onclick="openUnifiedGearModal('${esc(g.id)}')">裝備改造</button>`;
-        if (html.includes('moveToWorkshop(')) {
-          html = html.replace(/<button[^>]*onclick="moveToWorkshop\([^)]*\)"[^>]*>[\s\S]*?<\/button>/, modalBtn);
-        } else {
-          html += `<div class="actions" style="margin-top:8px">${modalBtn}</div>`;
-        }
-      }
-      return html;
-    });
-  }
+  // 背包的裝備詳情。戰鬥中的隊伍正在使用時不可販售或分解；其他隊伍方案的引用可在確認後清空。
+  globalThis.inventoryGearDetail = function (g) {
+    if (!g) return '<div class="inventory-detail-empty"><b>沒有可顯示的裝備</b><p class="small">調整左側篩選條件後選擇裝備。</p></div>';
+    const wearer = gearWearer(g.id), draft = inlineAffixDrafts.has(affixDraftKey(g)), locked = !!g.locked, sk = skillOfGear(g);
+    const use = __EMBERWILD_TEAM_EQUIPMENT.usage(g), blocked = locked || draft || !!wearer && use.inCombat;
+    const cannotSell = blocked || use.inCombat && globalThis.__EMBERWILD_CAN_SELL_GEAR(g) === false;
+    return `<div class="inventory-detail-pane"><div class="inventory-detail-heading"><div><h2>${equipmentNameHTML(g)}</h2></div>` +
+      (sk && !isExtracted(sk.id) ? '<p style="margin:6px 0"><span class="gear-extract-badge is-unextracted">未萃取</span></p>' : '') +
+      `<span class="tag inventory-quality-tag item-quality-${gearTierKey(g)}"><span class="effect-quality-${gearTierKey(g)}">${qualityTag(g)}${locked ? ' · 已鎖定' : ''}</span></span></div>` +
+      `<div class="inventory-detail-meta">${gearWearableJobsText(g)} · ${CLASS_GEAR[g.job][g.slot]} · LV ${gearRequiredLevel(g)}${wearer ? ' · 目前由 ' + esc(characterName(wearer)) + ' 穿戴' : ''}</div>` +
+      `<section class="inventory-detail-section"><h3>裝備能力</h3><p class="inventory-detail-stats equipment-total-summary">${equipmentTotalSummaryHTML(g)}</p>${equipmentAttributeDetailsHTML(g)}</section>` +
+      `<section class="inventory-detail-section"><div class="actions inventory-detail-actions"><button type="button" onclick="openInventoryWear('${g.id}')">穿戴</button><button onclick="toggleGearLock('${g.id}')">${locked ? '解除鎖定' : '鎖定'}</button><button onclick="sellGear('${g.id}')" ${cannotSell ? 'disabled' : ''}>販賣 ${equipmentSellPrice(g)} 金幣</button><button class="danger" onclick="salvage('${g.id}')" ${blocked ? 'disabled' : ''}>分解</button></div>` +
+      `${draft ? '<p class="inventory-detail-forge-note">這件裝備有待確認的洗鍊結果，請在裝備詳情視窗處理。</p>' : ''}</section></div>` +
+      (use.inCombat ? '<p class="small">目前戰鬥隊伍正在使用此裝備，戰鬥／遭遇結束前不可販售或分解；強化與洗鍊可進行，但能力從下一場戰鬥開始生效。</p>'
+        : use.plans.length ? `<p class="small">此裝備正在其他隊伍或目前未出戰的配置中使用：${use.plans.map(p => esc(p.name)).join('、')} · 販售或分解前會再次確認，確認後清空所有引用。</p>` : '') +
+      `<div class="actions" style="margin-top:8px"><button type="button" class="primary" onclick="openUnifiedGearModal('${esc(g.id)}')">裝備改造</button></div>`;
+  };
 
   EmberwildSteps.wrap('closeModal','gear-modal',baseCloseModal=>function (...args) {
     const modal = $('modal');

@@ -168,12 +168,10 @@
   }
 
   globalThis.EmberwildStages = Object.freeze({
-    FEATURE_RULES,
     status,
     isUnlocked,
     requirementText,
     lockBadgeHTML,
-    lockIconSVG,
     isUniqueSkillGear,
     characterLevel,
     characterLevelProgress,

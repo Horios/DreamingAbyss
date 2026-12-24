@@ -1,6 +1,4 @@
 'use strict';
-// Replaced by later modules; declared here so their strict-mode reassignment has a binding.
-var salvage,tick,useSupply,activeSupply,autoReroll,awardEther,bossCraftView,ensureBoard,ensureMarket,equipmentComparison,etherDropChance,gearBaseStats,gearDesc,generateMarket,heroDropRateBonus,inventoryGearDetail,itemForm,makeBaseEnemy,makeEnemy,marketCards,marketOfferName,modeAffixes,newcomerPartyGuide,performEnemyBasic,procChance,questRegion,refillParty,refreshBattleBuffTimers,regionTier,rewardGroupKill,rollAffixes,skillPower,supportAmount,update12BossMemberView,validateMonsterDropDynamicInput,weaponElement,canEnhance,coreSkillDetail,resolveHit,spawnGroup,inventoryTabs,castSupport,combatSpeed,bossGear,craftBoss,skillCooldown,supplyDetail,supplyStatus,battleBuffRows,supportSkillDetail,upgradeMaterials;
 // Published data is supplied before any runtime module or player save loads.
 // Legacy browser balance caches never override a published build implicitly.
 
@@ -69,28 +67,23 @@ let pendingImport=null;
 
 // Dreaming Abyss 2: progression, commissions and class loot.
 
-let filters={slot:'all',job:'all',boss:'all',effectRank:'all',hideEquipped:false},motion={player:false,enemy:false,skill:false,heal:false},currentEvents=[];
-
 function balanceQualityKeys(){return ['normal','fine','rare','legendary'];}
 function balanceQualityKey(rank){return balanceQualityKeys()[Math.max(0,Math.min(3,Number(rank)||0))];}
 function rankRoll(){const q=GAME_BALANCE.affixes.qualityChance,r=Math.random();let acc=0;for(let i=0;i<4;i++){acc+=Number(q[balanceQualityKeys()[i]])||0;if(r<acc)return i;}return 3;}
 function bonusFor(id,type,s=state){return equipment(s).filter(g=>g.job===s.job).flatMap(g=>g.affix.map(a=>[g,a])).filter(([g,a])=>a.type===type&&affixSkillId(g,a)===id).reduce((n,[,a])=>n+a.value,0);}
 
-function cast(id,v){motion.skill=true;if(['heal','drain'].includes(coreSkillById(state.job,id)?.[5]))motion.heal=true;let sk=coreSkillById(state.job,id),power=v.atk*skillPower(id),effect=sk[5];if(effect==='heal'){let h=Math.min(v.hp-state.hp,Math.round(power));state.hp+=h;note(`${sk[0]} · 回復 ${h} 生命`);}else if(effect==='shield'){const shieldResult=applyPureShield(state,power);note(shieldResult.upgraded?`${sk[0]} · 獲得護盾 ${shieldResult.generated}，目前護盾 ${Math.round(shieldResult.current)}`:`${sk[0]} · 產生護盾 ${shieldResult.generated}，現有護盾 ${Math.round(shieldResult.previous)} 較高，維持不變`);}else{let d=damage(power,Math.random()<v.crit);if(effect==='drain')state.hp=Math.min(v.hp,state.hp+d);note(`${sk[0]} · ${d} 傷害${effect==='drain'?'並吸取生命':''}`);}}
+function cast(id,v){let sk=coreSkillById(state.job,id),power=v.atk*skillPower(id),effect=sk[5];if(effect==='heal'){let h=Math.min(v.hp-state.hp,Math.round(power));state.hp+=h;note(`${sk[0]} · 回復 ${h} 生命`);}else if(effect==='shield'){const shieldResult=applyPureShield(state,power);note(shieldResult.upgraded?`${sk[0]} · 獲得護盾 ${shieldResult.generated}，目前護盾 ${Math.round(shieldResult.current)}`:`${sk[0]} · 產生護盾 ${shieldResult.generated}，現有護盾 ${Math.round(shieldResult.previous)} 較高，維持不變`);}else{let d=damage(power,Math.random()<v.crit);if(effect==='drain')state.hp=Math.min(v.hp,state.hp+d);note(`${sk[0]} · ${d} 傷害${effect==='drain'?'並吸取生命':''}`);}}
 
 setInterval(()=>{if(state&&state.board?.next<=Date.now()&&MAPS[questRegion()]?.mobs?.length){ensureBoard();if(tab==='quests')render();}},1000);
 
 // All portraits and bestiary art use the same pixel-art asset family.
-let lastDefeatedEnemy=null;
 function monsterPixel(index,mini=false,element='physical'){return '';}
 
 const monsterArtByMaterial=new Map();
 MAPS.forEach((m,mi)=>{m.mobs.concat([m.boss]).forEach((mob,j)=>{let index=mi*4+j;monsterArtByMaterial.set(mob[2],index);mob[1]=monsterPixel(index,true);});});
-function enemyArt(e){let shown=e||lastDefeatedEnemy;if(!shown)return '<span class="waiting-art">尚未開始探索</span>';let index=monsterArtByMaterial.get(shown.mat);return monsterPixel(index??24,false,shown.element||species.get(shown.mat)?.element||'physical');}
+function enemyArt(shown){let index=monsterArtByMaterial.get(shown.mat);return monsterPixel(index??24,false,shown.element||species.get(shown.mat)?.element||'physical');}
 CLASSES.forEach((c,i)=>{c.icon=pixel(i,'mini-portrait');});
 GEMS.forEach((g,i)=>{g.icon='';});
-
-let forgeSelection=null;
 
 function regionFamily(mi){return MAPS[mi].family??0;}
 // Maps open by exploration: a map opens once the boss of the previous map with monsters is defeated.
@@ -285,33 +278,6 @@ function heroKey(h){return 'hero-'+memberKey(h);}
 function healingAmount(h,amount){return globalThis.scaleHeroHealing?.(h,amount)??amount;}
 function battleStats(h){const v=stats(h),key=heroKey(h);v.atk=Math.round(v.atk*(1+effectTotal(key,'attack')));v.crit=Math.min(GAME_BALANCE.combat.statCaps.crit,v.crit+effectTotal(key,'critical'));return v;}
 function toggleBattle(){if(!living().length)return toast('請先戰後恢復');running=!running;if(running&&!foes.length)spawnGroup();render();}
-function combatStatusDetail(e){
- const pct=Number((Math.max(0,Number(e?.value)||0)*100).toFixed(1));
- const detail={
-  attack:'攻擊增加 '+pct+'%',
-  guard:'受到傷害減少 '+pct+'%',
-  fracture:'防禦降低 '+pct+'%',
-  power:'技能效果增加 '+pct+'%',
-  weaken:'攻擊降低 '+pct+'%',
-  damageAmp:'承受傷害增加 '+pct+'%',
-  critical:'暴擊率增加 '+pct+'%',
-  regen:'每回合恢復最大生命 '+pct+'%（施放時也立即恢復一次）'
- }[e?.kind];
- if(detail)return detail;
- if(e?.kind==='speedPct')return '速度 +'+Number((Number(e.value)||0).toFixed(2))+'%'+(e.stacks?'（'+e.stacks+' 層）':'');
- if(e?.kind==='followup')return '受到攻擊時追加來源角色攻擊力 '+pct+'% 的'+(ELEMENTS[e.element]||e.element||'無')+'屬性追打';
- return (EFFECT_NAMES[e?.kind]||e?.kind||'狀態效果')+(pct?' '+pct+'%':'');
-}
-function combatStatusBadge(name,turns,detail,labelExtra=''){
- const left=Number(turns),time=Number.isFinite(left)?' '+Math.max(0,Math.ceil(left))+'t':'';
- const label=String(name||'狀態')+(labelExtra?' '+labelExtra:'')+time;
- const tooltip=String(detail||name||'狀態效果');
- return `<span class="tag combat-status-badge" title="${esc(tooltip)}" aria-label="${esc(label+'：'+tooltip)}">${esc(label)}</span>`;
-}
-function effectBadges(key){return effects.filter(e=>e.target===key&&e.until>partyClock).map(e=>combatStatusBadge(e.name,e.until-partyClock,combatStatusDetail(e))).join('');}
-function teamBattleHTML(){const m=MAPS[party.map];
-const skillLine=(h,slots,list,cds)=>slots.map(id=>{const i=id===null?-1:skillIndexOf(h.job,list===SUPPORT[h.job]?'support':'core',id);if(i<0||!list[i])return '未配置';const left=Math.max(0,Math.floor(cds[memberKey(h)+':'+id]||0));return esc(Array.isArray(list[i])?list[i][0]:list[i].name)+' <em>'+(left?left+' 回合':'就緒')+'</em>';}).join(' ／ ');
-return heading('EXPEDITION / 遠征手札',m.name,`<span class="tag">${running?'探索中':foes.length?'已暫停':'整備中'} · 第 ${partyClock} 秒</span>`)+`<div class="expedition-progress">${playerProgressView('exploration')}</div>`+modePicker()+`<div class="text-battle-layout"><section class="panel party-combat"><div class="actions"><span class="tag">群怪 · 3～6 隻</span><button class="primary" onclick="toggleBattle()">${running?'暫停戰鬥':'開始探索'}</button></div><p class="small combat-rule">1倍速每回合至少 6 秒 · 技能冷卻按各單位回合 · 集火首位存活敵人 · 戰後全隊回滿生命</p><div class="squad-field"><section class="squad-allies"><h3>出戰隊員 <small>${heroes().length} / 3</small></h3>${heroes().map(h=>{const v=stats(h);return `<article data-combat-id="${heroKey(h)}" class="unit ${h.hp<=0?'fallen':''}" ${actionVisualStyle(heroKey(h))}><div class="unit-title"><b>${esc(characterName(h))}</b><span>${h.hp<=0?'倒下':esc(CLASSES[h.job]?.name||'')}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(h.hp)} / ${v.hp}</b></span><span>護盾 <b>${Math.round(h.shield)}</b> · ${ELEMENTS[weaponElement(h)]}普攻 · 速度 ${EmberwildActionSpeed.formatPct(Number(battleStats(h).speedPct)||0)}</span></div>${battleHealthMeter(h.hp,v.hp,battleShieldValue(h))}<div class="unit-skills"><div>主動｜${skillLine(h,h.active,CLASSES[h.job].skills,actorCooldowns)}</div><div>輔助｜${skillLine(h,h.supportSlots,SUPPORT[h.job],supportCooldowns)}</div></div><div class="unit-effects">${effectBadges(heroKey(h))}<span class="small supply-countdown" data-job="${memberKey(h)}">${supplyStatus(h)}</span></div></article>`;}).join('')}</section><section class="squad-enemies"><h3>遭遇敵人 <small>${foes.filter(e=>e.hp>0).length} / ${foes.length}</small></h3>${foes.length?foes.map((e,i)=>`<article data-combat-id="${e.id}" class="unit ${e.hp<=0?'fallen':''}" ${actionVisualStyle(e.id)}><div class="unit-title"><b>${esc(enemyDisplayName(e))}</b><span>LV ${e.lv} · ${e.hp<=0?'已擊敗':e.kind==='boss'?'首領':e.kind==='elite'?'菁英':'普通'}</span></div><div class="unit-numbers"><span>生命 <b>${Math.ceil(e.hp)} / ${e.maxhp}</b></span><span class="element-${e.element}">${ELEMENTS[e.element]} · ${RACES[e.race]} · 攻擊 ${e.atk} / 防禦 ${e.def} · 速度 ${combatSpeed(e)}</span></div>${battleHealthMeter(e.hp,e.maxhp,battleShieldValue(e))}<div class="unit-effects enemy-status-effects">${effectBadges(e.id)}</div><div class="enemy-action-status">${typeof enemySharedSkillStatus==='function'?enemySharedSkillStatus(e):''}</div></article>`).join(''):'<p class="empty">尚無遭遇<br>開始探索，遭遇3～6隻敵人。</p>'}</section></div></section></div><section class="panel expedition-tools"><div class="compact-supplies"><b>補給 · ${esc(characterName(state))}</b><button onclick="setTab('shop')">商店</button><button onclick="potion()" ${state.potions<1?'disabled':''}>喝藥 (${state.potions})</button><button onclick="buyPotion()" ${state.gold<75?'disabled':''}>藥水 +5／75 金幣</button><label class="auto-potion"><input type="checkbox" ${state.autoPotion?'checked':''} onchange="state.autoPotion=this.checked;save()">生命低於 35% 自動喝藥</label></div><div class="map-list-heading"><h2>探索地圖</h2><button onclick="showRegionBestiary()">圖鑑</button><span class="small">目前：${m.name} · 出戰全員須符合門檻</span></div><div class="compact-map-list" aria-label="探索地圖">${MAPS.map((area,i)=>`<button class="map-list-row ${party.map===i?'selected':''}" ${canVisit(i)?'':'disabled'} onclick="chooseMap(${i})"><span class="map-level">推薦等級 ${mapRecommendedGearLevel(i)}</span><b>${area.name}</b><span class="map-access">${party.map===i?'目前區域':canVisit(i)?'前往':'未解鎖'}</span></button>`).join('')}</div><details><summary>區域圖鑑與掉落</summary>${m.mobs.concat([m.boss]).map(x=>`<p><b>${x[0]}</b> · ${ELEMENTS[species.get(x[2])?.element||'physical']}／${RACES[species.get(x[2])?.race||'beast']}<br>專屬掉落：${x[2]}</p>`).join('')}</details></section>`;}
 // Android browsers ignore a click on a detached link and give no feedback: the link joins the page for the click,
 // the object URL lives long enough for slow downloads, and a toast reports the result either way.
 function exportSave(){if(!state)return toast('請先建立角色');save();try{const blob=new Blob([serializeParty(2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dreaming-abyss-party-${new Date().toISOString().slice(0,10)}.json`;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('已匯出存檔，請到瀏覽器的下載項目查看');}catch(error){toast('匯出失敗：'+(error?.message||error));}}
@@ -501,10 +467,7 @@ function refreshSupplyStatus(){
 }
 
 // Keep each generated control bound to its owner without changing global selection.
-function ownerControls(html,job){return html.replace(/on(click|change)="([^"]*)"/g,(all,event,code)=>code.startsWith('heroMenuAction(')?all:`on${event}="heroMenuAction(${job},()=>{${code}})"`);}
 
-const teamForgeSelection=new Map();
-function withTeamSupplies(html){return html.replace(/<div class="compact-supplies">[\s\S]*?<div class="map-list-heading">/,`<div class="team-battle-supplies"><button onclick="setTab('shop')">商店</button>${party.members.map(h=>`<div class="compact-supplies"><b>${esc(characterName(h))}</b><button onclick="heroMenuAction(${keyArg(h)},()=>potion())" ${h.potions<1?'disabled':''}>喝藥 (${h.potions})</button><button onclick="heroMenuAction(${keyArg(h)},()=>buyPotion())" ${h.gold<GS('quests.potion.buyCost',75)?'disabled':''}>+${Math.round(GS('quests.potion.buyQuantity',5))} 瓶／${Math.round(GS('quests.potion.buyCost',75))} 金幣</button><label class="auto-potion"><input type="checkbox" ${h.autoPotion?'checked':''} onchange="heroMenuAction(${keyArg(h)},()=>{state.autoPotion=this.checked;save()})">低於${Math.round(GS('combat.autoPotionThreshold',.35)*10000)/100}%自動喝藥</label></div>`).join('')}</div><div class="map-list-heading">`);}
 // Actions always retain their owner, including modal follow-up actions.
 
 const pageHeroSelection=new Map();
@@ -523,10 +486,6 @@ function memberIdentityTags(h,{includeLevel=true,includeStatus=true}={}){
  const player=h===party?.members[0],rating=player?null:typeof partnerRating==='function'?partnerRating(h):'D';
  return `<span class="member-tags"><span class="member-tag member-job" aria-label="職業">${esc(CLASSES[h.job].name)}</span>${player?'<span class="member-tag member-player">玩家</span>':memberRatingTag(rating)}${includeStatus?memberStatusTag(h):''}</span>`;
 }
-function pageSelector(page){return `<div class="page-hero-tabs" aria-label="本頁操作角色">${(typeof sortedEnlistedHeroes==='function'?sortedEnlistedHeroes():party.members).map(h=>`<button class="member-selector ${pageHero(page)===h?'primary':''}" onclick="selectPageHero('${page}',${keyArg(h)})"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</button>`).join('')}</div>`;}
-function singlePagePanel(page,title,view){const h=pageHero(page);return heading('PARTY / 隊員操作',title)+pageSelector(page)+`<section class="panel page-owner-panel"><div class="page-owner-summary"><div class="member-identity"><b>${esc(characterName(h))}</b>${memberIdentityTags(h)}</div><span>金幣 ${h.gold}</span></div><div class="page-owner-content">${withHero(h,()=>{const prior=forgeSelection;if(page==='forge')forgeSelection=teamForgeSelection.get(memberKey(h))||null;let html;try{html=view();if(page==='forge')teamForgeSelection.set(memberKey(h),forgeSelection);}finally{forgeSelection=prior;}return ownerControls(html,memberKey(h));})}</div></section>`;}
-// The original inventory renderer already supplies filters, worn markers and detail actions.
-function heroMenuAction(job,action){const h=partyMember(job);if(!h||h!==playerHero()&&typeof isPartnerEnlisted==='function'&&!isPartnerEnlisted(h))return;const before=tab;withHero(h,action);if(tab!==before)pageHeroSelection.set(tab,memberKey(h));if($('modal').open)$('modal').innerHTML=ownerControls($('modal').innerHTML,job);render();}
 // Runtime shared storage; saves write the inventory once to preserve old-save validation.
 function ensureSharedItems(){if(!party)return;if(!party.sharedItems)Object.defineProperty(party,'sharedItems',{value:{consumables:{},potions:0,linked:new Set()},enumerable:false});const shared=party.sharedItems;for(const h of party.members){if(shared.linked.has(h))continue;for(const [id,n] of Object.entries(h.consumables||{}))shared.consumables[id]=(shared.consumables[id]||0)+n;shared.potions+=h.potions||0;Object.defineProperty(h,'consumables',{configurable:true,enumerable:true,get:()=>shared.consumables,set:v=>{shared.consumables=v;}});Object.defineProperty(h,'potions',{configurable:true,enumerable:true,get:()=>shared.potions,set:v=>{shared.potions=v;}});shared.linked.add(h);}}
 
@@ -539,7 +498,7 @@ function confirmHeroName(job,first){let name;try{name=validCharacterName($('new-
 function requestRename(job){const h=party?.members.find(h=>h.job===job);if(!h)return;$('modal').innerHTML=`<h2>修改角色名字</h2><p>目前：${esc(characterName(h))} · ${CLASSES[job].name}<br>留白則恢復「${CLASSES[job].name}」。</p><label for="rename-hero-input">角色名字（最多 20 字）</label><input id="rename-hero-input" type="text" maxlength="40" autocomplete="off" value="${esc(h.name||'')}" placeholder="${CLASSES[job].name}"><div class="actions"><button class="primary" onclick="confirmRename(${job})">儲存名字</button><button onclick="closeModal()">取消</button></div>`;$('modal').showModal();}
 function confirmRename(job){const h=party?.members.find(h=>h.job===job);if(!h)return;try{h.name=validCharacterName($('rename-hero-input').value||'');}catch(e){toast(e.message);return;}closeModal();save();render();toast('名字已更新');}
 
-let lastActionOrder=[],actionVisualTime=0;
+let lastActionOrder=[];
 // Heroes and companions have no speed points; their basic attack interval comes from attack speed percent.
 
 // A hero's or companion's own base and minimum action interval (combat.seconds.classes, or a companion override).
@@ -547,8 +506,7 @@ function heroActionTiming(h){const own=globalThis.DreamingAbyssSecondsCombat?.ac
 function heroSpeedSummary(h){const sec=globalThis.DreamingAbyssSecondsCombat?.config?.()||GAMEPLAY_SETTINGS.combat?.seconds,t=heroActionTiming(h);return EmberwildActionSpeed.summary(t.baseIntervalSeconds,Number(battleStats(h).speedPct)||0,t.minIntervalSeconds,sec?.speedRule);}
 // Legacy round order only: a hero's place follows its basic attack frequency, on the enemies' speed scale.
 function speedPanelHTML(h){const a=heroSpeedSummary(h);return `<span>速度 <b class="gold">${EmberwildActionSpeed.formatPct(a.bonusPct)}</b></span><span>行動間隔 <b class="gold">${a.intervalSeconds.toFixed(3)} 秒</b></span><span>行動頻率 <b class="gold">${a.actionsPerSecond.toFixed(3)} 次／秒</b>${a.capped?' <small>已達上限</small>':''}</span><span>最小行動間隔 <b class="gold">${a.minIntervalSeconds.toFixed(3)} 秒</b></span>`;}
-function recordAction(id,name,type){lastActionOrder.push({id,name,type});actionVisualTime=Date.now();}
-function actionVisualStyle(id){const last=lastActionOrder.at(-1),age=Date.now()-actionVisualTime;if(!last||last.id!==id||age>420||!running)return '';return `style="animation:${id.startsWith('foe-')?'enemy-strike':'combat-strike'} .42s ease ${-age/1000}s both !important"`;}
+function recordAction(id,name,type){lastActionOrder.push({id,name,type});}
 
 function enemyDisplayName(e){
   if(!e)return '';
@@ -562,26 +520,14 @@ function enemyAvailableForSingleTarget(e){
   return !globalThis.EmberwildControlState?.isPolymorphed?.(e);
 }
 function singleTargetEnemyPool(){return foes.filter(enemyAvailableForSingleTarget);}
-EmberwildSteps.wrap('characterView','core-game',base=>{
- const withDetails=()=>{const v=stats();return base()+`<section class="panel"><h2>進階能力</h2><div class="stat-grid"><span>暴擊傷害 ${Math.round(v.critDamage*100)}%</span><span>防禦穿透 ${Number((v.pierce||0).toFixed(1))}</span><span>防禦無視 ${Math.round((v.defenseIgnore||0)*100)}%</span><span>生命竊取 ${Math.round(v.lifesteal*100)}%</span><span>閃避 ${Math.round(v.evasion*100)}%</span><span>武器屬性 ${ELEMENTS[weaponElement(state)]}</span><span>全屬性增傷 ${Math.round(v.elementBonus*100)}%</span></div><p>${Object.entries(v.elementDamage).map(([k,n])=>ELEMENTS[k]+'傷害 +'+Math.round(n*100)+'%').join(' / ')}</p><p>${Object.entries(v.raceDamage).map(([k,n])=>'對'+RACES[k]+' +'+Math.round(n*100)+'%').join(' / ')}</p><p>${Object.entries(v.resist).map(([k,n])=>ELEMENTS[k]+'抗性 '+Math.round(n*100)+'%').join(' / ')}</p></section>`;};
- return function(){
-  const h=pageHero('character');
-  return singlePagePanel('character','角色能力',withDetails).replace('<div class="page-owner-content">',`<div class="page-owner-content"><p class="speed-description">${speedPanelHTML(h)}</p>`);
- };
-});
 
 let battleRate=1,nextActionAt=0;
 function resetEncounter(){
-  nextActionAt=0;actionVisualTime=0;lastActionOrder=[];
-  running=false;enemy=null;lastDefeatedEnemy=null;cd={};motion={};currentEvents=[];
+  nextActionAt=0;lastActionOrder=[];
+  running=false;enemy=null;cd={};
   if(state)state.shield=0;
   foes=[];effects=[];partyClock=0;actorCooldowns={};supportCooldowns={};
   if(party)for(const h of party.members)h.shield=0;
-}
-
-function withMapColumn(html){const start=html.indexOf('<section class="panel expedition-tools">');if(start<0)return html;const tail=html.slice(start),headingStart=tail.indexOf('<div class="map-list-heading">'),detailsStart=tail.indexOf('<details>');if(headingStart<0||detailsStart<0)return html;const maps=`<section class="panel battle-map-column">${tail.slice(headingStart,detailsStart)}</section>`;html=html.slice(0,start);const marker='</div><section class="panel battle-buffs">';return html.replace(marker,maps+marker);}
-function battleView(){
- return withMapColumn(newcomerPartyGuide()+withTeamSupplies(teamBattleHTML()));
 }
 
 function equipmentDisplayName(g){if(!Array.isArray(g.affix)&&g.slot===undefined)return g.name;return '+'+(g.plus||0)+' '+(g.name||gearName(g));}
@@ -630,7 +576,7 @@ function affixLabel(a,g){
  const sk=CLASSES[g.job??state.job].skills[a.skill??0];
  if(a.type<4)return armorOnly+`${AFFIX[a.type]} +${a.value}${a.type===3?'%':''}`;
  if(a.type===4)return armorOnly+`${sk[0]} 效果 +${a.value}%`;
- return armorOnly+`${sk[0]} ${sk[1]==='active'?`冷卻 ${globalThis.DreamingAbyssSecondsCombat?.cooldownReductionText?.('affixSkill',a.value)??'−'+a.value+' 回合'}`:`觸發率 +${a.value*GAME_BALANCE.affixes.procChancePerPointPercent}%`}`;
+ return armorOnly+`${sk[0]} ${sk[1]==='active'?`冷卻 ${DreamingAbyssSecondsCombat.cooldownReductionText('affixSkill',a.value)}`:`觸發率 +${a.value*GAME_BALANCE.affixes.procChancePerPointPercent}%`}`;
 }
 
 function previewEquip(id,job,position=null){const h=partyMember(job),g=state.bag.find(g=>g.id===id);if(!h||!g||!eligibleWearers(g).includes(h)||gearWearer(id)&&gearWearer(id)!==h)return;const positions=gearEquipPositions(g);if(position!==null&&(!Number.isInteger(position)||!positions.includes(position)))return;while(h.equipped.length<5)h.equipped.push(null);if(g.slot===3&&position===null&&positions.every(p=>h.equipped[p]&&h.equipped[p]!==id)){$('modal').innerHTML=`<h2>${esc(characterName(h))} · 選擇飾品欄位</h2><p>兩個飾品欄位都已裝備物品，請選擇要替換哪一格。</p><div class="actions">${positions.map(p=>{const current=h.bag.find(x=>x.id===h.equipped[p]);return `<button onclick="previewEquip('${id}',${job},${p})">替換 ${EQUIP_POSITION_NAMES[p]}${current?' · '+esc(equipmentDisplayName(current)):''}</button>`;}).join('')}<button onclick="closeModal()">取消</button></div>`;$('modal').showModal();return;}let target=Number.isInteger(position)&&positions.includes(position)?position:positions.find(p=>!h.equipped[p]||h.equipped[p]===id);if(target===undefined)target=positions[0];const current=h.bag.find(x=>x.id===h.equipped[target]);if(!current){equipSharedGear(id,job,target);return;}if(current.id===id)return;const rows=equipmentComparison(h,g,target);$('modal').innerHTML=`<h2>${esc(characterName(h))} · 換裝比較</h2><div class="equip-compare-grid">${[[current,'目前穿戴'],[g,'準備穿戴']].map(([item,label])=>`<section><h3>${label}</h3><b>${equipmentNameHTML(item)}</b><p class="equipment-total-summary">${globalThis.equipmentTotalSummaryHTML(item)}</p>${globalThis.equipmentAttributeDetailsHTML(item)}</section>`).join('')}</div><h3>角色能力變化</h3><table class="equip-delta-table"><thead><tr><th>能力</th><th>目前</th><th>穿戴後</th><th>差異</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.before}${r.percent?'%':''}</td><td>${r.after}${r.percent?'%':''}</td><td class="${r.good?'delta-up':'delta-down'}">${r.delta>0?'+':''}${r.delta}${r.percent?' 百分點':''}</td></tr>`).join('')||'<tr><td colspan="4">數值無變化</td></tr>'}</tbody></table><h3>詞條變化</h3><table class="equip-delta-table equip-affix-delta-table"><thead><tr><th>詞條效果</th><th>目前</th><th>穿戴後</th><th>差異</th></tr></thead><tbody>${globalThis.equipmentAffixComparison(current,g).map(r=>`<tr><td>${esc(r.label)}</td><td>${r.before}${r.percent?'%':r.unit}</td><td>${r.after}${r.percent?'%':r.unit}</td><td class="${r.good?'delta-up':'delta-down'}">${r.delta>0?'+':''}${r.delta}${r.percent?' 百分點':r.unit}</td></tr>`).join('')||'<tr><td colspan="4">詞條數值無變化</td></tr>'}</tbody></table><p class="small">僅列出有變化的能力；隨機詞條依效果與目標合計，包含尚未學習的技能。冷卻縮短增加表示冷卻更短。</p><div class="actions"><button class="primary" onclick="confirmEquipComparison('${id}',${job},${target})">確認穿戴</button><button onclick="closeModal()">取消</button></div>`;$('modal').showModal();}
@@ -639,16 +585,16 @@ function confirmEquipComparison(id,job,position=null){closeModal();equipSharedGe
 let wornSlotSelection=null;
 function selectWornSlot(key,position){const h=partyMember(key);if(!h||h.companionId!==undefined||!EQUIP_POSITION_NAMES[position])return;pageHeroSelection.set('worn',key);wornSlotSelection={key,position};render();}
 function wornEquipmentView(){
- const selected=party.members[0],key=memberKey(selected),members=party.members.slice(0,1);
+ const selected=party.members[0],key=memberKey(selected);
+ pageHeroSelection.set('worn',key);
  const selectedPosition=wornSlotSelection?.key===key?wornSlotSelection.position:globalThis.matchMedia?.('(min-width:901px)').matches?0:null;/* The wide layout starts with the first slot's candidates instead of an empty pane */
- const characters=members.map(h=>`<button type="button" class="worn-character-item ${h===selected?'selected':''}" data-member-key="${memberKey(h)}" aria-pressed="${h===selected}" aria-controls="worn-equipment-detail" onclick="selectPageHero('worn',${keyArg(h)})"><span class="worn-character-heading"><b>${esc(characterName(h))}</b>${memberStatusTag(h)}</span><span class="worn-character-meta">${memberIdentityTags(h,{includeStatus:false})}</span></button>`).join('');
  const slots=EQUIP_POSITION_NAMES.map((name,position)=>{
   const g=selected.bag.find(x=>x.id===selected.equipped[position]);
   return `<article class="worn-slot ${position===selectedPosition?'selected-slot':''}"><button class="worn-slot-choice" onclick="selectWornSlot(${keyLiteral(key)},${position})" data-equip-position="${position}" aria-pressed="${position===selectedPosition}"><span class="slot-label">${esc(name)}</span>${g?gearSlotHTML(g,{contentOnly:true}):'<span>未穿戴</span>'}</button>${g?`<div class="actions"><button onclick="unequipSharedGear('${g.id}')">卸下</button><button type="button" onclick="showWornEquipmentDetail('${g.id}')">詳情</button>${!g.unidentified&&!EmberwildTokens.isToken(g)?`<button type="button" class="worn-enhance-open" onclick="openEnhanceWindow('${g.id}','enhance')">強化</button>`:''}</div>`:''}</article>`;
  }).join('');
  const candidates=selectedPosition===null?[]:selected.bag.map((g,index)=>({g,index})).filter(({g})=>!gearWearer(g.id)&&eligibleWearers(g).includes(selected)&&gearEquipPositions(g).includes(selectedPosition)&&!inlineAffixDrafts.has(affixDraftKey(g))).sort((a,b)=>(gearQualityRank(b.g)||0)-(gearQualityRank(a.g)||0)||(b.g.plus||0)-(a.g.plus||0)||a.index-b.index).map(({g})=>g);
  const candidatePane=`<section class="worn-candidate-pane" aria-label="背包候選裝備"><h3>${selectedPosition===null?'選擇裝備欄位':esc(EQUIP_POSITION_NAMES[selectedPosition])+' · 可用裝備 '+candidates.length+' 件'}</h3><p class="small">${selectedPosition===null?'點選左側部位，查看符合職業與部位限制的背包裝備。':'選擇裝備查看換裝比較。'}</p><div class="worn-candidate-list">${candidates.map(g=>gearSlotHTML(g,{className:'worn-candidate',onclick:`previewEquip('${g.id}',${key},${selectedPosition})`})).join('')|| (selectedPosition===null?'':'<p class="empty">背包沒有符合此欄位的可用裝備。</p>')}</div></section>`;
- return heading('EQUIPMENT / 主角裝備','主角裝備')+`<div class="worn-overview"><section class="panel worn-character-pane" aria-label="人物列表"><h2>玩家角色</h2><div class="worn-character-list">${characters}</div></section><section id="worn-equipment-detail" class="panel worn-member worn-detail-pane" aria-label="所選人物的穿戴詳細"><div class="row"><h2>${esc(characterName(selected))}</h2>${memberIdentityTags(selected)}</div><div class="worn-loadout-grid"><div>${slots}</div>${candidatePane}</div></section></div>`;
+ return wornWearToolbar()+`<div class="readability-page worn-reading-page worn-single-player"><div class="companion-management-page worn-token-page">${heading('EQUIPMENT / 主角裝備','主角裝備')}<div class="worn-overview"><section id="worn-equipment-detail" class="panel worn-member worn-detail-pane worn-player-equipment" aria-label="所選人物的穿戴詳細"><div class="row"><h2>${esc(characterName(selected))}</h2>${memberIdentityTags(selected)}</div><div class="worn-loadout-grid"><div>${slots}</div>${candidatePane}</div></section></div>${companionTokenCards()}</div></div>`;
 }
 
 // Audit boundary: validate persistent shared data before replacing any live session.
@@ -658,7 +604,6 @@ function validateAffixList(list){
  return JSON.parse(JSON.stringify(list));
 }
 function restorePendingAffixes(data={}){inlineAffixDrafts.clear();for(const [id,list] of Object.entries(data))inlineAffixDrafts.set('shared:'+id,list);}
-function pruneGearSelections(){const ids=new Set(state.bag.map(g=>g.id));if(!ids.has(forgeSelection))forgeSelection=null;for(const [job,id] of teamForgeSelection)if(!ids.has(id))teamForgeSelection.delete(job);}
 function validateSharedTotals(result,data){
  const ids=new Set(),worn=new Set();
  for(const h of result.members){for(const g of h.bag){if(ids.has(g.id))throw Error('不同角色背包具有重複裝備 ID，請使用未損壞的備份');ids.add(g.id);}for(const id of h.equipped.filter(Boolean)){if(worn.has(id))throw Error('同一裝備不能由多人穿戴');worn.add(id);}}
@@ -694,19 +639,6 @@ function validateEtherClaims(p,data){p.encounterMode='group';const claims=data.e
 function ensureAccountQuests(){if(!party)return;if(!party.accountQuests)Object.defineProperty(party,'accountQuests',{enumerable:false,value:{claimed:[],repeat:0,board:{next:0,serial:0,tasks:[]},linked:new Set()}});const q=party.accountQuests;for(const h of party.members){if(q.linked.has(h))continue;q.claimed=[...new Set([...q.claimed,...h.claimed])];q.repeat+=h.repeat;const b=h.board;if([1,2].includes(b?.dailyVersion)){if(![1,2].includes(q.board.dailyVersion)||b.day>q.board.day||b.day===q.board.day&&b.dailyVersion>q.board.dailyVersion)q.board=JSON.parse(JSON.stringify(b));else if(b.day===q.board.day&&b.dailyVersion===q.board.dailyVersion){for(const task of b.tasks){const old=q.board.tasks.find(x=>x.id===task.id);if(old){old.done=old.done||task.done;old.started=old.started||task.started;}}if(b.bonusClaimed)q.board.bonusClaimed=true;}}else if(b&&![1,2].includes(q.board.dailyVersion)){q.board.next=Math.max(q.board.next,b.next);q.board.serial=Math.max(q.board.serial,b.serial);for(const task of b.tasks){const old=q.board.tasks.find(x=>x.id===task.id);if(old)old.done=old.done||task.done;else q.board.tasks.push(task);}}for(const key of ['claimed','repeat','board'])Object.defineProperty(h,key,{enumerable:true,configurable:true,get:()=>q[key],set:value=>{q[key]=value;}});q.linked.add(h);}}
 
 function validateQuestsAndMarket(p,data){const tasks=p.members.flatMap(h=>h.board.tasks);if(new Set(tasks.map(q=>q.id)).size>12)throw Error('共用委託超過遷移容量');for(const q of tasks)if(q.job!==undefined&&(!Number.isInteger(q.job)||q.job<0||q.job>3))throw Error('委託裝備職業無效');const m=data.market;if(m!==undefined){const validMaterialKey=key=>typeof key==='string'&&key.length>0&&key.length<=80&&!/[<>]/.test(key)&&!['__proto__','constructor','prototype'].includes(key);if(!m||!Number.isSafeInteger(m.serial)||m.serial<1||!Array.isArray(m.offers)||m.offers.length>100)throw Error('商店資料無效');const ids=new Set();for(const o of m.offers){if(!o||typeof o.id!=='string'||!/^\d+-\d+$/.test(o.id)||ids.has(o.id)||!['ore','dust','gem','material','item'].includes(o.kind)||!Number.isInteger(o.qty)||o.qty<1||o.qty>10000||!Number.isInteger(o.price)||o.price<0||o.price>1e9||typeof o.sold!=='boolean'||typeof o.key!=='string'||o.kind==='item'&&!/^[A-Za-z0-9_-]{1,100}$/.test(o.key)||o.kind==='gem'&&!(Number.isInteger(gemIndex(o.key))&&gemIndex(o.key)>=0&&gemIndex(o.key)<GEM_KINDS)||o.kind==='material'&&!validMaterialKey(o.key)||['ore','dust'].includes(o.kind)&&o.key!=='')throw Error('素材商品無效');ids.add(o.id);}p.market=JSON.parse(JSON.stringify(m));}}
-
-// Combat-only counters are per open session; purchases and spending cannot alter totals.
-let expeditionLoot={kills:0,items:new Map()};
-function combatLootSnapshot(){const h=party.members[0];return {gold:h.gold,ore:h.ore,dust:h.dust,potions:h.potions,gems:[...h.gems],materials:{...h.materials},gear:new Set(h.bag.map(g=>g.id))};}
-function itemRarity(name){return name==='光輝碎塊'?3:0;}
-function addExpeditionLoot(name,n,rar=itemRarity(name)){if(n<=0)return;const old=expeditionLoot.items.get(name);expeditionLoot.items.set(name,{count:(old?.count||0)+n,rar:Math.max(old?.rar??0,rar)});}
-
-function captureJournalPosition(){
- const live=$('liveLog'),list=$('journalLootList'),detail=live?.querySelector?.('details'),history=live?.querySelector?.('.history-events'),current=live?.querySelector?.('.current-events');return {open:detail?.open,loot:list?.scrollTop||0,history:history?.scrollTop||0,current:current?.scrollTop||0};
-}
-function restoreJournalPosition(position){
- const next=$('liveLog');if(next?.querySelector){const d=next.querySelector('details'),h=next.querySelector('.history-events'),c=next.querySelector('.current-events');if(d)d.open=!!position.open;if(h)h.scrollTop=position.history;if(c)c.scrollTop=position.current;}const l=$('journalLootList');if(l)l.scrollTop=position.loot;
-}
 
 // Update the common journal without replacing controls the player is using.
 
@@ -821,17 +753,18 @@ function logContent(){return `<div class="row battle-log-head"><h2>戰鬥紀錄<
 
 function note(t,type='system'){
  if(battleReportPaused)return;
- const event={id:++battleLogSequence,text:String(t),type:Object.hasOwn(BATTLE_LOG_FILTERS,type)&&type!=='all'?type:'system'};
- logs.unshift(event);logs=logs.slice(0,65);currentEvents.push(t);
+ const clock=partyClock||0;
+ t='['+String(Math.floor(clock/60)).padStart(2,'0')+':'+(clock%60).toFixed(1).padStart(4,'0')+'] '+t;
+ const event={id:++battleLogSequence,text:t,type:Object.hasOwn(BATTLE_LOG_FILTERS,type)&&type!=='all'?type:'system'};
+ logs.unshift(event);logs=logs.slice(0,65);
  appendBattleLogLine(event);
 }
 
 function resetSession(){
   battleLogGeneration++;
   resetEncounter(); logs=[]; pendingAffix=null; pendingImport=null;
-  forgeSelection=null; filters={slot:'all',job:'all',boss:'all',effectRank:'all'}; tab='battle';
-  inlineAffixDrafts.clear();pageHeroSelection.clear();teamForgeSelection.clear();viewPositions.clear();previousViewKey=null;inventoryCategory='equipment';
-  expeditionLoot={kills:0,items:new Map()};
+  tab='battle';
+  inlineAffixDrafts.clear();pageHeroSelection.clear();viewPositions.clear();previousViewKey=null;inventoryCategory='equipment';
 }
 
 // 每次重繪的順序：先記住日誌與捲動位置、補齊共用資料，再重建頁面，最後依相反順序還原。
@@ -840,13 +773,11 @@ function render(){
  // Reattaching the same DOM preserves its rows, but the browser resets its
  // scroll offset while it is detached. Capture before the page is replaced.
  const position=canKeep?captureBattleLogScroll(oldLive):null;
- const journalPosition=captureJournalPosition();
  ensureAccountQuests();ensureAccountResources();ensureSharedGear();ensureSharedItems();
  captureViewPosition();
  renderPage();
  restoreViewPosition();
  if(party&&state){const wallet=$('wallet');if(wallet)wallet.textContent='金幣 '+party.members[0].gold.toLocaleString();}
- restoreJournalPosition(journalPosition);
  const fresh=$('liveLog');
  if(canKeep&&fresh){if(fresh!==oldLive)fresh.replaceWith(oldLive);syncBattleLogHeader(oldLive);restoreBattleLogScroll(position);}
  else if(fresh){markBattleLogGeneration(fresh);scrollBattleLogToBottom(fresh);}
@@ -873,7 +804,6 @@ function ensureDescriptionMeta(){
 function defaultShopDescription(item){return globalThis.EmberwildInventoryIcons?.descriptionDefaults['item:'+item.id]??'';}
 ensureDescriptionMeta();
 
-function coreSkillFlavor(job,id){return coreSkillById(job,id)?.[6]?.description||'';}
 function coreSkillTargetText(sk){const meta=sk?.[6]||{};if(sk?.[5]==='heal')return '生命比例最低的存活隊員';if(sk?.[5]==='shield')return '自己';if(meta.target==='enemies'||Number(meta.maxTargets)>=99)return '全部存活敵人';const n=Math.max(1,Math.floor(Number(meta.maxTargets)||1));return n===1?'1 名敵人':`隨機 ${n} 名敵人`;}
 // Keep legacy callers useful, but return only the hand-written description.
 
@@ -948,7 +878,6 @@ function applyLegacyRequiredLevelBootstrap(){
 applyLegacyRequiredLevelBootstrap();
 EmberwildSteps.wrap('applyBalanceConfig','core-required-levels',legacyLevelApplyBalanceBase=>function(input){const copy=migrateLegacyRequiredLevelsDocument(JSON.parse(JSON.stringify(input)));return legacyLevelApplyBalanceBase(copy);});
 
-
 // The loader reads the save once every module is installed; until then party and state stay null.
 globalThis.__EMBERWILD_BOOT_SAVE_RAW=localStorage.getItem(KEY);globalThis.__EMBERWILD_BOOT_SAVE_ERROR=null;
 render();window.emberwildBootComplete=true;timer=setInterval(()=>{if(globalThis.__EMBERWILD_BALANCE_READY)tick();},50);setInterval(()=>{if(globalThis.__EMBERWILD_BALANCE_READY)save();},5000);window.addEventListener('beforeunload',()=>{if(globalThis.__EMBERWILD_BALANCE_READY)save();});
@@ -963,11 +892,9 @@ function gearTierName(g){const t=gearAffixTier(g);return t<0?'無詞綴':AFFIX_R
 function gearQualityRank(g){return Array.isArray(g.affix)&&g.affix.length?Math.max(...g.affix.map(a=>Math.max(0,Math.min(3,Number(a.rank)||0)))):0;}
 // 傳說詞綴：強化 +10 以上為彩色，強化滿級（未達 +10）為金色。
 function equipmentNameClass(g){const rank=gearAffixTier(g),plus=g.plus||0;return rank===3&&plus>=10?'effect-rainbow':rank===3&&plus>=RULES.enhanceMax?'effect-quality-3 effect-max-gold':'effect-quality-'+gearTierKey(g);}
-function equipmentNameHTML(g){return `<span class="enhanced-name ${equipmentNameClass(g)}" title="附加能力：${gearTierName(g)}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;}
+function equipmentNameHTML(g){return `<span class="enhanced-name ${g.starterPack?'starter-equipment-name ':''}${equipmentNameClass(g)}" title="附加能力：${gearTierName(g)}；強化 +${g.plus||0}">${esc(equipmentDisplayName(g))}</span>`;}
 
 // Legacy rar is retained only for save compatibility. It no longer changes equipment power or presentation.
-
-function filteredGear(){const members=party?.members?.length?party.members:[state],equippedIds=filters.hideEquipped?new Set(members.flatMap(h=>Array.isArray(h.equipped)?h.equipped.filter(Boolean):[])):null;return state.bag.filter(g=>(typeof isPartnerEnlisted!=='function'||!gearWearer(g.id)||isPartnerEnlisted(gearWearer(g.id)))&&(filters.slot==='all'||g.slot===Number(filters.slot))&&(filters.job==='all'||gearWearableJobs(g).includes(Number(filters.job)))&&(filters.boss==='all'||(filters.boss==='boss')===(g.boss!==undefined))&&(filters.effectRank==='all'||gearQualityRank(g)===Number(filters.effectRank))&&(!equippedIds||!equippedIds.has(g.id))).sort((a,b)=>Number(!!gearWearer(b.id))-Number(!!gearWearer(a.id))||gearQualityRank(b)-gearQualityRank(a));}
 
 function qualityTag(g){return `${gearTierName(g)}${g.boss!==undefined?' · BOSS 專屬':''}`;}
 

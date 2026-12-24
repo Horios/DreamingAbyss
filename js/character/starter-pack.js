@@ -269,13 +269,6 @@
     };
   };
 
-  {
-    EmberwildSteps.wrap('equipmentNameHTML','starter-pack',starterNameHTMLBase=>function(g){
-      const html=starterNameHTMLBase(g);
-      return g?.starterPack?html.replace('class="enhanced-name ','class="enhanced-name starter-equipment-name '):html;
-    });
-  }
-
   if(!document.getElementById('starter-pack-runtime-style')){
     const style=document.createElement('style');
     style.id='starter-pack-runtime-style';

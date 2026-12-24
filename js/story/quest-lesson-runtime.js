@@ -42,19 +42,13 @@
    if(open)return {dialog:true,selector:`[onclick^="chooseSkillSlot('${type}',"][onclick*="'${sk.id}'"]`};
    return {selector:`[onclick="openSkillSlot('${type}',0)"]`};
   }
-  if(!g)return null;const n=c.slot,editor=`[data-socket-equipment="${g.id}"]`;
-  // Open the charm's socket editor, pick the socket, then a gem.
-  return {socket:`${editor} [data-equipment-socket="${n}"]`,editor,open:`[onclick="toggleWornEquipmentSockets('${g.id}')"]`};
+  // 鑲嵌在強化視窗進行，頁面上指向這件裝備的「強化」。
+  return g?{selector:`[onclick*="openEnhanceWindow('${g.id}'"]`}:null;
  }
  function resolve(c){
   const t=target(c);if(!t||typeof document.querySelector!=='function')return null;
   const q=sel=>{try{return (t.dialog?document.getElementById('modal'):document.getElementById('app')).querySelector(sel);}catch{return null;}};
   if(c.type!=='report'&&PAGE[c.type]!==tab&&!t.dialog)return null;
-  if(t.socket){
-   if(!q(t.editor))return q(t.open);
-   const slot=q(t.socket);if(slot&&slot.getAttribute('aria-pressed')!=='true')return slot;
-   return q(`${t.editor} .equipment-gem-choice[data-equipment-gem="0"]:not([disabled])`)||q(`${t.editor} .equipment-gem-choice:not([disabled])`);
-  }
   return q(t.selector)||(t.fallback?q(t.fallback):null);
  }
  function bannerHTML(l){

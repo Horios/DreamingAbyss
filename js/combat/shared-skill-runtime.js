@@ -134,10 +134,6 @@
     return 'attack';
   };
   globalThis.performEnemyActionCore=globalThis.performSharedEnemyAction;
-  globalThis.enemySharedSkillStatus=function(e){
-    const rows=assignments(e);if(!rows.length||e.hp<=0)return '';
-    const box=cdBox(e);return rows.map(sk=>'<span class="tag">'+esc(sk.name)+(sk.activation==='active'?' · '+((box[sk.id]||0)>0?'冷卻 '+box[sk.id]:'就緒'):' · 普攻觸發')+'</span>').join('');
-  };
   EmberwildSteps.wrap('resetEncounter','shared-skill-runtime',resetBase=>function(){enemySharedCooldowns=Object.create(null);return resetBase();});
   EmberwildSteps.wrap('spawnGroup','shared-skill-runtime',spawnBase=>function(...args){const out=spawnBase(...args);enemySharedCooldowns=Object.create(null);for(const e of foes||[])cdBox(e);return out;});
 

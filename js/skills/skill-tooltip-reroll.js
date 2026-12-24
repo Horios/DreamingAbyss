@@ -45,7 +45,7 @@
     render();toast(job.attempts?`資源不足：已洗鍊 ${job.attempts} 次，尚未出現${AFFIX_RANK[targetRank]}以上詞條`:'金幣或粉塵不足');
   }
 
-  autoReroll=function(id,targetRank){
+  globalThis.autoReroll=function(id,targetRank){
     const g=findGear(id);if(!g)return;targetRank=Number(targetRank);if(![2,3].includes(targetRank))return;
     const key=affixDraftKey(g);if(autoRerollJobs.has(key))return toast('這件裝備正在自動洗鍊');
     if(inlineAffixDrafts.has(key))return toast('請先採用或保留這件裝備的詞條');

@@ -7,7 +7,7 @@
   const groupOf=id=>globalThis.EmberwildNavigation?.design.groups.find(g=>g.pages.some(p=>p.id===(id==='story'?'story-main':id)))?.id;
   const shortcutIndex=button=>shortcuts().indexOf(button.dataset.navGroup);
   // reportOpen: on phones the battle journal is not part of the page; a 戰況 button in the header opens it as a full-screen dialog.
-  let reportOpen=false,menuOpen=false,journalOpen=false,lootOpen=false,lootScroll=0,menuScroll=0,pendingSkill=null,journalSeen=false;
+  let reportOpen=false,menuOpen=false,journalOpen=false,menuScroll=0,pendingSkill=null,journalSeen=false;
   function sync(){
     const main=document.querySelector('#app>.layout>main');
     if(main&&tab==='roster'){
@@ -57,21 +57,16 @@
       const layout=document.querySelector('#app>.layout');
       journal.classList.remove('mobile-inline-battle-journal');
       if(layout&&journal.parentElement!==layout)layout.appendChild(journal);
-      if(mobile.matches&&reportOpen){journalOpen=true;lootOpen=true;}
+      if(mobile.matches&&reportOpen)journalOpen=true;
       journal.classList.toggle('mobile-report-open',mobile.matches&&reportOpen);
       if(mobile.matches){journal.setAttribute('role','dialog');journal.setAttribute('aria-modal','true');journal.setAttribute('aria-label','戰況與戰利品');}else{journal.removeAttribute('role');journal.removeAttribute('aria-modal');}
       let head=journal.querySelector(':scope>.mobile-report-head');
       if(mobile.matches&&!head){head=document.createElement('div');head.className='mobile-report-head';head.innerHTML='<b>戰況與戰利品</b><button type="button" class="mobile-report-close" onclick="toggleMobileReport(false)">關閉</button>';journal.prepend(head);}
       journal.classList.toggle('mobile-journal-open',journalOpen);
-      journal.classList.toggle('mobile-loot-open',lootOpen);
       const button=journal.querySelector('.mobile-journal-toggle');
       if(button){button.setAttribute('aria-expanded',String(journalOpen));button.textContent=`戰鬥紀錄 · ${journal.querySelector('.journal-title-row .tag')?.textContent||''}　${journalOpen?'收合 ▾':'展開 ▴'}`;}
       const body=journal.querySelector('.mobile-journal-body');
       body?.setAttribute('aria-hidden',String(mobile.matches&&!journalOpen));
-      const lootButton=journal.querySelector('.mobile-loot-toggle'),lootBody=journal.querySelector('.mobile-loot-body');
-      if(lootButton){lootButton.setAttribute('aria-expanded',String(lootOpen));lootButton.textContent=`戰利品／整理　${lootOpen?'收合 ▾':'展開 ▴'}`;}
-      lootBody?.setAttribute('aria-hidden',String(mobile.matches&&!lootOpen));
-      if(lootBody&&lootOpen&&lootBody.scrollTop!==lootScroll)lootBody.scrollTop=lootScroll;
     }
     if(tab!=='skills')pendingSkill=null;
     if(mobile.matches&&pendingSkill){
@@ -79,19 +74,8 @@
       if(detail){pendingSkill=null;detail.scrollIntoView({block:'start'});}
     }
   }
-  globalThis.toggleMobileJournal=()=>{journalOpen=!journalOpen;if(journalOpen)lootOpen=false;sync();if(journalOpen&&!journalSeen){journalSeen=true;scrollBattleLogToBottom(document.getElementById('liveLog'));}};
-  globalThis.toggleMobileLoot=()=>{lootOpen=!lootOpen;if(lootOpen)journalOpen=false;sync();};
-  globalThis.toggleMobileReport=open=>{reportOpen=open===undefined?!reportOpen:!!open;if(!reportOpen){journalOpen=false;lootOpen=false;}sync();if(reportOpen){journalSeen=true;scrollBattleLogToBottom(document.getElementById('liveLog'));document.querySelector('#globalBattleJournal .mobile-report-close')?.focus();}else document.getElementById('mobileReportButton')?.focus();};
-  EmberwildSteps.wrap('sharedBattleJournal','mobile-layout',journalBase=>function(){
-    const html=journalBase();if(!html)return html;
-    const at=html.indexOf('>')+1,live=html.indexOf('<div id="liveLog"'),resizer=html.indexOf('<div class="journal-resizer"'),loot=html.indexOf('<details class="journal-loot-compact"');
-    // Without the loot block (moved to 戰鬥統計) keep the same report wrapper around the battle log.
-    if(live<0)return html;
-    if(resizer<0||loot<0){const end=html.lastIndexOf('</section>');return html.slice(0,at)+`<section class="mobile-journal-report"><button type="button" class="mobile-journal-toggle" aria-controls="mobileJournalBody" aria-expanded="${journalOpen}" onclick="toggleMobileJournal()">戰鬥紀錄</button>`+html.slice(at,live)+`<div id="mobileJournalBody" class="mobile-journal-body">`+html.slice(live,end)+'</div></section></section>';}
-    let lootHTML=html.slice(loot,html.lastIndexOf('</section>'));
-    if(mobile.matches)lootHTML=lootHTML.replace(/<details class="journal-loot-compact"[^>]*>/,'<section class="mobile-loot-content">').replace('<summary>','<h3>').replace('</summary>','</h3>').replace('</details>','</section>');
-    return html.slice(0,at)+`<section class="mobile-journal-report"><button type="button" class="mobile-journal-toggle" aria-controls="mobileJournalBody" aria-expanded="${journalOpen}" onclick="toggleMobileJournal()">戰鬥紀錄</button>`+html.slice(at,live)+`<div id="mobileJournalBody" class="mobile-journal-body">`+html.slice(live,resizer)+'</div></section>'+html.slice(resizer,loot)+`<section class="mobile-journal-loot"><button type="button" class="mobile-loot-toggle" aria-controls="mobileLootBody" aria-expanded="${lootOpen}" onclick="toggleMobileLoot()">戰利品／整理</button><div id="mobileLootBody" class="mobile-loot-body">`+lootHTML+'</div></section></section>';
-  });
+  globalThis.toggleMobileJournal=()=>{journalOpen=!journalOpen;sync();if(journalOpen&&!journalSeen){journalSeen=true;scrollBattleLogToBottom(document.getElementById('liveLog'));}};
+  globalThis.toggleMobileReport=open=>{reportOpen=open===undefined?!reportOpen:!!open;if(!reportOpen)journalOpen=false;sync();if(reportOpen){journalSeen=true;scrollBattleLogToBottom(document.getElementById('liveLog'));document.querySelector('#globalBattleJournal .mobile-report-close')?.focus();}else document.getElementById('mobileReportButton')?.focus();};
   EmberwildSteps.wrap('render','mobile-layout',renderBase=>function(...args){const out=renderBase(...args);sync();return out;});
   EmberwildSteps.wrap('__EMBERWILD_AFTER_RENDER','mobile-layout',after=>function(...args){after(...args);sync();});
   EmberwildSteps.wrap('refreshGlobalJournal','mobile-layout',refreshBase=>function(...args){const out=refreshBase(...args);sync();return out;});
@@ -101,7 +85,6 @@
     return out;
   });
   document.getElementById('app').addEventListener('scroll',event=>{
-    if(event.target.matches?.('.mobile-loot-body'))lootScroll=event.target.scrollTop;
     if(event.target.matches?.('.mobile-more-pages'))menuScroll=event.target.scrollTop;
   },true);
   document.addEventListener('click',event=>{

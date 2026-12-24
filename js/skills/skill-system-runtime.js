@@ -190,8 +190,7 @@
   if(save()===false){h.skillLoadout=old;projectHero(h);T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;
  };
  globalThis.setPassiveSkillEnabled=function(id,enabled){const h=party?.members[0],sk=byId.get(id);if(!h||sk?.type!=='passive'||!learned(h,sk)||typeof enabled!=='boolean')return false;h.passiveEnabled??={};const old=h.passiveEnabled[id],hp=h.hp;h.passiveEnabled[id]=enabled;if(!globalThis.EmberwildBattleConfiguration?.pending())h.hp=Math.min(h.hp,stats(h).hp);if(save()===false){h.hp=hp;if(old===undefined)delete h.passiveEnabled[id];else h.passiveEnabled[id]=old;T()?.capture();return false;}globalThis.EmberwildBattleConfiguration?.notify();render();return true;};
- globalThis.equipSkill=(id,n)=>configureSkill('active',n,byId.get(id)?.id);
- globalThis.clearActiveSkill=n=>configureSkill('active',n,null);globalThis.slotProcSkill=(id,n)=>configureSkill('proc',n,id===null?null:byId.get(id)?.id);globalThis.clearProcSkill=n=>configureSkill('proc',n,null);globalThis.slotSupport=(i,n)=>configureSkill('active',n,i===null?null:byId.get(skillIdAt(state.job,'support',i))?.id);
+ 
  globalThis.socket=()=>false;
  globalThis.toggleGearSkillSlot=function(skillId){
   const h=player();if(!h||companion(h))return false;
@@ -216,7 +215,7 @@
   toast(idx>=0?'已卸下裝備技能':'已裝載至裝備技能格');
   return true;
  };
- globalThis.__EMBERWILD_SKILLS={slotType,legacyMember,exportBeforeApply,restoringBuild:()=>restoringBuild,system:()=>system,byId:id=>byId.get(id),slotCounts,learned,passiveEnabled:(h,id)=>h?.passiveEnabled?.[id]!==false,gearSkillCap,gearSkillSlots:h=>syncGearSkillSlots(h),wornGearSkillIds,grantSkill(h,id){const sk=byId.get(id);if(!sk||!sk.jobs.includes(h.job)||!sk.sources.some(s=>s.type==='quest'))throw Error('任務技能不適用目前職業');h.acquiredSkillIds??=[];if(h.acquiredSkillIds.includes(id))return false;h.acquiredSkillIds.push(id);const a=M.adapterFor(sk,h.job);T().build().permanent.unlocks[`${h.job}:${a.kind}:${a.kind==='core'?sk.id:a.index}`]=true;refreshHero(h);toast('取得技能：'+sk.name+'；請前往技能頁配置輔助槽');return true;},refreshHero,refreshAll,projectHero,prepare,validCast,worn};
+ globalThis.__EMBERWILD_SKILLS={slotType,exportBeforeApply,restoringBuild:()=>restoringBuild,system:()=>system,byId:id=>byId.get(id),slotCounts,learned,passiveEnabled:(h,id)=>h?.passiveEnabled?.[id]!==false,gearSkillSlots:h=>syncGearSkillSlots(h),wornGearSkillIds,grantSkill(h,id){const sk=byId.get(id);if(!sk||!sk.jobs.includes(h.job)||!sk.sources.some(s=>s.type==='quest'))throw Error('任務技能不適用目前職業');h.acquiredSkillIds??=[];if(h.acquiredSkillIds.includes(id))return false;h.acquiredSkillIds.push(id);const a=M.adapterFor(sk,h.job);T().build().permanent.unlocks[`${h.job}:${a.kind}:${a.kind==='core'?sk.id:a.index}`]=true;refreshHero(h);toast('取得技能：'+sk.name+'；請前往技能頁配置輔助槽');return true;},refreshHero,refreshAll,projectHero,prepare,validCast,worn};
  install(M.normalizeDocument(EmberwildSteps.below('exportableBalance','skill-system-runtime')()).skillSystem);applyMetadata();
  refreshAll();
 })();

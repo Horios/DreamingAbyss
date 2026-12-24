@@ -48,7 +48,7 @@
     h.sockets=p.job===null?{}:Object.fromEntries(Object.entries(p.sockets||{}).map(([sid,id])=>[sid,build().permanent.gemInstances[id]]));
     h.skillLoadout=p.skillLoadout?copy(p.skillLoadout):undefined;h.passiveEnabled=copy(p.passiveEnabled||{});globalThis.__EMBERWILD_SKILLS?.refreshHero(h);delete h.mastery;party.active=[...(p.playerActive?[memberKey(h)]:[]),...p.companions];party.enlisted=[memberKey(h),...p.enlisted];party.selected=memberKey(h);state=h;
     for(const x of party.members.slice(1)){const key=memberKey(x),id=p.tokens[key]??null;x.tokenId=id&&EmberwildTokens.canEquip(findGear(id),x)?id:null;p.tokens[key]=x.tokenId;}
-    pageHeroSelection.clear();forgeSelection=null;pendingAffix=null;
+    pageHeroSelection.clear();pendingAffix=null;
     for(const x of party.members){x.hp=Math.min(hp.get(memberKey(x))??0,stats(x).hp);if(x.hp<=0)x.hp=0;}
     syncPoints();
   }
@@ -241,13 +241,13 @@
     }
   });
   // Configuration-changing legacy entry points all use the same exploration gate.
-  for(const name of ['equipGear','equipSharedGear','unequipSharedGear','toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken','devCharacterXpSet','devLevelToggleCore','devLevelToggleSupport','devLevelWeapon']){
+  for(const name of ['equipGear','equipSharedGear','unequipSharedGear','toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken']){
     EmberwildSteps.wrap(name,'team-runtime',fn=>function(...args){// Roster and companion-token changes follow gear and skills: allowed while exploring, frozen for the running encounter (battle-configuration.js), applied from the next one.
     // Roster and token changes use the configuration path only while exploring; when idle they keep the full battle-state reset.
     const configuration=['equipGear','equipSharedGear','unequipSharedGear'].includes(name)||['toggleMember','setPartnerEnlisted','confirmMemberReplacement','recruitCompanion','equipCompanionToken','unequipCompanionToken'].includes(name)&&busy();if(!configuration&&!safe())return false;if(state===player()&&plan()?.job===null&&['equipGear','equipSharedGear'].includes(name)){toast('請先為本隊選擇主角職業');return false;}if(suppressSave)return fn(...args);let out;const ok=transaction(()=>{out=fn(...args);},{configuration});return ok?out:false;});
   }
   EmberwildSteps.wrap('toggleBattle','team-runtime',battleBase=>function(...args){if(!running&&!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return battleBase(...args);});
-  for(const name of ['startBossChallenge','restartExploration','devLevelSimulate']){
+  for(const name of ['startBossChallenge','restartExploration']){
     EmberwildSteps.wrap(name,'team-runtime',fn=>function(...args){if(!valid()){toast('請先選擇主角職業，並完成符合地圖門檻的隊伍編成');return false;}return fn(...args);});
   }
   function resetBattleState(){
@@ -257,7 +257,7 @@
     if(!party)return false;running=false;if(typeof activeBattleStat!=='undefined'&&activeBattleStat)finalizeBattleStatistics('abandoned');resetBattleState();save();render();return true;
   };
   function unlockSummary(j,kind,ref){const r=kind==='core'?coreRule(j,ref):supportRule(j,ref),u=r.unlockConditions,parts=[],at=x=>x.mapId==null?-1:(()=>{const i=MAPS.findIndex((_,k)=>globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[k]?.id===x.mapId);return i<0?9999:i;})(),mapName=n=>n<0?'任意區域':(MAPS[n]?.name||('區域 '+n)),bossName=n=>n<0?'任意 BOSS':(MAPS[n]?.boss?.[0]||mapName(n)+' BOSS');if(u.characterLevel)parts.push('人物等級 Lv.'+u.characterLevel);parts.push(...u.quests.map(q=>'任務 '+q),...u.materials.map(m=>m.name+' ×'+m.quantity),...u.bossKills.map(x=>'擊敗 '+bossName(at(x))+' ×'+x.count),...u.eliteKills.map(x=>'擊敗 '+mapName(at(x))+'菁英 ×'+x.count),...u.bossEquipment.map(x=>'持有 '+bossName(at(x))+'裝備 ×'+x.quantity));return parts;}
-  globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockMissing,unlockSummary,coreRule,supportRule,settings:()=>copy(cfg),validateBuild,resetBattleState};
+  globalThis.__EMBERWILD_TEAMS={build,plan,player,capture,apply,budgets,costs,busy,safe,savingSuppressed:()=>suppressSave,valid,refreshUnlocks,unlockSummary,settings:()=>copy(cfg),};
   try{const d=M.normalizeDocument(EmberwildSteps.below('exportableBalance','team-runtime')());applyRules(d);Object.assign(GAMEPLAY_SETTINGS.progression.starting,d.balanceSettings.progression.starting);delete GAMEPLAY_SETTINGS.progression.levelRewards;GAMEPLAY_SETTINGS.meta.teamBuildVersion=M.VERSION;
   }catch(e){console.warn('隊伍方案載入失敗',e);}
 })();

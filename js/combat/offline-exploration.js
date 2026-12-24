@@ -285,7 +285,7 @@
  globalThis.changeOfflineGearPage=function(delta){renderedReceipt=null;gearPage=Math.max(0,Math.min(Math.ceil((clock()?.receipt?.gear.length||1)/30)-1,gearPage+delta));showReceipt();};
  // The receipt shows the same gear detail as the backpack (stats and abilities, not only the source breakdown).
  // Unidentified gear has no detail here: it is identified in the backpack.
- globalThis.showOfflineGear=function(i){const g=clock()?.receipt?.gear[i];if(!g||g.unidentified)return;$('modal').innerHTML=dialogHead(equipmentNameHTML(g))+'<div class="offline-gear-detail">'+(globalThis.gearInfoHTML?.(g).replace(/^<h3>[\s\S]*?<\/h3>/,'')||equipmentAttributeDetailsHTML(g))+'</div>';$('modal').showModal();};
+ globalThis.showOfflineGear=function(i){const g=clock()?.receipt?.gear[i];if(!g||g.unidentified)return;$('modal').innerHTML=dialogHead(equipmentNameHTML(g))+'<div class="offline-gear-detail">'+gearInfoHTML(g,{heading:false})+'</div>';$('modal').showModal();};
  globalThis.acknowledgeOfflineExploration=function(){
   const c=clock();if(job||failed||!c?.receipt?.complete||globalThis.__EMBERWILD_SAVE_OWNER===false)return false;
   const previous=copy(c);c.receipt=null;promote();
@@ -351,7 +351,7 @@
   lastMode=active();c.status=running?'running':foes.length?'paused':'stopped';
   if(c.receipt&&renderedReceipt!==c.receipt.id){try{commit();showReceipt();}catch(e){rollback(String(e.message||e));}}
  }
- tick=function(){
+ globalThis.tick=function(){
   if(failed||atTitle()||globalThis.__EMBERWILD_SAVE_OWNER===false)return;
   const now=nowReal();if(now-lastCheck<(document.hidden?1000:50))return;lastCheck=now;sync(now);
   if(!job&&!document.hidden){
@@ -387,5 +387,5 @@
  document.addEventListener('visibilitychange',()=>{if(!party||atTitle())return;if(document.hidden){sync();save();}else{if(!job)lastMode=clock()?.status==='running';void settle(nowReal(),false);}});
  addEventListener('pagehide',()=>{if(party&&!job&&!failed&&!atTitle())save();});
  lastCheck=nowReal();
- globalThis.EmberwildOffline={get metrics(){return copy(metrics);},sync,settle,advance,snapshot,hydrate,validate,get busy(){return !!job;},get replaying(){return !!job&&jobOffline;},get failed(){return failed;},get active(){return lastMode;}};
+ globalThis.EmberwildOffline={get metrics(){return copy(metrics);},sync,advance,snapshot,validate,get busy(){return !!job;},get replaying(){return !!job&&jobOffline;},get failed(){return failed;},get active(){return lastMode;}};
 })();

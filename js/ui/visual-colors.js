@@ -41,5 +41,5 @@
  }
  // 職業以 id 對應顏色；呼叫端可傳職業 id 或執行期職業位置。
  function cls(job){const id=typeof job==='string'?job:CLASSES[job]?.id;return store.classes[id]||CLASS_DEFAULTS[id]||CLASS_FALLBACK;}
- globalThis.EmberwildVisualColors={battlefield,monster,cls,CLASS_DEFAULTS,ELEMENT_DEFAULTS,FIELD_DEFAULT,get explicit(){return JSON.parse(JSON.stringify(store));}};
+ globalThis.EmberwildVisualColors={battlefield,monster,cls,get explicit(){return JSON.parse(JSON.stringify(store));}};
 })();

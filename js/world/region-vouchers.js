@@ -289,12 +289,6 @@
    actions:()=>`<div class="actions"><button onclick="closeItemDetails();useRegionVouchers('${esc(s.id)}',1)">使用</button>${s.count>1?`<button onclick="closeItemDetails();useRegionVouchers('${esc(s.id)}',${s.count})">全部使用（${fmt(s.count)}）</button>`:''}</div>`};
  };
  globalThis.__EMBERWILD_VIRTUAL_MAIL_KEY=a=>a?.type==='regionVoucher'?`region-voucher-mail:${globalThis.__EMBERWILD_GAMEPLAY_SETTINGS?.maps?.catalog?.[a.voucher.map]?.id??a.voucher.map}:${a.voucher.difficulty}:${a.voucher.minutes||30}`:a?.type==='voucherXp'?'voucher-xp':a?.type==='voucherXpTicket'?'xp-voucher-mail':a?.type==='voucherGold'?'voucher-gold':null;
- function inventorySlots(){
-  if(!party)return {slots:[],action:''};const l=ledger();
-  return {slots:[...l.stacks.map(s=>`<div class="account-item-row icon-only-row" data-voucher-stack="${esc(s.id)}">${itemSlotHTML('item','region-voucher:'+s.id,{count:s.count,context:'inventory'})}</div>`),
-   ...(l.xpTickets?[`<div class="account-item-row icon-only-row" data-xp-voucher>${itemSlotHTML('item','xp-voucher',{count:l.xpTickets,context:'inventory'})}</div>`]:[])],
-   action:l.stacks.length>1?`<button type="button" onclick="useRegionVouchers('all')">一鍵使用全部收益券</button>`:''};
- }
  let pendingRequests=null;
  // The mailbox is a utility dialog that re-renders itself; the voucher dialog takes the modal over.
  function detachModal(){const modal=$('modal');if(String(modal.dataset.view||'').startsWith('utility-'))delete modal.dataset.view;modal.classList.remove('utility-dialog');return modal;}
@@ -377,5 +371,5 @@
   // ---------------------------------------------------------------- save
  EmberwildSteps.wrap('createParty','region-vouchers',createBase=>function(...args){const p=createBase.apply(this,args);p.regionVouchers=emptyLedger();return p;});
  EmberwildSteps.wrap('validateParty','region-vouchers',validatePartyBase=>function(data){const p=validatePartyBase(data);p.regionVouchers=normalize(data?.regionVouchers);return p;});
- globalThis.EmberwildRegionVouchers={RULES,inventorySlots,normalize,ticketFor,available,quote,issue,redeem,preview,unitPrice,memberXp,xpPreview,useXp,ledger:()=>party?copy(ledger()):null};
+ globalThis.EmberwildRegionVouchers={RULES,normalize,available,quote,issue,preview,unitPrice,ledger:()=>party?copy(ledger()):null};
 })();

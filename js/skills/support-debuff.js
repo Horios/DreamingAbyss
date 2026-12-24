@@ -28,20 +28,8 @@
   function normalizeAllSupportDebuffs(){for(const list of SUPPORT)for(const sk of list)normalizeSupportDebuffSkill(sk);}
   normalizeAllSupportDebuffs();
 
-  Object.assign(EFFECT_NAMES,{
-    followup:'受擊追打',
-    damageAmp:'受擊傷害增加'
-  });
-
-  function supportEffectDescription(sk,valuePct){
-    const element=SUPPORT_ELEMENT_KEYS.has(sk.element)?sk.element:'physical';
-    if(sk.kind==='followup')return `受擊時追打：施放者攻擊 ${valuePct}% 的${ELEMENTS[element]}屬性傷害（吃防禦、屬性克制與減傷）`;
-    if(sk.kind==='damageAmp')return `受到攻擊時：該次攻擊傷害增加 ${valuePct}%`;
-    return `${EFFECT_NAMES[sk.kind]||sk.kind} ${valuePct}%`;
-  }
-
   // Keep support effects self-contained so imported JSON immediately gains the new semantics.
-  castSupport=function(h,index){
+  globalThis.castSupport=function(h,index){
     const sk=normalizeSupportDebuffSkill(SUPPORT[h.job][index]);
     let targets=sk.target==='allies'?living().map(heroKey):sk.target==='weakest'?[heroKey([...living()].sort((a,b)=>a.hp/stats(a).hp-b.hp/stats(b).hp)[0])]:sk.target==='enemies'?foes.filter(e=>e.hp>0).map(e=>e.id):[foes.find(enemyAvailableForSingleTarget)?.id];
     for(const target of targets.filter(Boolean)){
@@ -49,7 +37,7 @@
       effects.push({source:h.job,sourceKey:memberKey(h),skill:index,target,kind:sk.kind,element:sk.element,value:sk.kind==='regen'?healingAmount(h,supportAmount(h.job,index)):supportAmount(h.job,index),until:partyClock+Math.max(0,Math.round(sk.duration)),name:sk.name});
       if(sk.kind==='regen'){const ally=party.members.find(a=>heroKey(a)===target);if(ally){const before=ally.hp;ally.hp=Math.min(stats(ally).hp,ally.hp+healingAmount(h,stats(ally).hp*supportAmount(h.job,index)));const recovered=Math.max(0,ally.hp-before);if(recovered>0)recordCombatContribution(h,'healing',recovered);}}
     }
-    note(characterName(h)+'施放 '+sk.name+' · '+Math.round(sk.duration)+' 回合');
+    note(characterName(h)+'施放 '+sk.name+' · '+DreamingAbyssSecondsCombat.supportSeconds(sk)+' 秒');
   };
 
   function followupEffects(targetId){return effects.filter(e=>e.target===targetId&&e.kind==='followup'&&e.until>partyClock);}
@@ -91,14 +79,6 @@
   globalThis.triggerFollowupDebuffs=triggerFollowupDebuffs;
 
   // Final damage resolver: damageAmp increases only the triggering attack.
-
-  supportSkillDetail=function(job,i,h=state){
-    const sk=normalizeSupportDebuffSkill(SUPPORT[job]?.[i]);if(!sk)return '';
-    const level=Math.max(1,levelAt(h,'support',i)||1),value=+((sk.value+Math.max(0,level-1)*(Number.isFinite(sk.effectPerLevel)?sk.effectPerLevel:GS('skills.support.effectPerExtraLevel',.2)))*100).toFixed(1),cd=supportSkillCooldown(h,i);
-    const elementText=sk.kind==='followup'?`${actionTurnElementLabel(sk.element)} · `:'';
-    const combatText=sk.kind==='followup'?` · 基礎暴率 +${Number((sk.baseCritRate*100).toFixed(1))}% · 基礎暴傷 ${Number((sk.baseCritDamage*100).toFixed(1))}% · 防穿 +${Number(sk.defensePenetration.toFixed(2))} · 防無 +${Number((sk.defenseIgnore*100).toFixed(1))}%`:'';
-    return `${elementText}目標 ${TARGET_NAMES[sk.target]} · ${supportEffectDescription(sk,value)}${combatText} · 持續 ${Math.round(sk.duration)} 戰鬥回合 · 冷卻 ${cd} 回合 · 需求人物等級 Lv.${Math.max(1,Number(sk.level)||1)}`;
-  };
 
   EmberwildSteps.wrap('validateBalanceConfig','support-debuff',debuffValidateBalanceBase=>function(input){
       const copy=JSON.parse(JSON.stringify(input));

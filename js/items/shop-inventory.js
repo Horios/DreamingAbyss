@@ -53,14 +53,14 @@
     const qty=Math.min(10000,Math.floor(min+Math.random()*(max-min+1))),price=Math.min(1e9,Math.round(qty*unitPrice(rule)*(rule.priceScalesWithTier?tier:1)));
     return {id:serial+'-'+index,kind:rule.type,key,qty,price,sold:false,ruleId:rule.id};
   }
-  generateMarket=function(){
+  globalThis.generateMarket=function(){
     const serial=(Number.isSafeInteger(party?.market?.serial)?party.market.serial:0)+1;
     const tier=Math.max(1,regionTier(party.map)),offers=[];
     for(let i=0;i<SHOP_SETTINGS.randomOffers.offerCount;i++){const rule=weightedRule();if(!rule)break;offers.push(offerFromRule(rule,serial,offers.length,tier));}
     for(const rule of SHOP_SETTINGS.randomOffers.entries)if(rule.enabled&&rule.selection==='extra'&&Math.random()<rule.chance)offers.push(offerFromRule(rule,serial,offers.length,tier));
     return {serial,offers,dayKey:localDayKey(),refreshCount:party?.market?.refreshCount||0};
   };
-  ensureMarket=function(){if(!party.market){party.market=generateMarket();save();return;}if(syncMarketDay())save();};
+  globalThis.ensureMarket=function(){if(!party.market){party.market=generateMarket();save();return;}if(syncMarketDay())save();};
   const hasRandomRules=()=>globalThis.hasCompanionRecruitmentOffers?.()||SHOP_SETTINGS.randomOffers.entries.some(x=>x.enabled&&(x.selection==='weighted'||x.chance>0));
   globalThis.refreshMarket=function(){
     if(!hasRandomRules())return toast('目前沒有啟用的隨機商品');
@@ -83,7 +83,7 @@
     if(offer.kind==='gem'&&rule.key==='random'||offer.kind==='material'&&rule.key==='region')return rule.name+' · '+raw;
     return rule.name;
   }
-  marketOfferName=function(input){const offer=resolvedOffer(input);return offerName(offer,marketRule(offer));};
+  globalThis.marketOfferName=function(input){const offer=resolvedOffer(input);return offerName(offer,marketRule(offer));};
   function offerEffect(offer){
     const item=offerItem(offer);
     if(item)return String(supplyDetail(item)).replace(/ · (?:單價|賣價) [\d.,]+ 金幣/g,'');
@@ -132,14 +132,13 @@
   // 固定商品可指定份數（1~100），數量與價格依份數相乘。
   globalThis.buyFixedShopOffer=function(id,quantity=1){const rule=SHOP_SETTINGS.fixedOffers.entries.find(x=>x.id===id&&x.enabled);if(!rule)return;const n=Math.floor(Number(quantity));if(!Number.isSafeInteger(n)||n<1||n>100)return toast('請輸入 1～100 的購買份數');const offer=fixedOffer(rule),total={...offer,qty:offer.qty*n,price:offer.price*n};if(!Number.isSafeInteger(total.price)||total.price>1e12)return toast('金額過大');purchase(total,offerName(offer,rule));};
   globalThis.buySupply=function(id){const rule=SHOP_SETTINGS.fixedOffers.entries.find(x=>x.enabled&&x.type==='item'&&x.key===id);if(!rule)return toast('此商品目前未上架');return buyFixedShopOffer(rule.id);};
-  globalThis.buyPotion=function(){return buySupply('heal_small');};
   globalThis.buyHealingPotion=function(id){if(!isHealPotion(SHOP.find(x=>x.id===id)))return;return buySupply(id);};
   function productRow(input,rule,random){
     const offer=resolvedOffer(input),name=offerName(offer,rule),effect=offerEffect(offer),slot=stockSlot(offer),stock=Number(slot?.object?.[slot.key])||0;
     const kind=['ore','dust'].includes(offer.kind)?'material':offer.kind,key=offer.kind==='ore'?'鍛鐵':offer.kind==='dust'?'粉塵':offer.key;
     return `<article class="shop-product-row icon-product ${random?'random-shop-row':'fixed-shop-row'}"><div class="shop-product-visual">${itemSlotHTML(kind,key,{count:offer.qty,displayName:name!==rawOfferName(offer)?name:undefined,extra:effect,context:'shop',detailLabel:'商品數量',price:globalThis.shopPayablePrice?.(offer.price)??offer.price,shopType:random?'market':'fixed',shopId:random?input.id:rule.id,sold:!!input.sold,lockedReason:healingPotionShopLock(offerItem(offer))})}<span class="shop-product-stock">庫存<br><b>${stock.toLocaleString()}</b></span></div><small class="shop-product-label">${esc(name)}</small></article>`;
   }
-  marketCards=function(){const offers=party.market?.offers?.filter(marketOfferIsListed)||[];return offers.length?offers.map(o=>productRow(o,marketRule(resolvedOffer(o)),true)).join(''):'<div class="shop-empty">本批沒有隨機商品。</div>';};
+  globalThis.marketCards=function(){const offers=party.market?.offers?.filter(marketOfferIsListed)||[];return offers.length?offers.map(o=>productRow(o,marketRule(resolvedOffer(o)),true)).join(''):'<div class="shop-empty">本批沒有隨機商品。</div>';};
   EmberwildSteps.wrap('validateParty','shop-inventory',baseValidateParty=>function(input){
     const p=baseValidateParty(input);if(p.market){const raw=input.market||{};p.market.dayKey=typeof raw.dayKey==='string'?raw.dayKey:localDayKey();p.market.refreshCount=Number.isInteger(raw.refreshCount)&&raw.refreshCount>=0?raw.refreshCount:0;
       for(const [i,offer] of p.market.offers.entries()){if(offer.kind==='item'&&!SHOP.some(x=>x.id===offer.key))throw Error('商店存檔引用不存在的道具：'+offer.key);if(typeof raw.offers?.[i]?.ruleId==='string')offer.ruleId=raw.offers[i].ruleId;}

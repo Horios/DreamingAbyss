@@ -180,15 +180,15 @@
     modal.innerHTML=`${dialogHead('穿戴流程說明')}<ol class="inventory-wear-help-steps"><li>先點選要穿戴的部位，再從右側背包選擇裝備；也可以在背包點裝備穿戴。</li><li>裝備必須符合角色職業；飾品有兩個欄位，請選擇要使用的欄位。</li><li>換裝時先查看能力、詞綴比較，再按「確認穿戴」；原本是空欄位時會直接穿戴。</li><li>若裝備附帶技能，穿戴後可在單一裝備視窗或上方「技能」分頁切換裝備技能格。</li><li>點已穿戴裝備的「強化」可在強化視窗完成強化、洗鍊、寶石鑲嵌與信物萃取。</li></ol>`;
     if(!modal.open)modal.showModal();return true;
   };
-  EmberwildSteps.wrap('wornEquipmentView','gear-inventory',wornBase=>function(){
+  // 裝備頁最上方：說明按鈕與背包指定要穿戴的裝備。
+  globalThis.wornWearToolbar=function(){
     const h=party.members[0],g=wearTarget?.owner===party?findGear(wearTarget.id):null,wearer=g&&gearWearer(g.id),valid=g&&eligibleWearers(g).includes(h)&&!inlineAffixDrafts.has(affixDraftKey(g));
     const selected=g?`<div class="inventory-wear-target"><b>${wearer?'已穿戴：':'準備穿戴：'}${equipmentNameHTML(g)}</b>${wearer?'<p>目前由 '+esc(characterName(wearer))+' 穿戴。</p>':!valid?'<p>此裝備不符合目前職業或有待確認詞綴。</p>':gearEquipPositions(g).map(p=>`<button type="button" onclick="previewEquip('${g.id}',${keyArg(h)},${p})">穿戴至${esc(EQUIP_POSITION_NAMES[p])}</button>`).join('')}</div>`:'';
-    const guide=`<div class="inventory-wear-toolbar"><button type="button" class="inventory-wear-help" aria-label="穿戴流程說明" title="穿戴流程說明" onclick="openWornWearHelp()">?</button></div>${selected}`;
-    return guide+wornBase();
-  });
+    return `<div class="inventory-wear-toolbar"><button type="button" class="inventory-wear-help" aria-label="穿戴流程說明" title="穿戴流程說明" onclick="openWornWearHelp()">?</button></div>${selected}`;
+  };
   EmberwildSteps.wrap('resetSession','gear-inventory',reset=>function(){const out=reset();wearTarget=null;filter=defaults();sort='quality';direction='desc';multi=false;folds.filters=false;folds.sort=false;advanced=false;selected.clear();review=null;quickLevel=null;quickShown={};return out;});
   EmberwildSteps.wrap('validateParty','gear-inventory',validate=>data=>validate(EmberwildGearInventory.prepareSave(data)));
   // The canonical addGear overflow path salvages excess drops; a full bag does not halt exploration.
-  globalThis.__EMBERWILD_GEAR_INVENTORY={multi:()=>multi,rows,filters:()=>({...filter}),sort:()=>({key:sort,direction}),selection:()=>[...selected],actionable,quote,review:()=>review,limits:inputLimits,folds:()=>({...folds})};
+  globalThis.__EMBERWILD_GEAR_INVENTORY={multi:()=>multi,rows,filters:()=>({...filter}),sort:()=>({key:sort,direction}),selection:()=>[...selected],actionable,quote,folds:()=>({...folds})};
 })();
 

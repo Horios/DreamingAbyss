@@ -178,11 +178,10 @@
  }
  function scheduleStatus(inst,remaining=null){
   if(!ensure())return;
-  const d=inst.definition,t=d.timing||source.statusDefinitions.find(s=>s.id===inst.statusId)?.timing||{durationSeconds:d.permanent?null:d.duration*config().durationReferenceSeconds,periodicIntervalSeconds:config().periodicIntervalSeconds,triggerIntervalSeconds:config().triggerIntervalSeconds};
-  if(!t)return;
+  const t=statusTiming(inst.definition);
   inst.duration=t.durationSeconds??0;inst.remainingTurns=inst.duration;inst.expiresClock=t.durationSeconds===null?Number.MAX_SAFE_INTEGER:partyClock+t.durationSeconds;inst.seconds=true;
   const duration=remaining??t.durationSeconds;inst.expiresClock=duration===null?Number.MAX_SAFE_INTEGER:partyClock+duration;
-  if(d.triggers?.some(t=>t.event==='targetTurnEnd'))addTimer('event:'+inst.id,inst.targetKey,duration,t.triggerIntervalSeconds,{kind:'statusEvent',id:inst.id},false,1);
+  if(inst.definition.triggers?.some(t=>t.event==='targetTurnEnd'))addTimer('event:'+inst.id,inst.targetKey,duration,t.triggerIntervalSeconds,{kind:'statusEvent',id:inst.id},false,1);
   addTimer('status:'+inst.id,inst.targetKey,duration,null,{kind:'statusExpiry',id:inst.id},false);
  }
  function cleanTimers(){
@@ -370,7 +369,7 @@
   let next=engine.nextEvent();
   if(!next){const at=Math.max(mono(),scheduledAt);engine.advanceTo(at);clock(at);scheduledAt=at+config().actionReferenceSeconds;return {delaySeconds:config().actionReferenceSeconds};}
   if(next.at/1e6>scheduledAt){scheduledAt=next.at/1e6;return {delaySeconds:Math.max(.000001,scheduledAt-mono())};}
-  const at=next.at/1e6;currentEvents=[];lastActionOrder=[];actionVisualTime=Date.now();let count=0,dotPhase=true;
+  const at=next.at/1e6;lastActionOrder=[];let count=0,dotPhase=true;
   while((next=engine.nextEvent())&&next.at/1e6===at&&count++<2000){
    if(dotPhase&&next.priority>0){EmberwildCombatEvents.scanDeaths();EmberwildCombatEvents.drain();dotPhase=false;syncResources();if(!living().length||!foes.some(e=>e.hp>0))break;}
    clock(at);
@@ -415,8 +414,7 @@
  EmberwildSteps.wrap('castEnemySharedSkill','seconds-runtime',oldEnemyCast=>function(e,s,...args){const d=skill(s?.id);if(d?.type!=='proc')return oldEnemyCast(e,s,...args);const k=key(e)+':'+d.id;if((procReady[k]||0)>partyClock)return false;const out=oldEnemyCast(e,s,...args);if(out!==false)procReady[k]=partyClock+(timing(d)?.cooldownSeconds||0);return out;});
  EmberwildSteps.wrap('castPartySkill','seconds-runtime',oldCast=>function(h,id,v){const d=S.byId(id),k=key(h)+':'+d?.id;if(d?.type==='proc'&&(procReady[k]||0)>partyClock)return false;const before=new Set(effects),t=timing(d);const out=oldCast(h,id,v);if(out!==false){if(d?.type==='proc')procReady[k]=partyClock+(t?.cooldownSeconds||0);scheduleEffects(before,t,d);scheduleControls(t);}return out;});
  EmberwildSteps.wrap('castSupport','seconds-runtime',oldSupport=>function(h,i){const before=new Set(effects),d=S.byId(skillIdAt(h?.job,'support',i)),out=oldSupport(h,i);if(out!==false){scheduleEffects(before,timing(d),d);scheduleControls(timing(d));}return out;});
- EmberwildSteps.wrap('note','seconds-runtime',oldNote=>function(text,type){const secs=partyClock||0,stamp=String(Math.floor(secs/60)).padStart(2,'0')+':'+(secs%60).toFixed(1).padStart(4,'0');let value=String(text);if(currentTiming)value=value.replace(/\d+(?:\.\d+)? 回合/g,currentTiming.durationSeconds+' 秒');value=value.replace(/回合/g,'秒');return oldNote('['+stamp+'] '+value,type);});
- skillCooldown=function(id,h=state){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
+ globalThis.skillCooldown=function(id,h=state){const s=S.byId(id);return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  globalThis.supportSkillCooldown=function(h,i){const s=S.byId(skillIdAt(h.job,'support',i));return s?(s.type==='proc'?timing(s).cooldownSeconds:skillCooldownSeconds(h,s)):0;};
  EmberwildSteps.wrap('resetEncounter','seconds-runtime',oldReset=>function(...args){const out=oldReset(...args);engine=null;owner=party;ended=false;phase="combat";recoveryUntil=0;scheduledAt=partyClock;needsRoster=true;procReady={};return out;});
  const MAX_FOES=5;
@@ -433,9 +431,13 @@
  EmberwildSteps.wrap('validateParty','seconds-runtime',oldPartyValidate=>function(raw){const out=oldPartyValidate(raw);/* The hunting mode (single/group) is gone; older saves drop huntingMode and currentHuntingMode. */delete out.huntingMode;delete out.currentHuntingMode;if(raw?.explorationRecovery!==undefined){const r=raw.explorationRecovery;if(!r||['minimumHpRatio','minimumMpRatio'].some(k=>typeof r[k]!=='number'||!Number.isFinite(r[k])||r[k]<0||r[k]>1))throw Error('探索恢復門檻無效');if(r.restWhileWaiting!==undefined&&typeof r.restWhileWaiting!=='boolean')throw Error('探索恢復門檻無效');out.explorationRecovery=copy(r);}return out;});
  globalThis.setRecoveryThresholds=function(hp,mp){if(!party||![hp,mp].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:hp,minimumMpRatio:mp};save();render();return true;};
  globalThis.setRestWhileWaiting=function(on){if(!party)return false;EmberwildOffline.sync();if(EmberwildOffline.busy||EmberwildOffline.failed)return false;const t=thresholds();party.explorationRecovery={...(party.explorationRecovery||{}),minimumHpRatio:t.minimumHpRatio,minimumMpRatio:t.minimumMpRatio,restWhileWaiting:on===true};save();render();return true;};
- globalThis.DreamingAbyssSecondsCombat={active:true,/* Monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
+ // 一次控制效果實際持續的秒數：施放中的技能用自己的設定，陷阱等其他來源以行動基準秒數換算。
+ function controlSeconds(turns,boss=false){return currentTiming?(boss?currentTiming.bossDurationSeconds:currentTiming.durationSeconds):turns*config().actionReferenceSeconds;}
+ function supportSeconds(sk){return (currentTiming||timing(sk)).durationSeconds;}
+ function statusTiming(d){return d.timing||source.statusDefinitions.find(s=>s.id===d.id)?.timing||{durationSeconds:d.permanent?null:d.duration*config().durationReferenceSeconds,periodicIntervalSeconds:config().periodicIntervalSeconds,triggerIntervalSeconds:config().triggerIntervalSeconds};}
+ globalThis.DreamingAbyssSecondsCombat={active:true,controlSeconds,supportSeconds,statusTiming,/* Monster effects: a summon joins at the next step; 纏藤 restarts one hero's action bar. */rosterChanged(){needsRoster=true;},resetActionBar(id){if(engine?.actors.some(a=>a.definition.id===id))engine.resetBar(id);},
   // The action the unit will take when its bar runs out, from the same rule the timeline executes (null when it cannot act).
-  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},ensure,sync:syncResources,
+  previewNextAction(id,atSeconds){if(!engine?.actors.some(a=>a.definition.id===id))return null;let p;try{p=engine.previewNextAction(id,atSeconds);}catch{return null;}if(p?.type==='basic'&&phase==='recovery'&&!foes.some(e=>e.hp>0)){const x=unit(id);if(!x||!Object.hasOwn(x,'job'))return {type:'idle'};return {type:recoveryAction(x)||'idle'};}return p;},actorTiming,maxEncounterSize:MAX_FOES,config,thresholds,get phase(){return phase;},get nextSimulationAt(){return scheduledAt;},get continuing(){return continuing;},resourceProfile:mana,step,pack,restore,migrateLegacy,statusApplied:scheduleStatus,get timeline(){return engine;},get source(){return source;},sync:syncResources,
   encounterSize(){return Schema.encounterCount(config().encounterByTeamSize,heroes().length,Math.random);},
   // The encounter size range for the deployed team (seconds-schema encounterByTeamSize).
   encounterRange(){return Schema.encounterRange(config().encounterByTeamSize,heroes().length);},

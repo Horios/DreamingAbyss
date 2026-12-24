@@ -118,7 +118,7 @@
   function worldMapConfig(i){return GAMEPLAY_SETTINGS?.maps?.catalog?.[i]||GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog[i]||null;}
   globalThis.worldMapConfig=worldMapConfig;
 
-  validateMonsterDropDynamicInput=function(input){
+  globalThis.validateMonsterDropDynamicInput=function(input){
     const bs=input?.balanceSettings;if(!bs||typeof bs!=='object')return;
     const maps=Array.isArray(bs.maps?.catalog)?bs.maps.catalog.map(normalizeMapRow):GAMEPLAY_SETTINGS_DEFAULTS.maps.catalog;
     if(!maps.length)throw Error('地圖清單不可為空');
@@ -190,7 +190,7 @@
   });
 
   function weightedPick(list,rng=Math.random){const total=list.reduce((n,m)=>n+Math.max(.0001,Number(m.spawnWeight)||1),0);let r=rng()*total;for(const m of list){r-=Math.max(.0001,Number(m.spawnWeight)||1);if(r<=0)return m;}return list[list.length-1];}
-  makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){
+  globalThis.makeBaseEnemy=function(map=state.map,h=state,rng=Math.random){
     const runtime=MAPS[map],mc=worldMapConfig(map),cat=monsterCatalog();if(!runtime||!mc)throw Error('地圖不存在：'+map);
     const normals=cat.filter(m=>m.mapIndex===map&&m.kind==='normal'&&m.enabled!==false),elites=normals.filter(m=>m.eliteEnabled!==false),boss=cat.find(m=>m.mapIndex===map&&m.kind==='boss'&&m.enabled!==false),bossAllowed=!!boss&&mc.bossEnabled;
     if(!normals.length)throw Error('地圖沒有啟用中的普通怪物：'+runtime.name);
