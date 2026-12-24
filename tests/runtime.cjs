@@ -5,7 +5,7 @@ async function openRuntime(root,entry='index.html',storage={},options={}) {
   const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{})});
   const page=await browser.newPage();
   const errors=[];
-  if(options.clockTime){await page.clock.install({time:options.clockTime});await page.clock.pauseAt(options.clockTime);}
+  if(options.clockTime){await page.clock.install({time:Number(options.clockTime)-10000});await page.clock.pauseAt(options.clockTime);}
   page.on('pageerror',e=>errors.push(e.message));
   // Most layout tests measure the open report column; the folded default is tested on its own.
   if(!options.journalFolded)await page.addInitScript(()=>{try{if(!sessionStorage.getItem('__journalDefault')){sessionStorage.setItem('__journalDefault','1');localStorage.setItem('dreamingAbyss.journalCollapsed','0');localStorage.setItem('dreamingAbyss.journalTipSeen','1');}}catch{}});
@@ -27,6 +27,7 @@ async function openRuntime(root,entry='index.html',storage={},options={}) {
     for(const [k,v] of Object.entries(s))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));
     if(once)localStorage.setItem(marker,'1');
   },{s:storage,once:options.seedStorageOnce===true});
+  if(options.initScript)await page.addInitScript(options.initScript);
   await page.goto('http://localhost'+(options.pathname||'/'),{waitUntil:'load',timeout:30000});
   async function waitForBoot(){
     if(entry!=='index.html'||!fs.existsSync(path.join(root,'data/balance.json')))return;
