@@ -13,3 +13,16 @@ test('selling or salvaging one item asks first when it is rare or better, or alr
  assert.equal(M.needsDisposeConfirm({rank:2,plus:0}),true);assert.equal(M.needsDisposeConfirm({rank:3,plus:0}),true);
  assert.equal(M.needsDisposeConfirm({rank:0,plus:1}),true);assert.equal(M.needsDisposeConfirm({}),false);
 });
+
+test('quick sale by rarity takes that rarity and below, never rare or enhanced gear',()=>{
+ const common={maxRank:0},fine={maxRank:1};
+ assert.equal(M.quickSaleMatch({rank:0,plus:0,level:30},common),true);assert.equal(M.quickSaleMatch({rank:1,plus:0,level:1},common),false);
+ assert.equal(M.quickSaleMatch({rank:0,plus:0,level:30},fine),true);assert.equal(M.quickSaleMatch({rank:1,plus:0,level:30},fine),true);
+ for(const g of [{rank:2,plus:0,level:1},{rank:3,plus:0,level:1},{rank:0,plus:1,level:1}])for(const rule of [common,fine,{maxRank:3},{belowLevel:99}])assert.equal(M.quickSaleMatch(g,rule),false);
+});
+
+test('quick sale by level takes gear strictly below the chosen level; an empty rule takes nothing',()=>{
+ const rule={belowLevel:10};
+ assert.equal(M.quickSaleMatch({rank:1,plus:0,level:9},rule),true);assert.equal(M.quickSaleMatch({rank:0,plus:0,level:10},rule),false);
+ for(const empty of [{},undefined,{belowLevel:NaN},{maxRank:NaN}])assert.equal(M.quickSaleMatch({rank:0,plus:0,level:1},empty),false);
+});

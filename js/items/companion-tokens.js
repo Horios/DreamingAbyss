@@ -247,7 +247,7 @@
   globalThis.requestTokenBatch=mode=>{
     if(!tokenMulti||!['sell','salvage'].includes(mode))return false;
     tokenReview=tokenBatchReview(mode);if(!tokenReview.ids.length){toast('沒有可操作的選取信物');return false;}
-    const verb=mode==='sell'?'出售':'分解';$('modal').innerHTML=`<h2>確認批次${verb}信物</h2><p>實際${verb} ${tokenReview.quote.count} 件信物</p><p>${esc(tokenReview.quote.text)}</p><p class="small">鎖定、已裝備與隊伍配置使用中的信物會保留。</p><div class="actions"><button class="danger" onclick="confirmTokenBatch()">確認${verb}</button><button onclick="closeModal()">取消</button></div>`;$('modal').showModal();return true;
+    const verb=mode==='sell'?'出售':'分解';$('modal').innerHTML=`<h2>確認批次${verb}信物</h2><p>${mode==='sell'?'賣出':verb} ${tokenReview.quote.count} 件信物</p><p>${esc(tokenReview.quote.text)}</p><p class="small">鎖定、已裝備與隊伍配置使用中的信物會保留。</p><div class="actions"><button class="danger" onclick="confirmTokenBatch()">確認${verb}</button><button onclick="closeModal()">取消</button></div>`;$('modal').showModal();return true;
   };
   globalThis.confirmTokenBatch=()=>{
     if(!tokenReview)return false;

@@ -77,14 +77,16 @@
   #app .bag-field input{min-height:44px}
   #app .bag-compare summary{min-height:44px;display:flex;align-items:center}
   #app .bag-cell-tl,#app .bag-count,#app .bag-usage-note,#app .bag-gold,#app .bag-field{font-size:12px}
-  /* Two toolbar rows: 容量、擴充、金幣, then every list control. */
+  /* 容量、擴充、金幣 on one row, then every list control. */
   #app .bag-toolbar{gap:6px 8px}
   #app .bag-meta{flex:1 1 0;min-width:0;align-items:center;gap:4px 8px}
   #app .bag-meta button{padding:4px 10px;font-size:13px}
   #app .bag-actions{order:1;flex:1 1 100%;min-width:0;gap:4px}
-  #app .bag-panel:is([data-bag-category="equipment"],[data-bag-category="tokens"]) .bag-actions{flex-wrap:nowrap}
+  #app .bag-panel[data-bag-category="tokens"] .bag-actions{flex-wrap:nowrap}
   #app .bag-actions button{flex:1 1 auto;min-width:0;padding:4px 3px;font-size:12px;white-space:nowrap}
   #app .bag-actions .bag-field{flex:1 1 78px;min-width:78px}
+  /* Six equipment controls: two rows of three. */
+  #app .bag-panel[data-bag-category="equipment"] .bag-actions>*{flex:1 1 30%}
   #app .bag-actions .bag-field>span{display:none}
   #app .bag-actions .bag-field select{width:100%;min-width:0;padding-left:6px;font-size:12px}
   #app .bag-actions .bag-supply{flex:1 1 100%;min-width:0;white-space:normal}
@@ -115,3 +117,12 @@
 /* v0.277: bag item dialog actions keep each label on one line and wrap as whole buttons */
 #modal .bag-item-detail .actions{display:flex;flex-wrap:wrap;gap:6px}
 #modal .bag-item-detail .actions>button{width:auto!important;min-width:112px;white-space:nowrap!important;flex:0 0 auto!important}
+
+/* Quick sale window: one row per rule, its count and gold beside the button. */
+.gear-quick-sale{display:grid;gap:8px}
+.gear-quick-sale h3{margin:6px 0 0}
+.gear-quick-sale>p{margin:4px 0 0}
+.gear-quick-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.gear-quick-row>div{display:grid;gap:2px;min-width:0}
+.gear-quick-row input{width:72px;min-height:36px;margin-inline-start:4px}
+.gear-quick-row>button{flex:none;min-width:72px;min-height:44px}

@@ -122,7 +122,7 @@
  resetSession=function(){socketSelection=null;return resetSocketSession();};
  const slotBase=gearSlotHTML;gearSlotHTML=function(g,options){
   // v0.173: the worn page rows (contentOnly) are all worn, so they show the sockets in place of the worn checkmark.
-  let html=slotBase(g,options);const gems=g?.skillSockets?.gems;if(options?.contentOnly)html=html.replace(/<span class="item-slot-worn"[\s\S]*?<\/svg><\/span>/,'');if(!gems?.length)return html;
+  let html=slotBase(g,options);const gems=g?.skillSockets?.gems;if(options?.contentOnly)html=html.replace(/<span class="item-slot-worn"[\s\S]*?<\/svg><\/span>/,'');if(!gems?.length||g.unidentified)return html;
   const label=gems.map((id,i)=>'第 '+(i+1)+' 孔：'+(GEMS[id]?.name||'空孔')).join('、');
   const icons=gems.map(id=>{const c=GEMS[id]?.color;return c?`<span class="gem-socket-pip is-filled" style="--socket-gem:${esc(c)}" aria-hidden="true"></span>`:`<span class="gem-socket-pip is-empty" aria-hidden="true"></span>`;}).join('');
   const badge=`<span class="equipment-socket-badge" role="img" aria-label="${esc(label)}" title="${esc(label)}">${icons}</span>`;

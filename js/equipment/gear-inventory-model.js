@@ -23,5 +23,12 @@
   // One press sells or salvages common gear. 稀有 (rank 2) and above, and anything already enhanced, asks first.
   const CONFIRM_RANK=2;
   function needsDisposeConfirm({rank=0,plus=0}={}){return Number(rank)>=CONFIRM_RANK||Number(plus)>0;}
-  return {SAVE_LIMIT,prepareSave,needsDisposeConfirm};
+  // Quick sale: one rule at a time, by rarity (maxRank and below) or by level (below belowLevel).
+  // Gear that asks before a single sale (稀有 and above, or enhanced) never joins.
+  function quickSaleMatch({rank=0,plus=0,level=1}={},{maxRank,belowLevel}={}){
+    if(needsDisposeConfirm({rank,plus}))return false;
+    if(Number.isFinite(maxRank))return rank<=maxRank;
+    return Number.isFinite(belowLevel)&&level<belowLevel;
+  }
+  return {SAVE_LIMIT,prepareSave,needsDisposeConfirm,quickSaleMatch};
 });

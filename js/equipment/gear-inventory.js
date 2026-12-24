@@ -114,24 +114,61 @@
     return `<article class="gear-management-row" data-gear-id="${g.id}">${multi?`<label class="gear-selection"><input type="checkbox" aria-label="選取 ${esc(equipmentDisplayName(g))}" ${selected.has(g.id)?'checked':''} ${can?'':'disabled'} onchange="toggleGearInventorySelected('${g.id}',this.checked)"></label>`:''}<div class="gear-management-item">${gearSlotHTML(g,{selected:g.id===inventorySelectedGearId,className:'inventory-list-item',onclick:`selectInventoryGear('${g.id}')`})}<div class="gear-management-meta">${g.unidentified?`未鑑定 · ${esc(['武器','護甲','副手','飾品'][g.unidentified.slot]||'裝備')} · 裝等 ${esc(g.unidentified.level??'—')}`:`<span class="effect-quality-${gearTierKey(g)}">${esc(gearTierName(g))}</span> · 裝等 ${gearRequiredLevel(g)} · ${esc(gearWearableJobsText(g))}${worn?' · '+esc(characterName(worn))+'已裝備':''}<br>${esc(stats||'無面板屬性')}`}</div></div><button class="gear-lock" onclick="toggleGearLock('${g.id}')" aria-pressed="${!!g.locked}" aria-label="${g.locked?'解除鎖定':'鎖定'} ${esc(equipmentDisplayName(g))}">${g.locked?'已鎖定':'鎖定'}</button></article>`;
   }
   function quote(items,mode){
-    if(mode==='sell'){const gold=items.reduce((n,g)=>n+equipmentSellPrice(g),0);return {count:items.length,gold,text:'保證獲得 '+gold.toLocaleString()+' 金幣'};}
+    if(mode==='sell'){const gold=items.reduce((n,g)=>n+equipmentSellPrice(g),0);return {count:items.length,gold,text:'獲得 '+gold.toLocaleString()+' 金幣'};}
     const totals=new Map();for(const g of items)for(const p of salvageRewardPlan(g,true)){const key=p.type+'/'+(p.key??'');if(!totals.has(key))totals.set(key,{...p,quantity:0});totals.get(key).quantity+=p.quantity;}
     const names={ore:'鍛鐵',dust:'粉塵',potion:'治療藥水'};
-    const rewards=[...totals.values()].filter(p=>p.quantity>0),text=rewards.map(p=>{const name=names[p.type]||(p.type==='gem'?(p.key==='random'?'隨機種類寶石':GEMS[gemIndex(p.key)]?.name||'寶石'):p.type==='item'?SHOP.find(i=>i.id===p.key)?.name||p.key:p.key);return name+' ×'+p.quantity+(p.type==='gem'&&p.key==='random'?'（總數保證，種類隨機）':'（保證）');}).join('、');
-    return {count:items.length,rewards,text:text||'無材料產出'};
+    const rewards=[...totals.values()].filter(p=>p.quantity>0),text=rewards.map(p=>{const name=names[p.type]||(p.type==='gem'?(p.key==='random'?'隨機種類寶石':GEMS[gemIndex(p.key)]?.name||'寶石'):p.type==='item'?SHOP.find(i=>i.id===p.key)?.name||p.key:p.key);return name+' ×'+p.quantity+(p.type==='gem'&&p.key==='random'?'（種類隨機）':'');}).join('、');
+    return {count:items.length,rewards,text:text?'獲得 '+text:'無材料產出'};
   }
   globalThis.gearDisposeQuote=(g,mode)=>quote([g],mode);
-  function makeReview(mode){const items=visibleSelection(mode),q=quote(items,mode);return {mode,ids:items.map(g=>g.id),quote:q,signature:JSON.stringify([items.map(g=>g.id),q])};}
+  // `list` (ids) reviews exactly those items, as the filter panel does; without it the batch selection is reviewed.
+  function makeReview(mode,list=null){const wanted=list&&new Set(list),items=wanted?state.bag.filter(g=>wanted.has(g.id)&&actionable(g,mode)):visibleSelection(mode),q=quote(items,mode);return {mode,list,ids:items.map(g=>g.id),quote:q,signature:JSON.stringify([items.map(g=>g.id),q])};}
   globalThis.requestGearInventoryBatch=function(mode){
     if(!['sell','salvage'].includes(mode)||!multi)return false;
-    review=makeReview(mode);if(!review.ids.length){toast('沒有可操作的選取裝備');return false;}
-    const verb=mode==='sell'?'出售':'分解';$('modal').innerHTML=`<h2>確認批次${verb}</h2><p>實際${verb} ${review.quote.count} 件裝備</p><p>${esc(review.quote.text)}</p><p class="small">鎖定、已裝備、隊伍配置使用中與待確認洗鍊的裝備會保留。</p><div class="actions"><button class="danger" onclick="confirmGearInventoryBatch()">確認${verb}</button><button onclick="closeModal()">取消</button></div>`;$('modal').showModal();return true;
+    return openReview(mode);
   };
+  globalThis.requestGearListSale=ids=>openReview('sell',[...ids]);
+  function openReview(mode,list=null){
+    review=makeReview(mode,list);if(!review.ids.length){toast(list?'沒有可出售的裝備':'沒有可操作的選取裝備');return false;}
+    const verb=mode==='sell'?'出售':'分解';$('modal').innerHTML=`<h2>確認批次${verb}</h2><p>${mode==='sell'?'賣出':verb} ${review.quote.count} 件裝備</p><p>${esc(review.quote.text)}</p><p class="small">鎖定、已裝備、隊伍配置使用中與待確認洗鍊的裝備會保留。</p><div class="actions"><button class="danger" onclick="confirmGearInventoryBatch()">確認${verb}</button><button onclick="closeModal()">取消</button></div>`;if(!$('modal').open)$('modal').showModal();return true;
+  }
   globalThis.confirmGearInventoryBatch=function(){
-    if(!review)return false;const old=review,next=makeReview(old.mode);
-    if(next.signature!==old.signature){if(!next.ids.length){review=null;closeModal();render();toast('裝備狀態已變更，沒有可操作裝備');return false;}requestGearInventoryBatch(old.mode);toast('裝備或產出已變更，請確認更新後的明細');return false;}
+    if(!review)return false;const old=review,next=makeReview(old.mode,old.list);
+    if(next.signature!==old.signature){if(!next.ids.length){review=null;closeModal();render();toast('裝備狀態已變更，沒有可操作裝備');return false;}openReview(old.mode,old.list);toast('裝備或產出已變更，請確認更新後的明細');return false;}
     const ok=T().dispose(next.ids,next.mode,true,{batch:true,reviewed:true});
     if(ok){selected.clear();review=null;closeModal();render();}return ok;
+  };
+  /* Quick sale: low rarity or low level, sold with one press. Each row shows its count and gold, so the row is the
+     review; a row whose items changed since it was drawn is redrawn instead of sold. */
+  const M=EmberwildGearInventory;
+  let quickLevel=null,quickShown={};
+  const wornLevels=()=>party.members.flatMap(h=>h.equipped).filter(Boolean).map(findGear).filter(Boolean).map(gearRequiredLevel);
+  const quickRules=()=>({common:{maxRank:0},fine:{maxRank:1},level:{belowLevel:quickLevel}});
+  function quickQuote(key){
+    const rule=quickRules()[key],battle=T().currentBattleGearIds();
+    const items=state.bag.filter(g=>!EmberwildTokens.isToken(g)&&actionable(g,'sell')&&!battle.has(g.id)&&!globalThis.__EMBERWILD_STORY?.protectedGear(g)&&M.quickSaleMatch({rank:gearQualityRank(g),plus:g.plus||0,level:gearRequiredLevel(g)},rule));
+    const q=quote(items,'sell');return {ids:items.map(g=>g.id),count:q.count,text:q.count?`賣出 ${q.count} 件裝備，${q.text}`:'沒有符合的裝備',signature:JSON.stringify([items.map(g=>g.id),q.gold])};
+  }
+  function quickRow(key,label){const q=quickQuote(key);quickShown[key]=q.signature;return `<div class="gear-quick-row"><div><b>${label}</b><span class="small" id="gear-quick-${key}">${esc(q.text)}</span></div><button type="button" class="danger" id="gear-quick-${key}-sell" onclick="confirmGearQuickSale('${key}')" ${q.count?'':'disabled'}>賣出</button></div>`;}
+  globalThis.openGearQuickSale=function(){
+    if(!party||!state)return false;
+    // Default: below the lowest level anyone wears, so nothing on offer beats a worn item's level.
+    if(quickLevel===null){const levels=wornLevels();quickLevel=levels.length?Math.min(RULES.maxLevel,...levels):1;}
+    $('modal').innerHTML=`${dialogHead('快速賣出')}<div class="gear-quick-sale"><h3>低階裝備</h3>${quickRow('common',esc(AFFIX_RANK[0]))}${quickRow('fine',esc(AFFIX_RANK[1])+'以下')}<h3>低級裝備</h3>${quickRow('level',`<label>裝等低於 <input type="number" inputmode="numeric" min="1" max="${RULES.maxLevel}" step="1" value="${quickLevel}" aria-label="裝等低於" oninput="setGearQuickSaleLevel(this.value)"></label>`)}<p class="small">稀有以上、已強化、鎖定、已裝備、隊伍配置使用中、未鑑定與待確認洗鍊的裝備會保留。</p></div>`;
+    if(!$('modal').open)$('modal').showModal();return true;
+  };
+  // Only the row's text and button change while typing: the input itself is never rebuilt.
+  globalThis.setGearQuickSaleLevel=function(value){
+    const n=Number(value);quickLevel=String(value).trim()!==''&&Number.isFinite(n)?Math.max(1,Math.min(RULES.maxLevel,Math.floor(n))):NaN;
+    const q=quickQuote('level');quickShown.level=q.signature;$('gear-quick-level').textContent=q.text;$('gear-quick-level-sell').disabled=!q.count;return true;
+  };
+  globalThis.confirmGearQuickSale=function(key){
+    if(!Object.hasOwn(quickRules(),key))return false;
+    const q=quickQuote(key);
+    if(q.signature!==quickShown[key]){openGearQuickSale();toast('裝備已變更，請確認更新後的件數');return false;}
+    if(!q.count)return false;
+    const ok=T().dispose(q.ids,'sell',true,{batch:true,reviewed:true});
+    if(ok)closeModal();return ok;
   };
   sortedFilteredGear=()=>rows().map(r=>r.g);
   inlineInventoryView=function(){
@@ -164,7 +201,7 @@
     const guide=`<div class="inventory-wear-toolbar"><button type="button" class="inventory-wear-help" aria-label="穿戴流程說明" title="穿戴流程說明" onclick="openWornWearHelp()">?</button></div>${selected}`;
     return guide+wornBase();
   };
-  const reset=resetSession;resetSession=function(){const out=reset();wearTarget=null;filter=defaults();sort='quality';direction='desc';multi=false;folds.filters=false;folds.sort=false;advanced=false;selected.clear();review=null;return out;};
+  const reset=resetSession;resetSession=function(){const out=reset();wearTarget=null;filter=defaults();sort='quality';direction='desc';multi=false;folds.filters=false;folds.sort=false;advanced=false;selected.clear();review=null;quickLevel=null;quickShown={};return out;};
   const validate=validateParty;validateParty=data=>validate(EmberwildGearInventory.prepareSave(data));
   // The canonical addGear overflow path salvages excess drops; a full bag does not halt exploration.
   globalThis.__EMBERWILD_GEAR_INVENTORY={multi:()=>multi,rows,filters:()=>({...filter}),sort:()=>({key:sort,direction}),selection:()=>[...selected],actionable,quote,review:()=>review,limits:inputLimits,folds:()=>({...folds})};
